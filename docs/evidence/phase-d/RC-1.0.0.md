@@ -167,8 +167,13 @@ All of it is in [AMO-LISTING.md](../../AMO-LISTING.md):
   - `check-release` on the source: 28/28;
   - `verify:signed`: 6/6.
 
-**AMO status**, per the owner: approved for public distribution. The listing URL and the
-review details were not checked by me.
+**AMO status**, per the owner: approved for public distribution.
+- Public listing <https://addons.mozilla.org/firefox/addon/compact-totp-authenticator/>. The operator changed the slug from the automatic
+  `b6d63835a4834f55a37a` and checked the page.
+- AMO's public API (2026-11-29) reports the add-on `{f587432b-b553-483e-b08d-4feac6378113}` as
+  `public`, current version 1.0.0, file hash
+  `sha256:9e966e681bb0b5df58a4c901de89d1b5343da44a3d5dba72fef08443a21f5178`.
+- The review details were not checked.
 
 **Publication.** These are two separate things:
 - the **AMO listing**, published by Mozilla. This is the distribution channel, with
