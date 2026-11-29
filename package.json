@@ -14,6 +14,8 @@
     "build": "web-ext build --source-dir src --overwrite-dest && node scripts/check-package.mjs",
     "spike:b0": "node spikes/b0-cryptokey/run-spike.mjs",
     "spike:c1": "node spikes/c1-chromium-session-key/run-spike.mjs",
+    "build:targets": "node scripts/build-targets.mjs",
+    "test:chromium": "node test/chromium/chromium-check.mjs",
     "check:release": "node scripts/check-release.mjs",
     "release:source": "node scripts/release-source.mjs",
     "verify:signed": "node scripts/verify-signed.mjs"

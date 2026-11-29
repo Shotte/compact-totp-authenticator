@@ -5,6 +5,7 @@
 # - browser: Firefox WebDriver BiDi integration tests, HEADLESS. Headless runs do not prove
 #   toolbar popup behaviour; those checks are reported as NOT_TESTED in the results artifact
 #   and covered by the Windows desktop run with real mouse input (npm run test:browser:os).
+# - chromium: the Chromium build (1.1-B1) in Chrome and Edge on Windows, visible window.
 # Runs on `pull_request` (never `pull_request_target`): fork workflows get a read-only token
 # and no secrets. Actions are GitHub-owned and pinned to commit SHAs.
 name: CI
@@ -118,5 +119,49 @@ jobs:
         with:
           name: browser-results-${{ matrix.os }}-${{ matrix.firefox }}
           path: browser-results/
+          retention-days: 14
+          if-no-files-found: warn
+
+  # 1.1-B1: Chromium build (Chrome >= 148, Edge) in the real toolbar popup, visible window on the
+  # Windows runner: unlock, reopen, manual lock, forced and unexpected worker termination,
+  # stale metadata, browser restart (--quick: without the long auto-lock waits). Edge is
+  # informational while its automation is investigated (it may ignore the DevTools pipe).
+  chromium:
+    name: chromium (windows-latest, ${{ matrix.browser }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { browser: chrome, bin: "C:/Program Files/Google/Chrome/Application/chrome.exe", informational: false }
+          - { browser: edge, bin: "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", informational: true }
+    runs-on: windows-latest
+    timeout-minutes: 20
+    continue-on-error: ${{ matrix.informational }}
+    env:
+      RESULTS_DIR: chromium-results
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Browser version
+        shell: pwsh
+        run: (Get-Item "${{ matrix.bin }}").VersionInfo.ProductVersion
+      - name: Chromium popup checks (pipe transport, then port transport)
+        shell: bash
+        run: |
+          node test/chromium/chromium-check.mjs "${{ matrix.bin }}" --quick && exit 0
+          echo "pipe transport failed; trying the port transport"
+          node test/chromium/chromium-check.mjs "${{ matrix.bin }}" --quick --port
+      - name: Upload Chromium results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: chromium-results-${{ matrix.browser }}
+          path: chromium-results/
           retention-days: 14
           if-no-files-found: warn

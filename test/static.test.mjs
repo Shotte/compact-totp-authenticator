@@ -42,11 +42,13 @@ test("no logging, no dynamic code, no HTML injection, no remote URLs", () => {
   }
 });
 
-test("only background.js hands out storage.session (pages would receive the key)", () => {
-  const users = stripped.filter(([, src]) => /browser\.storage\.session/.test(src)).map(([f]) => f);
-  assert.deepEqual(users, ["background.js"]);
+test("only the background (through the platform adapter) uses storage.session (pages would receive the key)", () => {
+  const users = stripped.filter(([, src]) => /browser\.storage\.session/.test(src)).map(([f]) => f).sort();
+  assert.deepEqual(users, ["background.js", "platform/index.js"]);
+  const importers = stripped.filter(([, src]) => /platform\/index\.js/.test(src)).map(([f]) => f);
+  assert.deepEqual(importers, ["background.js"], "only the background imports the platform adapter");
   const pages = code.filter(([f]) => /^(popup|options)\//.test(f));
-  for (const [f, src] of pages) assert.doesNotMatch(src, /service\.js|crypto\.js|fixtures\.js|totp\.js|vault\.js|export\.js|kdf\.js/, f);
+  for (const [f, src] of pages) assert.doesNotMatch(src, /service\.js|crypto\.js|fixtures\.js|totp\.js|vault\.js|export\.js|kdf\.js|platform\//, f);
 });
 
 test("release gate: the development-only demo unlock cannot ship in a 1.x release", () => {

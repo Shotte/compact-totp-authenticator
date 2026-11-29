@@ -2,9 +2,10 @@
 // browser.storage.session to code; pages never read it (they would receive the key).
 import { createService } from "./lib/service.js";
 import { loadSettings } from "./lib/settings.js";
+import { session } from "./platform/index.js";
 
 const service = createService({
-  session: browser.storage.session,
+  session,
   local: browser.storage.local,
   alarms: browser.alarms,
 });
