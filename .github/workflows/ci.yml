@@ -124,7 +124,7 @@ jobs:
 
   # 1.1-B1: Chromium build (Chrome >= 148, Edge) in the real toolbar popup, visible window on the
   # Windows runner: unlock, reopen, manual lock, forced and unexpected worker termination,
-  # stale metadata, browser restart (--quick: without the long auto-lock waits). Edge is
+  # stale metadata, browser restart (Chrome --quick without the long auto-lock waits; Edge in full). Edge is
   # informational while its automation is investigated (it may ignore the DevTools pipe).
   chromium:
     name: chromium (windows-latest, ${{ matrix.browser }})
@@ -132,10 +132,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { browser: chrome, bin: "C:/Program Files/Google/Chrome/Application/chrome.exe", informational: false }
-          - { browser: edge, bin: "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", informational: true }
+          # Chrome: --quick in CI (the full run with the auto-lock waits is local evidence).
+          # Edge: the full run, because it cannot be automated on the operator's machine.
+          - { browser: chrome, bin: "C:/Program Files/Google/Chrome/Application/chrome.exe", mode: "--quick", informational: false }
+          - { browser: edge, bin: "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", mode: "", informational: true }
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     continue-on-error: ${{ matrix.informational }}
     env:
       RESULTS_DIR: chromium-results
@@ -154,9 +156,9 @@ jobs:
       - name: Chromium popup checks (pipe transport, then port transport)
         shell: bash
         run: |
-          node test/chromium/chromium-check.mjs "${{ matrix.bin }}" --quick && exit 0
+          node test/chromium/chromium-check.mjs "${{ matrix.bin }}" ${{ matrix.mode }} && exit 0
           echo "pipe transport failed; trying the port transport"
-          node test/chromium/chromium-check.mjs "${{ matrix.bin }}" --quick --port
+          node test/chromium/chromium-check.mjs "${{ matrix.bin }}" ${{ matrix.mode }} --port
       - name: Upload Chromium results
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
