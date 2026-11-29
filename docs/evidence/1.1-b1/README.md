@@ -29,8 +29,9 @@ Design: [PLATFORMS.md](../../PLATFORMS.md). Synthetic data only, throwaway profi
 | X0 | Chrome and Firefox write the same format | PASS: `cta-export` v1 | |
 | X1 | Chrome export → Firefox: check, preview, replace, codes | PASS | Firefox 161.0 |
 | X2 | Firefox export → Chrome: check, preview, replace, codes | PASS | Chrome 158 |
-| **Edge 158.0.4370.45** | | | |
-| E | Real popup checks | **NOT_TESTED locally**: Edge did not answer the DevTools protocol over the pipe or a port, as in the C1 spike. The CI job `chromium (windows-latest, edge)` tries both transports (informational); manual steps in [ABNAHME-EDGE.md](ABNAHME-EDGE.md) | CI artifact `chromium-results-edge` |
+| **Edge 158.0.4370.33, CI `windows-latest`, real toolbar popup, full run** ([chromium-check-edg-158.0.4370.33.json](chromium-check-edg-158.0.4370.33.json)) | | | |
+| E-K0–E-P11 | The same 12 checks as Chrome: K0, P1–P11 (reopen after 20 s and 90 s, auto-lock 1 min and 3 min, manual lock, forced and unexpected termination, stale metadata, reload, restart) | **PASS, 12/12** | DevTools pipe transport, CI run 46310561726; keepalive call 0.206 ms |
+| E-local | Edge 158.0.4370.45 on the operator's machine | NOT_TESTED by automation | Edge did not answer the DevTools protocol (pipe or port) on this machine; no Edge policy blocks it, and no other Edge process ran. The cause is not determined, and the same transport works on the CI runner. Manual steps for this machine (optional): [ABNAHME-EDGE.md](ABNAHME-EDGE.md) |
 | **Not tested** | | | |
 | N1 | Brave, Vivaldi, Opera (best effort) | NOT_TESTED | – |
 | N2 | macOS and Linux Chrome | NOT_TESTED (local and CI runs are Windows) | – |

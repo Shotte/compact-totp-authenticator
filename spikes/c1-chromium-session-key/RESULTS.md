@@ -129,6 +129,9 @@ Official sources (read 2026-11-29):
 - Edge 158 uses the same Chromium engine version; the behaviour is expected to match
   [infer]. **This must be verified** in a CI job on a Windows runner or by a manual run before
   the decision is final.
+- **Update (1.1-B1):** verified on the CI `windows-latest` runner. Edge 158.0.4370.33 passed
+  the full real-popup checks of the implementation (12/12, pipe transport). See
+  docs/evidence/1.1-b1.
 
 ## Remaining blockers
 

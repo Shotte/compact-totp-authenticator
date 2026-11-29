@@ -4,8 +4,10 @@ Für Ralf. Etwa 15 Minuten. **Entwicklungsstand, keine Veröffentlichung.** Nur 
 Testdaten, nie echte Konten.
 
 Warum von Hand:
-- Edge 158 ließ sich hier nicht fernsteuern (C1-Spike, Edge-Teil). Die CI versucht es
-  zusätzlich auf einem Windows-Runner; dieses Ergebnis kommt aus dem PR.
+- Edge 158 ließ sich auf deinem Rechner nicht fernsteuern. Auf dem Windows-Runner der CI hat
+  die vollständige automatische Prüfung in Edge 158.0.4370.33 alle 12 Punkte bestanden. Diese
+  Prüfung von Hand ist deshalb **optional**: Sie bestätigt das Ergebnis auf deinem eigenen
+  Edge.
 - Das Neuladen der Erweiterung kann die Automatisierung in Chrome nicht prüfen: Chrome sperrt
   eine über DevTools geladene Erweiterung nach dem Neuladen. Deshalb gibt es Teil 2.
 
