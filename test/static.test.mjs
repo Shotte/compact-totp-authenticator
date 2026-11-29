@@ -72,8 +72,19 @@ test("release gate: 0.x shows the development notice (with the export-only recov
 });
 
 test("locales: identical keys, every referenced key exists", () => {
-  const en = json("_locales/en/messages.json"), de = json("_locales/de/messages.json");
-  assert.deepEqual(Object.keys(de).sort(), Object.keys(en).sort());
+  const en = json("_locales/en/messages.json");
+  // Every locale directory, so new languages (ROADMAP R1.7) are checked without a test change.
+  const locales = readdirSync(join(SRC, "_locales")).filter((l) => l !== "en");
+  assert.ok(locales.includes("de"), "German stays (DOK-002)");
+  for (const l of locales) {
+    const m = json(`_locales/${l}/messages.json`);
+    assert.deepEqual(Object.keys(m).sort(), Object.keys(en).sort(), `${l}: same keys as en`);
+    for (const [k, v] of Object.entries(m)) {
+      assert.ok(v.message.trim(), `${l}: ${k} not empty`);
+      assert.equal((v.message.match(/\$[A-Z]+\$/g) ?? []).sort().join(), (en[k].message.match(/\$[A-Z]+\$/g) ?? []).sort().join(), `${l}: placeholders ${k}`);
+      assert.deepEqual(Object.keys(v.placeholders ?? {}).sort(), Object.keys(en[k].placeholders ?? {}).sort(), `${l}: placeholder definitions ${k}`);
+    }
+  }
   const used = new Set();
   for (const [, src] of stripped) {
     for (const m of src.matchAll(/data-i18n="([^"]+)"/g)) used.add(m[1]);
@@ -83,9 +94,6 @@ test("locales: identical keys, every referenced key exists", () => {
   }
   used.add("extName").add("extDescription");
   for (const k of used) assert.ok(k in en, `missing locale key ${k}`);
-  for (const [k, v] of Object.entries(de)) {
-    assert.equal((v.message.match(/\$[A-Z]+\$/g) ?? []).sort().join(), (en[k].message.match(/\$[A-Z]+\$/g) ?? []).sort().join(), `placeholders ${k}`);
-  }
 });
 
 test("licensing: the package ships the root MIT LICENSE unchanged", () => {
