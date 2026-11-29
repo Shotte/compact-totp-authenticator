@@ -5,7 +5,7 @@ authorize a release. Signing and the listed AMO submission each need the operato
 approval (RELEASE.md §4, SIGNING.md §8).
 
 **Verdict (updated 2026-11-29): 1.0.0 released on AMO (listed), signed XPI verified. Tag and
-GitHub release pending the owner's approval.** Details, hashes and the owner's remaining actions:
+GitHub release: approved, created after this record (tag `v1.0.0` on `4de603d`).** Details, hashes and the owner's remaining actions:
 [RC-1.0.0.md](RC-1.0.0.md). Sections 1–9 are the original assessment from 2026-11-23.
 
 ## 0. Status update after the approvals
@@ -20,7 +20,7 @@ GitHub release pending the owner's approval.** Details, hashes and the owner's r
 | Debian 13, ESR 153 and ESR 140, by hand | **done with 0.9.6** (operator): ESR 153.7.0 L-1–L-28 PASS, ESR 140.17.0 E-1–E-16 PASS; real keyboard, Ctrl+Shift+2, Tab navigation, clipboard. A temporary focus anomaly under ESR 140 did not reproduce after reopening the popup. Not repeated with the 1.0.0 source; automated ESR 140 checks for 1.0.0 passed | [ABNAHME-LINUX-ESR.md](ABNAHME-LINUX-ESR.md) |
 | AMO material | **final, for approval**: screenshots from the 1.0.0 source, privacy text, permission reasons, reviewer notes, platforms, release notes | [AMO-LISTING.md](../../AMO-LISTING.md), CHANGELOG |
 | 1.0.0 release candidate | **prepared**: version 1.0.0, development notice removed, signing source `SHA256SUMS` `720557c2…` from `ea9f976`, re-prepared identically from `main` `4de603d` | [RC-1.0.0.md](RC-1.0.0.md) |
-| **1.0.0 signed listed, approved by Mozilla** | signed by the owner from `4de603d`. Mozilla approved it for public distribution (owner report, 2026-11-29). `b6d63835a4834f55a37a-1.0.0.xpi`, SHA-256 `9e966e681bb0b5df58a4c901de89d1b5343da44a3d5dba72fef08443a21f5178`, `verify:signed` 6/6. Tag and GitHub release pending owner approval | [RC-1.0.0.md](RC-1.0.0.md) §9 |
+| **1.0.0 signed listed, approved by Mozilla** | signed by the owner from `4de603d`. Mozilla approved it for public distribution (owner report, 2026-11-29). `b6d63835a4834f55a37a-1.0.0.xpi`, SHA-256 `9e966e681bb0b5df58a4c901de89d1b5343da44a3d5dba72fef08443a21f5178`, `verify:signed` 6/6. GitHub release (tag `v1.0.0` on `4de603d`) approved, separate from the AMO publication | [RC-1.0.0.md](RC-1.0.0.md) §9 |
 | **Icons (mandatory for 1.0.0)** | **done and visually accepted** (PR #47): shield with theme variants, gear. The release candidate lightens the light-theme glyph to `#7a7a85` because Firefox 161 uses it in the dark extensions menu | [icons-1.0.0](icons-1.0.0/README.md) |
 | Arrow-key navigation in the popup | enhancement for a later version, **not a 1.0.0 blocker**, not in the 1.0.0 milestone | #46 (operator suggestion from the 0.9.6 acceptance) |
 

@@ -2,8 +2,8 @@
 
 Status: **released on AMO (listed).** The owner approved the release and signed it listed
 from `4de603d`. Mozilla approved 1.0.0 for public distribution (owner report, 2026-11-29).
-The signed XPI is verified (§9). **Not tagged, no GitHub release yet**: that needs the owner's
-separate approval. Sections 1–8 are the candidate report from 2026-11-25.
+The signed XPI is verified (§9). The GitHub release (tag `v1.0.0`) follows this record; it
+is separate from the AMO publication. Sections 1–8 are the candidate report from 2026-11-25.
 
 ## 1. Commits
 
@@ -159,10 +159,19 @@ All of it is in [AMO-LISTING.md](../../AMO-LISTING.md):
 - Because the file is there, `check-release` on `dist/signing/1.0.0/source` now reports 26/28.
   The two failures are "only extension files" and "no hidden files", both for this file. Before
   signing the same folder had 28/28.
-- The file was left in place, so the signed source is not changed.
+- **Removed on 2026-11-29** with the owner's approval. Before removal: 148 bytes, written
+  2026-11-25 21:23 (the signing run), SHA-256
+  `45e72e3d935e10827bb9d2c6acbb504be70bc16dbbc6be7d99bd0868886adeb4`, `channel` `listed`.
+- After removal:
+  - the 29 source files still match `SHA256SUMS`;
+  - `check-release` on the source: 28/28;
+  - `verify:signed`: 6/6.
 
 **AMO status**, per the owner: approved for public distribution. The listing URL and the
 review details were not checked by me.
 
-**Remaining:** tag `v1.0.0` on `4de603d` and the GitHub release with this XPI, each after the
-owner's approval.
+**Publication.** These are two separate things:
+- the **AMO listing**, published by Mozilla. This is the distribution channel, with
+  Mozilla-managed updates;
+- the **GitHub release**, the tag `v1.0.0` on `4de603d` with this signed XPI attached. It is only
+  an archive and download copy, and it is created after this record.
