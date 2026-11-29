@@ -152,6 +152,17 @@ derived key is persisted.
 **Recommendation:** prototype B and A in 1.1-B, with A as the safe fallback. The decision comes
 after the prototype and a check of the Chrome Web Store policy.
 
+**Binding constraints (owner decision, 2026-11-29):**
+- The Chromium session-key architecture is **undecided**.
+- Chrome `storage.session` must not be assumed to keep non-extractable `CryptoKey` objects.
+- Service-worker termination must be handled safely: a terminated worker means a locked vault,
+  never a silent failure.
+- Offscreen documents may be used only for a genuinely supported API purpose. No misleading
+  `reason` to keep a key alive.
+- **No Chromium release** until a secure, reliable and policy-compliant solution is
+  demonstrated.
+- No exportable session key and no persistently decrypted vault, on any target.
+
 ## 7. Recommended architecture
 
 ```
@@ -276,7 +287,8 @@ scripts/build.mjs            (new) dist/firefox (= today's package) and dist/chr
    translation), and who reviews them.
 6. **Export on Android:** add the `downloads` permission only if the device test shows
    `<a download>` fails (new permission, needs approval).
-7. **Roadmap list of 24:** confirm nothing is missing (ROADMAP.md, open point).
+7. **Roadmap list:** resolved. The owner confirmed that all 32 requirements (R1.1–RF.1) stay
+   tracked.
 8. **#24:** update it for the WebDAV-first priority when 1.2 starts.
 
 ## 11. Early blockers and risks

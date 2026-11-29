@@ -84,9 +84,7 @@ permission, privacy and threat-model approval before implementation.
 | #31 | Browser check C4-6: intermittent seeding conflict on Windows CI | 1.1 test matrix (R1.11); not a feature |
 | #46 | Arrow-key navigation in the TOTP popup | 1.3 (R3.3) |
 
-## Open point
+## Tracking
 
-The owner's request names "24 previously discussed roadmap requirements". This document lists
-the 32 items of the approved version allocation (R1.1–RF.1). The separate list of 24 is not
-in the repository or in this request. **The owner should confirm that nothing from it is
-missing.**
+All 32 requirements (R1.1–RF.1) stay tracked. The owner confirmed this on 2026-11-29; it
+replaces the earlier reference to "24 previously discussed requirements".
