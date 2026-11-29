@@ -6,7 +6,7 @@ distribution release.
 
 ## 1.0.0 – 2026-11-29
 
-First public release, listed on addons.mozilla.org (Mozilla-managed updates). Signed XPI SHA-256
+First public release, listed on addons.mozilla.org: <https://addons.mozilla.org/firefox/addon/compact-totp-authenticator/> (Mozilla-managed updates). Signed XPI SHA-256
 `9e966e681bb0b5df58a4c901de89d1b5343da44a3d5dba72fef08443a21f5178`.
 
 **Compact TOTP Authenticator 1.0.0**: a compact, offline TOTP authenticator for Firefox.

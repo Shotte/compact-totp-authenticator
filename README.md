@@ -12,9 +12,12 @@ continuation of the original extension.
 
 ## Status
 
-**Development build (0.x) – not ready for production use.** Accounts are stored encrypted
-under a master password. If the master password is forgotten, the accounts can only be
-restored from an export made before. User guide: [docs/USER-GUIDE.md](docs/USER-GUIDE.md);
+**Version 1.0.0 is released.** Install it from addons.mozilla.org:
+<https://addons.mozilla.org/firefox/addon/compact-totp-authenticator/>. Firefox installs updates automatically. The same Mozilla-signed file is attached to
+the [GitHub release](https://github.com/Shotte/compact-totp-authenticator/releases/tag/v1.0.0).
+
+Accounts are stored encrypted under a master password. If the master password is forgotten,
+the accounts can only be restored from an export made before. User guide: [docs/USER-GUIDE.md](docs/USER-GUIDE.md);
 release preparation: [docs/SIGNING.md](docs/SIGNING.md), [CHANGELOG.md](CHANGELOG.md).
 
 Platform: Firefox for desktop (Windows, macOS, Linux), version 140 or newer. Firefox for

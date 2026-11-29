@@ -13,6 +13,7 @@ accounts only.
 | Add-on ID | `{f587432b-b553-483e-b08d-4feac6378113}` |
 | License | MIT (AMO: "The MIT License") |
 | Categories | Privacy & Security |
+| Public listing | <https://addons.mozilla.org/firefox/addon/compact-totp-authenticator/> (slug `compact-totp-authenticator`, set by the operator after the 1.0.0 approval; first assigned automatically as `b6d63835a4834f55a37a`) |
 | Homepage / support site | https://github.com/Shotte/compact-totp-authenticator |
 | Support e-mail | operator decision; optional, the issue tracker is the support channel |
 | Source code | public repository above; unminified, no build step, so no source upload |

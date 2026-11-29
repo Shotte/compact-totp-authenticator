@@ -8,10 +8,8 @@ German and English and follows Firefox's language.
 
 Requirements: Firefox 140 or newer (desktop; current release or ESR).
 
-1. Download the signed `.xpi` file from the release page named in the release notes. Only
-   use files from that page.
-2. Install it in Firefox: open the file, or about:addons → gear → "Install Add-on From
-   File…". Confirm the permissions:
+1. Open the add-on page on addons.mozilla.org: <https://addons.mozilla.org/firefox/addon/compact-totp-authenticator/>.
+2. Click "Add to Firefox" and confirm the permissions:
    - store data;
    - set alarms for the auto-lock;
    - access the current tab only when you click the toolbar button, used to highlight the
@@ -84,7 +82,7 @@ without one.
 
 ## 5. Updates and recovery
 
-- **Updates:** the public version from addons.mozilla.org updates automatically through
+- **Updates:** the public version from [addons.mozilla.org](https://addons.mozilla.org/firefox/addon/compact-totp-authenticator/) updates automatically through
   Firefox like other add-ons (RELEASE.md §4). Your encrypted data, settings and account
   order are kept. After an update, unlock with your usual master password. Make a fresh
   encrypted export before major updates anyway.
