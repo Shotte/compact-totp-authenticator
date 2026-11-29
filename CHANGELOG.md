@@ -4,10 +4,10 @@ Version numbers: numeric `major.minor.patch`. Each version can be signed by AMO 
 0.9.x is reserved for the signed update test builds (docs/SIGNING.md); 1.0.0 is the first
 distribution release.
 
-## 1.0.0 – release candidate (not released)
+## 1.0.0 – 2026-11-29
 
-Release candidate for the operator's approval. Not signed, not submitted. The date is set on
-release.
+First public release, listed on addons.mozilla.org (Mozilla-managed updates). Signed XPI SHA-256
+`9e966e681bb0b5df58a4c901de89d1b5343da44a3d5dba72fef08443a21f5178`.
 
 **Compact TOTP Authenticator 1.0.0**: a compact, offline TOTP authenticator for Firefox.
 It is an independent project and not the original "Authenticator" extension.

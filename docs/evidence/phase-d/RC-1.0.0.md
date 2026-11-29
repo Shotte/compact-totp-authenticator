@@ -1,8 +1,9 @@
 # CTA 1.0.0 release candidate
 
-Status: **release candidate, prepared 2026-11-25. Not signed, not submitted, not tagged.**
-It needs the owner's review and explicit approval of this candidate (RELEASE.md §5,
-SIGNING.md §8). A green CI does not authorize a release.
+Status: **released on AMO (listed).** The owner approved the release and signed it listed
+from `4de603d`. Mozilla approved 1.0.0 for public distribution (owner report, 2026-11-29).
+The signed XPI is verified (§9). The GitHub release (tag `v1.0.0`) follows this record; it
+is separate from the AMO publication. Sections 1–8 are the candidate report from 2026-11-25.
 
 ## 1. Commits
 
@@ -132,3 +133,45 @@ All of it is in [AMO-LISTING.md](../../AMO-LISTING.md):
    icon and listing preview there.
 4. After signing: `verify:signed`, then tag and GitHub release with the signed XPI (RELEASE.md §5),
    each only with your approval.
+
+## 9. Signed release verification (2026-11-29)
+
+| Item | Result |
+|---|---|
+| Signed file | `dist/signing/1.0.0/signed/b6d63835a4834f55a37a-1.0.0.xpi` (83,732 bytes; local, git-ignored) |
+| SHA-256 | `9e966e681bb0b5df58a4c901de89d1b5343da44a3d5dba72fef08443a21f5178`, the value the owner gave for the downloaded file |
+| `node scripts/verify-signed.mjs <xpi> dist/signing/1.0.0` | **6/6 OK** |
+| XPI contents | 34 entries: the 29 source files and the 5 AMO signature files (`META-INF/cose.manifest`, `cose.sig`, `manifest.mf`, `mozilla.rsa`, `mozilla.sf`). Nothing missing, nothing else |
+| Manifest in the XPI | ID `{f587432b-b553-483e-b08d-4feac6378113}`, version `1.0.0`, `strict_min_version` 140.0, no maximum, no `update_url` |
+| Platforms and data | only `gecko` (desktop), `data_collection_permissions` `none` |
+| Permissions | `storage`, `alarms`, `activeTab`; optional `idle`. No host permissions, no content scripts |
+| Other manifest content | icons (shield, theme variants), command Ctrl+Shift+2. No `devNotice` in any file |
+| Frozen source | every file in `dist/signing/1.0.0/source` matches `SHA256SUMS` (SHA-256 of the list `720557c2a9be9c013ffbe5a286253334861f850d2770d809d923b27c25001351`). The 28 files other than the manifest are byte-identical to `git show 4de603d:src/<file>` |
+| Previously signed XPIs | full SHA-256 unchanged and equal to the recorded values: 0.9.0 `80e49997…`, 0.9.1 `ddf8e260…`, 0.9.2 `05bc5fbc…`, 0.9.3 `19e99eb0…`, 0.9.4 `acc46d30…`, 0.9.5 `794d89fd…`, 0.9.6 `c7000043…` |
+| `main` | `4de603d`, the approved release commit; working tree clean; CI run 45692691601 8/8 green |
+| Checks on `main` | `npm test` 254/254 PASS; lint 0 errors (1 accepted desktop-only Android note); `check-release` on `src` 28/28 |
+
+**Note: `.amo-upload-uuid` in the source folder.**
+- `web-ext sign` writes this file into the source folder during the upload, as
+  `uploadUuidFile` in `web-ext/lib/cmd/sign.js`. It holds the keys `channel`, `uploadUuid` and
+  `xpiCrcHash`; no credentials.
+- It is **not** in the signed XPI, and `verify:signed` passes.
+- Because the file is there, `check-release` on `dist/signing/1.0.0/source` now reports 26/28.
+  The two failures are "only extension files" and "no hidden files", both for this file. Before
+  signing the same folder had 28/28.
+- **Removed on 2026-11-29** with the owner's approval. Before removal: 148 bytes, written
+  2026-11-25 21:23 (the signing run), SHA-256
+  `45e72e3d935e10827bb9d2c6acbb504be70bc16dbbc6be7d99bd0868886adeb4`, `channel` `listed`.
+- After removal:
+  - the 29 source files still match `SHA256SUMS`;
+  - `check-release` on the source: 28/28;
+  - `verify:signed`: 6/6.
+
+**AMO status**, per the owner: approved for public distribution. The listing URL and the
+review details were not checked by me.
+
+**Publication.** These are two separate things:
+- the **AMO listing**, published by Mozilla. This is the distribution channel, with
+  Mozilla-managed updates;
+- the **GitHub release**, the tag `v1.0.0` on `4de603d` with this signed XPI attached. It is only
+  an archive and download copy, and it is created after this record.
