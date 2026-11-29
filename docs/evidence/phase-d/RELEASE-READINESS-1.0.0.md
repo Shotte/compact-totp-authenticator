@@ -4,8 +4,8 @@ Status: read-only assessment, 2026-11-23. **Not a release authorization.** A gre
 authorize a release. Signing and the listed AMO submission each need the operator's explicit
 approval (RELEASE.md §4, SIGNING.md §8).
 
-**Verdict (updated 2026-11-25, evening): release candidate prepared, waiting for the owner's
-review and explicit approval.** Details, hashes and the owner's remaining actions:
+**Verdict (updated 2026-11-29): 1.0.0 released on AMO (listed), signed XPI verified. Tag and
+GitHub release pending the owner's approval.** Details, hashes and the owner's remaining actions:
 [RC-1.0.0.md](RC-1.0.0.md). Sections 1–9 are the original assessment from 2026-11-23.
 
 ## 0. Status update after the approvals
@@ -19,7 +19,8 @@ review and explicit approval.** Details, hashes and the owner's remaining action
 | Signed 0.9.6 test build | **signed (unlisted) and accepted on Windows**, 2026-11-24, Firefox 160.0.1. Source `d297a47`, SHA-256 `c7000043e886da55e43f347f0a4af3bd724ae8908fb80cba1d223b6d6e8cd48f`, `verify:signed` 6/6 | automated: [signed-update-0.9.6](signed-update-0.9.6/README.md) (update 11 PASS + 1 NOT_TESTED by design, 12/12 with a custom shortcut; suite de/en 110 PASS, 0 FAIL each). Operator: [ABNAHME-0.9.6.md](ABNAHME-0.9.6.md), all executed checks PASS; screenshots reviewed in chat, not committed |
 | Debian 13, ESR 153 and ESR 140, by hand | **done with 0.9.6** (operator): ESR 153.7.0 L-1–L-28 PASS, ESR 140.17.0 E-1–E-16 PASS; real keyboard, Ctrl+Shift+2, Tab navigation, clipboard. A temporary focus anomaly under ESR 140 did not reproduce after reopening the popup. Not repeated with the 1.0.0 source; automated ESR 140 checks for 1.0.0 passed | [ABNAHME-LINUX-ESR.md](ABNAHME-LINUX-ESR.md) |
 | AMO material | **final, for approval**: screenshots from the 1.0.0 source, privacy text, permission reasons, reviewer notes, platforms, release notes | [AMO-LISTING.md](../../AMO-LISTING.md), CHANGELOG |
-| 1.0.0 release candidate | **prepared**: version 1.0.0, development notice removed, signing source `SHA256SUMS` `720557c2…` from `ea9f976` | [RC-1.0.0.md](RC-1.0.0.md) |
+| 1.0.0 release candidate | **prepared**: version 1.0.0, development notice removed, signing source `SHA256SUMS` `720557c2…` from `ea9f976`, re-prepared identically from `main` `4de603d` | [RC-1.0.0.md](RC-1.0.0.md) |
+| **1.0.0 signed listed, approved by Mozilla** | signed by the owner from `4de603d`. Mozilla approved it for public distribution (owner report, 2026-11-29). `b6d63835a4834f55a37a-1.0.0.xpi`, SHA-256 `9e966e681bb0b5df58a4c901de89d1b5343da44a3d5dba72fef08443a21f5178`, `verify:signed` 6/6. Tag and GitHub release pending owner approval | [RC-1.0.0.md](RC-1.0.0.md) §9 |
 | **Icons (mandatory for 1.0.0)** | **done and visually accepted** (PR #47): shield with theme variants, gear. The release candidate lightens the light-theme glyph to `#7a7a85` because Firefox 161 uses it in the dark extensions menu | [icons-1.0.0](icons-1.0.0/README.md) |
 | Arrow-key navigation in the popup | enhancement for a later version, **not a 1.0.0 blocker**, not in the 1.0.0 milestone | #46 (operator suggestion from the 0.9.6 acceptance) |
 
