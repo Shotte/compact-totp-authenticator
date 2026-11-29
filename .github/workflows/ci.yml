@@ -108,11 +108,15 @@ jobs:
           esac
           "$FF" --version
       - run: node test/browser/run-browser-tests.mjs
-      # C6.2: local unsigned upgrade through the AddonManager update path. Needs a Firefox that
-      # honours xpinstall.signatures.required=false (ESR); not a signed-update test.
-      - name: Extension update test (unsigned, AddonManager update path)
+      # C6.2 / 1.1: upgrade from the released 1.0.0 source (tag v1.0.0) to the current src/
+      # through the AddonManager update path. Needs a Firefox that honours
+      # xpinstall.signatures.required=false (ESR); not a signed-update test.
+      - name: Fetch the v1.0.0 tag (release base for the update test)
         if: matrix.firefox == 'esr-latest'
-        run: node test/browser/update-test.mjs
+        run: git fetch --no-tags --depth=1 origin +refs/tags/v1.0.0:refs/tags/v1.0.0
+      - name: Extension update test 1.0.0 -> current (unsigned, AddonManager update path)
+        if: matrix.firefox == 'esr-latest'
+        run: node test/browser/update-test.mjs --old-ref v1.0.0
       - name: Upload browser test results
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -124,7 +128,7 @@ jobs:
 
   # 1.1-B1: Chromium build (Chrome >= 148, Edge) in the real toolbar popup, visible window on the
   # Windows runner: unlock, reopen, manual lock, forced and unexpected worker termination,
-  # stale metadata, browser restart (Chrome --quick without the long auto-lock waits; Edge in full). Edge is
+  # stale metadata, reload, browser restart, auto-lock periods (full run, about 15 min). Edge is
   # informational while its automation is investigated (it may ignore the DevTools pipe).
   chromium:
     name: chromium (windows-latest, ${{ matrix.browser }})
@@ -132,9 +136,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Chrome: --quick in CI (the full run with the auto-lock waits is local evidence).
-          # Edge: the full run, because it cannot be automated on the operator's machine.
-          - { browser: chrome, bin: "C:/Program Files/Google/Chrome/Application/chrome.exe", mode: "--quick", informational: false }
+          # Both run the full 12 checks, including the 90 s, 1 min and 3 min auto-lock periods.
+          - { browser: chrome, bin: "C:/Program Files/Google/Chrome/Application/chrome.exe", mode: "", informational: false }
           - { browser: edge, bin: "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", mode: "", informational: true }
     runs-on: windows-latest
     timeout-minutes: 30

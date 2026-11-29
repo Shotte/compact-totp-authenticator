@@ -20,6 +20,7 @@ export function createSessionStore({ storage, ping, now = Date.now, timers = glo
   let seq = 0;
   let timer = null;
   let deadline = 0;
+  let added = null; // keys registered by the set() in progress, released if it fails
   const stats = { instance, ticks: 0, starts: 0, stops: 0, lastTick: null };
 
   // A new worker has no keys: whatever the previous instance left is stale. Every operation
@@ -29,9 +30,13 @@ export function createSessionStore({ storage, ping, now = Date.now, timers = glo
   const isKey = (v) => typeof CryptoKey !== "undefined" && v instanceof CryptoKey;
   const isPlain = (v) => v !== null && typeof v === "object" && Object.getPrototypeOf(v) === Object.prototype;
   function toStorage(v, used) {
+    // Fail closed rather than hold or persist key material: an exportable key is refused, and
+    // binary values never reach storage (the service stores base64 text only).
+    if (isKey(v) && v.extractable) throw new TypeError("session store: exportable keys are refused");
+    if (ArrayBuffer.isView(v) || v instanceof ArrayBuffer) throw new TypeError("session store: binary values are refused");
     if (isKey(v)) {
       let id = ids.get(v);
-      if (!id) { id = `${instance}:${++seq}`; ids.set(v, id); keys.set(id, v); }
+      if (!id) { id = `${instance}:${++seq}`; ids.set(v, id); keys.set(id, v); added?.push([v, id]); }
       used.add(id);
       return { $memKey: id };
     }
@@ -76,8 +81,15 @@ export function createSessionStore({ storage, ping, now = Date.now, timers = glo
     async set(items) {
       await ready;
       const used = new Set();
-      const out = toStorage(items, used);
-      await storage.set(out);
+      added = [];
+      let out;
+      try {
+        out = toStorage(items, used);
+        await storage.set(out);
+      } catch (e) {
+        for (const [k, id] of added) { keys.delete(id); ids.delete(k); }
+        throw e;
+      } finally { added = null; }
       if ("session" in items) {
         // Only keys referenced by the new session record stay; dropped ones are released.
         for (const id of [...keys.keys()]) if (!used.has(id)) keys.delete(id);

@@ -44,6 +44,11 @@ the same bytes in both packages.
 The same goes for the replace key of the checked restore (#25 V2): it lives in memory only and
 is released when the replacement ends or the session is locked.
 
+Guards: the store **refuses an exportable `CryptoKey`** and any binary value
+(`ArrayBuffer`/typed array) with an error, writes nothing and keeps nothing. A static test
+forbids key export or wrapping, IndexedDB, Web Storage, `storage.local/sync`, network APIs,
+offscreen documents, `eval` and logging in the adapter.
+
 ### Keepalive
 
 - **API:** `browser.runtime.getPlatformInfo()`, every 20 seconds.

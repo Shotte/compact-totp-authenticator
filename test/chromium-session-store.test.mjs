@@ -104,6 +104,29 @@ test("removing other keys keeps the session; a dropped replace key is released",
   assert.deepEqual((await store.get("pendingReplace")), {});
 });
 
+test("fail closed: an exportable key or binary data is refused and nothing is written", async () => {
+  const storage = jsonStorage();
+  const store = createSessionStore({ storage, ping: () => {}, now: () => 0, timers: fakeTimers(), instance: "w1" });
+  const exportable = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, true, ["encrypt", "decrypt"]);
+  await assert.rejects(store.set({ session: { key: exportable, timeoutMs: 1, lastActivity: 0, deadline: 1 } }), /exportable keys are refused/);
+  await assert.rejects(store.set({ session: { key: await aesKey(), raw: new Uint8Array([1, 2]) } }), /binary values are refused/);
+  await assert.rejects(store.set({ pendingReplace: { iv: new ArrayBuffer(12) } }), /binary values are refused/);
+  assert.deepEqual(storage.raw(), {});
+  assert.equal(store.stats().keysInMemory, 0);
+});
+
+test("static: the Chromium adapter has no path to persist or export key material", async () => {
+  const { readFileSync, readdirSync } = await import("node:fs");
+  const dir = new URL("../platforms/chromium/platform/", import.meta.url);
+  for (const f of readdirSync(dir)) {
+    const src = readFileSync(new URL(f, dir), "utf8").replace(/^\s*\/\/.*$/gm, "");
+    for (const banned of [/exportKey|wrapKey|unwrapKey/, /indexedDB|localStorage|sessionStorage|caches\./, /storage\.(local|sync|managed)/,
+      /\bfetch\(|XMLHttpRequest|WebSocket|sendBeacon/, /offscreen/, /\beval\(|new Function/, /console\./]) {
+      assert.doesNotMatch(src, banned, `${f}: ${banned}`);
+    }
+  }
+});
+
 test("an expired or missing deadline never starts a keepalive", async () => {
   const timers = fakeTimers();
   const store = createSessionStore({ storage: jsonStorage(), ping: () => {}, now: () => 100, timers, instance: "w1" });

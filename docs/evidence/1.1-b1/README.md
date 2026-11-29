@@ -6,10 +6,11 @@ Design: [PLATFORMS.md](../../PLATFORMS.md). Synthetic data only, throwaway profi
 | # | Check | Result | Evidence |
 |---|---|---|---|
 | **Firefox (1.0 behaviour)** | | | |
-| F1 | Unit, static, crypto, portability and release-script tests (`npm test`) | PASS, 266/266 locally | includes new tests: build targets, Chromium store, service on the Chromium store, locale completeness |
+| F1 | Unit, static, crypto, portability and release-script tests (`npm test`) | PASS, 268/268 locally | includes new tests: build targets, Chromium store, service on the Chromium store, locale completeness |
 | F2 | Lint (`web-ext lint`), `check-release` on `src/` | PASS: 0 errors (1 accepted desktop-only note); 28/28 | – |
 | F3 | Firefox package = `src/` byte for byte; shared files identical in both packages | PASS | `test/build-targets.test.mjs` |
-| F4 | Firefox browser suite (release, ESR 140, ESR latest; Windows, macOS, Linux) and the unsigned update test | CI on the draft PR | PR checks |
+| F4 | Firefox browser suite (release, ESR 140, ESR latest; Windows, macOS, Linux) | CI on the draft PR | PR checks |
+| F6 | **Update 1.0.0 → 1.1 from the released source:** the old package is built from tag `v1.0.0`, the new one from the current `src/`; real AddonManager update path (unsigned) | **PASS, 10/12**: U-S3 and U-signed are NOT_TESTED by design. Firefox ESR 153.8.0, Windows, local. CI runs the same in the `esr-latest` job | [update-results-from-release.json](update-results-from-release.json) |
 | F5 | Extension ID, vault v1, cta-export v1 unchanged | PASS: no change to `lib/`, manifest or formats | diff |
 | **Chrome 158.0.8127.38, real toolbar popup** ([chromium-check-chrome-158.0.8127.38.json](chromium-check-chrome-158.0.8127.38.json)) | | | |
 | K0 | Unlock in the popup; `storage.session` holds JSON metadata with a key marker only | PASS | |
@@ -21,10 +22,12 @@ Design: [PLATFORMS.md](../../PLATFORMS.md). Synthetic data only, throwaway profi
 | P6 | Forced worker termination: locked; stale metadata existed before the restart | PASS | |
 | P7 | Stale or forged session metadata after a restart never unlocks (popup and `getCodes`) | PASS | |
 | P8 | Unexpected worker shutdown (worker target closed): locked | PASS | |
-| P9 | Extension reload: locked, vault kept | PASS in the full run (`runtime.reload`). In two earlier quick runs Chrome blocked the DevTools-loaded extension after the reload (harness limit); manual check C-1 in [ABNAHME-EDGE.md](ABNAHME-EDGE.md) | |
+| P9 | Extension reload: locked, vault kept | PASS in the full run (`runtime.reload`). In some quick runs Chrome blocked the DevTools-loaded extension after the reload (a harness limit, reported as NOT_TESTED then). The reload through `chrome://extensions` is covered by the owner's M-6 (C-1) | |
 | P10 | Browser restart (same profile): locked, vault kept | PASS | |
 | P11 | After the restart: unlock in the popup works | PASS | |
 | K1 | Cost of one keepalive call (`runtime.getPlatformInfo`) | INFO: 0.117 ms (mean of 200). At most 180 calls per hour while unlocked; worker heap about 0.9–1.5 MB | |
+| **Owner-reported manual acceptance, Chrome 158.0.8127.38, commit `ba55c62`** ([ABNAHME-CHROME.md](ABNAHME-CHROME.md)) | | | |
+| M-1–M-8 | Unlock and lock in the popup, reopen after 20 s and 90 s, auto-lock 1 min, manual lock, reload through `chrome://extensions` (C-1), browser restart, Ctrl+Shift+2 | **PASS, 8/8 (owner report, 2026-11-29)** | not an automated run; no screenshots in the repository |
 | **Export exchange** ([export-exchange.json](export-exchange.json)) | | | |
 | X0 | Chrome and Firefox write the same format | PASS: `cta-export` v1 | |
 | X1 | Chrome export → Firefox: check, preview, replace, codes | PASS | Firefox 161.0 |
@@ -36,6 +39,7 @@ Design: [PLATFORMS.md](../../PLATFORMS.md). Synthetic data only, throwaway profi
 | N1 | Brave, Vivaldi, Opera (best effort) | NOT_TESTED | – |
 | N2 | macOS and Linux Chrome | NOT_TESTED (local and CI runs are Windows) | – |
 | N3 | Chrome Web Store review of the keepalive | NOT_TESTED: policy uncertainty, PLATFORMS.md | – |
+| S1 | The Chromium adapter refuses exportable keys and binary values (nothing written, nothing kept); no export/wrap, IndexedDB, Web Storage, `storage.local/sync`, network, offscreen, eval or console in the adapter | PASS (unit and static tests) | `test/chromium-session-store.test.mjs` |
 | N4 | Firefox for Android, touch layout, new languages | out of scope for 1.1-B1 | – |
 
 Method notes:

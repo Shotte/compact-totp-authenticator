@@ -10,6 +10,11 @@
 //   Nightly); release Firefox refuses and the script reports NOT_TESTED. U-signed stays
 //   NOT_TESTED.
 //
+// RELEASED BASE (--old-ref <git ref>, 1.1): like UNSIGNED, but the old package is built from
+//   the src/ of that ref (for example v1.0.0, the released source) at version 1.0.0, and the
+//   new one from the current src/ at 1.1.0. This is the 1.0.0 -> 1.1 upgrade path of the code
+//   (unsigned; the signed path needs the AMO-signed builds).
+//
 // SIGNED (--old <signed.xpi> --new <signed.xpi>, Phase D3): the two AMO-signed builds are used
 //   as they are, signature checks stay ON (release Firefox works), and both builds must
 //   report a signed state. Only in this mode can U-signed become PASS. Both builds must carry
@@ -49,6 +54,7 @@ const arg = (name) => { const i = argv.indexOf(name); return i >= 0 ? argv[i + 1
 const SIGNED_OLD = arg("--old"), SIGNED_NEW = arg("--new");
 const SIGNED = !!(SIGNED_OLD && SIGNED_NEW);
 const CUSTOM = arg("--custom-shortcut");
+const OLD_REF = arg("--old-ref");
 const NATIVE = process.platform === "win32" && process.env.MOZ_HEADLESS !== "1";
 const FIREFOX = arg("--firefox") ?? process.env.FIREFOX_BIN
   ?? { win32: "C:/Program Files/Mozilla Firefox/firefox.exe", darwin: "/Applications/Firefox.app/Contents/MacOS/firefox", linux: "firefox" }[process.platform];
@@ -70,9 +76,20 @@ const notTested = (id, name, reason) => { results.push({ id, name, verdict: "NOT
 // 1. Packages: unsigned mode builds both from src/ with the test update_url; signed mode uses
 //    the given signed XPIs unchanged.
 const work = mkdtempSync(join(tmpdir(), "cta-update-"));
-function build(version) {
+// The src/ of a git ref (tag or commit), extracted with git archive; never the working tree.
+function srcOfRef(ref) {
+  const tarFile = join(work, "ref.tar"), dir = join(work, "ref");
+  mkdirSync(dir, { recursive: true });
+  const a = spawnSync("git", ["archive", "--format=tar", "-o", tarFile, ref, "src"], { cwd: root, encoding: "utf8" });
+  if (a.status !== 0) throw new Error(`git archive ${ref}: ${a.stderr}`);
+  // Relative paths: GNU tar (Git for Windows) reads "C:" in an absolute path as a remote host.
+  const x = spawnSync("tar", ["-xf", "ref.tar", "-C", "ref"], { cwd: work, encoding: "utf8" });
+  if (x.status !== 0) throw new Error(`tar: ${x.stderr}`);
+  return join(dir, "src");
+}
+function build(version, from = join(root, "src")) {
   const dir = join(work, `src-${version}`);
-  cpSync(join(root, "src"), dir, { recursive: true });
+  cpSync(from, dir, { recursive: true });
   const m = JSON.parse(readFileSync(join(dir, "manifest.json"), "utf8"));
   m.version = version;
   m.browser_specific_settings.gecko.update_url = UPDATE_URL;
@@ -84,10 +101,11 @@ function build(version) {
   if (r.status !== 0) throw new Error(`web-ext build ${version}: ${r.stderr || r.stdout}`);
   return join(out, name);
 }
-const OLD = SIGNED ? resolve(SIGNED_OLD) : build("0.1.0");
-const NEW = SIGNED ? resolve(SIGNED_NEW) : build("0.1.1");
+const [OLD_V, NEW_V] = OLD_REF ? ["1.0.0", "1.1.0"] : ["0.1.0", "0.1.1"];
+const OLD = SIGNED ? resolve(SIGNED_OLD) : build(OLD_V, OLD_REF ? srcOfRef(OLD_REF) : undefined);
+const NEW = SIGNED ? resolve(SIGNED_NEW) : build(NEW_V);
 const newBytes = readFileSync(NEW);
-let OLD_VERSION = SIGNED ? null : "0.1.0", NEW_VERSION = SIGNED ? null : "0.1.1"; // signed: read from the XPIs below
+let OLD_VERSION = SIGNED ? null : OLD_V, NEW_VERSION = SIGNED ? null : NEW_V; // signed: read from the XPIs below
 
 // 2. HTTPS update server: a test CA made for this run signs a server certificate for
 //    127.0.0.1 (Firefox refuses a CA certificate used directly as the server certificate).
@@ -184,7 +202,8 @@ async function codesMatch() {
   return { ok: bad.length === 0 && r.result.codes.length === ACCOUNTS.length, count: r.result.codes.length, mismatches: bad };
 }
 
-const evidence = { startedAt: new Date().toISOString(), kind: SIGNED ? "signed update via the AddonManager update path (signature checks on)" : "local unsigned upgrade via the AddonManager update path (not a signed update)" };
+const evidence = { startedAt: new Date().toISOString(), kind: SIGNED ? "signed update via the AddonManager update path (signature checks on)" : "local unsigned upgrade via the AddonManager update path (not a signed update)",
+  ...(OLD_REF ? { oldSource: `src/ of git ref ${OLD_REF}`, newSource: "current src/" } : {}) };
 try {
   const s = await call("session.new", { capabilities: {} });
   evidence.browser = { version: s.capabilities.browserVersion, platform: s.capabilities.platformName };
@@ -375,7 +394,7 @@ try {
 evidence.results = results;
 mkdirSync(OUT, { recursive: true });
 evidence.customShortcut = CUSTOM ?? null;
-writeFileSync(join(OUT, CUSTOM ? "update-results-custom-shortcut.json" : "update-results.json"), JSON.stringify(evidence, null, 2));
+writeFileSync(join(OUT, CUSTOM ? "update-results-custom-shortcut.json" : OLD_REF ? "update-results-from-release.json" : "update-results.json"), JSON.stringify(evidence, null, 2));
 const n = (v) => results.filter((r) => r.verdict === v).length;
 console.log(`${n("PASS")}/${results.length} passed, ${n("NOT_TESTED")} not tested, ${n("FAIL")} failed`);
 process.exitCode = n("FAIL") ? 1 : 0;
