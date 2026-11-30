@@ -380,13 +380,27 @@ try {
     console.log(`INFO       A-launch ${used} taps reached: ${reached}`);
     // A-touch: one real tap on the row in the overlay, found by its accessible name; the page's
     // live region must announce "Code copied" (copy succeeded in the page).
+    // Run 46504213213: the sr-only live region is not in the uiautomator dump and the 1 s check
+    // mark is gone before a dump finishes, so the page state is read through BiDi instead.
     if (!row) notTested("A-touch", "one tap on a row of the real popup overlay copies its code", "popup overlay not reached");
     else {
+      const { contexts } = await call("browsingContext.getTree", {});
+      const overlay = contexts.find((c) => c.url === BASE + "popup/popup.html" && c.context !== popCtx)?.context ?? null;
+      const clipWindow = () => /ClipboardOverlay/.test(adb("shell", "dumpsys", "window", "windows"));
+      const clipBefore = clipWindow();
       tapNode(row);
-      let announced = null;
-      for (let i = 0; i < 8 && !announced; i++) { await sleep(150); announced = uiNodes().find((n) => n.text === "Code copied" || n.text === "Copying failed")?.text ?? null; }
+      let clipAfter = false;
+      for (let i = 0; i < 10 && !clipAfter; i++) { await sleep(200); clipAfter = clipWindow(); }
       shot("overlay-after-tap");
-      record("A-touch", "one tap on a row of the real popup overlay (found by its accessible name) copies its code", announced === "Code copied", { announced });
+      if (!overlay) notTested("A-touch", "one tap on a row of the real popup overlay copies its code", "the overlay document is not a BiDi browsing context; page state not readable");
+      else {
+        const state = await evalIn(overlay, `Promise.resolve({ announced: document.getElementById("announce").textContent })`).catch((e) => ({ error: e.message }));
+        record("A-touch", "one tap on a row of the real popup overlay (found by its accessible name) copies its code (page announces \"Code copied\")", state.announced === "Code copied", state);
+      }
+      // System evidence of a clipboard write (Android 13+ shows its copy preview window); the value
+      // itself is not read (no extra permission or service access).
+      results.checks.push({ id: "A-clipboard-write", name: "Android clipboard preview window appeared after the tap", verdict: "INFO", details: { before: clipBefore, after: clipAfter } });
+      console.log(`INFO       A-clipboard-write preview window before ${clipBefore}, after ${clipAfter}`);
     }
   } catch (e) { results.checks.push({ id: "A-launch", name: "launch path", verdict: "INFO", details: { error: e.message } }); }
   if (!results.checks.some((c) => c.id === "A-touch")) notTested("A-touch", "one tap on a row of the real popup overlay copies its code", "launch path failed");
