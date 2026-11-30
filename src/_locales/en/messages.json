@@ -860,5 +860,77 @@
   },
   "previousAgeNote": {
     "message": "Note: Your previous vault state is more than 30 days old. You can still restore or delete it if you no longer need it."
+  },
+  "qrTitle": {
+    "message": "Add from QR code"
+  },
+  "qrIntro": {
+    "message": "Scan the QR code a service shows, choose a screenshot, or paste an otpauth:// link. The image is decoded on this device and not stored."
+  },
+  "qrScan": {
+    "message": "Scan with camera"
+  },
+  "qrChooseImage": {
+    "message": "Choose image"
+  },
+  "qrPasteLabel": {
+    "message": "otpauth:// link"
+  },
+  "qrRead": {
+    "message": "Read link"
+  },
+  "qrReading": {
+    "message": "Reading the QR code…"
+  },
+  "qrPreviewTitle": {
+    "message": "Check before adding"
+  },
+  "qrIssuer": {
+    "message": "Issuer"
+  },
+  "qrAccount": {
+    "message": "Account"
+  },
+  "qrShowSecret": {
+    "message": "Show key"
+  },
+  "qrHideSecret": {
+    "message": "Hide key"
+  },
+  "qrAdd": {
+    "message": "Add account"
+  },
+  "qrDiscarded": {
+    "message": "Discarded. Nothing was saved."
+  },
+  "reason_qr_file": {
+    "message": "no file selected"
+  },
+  "reason_qr_too_large": {
+    "message": "the image is larger than 10 MB"
+  },
+  "reason_qr_not_image": {
+    "message": "the file is not a readable image"
+  },
+  "reason_qr_none": {
+    "message": "no QR code found in the image"
+  },
+  "reason_otpauth_format": {
+    "message": "not a valid otpauth:// link"
+  },
+  "reason_otpauth_scheme": {
+    "message": "the QR code or text is not an otpauth:// link"
+  },
+  "reason_otpauth_migration": {
+    "message": "exports from other authenticator apps (otpauth-migration) are not supported yet"
+  },
+  "reason_otpauth_hotp": {
+    "message": "counter-based codes (HOTP) are not supported"
+  },
+  "reason_otpauth_secret": {
+    "message": "the link has no valid secret key"
+  },
+  "reason_otpauth_size": {
+    "message": "the link is too long"
   }
 }

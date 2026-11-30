@@ -3,6 +3,7 @@ import { loadSettings, validateSettings, DEFAULT_SETTINGS, APPEARANCE_KEYS } fro
 import { rowHeightPx, contrast, TEXT_CONTRAST } from "../lib/appearance.js";
 import { MAX_IMPORT_BYTES } from "../lib/legacy.js";
 import { legacyCompatibility, secretWarnings } from "../lib/accounts.js";
+import { setupQrImport, clearQr } from "./qr-import.js";
 
 const $ = (id) => document.getElementById(id);
 let state = { revision: 0, accounts: [] };
@@ -85,6 +86,7 @@ async function showLocked(mode) {
   state = { revision: 0, accounts: [] };
   $("accounts").tBodies[0].replaceChildren();
   clearImport();
+  clearQr();
   clearReplace();
   $("previousBox").hidden = true;
   $("lockedView").hidden = false;
@@ -707,6 +709,11 @@ async function runPrevious(action) {
 
 async function init() {
   localize();
+  // Android: touch layout (options.css, scoped to data-platform) and QR import (1.1-B3).
+  // Desktop keeps its layout; desktop QR import is planned for 1.4.
+  const android = (await browser.runtime.getPlatformInfo().catch(() => ({}))).os === "android";
+  document.documentElement.dataset.platform = android ? "android" : "desktop";
+  if (android) setupQrImport({ t, say, errorText, mutate });
   initTabs();
   await initSettings();
   $("accountForm").addEventListener("submit", submitAccount);

@@ -860,5 +860,77 @@
   },
   "previousAgeNote": {
     "message": "Hinweis: Dein vorheriger Tresorstand ist älter als 30 Tage. Du kannst ihn weiterhin wiederherstellen oder löschen, wenn du ihn nicht mehr benötigst."
+  },
+  "qrTitle": {
+    "message": "Aus QR-Code hinzufügen"
+  },
+  "qrIntro": {
+    "message": "Scanne den QR-Code des Dienstes, wähle einen Screenshot oder füge einen otpauth://-Link ein. Das Bild wird auf diesem Gerät gelesen und nicht gespeichert."
+  },
+  "qrScan": {
+    "message": "Mit Kamera scannen"
+  },
+  "qrChooseImage": {
+    "message": "Bild auswählen"
+  },
+  "qrPasteLabel": {
+    "message": "otpauth://-Link"
+  },
+  "qrRead": {
+    "message": "Link lesen"
+  },
+  "qrReading": {
+    "message": "QR-Code wird gelesen …"
+  },
+  "qrPreviewTitle": {
+    "message": "Vor dem Hinzufügen prüfen"
+  },
+  "qrIssuer": {
+    "message": "Anbieter"
+  },
+  "qrAccount": {
+    "message": "Konto"
+  },
+  "qrShowSecret": {
+    "message": "Schlüssel zeigen"
+  },
+  "qrHideSecret": {
+    "message": "Schlüssel verbergen"
+  },
+  "qrAdd": {
+    "message": "Konto hinzufügen"
+  },
+  "qrDiscarded": {
+    "message": "Verworfen. Es wurde nichts gespeichert."
+  },
+  "reason_qr_file": {
+    "message": "keine Datei ausgewählt"
+  },
+  "reason_qr_too_large": {
+    "message": "das Bild ist größer als 10 MB"
+  },
+  "reason_qr_not_image": {
+    "message": "die Datei ist kein lesbares Bild"
+  },
+  "reason_qr_none": {
+    "message": "im Bild wurde kein QR-Code gefunden"
+  },
+  "reason_otpauth_format": {
+    "message": "kein gültiger otpauth://-Link"
+  },
+  "reason_otpauth_scheme": {
+    "message": "der QR-Code oder Text ist kein otpauth://-Link"
+  },
+  "reason_otpauth_migration": {
+    "message": "Exporte aus anderen Authenticator-Apps (otpauth-migration) werden noch nicht unterstützt"
+  },
+  "reason_otpauth_hotp": {
+    "message": "zählerbasierte Codes (HOTP) werden nicht unterstützt"
+  },
+  "reason_otpauth_secret": {
+    "message": "der Link enthält keinen gültigen geheimen Schlüssel"
+  },
+  "reason_otpauth_size": {
+    "message": "der Link ist zu lang"
   }
 }

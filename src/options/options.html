@@ -68,6 +68,41 @@
           <p id="listStatus" class="status" role="status"></p>
         </section>
 
+        <!-- 1.1-B3: Android only (desktop QR import is planned for 1.4). Decoded offline; the
+             image stays in memory; nothing is written before the explicit "Add account". -->
+        <section id="qrImport" hidden>
+          <h2 data-i18n="qrTitle"></h2>
+          <p class="note" data-i18n="qrIntro"></p>
+          <div class="actions">
+            <button type="button" id="qrScan" class="primary" data-i18n="qrScan"></button>
+            <button type="button" id="qrChoose" data-i18n="qrChooseImage"></button>
+          </div>
+          <input id="qrCameraInput" type="file" accept="image/*" capture="environment" hidden>
+          <input id="qrImageInput" type="file" accept="image/*" hidden>
+          <label class="qr-uri"><span data-i18n="qrPasteLabel"></span>
+            <input id="qrUri" type="text" inputmode="url" autocomplete="off" spellcheck="false" maxlength="2048" placeholder="otpauth://totp/…"></label>
+          <div class="actions"><button type="button" id="qrRead" data-i18n="qrRead"></button></div>
+          <p id="qrStatus" class="status" role="status"></p>
+          <div id="qrPreview" class="notice" hidden>
+            <h3 data-i18n="qrPreviewTitle"></h3>
+            <label class="qr-uri"><span data-i18n="fieldName"></span><input id="qrName" maxlength="100"></label>
+            <dl class="qr-fields">
+              <dt data-i18n="qrIssuer"></dt><dd id="qrIssuerValue"></dd>
+              <dt data-i18n="qrAccount"></dt><dd id="qrAccountValue"></dd>
+              <dt data-i18n="fieldAlgorithm"></dt><dd id="qrAlgorithmValue"></dd>
+              <dt data-i18n="fieldDigits"></dt><dd id="qrDigitsValue"></dd>
+              <dt data-i18n="fieldPeriod"></dt><dd id="qrPeriodValue"></dd>
+              <dt data-i18n="fieldSecret"></dt><dd><span id="qrSecretValue" class="mono"></span></dd>
+            </dl>
+            <p id="qrWeak" class="note" data-i18n="secretWeak" hidden></p>
+            <div class="actions">
+              <button type="button" id="qrToggleSecret" aria-pressed="false" data-i18n="qrShowSecret"></button>
+              <button type="button" id="qrAdd" class="primary" data-i18n="qrAdd"></button>
+              <button type="button" id="qrCancel" data-i18n="cancel"></button>
+            </div>
+          </div>
+        </section>
+
         <section>
           <h2 id="formTitle" data-i18n="addAccount"></h2>
           <form id="accountForm" autocomplete="off">

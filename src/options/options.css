@@ -102,3 +102,26 @@ legend { padding: 0; margin-bottom: 6px; }
 [role="tab"][aria-selected="true"] { background: var(--bg); color: var(--fg); border-color: var(--line); border-bottom: 1px solid var(--bg); font-weight: 600; }
 [role="tab"]:focus-visible { outline: 2px solid var(--fg); outline-offset: -2px; }
 [role="tabpanel"]:focus-visible { outline: 2px solid var(--fg); outline-offset: 4px; border-radius: 4px; }
+
+/* 1.1-B3: Android touch layout. Scoped to :root[data-platform="android"] (set by options.js),
+   so the desktop page keeps its exact layout. Touch targets at least 48 CSS px (Material/Acorn). */
+:root[data-platform="android"] body { font-size: 16px; }
+:root[data-platform="android"] main { padding: 12px 16px 32px; }
+:root[data-platform="android"] :is(button, input:not([type="checkbox"], [type="radio"], [type="range"]), select, summary, [role="tab"]) {
+  min-height: 48px; box-sizing: border-box;
+}
+:root[data-platform="android"] summary { display: flex; align-items: center; }
+:root[data-platform="android"] td.actions button { min-width: 48px; }
+:root[data-platform="android"] .actions { gap: 12px; }
+:root[data-platform="android"] .actions button { flex: 1 1 10em; }
+:root[data-platform="android"] [role="tablist"] { flex-wrap: nowrap; overflow-x: auto; }
+:root[data-platform="android"] [role="tab"] { flex: 1 0 auto; }
+:root[data-platform="android"] .check input, :root[data-platform="android"] .radios input { width: 24px; height: 24px; }
+
+/* QR import (Android only; the section is hidden on desktop). */
+.qr-uri { display: grid; gap: 4px; margin: 10px 0 0; }
+.qr-uri input { width: 100%; box-sizing: border-box; min-width: 0; }
+.qr-fields { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 12px 0; }
+.qr-fields dt { color: var(--muted); }
+.qr-fields dd { margin: 0; overflow-wrap: anywhere; }
+.mono { font-family: monospace; font-variant-numeric: tabular-nums; }

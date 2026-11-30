@@ -3,6 +3,10 @@ import { loadSettings } from "../lib/settings.js";
 import { sortForView, matchesSite } from "../lib/accounts.js";
 
 const $ = (id) => document.getElementById(id);
+// Android (1.1-B3): touch layout from mobile.css, scoped to this attribute; desktop unchanged.
+const platformReady = browser.runtime.getPlatformInfo()
+  .then((p) => { document.documentElement.dataset.platform = p.os === "android" ? "android" : "desktop"; })
+  .catch(() => { document.documentElement.dataset.platform = "desktop"; });
 let settings, tabUrl = null, codes = [], timer = null, refreshing = false;
 
 // Locked view variants: "unlock" (password form), "setup" (no vault yet) and "recover"
@@ -139,6 +143,7 @@ function tick() {
 }
 
 async function init() {
+  await platformReady;
   localize();
   settings = await loadSettings(browser.storage.local);
   applyAppearance(settings);
