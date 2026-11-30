@@ -50,9 +50,25 @@ Limitations, recorded honestly:
 - The environment label of this run says "local". From now on the harness marks such runs as
   `test-vm`, isolated (`CTA_TEST_ISOLATED=1`).
 
+## Stage 2: repeated full runs (2026-11-30)
+
+Commit `43bca670c1972a0ebc5dad55ceea614294511acc` (head of PR #54, includes the C6-2 fix); same
+account, same session 0, Edge 158.0.4370.45; environment marked `test-vm`, isolated.
+
+| Run | Session-key checks (full, incl. 90 s, 1 min, 3 min) | Functional suite |
+|---|---|---|
+| 1 ([vm-43bca67-run1/](vm-43bca67-run1/)) | **11 PASS, 0 FAIL**, gate PASS; NOT_TESTED: P9 only (supplementary) | **43 PASS, 0 FAIL**, gate PASS; NOT_TESTED: B3-real-2 (not critical); 2 platform differences |
+| 2 ([vm-43bca67-run2/](vm-43bca67-run2/)) | **11 PASS, 0 FAIL**, gate PASS; NOT_TESTED: P9 only | **43 PASS, 0 FAIL**, gate PASS; same |
+
+- **C6-2 passes** with the case-insensitive normalization.
+- **No popup retries, no reopens and no discarded C3-3 attempts** in either run.
+- **Assessment:**
+  - Session 0 GUI automation was reliable in 3 runs of 3 so far: stage 1 and these two.
+  - That is enough for supplementary compatibility evidence.
+  - It is still not a required gate: Microsoft does not document popups in session 0.
+
 ## Next
 
-1. Repeat on the VM with the fixed suite and the full session-key checks.
 2. Vivaldi standalone install (approved) in the browsers folder, then the same runs.
 3. If session 0 proves unstable: GUI runs in an interactive session of the test account, which
    needs the owner's decision on Remote Desktop membership.
