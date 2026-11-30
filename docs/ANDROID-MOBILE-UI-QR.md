@@ -1,8 +1,8 @@
-# 1.1-B3 – Android mobile UI and QR import (proposal for review)
+# 1.1-B3 – Android mobile UI and QR import
 
-Status: **proposal, not implemented.** Owner product decision of 2026-11-30: Firefox for Android
-gets a dedicated touch-optimized UI and QR-code provisioning. Nothing in this document is built
-yet. Substantial UI changes start only after the owner has approved this proposal. Tracking:
+Status: **direction approved by the owner on 2026-11-30, with the decisions in section 8. A
+first prototype is implemented on PR #55** (section 9). Product decision of the same day:
+Firefox for Android gets a dedicated touch-optimized UI and QR-code provisioning. Tracking:
 issue #56, PR #55, roadmap R1.1, R1.6 and R4.1.
 
 ## 1. Fixed constraints
@@ -85,7 +85,7 @@ Portrait                         Landscape
 - One tap on a row copies the code, with an announcement ("Code copied", `aria-live`) and a
   short visual confirmation.
 - No long-press-only actions; edit and delete stay in the mobile settings.
-- The search field appears when there are more than five accounts (as on desktop).
+- No search field in 1.1. The popup has none on desktop either; popup search is R3.4 (1.3).
 - In landscape the list uses two columns from 600 dp width. No horizontal scrolling at 320 dp.
 
 **Unlock:**
@@ -140,8 +140,11 @@ Portrait                         Landscape
   R4.2.
 
 **Preview before writing:**
-- The decoded data is shown as name, issuer, algorithm, digits, period and the current code
-  computed in the page. The secret is masked, with an option to show it.
+- The decoded data is shown as name (editable), issuer, account, algorithm, digits and period.
+  The secret is masked, with an option to show it.
+- No current code in the preview. Extension pages never compute TOTP: an existing static test
+  allows TOTP only in the background. The code appears in the list right after the account is
+  added. (Changed from the first draft, which proposed computing the code in the page.)
 - The user confirms or cancels.
 - Only "Add" sends the existing `addAccount` message, so the vault write path, revision check and
   encryption are unchanged.
@@ -214,12 +217,36 @@ brought to the owner before use.
   - the vault stays encrypted.
 - **Desktop:** the Firefox desktop suites and the Chromium suites must pass unchanged.
 
-## 8. Open questions for the owner
+## 8. Owner decisions (2026-11-30)
 
-1. QR decoder: jsQR (recommended) or ZXing-JS?
-2. Live camera scan: build it only if the prototype shows it works, or skip it in 1.1 and use the
-   camera photo route only?
-3. Mobile settings: make the existing options page responsive, or create a separate mobile
-   document? The recommendation follows after the launch-path measurement.
-4. Desktop QR import (R4.1 stays 1.4): should the image-import route also become available on
-   desktop in 1.1, since the code is shared, or stay Android-only until 1.4?
+1. **jsQR** is the initial decoder. It is audited, pinned, licence and source recorded, and has
+   no remote runtime dependency (docs/THIRD-PARTY.md).
+2. QR decoding is tested with synthetic images, malformed input, unsupported URI schemes and
+   oversized files.
+3. **Android image selection and camera capture** are the primary import route.
+4. **Live camera** is prototyped separately. It goes into 1.1 only if it works reliably without
+   additional unjustified permissions. Not started.
+5. **The existing options page is made responsive.** No separate options implementation.
+6. **Desktop QR image import stays in 1.4** (R4.1). The QR section is shown only on Android.
+7. The desktop UI, the vault format, the encryption and the session-key rules stay unchanged.
+8. A preview and an explicit confirmation are required before a decoded account is imported.
+9. No secrets or QR images in logs or CI artifacts.
+
+## 9. Prototype status (PR #55)
+
+| Item | Implemented | Tested |
+|---|---|---|
+| jsQR 1.4.0 vendored and pinned; the release audit fails on any change | yes | unit tests, release-audit negative tests |
+| `otpauth://` parser | yes | unit tests: valid input, defaults, Unicode, hotp, migration, other schemes, malformed input, ranges, size |
+| Offline QR decoding with file limits (10 MB, image type, 50 MP, 1600 px decode size) | yes | unit tests: synthetic, inverted, small and long codes, noise, blank, truncated; emulator Q-reject |
+| Android popup touch layout (64 px rows, 48 px buttons, full width, two columns from 600 px) | yes | emulator M-popup, M-landscape, with screenshots |
+| Responsive options page (48 px controls on Android only) | yes | emulator M-options |
+| QR section: camera capture, image selection, paste a link; masked preview; confirm or cancel | yes | emulator Q-image, Q-confirm, Q-cancel, Q-uri, Q-reject |
+| No plaintext in storage; no secret in logcat, the geckodriver log or the results | yes | emulator Q-storage, Q-nolog |
+| Desktop unchanged | rules scoped to `data-platform="android"` | desktop Firefox and Chromium CI suites green |
+| System picker and camera app themselves | – | not testable on the emulator; real-device acceptance |
+| Launch path to the popup overlay | measuring | the first attempt reached the add-on details page, not the popup; being corrected |
+| Live camera (`getUserMedia`) | no | separate prototype later (decision 4) |
+
+**Emulator test method:** the QR images are drawn in page memory from a module matrix and handed
+to the real file input. No QR image exists as a file or an artifact.

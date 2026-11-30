@@ -40,18 +40,18 @@ Proposal: [ANDROID-MOBILE-UI-QR.md](ANDROID-MOBILE-UI-QR.md). Status as of 2026-
 | R1.1-a | Installation and smoke prototype on the emulator (install, setup, account, TOTP, lock/unlock) | implemented and tested on the emulator: gate PASS in runs 46490510298 and 46491294543. Firefox for Android 160.0.1, Android 14. The touch overlay and the clipboard are NOT_TESTED (phase 2). CI stays informational |
 | R1.1-b | Shared cryptographic core, vault format and security architecture unchanged | constraint; no core change so far |
 | R1.1-c | Desktop Firefox UI unchanged | constraint; no UI change so far |
-| R1.1-d | Measure the real launch path (interactions until a TOTP code is visible) | planned |
+| R1.1-d | Measure the real launch path (interactions until a TOTP code is visible) | measuring: the first emulator attempt reached the add-on details page, not the popup; being corrected |
 | R1.1-e | Mozilla mobile extension UX recommendations followed | planned (proposal section 2) |
 | R1.1-f | Permissions and browser API limits identified | partly tested: test automation needs geckodriver `--allow-system-access` (automation only). Rest proposed (proposal section 5); emulator checks planned |
-| R1.1-g | QR scan with the device camera; camera only after the user starts scanning | proposed |
-| R1.1-h | QR import from an existing image or screenshot | proposed |
-| R1.1-i | Manual secret entry kept; paste an `otpauth://` URI | proposed (manual entry exists) |
-| R1.1-j | Offline decoding; QR images and plaintext secrets never logged, uploaded or persisted | proposed |
-| R1.1-k | Validated preview before writing to the encrypted vault | proposed |
+| R1.1-g | QR scan with the device camera; camera only after the user starts scanning | implemented (camera capture file input); tested on the emulator with an in-memory image. The real camera app needs real-device acceptance. Live camera: separate prototype (owner decision) |
+| R1.1-h | QR import from an existing image or screenshot | implemented and tested on the emulator (Q-image, Q-reject) |
+| R1.1-i | Manual secret entry kept; paste an `otpauth://` URI | implemented and tested (Q-uri, unit tests); manual entry unchanged |
+| R1.1-j | Offline decoding; QR images and plaintext secrets never logged, uploaded or persisted | implemented: pinned jsQR, no network; tested (Q-storage, Q-nolog, unit tests) |
+| R1.1-k | Validated preview before writing to the encrypted vault | implemented and tested (Q-image, Q-confirm, Q-cancel) |
 | R1.1-l | Emulator regression tests and real-device acceptance | planned |
-| R1.6-a | Compact mobile account list, touch targets of at least 48 dp, one-tap copy | proposed |
-| R1.6-b | Portrait and landscape | proposed |
-| R1.6-c | Mobile-friendly settings and unlock | proposed |
+| R1.6-a | Compact mobile account list, touch targets of at least 48 dp, one-tap copy | implemented and tested on the emulator (M-popup) |
+| R1.6-b | Portrait and landscape | implemented and tested on the emulator (M-landscape) |
+| R1.6-c | Mobile-friendly settings and unlock | implemented: the existing options page made responsive, tested (M-options). Mobile unlock in the popup implemented; emulator screenshot pending |
 
 No new permission, merge, signing, store submission or release without the owner's approval.
 

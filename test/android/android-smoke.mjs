@@ -354,7 +354,12 @@ try {
   // A-launch: the real launch path through the browser menu (R1.1-d), measured by visible text.
   try {
     const taps = [];
-    adb("shell", "input", "keyevent", "KEYCODE_BACK"); await sleep(800);
+    // Run 46499053847: from the home screen "Extensions" opens the add-on manager. Extension
+    // actions are offered on a web page, so the path starts on one (synthetic public test page).
+    const page = await call("browsingContext.create", { type: "tab" });
+    await call("browsingContext.navigate", { context: page.context, url: "https://example.com/", wait: "complete" }).catch(() => {});
+    await call("browsingContext.activate", { context: page.context }).catch(() => {});
+    await sleep(1500);
     for (const [labels, stage, scrolls] of [[["More options", "Menu", "Main menu"], "open the browser menu", 0], [["Extensions", "Add-ons"], "open Extensions", 2], [["Compact TOTP Authenticator"], "open CTA", 3]]) {
       const r = await tapLabel(labels, stage, scrolls); taps.push(r);
       if (r.notFound) break;
@@ -370,7 +375,7 @@ try {
     results.checks.push({ id: "A-launch", name: "taps from the browser to the CTA popup overlay (unlocked)", verdict: "INFO", details: { taps: used, steps: taps.map((x) => x.text ?? `not found: ${x.stage}`), reached, accountVisible: visible } });
     console.log(`INFO       A-launch ${used} taps reached: ${reached}`);
   } catch (e) { results.checks.push({ id: "A-launch", name: "launch path", verdict: "INFO", details: { error: e.message } }); }
-  notTested("A-touch", "touch operation of the real popup overlay", "the overlay is reached (A-launch) but its document is not checked through BiDi yet (phase 2)");
+  notTested("A-touch", "touch operation of the real popup overlay", "the popup overlay is not reached by the launch path yet and its document is not checked through BiDi (phase 2)");
   notTested("A-clipboard", "click-to-copy into the Android clipboard", "reading the Android clipboard needs adb/service access (phase 2)");
 } catch (e) {
   results.checks.push({ id: "ERR", name: "harness error", verdict: "ERROR", details: { message: e.message } });
