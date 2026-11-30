@@ -18,17 +18,42 @@ Analysis and implementation packages for 1.1: [PLAN-1.1-CROSS-PLATFORM.md](PLAN-
 
 | # | Requirement | Related |
 |---|---|---|
-| R1.1 | Firefox for Android | – |
+| R1.1 | Firefox for Android | #56; scope below (owner decision 2026-11-30) |
 | R1.2 | Google Chrome | #22 (Chromium feasibility study, Chrome and Edge) |
 | R1.3 | Microsoft Edge | #22 |
 | R1.4 | Brave, Vivaldi and Opera compatibility | #22 ("other Chromium-based browsers where compatible") |
 | R1.5 | Shared browser-independent codebase | #22 |
-| R1.6 | Touch optimization | – |
+| R1.6 | Touch optimization | #56; dedicated mobile UI for Android, scope below |
 | R1.7 | Additional languages: French, Spanish, Italian, Brazilian Portuguese, Dutch, Polish | – |
 | R1.8 | Automatic browser-language detection | – |
 | R1.9 | Optional manual language selection | – |
 | R1.10 | Localized store descriptions | – |
 | R1.11 | Cross-browser and cross-platform test matrix | #31 (Windows CI flake in the browser suite) is to be resolved or re-classified as part of the new matrix |
+
+### Android scope of R1.1 and R1.6 (owner decision 2026-11-30)
+
+These are sub-items of R1.1 and R1.6, not new top-level requirements; the total stays 32.
+Proposal: [ANDROID-MOBILE-UI-QR.md](ANDROID-MOBILE-UI-QR.md). Status as of 2026-11-30.
+
+| # | Sub-item | Status |
+|---|---|---|
+| R1.1-a | Installation and smoke prototype on the emulator (install, setup, account, TOTP, lock/unlock) | in progress (PR #55, CI informational) |
+| R1.1-b | Shared cryptographic core, vault format and security architecture unchanged | constraint; no core change so far |
+| R1.1-c | Desktop Firefox UI unchanged | constraint; no UI change so far |
+| R1.1-d | Measure the real launch path (interactions until a TOTP code is visible) | planned |
+| R1.1-e | Mozilla mobile extension UX recommendations followed | planned (proposal section 2) |
+| R1.1-f | Permissions and browser API limits identified | proposed (proposal section 5); emulator checks planned |
+| R1.1-g | QR scan with the device camera; camera only after the user starts scanning | proposed |
+| R1.1-h | QR import from an existing image or screenshot | proposed |
+| R1.1-i | Manual secret entry kept; paste an `otpauth://` URI | proposed (manual entry exists) |
+| R1.1-j | Offline decoding; QR images and plaintext secrets never logged, uploaded or persisted | proposed |
+| R1.1-k | Validated preview before writing to the encrypted vault | proposed |
+| R1.1-l | Emulator regression tests and real-device acceptance | planned |
+| R1.6-a | Compact mobile account list, touch targets of at least 48 dp, one-tap copy | proposed |
+| R1.6-b | Portrait and landscape | proposed |
+| R1.6-c | Mobile-friendly settings and unlock | proposed |
+
+No new permission, merge, signing, store submission or release without the owner's approval.
 
 ## 1.2.0 — Secure synchronization
 
@@ -62,7 +87,7 @@ permission, privacy and threat-model approval before implementation.
 
 | # | Requirement | Related |
 |---|---|---|
-| R4.1 | QR-code import | – |
+| R4.1 | QR-code import | Android QR provisioning is pulled forward into 1.1 (R1.1-g to R1.1-k, #56); desktop QR import stays here unless the owner decides otherwise |
 | R4.2 | Additional authenticator import formats | – |
 | R4.3 | Additional export formats | – |
 | R4.4 | Backup reminders | – |
