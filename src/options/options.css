@@ -132,3 +132,7 @@ legend { padding: 0; margin-bottom: 6px; }
 .entry-group > summary h2 { display: inline; margin: 0; }
 .entry-group { margin: 16px 0; }
 :root[data-platform="android"] #manualGroup #formTitle:not([data-mode="edit"]) { display: none; }
+/* Android account table: long names break at word boundaries in a column of at least 9em;
+   the 48 px row buttons wrap to a second line instead of squeezing the name. */
+:root[data-platform="android"] td.name { min-width: 9em; overflow-wrap: break-word; }
+:root[data-platform="android"] td.actions { white-space: normal; }

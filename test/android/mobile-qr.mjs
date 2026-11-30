@@ -113,6 +113,21 @@ export async function mobileQrChecks(h) {
   await screenshot(ctx, "mobile-options-qr.png");
   record("M-options", "options page on Android: QR section shown, controls at least 48 CSS px, no horizontal scrolling", opt.platform === "android" && opt.qrVisible && opt.minControl >= 48 && !opt.overflowX, opt);
 
+  // M-table: the long name in the account table keeps a readable column (no letter-by-letter wrap).
+  const table = await evalIn(ctx, `Promise.resolve((() => {
+    const cell = [...document.querySelectorAll("#accounts td.name")].find((td) => td.textContent.trim() === ${JSON.stringify(LONG_NAME)});
+    if (!cell) return { found: false };
+    cell.scrollIntoView({ block: "center" });
+    const words = Math.max(...${JSON.stringify(LONG_NAME)}.split(" ").map((w) => w.length));
+    const probe = document.createElement("span"); probe.textContent = "Rechnungswesen"; cell.append(probe);
+    const longestWordPx = probe.getBoundingClientRect().width; probe.remove();
+    return { found: true, cellWidth: Math.round(cell.getBoundingClientRect().width), longestWordPx: Math.round(longestWordPx), longestWordChars: words,
+      overflowX: document.documentElement.scrollWidth > innerWidth };
+  })())`);
+  await screenshot(ctx, "mobile-options-long-name.png");
+  record("M-table", "account table on Android: the long name's column is wide enough for its longest word (no letter-by-letter wrapping), no horizontal scrolling",
+    table.found && table.cellWidth >= table.longestWordPx && !table.overflowX, table);
+
   // Q-sections: "Import QR code" open and "Add account manually" closed by default; collapsing
   // keeps typed form values; summaries are keyboard-focusable.
   const groups = await evalIn(ctx, `(async () => {
