@@ -298,7 +298,8 @@ try {
     const r = await msg("getCodes");
     const after = Math.floor(Date.now() / 30_000);
     if (before !== after) continue; // crossed a period boundary: measure again
-    const expected = await totp(decodeBase32(secret), { algorithm: "SHA-1", digits: 6, period: 30, time: Date.now() });
+    // totp() returns { code, counter, validFrom, validUntil } (run 13 compared against the object)
+    const expected = (await totp(decodeBase32(secret), { algorithm: "SHA-1", digits: 6, period: 30, time: Date.now() })).code;
     const got = r.result?.codes?.[0]?.code;
     detail = { got, expected }; codeOk = r.ok && got === expected;
   }
@@ -312,9 +313,16 @@ try {
   const lock = await msg("lock");
   const lockedCodes = await msg("getCodes");
   const t0 = Date.now(); const unlock = await msg("unlock", { password: PW }); const unlockMs = Date.now() - t0;
-  record("A-lock", "lock wipes the session (getCodes refused); the master password unlocks again", lock.ok && lockedCodes.ok === false && lockedCodes.error === "locked" && unlock.ok, { lockedCodes: lockedCodes.error, unlock: unlock.ok });
-  results.checks.push({ id: "A-pbkdf2", name: "unlock time incl. PBKDF2-SHA-256 600,000 (ms)", verdict: "INFO", details: { ms: unlockMs } });
-  console.log(`INFO       A-pbkdf2 unlock ${unlockMs} ms`);
+  const codesAgain = await msg("getCodes");
+  record("A-lock", "lock wipes the session (getCodes refused); the master password unlocks again and codes return",
+    lock.ok && lockedCodes.ok === false && lockedCodes.error === "locked" && unlock.ok && codesAgain.ok && codesAgain.result?.codes?.length === 1,
+    { lockedCodes: lockedCodes.error, unlock: unlock.ok, codesAfterUnlock: codesAgain.result?.codes?.length ?? codesAgain.error });
+  // Plausibility of the unlock time (run 13: 32 ms): the vault's KDF parameters and a direct
+  // PBKDF2 measurement with the same iteration count in the same page.
+  const kdf = await evalIn(ctx, `browser.storage.local.get("vault").then(({ vault }) => ({ name: vault?.kdf?.name, hash: vault?.kdf?.hash, iterations: vault?.kdf?.iterations }))`);
+  const rawMs = await evalIn(ctx, `(async () => { const k = await crypto.subtle.importKey("raw", new TextEncoder().encode("x"), "PBKDF2", false, ["deriveBits"]); const t = performance.now(); await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", iterations: ${Number(kdf.iterations) || 600000}, salt: new Uint8Array(16) }, k, 256); return Math.round(performance.now() - t); })()`);
+  results.checks.push({ id: "A-pbkdf2", name: "unlock time and PBKDF2-SHA-256 timing (ms)", verdict: "INFO", details: { unlockMs, kdf, directPbkdf2Ms: rawMs } });
+  console.log(`INFO       A-pbkdf2 unlock ${unlockMs} ms; vault KDF ${JSON.stringify(kdf)}; direct PBKDF2 ${rawMs} ms`);
 
   // A-popup: the popup document in a tab, with a screenshot
   // BiDi may not navigate to moz-extension URLs on Android: the options page opens the popup document itself.
