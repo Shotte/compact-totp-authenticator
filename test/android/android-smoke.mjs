@@ -92,12 +92,83 @@ function finish() {
   process.exit(results.gate.pass ? 0 : 1);
 }
 
+// Android UI helpers (uiautomator). Buttons are matched by their exact visible text or
+// content description, never by fixed coordinates; only dismissive answers are listed (never
+// "Set as default browser", "Sign in" or "Allow").
+const DISMISS = ["OK", "Okay", "Got it", "Not now", "Skip", "Maybe later", "No thanks", "Close", "Dismiss", "Don't allow", "Don’t allow", "Continue without signing in"];
+let shotNo = 0;
+function shot(label) {
+  try { const r = spawnSync("adb", ["-s", SERIAL, "exec-out", "screencap", "-p"], { maxBuffer: 64 * 1024 * 1024 }); if (r.stdout?.length) writeFileSync(join(OUT, `screen-${String(++shotNo).padStart(2, "0")}-${label}.png`), r.stdout); } catch { /* diagnostics only */ }
+}
+function uiNodes() {
+  adb("shell", "uiautomator", "dump", "/sdcard/cta-ui.xml");
+  const xml = adb("shell", "cat", "/sdcard/cta-ui.xml");
+  const attr = (n, a) => { const i = n.indexOf(` ${a}="`); return i < 0 ? "" : n.slice(i + a.length + 3, n.indexOf('"', i + a.length + 3)); };
+  return [...xml.matchAll(/<node [^>]*>/g)].map(([n]) => ({ text: attr(n, "text"), desc: attr(n, "content-desc"), id: attr(n, "resource-id"), cls: attr(n, "class"), bounds: attr(n, "bounds"), clickable: attr(n, "clickable") === "true" }));
+}
+async function dismissUi(stage) {
+  const taps = [];
+  for (let round = 0; round < 8; round++) {
+    let nodes;
+    try { nodes = uiNodes(); } catch (e) { taps.push({ stage, error: e.message }); break; }
+    const hit = nodes.find((n) => DISMISS.some((d) => n.text.trim().toLowerCase() === d.toLowerCase() || n.desc.trim().toLowerCase() === d.toLowerCase()) && n.bounds);
+    if (!hit) break;
+    const [x1, y1, x2, y2] = hit.bounds.match(/\d+/g).map(Number);
+    shot(`before-tap-${round}`);
+    adb("shell", "input", "tap", String(Math.round((x1 + x2) / 2)), String(Math.round((y1 + y2) / 2)));
+    taps.push({ stage, text: hit.text || hit.desc, id: hit.id, cls: hit.cls });
+    console.log(`UI         ${stage}: tapped "${hit.text || hit.desc}" (${hit.id || hit.cls})`);
+    await sleep(1500);
+  }
+  if (taps.length) shot(`after-dismiss-${stage.replace(/\W+/g, "-")}`);
+  return taps;
+}
+// Firefox remote debugging protocol over ADB (the route web-ext run -t firefox-android and
+// about:debugging use). Needs devtools.debugger.remote-enabled in the test profile (set in the
+// session capabilities below). Only asks the extension to open its own options page.
+async function rdpOpenOptions() {
+  let socket = null;
+  for (let i = 0; i < 20 && !socket; i++) {
+    socket = (adb("shell", "cat", "/proc/net/unix").split("\n").map((l) => l.trim().split(/\s+/).pop()).find((p) => p?.endsWith(`${PKG}/firefox-debugger-socket`))) ?? null;
+    if (!socket) await sleep(500);
+  }
+  if (!socket) throw new Error("no firefox-debugger-socket on the device");
+  const spec = socket.startsWith("@") ? `localabstract:${socket.slice(1)}` : `localfilesystem:${socket}`;
+  adb("forward", "tcp:6111", spec);
+  results.navigation.rdpSocket = socket;
+  const { connect } = await import("../../node_modules/web-ext/lib/firefox/remote.js");
+  const remote = await connect(6111);
+  const events = [];
+  remote.client.on("error", (e) => events.push(String(e.message ?? e).slice(0, 300))); // late evaluationResult packets
+  try {
+    const { addons } = await remote.client.request("listAddons");
+    const addon = addons.find((a) => a.id === EXT_ID);
+    if (!addon) throw new Error("extension not listed over RDP");
+    const { form } = await remote.client.request({ to: addon.actor, type: "getTarget" });
+    const r = await remote.client.request({ to: form.consoleActor, type: "evaluateJSAsync", text: `browser.tabs.create({ url: browser.runtime.getURL("options/options.html") })` });
+    results.navigation.rdp = { resultID: r.resultID ?? null };
+    await sleep(1500);
+  } finally {
+    results.navigation.rdpEvents = events;
+    try { remote.disconnect(); } catch { /* gone */ }
+  }
+}
+async function waitReady(ctx) {
+  for (let i = 0; i < 40; i++) {
+    const s = await evalIn(ctx, `Promise.resolve(document.readyState === "complete" && !!document.body?.dataset.state)`).catch(() => false);
+    if (s) return;
+    await sleep(250);
+  }
+}
+
 try {
   for (let i = 0; i < 40; i++) { try { await fetch("http://127.0.0.1:4444/status"); break; } catch { await sleep(250); } }
   const created = await (await fetch("http://127.0.0.1:4444/session", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ capabilities: { alwaysMatch: {
     webSocketUrl: true,
     "moz:firefoxOptions": { androidPackage: PKG, androidDeviceSerial: SERIAL,
-      prefs: { "extensions.webextensions.uuids": JSON.stringify({ [EXT_ID]: UUID }) } },
+      prefs: { "extensions.webextensions.uuids": JSON.stringify({ [EXT_ID]: UUID }),
+        // test profile only: enables the remote-debugging socket (fallback route to the extension page)
+        "devtools.debugger.remote-enabled": true, "devtools.debugger.prompt-connection": false } },
   } } }) })).json();
   if (!created.value?.capabilities) throw new Error("session: " + JSON.stringify(created.value).slice(0, 500));
   results.versions.browser = `${created.value.capabilities.browserName} ${created.value.capabilities.browserVersion} (${created.value.capabilities.platformName})`;
@@ -111,40 +182,50 @@ try {
   record("A-install", "CTA installs temporarily in Firefox for Android (BiDi webExtension.install, base64 package)", installed?.extension === EXT_ID, installed);
   if (installed?.extension !== EXT_ID) throw new Error("install failed");
 
-  // BiDi on Firefox for Android refuses to navigate an existing tab to a moz-extension URL
-  // (run 46467322725: "not allowed in this context"). Use a tab the extension opened itself, or one
-  // created by BiDi; the method is recorded.
-  let ctx = null, method = null;
-  for (let i = 0; i < 40 && !ctx; i++) {
-    const { contexts } = await call("browsingContext.getTree", {});
-    const own = contexts.find((c) => c.url.startsWith(BASE));
-    if (own) { ctx = own.context; method = "tab opened by the extension"; break; }
-    await sleep(250);
-  }
-  if (!ctx) {
-    const created = await call("browsingContext.create", { type: "tab" });
-    try { await call("browsingContext.navigate", { context: created.context, url: BASE + "options/options.html", wait: "complete" }); ctx = created.context; method = "new BiDi tab"; }
-    catch (e) { results.navigation = { error: e.message }; }
-  }
-  if (!ctx) {
-    // Ask Firefox for Android itself to open the page (VIEW intent), then pick the tab up over BiDi.
-    adb("shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", BASE + "options/options.html", PKG);
-    for (let i = 0; i < 40 && !ctx; i++) {
+  // Reaching an extension page. BiDi on Firefox for Android refuses to navigate a tab to a
+  // moz-extension URL ("not allowed in this context", runs 4 and 5), and run 5 showed the first-run
+  // screen and the "extension added" dialog covering the app. Order: dismiss that UI by its exact
+  // button text, then a tab the extension opened, a VIEW intent, a new BiDi tab, and last the
+  // documented remote-debugging route (the RDP socket web-ext and about:debugging use): the
+  // extension is asked to open its own options page with tabs.create. Every step is recorded.
+  results.navigation = { attempts: [] };
+  const attempt = (how, outcome) => { results.navigation.attempts.push({ how, outcome }); console.log(`NAV        ${how}: ${outcome}`); };
+  results.uiDismissed = await dismissUi("after install");
+  const findOwn = async (tries) => {
+    for (let i = 0; i < tries; i++) {
       const { contexts } = await call("browsingContext.getTree", {});
       const own = contexts.find((c) => c.url.startsWith(BASE));
-      if (own) { ctx = own.context; method = "tab opened by an Android VIEW intent"; }
-      else await sleep(250);
+      if (own) return own.context;
+      await sleep(250);
     }
+    return null;
+  };
+  let ctx = await findOwn(8), method = null;
+  attempt("tab opened by the extension", ctx ? "found" : "none");
+  if (ctx) method = "tab opened by the extension";
+  if (!ctx) {
+    adb("shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", BASE + "options/options.html", PKG);
+    await sleep(1500);
+    results.uiDismissed.push(...await dismissUi("after VIEW intent"));
+    ctx = await findOwn(20);
+    attempt("Android VIEW intent", ctx ? "found" : "no moz-extension context appeared");
+    if (ctx) method = "Android VIEW intent";
   }
   if (!ctx) {
-    // No way found to reach an extension page.
-    results.navigation = { ...(results.navigation ?? {}), note: "no extension page reachable" };
-    throw new Error("no extension page reachable through BiDi on Android");
+    const tab = await call("browsingContext.create", { type: "tab" });
+    try { await call("browsingContext.navigate", { context: tab.context, url: BASE + "options/options.html", wait: "complete" }); ctx = tab.context; method = "new BiDi tab"; attempt("new BiDi tab", "navigated"); }
+    catch (e) { attempt("new BiDi tab", e.message); }
   }
-  results.navigation = { ...(results.navigation ?? {}), method };
-  if (method === "tab opened by the extension") {
-    await call("browsingContext.navigate", { context: ctx, url: BASE + "options/options.html", wait: "complete" }).catch((e) => { results.navigation.reload = e.message; });
+  if (!ctx) {
+    try { await rdpOpenOptions(); ctx = await findOwn(40); attempt("remote debugging protocol: tabs.create in the extension", ctx ? "found" : "no moz-extension context appeared"); if (ctx) method = "remote debugging protocol (extension opened its options page)"; }
+    catch (e) { attempt("remote debugging protocol: tabs.create in the extension", e.message); }
   }
+  shot("after-navigation");
+  if (!ctx) throw new Error("no extension page reachable on Android (all routes tried, see results.navigation)");
+  results.navigation.method = method;
+  const loaded = await evalIn(ctx, `Promise.resolve(location.pathname)`).catch(() => null);
+  if (loaded !== "/options/options.html") await call("browsingContext.navigate", { context: ctx, url: BASE + "options/options.html", wait: "complete" }).catch((e) => { results.navigation.reload = e.message; });
+  await waitReady(ctx);
   const msg = (cmd, a = {}) => evalIn(ctx, `browser.runtime.sendMessage(${JSON.stringify({ cmd, ...a })})`);
 
   // A-ui: options page renders (fresh install shows setup)
@@ -181,17 +262,24 @@ try {
   console.log(`INFO       A-pbkdf2 unlock ${unlockMs} ms`);
 
   // A-popup: the popup document in a tab, with a screenshot
-  await call("browsingContext.navigate", { context: ctx, url: BASE + "popup/popup.html", wait: "complete" });
-  await sleep(1500);
-  const pop = await evalIn(ctx, `Promise.resolve({ rendered: document.body.dataset.rendered, rows: document.querySelectorAll("#list li").length, width: innerWidth, height: innerHeight })`);
-  try { const s = await call("browsingContext.captureScreenshot", { context: ctx }); writeFileSync(join(OUT, "popup-as-tab.png"), Buffer.from(s.data, "base64")); } catch { /* screenshot optional */ }
-  record("A-popup", "popup document renders the account (opened as a tab; the toolbar overlay is not reachable through BiDi)", pop.rows === 1, pop);
+  // BiDi may not navigate to moz-extension URLs on Android: the options page opens the popup document itself.
+  await evalIn(ctx, `browser.tabs.create({ url: browser.runtime.getURL("popup/popup.html") }).then(() => true)`);
+  let popCtx = null;
+  for (let i = 0; i < 40 && !popCtx; i++) { const { contexts } = await call("browsingContext.getTree", {}); popCtx = contexts.find((c) => c.url === BASE + "popup/popup.html")?.context ?? null; if (!popCtx) await sleep(250); }
+  if (!popCtx) notTested("A-popup", "popup document renders the account", "the popup document tab opened by the extension did not appear as a BiDi context");
+  else {
+    await sleep(1500);
+    const pop = await evalIn(popCtx, `Promise.resolve({ rendered: document.body.dataset.rendered, rows: document.querySelectorAll("#list li").length, width: innerWidth, height: innerHeight })`);
+    try { const s = await call("browsingContext.captureScreenshot", { context: popCtx }); writeFileSync(join(OUT, "popup-as-tab.png"), Buffer.from(s.data, "base64")); } catch { /* screenshot optional */ }
+    record("A-popup", "popup document renders the account (opened as a tab; the toolbar overlay is not reachable through BiDi)", pop.rows === 1, pop);
+  }
   notTested("A-touch", "touch operation of the real popup overlay", "the action popup overlay of Firefox for Android is not a BiDi browsing context; needs adb input taps on the overlay (phase 2)");
   notTested("A-clipboard", "click-to-copy into the Android clipboard", "reading the Android clipboard needs adb/service access (phase 2)");
 } catch (e) {
   results.checks.push({ id: "ERR", name: "harness error", verdict: "ERROR", details: { message: e.message } });
   console.log("ERROR", e.message);
 } finally {
+  shot("final");
   try { adb("logcat", "-d", "-t", "2000") && writeFileSync(join(OUT, "logcat.txt"), adb("logcat", "-d", "-t", "2000")); } catch { /* optional */ }
   finish();
 }
