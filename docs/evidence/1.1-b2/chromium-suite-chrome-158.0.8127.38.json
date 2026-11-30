@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-11-30T12:06:23.029Z",
+  "startedAt": "2026-11-30T12:52:31.680Z",
   "suite": "chromium-functional",
   "checks": [
     {
@@ -10,7 +10,7 @@
         "status": {
           "initialized": false,
           "unlocked": false,
-          "startedAt": 1796040383708
+          "startedAt": 1796043152200
         },
         "setupShown": true
       }
@@ -25,7 +25,7 @@
         "status": {
           "initialized": true,
           "unlocked": true,
-          "startedAt": 1796040383708
+          "startedAt": 1796043152200
         }
       }
     },
@@ -80,8 +80,8 @@
       "name": "real popup click-to-copy: trusted click (DevTools Input, browser-synthesized; not an OS mouse), the clipboard holds exactly the shown code",
       "verdict": "PASS",
       "details": {
-        "expected": "511314",
-        "clipboard": "511314"
+        "expected": "011635",
+        "clipboard": "011635"
       }
     },
     {
@@ -190,7 +190,7 @@
         "count": 18,
         "previous": {
           "exists": true,
-          "replacedAt": 1796040392165,
+          "replacedAt": 1796043160379,
           "count": 1
         }
       }
@@ -208,6 +208,31 @@
         },
         "before": 18,
         "after": 24
+      }
+    },
+    {
+      "id": "R-3",
+      "name": "pending replacement and a service-worker stop (Chromium): locked, the token no longer applies after a new unlock, nothing written, no pending state left",
+      "verdict": "PASS",
+      "details": {
+        "pendingBefore": true,
+        "apply": "locked",
+        "storageUnchanged": true,
+        "sessionAfterStop": "{}",
+        "reapplyAfterUnlock": "conflict"
+      }
+    },
+    {
+      "id": "C5-5",
+      "name": "pending import and a service-worker stop (Chromium): locked, nothing imported; after a new unlock the old preview is refused and a new preview works",
+      "verdict": "PASS",
+      "details": {
+        "apply": "locked",
+        "storageUnchanged": true,
+        "reapplyAfterUnlock": "conflict",
+        "countBefore": 24,
+        "countAfter": 24,
+        "newPreview": true
       }
     },
     {
@@ -247,7 +272,7 @@
         "status": {
           "initialized": true,
           "unlocked": false,
-          "startedAt": 1796040396531
+          "startedAt": 1796043167401
         },
         "session": "{}",
         "unlocked": true,
@@ -284,5 +309,5 @@
     }
   ],
   "browser": "Chrome/158.0.8127.38",
-  "finishedAt": "2026-11-30T12:06:37.182Z"
+  "finishedAt": "2026-11-30T12:52:48.120Z"
 }

@@ -36,21 +36,31 @@ const setAutoLock = (min) => opt.ev(`browser.storage.local.get("settings").then(
 const sessionRaw = () => opt.ev(`browser.storage.session.get(null).then((o) => JSON.stringify(o))`);
 
 let popup = null;
+// action.openPopup() needs a focused, active browser window. Right after a restart or a
+// closed popup Chromium sometimes reports no active window or opens nothing; the harness then
+// refocuses and tries again (at most 3 attempts, each retry recorded in results.popupRetries).
 async function openPopup() {
-  const before = new Set((await br.targets()).map((t) => t.targetId));
-  // openPopup needs a focused, active browser window: bring the options tab's window forward.
-  await br.cdp("Target.activateTarget", { targetId: opt.targetId }).catch(() => {});
-  await opt.ev("browser.windows.getCurrent().then((w) => browser.windows.update(w.id, { focused: true }).then(() => browser.action.openPopup({ windowId: w.id }))).then(() => true)");
-  for (let i = 0; i < 50; i++) {
-    const t = (await br.targets()).find((x) => !before.has(x.targetId) && x.url.endsWith("/popup/popup.html"));
-    if (t) {
-      const sessionId = await br.attach(t.targetId);
-      popup = { targetId: t.targetId, ev: (e) => br.evaluate(sessionId, e) };
-      return popup;
+  let lastError = null;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    const before = new Set((await br.targets()).map((t) => t.targetId));
+    await br.cdp("Target.activateTarget", { targetId: opt.targetId }).catch(() => {});
+    try {
+      await opt.ev("browser.windows.getCurrent().then((w) => browser.windows.update(w.id, { focused: true }).then(() => browser.action.openPopup({ windowId: w.id }))).then(() => true)");
+    } catch (e) { lastError = e.message; }
+    for (let i = 0; i < 50; i++) {
+      const t = (await br.targets()).find((x) => !before.has(x.targetId) && x.url.endsWith("/popup/popup.html"));
+      if (t) {
+        const sessionId = await br.attach(t.targetId);
+        popup = { targetId: t.targetId, sessionId, ev: (e) => br.evaluate(sessionId, e) };
+        if (attempt > 1) (results.popupRetries ??= []).push({ attempt, lastError });
+        return popup;
+      }
+      await sleep(100);
     }
-    await sleep(100);
+    lastError ??= "no popup target";
+    await sleep(1000);
   }
-  throw new Error("toolbar popup did not open");
+  throw new Error(`toolbar popup did not open after 3 attempts (${lastError})`);
 }
 async function popupState(want) {
   for (let i = 0; i < 80; i++) {
