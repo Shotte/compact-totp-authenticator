@@ -3,6 +3,7 @@
 // dependencies. Exit code 1 on any failure; every check is printed.
 // Usage: node scripts/check-release.mjs [dir]
 import { readFileSync, readdirSync, statSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { join, relative, resolve, dirname, extname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -44,7 +45,16 @@ check("localized name and description", m.name === "__MSG_extName__" && m.descri
 
 // Files
 const allowed = new Set([".js", ".html", ".css", ".json", ".svg"]);
-const odd = files.filter((f) => f !== "LICENSE" && !allowed.has(extname(f)));
+// Vendored third-party files: exactly these, byte for byte (docs/THIRD-PARTY.md).
+const VENDOR = {
+  "vendor/jsqr/jsQR.js": "bc40c8a15196236b2314db0856f72ca0b49980cd5413b8c852a7349f5fee0859",
+  "vendor/jsqr/LICENSE": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08",
+};
+const vendorFiles = files.filter((f) => f.startsWith("vendor/"));
+const sha256 = (f) => createHash("sha256").update(readFileSync(join(dir, f))).digest("hex");
+const vendorBad = vendorFiles.filter((f) => VENDOR[f] !== sha256(f));
+check("vendored files are exactly the pinned third-party files", vendorBad.length === 0, vendorBad.join(", "));
+const odd = files.filter((f) => f !== "LICENSE" && !(f in VENDOR) && !allowed.has(extname(f)));
 check("only extension files (js, html, css, json, svg, LICENSE)", odd.length === 0, odd.join(", "));
 const devPaths = files.filter((f) => /(^|\/)(test|tests|fixtures|spikes|helpers|node_modules)\/|\.test\.|\.map$|(^|\/)\./.test(f));
 check("no test, fixture, source-map or hidden files", devPaths.length === 0, devPaths.join(", "));

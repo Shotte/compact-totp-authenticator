@@ -56,6 +56,8 @@ const CASES = [
   ["synthetic fixture marker", (d) => append(d, "lib/ui.js", "\n// CTA-SYNTHETIC-000001\n"), /FAIL\s+no synthetic test markers/],
   ["test file in the package", (d) => { mkdirSync(join(d, "test")); writeFileSync(join(d, "test/a.test.js"), ""); }, /FAIL\s+no test, fixture/],
   ["changed LICENSE", (d) => append(d, "LICENSE", "\nextra\n"), /FAIL\s+LICENSE identical/],
+  ["changed vendored decoder", (d) => append(d, "vendor/jsqr/jsQR.js", "\n"), /FAIL\s+vendored files are exactly/],
+  ["unpinned vendored file", (d) => writeFileSync(join(d, "vendor/jsqr/extra.js"), ""), /FAIL\s+vendored files are exactly/],
   ["0.x without the development notice", (d) => manifest(d, (m) => { m.version = "0.9.9"; }), /FAIL\s+0\.x: development notice/],
   ["1.0 with the localhost test update_url", (d) => manifest(d, (m) => { m.version = "1.0.0"; m.browser_specific_settings.gecko.update_url = "https://127.0.0.1:47811/updates.json"; }), /FAIL\s+1\.x: no update_url/],
   ["1.0 with any self-hosted update_url", (d) => manifest(d, (m) => { m.version = "1.0.0"; m.browser_specific_settings.gecko.update_url = "https://example.org/u.json"; }), /FAIL\s+1\.x: no update_url/],
