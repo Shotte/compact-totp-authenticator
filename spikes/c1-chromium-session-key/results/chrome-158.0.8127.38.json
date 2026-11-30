@@ -1,0 +1,130 @@
+{
+  "startedAt": "2026-11-29T19:39:51.484Z",
+  "checks": [
+    {
+      "id": "C1-A1",
+      "name": "non-extractable AES-GCM key generated and used in the service worker",
+      "verdict": "PASS",
+      "details": {
+        "instanceId": "df3dce6d-374e-4e75-9a22-7e2452ff7fc3",
+        "extractable": false,
+        "exportKeyRaw": "InvalidAccessError",
+        "decrypts": true
+      }
+    },
+    {
+      "id": "C1-A2",
+      "name": "chrome.storage.session keeps a CryptoKey object",
+      "verdict": "NO",
+      "details": {
+        "set": "resolved",
+        "top": {
+          "tag": "[object Object]",
+          "json": "{}"
+        },
+        "nested": {
+          "tag": "[object Object]",
+          "json": "{\"key\":{},\"n\":1}"
+        },
+        "isCryptoKey": false
+      }
+    },
+    {
+      "id": "C1-A3",
+      "name": "activity every 10 s for 90 s: same worker, key usable",
+      "verdict": "PASS",
+      "details": {
+        "instanceId": "df3dce6d-374e-4e75-9a22-7e2452ff7fc3",
+        "hasKey": true,
+        "decrypts": true
+      }
+    },
+    {
+      "id": "C1-A4",
+      "name": "45 s idle: worker restarted and the key is gone (fail-closed: locked)",
+      "verdict": "OBSERVED",
+      "details": {
+        "before": "df3dce6d-374e-4e75-9a22-7e2452ff7fc3",
+        "after": {
+          "instanceId": "81faedbb-98ea-4d46-9d7a-7d82b20f2ebf",
+          "hasKey": false
+        }
+      }
+    },
+    {
+      "id": "C1-A5",
+      "name": "forced worker stop: new instance without the key",
+      "verdict": "OBSERVED",
+      "details": {
+        "before": "81faedbb-98ea-4d46-9d7a-7d82b20f2ebf",
+        "after": {
+          "instanceId": "f88a22d4-c658-4094-888d-ce1ab901b85a",
+          "hasKey": false
+        }
+      }
+    },
+    {
+      "id": "C1-A6",
+      "name": "open port without traffic, 45 s: does the key survive?",
+      "verdict": "LOST",
+      "details": {
+        "before": "f88a22d4-c658-4094-888d-ce1ab901b85a",
+        "after": {
+          "instanceId": "577ff94b-1b48-4506-a51e-369cde9a444f",
+          "hasKey": false
+        }
+      }
+    },
+    {
+      "id": "C1-A7",
+      "name": "30 s periodic alarm only, 150 s: does the key survive?",
+      "verdict": "KEPT",
+      "details": {
+        "before": "577ff94b-1b48-4506-a51e-369cde9a444f",
+        "after": {
+          "instanceId": "577ff94b-1b48-4506-a51e-369cde9a444f",
+          "hasKey": true,
+          "decrypts": true
+        }
+      }
+    },
+    {
+      "id": "C1-A9",
+      "name": "worker calls an extension API every 20 s, no other event, 150 s: does the key survive?",
+      "verdict": "KEPT",
+      "details": {
+        "before": "577ff94b-1b48-4506-a51e-369cde9a444f",
+        "after": {
+          "instanceId": "577ff94b-1b48-4506-a51e-369cde9a444f",
+          "hasKey": true,
+          "decrypts": true
+        }
+      }
+    },
+    {
+      "id": "C1-A10",
+      "name": "keepalive stopped, 45 s idle: key gone again (locks as designed)",
+      "verdict": "OBSERVED",
+      "details": {
+        "after": {
+          "instanceId": "976824fc-17a2-446e-b37d-7ee033ca3dc6",
+          "hasKey": false
+        }
+      }
+    },
+    {
+      "id": "C1-A8",
+      "name": "PBKDF2 600,000 in the worker (ms, 3 runs)",
+      "verdict": "INFO",
+      "details": {
+        "ms": [
+          141,
+          139,
+          142
+        ]
+      }
+    }
+  ],
+  "browser": "Chrome/158.0.8127.38",
+  "finishedAt": "2026-11-29T19:48:40.930Z"
+}

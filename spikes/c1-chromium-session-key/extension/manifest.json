@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "CTA C1 Chromium Session-Key Spike",
+  "version": "0.0.1",
+  "description": "Test-only extension: where can a non-extractable CryptoKey live on Chromium? Synthetic data only.",
+  "minimum_chrome_version": "148",
+  "permissions": ["storage", "alarms"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "action": { "default_popup": "page.html" }
+}

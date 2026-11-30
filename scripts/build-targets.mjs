@@ -1,0 +1,82 @@
+// Reproducible per-target builds (1.1-B1). No network, no dependencies, no minification.
+//   node scripts/build-targets.mjs [firefox|chromium|all] [--out dir]   (default: all, dist/targets)
+//
+// firefox:  a byte-identical copy of src/ (the 1.0 package layout; release:source still signs
+//           from src/). src/platform/index.js is the Firefox adapter.
+// chromium: src/ plus platforms/chromium/ (Chrome >= 148, Edge; best effort Brave, Vivaldi,
+//           Opera):
+//   - platform/index.js and platform/session-store.js from platforms/chromium/platform/
+//     (session key only in service-worker memory, bounded keepalive);
+//   - PNG icons from platforms/chromium/icons/ instead of the SVGs (Chromium rejects SVG icons);
+//   - a manifest derived from src/manifest.json: background.service_worker instead of
+//     background.scripts, no browser_specific_settings (Firefox ID, data_collection_permissions),
+//     no theme_icons or default_area, PNG icons, minimum_chrome_version 148 (browser.* namespace).
+//     Name, version, permissions, popup, options and commands stay identical.
+// Every file is written in sorted order with its source bytes; the output is identical on
+// every run. SHA256SUMS lists the files of each target.
+import { cpSync, mkdirSync, readFileSync, writeFileSync, rmSync, readdirSync, statSync, copyFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { join, dirname, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const argv = process.argv.slice(2);
+const outIdx = argv.indexOf("--out");
+const OUT = resolve(root, outIdx >= 0 ? argv[outIdx + 1] : "dist/targets");
+const which = argv.find((a, i) => !a.startsWith("--") && argv[i - 1] !== "--out") ?? "all";
+if (!["firefox", "chromium", "all"].includes(which)) { console.error(`unknown target ${which}`); process.exit(1); }
+
+const SRC = join(root, "src");
+const CHROMIUM = join(root, "platforms/chromium");
+export const MINIMUM_CHROME_VERSION = "148";
+
+function files(dir) {
+  return readdirSync(dir).sort().flatMap((f) => { const p = join(dir, f); return statSync(p).isDirectory() ? files(p) : [p]; });
+}
+function sums(dir) {
+  const list = files(dir).map((p) => `${createHash("sha256").update(readFileSync(p)).digest("hex")}  ${relative(dir, p).replace(/\\/g, "/")}`);
+  writeFileSync(join(dir, "..", `${dir.split(/[\\/]/).pop()}.SHA256SUMS`), list.join("\n") + "\n");
+  return list.length;
+}
+
+export function chromiumManifest(m) {
+  const out = structuredClone(m);
+  delete out.browser_specific_settings;
+  out.minimum_chrome_version = MINIMUM_CHROME_VERSION;
+  out.background = { service_worker: "background.js", type: "module" };
+  const action = { ...out.action };
+  delete action.theme_icons;
+  delete action.default_area; // Firefox-only placement key
+  action.default_icon = { 16: "icons/action-16.png", 32: "icons/action-32.png" };
+  out.action = action;
+  out.icons = { 16: "icons/icon-16.png", 32: "icons/icon-32.png", 48: "icons/icon-48.png", 128: "icons/icon-128.png" };
+  return out;
+}
+
+function buildFirefox() {
+  const dir = join(OUT, "firefox");
+  rmSync(dir, { recursive: true, force: true });
+  cpSync(SRC, dir, { recursive: true });
+  return dir;
+}
+
+function buildChromium() {
+  const dir = join(OUT, "chromium");
+  rmSync(dir, { recursive: true, force: true });
+  cpSync(SRC, dir, { recursive: true, filter: (p) => !relative(SRC, p).replace(/\\/g, "/").startsWith("icons/") || relative(SRC, p) === "icons" });
+  for (const f of files(join(CHROMIUM, "platform"))) copyFileSync(f, join(dir, "platform", relative(join(CHROMIUM, "platform"), f)));
+  mkdirSync(join(dir, "icons"), { recursive: true });
+  for (const f of files(join(CHROMIUM, "icons"))) copyFileSync(f, join(dir, "icons", relative(join(CHROMIUM, "icons"), f)));
+  const m = JSON.parse(readFileSync(join(SRC, "manifest.json"), "utf8"));
+  writeFileSync(join(dir, "manifest.json"), JSON.stringify(chromiumManifest(m), null, 2) + "\n");
+  return dir;
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  mkdirSync(OUT, { recursive: true });
+  for (const [t, fn] of [["firefox", buildFirefox], ["chromium", buildChromium]]) {
+    if (which !== "all" && which !== t) continue;
+    const dir = fn();
+    console.log(`${t}: ${sums(dir)} files → ${relative(root, dir)}`);
+  }
+}

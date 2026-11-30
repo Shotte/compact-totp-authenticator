@@ -1,0 +1,50 @@
+{
+  "startedAt": "2026-11-29T20:59:41.863Z",
+  "checks": [
+    {
+      "id": "X0",
+      "name": "both exports use the same format",
+      "verdict": "PASS",
+      "details": {
+        "chrome": {
+          "format": "cta-export",
+          "version": 1
+        },
+        "firefox": {
+          "format": "cta-export",
+          "version": 1
+        }
+      }
+    },
+    {
+      "id": "X1",
+      "name": "Chrome export restored in Firefox (check, preview, replace, codes)",
+      "verdict": "PASS",
+      "details": {
+        "names": [
+          "Chrome Bank",
+          "Chrome Mail"
+        ],
+        "codes": 2
+      }
+    },
+    {
+      "id": "X2",
+      "name": "Firefox export restored in Chrome (check, preview, replace, codes)",
+      "verdict": "PASS",
+      "details": {
+        "names": [
+          "Firefox Cloud",
+          "Firefox Forum",
+          "Firefox VPN"
+        ],
+        "codes": 3
+      }
+    }
+  ],
+  "browsers": [
+    "Chrome/158.0.8127.38",
+    "Firefox 161.0"
+  ],
+  "finishedAt": "2026-11-29T20:59:48.551Z"
+}

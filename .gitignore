@@ -8,3 +8,4 @@ totp.json
 .amo-credentials*
 browser-results/
 dist/
+test/chromium/results/

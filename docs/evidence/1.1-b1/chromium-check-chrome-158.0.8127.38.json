@@ -1,0 +1,182 @@
+{
+  "startedAt": "2026-11-29T20:50:07.069Z",
+  "quick": false,
+  "transport": "pipe",
+  "checks": [
+    {
+      "id": "K0",
+      "name": "unlock in the real popup; storage.session holds only JSON metadata with a key marker",
+      "verdict": "PASS",
+      "details": {
+        "popup": "unlocked",
+        "session": "{\"session\":{\"deadline\":1795985708265,\"generation\":\"…\",\"id\":\"…\",\"key\":{\"$memKey\":\"843d1966-b6e5-4176-8b08-e141fe3c45fc:2\"},\"lastActivity\":1795985408265,\"timeoutMs\":300000}}"
+      }
+    },
+    {
+      "id": "P1",
+      "name": "reopen after 20 s (auto-lock 5 min): still unlocked, no password",
+      "verdict": "PASS",
+      "details": {
+        "state": "unlocked"
+      }
+    },
+    {
+      "id": "P2",
+      "name": "reopen after 90 s idle (worker idle limit 30 s; keepalive): still unlocked",
+      "verdict": "PASS",
+      "details": {
+        "state": "unlocked",
+        "keepalive": {
+          "stats": {
+            "instance": "843d1966-b6e5-4176-8b08-e141fe3c45fc",
+            "ticks": 5,
+            "starts": 2,
+            "stops": 1,
+            "lastTick": 1795985508271,
+            "running": true,
+            "deadline": 1795985819195,
+            "keysInMemory": 1
+          },
+          "jsHeapUsedMB": 1.36
+        }
+      }
+    },
+    {
+      "id": "P3",
+      "name": "manual lock in the popup: locked on reopen, keepalive stopped",
+      "verdict": "PASS",
+      "details": {
+        "state": "locked",
+        "keepalive": {
+          "stats": {
+            "instance": "843d1966-b6e5-4176-8b08-e141fe3c45fc",
+            "ticks": 5,
+            "starts": 2,
+            "stops": 2,
+            "lastTick": 1795985508271,
+            "running": false,
+            "deadline": 0,
+            "keysInMemory": 0
+          },
+          "jsHeapUsedMB": 1.45
+        }
+      }
+    },
+    {
+      "id": "P4",
+      "name": "auto-lock 1 min: reopen after 70 s is locked; keepalive stopped at the deadline",
+      "verdict": "PASS",
+      "details": {
+        "state": "locked",
+        "keepalive": {
+          "stats": {
+            "instance": "843d1966-b6e5-4176-8b08-e141fe3c45fc",
+            "ticks": 7,
+            "starts": 3,
+            "stops": 3,
+            "lastTick": 1795985561368,
+            "running": false,
+            "deadline": 0,
+            "keysInMemory": 0
+          },
+          "jsHeapUsedMB": 0.9
+        }
+      }
+    },
+    {
+      "id": "P5",
+      "name": "auto-lock 3 min: reopen at 150 s unlocked (keepalive), reopen 190 s after unlock locked",
+      "verdict": "PASS",
+      "details": {
+        "at150": "unlocked",
+        "at190": "locked",
+        "keepaliveAt150": {
+          "stats": {
+            "instance": "843d1966-b6e5-4176-8b08-e141fe3c45fc",
+            "ticks": 14,
+            "starts": 4,
+            "stops": 3,
+            "lastTick": 1795985732500,
+            "running": true,
+            "deadline": 1795985772495,
+            "keysInMemory": 1
+          },
+          "jsHeapUsedMB": 1.02
+        }
+      }
+    },
+    {
+      "id": "P6",
+      "name": "forced worker termination: locked on reopen (stale metadata present before the restart)",
+      "verdict": "PASS",
+      "details": {
+        "state": "locked",
+        "staleMetadataBeforeRestart": true
+      }
+    },
+    {
+      "id": "P7",
+      "name": "stale/forged session metadata after a restart never unlocks",
+      "verdict": "PASS",
+      "details": {
+        "popup": "locked",
+        "getCodes": "locked"
+      }
+    },
+    {
+      "id": "P8",
+      "name": "unexpected worker shutdown (worker target closed): locked on reopen",
+      "verdict": "PASS",
+      "details": {
+        "closeTarget": true,
+        "state": "locked"
+      }
+    },
+    {
+      "id": "P10",
+      "name": "browser restart: locked, vault still initialized (unpacked extension loaded again)",
+      "verdict": "PASS",
+      "details": {
+        "state": "locked",
+        "status": {
+          "initialized": true,
+          "unlocked": false,
+          "startedAt": 1795985942674
+        }
+      }
+    },
+    {
+      "id": "P11",
+      "name": "after the restart: unlock in the popup works, codes shown",
+      "verdict": "PASS",
+      "details": {
+        "state": "unlocked"
+      }
+    },
+    {
+      "id": "K1",
+      "name": "cost of one keepalive call (runtime.getPlatformInfo, mean of 200, ms)",
+      "verdict": "INFO",
+      "details": {
+        "ms": 0.117,
+        "perHourAt20s": 180
+      }
+    },
+    {
+      "id": "P9",
+      "name": "extension reload: locked, vault still initialized",
+      "verdict": "PASS",
+      "details": {
+        "state": "locked",
+        "status": {
+          "initialized": true,
+          "unlocked": false,
+          "startedAt": 1795985944974
+        },
+        "reloadMethod": "runtime.reload"
+      }
+    }
+  ],
+  "browser": "Chrome/158.0.8127.38",
+  "finishedAt": "2026-11-29T20:59:08.271Z"
+}
