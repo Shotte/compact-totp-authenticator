@@ -1,6 +1,11 @@
 # 1.1-B2 – Vivaldi in a dedicated interactive test session (prepared, not run)
 
-Status: **procedure for owner review. Nothing has been changed:** no RDP permission, no
+Owner decision of 2026-11-30:
+- The interactive Vivaldi run is **postponed until after the Android UI review**.
+- The preferred later route is **B: a temporary RDP right for the test account, set by the owner**.
+- Until then the RDP configuration and user sessions stay unchanged.
+
+Status: **procedure prepared. Nothing has been changed:** no RDP permission, no
 session, no service. It follows from VIVALDI-VM.md: Vivaldi 8.3.4191.47 is installed
 standalone in `C:\CTA\browsers\vivaldi`, but its web-based UI renders no tabs in session 0.
 The functional checks therefore need an interactive desktop of the dedicated test account.
