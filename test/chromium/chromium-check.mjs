@@ -9,6 +9,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { launchChromium, sleep } from "./cdp.mjs";
+import { environment, gate, diagnostics } from "./report.mjs";
 import { syntheticSecret } from "../helpers/fixtures.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -18,7 +19,13 @@ const QUICK = process.argv.includes("--quick");
 const EXT = join(root, "dist/targets/chromium");
 const OUT = process.env.RESULTS_DIR ? resolve(process.env.RESULTS_DIR) : join(root, "test/chromium/results");
 const PW = "Synthetic-Chromium-Master-2026";
-const results = { startedAt: new Date().toISOString(), quick: QUICK, transport: PORT ? "port" : "pipe", checks: [] };
+// Security-critical session-key checks: FAIL, NOT_TESTED or missing fails the run (report.mjs).
+// P9 (extension reload) is supplementary: Chrome blocks a DevTools-loaded extension after a
+// reload, so it is not reliably measurable here. The reload is covered by the owner's manual
+// check M-6 and by the lock after a worker restart (P6, P8). The long periods are not run
+// in --quick mode, so they are critical only in full runs.
+const CRITICAL = ["K0", "P1", "P3", "P6", "P7", "P8", "P10", "P11", ...(QUICK ? [] : ["P2", "P4", "P5"])];
+const results = { startedAt: new Date().toISOString(), environment: environment(), quick: QUICK, transport: PORT ? "port" : "pipe", checks: [] };
 const record = (id, name, verdict, details = {}) => {
   results.checks.push({ id, name, verdict, details });
   console.log(`${verdict.padEnd(10)} ${id} ${name} ${JSON.stringify(details)}`);
@@ -255,11 +262,13 @@ try {
   record("ERR", "harness error", "ERROR", { message: e.message });
 } finally {
   results.finishedAt = new Date().toISOString();
+  results.gate = gate(results, CRITICAL);
+  if (!results.gate.pass) results.diagnostics = await diagnostics(br, OUT, `chromium-check-${Date.now()}`);
   mkdirSync(OUT, { recursive: true });
   const name = (results.browser ?? "unknown").replace(/[^A-Za-z0-9.]+/g, "-").toLowerCase();
   writeFileSync(join(OUT, `chromium-check-${name}${QUICK ? "-quick" : ""}.json`), JSON.stringify(results, null, 2) + "\n");
   await br.close();
-  const bad = results.checks.filter((c) => c.verdict === "FAIL" || c.verdict === "ERROR");
-  console.log(`\n${results.checks.filter((c) => c.verdict === "PASS").length} PASS, ${bad.length} FAIL/ERROR, ${results.checks.filter((c) => c.verdict === "NOT_TESTED").length} NOT_TESTED`);
-  process.exitCode = bad.length ? 1 : 0;
+  const count = (v) => results.checks.filter((c) => c.verdict === v).length;
+  console.log(`\n${count("PASS")} PASS, ${count("FAIL") + count("ERROR")} FAIL/ERROR, ${count("NOT_TESTED")} NOT_TESTED; gate ${results.gate.pass ? "PASS" : "FAIL"} (critical not tested: ${results.gate.criticalNotTested.join(", ") || "none"}, missing: ${results.gate.criticalMissing.join(", ") || "none"}); environment: ${results.environment.label}`);
+  process.exitCode = results.gate.pass ? 0 : 1;
 }

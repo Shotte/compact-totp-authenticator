@@ -14,6 +14,7 @@ import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual as same } from "node:util";
 import { launchChromium, sleep } from "./cdp.mjs";
+import { environment, gate, diagnostics } from "./report.mjs";
 import { syntheticAccounts, syntheticSecret, exportRoundTripAccounts } from "../helpers/fixtures.mjs";
 import { parseExport, openExport } from "../../src/lib/export.js";
 import { deriveKey } from "../../src/lib/kdf.js";
@@ -25,7 +26,12 @@ const EXT = join(root, "dist/targets/chromium");
 const OUT = process.env.RESULTS_DIR ? resolve(process.env.RESULTS_DIR) : join(root, "test/chromium/results");
 const DL = mkdtempSync(join(tmpdir(), "cta-chromium-dl-"));
 const PW = "Synthetic-Chromium-Suite-2026", WRONG = "Wrong-Synthetic-Pass-2026", EXP = "Synthetic-Export-Pass-2026";
-const results = { startedAt: new Date().toISOString(), suite: "chromium-functional", checks: [] };
+// Security-critical checks (security, vault, recovery, import/export, locking). FAIL, NOT_TESTED or
+// missing fails the run (report.mjs). Layout, theme and keyboard checks report but do not gate on
+// NOT_TESTED; their FAIL still fails the run.
+const CRITICAL = ["B6-1", "B6-2", "B6-3", "C2-1", "C2-2", "C2-4", "C2-5", "C2-5b", "C2-6", "C2-7-400", "C2-7-1200", "C2-8-350",
+  "C3-2", "C3-3", "C4-1", "C4-2", "C4-3", "C4-5", "C4-6", "C4-7", "C4-9", "R-1", "R-3", "C5-1", "C5-2", "C5-3", "C5-4", "C5-5", "C6-3", "B3-copy"];
+const results = { startedAt: new Date().toISOString(), environment: environment(), suite: "chromium-functional", checks: [] };
 const record = (id, name, pass, details = {}) => { const verdict = pass ? "PASS" : "FAIL"; results.checks.push({ id, name, verdict, details }); console.log(`${verdict.padEnd(10)} ${id} ${name}`); if (!pass) console.log("           ", JSON.stringify(details).slice(0, 400)); };
 const notTested = (id, name, why) => { results.checks.push({ id, name, verdict: "NOT_TESTED", details: { why } }); console.log(`NOT_TESTED ${id} ${name} (${why})`); };
 const platformDiff = (id, name, why) => { results.checks.push({ id, name, verdict: "PLATFORM_DIFFERENCE", details: { why } }); console.log(`PLATFORM   ${id} ${name} (${why})`); };
@@ -728,12 +734,14 @@ try {
   console.log("ERROR", e.message);
 } finally {
   results.finishedAt = new Date().toISOString();
+  results.gate = gate(results, CRITICAL);
+  if (!results.gate.pass) results.diagnostics = await diagnostics(br, OUT, `chromium-suite-${Date.now()}`);
   mkdirSync(OUT, { recursive: true });
   const name = (results.browser ?? "unknown").replace(/[^A-Za-z0-9.]+/g, "-").toLowerCase();
   writeFileSync(join(OUT, `chromium-suite-${name}.json`), JSON.stringify(results, null, 2) + "\n");
   await br?.close();
   rmSync(DL, { recursive: true, force: true });
   const count = (v) => results.checks.filter((c) => c.verdict === v).length;
-  console.log(`\n${count("PASS")} PASS, ${count("FAIL") + count("ERROR")} FAIL/ERROR, ${count("NOT_TESTED")} NOT_TESTED, ${count("PLATFORM_DIFFERENCE")} PLATFORM_DIFFERENCE`);
-  process.exitCode = count("FAIL") + count("ERROR") ? 1 : 0;
+  console.log(`\n${count("PASS")} PASS, ${count("FAIL") + count("ERROR")} FAIL/ERROR, ${count("NOT_TESTED")} NOT_TESTED, ${count("PLATFORM_DIFFERENCE")} PLATFORM_DIFFERENCE; gate ${results.gate.pass ? "PASS" : "FAIL"} (critical not tested: ${results.gate.criticalNotTested.join(", ") || "none"}, missing: ${results.gate.criticalMissing.join(", ") || "none"}); environment: ${results.environment.label}`);
+  process.exitCode = results.gate.pass ? 0 : 1;
 }

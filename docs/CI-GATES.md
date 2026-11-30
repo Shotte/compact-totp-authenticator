@@ -12,6 +12,40 @@ run watchdogs (run 46435686008, attempts 1–3). Each had 12/12 session-key chec
 90 s, 1 min and 3 min periods) and 34 PASS in the suite, with no ERROR. Before that, 1 of 4 runs
 on `5b37bdc` had hung.
 
+## GUI test isolation and result rules (owner rules, 2026-11-30)
+
+- **Where GUI tests run:**
+  - Unattended Chromium GUI regression tests run only on isolated GitHub Actions runners.
+  - The owner's Windows test VM is for additional compatibility tests in a dedicated
+    `cta-test` account, once that account exists.
+  - The owner's working desktop is never used for unattended regression evidence: clicks and
+    focus changes can affect a GUI run there.
+- **Environment label:** every result file names its environment (`environment.kind`
+  `ci`/`local`, `environment.label`). Local results say that user input could have affected them.
+- **Detection:** the harness reports, in the results:
+  - popups the browser closed on its own (`popupReopens`, `c33Discarded`);
+  - retries (`popupRetries`);
+  - hangs (90 s deadline per DevTools call, run watchdog).
+
+  An invalid attempt is never PASS.
+- **Gate:** each harness has a list of security-critical checks (`CRITICAL` in
+  `test/chromium/chromium-check.mjs` and `chromium-suite.mjs`; rules in `test/chromium/report.mjs`).
+  - The run fails (exit 1) on any FAIL or harness ERROR, and on any critical check that is
+    NOT_TESTED or missing.
+  - So the required `chromium (…)` jobs cannot pass on an inconclusive security result.
+  - Non-critical layout, theme and keyboard checks still fail the run on FAIL, but not on
+    NOT_TESTED.
+- **Cause:** every non-PASS result carries `cause`: `product: the check condition failed`, or
+  `infrastructure: harness error` / `infrastructure: not measurable (…)`. Neither is hidden.
+- **Diagnostics:** when the gate fails, screenshots of the open extension pages and the target
+  list are written next to the results. CI uploads them with the `chromium-results-*` artifact
+  (kept 14 days).
+- **P9 (extension reload) is supplementary, not critical:**
+  - Chrome 158 blocks a DevTools-loaded extension after any reload (probed 2026-11-30, also
+    through the reload button on `chrome://extensions`).
+  - The reload behaviour is covered by the owner's manual check M-6 and by the lock after a
+    worker restart (P6, P8).
+
 ## Checks to make mandatory
 
 Exact check names, as GitHub shows them (job names from `.github/workflows/ci.yml`):

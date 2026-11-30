@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-11-30T12:24:52.483Z",
+  "startedAt": "2026-11-30T15:24:18.613Z",
   "suite": "chromium-functional",
   "checks": [
     {
@@ -10,7 +10,7 @@
         "status": {
           "initialized": false,
           "unlocked": false,
-          "startedAt": 1796041502883
+          "startedAt": 1796052260304
         },
         "setupShown": true
       }
@@ -25,7 +25,7 @@
         "status": {
           "initialized": true,
           "unlocked": true,
-          "startedAt": 1796041502883
+          "startedAt": 1796052260304
         }
       }
     },
@@ -80,8 +80,8 @@
       "name": "real popup click-to-copy: trusted click (DevTools Input, browser-synthesized; not an OS mouse), the clipboard holds exactly the shown code",
       "verdict": "PASS",
       "details": {
-        "expected": "217875",
-        "clipboard": "217875"
+        "expected": "878144",
+        "clipboard": "878144"
       }
     },
     {
@@ -190,7 +190,7 @@
         "count": 18,
         "previous": {
           "exists": true,
-          "replacedAt": 1796041511673,
+          "replacedAt": 1796052269063,
           "count": 1
         }
       }
@@ -208,6 +208,201 @@
         },
         "before": 18,
         "after": 24
+      }
+    },
+    {
+      "id": "R-3",
+      "name": "pending replacement and a service-worker stop (Chromium): locked, the token no longer applies after a new unlock, nothing written, no pending state left",
+      "verdict": "PASS",
+      "details": {
+        "pendingBefore": true,
+        "apply": "locked",
+        "storageUnchanged": true,
+        "sessionAfterStop": "{}",
+        "reapplyAfterUnlock": "conflict"
+      }
+    },
+    {
+      "id": "C5-5",
+      "name": "pending import and a service-worker stop (Chromium): locked, nothing imported; after a new unlock the old preview is refused and a new preview works",
+      "verdict": "PASS",
+      "details": {
+        "apply": "locked",
+        "storageUnchanged": true,
+        "reapplyAfterUnlock": "conflict",
+        "countBefore": 24,
+        "countAfter": 24,
+        "newPreview": true
+      }
+    },
+    {
+      "id": "C4-5",
+      "name": "restore refused into a non-empty vault; a modified encrypted export fails authentication; nothing written; the intact file restores into the empty vault (messages)",
+      "verdict": "PASS",
+      "details": {
+        "intoNonEmpty": "vault-not-empty",
+        "tampered": "import-decrypt",
+        "unchanged": true,
+        "restored": true
+      }
+    },
+    {
+      "id": "C4-7",
+      "name": "plaintext export only after confirmation, complete and versioned (cta-plain v1); a lossy totp.json (SHA-256/512, 7-8 digits, other periods) is refused (messages; the file dialog is C4-8)",
+      "verdict": "PASS",
+      "details": {
+        "noConfirm": "confirmation",
+        "format": "cta-plain",
+        "version": 1,
+        "count": 18,
+        "lossy": "legacy-incompatible"
+      }
+    },
+    {
+      "id": "C5-2",
+      "name": "cancel after the preview: nothing written; the cancelled preview can no longer be applied (messages)",
+      "verdict": "PASS",
+      "details": {
+        "applyAfterCancel": "conflict"
+      }
+    },
+    {
+      "id": "C5-3",
+      "name": "vault changed between preview and apply: conflict, nothing imported, a new preview is required (messages)",
+      "verdict": "PASS",
+      "details": {
+        "apply": "conflict"
+      }
+    },
+    {
+      "id": "C5-4",
+      "name": "import needs the fresh master password (wrong password: error, nothing written; missing password: current-password); after a lock the cached preview is gone and cannot be applied (messages)",
+      "verdict": "PASS",
+      "details": {
+        "wrong": "invalid",
+        "unchanged": true,
+        "missing": "current-password",
+        "staleAfterLock": "conflict"
+      }
+    },
+    {
+      "id": "C2-4",
+      "name": "password change locks at once; the old password is dead; the new password unlocks; changing back works (messages)",
+      "verdict": "PASS",
+      "details": {
+        "change": true,
+        "lockedAfter": "locked",
+        "oldPassword": "invalid",
+        "newPassword": true
+      }
+    },
+    {
+      "id": "B3-real-4a",
+      "name": "real popup: script click without user activation is refused (error indicator)",
+      "verdict": "PLATFORM_DIFFERENCE",
+      "details": {
+        "why": "Chromium lets a focused extension popup write to the clipboard without user activation (observed with reset permissions); Firefox refuses. Only CTA's own popup code can trigger it"
+      }
+    },
+    {
+      "id": "B8-2",
+      "name": "keyboard focus shows a visible outline without layout shift",
+      "verdict": "PASS",
+      "details": {
+        "isRow": true,
+        "focusVisible": true,
+        "outline": "solid 2px",
+        "offset": "-2px",
+        "boxBefore": [
+          260,
+          25
+        ],
+        "boxAfter": [
+          260,
+          25
+        ]
+      }
+    },
+    {
+      "id": "B3-1",
+      "name": "popup layout with 1 account(s)",
+      "verdict": "PASS",
+      "details": {
+        "rows": 1,
+        "heights": [
+          25
+        ],
+        "overflowX": false,
+        "inner": [
+          270,
+          56
+        ]
+      }
+    },
+    {
+      "id": "B3-50",
+      "name": "popup layout with 50 account(s)",
+      "verdict": "PASS",
+      "details": {
+        "rows": 50,
+        "heights": [
+          25
+        ],
+        "overflowX": false,
+        "inner": [
+          270,
+          591
+        ]
+      }
+    },
+    {
+      "id": "B3-100",
+      "name": "popup layout with 100 account(s)",
+      "verdict": "PASS",
+      "details": {
+        "rows": 100,
+        "heights": [
+          25
+        ],
+        "overflowX": false,
+        "inner": [
+          270,
+          591
+        ]
+      }
+    },
+    {
+      "id": "T-1",
+      "name": "options tabs: opens on the entries tab; tablist/tab/tabpanel roles, aria-selected, aria-controls, aria-labelledby, roving tabindex; only the selected panel visible",
+      "verdict": "PASS",
+      "details": {
+        "list": "tablist",
+        "tabs": [
+          {
+            "id": "tab-entries",
+            "selected": "true",
+            "tabindex": 0,
+            "controls": "panel-entries",
+            "panelHidden": false,
+            "labelledby": "tab-entries"
+          },
+          {
+            "id": "tab-appearance",
+            "selected": "false",
+            "tabindex": -1,
+            "controls": "panel-appearance",
+            "panelHidden": true,
+            "labelledby": "tab-appearance"
+          },
+          {
+            "id": "tab-general",
+            "selected": "false",
+            "tabindex": -1,
+            "controls": "panel-general",
+            "panelHidden": true,
+            "labelledby": "tab-general"
+          }
+        ]
       }
     },
     {
@@ -247,11 +442,11 @@
         "status": {
           "initialized": true,
           "unlocked": false,
-          "startedAt": 1796041517658
+          "startedAt": 1796052283413
         },
         "session": "{}",
         "unlocked": true,
-        "count": 24
+        "count": 100
       }
     },
     {
@@ -275,6 +470,126 @@
       }
     },
     {
+      "id": "C3-2",
+      "name": "auto-lock setting: shorter applies at once, longer does not extend without activity (session record in storage.session)",
+      "verdict": "PASS",
+      "details": {
+        "before": {
+          "timeoutMs": 900000
+        },
+        "shorter": {
+          "deadline": 60000
+        },
+        "longer": {
+          "timeoutMs": 60000
+        }
+      }
+    },
+    {
+      "id": "C3-3",
+      "name": "popup code refresh across a period boundary does not extend the session",
+      "verdict": "PASS",
+      "details": {
+        "attempt": 1,
+        "codesChanged": 3,
+        "deadlineUnchanged": true
+      }
+    },
+    {
+      "id": "C4-3",
+      "name": "lock during an export (session ends while PBKDF2 runs): nothing returned (messages; no file without a result)",
+      "verdict": "PASS",
+      "details": {
+        "races": [
+          {
+            "delay": 20,
+            "ok": false,
+            "error": "locked",
+            "hasResult": false,
+            "lockOk": true
+          },
+          {
+            "delay": 80,
+            "ok": false,
+            "error": "locked",
+            "hasResult": false,
+            "lockOk": true
+          },
+          {
+            "delay": 200,
+            "ok": false,
+            "error": "locked",
+            "hasResult": false,
+            "lockOk": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "C4-6",
+      "name": "empty vault and 1,000-account vault: export and restore round trip identical",
+      "verdict": "PASS",
+      "details": {
+        "emptyExport": 0,
+        "bigImported": 1000,
+        "bigImportMs": 292,
+        "bigFileBytes": 186322
+      }
+    },
+    {
+      "id": "C4-9",
+      "name": "restore (partial): needs the fresh master password; a locked session is refused; a file sealed outside the browser (Node) restores identically (messages; the lock race is C4-3)",
+      "verdict": "PASS",
+      "details": {
+        "missingMasterPassword": "current-password",
+        "locked": "locked"
+      }
+    },
+    {
+      "id": "C2-5b",
+      "name": "destroyed vault header: the right and a wrong password both report damage, no restore is possible, nothing written; restoring the original header unlocks again (messages)",
+      "verdict": "PASS",
+      "details": {
+        "right": "damaged",
+        "wrong": "damaged",
+        "restore": "restore",
+        "untouched": true
+      }
+    },
+    {
+      "id": "C2-7-400",
+      "name": "kill 400 ms into a write burst: vault opens (directly or via confirmed restore), data consistent",
+      "verdict": "PASS",
+      "details": {
+        "accountsBefore": 1000,
+        "accountsAfter": 1005,
+        "restoredFromBackup": false
+      }
+    },
+    {
+      "id": "C2-7-1200",
+      "name": "kill 1200 ms into a write burst: vault opens (directly or via confirmed restore), data consistent",
+      "verdict": "PASS",
+      "details": {
+        "accountsBefore": 1005,
+        "accountsAfter": 1022,
+        "restoredFromBackup": false
+      }
+    },
+    {
+      "id": "C2-8-350",
+      "name": "kill 350 ms into a password change: exactly one password opens the intact vault",
+      "verdict": "PASS",
+      "details": {
+        "oldPassword": false,
+        "newPassword": true,
+        "accounts": [
+          1022,
+          1022
+        ]
+      }
+    },
+    {
       "id": "C6-3",
       "name": "after all flows: no synthetic secret or password in storage.local or storage.session",
       "verdict": "PASS",
@@ -284,5 +599,5 @@
     }
   ],
   "browser": "Chrome/158.0.8127.89",
-  "finishedAt": "2026-11-30T12:25:18.262Z"
+  "finishedAt": "2026-11-30T15:25:20.549Z"
 }

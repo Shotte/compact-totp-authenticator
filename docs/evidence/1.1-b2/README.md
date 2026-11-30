@@ -8,11 +8,13 @@ Throwaway profile, synthetic data only. The session-key lifetime checks stay in
 
 ## Results
 
+Regression evidence comes from the isolated CI runners. Local runs on the owner's workstation
+are labelled and only supplementary (rules: docs/CI-GATES.md).
+
 | Run | Result |
 |---|---|
-| Chrome 158.0.8127.38, Windows, local ([chromium-suite-chrome-158.0.8127.38.json](chromium-suite-chrome-158.0.8127.38.json)) | **43 PASS, 0 FAIL**; 1 NOT_TESTED (B3-real-2), 2 platform differences (C6-1, B3-real-4a) |
-| Chrome 158.0.8127.89, CI `windows-latest`, run 46416727273 (earlier suite version, 21 checks) ([chromium-suite-chrome-158.0.8127.89.json](chromium-suite-chrome-158.0.8127.89.json)) | **21 PASS, 0 FAIL**; same NOT_TESTED and platform difference. Session-key checks 12/12 in the same job |
-| Edge 158.0.4370.33, CI `windows-latest`, run 46416727273 (earlier suite version, 21 checks) ([chromium-suite-edg-158.0.4370.33.json](chromium-suite-edg-158.0.4370.33.json)) | **21 PASS, 0 FAIL**; same NOT_TESTED and platform difference. Session-key checks 12/12 in the same job |
+| Chrome 158.0.8127.89 and Edge 158.0.4370.33, **CI `windows-latest` (isolated)**, run 46448043604 on `2c97d51` | Chrome: session-key checks 12/12, suite 43 PASS. Edge: 12/12, 43 PASS; one C3-3 attempt discarded because the browser closed the popup, the repeat passed. NOT_TESTED in both: B3-real-2 only (not critical). Files: [chromium-suite-chrome-158.0.8127.89.json](chromium-suite-chrome-158.0.8127.89.json), [chromium-suite-edg-158.0.4370.33.json](chromium-suite-edg-158.0.4370.33.json) |
+| Chrome 158.0.8127.38, **local workstation (owner's interactive desktop; supplementary, not regression evidence)** ([chromium-suite-chrome-158.0.8127.38.json](chromium-suite-chrome-158.0.8127.38.json)) | **43 PASS, 0 FAIL**; 1 NOT_TESTED (B3-real-2), 2 platform differences (C6-1, B3-real-4a) |
 
 Areas covered so far:
 - **Popup:** B3-1, B3-50, B3-100, B3-real-1, B3-real-3, B3-copy, B3-real-4 (clipboard read back),
