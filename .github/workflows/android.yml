@@ -81,7 +81,9 @@ jobs:
           curl -fsSL -o fenix.apk "$URL"
           sha256sum fenix.apk | tee fenix.sha256
           apksigner verify --print-certs fenix.apk | tee fenix-signature.txt
-          grep -q "CN=Mozilla" fenix-signature.txt || { echo "unexpected APK signer"; exit 1; }
+          # Signer DN of Mozilla's release builds: CN=Release Engineering, O=Mozilla Corporation (run 46466252138).
+          grep -q "certificate DN: .*O=Mozilla Corporation" fenix-signature.txt || { echo "unexpected APK signer"; exit 1; }
+          grep -m1 "certificate SHA-256 digest" fenix-signature.txt
           adb install -r fenix.apk
           # GeckoView reads its automation config only for the selected debug app (geckodriver writes it).
           adb shell am set-debug-app --persistent org.mozilla.firefox
