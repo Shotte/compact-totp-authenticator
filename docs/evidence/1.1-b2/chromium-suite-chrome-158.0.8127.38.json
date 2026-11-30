@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-11-30T12:52:31.680Z",
+  "startedAt": "2026-11-30T13:05:10.055Z",
   "suite": "chromium-functional",
   "checks": [
     {
@@ -10,7 +10,7 @@
         "status": {
           "initialized": false,
           "unlocked": false,
-          "startedAt": 1796043152200
+          "startedAt": 1796043910862
         },
         "setupShown": true
       }
@@ -25,7 +25,7 @@
         "status": {
           "initialized": true,
           "unlocked": true,
-          "startedAt": 1796043152200
+          "startedAt": 1796043910862
         }
       }
     },
@@ -80,8 +80,8 @@
       "name": "real popup click-to-copy: trusted click (DevTools Input, browser-synthesized; not an OS mouse), the clipboard holds exactly the shown code",
       "verdict": "PASS",
       "details": {
-        "expected": "011635",
-        "clipboard": "011635"
+        "expected": "907715",
+        "clipboard": "907715"
       }
     },
     {
@@ -190,7 +190,7 @@
         "count": 18,
         "previous": {
           "exists": true,
-          "replacedAt": 1796043160379,
+          "replacedAt": 1796043919591,
           "count": 1
         }
       }
@@ -236,6 +236,176 @@
       }
     },
     {
+      "id": "C4-5",
+      "name": "restore refused into a non-empty vault; a modified encrypted export fails authentication; nothing written; the intact file restores into the empty vault (messages)",
+      "verdict": "PASS",
+      "details": {
+        "intoNonEmpty": "vault-not-empty",
+        "tampered": "import-decrypt",
+        "unchanged": true,
+        "restored": true
+      }
+    },
+    {
+      "id": "C4-7",
+      "name": "plaintext export only after confirmation, complete and versioned (cta-plain v1); a lossy totp.json (SHA-256/512, 7-8 digits, other periods) is refused (messages; the file dialog is C4-8)",
+      "verdict": "PASS",
+      "details": {
+        "noConfirm": "confirmation",
+        "format": "cta-plain",
+        "version": 1,
+        "count": 18,
+        "lossy": "legacy-incompatible"
+      }
+    },
+    {
+      "id": "C5-2",
+      "name": "cancel after the preview: nothing written; the cancelled preview can no longer be applied (messages)",
+      "verdict": "PASS",
+      "details": {
+        "applyAfterCancel": "conflict"
+      }
+    },
+    {
+      "id": "C5-3",
+      "name": "vault changed between preview and apply: conflict, nothing imported, a new preview is required (messages)",
+      "verdict": "PASS",
+      "details": {
+        "apply": "conflict"
+      }
+    },
+    {
+      "id": "C5-4",
+      "name": "import needs the fresh master password (wrong password: error, nothing written; missing password: current-password); after a lock the cached preview is gone and cannot be applied (messages)",
+      "verdict": "PASS",
+      "details": {
+        "wrong": "invalid",
+        "unchanged": true,
+        "missing": "current-password",
+        "staleAfterLock": "conflict"
+      }
+    },
+    {
+      "id": "C2-4",
+      "name": "password change locks at once; the old password is dead; the new password unlocks; changing back works (messages)",
+      "verdict": "PASS",
+      "details": {
+        "change": true,
+        "lockedAfter": "locked",
+        "oldPassword": "invalid",
+        "newPassword": true
+      }
+    },
+    {
+      "id": "B3-real-4a",
+      "name": "real popup: script click without user activation is refused (error indicator)",
+      "verdict": "PLATFORM_DIFFERENCE",
+      "details": {
+        "why": "Chromium lets a focused extension popup write to the clipboard without user activation (observed with reset permissions); Firefox refuses. Only CTA's own popup code can trigger it"
+      }
+    },
+    {
+      "id": "B8-2",
+      "name": "keyboard focus shows a visible outline without layout shift",
+      "verdict": "PASS",
+      "details": {
+        "isRow": true,
+        "focusVisible": true,
+        "outline": "solid 2px",
+        "offset": "-2px",
+        "boxBefore": [
+          260,
+          25
+        ],
+        "boxAfter": [
+          260,
+          25
+        ]
+      }
+    },
+    {
+      "id": "B3-1",
+      "name": "popup layout with 1 account(s)",
+      "verdict": "PASS",
+      "details": {
+        "rows": 1,
+        "heights": [
+          25
+        ],
+        "overflowX": false,
+        "inner": [
+          270,
+          56
+        ]
+      }
+    },
+    {
+      "id": "B3-50",
+      "name": "popup layout with 50 account(s)",
+      "verdict": "PASS",
+      "details": {
+        "rows": 50,
+        "heights": [
+          25
+        ],
+        "overflowX": false,
+        "inner": [
+          270,
+          591
+        ]
+      }
+    },
+    {
+      "id": "B3-100",
+      "name": "popup layout with 100 account(s)",
+      "verdict": "PASS",
+      "details": {
+        "rows": 100,
+        "heights": [
+          25
+        ],
+        "overflowX": false,
+        "inner": [
+          270,
+          591
+        ]
+      }
+    },
+    {
+      "id": "T-1",
+      "name": "options tabs: opens on the entries tab; tablist/tab/tabpanel roles, aria-selected, aria-controls, aria-labelledby, roving tabindex; only the selected panel visible",
+      "verdict": "PASS",
+      "details": {
+        "list": "tablist",
+        "tabs": [
+          {
+            "id": "tab-entries",
+            "selected": "true",
+            "tabindex": 0,
+            "controls": "panel-entries",
+            "panelHidden": false,
+            "labelledby": "tab-entries"
+          },
+          {
+            "id": "tab-appearance",
+            "selected": "false",
+            "tabindex": -1,
+            "controls": "panel-appearance",
+            "panelHidden": true,
+            "labelledby": "tab-appearance"
+          },
+          {
+            "id": "tab-general",
+            "selected": "false",
+            "tabindex": -1,
+            "controls": "panel-general",
+            "panelHidden": true,
+            "labelledby": "tab-general"
+          }
+        ]
+      }
+    },
+    {
       "id": "C6-2",
       "name": "default shortcut Ctrl+Shift+2 registered for the popup (API level; Chromium reports it localized; real key press: owner manual check M-8)",
       "verdict": "PASS",
@@ -272,11 +442,11 @@
         "status": {
           "initialized": true,
           "unlocked": false,
-          "startedAt": 1796043167401
+          "startedAt": 1796043933091
         },
         "session": "{}",
         "unlocked": true,
-        "count": 24
+        "count": 100
       }
     },
     {
@@ -309,5 +479,5 @@
     }
   ],
   "browser": "Chrome/158.0.8127.38",
-  "finishedAt": "2026-11-30T12:52:48.120Z"
+  "finishedAt": "2026-11-30T13:05:33.717Z"
 }
