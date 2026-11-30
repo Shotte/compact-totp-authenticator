@@ -19,42 +19,64 @@ Exact check names, as GitHub shows them (job names from `.github/workflows/ci.ym
 | `browser (ubuntu-latest, firefox esr-latest, headless)` | Firefox regression suite **and the update test from the released `v1.0.0` source to the current `src/`** |
 | `browser (windows-latest, firefox release, headless)` | Firefox regression suite on Windows |
 | `browser (macos-latest, firefox release, headless)` | Firefox regression suite on macOS |
-| `chromium (windows-latest, chrome)` | Chromium build, real toolbar popup in Chrome, all 12 checks. **This check exists only once PR #53 is merged**: GitHub offers only check names that have run recently |
+| `chromium (windows-latest, chrome)` | Chromium build in Chrome: the 12 session-key checks in the real popup and the functional suite with the Firefox check IDs |
+| `chromium (windows-latest, edge)` | the same in Microsoft Edge |
 
-Not recommended as required: `chromium (windows-latest, edge)`. It is informational
-(`continue-on-error`) while Edge automation is new.
+`chromium (windows-latest, edge)` becomes required too (owner decision, 2026-11-30). From PR #54
+on it runs without `continue-on-error`.
 
-## How to set it (owner)
+Edge stability:
+- On 2026-11-30 the last 6 completed CI runs had a successful Edge job (3 of them with the full
+  12 session-key checks), and the same was true for Chrome.
+- That is enough evidence for enforcement, with one condition: if the job fails for a harness
+  reason (not CTA), it is fixed in the harness and never retried away silently.
 
-**Web UI:**
-1. Open repository **Settings → Branches**.
-2. On the rule for `main`, choose **Edit**.
-3. Under **Require status checks to pass before merging**, search for each name above and add
-   it.
-4. Save.
+## Current configuration (read 2026-11-30)
 
-**GitHub CLI** (adds checks to the existing rule and keeps all other settings):
+- Classic branch protection on `main`.
+- Required status checks: `test` only (`strict: false`, app GitHub Actions, `app_id` 15368).
+- `enforce_admins: true`.
+- Pull request required, 0 approving reviews.
+- No force pushes, no deletions.
+- Linear history and conversation resolution not required.
+
+## Proposed change (owner approval needed)
+
+The change only replaces the list of required checks; every other protection setting stays as it
+is. Run it after PR #54 is merged, because GitHub needs each check name to have reported on
+`main` recently.
 
 ```sh
-gh api -X POST repos/Shotte/compact-totp-authenticator/branches/main/protection/required_status_checks/contexts \
-  --input - <<'EOF'
-["unit (windows-latest)", "unit (macos-latest)",
- "browser (ubuntu-latest, firefox release, headless)",
- "browser (ubuntu-latest, firefox esr140, headless)",
- "browser (ubuntu-latest, firefox esr-latest, headless)",
- "browser (windows-latest, firefox release, headless)",
- "browser (macos-latest, firefox release, headless)"]
-EOF
+gh api -X PATCH repos/Shotte/compact-totp-authenticator/branches/main/protection/required_status_checks   --input - <<'JSON'
+{
+  "strict": false,
+  "checks": [
+    { "context": "test", "app_id": 15368 },
+    { "context": "unit (windows-latest)", "app_id": 15368 },
+    { "context": "unit (macos-latest)", "app_id": 15368 },
+    { "context": "browser (ubuntu-latest, firefox release, headless)", "app_id": 15368 },
+    { "context": "browser (ubuntu-latest, firefox esr140, headless)", "app_id": 15368 },
+    { "context": "browser (ubuntu-latest, firefox esr-latest, headless)", "app_id": 15368 },
+    { "context": "browser (windows-latest, firefox release, headless)", "app_id": 15368 },
+    { "context": "browser (macos-latest, firefox release, headless)", "app_id": 15368 },
+    { "context": "chromium (windows-latest, chrome)", "app_id": 15368 },
+    { "context": "chromium (windows-latest, edge)", "app_id": 15368 }
+  ]
+}
+JSON
 ```
-
-After PR #53 is merged, add the Chromium check the same way:
-`["chromium (windows-latest, chrome)"]`.
 
 Check the result:
 
 ```sh
-gh api repos/Shotte/compact-totp-authenticator/branches/main/protection --jq .required_status_checks.contexts
+gh api repos/Shotte/compact-totp-authenticator/branches/main/protection --jq '.required_status_checks.checks[].context'
 ```
+
+**Web UI alternative:**
+1. Open **Settings → Branches**.
+2. On the rule for `main`, choose **Edit**.
+3. Under **Require status checks to pass before merging**, add the ten names above.
+4. Save.
 
 A renamed job or matrix entry changes the check name. The rule then waits for a check that
 never reports, so a change to job names needs the same change here.
