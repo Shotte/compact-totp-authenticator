@@ -185,9 +185,17 @@ async function rdpOpenOptions() {
     const m = rdp.mark();
     await rdp.request(watcher, "watchTargets", { targetType: "frame" });
     await sleep(500);
-    const targets = rdp.since(m).filter((p) => p.type === "target-available-form").map((p) => p.target);
-    info.targets = targets.map((t) => t.url);
-    const t = targets.find((x) => x.url?.startsWith(BASE));
+    const targets = () => rdp.since(m).filter((p) => p.type === "target-available-form").map((p) => p.target);
+    let t = targets().find((x) => x.url?.startsWith(BASE));
+    if (!t) {
+      // Run 10: only the DevTools fallback document was listed: the event page was suspended after
+      // idle. Reloading the extension through its descriptor (as web-ext does) starts the
+      // background page again; the watcher reports the new target.
+      info.reloaded = true;
+      await rdp.request(addon.actor, "reload");
+      t = await rdp.waitFor((p) => p.type === "target-available-form" && p.target?.url?.startsWith(BASE), 20_000, m).then((p) => p.target).catch(() => null);
+    }
+    info.targets = targets().map((x) => x.url);
     if (!t?.consoleActor) throw new Error("no extension frame target with a console actor");
     const m2 = rdp.mark();
     const r = await rdp.request(t.consoleActor, "evaluateJSAsync", { text: `browser.tabs.create({ url: browser.runtime.getURL("options/options.html") }).then(() => "opened")` });
