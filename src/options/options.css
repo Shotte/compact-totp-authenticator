@@ -110,7 +110,8 @@ legend { padding: 0; margin-bottom: 6px; }
 :root[data-platform="android"] :is(button, input:not([type="checkbox"], [type="radio"], [type="range"]), select, summary, [role="tab"]) {
   min-height: 48px; box-sizing: border-box;
 }
-:root[data-platform="android"] summary { display: flex; align-items: center; }
+/* summary keeps display: list-item (its disclosure marker); padding gives the touch height. */
+:root[data-platform="android"] summary { padding: 12px 0; }
 :root[data-platform="android"] td.actions button { min-width: 48px; }
 :root[data-platform="android"] .actions { gap: 12px; }
 :root[data-platform="android"] .actions button { flex: 1 1 10em; }

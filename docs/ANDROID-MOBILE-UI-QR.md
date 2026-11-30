@@ -41,7 +41,9 @@ These follow from the product decision and the roadmap rules:
 - `action.openPopup()` has no effect on Fenix ([bug 1817809](https://bugzilla.mozilla.org/show_bug.cgi?id=1817809)).
 - Popups may remain after an extension unloads ([bug 2015895](https://bugzilla.mozilla.org/show_bug.cgi?id=2015895)).
 
-**Expected path to a code** (to be measured, requirement 11):
+**Measured path to a code** (emulator, Firefox for Android 160.0.1, requirement 11): 3 taps from a
+web page while unlocked, plus the unlock when locked, plus 1 tap to copy. The original
+expectation was:
 1. Open the browser menu.
 2. Open "Extensions".
 3. Tap "Compact TOTP Authenticator": the overlay opens; if locked, the unlock form shows.
@@ -245,7 +247,8 @@ brought to the owner before use.
 | No plaintext in storage; no secret in logcat, the geckodriver log or the results | yes | emulator Q-storage, Q-nolog |
 | Desktop unchanged | rules scoped to `data-platform="android"` | desktop Firefox and Chromium CI suites green |
 | System picker and camera app themselves | – | not testable on the emulator; real-device acceptance |
-| Launch path to the popup overlay | measuring | the first attempt reached the add-on details page, not the popup; being corrected |
+| Launch path to the popup overlay | measured | **3 taps from a web page** to visible codes, unlocked: More options, then Extensions (expandable entry), then Compact TOTP Authenticator (A-launch, screenshot). From the home screen "Extensions" opens the add-on manager instead |
+| One tap on a row of the real overlay copies | yes | emulator A-touch: the row is found by its accessible name and the page announces "Code copied"; Android's clipboard preview window appears right after the tap. The clipboard value itself is not read (A-clipboard NOT_TESTED) |
 | Live camera (`getUserMedia`) | no | separate prototype later (decision 4) |
 
 **Emulator test method:** the QR images are drawn in page memory from a module matrix and handed
