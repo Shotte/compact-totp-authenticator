@@ -12,6 +12,7 @@ import { totp } from "../../src/lib/totp.js";
 import { decodeBase32 } from "../../src/lib/base32.js";
 import { syntheticSecret } from "../helpers/fixtures.mjs";
 import { rdpConnect } from "./rdp.mjs";
+import { mobileQrChecks, noSecretsIn } from "./mobile-qr.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const GD = process.env.GECKODRIVER ?? "geckodriver";
@@ -22,10 +23,13 @@ const EXT_ID = "{f587432b-b553-483e-b08d-4feac6378113}";
 const UUID = "7a2d3b8f-1c4e-4f6a-9b0d-2e3f4a5b6c7d";
 const BASE = `moz-extension://${UUID}/`;
 const PW = "Synthetic-Android-Master-2026";
+// Synthetic secrets of this run: checked against logs and results at the end (Q-nolog).
+const SECRETS = { qr: [21, 22, 23, 24].map(syntheticSecret), extra: [11, 12, 13].map(syntheticSecret) };
+const ALL_SECRETS = [syntheticSecret(1), ...SECRETS.qr, ...SECRETS.extra];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 mkdirSync(OUT, { recursive: true });
 
-const CRITICAL = ["A-install", "A-setup", "A-totp", "A-key", "A-lock"];
+const CRITICAL = ["A-install", "A-setup", "A-totp", "A-key", "A-lock", "Q-image", "Q-confirm", "Q-cancel", "Q-reject", "Q-storage", "Q-nolog"];
 // Same rules as the Chromium harness (B2, test/chromium/report.mjs; kept separate until both are merged):
 // FAIL, ERROR, or a critical check that is NOT_TESTED or missing fails the run.
 const environment = () => process.env.GITHUB_ACTIONS
@@ -344,13 +348,36 @@ try {
     try { const s = await call("browsingContext.captureScreenshot", { context: popCtx }); writeFileSync(join(OUT, "popup-as-tab.png"), Buffer.from(s.data, "base64")); } catch { /* screenshot optional */ }
     record("A-popup", "popup document renders the account (opened as a tab; the toolbar overlay is not reachable through BiDi)", pop.rows === 1, pop);
   }
-  notTested("A-touch", "touch operation of the real popup overlay", "the action popup overlay of Firefox for Android is not a BiDi browsing context; needs adb input taps on the overlay (phase 2)");
+  // Mobile UI and QR import prototype (1.1-B3, owner decision 2026-11-30).
+  await mobileQrChecks({ call, evalIn, msg, record, notTested, adb, sleep, OUT, BASE, ctx, popCtx, secrets: SECRETS });
+
+  // A-launch: the real launch path through the browser menu (R1.1-d), measured by visible text.
+  try {
+    const taps = [];
+    adb("shell", "input", "keyevent", "KEYCODE_BACK"); await sleep(800);
+    for (const [labels, stage, scrolls] of [[["More options", "Menu", "Main menu"], "open the browser menu", 0], [["Extensions", "Add-ons"], "open Extensions", 2], [["Compact TOTP Authenticator"], "open CTA", 3]]) {
+      const r = await tapLabel(labels, stage, scrolls); taps.push(r);
+      if (r.notFound) break;
+    }
+    await sleep(2000);
+    shot("launch-path");
+    const visible = uiNodes().some((n) => n.text === "Example Mail" || n.desc === "Example Mail");
+    const used = taps.filter((x) => !x.notFound).length;
+    results.checks.push({ id: "A-launch", name: "taps from the browser to the CTA popup overlay (unlocked)", verdict: "INFO", details: { taps: used, steps: taps.map((x) => x.text ?? `not found: ${x.stage}`), accountVisible: visible } });
+    console.log(`INFO       A-launch ${used} taps; account visible in the overlay: ${visible}`);
+  } catch (e) { results.checks.push({ id: "A-launch", name: "launch path", verdict: "INFO", details: { error: e.message } }); }
+  notTested("A-touch", "touch operation of the real popup overlay", "the overlay is reached (A-launch) but its document is not checked through BiDi yet (phase 2)");
   notTested("A-clipboard", "click-to-copy into the Android clipboard", "reading the Android clipboard needs adb/service access (phase 2)");
 } catch (e) {
   results.checks.push({ id: "ERR", name: "harness error", verdict: "ERROR", details: { message: e.message } });
   console.log("ERROR", e.message);
 } finally {
   shot("final");
-  try { adb("logcat", "-d", "-t", "2000") && writeFileSync(join(OUT, "logcat.txt"), adb("logcat", "-d", "-t", "2000")); } catch { /* optional */ }
+  let logcat = "";
+  try { logcat = adb("logcat", "-d", "-t", "5000"); } catch { /* optional */ }
+  const leaks = noSecretsIn([logcat, gdLog.join(""), JSON.stringify(results)], ALL_SECRETS);
+  record("Q-nolog", "no synthetic secret in logcat, the geckodriver log or the results", leaks === 0, { leaks });
+  // A log holding a secret is not kept as an artifact.
+  if (!leaks) { try { writeFileSync(join(OUT, "logcat.txt"), logcat); } catch { /* optional */ } } else gdLog.length = 0;
   finish();
 }

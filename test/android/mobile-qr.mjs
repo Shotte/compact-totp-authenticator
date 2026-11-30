@@ -1,0 +1,175 @@
+// Mobile UI and QR import checks for the Android smoke test (1.1-B3 prototype). Synthetic data
+// only. QR images are drawn in page memory from a module matrix and handed to the real file input
+// (DataTransfer), so no QR image is ever written to disk or to the CI artifacts; the system picker
+// and the camera app themselves are covered by the real-device acceptance. Secrets never go into
+// results; screenshots show the masked preview only.
+import { createRequire } from "node:module";
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { totp } from "../../src/lib/totp.js";
+import { decodeBase32 } from "../../src/lib/base32.js";
+
+const qrcode = createRequire(import.meta.url)("qrcode-generator");
+const matrix = (text) => {
+  const q = qrcode(0, "M"); q.addData(text); q.make();
+  const n = q.getModuleCount();
+  return Array.from({ length: n }, (_, y) => Array.from({ length: n }, (_, x) => (q.isDark(y, x) ? 1 : 0)));
+};
+
+export async function mobileQrChecks(h) {
+  const { call, evalIn, msg, record, notTested, adb, sleep, OUT, BASE, ctx, popCtx, secrets } = h;
+  const screenshot = async (context, name) => {
+    try { const s = await call("browsingContext.captureScreenshot", { context }); writeFileSync(join(OUT, name), Buffer.from(s.data, "base64")); return true; } catch { return false; }
+  };
+  const rotate = async (landscape, context) => {
+    adb("shell", "settings", "put", "system", "accelerometer_rotation", "0");
+    adb("shell", "settings", "put", "system", "user_rotation", landscape ? "1" : "0");
+    for (let i = 0; i < 40; i++) {
+      const v = await evalIn(context, `Promise.resolve({ w: innerWidth, h: innerHeight })`).catch(() => null);
+      if (v && (landscape ? v.w > v.h : v.h > v.w)) return v;
+      await sleep(250);
+    }
+    return null;
+  };
+
+  // More synthetic accounts for a realistic list (names only in screenshots; codes are synthetic).
+  let { result: { revision } } = await msg("listAccounts");
+  for (const [i, name] of [[11, "Example Mail"], [12, "Synthetic Bank"], [13, "Git Host"]].entries()) {
+    const r = await msg("addAccount", { revision, account: { name, secret: secrets.extra[i] } });
+    revision = r.result?.revision ?? revision;
+  }
+
+  // M-popup: touch layout of the popup document (Android platform attribute, 48 px targets,
+  // full width, no horizontal scrolling), portrait and landscape.
+  if (!popCtx) notTested("M-popup", "mobile popup layout", "popup document tab not available");
+  else {
+    await call("browsingContext.reload", { context: popCtx, wait: "complete" }).catch(() => {});
+    await sleep(1500);
+    const layout = `Promise.resolve((() => { const rows = [...document.querySelectorAll("#list .row")]; const btns = [...document.querySelectorAll(".icon-btn")];
+      const list = document.getElementById("list");
+      return { platform: document.documentElement.dataset.platform, width: innerWidth, height: innerHeight, rows: rows.length,
+        minRow: Math.min(...rows.map((r) => r.getBoundingClientRect().height)), minButton: Math.min(...btns.map((b) => Math.min(b.getBoundingClientRect().width, b.getBoundingClientRect().height))),
+        rowWidth: Math.round(rows[0]?.getBoundingClientRect().width ?? 0), overflowX: document.documentElement.scrollWidth > innerWidth,
+        columns: getComputedStyle(list).gridTemplateColumns.split(" ").filter(Boolean).length || 1 }; })())`;
+    const portrait = await evalIn(popCtx, layout);
+    await screenshot(popCtx, "mobile-popup-portrait.png");
+    record("M-popup", "popup on Android: touch layout (rows and buttons at least 48 CSS px, full width, no horizontal scrolling)",
+      portrait.platform === "android" && portrait.rows === 4 && portrait.minRow >= 48 && portrait.minButton >= 48 && !portrait.overflowX && portrait.rowWidth >= portrait.width * 0.9, portrait);
+    const turned = await rotate(true, popCtx);
+    await sleep(800);
+    const landscape = turned ? await evalIn(popCtx, layout) : null;
+    if (landscape) await screenshot(popCtx, "mobile-popup-landscape.png");
+    if (!landscape) notTested("M-landscape", "popup in landscape", "the emulator did not rotate");
+    else record("M-landscape", "popup in landscape: two columns from 600 CSS px, touch targets kept, no horizontal scrolling",
+      landscape.width > landscape.height && (landscape.width < 600 || landscape.columns === 2) && landscape.minRow >= 48 && !landscape.overflowX, landscape);
+    await rotate(false, popCtx);
+  }
+
+  // M-options: responsive options page and the QR section (Android only).
+  await call("browsingContext.reload", { context: ctx, wait: "complete" }).catch(() => {});
+  for (let i = 0; i < 40; i++) { if (await evalIn(ctx, `Promise.resolve(document.body.dataset.state ?? null)`).catch(() => null)) break; await sleep(250); }
+  const opt = await evalIn(ctx, `Promise.resolve((() => { const q = document.getElementById("qrImport");
+    const sizes = ["qrScan", "qrChoose", "qrRead", "qrUri"].map((id) => document.getElementById(id).getBoundingClientRect().height);
+    const tabs = [...document.querySelectorAll('[role="tab"]')].map((t) => t.getBoundingClientRect().height);
+    q.scrollIntoView({ block: "start" });
+    return { platform: document.documentElement.dataset.platform, qrVisible: !q.hidden && q.offsetParent !== null, minControl: Math.min(...sizes, ...tabs),
+      width: innerWidth, overflowX: document.documentElement.scrollWidth > innerWidth }; })())`);
+  await sleep(300);
+  await screenshot(ctx, "mobile-options-qr.png");
+  record("M-options", "options page on Android: QR section shown, controls at least 48 CSS px, no horizontal scrolling", opt.platform === "android" && opt.qrVisible && opt.minControl >= 48 && !opt.overflowX, opt);
+
+  // QR helpers in the page: draw a module matrix to a canvas, hand the PNG to the real file input.
+  const pickImage = (m, input = "qrImageInput") => evalIn(ctx, `(async () => {
+    const m = ${JSON.stringify(m)}, s = 8, q = 4, n = m.length, size = (n + 2 * q) * s;
+    const c = new OffscreenCanvas(size, size), g = c.getContext("2d");
+    g.fillStyle = "#fff"; g.fillRect(0, 0, size, size); g.fillStyle = "#000";
+    m.forEach((row, y) => row.forEach((d, x) => { if (d) g.fillRect((x + q) * s, (y + q) * s, s, s); }));
+    const blob = await c.convertToBlob({ type: "image/png" });
+    const dt = new DataTransfer(); dt.items.add(new File([blob], "qr.png", { type: "image/png" }));
+    const el = document.getElementById("${input}"); el.files = dt.files; el.dispatchEvent(new Event("change", { bubbles: true }));
+    return true; })()`);
+  const pickFile = (expr) => evalIn(ctx, `(async () => { const dt = new DataTransfer(); dt.items.add(${expr});
+    const el = document.getElementById("qrImageInput"); el.files = dt.files; el.dispatchEvent(new Event("change", { bubbles: true })); return true; })()`);
+  const view = () => evalIn(ctx, `Promise.resolve({ preview: !document.getElementById("qrPreview").hidden, name: document.getElementById("qrName").value,
+    issuer: document.getElementById("qrIssuerValue").textContent, algorithm: document.getElementById("qrAlgorithmValue").textContent,
+    digits: document.getElementById("qrDigitsValue").textContent, period: document.getElementById("qrPeriodValue").textContent,
+    secretShown: /[A-Z2-7]{4}/.test(document.getElementById("qrSecretValue").textContent), status: document.getElementById("qrStatus").textContent,
+    statusKind: document.getElementById("qrStatus").dataset.kind ?? null, inputs: ["qrUri", "qrImageInput", "qrCameraInput"].map((id) => document.getElementById(id).value).join("") })`);
+  const waitView = async (pred) => { let v; for (let i = 0; i < 60; i++) { v = await view(); if (pred(v)) return v; await sleep(250); } return v; };
+  const count = async () => (await msg("listAccounts")).result.accounts.length;
+  const click = (id) => evalIn(ctx, `Promise.resolve(document.getElementById("${id}").click()).then(() => true)`);
+
+  // Q-image: image route; preview with masked secret; nothing written before "Add account".
+  const s1 = secrets.qr[0];
+  const n0 = await count();
+  await pickImage(matrix(`otpauth://totp/Synthetic%20QR:alice%40example.test?secret=${s1}&issuer=Synthetic%20QR`));
+  const v1 = await waitView((v) => v.preview || v.statusKind === "error");
+  const before = await count();
+  await screenshot(ctx, "qr-preview-masked.png");
+  record("Q-image", "QR from an image: decoded offline, preview shown with the secret masked, nothing written before confirmation",
+    v1.preview && v1.name === "Synthetic QR (alice@example.test)" && v1.issuer === "Synthetic QR" && v1.algorithm === "SHA-1" && v1.digits === "6" && !v1.secretShown && before === n0,
+    { preview: v1.preview, name: v1.name, secretShown: v1.secretShown, accountsBefore: n0, accountsAtPreview: before, status: v1.status });
+  await click("qrAdd");
+  await waitView((v) => !v.preview);
+  const acc = (await msg("listAccounts")).result.accounts.find((a) => a.name === "Synthetic QR (alice@example.test)");
+  const codes = (await msg("getCodes")).result.codes;
+  const got = codes.find((c) => c.id === acc?.id)?.code;
+  const want = (await totp(decodeBase32(s1), { algorithm: "SHA-1", digits: 6, period: 30, time: Date.now() })).code;
+  const after1 = await view();
+  record("Q-confirm", "\"Add account\" writes exactly the previewed account through the vault; the page forgets it",
+    (await count()) === n0 + 1 && !!acc && got === want && !after1.preview && after1.inputs === "",
+    { accounts: await count(), codeMatches: got === want, previewClosed: !after1.preview, inputsCleared: after1.inputs === "" });
+
+  // Q-cancel: a second QR is previewed and discarded; nothing is written.
+  await pickImage(matrix(`otpauth://totp/Discard%20Me?secret=${secrets.qr[1]}`));
+  await waitView((v) => v.preview);
+  const n1 = await count();
+  await click("qrCancel");
+  const vc = await waitView((v) => !v.preview);
+  record("Q-cancel", "cancel discards the decoded account; nothing is written", !vc.preview && (await count()) === n1 && vc.inputs === "", { accounts: await count(), status: vc.status });
+
+  // Q-uri: pasted otpauth link with SHA-256, 8 digits, 60 s.
+  await evalIn(ctx, `Promise.resolve(document.getElementById("qrUri").value = ${JSON.stringify(`otpauth://totp/Pasted:bob?secret=${secrets.qr[2]}&algorithm=SHA256&digits=8&period=60`)}).then(() => true)`);
+  await click("qrRead");
+  const vu = await waitView((v) => v.preview || v.statusKind === "error");
+  const uriOk = vu.preview && vu.algorithm === "SHA-256" && vu.digits === "8" && vu.period === "60 s" && vu.inputs === "";
+  await click("qrAdd");
+  await waitView((v) => !v.preview);
+  const pasted = (await msg("listAccounts")).result.accounts.find((a) => a.name === "Pasted (bob)");
+  record("Q-uri", "pasted otpauth:// link: parsed, previewed, added with SHA-256 / 8 digits / 60 s", uriOk && pasted?.algorithm === "SHA-256" && pasted?.digits === 8 && pasted?.period === 60,
+    { preview: uriOk, stored: pasted ? { algorithm: pasted.algorithm, digits: pasted.digits, period: pasted.period } : null });
+
+  // Q-reject: unsupported schemes, no QR, malformed and oversized files; nothing written.
+  const n2 = await count();
+  const outcomes = {};
+  for (const [label, text] of [["hotp", `otpauth://hotp/x?secret=${secrets.qr[3]}&counter=1`], ["https", "https://example.com/"], ["migration", "otpauth-migration://offline?data=AAAA"], ["no-secret", "otpauth://totp/x"]]) {
+    await evalIn(ctx, `Promise.resolve(document.getElementById("qrUri").value = ${JSON.stringify(text)}).then(() => true)`);
+    await click("qrRead");
+    const v = await waitView((x) => x.statusKind === "error" || x.preview);
+    outcomes[label] = { preview: v.preview, error: v.statusKind === "error" };
+  }
+  await pickImage(Array.from({ length: 21 }, () => Array(21).fill(0))); // blank image: no QR code
+  let v = await waitView((x) => x.statusKind === "error" || x.preview);
+  outcomes.blank = { preview: v.preview, error: v.statusKind === "error" };
+  await pickFile(`new File([crypto.getRandomValues(new Uint8Array(4096))], "broken.png", { type: "image/png" })`);
+  v = await waitView((x) => x.statusKind === "error" || x.preview);
+  outcomes.malformed = { preview: v.preview, error: v.statusKind === "error" };
+  await pickFile(`new File([new Uint8Array(10 * 1024 * 1024 + 1)], "huge.png", { type: "image/png" })`);
+  v = await waitView((x) => x.statusKind === "error" || x.preview);
+  outcomes.oversized = { preview: v.preview, error: v.statusKind === "error" };
+  await pickFile(`new File(["not an image"], "note.txt", { type: "text/plain" })`);
+  v = await waitView((x) => x.statusKind === "error" || x.preview);
+  outcomes.text = { preview: v.preview, error: v.statusKind === "error" };
+  record("Q-reject", "unsupported schemes (hotp, https, otpauth-migration), missing secret, image without QR, malformed, oversized and non-image files are refused; nothing written",
+    Object.values(outcomes).every((o) => o.error && !o.preview) && (await count()) === n2, { outcomes, accounts: await count() });
+
+  // Q-storage: no plaintext secret or otpauth link in extension storage after the imports.
+  const dump = await evalIn(ctx, `Promise.all([browser.storage.local.get(null), browser.storage.session.get(null)]).then(([l, s]) => JSON.stringify([l, Object.keys(s)]))`);
+  const leaks = [...secrets.qr, ...secrets.extra].filter((s) => dump.includes(s)).length + (dump.includes("otpauth") ? 1 : 0);
+  record("Q-storage", "no plaintext secret, otpauth link or image in extension storage (vault stays encrypted)", leaks === 0, { leaks });
+}
+
+// Q-nolog: none of the synthetic secrets in the logs or the results (run at the end).
+export function noSecretsIn(texts, secrets) {
+  return secrets.filter((s) => texts.some((t) => t.includes(s))).length;
+}
