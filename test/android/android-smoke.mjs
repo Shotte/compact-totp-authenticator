@@ -96,7 +96,7 @@ function finish() {
 // content description, never by fixed coordinates; only dismissive answers are listed (never
 // "Set as default browser", "Sign in" or "Allow"). "Continue" accepts the first-run screen of the
 // disposable test profile (terms-of-use notice, run 7); the emulator holds synthetic data only.
-const DISMISS = ["OK", "Okay", "Got it", "Not now", "Skip", "Maybe later", "No thanks", "Close", "Dismiss", "Don't allow", "Don’t allow", "Continue without signing in", "Continue"];
+const DISMISS = ["OK", "Okay", "Got it", "Not now", "Skip", "Maybe later", "No thanks", "Close", "Dismiss", "Don't allow", "Don’t allow", "Continue without signing in", "Continue", "Cancel"];
 const same = (n, labels) => labels.some((d) => n.text.trim().toLowerCase() === d.toLowerCase() || n.desc.trim().toLowerCase() === d.toLowerCase());
 const tapNode = (n) => { const [x1, y1, x2, y2] = n.bounds.match(/\d+/g).map(Number); adb("shell", "input", "tap", String(Math.round((x1 + x2) / 2)), String(Math.round((y1 + y2) / 2))); };
 let dumpNo = 0;
@@ -104,6 +104,15 @@ const saveDump = (label) => { try { writeFileSync(join(OUT, `ui-${++dumpNo}-${la
 // Taps the first node whose exact text or description is one of the labels; swipes up between tries.
 async function tapLabel(labels, stage, scrolls = 0) {
   for (let i = 0; i <= scrolls; i++) {
+    // Late first-run screens and system dialogs (run 8: "Set Firefox as your default browser app?",
+    // then "Not now") are dismissed first; at most 6 per call.
+    for (let d = 0; d < 6; d++) {
+      const nodes = uiNodes();
+      if (nodes.some((n) => same(n, labels))) break;
+      const block = nodes.find((n) => same(n, DISMISS) && n.bounds);
+      if (!block) break;
+      tapNode(block); console.log(`UI         ${stage}: dismissed "${block.text || block.desc}" (${block.id || block.cls})`); await sleep(1500);
+    }
     const hit = uiNodes().find((n) => same(n, labels) && n.bounds);
     if (hit) { tapNode(hit); console.log(`UI         ${stage}: tapped "${hit.text || hit.desc}" (${hit.id || hit.cls})`); await sleep(1200); return { stage, text: hit.text || hit.desc, id: hit.id }; }
     if (i < scrolls) { adb("shell", "input", "swipe", "540", "1800", "540", "700", "300"); await sleep(600); }
