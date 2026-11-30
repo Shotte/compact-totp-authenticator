@@ -132,7 +132,7 @@ interactive desktop), Node 24.
 - Option 1: a short manual smoke test by Ralf on a desktop, with the same standalone build and a
   disposable profile: install CTA unpacked, set up a synthetic vault, add an account, compare the
   code, lock and unlock, close and reopen the popup.
-- Option 2: a dedicated desktop session for the test account (needs an owner decision about RDP
+- Option 2: a dedicated desktop session for the test account (procedure: VIVALDI-INTERACTIVE.md; needs an owner decision about RDP
   for that account).
 - Vivaldi stays informational either way.
 
