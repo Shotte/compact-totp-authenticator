@@ -43,7 +43,7 @@ function showPreview(account) {
   $("qrAccountValue").textContent = account.account || "–";
   $("qrAlgorithmValue").textContent = account.algorithm;
   $("qrDigitsValue").textContent = String(account.digits);
-  $("qrPeriodValue").textContent = `${account.period} s`;
+  $("qrPeriodValue").textContent = String(account.period);
   $("qrSecretValue").textContent = masked(account.secret);
   $("qrWeak").hidden = !account.warnings.includes("short-secret");
   $("qrPreview").hidden = false;
@@ -52,8 +52,8 @@ function showPreview(account) {
 }
 
 async function fromText(text) {
-  const { say, t, errorText } = deps;
-  try { showPreview(parseOtpauth(text)); say(t("qrPreviewTitle"), "ok", "qrStatus"); }
+  const { say, errorText } = deps;
+  try { showPreview(parseOtpauth(text)); $("qrStatus").textContent = ""; delete $("qrStatus").dataset.kind; } // the preview heading says it
   catch (e) { clearQr(); say(errorText(e), "error", "qrStatus"); }
 }
 

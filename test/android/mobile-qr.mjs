@@ -133,7 +133,7 @@ export async function mobileQrChecks(h) {
   await evalIn(ctx, `Promise.resolve(document.getElementById("qrUri").value = ${JSON.stringify(`otpauth://totp/Pasted:bob?secret=${secrets.qr[2]}&algorithm=SHA256&digits=8&period=60`)}).then(() => true)`);
   await click("qrRead");
   const vu = await waitView((v) => v.preview || v.statusKind === "error");
-  const uriOk = vu.preview && vu.algorithm === "SHA-256" && vu.digits === "8" && vu.period === "60 s" && vu.inputs === "";
+  const uriOk = vu.preview && vu.algorithm === "SHA-256" && vu.digits === "8" && vu.period === "60" && vu.inputs === "";
   await click("qrAdd");
   await waitView((v) => !v.preview);
   const pasted = (await msg("listAccounts")).result.accounts.find((a) => a.name === "Pasted (bob)");

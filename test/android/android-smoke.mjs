@@ -358,13 +358,17 @@ try {
     for (const [labels, stage, scrolls] of [[["More options", "Menu", "Main menu"], "open the browser menu", 0], [["Extensions", "Add-ons"], "open Extensions", 2], [["Compact TOTP Authenticator"], "open CTA", 3]]) {
       const r = await tapLabel(labels, stage, scrolls); taps.push(r);
       if (r.notFound) break;
+      uiNodes(); saveDump(`launch-${taps.length}`); // UI tree after each step, to find the popup entry
     }
     await sleep(2000);
     shot("launch-path");
-    const visible = uiNodes().some((n) => n.text === "Example Mail" || n.desc === "Example Mail");
+    const nodes = uiNodes();
+    const visible = nodes.some((n) => n.text === "Example Mail" || n.desc === "Example Mail");
+    // Run 46496120142: tapping the name in the Extensions menu opened the add-on details page.
+    const reached = visible ? "popup overlay" : nodes.some((n) => n.text === "Remove") ? "add-on details page (not the popup)" : "unknown";
     const used = taps.filter((x) => !x.notFound).length;
-    results.checks.push({ id: "A-launch", name: "taps from the browser to the CTA popup overlay (unlocked)", verdict: "INFO", details: { taps: used, steps: taps.map((x) => x.text ?? `not found: ${x.stage}`), accountVisible: visible } });
-    console.log(`INFO       A-launch ${used} taps; account visible in the overlay: ${visible}`);
+    results.checks.push({ id: "A-launch", name: "taps from the browser to the CTA popup overlay (unlocked)", verdict: "INFO", details: { taps: used, steps: taps.map((x) => x.text ?? `not found: ${x.stage}`), reached, accountVisible: visible } });
+    console.log(`INFO       A-launch ${used} taps reached: ${reached}`);
   } catch (e) { results.checks.push({ id: "A-launch", name: "launch path", verdict: "INFO", details: { error: e.message } }); }
   notTested("A-touch", "touch operation of the real popup overlay", "the overlay is reached (A-launch) but its document is not checked through BiDi yet (phase 2)");
   notTested("A-clipboard", "click-to-copy into the Android clipboard", "reading the Android clipboard needs adb/service access (phase 2)");
