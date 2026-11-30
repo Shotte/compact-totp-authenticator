@@ -1,0 +1,395 @@
+// Chromium functional suite (1.1-B2). Same check IDs as the Firefox suite
+// (test/browser/run-browser-tests.mjs) where the behaviour is the same; a check that covers only
+// part of its Firefox counterpart says so in its name. Real toolbar popup and options page of
+// the Chromium build, driven over the DevTools protocol (trusted input via Input.dispatch*).
+// Visible window, throwaway profile, synthetic data only. About 4 minutes.
+// Usage: node test/chromium/chromium-suite.mjs [path-to-chrome-or-msedge] [--port]
+// Writes $RESULTS_DIR (default test/chromium/results)/chromium-suite-<browser>.json.
+// The session-key lifetime checks (keepalive, auto-lock periods, restarts) are in
+// chromium-check.mjs. Platform differences: docs/evidence/1.1-b2/README.md.
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { isDeepStrictEqual as same } from "node:util";
+import { launchChromium, sleep } from "./cdp.mjs";
+import { syntheticAccounts, syntheticSecret, exportRoundTripAccounts } from "../helpers/fixtures.mjs";
+import { parseExport, openExport } from "../../src/lib/export.js";
+import { deriveKey } from "../../src/lib/kdf.js";
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+const BROWSER = process.argv.slice(2).find((a) => !a.startsWith("--")) ?? process.env.CHROMIUM_BIN ?? "C:/Program Files/Google/Chrome/Application/chrome.exe";
+const PORT = process.argv.includes("--port");
+const EXT = join(root, "dist/targets/chromium");
+const OUT = process.env.RESULTS_DIR ? resolve(process.env.RESULTS_DIR) : join(root, "test/chromium/results");
+const DL = mkdtempSync(join(tmpdir(), "cta-chromium-dl-"));
+const PW = "Synthetic-Chromium-Suite-2026", WRONG = "Wrong-Synthetic-Pass-2026", EXP = "Synthetic-Export-Pass-2026";
+const results = { startedAt: new Date().toISOString(), suite: "chromium-functional", checks: [] };
+const record = (id, name, pass, details = {}) => { const verdict = pass ? "PASS" : "FAIL"; results.checks.push({ id, name, verdict, details }); console.log(`${verdict.padEnd(10)} ${id} ${name}`); if (!pass) console.log("           ", JSON.stringify(details).slice(0, 400)); };
+const notTested = (id, name, why) => { results.checks.push({ id, name, verdict: "NOT_TESTED", details: { why } }); console.log(`NOT_TESTED ${id} ${name} (${why})`); };
+const platformDiff = (id, name, why) => { results.checks.push({ id, name, verdict: "PLATFORM_DIFFERENCE", details: { why } }); console.log(`PLATFORM   ${id} ${name} (${why})`); };
+
+if (spawnSync(process.execPath, [join(root, "scripts/build-targets.mjs"), "chromium"]).status !== 0) throw new Error("build failed");
+
+let br, opt, pop = null;
+const msg = (cmd, args = {}) => opt.ev(`browser.runtime.sendMessage(${JSON.stringify({ cmd, ...args })})`);
+const okr = (r, what) => { if (!r.ok) throw new Error(`${what}: ${JSON.stringify(r)}`); return r.result; };
+async function waitFor(page, cond, timeout = 8000) {
+  const end = Date.now() + timeout;
+  while (Date.now() < end) { try { if (await page.ev(`!!(${cond})`)) return true; } catch { /* loading */ } await sleep(80); }
+  return false;
+}
+async function optionsPage() {
+  for (let i = 0; i < 20; i++) {
+    opt = await br.openTab("options/options.html");
+    if (await opt.ev("typeof browser !== 'undefined' && !!browser.runtime?.id").catch(() => false)) return opt;
+    await br.cdp("Target.closeTarget", { targetId: opt.targetId }).catch(() => {});
+    await sleep(500);
+  }
+  throw new Error("options page not available");
+}
+async function openPopup() {
+  await closePopup();
+  const before = new Set((await br.targets()).map((t) => t.targetId));
+  await br.cdp("Target.activateTarget", { targetId: opt.targetId }).catch(() => {});
+  await opt.ev("browser.windows.getCurrent().then((w) => browser.windows.update(w.id, { focused: true }).then(() => browser.action.openPopup({ windowId: w.id }))).then(() => true)");
+  for (let i = 0; i < 50; i++) {
+    const t = (await br.targets()).find((x) => !before.has(x.targetId) && x.url.endsWith("/popup/popup.html"));
+    if (t) {
+      const sessionId = await br.attach(t.targetId);
+      pop = { targetId: t.targetId, sessionId, ev: (e) => br.evaluate(sessionId, e) };
+      await waitFor(pop, "document.readyState === 'complete'");
+      return pop;
+    }
+    await sleep(100);
+  }
+  throw new Error("toolbar popup did not open");
+}
+async function closePopup() { if (pop) { await br.cdp("Target.closeTarget", { targetId: pop.targetId }).catch(() => {}); pop = null; await sleep(300); } }
+// Trusted input in a page (Input.dispatch* runs in the browser process: real user activation).
+async function click(page, selector) {
+  const r = await page.ev(`(() => { const e = document.querySelector(${JSON.stringify(selector)}); if (!e) return null; e.scrollIntoView({ block: "center" }); const b = e.getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; })()`);
+  if (!r) throw new Error(`no element ${selector}`);
+  for (const type of ["mouseMoved", "mousePressed", "mouseReleased"]) {
+    await br.cdp("Input.dispatchMouseEvent", { type, x: r.x, y: r.y, button: "left", clickCount: 1 }, page.sessionId);
+  }
+}
+const KEYS = { Tab: [9, "\t"], Enter: [13, "\r"] };
+async function key(page, name, shift = false) {
+  const [code, text] = KEYS[name];
+  await br.cdp("Input.dispatchKeyEvent", { type: "keyDown", key: name, code: name, windowsVirtualKeyCode: code, text, unmodifiedText: text, modifiers: shift ? 8 : 0 }, page.sessionId);
+  await br.cdp("Input.dispatchKeyEvent", { type: "keyUp", key: name, code: name, windowsVirtualKeyCode: code, modifiers: shift ? 8 : 0 }, page.sessionId);
+}
+async function setFile(page, selector, path) {
+  const { result } = await br.cdp("Runtime.evaluate", { expression: `document.querySelector(${JSON.stringify(selector)})` }, page.sessionId);
+  await br.cdp("DOM.setFileInputFiles", { files: [path], objectId: result.objectId }, page.sessionId);
+}
+async function fill(page, formId, values) {
+  await page.ev(`(() => { const f = document.getElementById(${JSON.stringify(formId)}).elements;
+    for (const [k, v] of Object.entries(${JSON.stringify(values)})) { const el = f[k]; if (el.type === "checkbox") el.checked = v; else el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); }
+    return true; })()`);
+}
+const submit = (page, formId) => page.ev(`(document.getElementById(${JSON.stringify(formId)}).requestSubmit(), true)`);
+const statusOf = (page) => page.ev(`(() => { const s = [...document.querySelectorAll(".status")].find((e) => e.textContent && e.dataset.kind !== "progress"); return s ? { text: s.textContent, kind: s.dataset.kind, area: s.id } : null; })()`);
+async function settle(page, timeout = 20000) { await waitFor(page, `![...document.querySelectorAll(".status")].some((e) => e.dataset.kind === "progress")`, timeout); return statusOf(page); }
+async function seed(accounts) {
+  let { revision } = okr(await msg("listAccounts"), "list");
+  for (const a of accounts) revision = okr(await msg("addAccount", { revision, account: a }), "add").revision;
+  return revision;
+}
+async function clearAccounts() {
+  let { revision, accounts } = okr(await msg("listAccounts"), "list");
+  for (const a of accounts) revision = okr(await msg("deleteAccount", { id: a.id, revision }), "delete").revision;
+}
+const downloads = () => readdirSync(DL).filter((f) => !f.endsWith(".crdownload") && !f.endsWith(".tmp"));
+// A finished download: the final name exists and holds complete JSON (Chrome renames the
+// partial file only when done, but the bytes may still be flushing).
+async function awaitDownload(timeout = 15000) {
+  const end = Date.now() + timeout;
+  while (Date.now() < end) {
+    const f = downloads()[0];
+    if (f) { try { JSON.parse(readFileSync(join(DL, f), "utf8")); return f; } catch { /* still writing */ } }
+    await sleep(150);
+  }
+  return null;
+}
+const clearDownloads = () => { for (const f of readdirSync(DL)) rmSync(join(DL, f), { force: true }); };
+const SECRETS = () => [...syntheticAccounts(25), ...exportRoundTripAccounts()].map((a) => a.secret);
+const leaks = (text) => SECRETS().filter((s) => text.includes(s));
+
+try {
+  br = await launchChromium({ browser: BROWSER, extensionDir: EXT, port: PORT });
+  results.browser = br.version;
+  await br.cdp("Browser.setDownloadBehavior", { behavior: "allow", downloadPath: DL, eventsEnabled: true });
+  await optionsPage();
+
+  // B6-1: fresh install
+  {
+    const st = okr(await msg("status"), "status");
+    const sens = await Promise.all(["getCodes", "listAccounts"].map((c) => msg(c)));
+    const setupShown = await waitFor(opt, "document.body.dataset.state === 'locked' && document.body.dataset.locked === 'setup'");
+    record("B6-1", "fresh install: not initialized, setup shown, sensitive commands rejected",
+      st.initialized === false && st.unlocked === false && sens.every((r) => r.ok === false && r.error === "locked") && setupShown, { status: st, setupShown });
+  }
+
+  // C2-1: setup through the options UI
+  {
+    await fill(opt, "setupForm", { password: PW, confirm: PW });
+    await submit(opt, "setupForm");
+    const unlocked = await waitFor(opt, "document.body.dataset.state === 'unlocked'", 15000);
+    const cleared = await opt.ev(`[...document.querySelectorAll("#setupForm input")].every((i) => !i.value)`);
+    const st = okr(await msg("status"), "status");
+    record("C2-1", "setup via UI: vault created and unlocked, inputs cleared (Chromium: length rules are the shared code, unit-tested)", unlocked && cleared && st.initialized && st.unlocked, { unlocked, cleared, status: st });
+  }
+
+  // B4-1 (partial): create through the options UI; edit, reorder, delete and a stale revision through the same messages the UI sends
+  {
+    await fill(opt, "accountForm", { name: "UI Created", secret: syntheticSecret(600) });
+    await submit(opt, "accountForm");
+    const created = await waitFor(opt, `[...document.querySelectorAll("#accounts tr, #accounts li")].some((r) => r.textContent.includes("UI Created"))`, 8000);
+    let { revision, accounts } = okr(await msg("listAccounts"), "list");
+    const id = accounts.find((a) => a.name === "UI Created")?.id;
+    revision = okr(await msg("updateAccount", { id, revision, patch: { name: "UI Edited" } }), "edit").revision;
+    const stale = await msg("deleteAccount", { id, revision: revision - 1 });
+    revision = okr(await msg("deleteAccount", { id, revision }), "delete").revision;
+    const after = okr(await msg("listAccounts"), "list").accounts.length;
+    record("B4-1", "accounts (partial): create via the options UI; edit and delete; a stale revision is rejected",
+      created && !!id && stale.ok === false && stale.error === "conflict" && after === 0, { created, stale: stale.error, remaining: after });
+  }
+
+  // Popup with 25 accounts
+  await seed(syntheticAccounts(25));
+  await openPopup();
+  {
+    const ok = await waitFor(pop, `document.body.dataset.rendered === "25"`, 8000);
+    const m = await pop.ev(`(() => { const rows = [...document.querySelectorAll("#list li")]; const h = rows.map((r) => Math.round(r.getBoundingClientRect().height));
+      return { rows: rows.length, heights: [...new Set(h)], width: document.documentElement.getBoundingClientRect().width, height: document.documentElement.getBoundingClientRect().height, inner: [innerWidth, innerHeight] }; })()`);
+    record("B3-real-1", "real toolbar popup: 25 accounts, 25 px rows, within the Chromium popup limit of 800 × 600",
+      ok && m.rows === 25 && m.heights.length === 1 && m.heights[0] === 25 && m.inner[0] <= 800 && m.inner[1] <= 600, m);
+    await pop.ev(`document.querySelector("#list li:last-child").scrollIntoView(), true`);
+    const s = await pop.ev(`(() => { const last = document.querySelector("#list li:last-child").getBoundingClientRect(), foot = document.querySelector("footer").getBoundingClientRect();
+      return { lastVisible: last.bottom <= foot.top + 1 && last.top >= 0, footerVisible: foot.bottom <= innerHeight + 1 && foot.height > 0 }; })()`);
+    record("B3-real-3", "real popup: list scrolls to the last account; footer stays visible", s.lastVisible && s.footerVisible, s);
+  }
+
+  // B3-copy / B3-real-4: click-to-copy with trusted input; clipboard read back afterwards
+  {
+    await pop.ev(`document.querySelector("#list li:first-child").scrollIntoView(), true`);
+    const expectedCode = await pop.ev(`document.querySelector("#list li:first-child .code")?.textContent?.replace(/\\s/g, "") ?? null`);
+    await click(pop, "#list li:first-child .row");
+    const copied = await waitFor(pop, `document.querySelector("#list .row").dataset.copied === "ok"`, 3000);
+    const announce = await pop.ev(`document.getElementById("announce").textContent`);
+    const reset = await waitFor(pop, `!document.querySelector("#list .row").dataset.copied`, 3000);
+    record("B3-copy", "click copies (writeText resolved), indicator shown and reset", copied && reset && !!announce, { copied, announce, reset });
+    let clip = null;
+    try {
+      await br.cdp("Browser.grantPermissions", { origin: `chrome-extension://${br.extensionId}`, permissions: ["clipboardReadWrite"] });
+      clip = (await pop.ev(`navigator.clipboard.readText()`))?.replace(/\s/g, "");
+    } catch (e) { clip = `unreadable: ${e.message.slice(0, 80)}`; }
+    record("B3-real-4", "real popup click-to-copy: trusted click (DevTools Input, browser-synthesized; not an OS mouse), the clipboard holds exactly the shown code",
+      copied && !!expectedCode && clip === expectedCode, { expected: expectedCode, clipboard: clip });
+  }
+
+  // B8-4: keyboard only
+  {
+    await openPopup();
+    await waitFor(pop, `document.body.dataset.rendered === "25"`);
+    await key(pop, "Tab");
+    const first = await pop.ev(`(() => { const a = document.activeElement; return { inRow: !!a?.closest("#list li"), index: [...document.querySelectorAll("#list li")].indexOf(a?.closest("li")), listIsStop: a?.id === "list" }; })()`);
+    await key(pop, "Tab");
+    const second = await pop.ev(`[...document.querySelectorAll("#list li")].indexOf(document.activeElement?.closest("li"))`);
+    await key(pop, "Enter");
+    const copied = await waitFor(pop, `[...document.querySelectorAll("#list .row")][1]?.dataset.copied === "ok"`, 3000);
+    const focusVisible = await pop.ev(`document.activeElement.matches(":focus-visible")`);
+    record("B8-4", "keyboard only: first Tab lands on a row (list not a tab stop), Tab walks the rows, Enter copies the focused row, focus visible",
+      first.inRow && first.index === 0 && !first.listIsStop && second === 1 && copied && focusVisible, { first, second, copied, focusVisible });
+  }
+
+  // B7: themes in the real popup (explicit light/dark; auto follows the emulated color scheme)
+  {
+    const bg = () => pop.ev(`getComputedStyle(document.body).backgroundColor`);
+    const lum = (rgb) => { const [r, g, b] = rgb.match(/\d+/g).map(Number); return (r + g + b) / 3; };
+    const setTheme = async (theme) => { await opt.ev(`browser.storage.local.get("settings").then(({ settings }) => browser.storage.local.set({ settings: { ...(settings ?? {}), theme: ${JSON.stringify(theme)} } })).then(() => true)`); await openPopup(); await waitFor(pop, `document.body.dataset.rendered === "25"`); };
+    await setTheme("light"); const light = await bg();
+    await setTheme("dark"); const dark = await bg();
+    await setTheme("auto");
+    await br.cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "dark" }] }, pop.sessionId); await sleep(300);
+    const autoDark = await bg();
+    await br.cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "light" }] }, pop.sessionId); await sleep(300);
+    const autoLight = await bg();
+    record("B7-light/dark", "appearance: explicit light and dark themes in the real popup", lum(light) > 200 && lum(dark) < 60, { light, dark });
+    record("B7-auto", "theme auto follows live prefers-color-scheme changes", lum(autoDark) < 60 && lum(autoLight) > 200, { autoDark, autoLight });
+  }
+
+  // B6-2: no secrets in responses, DOM or storage; key never in storage
+  {
+    const codes = okr(await msg("getCodes"), "codes").codes;
+    const popupDom = await pop.ev(`document.documentElement.outerHTML`);
+    const optDom = await opt.ev(`document.documentElement.outerHTML`);
+    const session = await opt.ev(`browser.storage.session.get(null).then((o) => JSON.stringify(o))`);
+    const local = await opt.ev(`browser.storage.local.get(null).then((o) => JSON.stringify(o))`);
+    const found = [...leaks(JSON.stringify(codes)), ...leaks(popupDom), ...leaks(optDom), ...leaks(session), ...leaks(local)];
+    record("B6-2", "no secrets in responses, DOM or storage; the session key exists only as a memory marker (Chromium adapter)",
+      found.length === 0 && /"\$memKey"/.test(session) && !/"kty"|"k":/.test(session), { leaks: found.length, sessionHasMarker: /"\$memKey"/.test(session) });
+  }
+
+  // C2-2: popup unlock, wrong password rejected without writing
+  {
+    okr(await msg("lock"), "lock");
+    const localBefore = await opt.ev(`browser.storage.local.get(null).then((o) => JSON.stringify(o))`);
+    await openPopup();
+    await waitFor(pop, `!document.getElementById("unlockForm").hidden`);
+    const tryPw = async (pw) => { await pop.ev(`(() => { const i = document.getElementById("password"); i.value = ${JSON.stringify(pw)}; document.getElementById("unlockForm").requestSubmit(); return true; })()`); };
+    await tryPw(WRONG);
+    const refused = await waitFor(pop, `!!document.getElementById("lockedMsg").textContent && document.getElementById("unlocked").hidden`, 8000);
+    const localAfter = await opt.ev(`browser.storage.local.get(null).then((o) => JSON.stringify(o))`);
+    await tryPw(PW);
+    const shown = await waitFor(pop, `document.body.dataset.rendered === "25"`, 10000);
+    record("C2-2", "popup unlock: a wrong password is rejected, storage.local byte-identical; the correct password shows codes", refused && localBefore === localAfter && shown, { refused, unchanged: localBefore === localAfter, shown });
+  }
+
+  // B6-3: lock wipes the key; popup shows the locked view
+  {
+    await click(pop, "#lock");
+    const lockedView = await waitFor(pop, `!document.getElementById("locked").hidden`, 4000);
+    const session = await opt.ev(`browser.storage.session.get(null).then((o) => JSON.stringify(o))`);
+    const codes = await msg("getCodes");
+    record("B6-3", "lock wipes the key; popup shows the locked view", lockedView && !/"session"/.test(session) && codes.ok === false && codes.error === "locked", { lockedView, session, getCodes: codes.error });
+    okr(await msg("unlock", { password: PW }), "unlock");
+  }
+
+  // C4-1 / C4-2: encrypted export through the options UI
+  const expected = exportRoundTripAccounts();
+  let exportFile = null;
+  {
+    await closePopup();
+    await clearAccounts();
+    await seed(expected);
+    await optionsPage();
+    await waitFor(opt, "document.body.dataset.state === 'unlocked'");
+    await opt.ev(`document.getElementById("tab-general").click(), true`); // export lives in General
+    const fillExport = (password, exportPassword = EXP, confirm = exportPassword) => opt.ev(`(() => { const f = document.getElementById("exportForm").elements;
+      f.kind.value = "encrypted"; f.kind[0].dispatchEvent(new Event("change", { bubbles: true }));
+      f.password.value = ${JSON.stringify(password)}; f.exportPassword.value = ${JSON.stringify(exportPassword)}; f.confirm.value = ${JSON.stringify(confirm)};
+      return true; })()`);
+    clearDownloads();
+    await fillExport(PW);
+    await click(opt, "#exportButton");
+    const m1 = await settle(opt);
+    exportFile = await awaitDownload();
+    let accounts = null;
+    if (exportFile) { const f = parseExport(readFileSync(join(DL, exportFile), "utf8")); accounts = (await openExport(await deriveKey(EXP, f.kdf), f)).accounts; }
+    const strip = (list) => list?.map(({ name, url, secret, algorithm, digits, period }) => ({ name, url: url ?? "", secret, algorithm, digits, period }));
+    const domLeaks = leaks(await opt.ev(`document.documentElement.outerHTML`)).length + await opt.ev(`document.querySelectorAll("a[download], a[href^='blob:']").length`);
+    record("C4-1", "encrypted export via the options UI: file downloaded, decrypts outside the browser to identical accounts (all algorithms, digits, periods, Unicode, order); no secrets left in the page",
+      m1?.kind === "ok" && /^cta-export-\d{4}-\d{2}-\d{2}\.json$/.test(exportFile ?? "") && same(strip(accounts), strip(expected)) && domLeaks === 0,
+      { file: exportFile, message: m1, accounts: accounts?.length, domLeaks });
+    if (exportFile) exportFile = join(DL, exportFile);
+    if (exportFile) { const keep = join(tmpdir(), `cta-chromium-export-${Date.now()}.json`); writeFileSync(keep, readFileSync(exportFile)); exportFile = keep; }
+    clearDownloads();
+    await fillExport(WRONG);
+    await click(opt, "#exportButton");
+    const m2 = await settle(opt);
+    await sleep(800);
+    record("C4-2", "export with a wrong master password fails with an error and creates no file", m2?.kind === "error" && downloads().length === 0, { message: m2, files: downloads() });
+  }
+
+  // R-1: replace a populated vault from the encrypted backup through the UI (#25 V2)
+  {
+    await clearAccounts();
+    await seed([{ name: "Local only", secret: syntheticSecret(650) }]);
+    await optionsPage();
+    await waitFor(opt, "document.body.dataset.state === 'unlocked'");
+    await opt.ev(`document.getElementById("tab-general").click(), true`);
+    await setFile(opt, "#restoreExportForm input[name=file]", exportFile);
+    await fill(opt, "restoreExportForm", { password: EXP, masterPassword: PW });
+    await submit(opt, "restoreExportForm");
+    const preview = await waitFor(opt, `!document.getElementById("replacePreview").hidden`, 20000);
+    const summary = await opt.ev(`document.getElementById("replaceSummary").textContent`);
+    await click(opt, "#replaceButton");
+    const dialog = await waitFor(opt, `document.getElementById("replaceDialog").open`, 4000);
+    const verified = await statusOf(opt);
+    await click(opt, "#replaceDialogConfirm");
+    // The check's "verified" message stays until the replacement reports its own outcome.
+    const m = await (async () => { const end = Date.now() + 20000; let cur; while (Date.now() < end) { cur = await statusOf(opt); if (cur && cur.text !== verified?.text) return cur; await sleep(150); } return cur; })();
+    const names = okr(await msg("listAccounts"), "list").accounts.map((a) => a.name);
+    const previous = okr(await msg("previousStatus"), "previous");
+    record("R-1", "replace a populated vault via the UI (#25 V2): check with both passwords, preview, confirm; the backup state is restored and the previous vault kept",
+      preview && dialog && m?.kind === "ok" && same(names, expected.map((a) => a.name)) && previous.exists === true, { preview, summary: summary.slice(0, 120), dialog, message: m, count: names.length, previous });
+  }
+
+  // C5-1: legacy totp.json import through the options UI
+  {
+    const before = okr(await msg("listAccounts"), "list").accounts.length;
+    await opt.ev(`document.getElementById("tab-general").click(), true`);
+    await setFile(opt, "#importFile", join(root, "test/fixtures/legacy-synthetic.json"));
+    const previewed = await waitFor(opt, `!document.getElementById("preview").hidden || !!document.getElementById("importSummary").textContent`, 15000);
+    await opt.ev(`(() => { const i = document.getElementById("importMasterPassword"); i.value = ${JSON.stringify(PW)}; i.dispatchEvent(new Event("input", { bubbles: true })); return true; })()`);
+    await click(opt, "#importApply");
+    const m = await settle(opt);
+    const after = okr(await msg("listAccounts"), "list").accounts.length;
+    record("C5-1", "import via the options UI (legacy totp.json): preview, master password, apply appends the importable rows; nothing overwritten",
+      previewed && m?.kind === "ok" && after > before, { previewed, message: m, before, after });
+  }
+
+  // C6-2: shortcut
+  {
+    const cmds = await opt.ev(`browser.commands.getAll()`);
+    const action = cmds.find((c) => c.name === "_execute_action");
+    // Chromium returns the shortcut in the UI language ("Strg+Umschalttaste+2" in German).
+    const norm = (action?.shortcut ?? "").replace(/Strg/g, "Ctrl").replace(/Umschalttaste|Umschalt/g, "Shift");
+    record("C6-2", "default shortcut Ctrl+Shift+2 registered for the popup (API level; Chromium reports it localized; real key press: owner manual check M-8)", norm === "Ctrl+Shift+2", { action, normalized: norm });
+  }
+  platformDiff("C6-1", "toolbar button placed in the toolbar by default", "Chromium puts a new extension in the extensions (puzzle) menu; the user pins it. Firefox honours default_area navbar. Covered by the manual steps (pin once)");
+  notTested("B3-real-2", "active-site highlight after a real toolbar click (activeTab)", "action.openPopup() does not grant activeTab, and the check needs a web page with a host; manual smoke test");
+
+  // C2-6: hard kill and restart
+  {
+    okr(await msg("unlock", { password: PW }).catch(() => ({ ok: true })), "unlock");
+    const profile = br.profile;
+    try { process.kill(br.proc.pid); } catch { /* gone */ }
+    await sleep(3000);
+    br = await launchChromium({ browser: BROWSER, extensionDir: EXT, profile, port: PORT });
+    await optionsPage();
+    const st = okr(await msg("status"), "status");
+    const session = await opt.ev(`browser.storage.session.get(null).then((o) => JSON.stringify(o))`);
+    const unlock = await msg("unlock", { password: PW });
+    const count = unlock.ok ? okr(await msg("listAccounts"), "list").accounts.length : 0;
+    record("C2-6", "after a hard kill and restart: locked, session storage empty, vault persists and unlocks", st.initialized && !st.unlocked && session === "{}" && unlock.ok && count > 0, { status: st, session, unlocked: unlock.ok, count });
+  }
+
+  // C2-5: damaged vault, recovery from the same-generation backup
+  {
+    okr(await msg("lock"), "lock");
+    await opt.ev(`browser.storage.local.get("vault").then(({ vault }) => { vault.ciphertext = (vault.ciphertext[0] === "A" ? "B" : "A") + vault.ciphertext.slice(1); return browser.storage.local.set({ vault }); }).then(() => true)`);
+    const u = await msg("unlock", { password: PW });
+    const noConfirm = await msg("restore", { password: PW });
+    const wrong = await msg("restore", { password: WRONG, confirmed: true });
+    const ok = await msg("restore", { password: PW, confirmed: true });
+    const codes = await msg("getCodes");
+    record("C2-5", "damaged vault: recovery offered without writing; confirmation and the correct password required; previous revision restored (messages, same as the UI)",
+      u.ok === true && u.result.unlocked === false && u.result.recoverable === true && noConfirm.ok === false && wrong.ok === false && ok.ok === true && codes.ok === true, { unlock: u, noConfirm: noConfirm.error, wrong: wrong.error, restored: ok.ok, codes: codes.ok });
+  }
+
+  // C6-3: final sweep
+  {
+    const session = await opt.ev(`browser.storage.session.get(null).then((o) => JSON.stringify(o))`);
+    const local = await opt.ev(`browser.storage.local.get(null).then((o) => JSON.stringify(o))`);
+    const found = [...leaks(session), ...leaks(local), ...[PW, WRONG, EXP].filter((p) => session.includes(p) || local.includes(p))];
+    record("C6-3", "after all flows: no synthetic secret or password in storage.local or storage.session", found.length === 0, { found: found.length });
+  }
+} catch (e) {
+  results.checks.push({ id: "ERR", name: "harness error", verdict: "ERROR", details: { message: e.message } });
+  console.log("ERROR", e.message);
+} finally {
+  results.finishedAt = new Date().toISOString();
+  mkdirSync(OUT, { recursive: true });
+  const name = (results.browser ?? "unknown").replace(/[^A-Za-z0-9.]+/g, "-").toLowerCase();
+  writeFileSync(join(OUT, `chromium-suite-${name}.json`), JSON.stringify(results, null, 2) + "\n");
+  await br?.close();
+  rmSync(DL, { recursive: true, force: true });
+  const count = (v) => results.checks.filter((c) => c.verdict === v).length;
+  console.log(`\n${count("PASS")} PASS, ${count("FAIL") + count("ERROR")} FAIL/ERROR, ${count("NOT_TESTED")} NOT_TESTED, ${count("PLATFORM_DIFFERENCE")} PLATFORM_DIFFERENCE`);
+  process.exitCode = count("FAIL") + count("ERROR") ? 1 : 0;
+}

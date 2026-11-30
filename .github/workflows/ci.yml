@@ -129,8 +129,9 @@ jobs:
 
   # 1.1-B1: Chromium build (Chrome >= 148, Edge) in the real toolbar popup, visible window on the
   # Windows runner: unlock, reopen, manual lock, forced and unexpected worker termination,
-  # stale metadata, reload, browser restart, auto-lock periods (full run, about 15 min). Edge is
-  # informational while its automation is investigated (it may ignore the DevTools pipe).
+  # stale metadata, reload, browser restart, auto-lock periods (about 15 min); then the
+  # functional suite with the Firefox check IDs (about 4 min). Chrome and Edge are both required
+  # (owner decision 2026-11-30); Brave, Vivaldi and Opera are manual compatibility tests.
   chromium:
     name: chromium (windows-latest, ${{ matrix.browser }})
     strategy:
@@ -138,11 +139,10 @@ jobs:
       matrix:
         include:
           # Both run the full 12 checks, including the 90 s, 1 min and 3 min auto-lock periods.
-          - { browser: chrome, bin: "C:/Program Files/Google/Chrome/Application/chrome.exe", mode: "", informational: false }
-          - { browser: edge, bin: "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", mode: "", informational: true }
+          - { browser: chrome, bin: "C:/Program Files/Google/Chrome/Application/chrome.exe" }
+          - { browser: edge, bin: "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" }
     runs-on: windows-latest
     timeout-minutes: 30
-    continue-on-error: ${{ matrix.informational }}
     env:
       RESULTS_DIR: chromium-results
     steps:
@@ -157,12 +157,11 @@ jobs:
       - name: Browser version
         shell: pwsh
         run: (Get-Item "${{ matrix.bin }}").VersionInfo.ProductVersion
-      - name: Chromium popup checks (pipe transport, then port transport)
-        shell: bash
-        run: |
-          node test/chromium/chromium-check.mjs "${{ matrix.bin }}" ${{ matrix.mode }} && exit 0
-          echo "pipe transport failed; trying the port transport"
-          node test/chromium/chromium-check.mjs "${{ matrix.bin }}" ${{ matrix.mode }} --port
+      - name: Chromium session-key checks (real popup, 12 checks)
+        run: node test/chromium/chromium-check.mjs "${{ matrix.bin }}"
+      - name: Chromium functional suite (Firefox check IDs)
+        if: always()
+        run: node test/chromium/chromium-suite.mjs "${{ matrix.bin }}"
       - name: Upload Chromium results
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
