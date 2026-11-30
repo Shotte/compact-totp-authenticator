@@ -15,6 +15,11 @@ export function environment() {
     return { kind: "ci", label: `GitHub Actions, ${process.env.RUNNER_OS ?? "?"} ${process.env.ImageOS ?? ""}`.trim(),
       isolated: true, run: process.env.GITHUB_RUN_ID ?? null, attempt: process.env.GITHUB_RUN_ATTEMPT ?? null };
   }
+  // CTA_TEST_ISOLATED=1: a dedicated test account without a shared desktop (the owner's test VM).
+  if (process.env.CTA_TEST_ISOLATED === "1") {
+    return { kind: "test-vm", label: process.env.CTA_TEST_ENV ?? "dedicated test account", isolated: true,
+      note: "dedicated non-administrative test account; no shared desktop; supplementary compatibility evidence, not a required CI gate" };
+  }
   return { kind: "local", label: process.env.CTA_TEST_ENV ?? "local workstation (interactive desktop)", isolated: false,
     note: "local GUI run: mouse clicks or focus changes on this desktop can affect it; not used as unattended regression evidence" };
 }

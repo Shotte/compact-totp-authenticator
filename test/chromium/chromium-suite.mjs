@@ -538,7 +538,8 @@ try {
     const cmds = await opt.ev(`browser.commands.getAll()`);
     const action = cmds.find((c) => c.name === "_execute_action");
     // Chromium returns the shortcut in the UI language ("Strg+Umschalttaste+2" in German).
-    const norm = (action?.shortcut ?? "").replace(/Strg/g, "Ctrl").replace(/Umschalttaste|Umschalt/g, "Shift");
+    // Localized and case-varying ("Strg+Umschalttaste+2", "STRG+UMSCHALTTASTE+2" in Edge on a German VM).
+    const norm = (action?.shortcut ?? "").split("+").map((k) => ({ strg: "Ctrl", ctrl: "Ctrl", umschalttaste: "Shift", umschalt: "Shift", shift: "Shift" })[k.trim().toLowerCase()] ?? k.trim()).join("+");
     record("C6-2", "default shortcut Ctrl+Shift+2 registered for the popup (API level; Chromium reports it localized; real key press: owner manual check M-8)", norm === "Ctrl+Shift+2", { action, normalized: norm });
   }
   platformDiff("C6-1", "toolbar button placed in the toolbar by default", "Chromium puts a new extension in the extensions (puzzle) menu; the user pins it. Firefox honours default_area navbar. Covered by the manual steps (pin once)");
