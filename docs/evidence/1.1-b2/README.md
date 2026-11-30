@@ -11,7 +11,8 @@ Throwaway profile, synthetic data only. The session-key lifetime checks stay in
 | Run | Result |
 |---|---|
 | Chrome 158.0.8127.38, Windows, local ([chromium-suite-chrome-158.0.8127.38.json](chromium-suite-chrome-158.0.8127.38.json)) | **21 PASS, 0 FAIL**; 1 NOT_TESTED (B3-real-2), 1 platform difference (C6-1) |
-| Chrome and Edge, CI `windows-latest` | the `chromium` job runs the 12 session-key checks and this suite, both browsers required; results in the PR checks and the `chromium-results-*` artifacts |
+| Chrome 158.0.8127.89, CI `windows-latest`, run 46416727273 ([chromium-suite-chrome-158.0.8127.89.json](chromium-suite-chrome-158.0.8127.89.json)) | **21 PASS, 0 FAIL**; same NOT_TESTED and platform difference. Session-key checks 12/12 in the same job |
+| Edge 158.0.4370.33, CI `windows-latest`, run 46416727273 ([chromium-suite-edg-158.0.4370.33.json](chromium-suite-edg-158.0.4370.33.json)) | **21 PASS, 0 FAIL**; same NOT_TESTED and platform difference. Session-key checks 12/12 in the same job |
 
 Areas covered so far:
 - **Popup:** B3-real-1, B3-real-3, B3-copy, B3-real-4 (clipboard read back), B8-4 (keyboard).
