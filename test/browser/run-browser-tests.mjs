@@ -605,7 +605,11 @@ try {
           code: a.querySelector(".code")?.textContent ?? null }; }`);
       const before = await focused();
       await sleep(30_000 - (Date.now() % 30_000) + 1500); // past the next period boundary
-      const after = await focused();
+      // The popup checks once a second and then fetches the codes; on a loaded runner the rebuild
+      // can come later than 1.5 s (CI run 46533985119, Windows). Wait for the new code (at most
+      // 6 s more), then check the focus. Still a FAIL if the code never changes.
+      let after = await focused();
+      for (let i = 0; i < 30 && after.code === before.code; i++) { await sleep(200); after = await focused(); }
       record("B8-5", "keyboard focus stays on the same entry when the codes refresh at a period boundary",
         before.row === 2 && !!before.id && after.id === before.id && after.row === 2 && after.visible && after.code !== before.code,
         { before, after });
