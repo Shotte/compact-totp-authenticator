@@ -111,9 +111,40 @@ try {
   record("A-install", "CTA installs temporarily in Firefox for Android (BiDi webExtension.install, base64 package)", installed?.extension === EXT_ID, installed);
   if (installed?.extension !== EXT_ID) throw new Error("install failed");
 
-  const { contexts } = await call("browsingContext.getTree", {});
-  const ctx = contexts[0].context;
-  await call("browsingContext.navigate", { context: ctx, url: BASE + "options/options.html", wait: "complete" });
+  // BiDi on Firefox for Android refuses to navigate an existing tab to a moz-extension URL
+  // (run 46467322725: "not allowed in this context"). Use a tab the extension opened itself, or one
+  // created by BiDi; the method is recorded.
+  let ctx = null, method = null;
+  for (let i = 0; i < 40 && !ctx; i++) {
+    const { contexts } = await call("browsingContext.getTree", {});
+    const own = contexts.find((c) => c.url.startsWith(BASE));
+    if (own) { ctx = own.context; method = "tab opened by the extension"; break; }
+    await sleep(250);
+  }
+  if (!ctx) {
+    const created = await call("browsingContext.create", { type: "tab" });
+    try { await call("browsingContext.navigate", { context: created.context, url: BASE + "options/options.html", wait: "complete" }); ctx = created.context; method = "new BiDi tab"; }
+    catch (e) { results.navigation = { error: e.message }; }
+  }
+  if (!ctx) {
+    // Ask Firefox for Android itself to open the page (VIEW intent), then pick the tab up over BiDi.
+    adb("shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", BASE + "options/options.html", PKG);
+    for (let i = 0; i < 40 && !ctx; i++) {
+      const { contexts } = await call("browsingContext.getTree", {});
+      const own = contexts.find((c) => c.url.startsWith(BASE));
+      if (own) { ctx = own.context; method = "tab opened by an Android VIEW intent"; }
+      else await sleep(250);
+    }
+  }
+  if (!ctx) {
+    // No way found to reach an extension page.
+    results.navigation = { ...(results.navigation ?? {}), note: "no extension page reachable" };
+    throw new Error("no extension page reachable through BiDi on Android");
+  }
+  results.navigation = { ...(results.navigation ?? {}), method };
+  if (method === "tab opened by the extension") {
+    await call("browsingContext.navigate", { context: ctx, url: BASE + "options/options.html", wait: "complete" }).catch((e) => { results.navigation.reload = e.message; });
+  }
   const msg = (cmd, a = {}) => evalIn(ctx, `browser.runtime.sendMessage(${JSON.stringify({ cmd, ...a })})`);
 
   // A-ui: options page renders (fresh install shows setup)
