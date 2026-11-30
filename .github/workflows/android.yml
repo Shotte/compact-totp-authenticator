@@ -68,10 +68,10 @@ jobs:
           timeout 300 adb wait-for-device || { echo "no device within 5 min"; tail -50 emulator.log; exit 1; }
           for i in $(seq 1 120); do
             kill -0 "$EMU" 2>/dev/null || { echo "emulator exited"; tail -50 emulator.log; exit 1; }
-            [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '')" = "1" ] && break
+            [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break
             sleep 5
           done
-          [ "$(adb shell getprop sys.boot_completed | tr -d '')" = "1" ] || { echo "boot not completed within 10 min"; tail -50 emulator.log; exit 1; }
+          [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ] || { echo "boot not completed within 10 min"; tail -50 emulator.log; exit 1; }
           adb shell settings put global window_animation_scale 0
           adb shell settings put global transition_animation_scale 0
           adb shell settings put global animator_duration_scale 0
