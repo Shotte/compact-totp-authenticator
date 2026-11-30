@@ -321,8 +321,16 @@ try {
   // PBKDF2 measurement with the same iteration count in the same page.
   const kdf = await evalIn(ctx, `browser.storage.local.get("vault").then(({ vault }) => ({ name: vault?.kdf?.name, hash: vault?.kdf?.hash, iterations: vault?.kdf?.iterations }))`);
   const rawMs = await evalIn(ctx, `(async () => { const k = await crypto.subtle.importKey("raw", new TextEncoder().encode("x"), "PBKDF2", false, ["deriveBits"]); const t = performance.now(); await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", iterations: ${Number(kdf.iterations) || 600000}, salt: new Uint8Array(16) }, k, 256); return Math.round(performance.now() - t); })()`);
-  results.checks.push({ id: "A-pbkdf2", name: "unlock time and PBKDF2-SHA-256 timing (ms)", verdict: "INFO", details: { unlockMs, kdf, directPbkdf2Ms: rawMs } });
-  console.log(`INFO       A-pbkdf2 unlock ${unlockMs} ms; vault KDF ${JSON.stringify(kdf)}; direct PBKDF2 ${rawMs} ms`);
+  // Run 14: unlock 16 ms vs. direct PBKDF2 873 ms (the right password was derived at setup with the
+  // same salt). A wrong password must be refused and must cost a full derivation.
+  {
+    const l2 = await msg("lock");
+    const tw = Date.now(); const wrong = await msg("unlock", { password: PW + "-wrong" }); const wrongMs = Date.now() - tw;
+    record("A-wrong", "a wrong master password is refused (no session)", l2.ok && wrong.ok === false && (await msg("getCodes")).error === "locked", { error: wrong.error ?? wrong.reason, wrongMs });
+    const unlock2 = await msg("unlock", { password: PW });
+    results.checks.push({ id: "A-pbkdf2", name: "unlock time and PBKDF2-SHA-256 timing (ms)", verdict: "INFO", details: { unlockMs, wrongPasswordMs: wrongMs, kdf, directPbkdf2Ms: rawMs, relocked: unlock2.ok } });
+    console.log(`INFO       A-pbkdf2 unlock ${unlockMs} ms; wrong password ${wrongMs} ms; vault KDF ${JSON.stringify(kdf)}; direct PBKDF2 ${rawMs} ms`);
+  }
 
   // A-popup: the popup document in a tab, with a screenshot
   // BiDi may not navigate to moz-extension URLs on Android: the options page opens the popup document itself.
