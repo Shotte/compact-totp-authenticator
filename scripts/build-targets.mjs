@@ -24,7 +24,7 @@ const argv = process.argv.slice(2);
 const outIdx = argv.indexOf("--out");
 const OUT = resolve(root, outIdx >= 0 ? argv[outIdx + 1] : "dist/targets");
 const which = argv.find((a, i) => !a.startsWith("--") && argv[i - 1] !== "--out") ?? "all";
-if (!["firefox", "chromium", "android", "all"].includes(which)) { console.error(`unknown target ${which}`); process.exit(1); }
+if (!["firefox", "chromium", "android", "android-test", "all"].includes(which)) { console.error(`unknown target ${which}`); process.exit(1); }
 
 const SRC = join(root, "src");
 const CHROMIUM = join(root, "platforms/chromium");
@@ -69,6 +69,24 @@ export function androidManifest(m) {
   out.browser_specific_settings = { ...out.browser_specific_settings, gecko_android: { strict_min_version: ANDROID_MIN_VERSION } };
   return out;
 }
+// Android device test (1.1-B3): its own add-on ID and name, so a signed test build lives in its
+// own storage and can never read or overwrite the production CTA vault (same browser or Sync).
+export const ANDROID_TEST_ID = "{51e386f1-3428-4a4a-9485-4ce1605e9c78}";
+export function androidTestManifest(m) {
+  const out = androidManifest(m);
+  out.browser_specific_settings.gecko = { ...out.browser_specific_settings.gecko, id: ANDROID_TEST_ID };
+  out.name = "Compact TOTP Authenticator (Android-Test)";
+  if (out.action) out.action.default_title = out.name;
+  return out;
+}
+function buildAndroidTest() {
+  const dir = join(OUT, "android-test");
+  rmSync(dir, { recursive: true, force: true });
+  cpSync(SRC, dir, { recursive: true });
+  const m = JSON.parse(readFileSync(join(SRC, "manifest.json"), "utf8"));
+  writeFileSync(join(dir, "manifest.json"), JSON.stringify(androidTestManifest(m), null, 2) + "\n");
+  return dir;
+}
 function buildAndroid() {
   const dir = join(OUT, "android");
   rmSync(dir, { recursive: true, force: true });
@@ -92,7 +110,7 @@ function buildChromium() {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   mkdirSync(OUT, { recursive: true });
-  for (const [t, fn] of [["firefox", buildFirefox], ["chromium", buildChromium], ["android", buildAndroid]]) {
+  for (const [t, fn] of [["firefox", buildFirefox], ["chromium", buildChromium], ["android", buildAndroid], ["android-test", buildAndroidTest]]) {
     if (which !== "all" && which !== t) continue;
     const dir = fn();
     console.log(`${t}: ${sums(dir)} files → ${relative(root, dir)}`);
