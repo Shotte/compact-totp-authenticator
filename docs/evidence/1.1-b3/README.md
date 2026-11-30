@@ -1,26 +1,58 @@
 # 1.1-B3 – Android prototype evidence (emulator)
 
-Run: GitHub Actions run 46507288112 (informational Android workflow), commit `15055b9`.
+Latest run: GitHub Actions 46531039396 (informational Android workflow), commit `77393e7`.
 Device: Android 14 (API 34) emulator, image `UE1A.230829.050`, Firefox for Android 160.0.1,
-geckodriver 0.37.1. Result: **gate PASS, 19 PASS, 0 FAIL, 1 NOT_TESTED** (A-clipboard: the
-clipboard value is not read). Synthetic data only. The secret in the QR preview is masked, and no
-QR image exists as a file.
+geckodriver 0.37.1.
+
+Result: **gate PASS, 28 PASS, 0 FAIL, 1 NOT_TESTED** (A-clipboard: the clipboard value is not read).
+The desktop PBKDF2 job in the same workflow: 2 PASS.
+
+Synthetic data only. The key in the QR preview is masked, and no QR image exists as a file.
+
+**Visual review:**
+- Visual approval by the owner on 2026-11-30, subject to three refinements, which are
+  implemented below.
+- Review sheet: `android-ui-review.png`.
 
 | Screenshot | Shows |
 |---|---|
-| `screens/popup-portrait.png` | Popup document on Android, portrait: 64 px rows, 48 px buttons, full width (M-popup) |
-| `screens/popup-landscape.png` | Landscape: two columns from 600 CSS px (M-landscape) |
-| `screens/options-qr-section.png` | Responsive options page with the Android-only QR section (M-options) |
-| `screens/qr-preview-masked.png` | Preview after decoding a synthetic QR image: editable name, issuer, account, parameters, masked key; nothing written yet (Q-image) |
-| `screens/overlay-after-launch-path.png` | The real popup overlay after 3 taps from a web page: More options, then Extensions, then Compact TOTP Authenticator (A-launch) |
+| `screens/popup-portrait.png` | Popup on Android, portrait: 64 px rows, 48 px buttons; a long name is truncated |
+| `screens/overlay-long-press.png` | **Real Firefox overlay** after an adb long press on the long name: the row shows the full name, nothing copied (A-longpress) |
+| `screens/overlay-after-launch-path.png` | Real overlay after 3 taps from a web page (A-launch) |
+| `screens/options-groups.png` | Options page: account blocks (name on full width, buttons in one line), "Import QR code" open, "Add account manually" collapsed |
+| `screens/qr-preview-masked.png` | Preview after decoding a synthetic QR image (key masked, nothing written yet) |
+| `screens/options-german.png` | German labels with both sections open (M-german-narrow) |
+| `screens/options-long-name.png` | Long German name in the account table, wrapped at words (M-table) |
+| `screens/popup-landscape.png` | Landscape: two columns from 600 CSS px |
 
 **Checks in the run:**
 - **Smoke:** A-install, A-ui, A-setup, A-totp, A-key, A-lock, A-wrong, A-popup.
-- **Mobile UI:** M-popup, M-landscape, M-options.
-- **QR import:** Q-image, Q-confirm, Q-cancel, Q-uri, Q-reject, Q-storage, Q-nolog.
-- **Overlay:** A-touch (one real tap on an overlay row; the page announces "Code copied"; Android's
-  clipboard preview window appears).
+- **Mobile UI:** M-popup, M-landscape, M-height, M-longname, M-options, M-table, M-german-narrow.
+- **QR import:** Q-image, Q-preview-kept, Q-confirm, Q-cancel, Q-uri, Q-reject, Q-sections,
+  Q-storage, Q-nolog.
+- **Unlock investigation:** K-derive, K-store (critical), K-cache and K-timing (info).
+- **Overlay:** A-longpress, A-touch.
 - **Info:** A-pbkdf2, A-launch, A-clipboard-write.
 
-**Not covered on the emulator:** the system photo picker and the camera app themselves, the
-clipboard value, a real device. These go to the real-device acceptance.
+**Refinements (owner request 2026-11-30):**
+1. **Popup height:**
+   - CTA sets no minimum height (M-height): the document ends with its content at 381 px, and
+     the rest of the 782 px overlay belongs to Firefox.
+   - Nothing was removed because nothing CTA-caused was found.
+2. **Long names:**
+   - A long press (550 ms; Firefox reports it as contextmenu) expands the row to the full name
+     and announces it; it never copies.
+   - A normal tap still copies at once. Keyboard and desktop are unchanged, and screen readers
+     already get the full name in the row's accessible name.
+3. **Sections:** "Import QR code" (open) and "Add account manually" (collapsed), on Android only.
+   Editing an account opens the manual section, and collapsing keeps typed values and an active
+   QR preview.
+
+**Found during the review and fixed:**
+- The options account table wrapped long names letter by letter. On Android each account is now a
+  block: the name on full width, the buttons in one line.
+
+**Not covered on the emulator:**
+- The 320 CSS px width: Firefox refuses `setViewport` for extension pages. German labels were
+  checked at 414 px.
+- The system photo picker, the camera app, the clipboard value and a real device.

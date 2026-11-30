@@ -675,7 +675,9 @@ try {
       f.name.value = "UI Added"; f.secret.value = "${syntheticAccounts(99)[98].secret.toLowerCase()}"; f.url.value = "ui.example";
       document.getElementById("accountForm").requestSubmit(); }`);
     const added = await waitFor(opt, "document.querySelectorAll('#accounts tbody tr').length === 4");
-    const secretCleared = await evalJson(opt, `async () => document.getElementById("accountForm").elements.secret.value === ""`);
+    // refresh() renders the rows and then awaits showPrevious(); the form is cleared after that,
+    // so wait for it (CI run 46531039436 read the field in that gap). Still a FAIL if it stays set.
+    const secretCleared = await waitFor(opt, `document.getElementById("accountForm").elements.secret.value === ""`);
     await evalJson(opt, `async () => { document.querySelectorAll("#accounts td.actions")[0].children[2].click();
       const f = document.getElementById("accountForm").elements; f.name.value = "UI Renamed";
       document.getElementById("accountForm").requestSubmit(); }`);

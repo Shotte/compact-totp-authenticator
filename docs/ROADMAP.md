@@ -38,7 +38,7 @@ Proposal: [ANDROID-MOBILE-UI-QR.md](ANDROID-MOBILE-UI-QR.md). Status as of 2026-
 | # | Sub-item | Status |
 |---|---|---|
 | R1.1-a | Installation and smoke prototype on the emulator (install, setup, account, TOTP, lock/unlock) | implemented and tested on the emulator: gate PASS, latest run 46506261807 with 19 PASS (smoke, mobile UI, QR, overlay touch). Firefox for Android 160.0.1, Android 14. Clipboard value not read (NOT_TESTED). CI stays informational |
-| R1.1-b | Shared cryptographic core, vault format and security architecture unchanged | constraint; held: every unlock runs one PBKDF2 600,000 (K-derive), nothing decrypted is stored after a lock (K-store). Browser-side PBKDF2 result cache documented in docs/evidence/1.1-b3/UNLOCK-TIMING.md (owner decision) |
+| R1.1-b | Shared cryptographic core, vault format and security architecture unchanged | constraint; held: one PBKDF2 600,000 per unlock (K-derive, D-derive); nothing decrypted is stored after a lock (K-store). Browser-side PBKDF2 result cache measured on Android and desktop; a restart empties it (docs/evidence/1.1-b3/UNLOCK-TIMING.md). Owner decision open |
 | R1.1-c | Desktop Firefox UI unchanged | constraint; no UI change so far |
 | R1.1-d | Measure the real launch path (interactions until a TOTP code is visible) | measured on the emulator: 3 taps from a web page to visible codes (unlocked), 1 more tap copies (A-launch, A-touch). Real device: acceptance pending |
 | R1.1-e | Mozilla mobile extension UX recommendations followed | planned (proposal section 2) |
@@ -48,10 +48,10 @@ Proposal: [ANDROID-MOBILE-UI-QR.md](ANDROID-MOBILE-UI-QR.md). Status as of 2026-
 | R1.1-i | Manual secret entry kept; paste an `otpauth://` URI | implemented and tested (Q-uri, unit tests); manual entry unchanged |
 | R1.1-j | Offline decoding; QR images and plaintext secrets never logged, uploaded or persisted | implemented: pinned jsQR, no network; tested (Q-storage, Q-nolog, unit tests) |
 | R1.1-k | Validated preview before writing to the encrypted vault | implemented and tested (Q-image, Q-confirm, Q-cancel) |
-| R1.1-l | Emulator regression tests and real-device acceptance | emulator regression tests implemented (gate PASS, 21 PASS in run 46520395892). German device checklist and android-test build target (own add-on ID) prepared in docs/acceptance/ANDROID-GERAETETEST.md; the signed test build is pending owner approval |
-| R1.6-a | Compact mobile account list, touch targets of at least 48 dp, one-tap copy | implemented and tested on the emulator (M-popup); visual approval pending owner review (docs/evidence/1.1-b3/android-ui-review.png) |
+| R1.1-l | Emulator regression tests and real-device acceptance | emulator regression tests: gate PASS, 28 PASS (run 46531039396). German device checklist with a verified PowerShell guide and the android-test build target prepared (docs/acceptance/ANDROID-GERAETETEST.md); signing by the owner pending |
+| R1.6-a | Compact mobile account list, touch targets of at least 48 dp, one-tap copy | implemented and tested on the emulator (M-popup, M-height, M-longname, A-longpress); visually approved 2026-11-30 with refinements, which are implemented: long press shows the full name without copying |
 | R1.6-b | Portrait and landscape | implemented and tested on the emulator (M-landscape) |
-| R1.6-c | Mobile-friendly settings and unlock | implemented: the existing options page made responsive, tested (M-options). Mobile unlock in the popup implemented; emulator screenshot pending |
+| R1.6-c | Mobile-friendly settings and unlock | implemented and tested: responsive options page with "Import QR code" (open) and "Add account manually" (collapsed) sections (Q-sections, Q-preview-kept), account blocks for long names (M-table), German labels (M-german-narrow at 414 px; 320 px not settable on the emulator) |
 
 No new permission, merge, signing, store submission or release without the owner's approval.
 
