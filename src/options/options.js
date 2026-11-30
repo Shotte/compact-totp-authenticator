@@ -211,6 +211,9 @@ function edit(a) {
   f.name.value = a.name;
   f.url.value = a.url;
   f.secret.value = "";
+  const group = $("accountForm").closest("details"); // Android: the manual section may be collapsed
+  if (group) group.open = true;
+  $("formTitle").dataset.mode = "edit";
   f.algorithm.value = a.algorithm;
   f.digits.value = String(a.digits);
   f.period.value = String(a.period);
@@ -226,6 +229,7 @@ function resetForm() {
   $("secretHint").hidden = true;
   $("secretWeak").hidden = true;
   $("cancelEdit").hidden = true;
+  delete $("formTitle").dataset.mode;
   $("formTitle").textContent = t("addAccount");
 }
 

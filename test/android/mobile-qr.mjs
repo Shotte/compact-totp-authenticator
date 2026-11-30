@@ -8,6 +8,11 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { totp } from "../../src/lib/totp.js";
 import { decodeBase32 } from "../../src/lib/base32.js";
+import { readFileSync } from "node:fs";
+
+// A long German account name (1.1-B3 refinement: full name on touch devices).
+export const LONG_NAME = "Synthetische Organisation mit sehr langem Kontonamen für die Abteilung Rechnungswesen (alice.lang@example.test)";
+const DE = JSON.parse(readFileSync(new URL("../../src/_locales/de/messages.json", import.meta.url), "utf8"));
 
 const qrcode = createRequire(import.meta.url)("qrcode-generator");
 const matrix = (text) => {
@@ -17,7 +22,7 @@ const matrix = (text) => {
 };
 
 export async function mobileQrChecks(h) {
-  const { call, evalIn, msg, record, notTested, adb, sleep, OUT, BASE, ctx, popCtx, secrets } = h;
+  const { call, evalIn, msg, record, notTested, adb, sleep, OUT, BASE, ctx, popCtx, secrets, results } = h;
   const screenshot = async (context, name) => {
     try { const s = await call("browsingContext.captureScreenshot", { context }); writeFileSync(join(OUT, name), Buffer.from(s.data, "base64")); return true; } catch { return false; }
   };
@@ -34,7 +39,7 @@ export async function mobileQrChecks(h) {
 
   // More synthetic accounts for a realistic list (names only in screenshots; codes are synthetic).
   let { result: { revision } } = await msg("listAccounts");
-  for (const [i, name] of ["Example Mail", "Synthetic Bank", "Git Host"].entries()) {
+  for (const [i, name] of ["Example Mail", "Synthetic Bank", "Git Host", LONG_NAME].entries()) {
     const r = await msg("addAccount", { revision, account: { name, secret: secrets.extra[i] } });
     if (!r.ok) throw new Error(`seeding "${name}" failed: ${r.error ?? "?"} ${r.reason ?? ""}`);
     revision = r.result.revision;
@@ -55,7 +60,7 @@ export async function mobileQrChecks(h) {
     const portrait = await evalIn(popCtx, layout);
     await screenshot(popCtx, "mobile-popup-portrait.png");
     record("M-popup", "popup on Android: touch layout (rows and buttons at least 48 CSS px, full width, no horizontal scrolling)",
-      portrait.platform === "android" && portrait.rows === 4 && portrait.minRow >= 48 && portrait.minButton >= 48 && !portrait.overflowX && portrait.rowWidth >= portrait.width * 0.9, portrait);
+      portrait.platform === "android" && portrait.rows === 5 && portrait.minRow >= 48 && portrait.minButton >= 48 && !portrait.overflowX && portrait.rowWidth >= portrait.width * 0.9, portrait);
     const turned = await rotate(true, popCtx);
     await sleep(800);
     const landscape = turned ? await evalIn(popCtx, layout) : null;
@@ -64,6 +69,35 @@ export async function mobileQrChecks(h) {
     else record("M-landscape", "popup in landscape: two columns from 600 CSS px, touch targets kept, no horizontal scrolling",
       landscape.width > landscape.height && (landscape.width < 600 || landscape.columns === 2) && landscape.minRow >= 48 && !landscape.overflowX, landscape);
     await rotate(false, popCtx);
+
+    // M-height: CTA adds no minimum height or blank space; the document ends with its content
+    // (the rest of the overlay belongs to Firefox).
+    const height = await evalIn(popCtx, `Promise.resolve((() => { const cs = (e) => getComputedStyle(e).minHeight;
+      const footer = document.querySelector("#unlocked footer");
+      return { documentHeight: document.documentElement.scrollHeight, contentBottom: Math.ceil(footer.getBoundingClientRect().bottom + scrollY),
+        viewport: innerHeight, minHeight: { html: cs(document.documentElement), body: cs(document.body), list: cs(document.getElementById("list")) } }; })())`);
+    const noMin = Object.values(height.minHeight).every((v) => v === "0px" || v === "auto");
+    record("M-height", "popup: no CTA minimum height; the document ends with its content (or fills only the viewport Firefox gives it)",
+      noMin && (height.documentHeight <= height.contentBottom + 1 || height.documentHeight <= height.viewport), height);
+
+    // M-longname: a long press on the long name expands the row, announces the name and does not copy.
+    const lp = await evalIn(popCtx, `(async () => {
+      const row = [...document.querySelectorAll("#list .row")].find((b) => b.title === ${JSON.stringify(LONG_NAME)});
+      const name = row.querySelector(".name");
+      const truncated = name.scrollWidth > name.clientWidth + 1;
+      document.getElementById("announce").textContent = "";
+      const r = row.getBoundingClientRect(), opts = { bubbles: true, pointerId: 1, pointerType: "touch", clientX: r.left + 20, clientY: r.top + 20 };
+      row.dispatchEvent(new PointerEvent("pointerdown", opts));
+      await new Promise((res) => setTimeout(res, 800));
+      row.dispatchEvent(new PointerEvent("pointerup", opts));
+      row.click();
+      await new Promise((res) => setTimeout(res, 200));
+      return { truncatedBefore: truncated, expanded: row.dataset.expanded === "1", fullyVisible: name.scrollWidth <= name.clientWidth + 1,
+        announced: document.getElementById("announce").textContent, copied: row.dataset.copied ?? null };
+    })()`);
+    await screenshot(popCtx, "mobile-popup-long-name.png");
+    record("M-longname", "long press on a long account name: the row expands to the full name, the name is announced, nothing is copied",
+      lp.truncatedBefore && lp.expanded && lp.fullyVisible && lp.announced === LONG_NAME && lp.copied === null, lp);
   }
 
   // M-options: responsive options page and the QR section (Android only).
@@ -78,6 +112,45 @@ export async function mobileQrChecks(h) {
   await sleep(300);
   await screenshot(ctx, "mobile-options-qr.png");
   record("M-options", "options page on Android: QR section shown, controls at least 48 CSS px, no horizontal scrolling", opt.platform === "android" && opt.qrVisible && opt.minControl >= 48 && !opt.overflowX, opt);
+
+  // Q-sections: "Import QR code" open and "Add account manually" closed by default; collapsing
+  // keeps typed form values; summaries are keyboard-focusable.
+  const groups = await evalIn(ctx, `(async () => {
+    const qr = document.getElementById("qrGroup"), manual = document.getElementById("manualGroup");
+    const start = { qrOpen: qr?.open ?? null, manualOpen: manual?.open ?? null };
+    manual.querySelector("summary").focus();
+    const focusable = document.activeElement === manual.querySelector("summary");
+    manual.open = true;
+    const name = document.querySelector('#accountForm input[name="name"]');
+    name.value = "Unsaved synthetic draft";
+    manual.open = false; await new Promise((r) => setTimeout(r, 100)); manual.open = true;
+    const kept = name.value === "Unsaved synthetic draft";
+    name.value = ""; manual.open = false;
+    return { ...start, focusable, draftKept: kept };
+  })()`);
+  await screenshot(ctx, "mobile-options-groups.png");
+  record("Q-sections", "entry groups: QR import open and manual entry closed by default; a typed draft survives collapsing; summaries take keyboard focus",
+    groups.qrOpen === true && groups.manualOpen === false && groups.draftKept && groups.focusable, groups);
+
+  // M-german-narrow: the German labels at the narrowest width Firefox for Android allows here.
+  const narrow = await call("browsingContext.setViewport", { context: ctx, viewport: { width: 320, height: 720 } }).then(() => true).catch((e) => e.message);
+  const german = await evalIn(ctx, `(async () => {
+    const de = ${JSON.stringify(DE)};
+    for (const el of document.querySelectorAll("[data-i18n]")) { const m = de[el.dataset.i18n]?.message; if (m) el.textContent = m; }
+    document.querySelector("#manualGroup summary h2").textContent = de.manualTitle.message;
+    document.getElementById("manualGroup").open = true;
+    await new Promise((r) => setTimeout(r, 200));
+    document.getElementById("qrGroup").scrollIntoView({ block: "start" });
+    return { width: innerWidth, overflowX: document.documentElement.scrollWidth > innerWidth,
+      clipped: [...document.querySelectorAll("#qrImport button, #manualGroup button, #qrImport summary, #manualGroup summary")].filter((b) => b.scrollWidth > b.clientWidth + 1).map((b) => b.textContent.trim()) };
+  })()`);
+  await screenshot(ctx, "mobile-options-german-narrow.png");
+  if (narrow !== true) results.narrowViewport = narrow;
+  record("M-german-narrow", "options page with the German labels (and 320 CSS px where the viewport can be set): no horizontal scrolling, no clipped button or section label",
+    !german.overflowX && german.clipped.length === 0, { ...german, viewportSet: narrow === true ? 320 : `not settable: ${narrow}` });
+  await call("browsingContext.setViewport", { context: ctx, viewport: null }).catch(() => {});
+  await call("browsingContext.reload", { context: ctx, wait: "complete" }).catch(() => {});
+  for (let i = 0; i < 40; i++) { if (await evalIn(ctx, `Promise.resolve(document.body.dataset.state ?? null)`).catch(() => null)) break; await sleep(250); }
 
   // QR helpers in the page: draw a module matrix to a canvas, hand the PNG to the real file input.
   const pickImage = (m, input = "qrImageInput") => evalIn(ctx, `(async () => {
@@ -107,6 +180,9 @@ export async function mobileQrChecks(h) {
   const v1 = await waitView((v) => v.preview || v.statusKind === "error");
   const before = await count();
   await screenshot(ctx, "qr-preview-masked.png");
+  const survives = await evalIn(ctx, `(async () => { const g = document.getElementById("qrGroup"); g.open = false; await new Promise((r) => setTimeout(r, 100)); g.open = true;
+    return !document.getElementById("qrPreview").hidden && document.getElementById("qrName").value === "Synthetic QR (alice@example.test)"; })()`);
+  record("Q-preview-kept", "an active QR preview survives collapsing and expanding the QR section", survives, { survives });
   record("Q-image", "QR from an image: decoded offline, preview shown with the secret masked, nothing written before confirmation",
     v1.preview && v1.name === "Synthetic QR (alice@example.test)" && v1.issuer === "Synthetic QR" && v1.algorithm === "SHA-1" && v1.digits === "6" && !v1.secretShown && before === n0,
     { preview: v1.preview, name: v1.name, secretShown: v1.secretShown, accountsBefore: n0, accountsAtPreview: before, status: v1.status });

@@ -862,7 +862,7 @@
     "message": "Hinweis: Dein vorheriger Tresorstand ist älter als 30 Tage. Du kannst ihn weiterhin wiederherstellen oder löschen, wenn du ihn nicht mehr benötigst."
   },
   "qrTitle": {
-    "message": "Aus QR-Code hinzufügen"
+    "message": "QR-Code importieren"
   },
   "qrIntro": {
     "message": "Scanne den QR-Code des Dienstes, wähle einen Screenshot oder füge einen otpauth://-Link ein. Das Bild wird auf diesem Gerät gelesen und nicht gespeichert."
@@ -932,5 +932,8 @@
   },
   "reason_otpauth_size": {
     "message": "der Link ist zu lang"
+  },
+  "manualTitle": {
+    "message": "Konto manuell hinzufügen"
   }
 }

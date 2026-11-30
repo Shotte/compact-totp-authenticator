@@ -12,7 +12,7 @@ import { totp } from "../../src/lib/totp.js";
 import { decodeBase32 } from "../../src/lib/base32.js";
 import { syntheticSecret } from "../helpers/fixtures.mjs";
 import { rdpConnect } from "./rdp.mjs";
-import { mobileQrChecks, noSecretsIn } from "./mobile-qr.mjs";
+import { mobileQrChecks, noSecretsIn, LONG_NAME } from "./mobile-qr.mjs";
 import { kdfProbe } from "./kdf-probe.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -25,7 +25,7 @@ const UUID = "7a2d3b8f-1c4e-4f6a-9b0d-2e3f4a5b6c7d";
 const BASE = `moz-extension://${UUID}/`;
 const PW = "Synthetic-Android-Master-2026";
 // Synthetic secrets of this run: checked against logs and results at the end (Q-nolog).
-const SECRETS = { qr: [21, 22, 23, 24].map(syntheticSecret), extra: [11, 12, 13].map(syntheticSecret) };
+const SECRETS = { qr: [21, 22, 23, 24].map(syntheticSecret), extra: [11, 12, 13, 14].map(syntheticSecret) };
 const SEALED_SECRET = syntheticSecret(31);
 const ALL_SECRETS = [syntheticSecret(1), ...SECRETS.qr, ...SECRETS.extra, SEALED_SECRET, PW, "Synthetic-Sealed-Outside-2026"];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -358,7 +358,7 @@ try {
     record("A-popup", "popup document renders the account (opened as a tab; the toolbar overlay is not reachable through BiDi)", pop.rows === 1, pop);
   }
   // Mobile UI and QR import prototype (1.1-B3, owner decision 2026-11-30).
-  await mobileQrChecks({ call, evalIn, msg, record, notTested, adb, sleep, OUT, BASE, ctx, popCtx, secrets: SECRETS });
+  await mobileQrChecks({ call, evalIn, msg, record, notTested, adb, sleep, OUT, BASE, ctx, popCtx, secrets: SECRETS, results });
 
   // Unlock-timing investigation (K-cache, K-derive, K-timing, K-store); before A-launch because
   // switching on remote debugging goes through the Settings screen.
@@ -399,6 +399,22 @@ try {
       const { contexts } = await call("browsingContext.getTree", {});
       const overlay = contexts.find((c) => c.url === BASE + "popup/popup.html" && c.context !== popCtx)?.context ?? null;
       const clipWindow = () => /ClipboardOverlay/.test(adb("shell", "dumpsys", "window", "windows"));
+      const longRow = nodes.find((n) => n.text === `Copy code for ${LONG_NAME}` || n.desc === `Copy code for ${LONG_NAME}`);
+      if (!longRow || !overlay) notTested("A-longpress", "real long press on a row of the overlay shows the full name without copying", !longRow ? "long-name row not found in the overlay" : "overlay is not a BiDi context");
+      else {
+        await evalIn(overlay, `Promise.resolve(document.getElementById("announce").textContent = "").then(() => true)`);
+        const [x1, y1, x2, y2] = longRow.bounds.match(/\d+/g).map(Number);
+        const cx = String(Math.round((x1 + x2) / 2)), cy = String(Math.round((y1 + y2) / 2));
+        adb("shell", "input", "swipe", cx, cy, cx, cy, "900"); // same point for 900 ms: a long press
+        let clipLong = false;
+        for (let i = 0; i < 8 && !clipLong; i++) { await sleep(250); clipLong = clipWindow(); }
+        const st = await evalIn(overlay, `Promise.resolve((() => { const row = [...document.querySelectorAll("#list .row")].find((b) => b.title === ${JSON.stringify(LONG_NAME)});
+          return { expanded: row?.dataset.expanded === "1", announced: document.getElementById("announce").textContent, copied: row?.dataset.copied ?? null }; })())`);
+        shot("overlay-long-press");
+        record("A-longpress", "real long press on a row of the overlay: full name shown and announced, nothing copied (no clipboard preview window)",
+          st.expanded && st.announced === LONG_NAME && st.copied === null && !clipLong, { ...st, clipboardWindow: clipLong });
+        await sleep(4000); // let any system window settle before the copy tap
+      }
       const clipBefore = clipWindow();
       tapNode(row);
       let clipAfter = false;

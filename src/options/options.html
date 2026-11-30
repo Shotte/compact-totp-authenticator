@@ -71,7 +71,8 @@
         <!-- 1.1-B3: Android only (desktop QR import is planned for 1.4). Decoded offline; the
              image stays in memory; nothing is written before the explicit "Add account". -->
         <section id="qrImport" hidden>
-          <h2 data-i18n="qrTitle"></h2>
+          <details id="qrGroup" class="entry-group" open>
+          <summary><h2 data-i18n="qrTitle"></h2></summary>
           <p class="note" data-i18n="qrIntro"></p>
           <div class="actions">
             <button type="button" id="qrScan" class="primary" data-i18n="qrScan"></button>
@@ -101,6 +102,7 @@
               <button type="button" id="qrCancel" data-i18n="cancel"></button>
             </div>
           </div>
+          </details>
         </section>
 
         <section>

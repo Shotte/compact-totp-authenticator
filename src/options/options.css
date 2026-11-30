@@ -126,3 +126,9 @@ legend { padding: 0; margin-bottom: 6px; }
 .qr-fields dt { color: var(--muted); }
 .qr-fields dd { margin: 0; overflow-wrap: anywhere; }
 .mono { font-family: monospace; font-variant-numeric: tabular-nums; }
+
+/* Android entry groups (QR import open, manual entry collapsed): the heading is the summary. */
+.entry-group > summary { cursor: pointer; }
+.entry-group > summary h2 { display: inline; margin: 0; }
+.entry-group { margin: 16px 0; }
+:root[data-platform="android"] #manualGroup #formTitle:not([data-mode="edit"]) { display: none; }

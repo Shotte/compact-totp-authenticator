@@ -70,9 +70,25 @@ async function fromFile(input) {
   } catch (e) { clearQr(); say(errorText(e), "error", "qrStatus"); }
 }
 
+// Android: the manual form goes into a collapsed "Add account manually" section (the QR section
+// is open by default). Collapsing only hides content: form values and a QR preview stay.
+function groupManualForm(t) {
+  const section = $("accountForm").closest("section");
+  const group = document.createElement("details");
+  group.id = "manualGroup";
+  group.className = "entry-group";
+  const summary = document.createElement("summary");
+  const title = document.createElement("h2");
+  title.textContent = t("manualTitle");
+  summary.append(title);
+  group.append(summary, ...section.childNodes);
+  section.append(group);
+}
+
 export function setupQrImport(d) {
   deps = d;
   $("qrImport").hidden = false;
+  groupManualForm(d.t);
   $("qrScan").addEventListener("click", () => $("qrCameraInput").click());
   $("qrChoose").addEventListener("click", () => $("qrImageInput").click());
   $("qrCameraInput").addEventListener("change", (ev) => fromFile(ev.target));

@@ -106,8 +106,10 @@ function render() {
       const ico = span("icon");
       ico.append(icon("copyIcon"));
       btn.append(span("name", c.name), span("code", c.code), ico);
-      btn.addEventListener("click", () => copy(btn, ico, c));
+      btn.addEventListener("click", () => { if (suppressClick) { suppressClick = false; return; } copy(btn, ico, c); });
       btn.dataset.id = c.id;
+      if (c.id === expandedId) btn.dataset.expanded = "1";
+      if (document.documentElement.dataset.platform === "android") longPress(btn, c);
       li.append(btn);
       return li;
     }));
@@ -133,6 +135,32 @@ async function copy(btn, ico, c) {
     ico.replaceChildren(icon("copyIcon"));
   }, 1000);
   if (ok) call("activity").catch((e) => { if (e.code === "locked") showLocked(); });
+}
+
+// Android (1.1-B3): a long press shows the full account name (the row expands, the live region
+// announces it) and never copies; a normal tap still copies at once. The accessible name of
+// every row already carries the full name for screen readers.
+let expandedId = null, suppressClick = false;
+function setExpanded(id) {
+  expandedId = id;
+  for (const b of $("list").querySelectorAll(".row")) {
+    if (b.dataset.id === id) b.dataset.expanded = "1"; else delete b.dataset.expanded;
+  }
+}
+function longPress(btn, c) {
+  let timer = null, x = 0, y = 0;
+  const show = () => {
+    timer = null;
+    suppressClick = true; // the click that may follow the long press must not copy
+    setExpanded(expandedId === c.id ? null : c.id);
+    $("announce").textContent = c.name;
+  };
+  const cancel = () => { clearTimeout(timer); timer = null; };
+  btn.addEventListener("pointerdown", (e) => { suppressClick = false; x = e.clientX; y = e.clientY; cancel(); timer = setTimeout(show, 550); });
+  btn.addEventListener("pointermove", (e) => { if (Math.hypot(e.clientX - x, e.clientY - y) > 10) cancel(); });
+  for (const ev of ["pointerup", "pointercancel", "pointerleave"]) btn.addEventListener(ev, cancel);
+  // Firefox for Android reports a long press as contextmenu: no browser menu, show the name.
+  btn.addEventListener("contextmenu", (e) => { e.preventDefault(); if (timer) { cancel(); show(); } });
 }
 
 function tick() {
