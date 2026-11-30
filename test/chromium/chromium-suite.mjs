@@ -588,20 +588,36 @@ try {
     okr(await msg("activity"), "activity");
   }
   {
-    // C3-3: a code refresh across a period boundary in the open popup is not activity
+    // C3-3: a code refresh across a period boundary in the open popup is not activity. Opening the
+    // popup is activity, so the check is valid only if the same popup stays open across the
+    // boundary. If the browser closes it on its own during the wait (seen in Edge on CI), the
+    // attempt is discarded and repeated once; a second close gives NOT_TESTED, never PASS.
     await clearAccounts();
     await seed(syntheticAccounts(3));
-    await openPopup();
-    await waitFor(pop, `document.body.dataset.rendered === "3"`);
-    const codes = () => pop.ev(`[...document.querySelectorAll("#list .code")].map((c) => c.textContent.replace(/\\s/g, ""))`);
-    const s0 = await sessionRecord();
-    const c0 = await codes();
-    await sleep(30_000 - (Date.now() % 30_000) + 2500);
-    const c1 = await codes();
-    const s1 = await sessionRecord();
-    record("C3-3", "popup code refresh across a period boundary does not extend the session",
-      c0.length === 3 && c1.some((c, i) => c !== c0[i]) && s1?.id === s0?.id && s1.deadline === s0.deadline && s1.lastActivity === s0.lastActivity,
-      { codesChanged: c1.filter((c, i) => c !== c0[i]).length, deadlineUnchanged: s1?.deadline === s0?.deadline });
+    let outcome = null;
+    for (let attempt = 1; attempt <= 2 && !outcome; attempt++) {
+      await openPopup();
+      await waitFor(pop, `document.body.dataset.rendered === "3"`);
+      const target = pop.targetId;
+      const reopensBefore = (results.popupReopens ?? []).length;
+      const codes = () => pop.ev(`[...document.querySelectorAll("#list .code")].map((c) => c.textContent.replace(/\\s/g, ""))`);
+      const s0 = await sessionRecord();
+      const c0 = await codes();
+      await sleep(30_000 - (Date.now() % 30_000) + 2500);
+      const stillOpen = (await br.targets()).some((t) => t.targetId === target);
+      if (!stillOpen) { (results.c33Discarded ??= []).push({ attempt, reason: "popup closed by the browser during the wait" }); await closePopup(); continue; }
+      const c1 = await codes();
+      const s1 = await sessionRecord();
+      if ((results.popupReopens ?? []).length !== reopensBefore) { (results.c33Discarded ??= []).push({ attempt, reason: "popup reopened during the check" }); await closePopup(); continue; }
+      outcome = { c0, c1, s0, s1, attempt };
+    }
+    if (!outcome) notTested("C3-3", "popup code refresh across a period boundary does not extend the session", "the browser closed the popup during the 30 s wait in both attempts (opening it again is activity, so no valid measurement)");
+    else {
+      const { c0, c1, s0, s1, attempt } = outcome;
+      record("C3-3", "popup code refresh across a period boundary does not extend the session",
+        c0.length === 3 && c1.some((c, i) => c !== c0[i]) && s1?.id === s0?.id && s1.deadline === s0.deadline && s1.lastActivity === s0.lastActivity,
+        { attempt, codesChanged: c1.filter((c, i) => c !== c0[i]).length, deadlineUnchanged: s1?.deadline === s0?.deadline });
+    }
     await closePopup();
   }
   {
