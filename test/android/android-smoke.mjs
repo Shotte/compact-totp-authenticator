@@ -369,15 +369,27 @@ try {
     }
     await sleep(2000);
     shot("launch-path");
+    // The popup's accessibility tree is exposed to uiautomator (run 46503145457): the rows are
+    // buttons named "Copy code for <name>" (copyCode string). Run 46496120142 instead reached the
+    // add-on details page (from the home screen).
     const nodes = uiNodes();
-    const visible = nodes.some((n) => n.text === "Example Mail" || n.desc === "Example Mail");
-    // Run 46496120142: tapping the name in the Extensions menu opened the add-on details page.
-    const reached = visible ? "popup overlay" : nodes.some((n) => n.text === "Remove") ? "add-on details page (not the popup)" : "unknown";
+    const row = nodes.find((n) => n.text === "Copy code for Example Mail" || n.desc === "Copy code for Example Mail");
+    const reached = row ? "popup overlay" : nodes.some((n) => n.text === "Remove") ? "add-on details page (not the popup)" : "unknown";
     const used = taps.filter((x) => !x.notFound).length;
-    results.checks.push({ id: "A-launch", name: "taps from the browser to the CTA popup overlay (unlocked)", verdict: "INFO", details: { taps: used, steps: taps.map((x) => x.text ?? `not found: ${x.stage}`), reached, accountVisible: visible } });
+    results.checks.push({ id: "A-launch", name: "taps from a web page to visible codes in the CTA popup overlay (unlocked)", verdict: "INFO", details: { taps: used, steps: taps.map((x) => x.text ?? `not found: ${x.stage}`), reached } });
     console.log(`INFO       A-launch ${used} taps reached: ${reached}`);
+    // A-touch: one real tap on the row in the overlay, found by its accessible name; the page's
+    // live region must announce "Code copied" (copy succeeded in the page).
+    if (!row) notTested("A-touch", "one tap on a row of the real popup overlay copies its code", "popup overlay not reached");
+    else {
+      tapNode(row);
+      let announced = null;
+      for (let i = 0; i < 8 && !announced; i++) { await sleep(150); announced = uiNodes().find((n) => n.text === "Code copied" || n.text === "Copying failed")?.text ?? null; }
+      shot("overlay-after-tap");
+      record("A-touch", "one tap on a row of the real popup overlay (found by its accessible name) copies its code", announced === "Code copied", { announced });
+    }
   } catch (e) { results.checks.push({ id: "A-launch", name: "launch path", verdict: "INFO", details: { error: e.message } }); }
-  notTested("A-touch", "touch operation of the real popup overlay", "the popup overlay is not reached by the launch path yet and its document is not checked through BiDi (phase 2)");
+  if (!results.checks.some((c) => c.id === "A-touch")) notTested("A-touch", "one tap on a row of the real popup overlay copies its code", "launch path failed");
   notTested("A-clipboard", "click-to-copy into the Android clipboard", "reading the Android clipboard needs adb/service access (phase 2)");
 } catch (e) {
   results.checks.push({ id: "ERR", name: "harness error", verdict: "ERROR", details: { message: e.message } });
