@@ -13,6 +13,7 @@ import { decodeBase32 } from "../../src/lib/base32.js";
 import { syntheticSecret } from "../helpers/fixtures.mjs";
 import { rdpConnect } from "./rdp.mjs";
 import { mobileQrChecks, noSecretsIn } from "./mobile-qr.mjs";
+import { kdfProbe } from "./kdf-probe.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const GD = process.env.GECKODRIVER ?? "geckodriver";
@@ -25,11 +26,12 @@ const BASE = `moz-extension://${UUID}/`;
 const PW = "Synthetic-Android-Master-2026";
 // Synthetic secrets of this run: checked against logs and results at the end (Q-nolog).
 const SECRETS = { qr: [21, 22, 23, 24].map(syntheticSecret), extra: [11, 12, 13].map(syntheticSecret) };
-const ALL_SECRETS = [syntheticSecret(1), ...SECRETS.qr, ...SECRETS.extra];
+const SEALED_SECRET = syntheticSecret(31);
+const ALL_SECRETS = [syntheticSecret(1), ...SECRETS.qr, ...SECRETS.extra, SEALED_SECRET, PW, "Synthetic-Sealed-Outside-2026"];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 mkdirSync(OUT, { recursive: true });
 
-const CRITICAL = ["A-install", "A-setup", "A-totp", "A-key", "A-lock", "Q-image", "Q-confirm", "Q-cancel", "Q-reject", "Q-storage", "Q-nolog"];
+const CRITICAL = ["A-install", "A-setup", "A-totp", "A-key", "A-lock", "Q-image", "Q-confirm", "Q-cancel", "Q-reject", "Q-storage", "Q-nolog", "K-derive", "K-store"];
 // Same rules as the Chromium harness (B2, test/chromium/report.mjs; kept separate until both are merged):
 // FAIL, ERROR, or a critical check that is NOT_TESTED or missing fails the run.
 const environment = () => process.env.GITHUB_ACTIONS
@@ -46,6 +48,7 @@ function gate(r, critical) {
 }
 const results = { startedAt: new Date().toISOString(), environment: environment(), suite: "android-smoke", checks: [], versions: {} };
 const record = (id, name, pass, details = {}) => { const verdict = pass ? "PASS" : "FAIL"; results.checks.push({ id, name, verdict, details }); console.log(`${verdict.padEnd(10)} ${id} ${name} ${JSON.stringify(details).slice(0, 300)}`); };
+const info = (id, name, details) => { results.checks.push({ id, name, verdict: "INFO", details }); console.log(`INFO       ${id} ${JSON.stringify(details).slice(0, 300)}`); };
 const notTested = (id, name, why) => { results.checks.push({ id, name, verdict: "NOT_TESTED", details: { why } }); console.log(`NOT_TESTED ${id} ${name} (${why})`); };
 const adb = (...a) => spawnSync("adb", ["-s", SERIAL, ...a], { encoding: "utf8" }).stdout.trim();
 
@@ -171,13 +174,17 @@ async function enableRemoteDebugging() {
   adb("shell", "input", "keyevent", "KEYCODE_BACK"); await sleep(800);
   adb("shell", "input", "keyevent", "KEYCODE_BACK"); await sleep(800);
 }
-async function rdpOpenOptions() {
+// Switches remote debugging on if needed and forwards the socket to tcp:6111; returns the socket.
+async function rdpForward() {
   let socket = findSocket();
-  if (!socket) { await enableRemoteDebugging(); for (let i = 0; i < 20 && !socket; i++) { socket = findSocket(); if (!socket) await sleep(500); } }
+  if (!socket) { results.navigation ??= {}; await enableRemoteDebugging(); for (let i = 0; i < 20 && !socket; i++) { socket = findSocket(); if (!socket) await sleep(500); } }
   if (!socket) throw new Error("no firefox-debugger-socket on the device (remote debugging setting not reached or not effective)");
   const spec = socket.startsWith("@") ? `localabstract:${socket.slice(1)}` : `localfilesystem:${socket}`;
   adb("forward", "tcp:6111", spec);
-  results.navigation.rdpSocket = socket;
+  return socket;
+}
+async function rdpOpenOptions() {
+  results.navigation.rdpSocket = await rdpForward();
   // Firefox 160 has no descriptor getTarget (run 9); the current DevTools route is the watcher.
   const rdp = await rdpConnect(6111);
   const info = results.navigation.rdp = {};
@@ -352,6 +359,11 @@ try {
   }
   // Mobile UI and QR import prototype (1.1-B3, owner decision 2026-11-30).
   await mobileQrChecks({ call, evalIn, msg, record, notTested, adb, sleep, OUT, BASE, ctx, popCtx, secrets: SECRETS });
+
+  // Unlock-timing investigation (K-cache, K-derive, K-timing, K-store); before A-launch because
+  // switching on remote debugging goes through the Settings screen.
+  try { await kdfProbe({ evalIn, msg, record, notTested, info, sleep, ctx, rdpForward, BASE, EXT_ID, PW, results, sealedSecret: SEALED_SECRET }); }
+  catch (e) { results.checks.push({ id: "ERR-K", name: "unlock-timing probe", verdict: "ERROR", details: { message: e.message } }); console.log("ERROR K", e.message); }
 
   // A-launch: the real launch path through the browser menu (R1.1-d), measured by visible text.
   try {
