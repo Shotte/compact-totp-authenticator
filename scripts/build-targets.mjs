@@ -24,7 +24,7 @@ const argv = process.argv.slice(2);
 const outIdx = argv.indexOf("--out");
 const OUT = resolve(root, outIdx >= 0 ? argv[outIdx + 1] : "dist/targets");
 const which = argv.find((a, i) => !a.startsWith("--") && argv[i - 1] !== "--out") ?? "all";
-if (!["firefox", "chromium", "all"].includes(which)) { console.error(`unknown target ${which}`); process.exit(1); }
+if (!["firefox", "chromium", "android", "all"].includes(which)) { console.error(`unknown target ${which}`); process.exit(1); }
 
 const SRC = join(root, "src");
 const CHROMIUM = join(root, "platforms/chromium");
@@ -60,6 +60,24 @@ function buildFirefox() {
   return dir;
 }
 
+// Firefox for Android (1.1-B3, development only): the Firefox package plus gecko_android with
+// strict_min_version 142.0 (data_collection_permissions needs Android 142, MDN BCD). The desktop
+// package (src/, signed 1.0 line) stays without gecko_android until a release decision.
+export const ANDROID_MIN_VERSION = "142.0";
+export function androidManifest(m) {
+  const out = structuredClone(m);
+  out.browser_specific_settings = { ...out.browser_specific_settings, gecko_android: { strict_min_version: ANDROID_MIN_VERSION } };
+  return out;
+}
+function buildAndroid() {
+  const dir = join(OUT, "android");
+  rmSync(dir, { recursive: true, force: true });
+  cpSync(SRC, dir, { recursive: true });
+  const m = JSON.parse(readFileSync(join(SRC, "manifest.json"), "utf8"));
+  writeFileSync(join(dir, "manifest.json"), JSON.stringify(androidManifest(m), null, 2) + "\n");
+  return dir;
+}
+
 function buildChromium() {
   const dir = join(OUT, "chromium");
   rmSync(dir, { recursive: true, force: true });
@@ -74,7 +92,7 @@ function buildChromium() {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   mkdirSync(OUT, { recursive: true });
-  for (const [t, fn] of [["firefox", buildFirefox], ["chromium", buildChromium]]) {
+  for (const [t, fn] of [["firefox", buildFirefox], ["chromium", buildChromium], ["android", buildAndroid]]) {
     if (which !== "all" && which !== t) continue;
     const dir = fn();
     console.log(`${t}: ${sums(dir)} files → ${relative(root, dir)}`);
