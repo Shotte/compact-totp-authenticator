@@ -362,7 +362,7 @@ try {
     await call("browsingContext.navigate", { context: page.context, url: "https://example.com/", wait: "complete" }).catch(() => {});
     await call("browsingContext.activate", { context: page.context }).catch(() => {});
     await sleep(1500);
-    for (const [labels, stage, scrolls] of [[["More options", "Menu", "Main menu"], "open the browser menu", 0], [[/^Extensions/, "Add-ons"], "open Extensions", 2], [["Compact TOTP Authenticator"], "open CTA", 3]]) {
+    for (const [labels, stage, scrolls] of [[["More options", "Menu", "Main menu"], "open the browser menu", 0], [[/^Extensions /, "Add-ons"], "open Extensions", 2], [["Compact TOTP Authenticator"], "open CTA", 3]]) {
       const r = await tapLabel(labels, stage, scrolls); taps.push(r);
       if (r.notFound) break;
       uiNodes(); saveDump(`launch-${taps.length}`); // UI tree after each step, to find the popup entry
