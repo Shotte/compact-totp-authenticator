@@ -94,8 +94,24 @@ function finish() {
 
 // Android UI helpers (uiautomator). Buttons are matched by their exact visible text or
 // content description, never by fixed coordinates; only dismissive answers are listed (never
-// "Set as default browser", "Sign in" or "Allow").
-const DISMISS = ["OK", "Okay", "Got it", "Not now", "Skip", "Maybe later", "No thanks", "Close", "Dismiss", "Don't allow", "Don’t allow", "Continue without signing in"];
+// "Set as default browser", "Sign in" or "Allow"). "Continue" accepts the first-run screen of the
+// disposable test profile (terms-of-use notice, run 7); the emulator holds synthetic data only.
+const DISMISS = ["OK", "Okay", "Got it", "Not now", "Skip", "Maybe later", "No thanks", "Close", "Dismiss", "Don't allow", "Don’t allow", "Continue without signing in", "Continue"];
+const same = (n, labels) => labels.some((d) => n.text.trim().toLowerCase() === d.toLowerCase() || n.desc.trim().toLowerCase() === d.toLowerCase());
+const tapNode = (n) => { const [x1, y1, x2, y2] = n.bounds.match(/\d+/g).map(Number); adb("shell", "input", "tap", String(Math.round((x1 + x2) / 2)), String(Math.round((y1 + y2) / 2))); };
+let dumpNo = 0;
+const saveDump = (label) => { try { writeFileSync(join(OUT, `ui-${++dumpNo}-${label}.xml`), adb("shell", "cat", "/sdcard/cta-ui.xml")); } catch { /* diagnostics only */ } };
+// Taps the first node whose exact text or description is one of the labels; swipes up between tries.
+async function tapLabel(labels, stage, scrolls = 0) {
+  for (let i = 0; i <= scrolls; i++) {
+    const hit = uiNodes().find((n) => same(n, labels) && n.bounds);
+    if (hit) { tapNode(hit); console.log(`UI         ${stage}: tapped "${hit.text || hit.desc}" (${hit.id || hit.cls})`); await sleep(1200); return { stage, text: hit.text || hit.desc, id: hit.id }; }
+    if (i < scrolls) { adb("shell", "input", "swipe", "540", "1800", "540", "700", "300"); await sleep(600); }
+  }
+  const label = stage.replace(/\W+/g, "-");
+  saveDump(label); shot(`not-found-${label}`);
+  return { stage, notFound: true };
+}
 let shotNo = 0;
 function shot(label) {
   try { const r = spawnSync("adb", ["-s", SERIAL, "exec-out", "screencap", "-p"], { maxBuffer: 64 * 1024 * 1024 }); if (r.stdout?.length) writeFileSync(join(OUT, `screen-${String(++shotNo).padStart(2, "0")}-${label}.png`), r.stdout); } catch { /* diagnostics only */ }
@@ -111,11 +127,10 @@ async function dismissUi(stage) {
   for (let round = 0; round < 8; round++) {
     let nodes;
     try { nodes = uiNodes(); } catch (e) { taps.push({ stage, error: e.message }); break; }
-    const hit = nodes.find((n) => DISMISS.some((d) => n.text.trim().toLowerCase() === d.toLowerCase() || n.desc.trim().toLowerCase() === d.toLowerCase()) && n.bounds);
+    const hit = nodes.find((n) => same(n, DISMISS) && n.bounds);
     if (!hit) break;
-    const [x1, y1, x2, y2] = hit.bounds.match(/\d+/g).map(Number);
     shot(`before-tap-${round}`);
-    adb("shell", "input", "tap", String(Math.round((x1 + x2) / 2)), String(Math.round((y1 + y2) / 2)));
+    tapNode(hit);
     taps.push({ stage, text: hit.text || hit.desc, id: hit.id, cls: hit.cls });
     console.log(`UI         ${stage}: tapped "${hit.text || hit.desc}" (${hit.id || hit.cls})`);
     await sleep(1500);
@@ -124,15 +139,24 @@ async function dismissUi(stage) {
   return taps;
 }
 // Firefox remote debugging protocol over ADB (the route web-ext run -t firefox-android and
-// about:debugging use). Needs devtools.debugger.remote-enabled in the test profile (set in the
-// session capabilities below). Only asks the extension to open its own options page.
+// about:debugging use). Firefox for Android opened no socket from the profile pref alone (run 7);
+// its own setting "Remote debugging via USB" controls it, so the setting is switched on through
+// the Settings screen by visible text, as Mozilla's documentation describes. Only asks the
+// extension to open its own options page.
+const findSocket = () => adb("shell", "cat", "/proc/net/unix").split("\n").map((l) => l.trim().split(/\s+/).pop()).find((p) => p?.endsWith(`${PKG}/firefox-debugger-socket`)) ?? null;
+async function enableRemoteDebugging() {
+  const steps = results.navigation.remoteDebuggingSteps = [];
+  steps.push(await tapLabel(["Menu", "Main menu", "More options", "Open menu"], "open the browser menu"));
+  steps.push(await tapLabel(["Settings"], "open Settings", 3));
+  steps.push(await tapLabel(["Remote debugging via USB"], "switch on remote debugging via USB", 15));
+  shot("remote-debugging-setting");
+  adb("shell", "input", "keyevent", "KEYCODE_BACK"); await sleep(800);
+  adb("shell", "input", "keyevent", "KEYCODE_BACK"); await sleep(800);
+}
 async function rdpOpenOptions() {
-  let socket = null;
-  for (let i = 0; i < 20 && !socket; i++) {
-    socket = (adb("shell", "cat", "/proc/net/unix").split("\n").map((l) => l.trim().split(/\s+/).pop()).find((p) => p?.endsWith(`${PKG}/firefox-debugger-socket`))) ?? null;
-    if (!socket) await sleep(500);
-  }
-  if (!socket) throw new Error("no firefox-debugger-socket on the device");
+  let socket = findSocket();
+  if (!socket) { await enableRemoteDebugging(); for (let i = 0; i < 20 && !socket; i++) { socket = findSocket(); if (!socket) await sleep(500); } }
+  if (!socket) throw new Error("no firefox-debugger-socket on the device (remote debugging setting not reached or not effective)");
   const spec = socket.startsWith("@") ? `localabstract:${socket.slice(1)}` : `localfilesystem:${socket}`;
   adb("forward", "tcp:6111", spec);
   results.navigation.rdpSocket = socket;
