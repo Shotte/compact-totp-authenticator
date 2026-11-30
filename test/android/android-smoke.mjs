@@ -11,6 +11,7 @@ import { fileURLToPath } from "node:url";
 import { totp } from "../../src/lib/totp.js";
 import { decodeBase32 } from "../../src/lib/base32.js";
 import { syntheticSecret } from "../helpers/fixtures.mjs";
+import { rdpConnect } from "./rdp.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const GD = process.env.GECKODRIVER ?? "geckodriver";
@@ -169,21 +170,32 @@ async function rdpOpenOptions() {
   const spec = socket.startsWith("@") ? `localabstract:${socket.slice(1)}` : `localfilesystem:${socket}`;
   adb("forward", "tcp:6111", spec);
   results.navigation.rdpSocket = socket;
-  const { connect } = await import("../../node_modules/web-ext/lib/firefox/remote.js");
-  const remote = await connect(6111);
-  const events = [];
-  remote.client.on("error", (e) => events.push(String(e.message ?? e).slice(0, 300))); // late evaluationResult packets
+  // Firefox 160 has no descriptor getTarget (run 9); the current DevTools route is the watcher.
+  const rdp = await rdpConnect(6111);
+  const info = results.navigation.rdp = {};
   try {
-    const { addons } = await remote.client.request("listAddons");
+    const greeting = await rdp.waitFor((p) => p.from === "root", 10_000);
+    info.server = greeting.applicationType ?? null;
+    const { addons } = await rdp.request("root", "listAddons");
     const addon = addons.find((a) => a.id === EXT_ID);
     if (!addon) throw new Error("extension not listed over RDP");
-    const { form } = await remote.client.request({ to: addon.actor, type: "getTarget" });
-    const r = await remote.client.request({ to: form.consoleActor, type: "evaluateJSAsync", text: `browser.tabs.create({ url: browser.runtime.getURL("options/options.html") })` });
-    results.navigation.rdp = { resultID: r.resultID ?? null };
+    const w = await rdp.request(addon.actor, "getWatcher", { isServerTargetSwitchingEnabled: true });
+    const watcher = w.actor ?? w.watcher?.actor;
+    if (!watcher) throw new Error("no watcher actor: " + Object.keys(w).join(","));
+    const m = rdp.mark();
+    await rdp.request(watcher, "watchTargets", { targetType: "frame" });
+    await sleep(500);
+    const targets = rdp.since(m).filter((p) => p.type === "target-available-form").map((p) => p.target);
+    info.targets = targets.map((t) => t.url);
+    const t = targets.find((x) => x.url?.startsWith(BASE));
+    if (!t?.consoleActor) throw new Error("no extension frame target with a console actor");
+    const m2 = rdp.mark();
+    const r = await rdp.request(t.consoleActor, "evaluateJSAsync", { text: `browser.tabs.create({ url: browser.runtime.getURL("options/options.html") }).then(() => "opened")` });
+    const ev = await rdp.waitFor((p) => p.type === "evaluationResult" && p.resultID === r.resultID, 15_000, m2);
+    info.evaluation = ev.exceptionMessage ?? (typeof ev.result === "string" ? ev.result : ev.result?.type ?? "done");
     await sleep(1500);
   } finally {
-    results.navigation.rdpEvents = events;
-    try { remote.disconnect(); } catch { /* gone */ }
+    rdp.close();
   }
 }
 async function waitReady(ctx) {

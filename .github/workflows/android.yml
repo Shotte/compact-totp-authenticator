@@ -104,6 +104,7 @@ jobs:
           adb root
           timeout 120 adb wait-for-device
           adb shell id
+          node test/android/rdp.mjs --self-test
           node test/android/android-smoke.mjs
       - name: Collect diagnostics
         if: always()
