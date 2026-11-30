@@ -81,12 +81,12 @@ is closed without it.
 
 | # | Status | Issue | PR | Evidence / remaining |
 |---|---|---|---|---|
-| R1.1 Firefox for Android | in progress (B3, separate draft PR) | #56 | #55 (draft) | Emulator smoke (Android 14, Firefox for Android 160.0.1): gate PASS in run 46490510298, with install, setup, account, TOTP, session key, lock and unlock. Touch overlay and clipboard: phase 2. Mobile UI and QR proposal awaiting owner review; details in the B3 roadmap section |
+| R1.1 Firefox for Android | in progress (B3, separate draft PR) | #56 | #55 (draft) | Emulator (Android 14, Firefox for Android 160.0.1): smoke test plus mobile UI and QR checks, gate PASS (e.g. run 46499053847, 18 PASS). QR import prototype: pinned jsQR, image and camera capture, otpauth link, masked preview and confirmation. Open: popup overlay, clipboard, launch-path count, live camera, real device |
 | R1.2 Chrome | **in progress** | #22 | #53 (merged), #54 (draft) | B1: session key A+, 12/12 real-popup checks, owner acceptance 8/8. B2: functional suite 43 PASS (42 Firefox IDs ported, 64 not yet, 37 of them the appearance matrix) |
 | R1.3 Edge | **in progress** | #22 | #53 (merged), #54 (draft) | required CI check since 2026-11-30 after 3 consecutive complete runs (12/12, 34 PASS on the previous suite version) |
 | R1.4 Brave, Vivaldi, Opera | in progress (compatibility-tested, not officially supported) | #22 | #54 (draft) | Opera: manual on the owner's PC. Vivaldi 8.3.4191.47 standalone on the test VM: install and extension load PASS; session and functional checks NOT_TESTED because Vivaldi needs an interactive desktop (VIVALDI-VM.md). Brave deferred. No CI jobs in 1.1 |
 | R1.5 Shared codebase | **implemented and tested** | #22 | #53 (merged) | platform adapter, `build-targets`, reproducible builds; unit, build and static tests |
-| R1.6 Touch optimization | proposed (dedicated Android UI, owner decision 2026-11-30) | #56 | #55 (draft) | Proposal docs/ANDROID-MOBILE-UI-QR.md on the B3 branch; no UI change before approval |
+| R1.6 Touch optimization | prototype (dedicated Android layout, owner decision 2026-11-30) | #56 | #55 (draft) | Popup touch layout (portrait and landscape) and responsive options page; tested on the emulator (M-popup, M-landscape, M-options); desktop unchanged |
 | R1.7 Six languages | not started (1.1-C) | – | #53 (prerequisite) | locale completeness test covers every locale directory |
 | R1.8 Browser-language detection | unchanged since 1.0 (`browser.i18n`) | – | – | applies to the new languages in 1.1-C |
 | R1.9 Manual language selection | not started (1.1-C) | – | – | – |
