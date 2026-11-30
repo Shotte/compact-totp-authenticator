@@ -17,6 +17,7 @@
     "build:targets": "node scripts/build-targets.mjs",
     "test:chromium": "node test/chromium/chromium-check.mjs",
     "check:release": "node scripts/check-release.mjs",
+    "check:chromium": "node scripts/build-targets.mjs chromium --zip && node scripts/check-release.mjs dist/targets/chromium --target chromium",
     "release:source": "node scripts/release-source.mjs",
     "verify:signed": "node scripts/verify-signed.mjs"
   },

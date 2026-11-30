@@ -1,7 +1,13 @@
 # 1.1-B2: Chromium integration, test coverage and Firefox regression protection (plan)
 
-Status: **plan for the owner's review, 2026-11-30. Not started.** It depends on PR #53 (1.1-B1)
-being merged. Android (1.1 touch layout) and the six new languages (1.1-C) stay in their own
+Status: **started 2026-11-30 on branch `dev/1.1-b2-chromium-integration` (draft PR).** PR #53
+(1.1-B1) is merged (`dea50cf`). Done in the first step, without owner decisions:
+- scope item 3: the Chromium package audit (`check-release --target chromium`, 31 checks) and
+  a reproducible ZIP (`npm run check:chromium`; part of the required `test` job);
+- part of scope item 4: a static guard that no `lib/` module imports a platform adapter.
+
+Next, in this package: the Chromium suite port (scope items 1–2), the manual smoke procedure for
+Brave, Vivaldi and Opera (item 5), and the store drafts (item 6, depending on decision 4). Android (1.1 touch layout) and the six new languages (1.1-C) stay in their own
 packages. No version change, no signing, no store submission.
 
 ## Goal
