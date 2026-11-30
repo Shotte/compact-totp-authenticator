@@ -142,7 +142,7 @@ jobs:
           - { browser: chrome, bin: "C:/Program Files/Google/Chrome/Application/chrome.exe" }
           - { browser: edge, bin: "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" }
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 45 # session-key checks about 15 min + suite about 10 min; watchdogs 25 and 15 min
     env:
       RESULTS_DIR: chromium-results
     steps:

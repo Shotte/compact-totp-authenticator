@@ -1,17 +1,16 @@
 # CI gates and branch protection
 
-`main` uses classic branch protection. **Since 2026-11-30 (owner approval) nine checks are
-required:** `test`, both `unit` jobs, the five Firefox `browser` jobs (including the update test
-from `v1.0.0`) and `chromium (windows-latest, chrome)`. All other protection settings were read
-back and are unchanged: admins enforced, a pull request required (0 reviews), no force pushes, no
-deletions.
+`main` uses classic branch protection. **Since 2026-11-30 all ten checks below are required**
+(owner approval). The change was made in two steps; each time the configuration was read first,
+only the check list was changed, and the result was read back. All other settings are unchanged:
+admins enforced, a pull request required (0 reviews), no force pushes, no deletions,
+`strict: false`. A pending required check blocks a merge (`mergeStateStatus: BLOCKED`, verified
+on PR #54).
 
-**Edge is not required yet.** On commit `5b37bdc`, 3 of 4 Edge runs passed (12/12 and 34 PASS);
-the fourth hung in the functional suite until the 30-minute job limit. Since then:
-- every DevTools call has a 90-second deadline;
-- each run has a watchdog (15 or 25 minutes) that writes an ERROR result instead of hanging.
-
-Edge becomes required once it has been stable over several runs with these guards.
+Edge became required after three consecutive complete CI runs with the per-call deadline and the
+run watchdogs (run 46435686008, attempts 1–3). Each had 12/12 session-key checks (including the
+90 s, 1 min and 3 min periods) and 34 PASS in the suite, with no ERROR. Before that, 1 of 4 runs
+on `5b37bdc` had hung.
 
 ## Checks to make mandatory
 

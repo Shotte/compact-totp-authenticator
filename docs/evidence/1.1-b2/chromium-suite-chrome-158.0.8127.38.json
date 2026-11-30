@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-11-30T13:05:10.055Z",
+  "startedAt": "2026-11-30T14:37:52.378Z",
   "suite": "chromium-functional",
   "checks": [
     {
@@ -10,7 +10,7 @@
         "status": {
           "initialized": false,
           "unlocked": false,
-          "startedAt": 1796043910862
+          "startedAt": 1796049473222
         },
         "setupShown": true
       }
@@ -25,7 +25,7 @@
         "status": {
           "initialized": true,
           "unlocked": true,
-          "startedAt": 1796043910862
+          "startedAt": 1796049473222
         }
       }
     },
@@ -80,8 +80,8 @@
       "name": "real popup click-to-copy: trusted click (DevTools Input, browser-synthesized; not an OS mouse), the clipboard holds exactly the shown code",
       "verdict": "PASS",
       "details": {
-        "expected": "907715",
-        "clipboard": "907715"
+        "expected": "880589",
+        "clipboard": "880589"
       }
     },
     {
@@ -190,7 +190,7 @@
         "count": 18,
         "previous": {
           "exists": true,
-          "replacedAt": 1796043919591,
+          "replacedAt": 1796049481972,
           "count": 1
         }
       }
@@ -442,7 +442,7 @@
         "status": {
           "initialized": true,
           "unlocked": false,
-          "startedAt": 1796043933091
+          "startedAt": 1796049495625
         },
         "session": "{}",
         "unlocked": true,
@@ -470,6 +470,125 @@
       }
     },
     {
+      "id": "C3-2",
+      "name": "auto-lock setting: shorter applies at once, longer does not extend without activity (session record in storage.session)",
+      "verdict": "PASS",
+      "details": {
+        "before": {
+          "timeoutMs": 900000
+        },
+        "shorter": {
+          "deadline": 60000
+        },
+        "longer": {
+          "timeoutMs": 60000
+        }
+      }
+    },
+    {
+      "id": "C3-3",
+      "name": "popup code refresh across a period boundary does not extend the session",
+      "verdict": "PASS",
+      "details": {
+        "codesChanged": 3,
+        "deadlineUnchanged": true
+      }
+    },
+    {
+      "id": "C4-3",
+      "name": "lock during an export (session ends while PBKDF2 runs): nothing returned (messages; no file without a result)",
+      "verdict": "PASS",
+      "details": {
+        "races": [
+          {
+            "delay": 20,
+            "ok": false,
+            "error": "locked",
+            "hasResult": false,
+            "lockOk": true
+          },
+          {
+            "delay": 80,
+            "ok": false,
+            "error": "locked",
+            "hasResult": false,
+            "lockOk": true
+          },
+          {
+            "delay": 200,
+            "ok": false,
+            "error": "locked",
+            "hasResult": false,
+            "lockOk": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "C4-6",
+      "name": "empty vault and 1,000-account vault: export and restore round trip identical",
+      "verdict": "PASS",
+      "details": {
+        "emptyExport": 0,
+        "bigImported": 1000,
+        "bigImportMs": 284,
+        "bigFileBytes": 186322
+      }
+    },
+    {
+      "id": "C4-9",
+      "name": "restore (partial): needs the fresh master password; a locked session is refused; a file sealed outside the browser (Node) restores identically (messages; the lock race is C4-3)",
+      "verdict": "PASS",
+      "details": {
+        "missingMasterPassword": "current-password",
+        "locked": "locked"
+      }
+    },
+    {
+      "id": "C2-5b",
+      "name": "destroyed vault header: the right and a wrong password both report damage, no restore is possible, nothing written; restoring the original header unlocks again (messages)",
+      "verdict": "PASS",
+      "details": {
+        "right": "damaged",
+        "wrong": "damaged",
+        "restore": "restore",
+        "untouched": true
+      }
+    },
+    {
+      "id": "C2-7-400",
+      "name": "kill 400 ms into a write burst: vault opens (directly or via confirmed restore), data consistent",
+      "verdict": "PASS",
+      "details": {
+        "accountsBefore": 1000,
+        "accountsAfter": 1005,
+        "restoredFromBackup": false
+      }
+    },
+    {
+      "id": "C2-7-1200",
+      "name": "kill 1200 ms into a write burst: vault opens (directly or via confirmed restore), data consistent",
+      "verdict": "PASS",
+      "details": {
+        "accountsBefore": 1005,
+        "accountsAfter": 1022,
+        "restoredFromBackup": false
+      }
+    },
+    {
+      "id": "C2-8-350",
+      "name": "kill 350 ms into a password change: exactly one password opens the intact vault",
+      "verdict": "PASS",
+      "details": {
+        "oldPassword": false,
+        "newPassword": true,
+        "accounts": [
+          1022,
+          1022
+        ]
+      }
+    },
+    {
       "id": "C6-3",
       "name": "after all flows: no synthetic secret or password in storage.local or storage.session",
       "verdict": "PASS",
@@ -479,5 +598,5 @@
     }
   ],
   "browser": "Chrome/158.0.8127.38",
-  "finishedAt": "2026-11-30T13:05:33.717Z"
+  "finishedAt": "2026-11-30T14:38:51.056Z"
 }

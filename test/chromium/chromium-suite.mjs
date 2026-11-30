@@ -2,7 +2,7 @@
 // (test/browser/run-browser-tests.mjs) where the behaviour is the same; a check that covers only
 // part of its Firefox counterpart says so in its name. Real toolbar popup and options page of
 // the Chromium build, driven over the DevTools protocol (trusted input via Input.dispatch*).
-// Visible window, throwaway profile, synthetic data only. About 4 minutes.
+// Visible window, throwaway profile, synthetic data only. About 8 minutes.
 // Usage: node test/chromium/chromium-suite.mjs [path-to-chrome-or-msedge] [--port]
 // Writes $RESULTS_DIR (default test/chromium/results)/chromium-suite-<browser>.json.
 // The session-key lifetime checks (keepalive, auto-lock periods, restarts) are in
@@ -564,6 +564,140 @@ try {
     const codes = await msg("getCodes");
     record("C2-5", "damaged vault: recovery offered without writing; confirmation and the correct password required; previous revision restored (messages, same as the UI)",
       u.ok === true && u.result.unlocked === false && u.result.recoverable === true && noConfirm.ok === false && wrong.ok === false && ok.ok === true && codes.ok === true, { unlock: u, noConfirm: noConfirm.error, wrong: wrong.error, restored: ok.ok, codes: codes.ok });
+  }
+
+  // Session timing on Chromium (the session record is JSON metadata in storage.session)
+  const sessionRecord = async () => JSON.parse(await opt.ev(`browser.storage.session.get("session").then((o) => JSON.stringify(o.session ?? null))`));
+  const setAutoLock = (min) => opt.ev(`browser.storage.local.get("settings").then(({ settings }) => browser.storage.local.set({ settings: { ...(settings ?? {}), autoLockMinutes: ${min} } })).then(() => true)`);
+  {
+    // C3-2
+    await setAutoLock(15);
+    okr(await msg("lock"), "lock");
+    okr(await msg("unlock", { password: PW }), "unlock");
+    const s0 = await sessionRecord();
+    await setAutoLock(1);
+    await sleep(800);
+    const s1 = await sessionRecord();
+    await setAutoLock(30);
+    await sleep(800);
+    const s2 = await sessionRecord();
+    record("C3-2", "auto-lock setting: shorter applies at once, longer does not extend without activity (session record in storage.session)",
+      s0?.timeoutMs === 15 * 60_000 && s1 && s1.id === s0.id && s1.lastActivity === s0.lastActivity && s1.deadline === s0.lastActivity + 60_000 &&
+      s2?.timeoutMs === 60_000 && s2.deadline === s1.deadline, { before: s0 && { timeoutMs: s0.timeoutMs }, shorter: s1 && { deadline: s1.deadline - s0.lastActivity }, longer: s2 && { timeoutMs: s2.timeoutMs } });
+    await setAutoLock(15);
+    okr(await msg("activity"), "activity");
+  }
+  {
+    // C3-3: a code refresh across a period boundary in the open popup is not activity
+    await clearAccounts();
+    await seed(syntheticAccounts(3));
+    await openPopup();
+    await waitFor(pop, `document.body.dataset.rendered === "3"`);
+    const codes = () => pop.ev(`[...document.querySelectorAll("#list .code")].map((c) => c.textContent.replace(/\\s/g, ""))`);
+    const s0 = await sessionRecord();
+    const c0 = await codes();
+    await sleep(30_000 - (Date.now() % 30_000) + 2500);
+    const c1 = await codes();
+    const s1 = await sessionRecord();
+    record("C3-3", "popup code refresh across a period boundary does not extend the session",
+      c0.length === 3 && c1.some((c, i) => c !== c0[i]) && s1?.id === s0?.id && s1.deadline === s0.deadline && s1.lastActivity === s0.lastActivity,
+      { codesChanged: c1.filter((c, i) => c !== c0[i]).length, deadlineUnchanged: s1?.deadline === s0?.deadline });
+    await closePopup();
+  }
+  {
+    // C4-3: lock while the export derives keys: nothing returned
+    const races = [];
+    for (const delay of [20, 80, 200]) {
+      const r = await opt.ev(`(async () => {
+        const p = browser.runtime.sendMessage({ cmd: "exportVault", password: ${JSON.stringify(PW)}, kind: "encrypted", exportPassword: ${JSON.stringify(EXP)}, confirm: ${JSON.stringify(EXP)} });
+        await new Promise((r) => setTimeout(r, ${delay}));
+        const l = await browser.runtime.sendMessage({ cmd: "lock" });
+        const e = await p;
+        return { delay: ${delay}, ok: e.ok, error: e.error ?? null, hasResult: !!e.result, lockOk: l.ok };
+      })()`);
+      races.push(r);
+      okr(await msg("unlock", { password: PW }), "unlock");
+    }
+    const inside = races.filter((r) => r.ok === false);
+    record("C4-3", "lock during an export (session ends while PBKDF2 runs): nothing returned (messages; no file without a result)",
+      inside.length > 0 && inside.every((r) => r.error === "locked" && !r.hasResult) && races.every((r) => r.lockOk), { races });
+  }
+  {
+    // C4-6 / C4-9: empty and 1,000-account vaults round trip; a file sealed outside the browser (Node) restores identically
+    await clearAccounts();
+    const e0 = await msg("exportVault", { password: PW, kind: "encrypted", exportPassword: EXP, confirm: EXP });
+    const i0 = await msg("importExport", { text: e0.result.text, password: EXP, masterPassword: PW });
+    const big = syntheticAccounts(1000).map(({ name, secret, url, algorithm, digits, period }) => ({ name, secret, url: url ?? "", algorithm, digits, period }));
+    const kdf = (await import("../../src/lib/kdf.js")).newKdf();
+    const { sealExport } = await import("../../src/lib/export.js");
+    const sealed = JSON.stringify(await sealExport(await deriveKey(EXP, kdf), kdf, big, new Date().toISOString()));
+    const missing = await msg("importExport", { text: sealed, password: EXP });
+    const tIn = Date.now();
+    const iBig = await msg("importExport", { text: sealed, password: EXP, masterPassword: PW });
+    const importMs = Date.now() - tIn;
+    const eBig = await msg("exportVault", { password: PW, kind: "encrypted", exportPassword: EXP, confirm: EXP });
+    let back = null;
+    if (eBig.ok) { const f = parseExport(eBig.result.text); back = (await openExport(await deriveKey(EXP, f.kdf), f)).accounts.map(({ name, secret, url, algorithm, digits, period }) => ({ name, secret, url: url ?? "", algorithm, digits, period })); }
+    record("C4-6", "empty vault and 1,000-account vault: export and restore round trip identical",
+      e0.result?.count === 0 && i0.result?.imported === 0 && iBig.result?.imported === 1000 && eBig.result?.count === 1000 && same(back, big),
+      { emptyExport: e0.result?.count, bigImported: iBig.result?.imported, bigImportMs: importMs, bigFileBytes: sealed.length });
+    okr(await msg("lock"), "lock");
+    const lockedOut = await msg("importExport", { text: sealed, password: EXP, masterPassword: PW });
+    okr(await msg("unlock", { password: PW }), "unlock");
+    record("C4-9", "restore (partial): needs the fresh master password; a locked session is refused; a file sealed outside the browser (Node) restores identically (messages; the lock race is C4-3)",
+      missing.reason === "current-password" && lockedOut.error === "locked" && iBig.result?.imported === 1000 && same(back, big),
+      { missingMasterPassword: missing.reason, locked: lockedOut.error });
+  }
+  {
+    // C2-5b: destroyed vault header: no recovery possible, nothing written
+    const original = await opt.ev(`browser.storage.local.get("vault").then((o) => JSON.stringify(o.vault))`);
+    okr(await msg("lock"), "lock");
+    await opt.ev(`browser.storage.local.get("vault").then(({ vault }) => { delete vault.kdf; return browser.storage.local.set({ vault }); }).then(() => true)`);
+    const before = await snapshot();
+    const right = await msg("unlock", { password: PW });
+    const wrong = await msg("unlock", { password: WRONG });
+    const restore = await msg("restore", { password: PW, confirmed: true });
+    const untouched = before === await snapshot();
+    await opt.ev(`browser.storage.local.set({ vault: ${original} }).then(() => true)`);
+    const back = await msg("unlock", { password: PW });
+    record("C2-5b", "destroyed vault header: the right and a wrong password both report damage, no restore is possible, nothing written; restoring the original header unlocks again (messages)",
+      (right.ok === false || right.result?.unlocked === false) && (wrong.ok === false || wrong.result?.unlocked === false) && restore.ok === false && untouched && back.ok && back.result?.unlocked !== false,
+      { right: right.ok ? right.result : right.reason ?? right.error, wrong: wrong.ok ? wrong.result : wrong.reason ?? wrong.error, restore: restore.reason ?? restore.error, untouched });
+  }
+  // C2-7 / C2-8: hard kill during writes (browser process terminated)
+  async function killAndRelaunch() {
+    const profile = br.profile;
+    try { process.kill(br.proc.pid); } catch { /* gone */ }
+    await sleep(3000);
+    br = await launchChromium({ browser: BROWSER, extensionDir: EXT, profile, port: PORT });
+    await optionsPage();
+  }
+  for (const delay of [400, 1200]) {
+    const n0 = okr(await msg("listAccounts"), "list").accounts.length;
+    await opt.ev(`(async () => { let { result: { revision } } = await browser.runtime.sendMessage({ cmd: "listAccounts" });
+      for (let i = 0; i < 300; i++) { const r = await browser.runtime.sendMessage({ cmd: "addAccount", revision, account: { name: "Burst " + i, secret: "JBSWY3DPEHPK3PXP" } }); if (!r.ok) break; revision = r.result.revision; } })(); true`);
+    await sleep(delay);
+    await killAndRelaunch();
+    let u = await msg("unlock", { password: PW });
+    let restoredFromBackup = false;
+    if (u.ok && u.result?.recoverable) { u = await msg("restore", { password: PW, confirmed: true }); restoredFromBackup = true; }
+    const nAfter = u.ok ? okr(await msg("listAccounts"), "list").accounts.length : null;
+    record(`C2-7-${delay}`, `kill ${delay} ms into a write burst: vault opens (directly or via confirmed restore), data consistent`,
+      u.ok && Number.isInteger(nAfter) && nAfter >= n0 && nAfter <= n0 + 300, { accountsBefore: n0, accountsAfter: nAfter, restoredFromBackup });
+  }
+  {
+    const n0 = okr(await msg("listAccounts"), "list").accounts.length;
+    const NEXT = "Synthetic-Chromium-Kill-2026";
+    await opt.ev(`browser.runtime.sendMessage({ cmd: "changePassword", current: ${JSON.stringify(PW)}, next: ${JSON.stringify(NEXT)}, confirm: ${JSON.stringify(NEXT)}, discardPrevious: true }); true`);
+    await sleep(350);
+    await killAndRelaunch();
+    const tryPw = async (pw) => { const r = await msg("unlock", { password: pw }); const ok = r.ok && r.result?.unlocked !== false; if (ok) { const n = okr(await msg("listAccounts"), "list").accounts.length; okr(await msg("lock"), "lock"); return n; } return null; };
+    const nOld = await tryPw(PW), nNew = await tryPw(NEXT);
+    const works = [nOld, nNew].filter((n) => n !== null).length;
+    record("C2-8-350", "kill 350 ms into a password change: exactly one password opens the intact vault", works === 1 && (nOld ?? nNew) === n0,
+      { oldPassword: nOld !== null, newPassword: nNew !== null, accounts: [n0, nOld ?? nNew] });
+    if (nNew !== null) { okr(await msg("unlock", { password: NEXT }), "unlock"); okr(await msg("changePassword", { current: NEXT, next: PW, confirm: PW, discardPrevious: true }), "change back"); }
+    okr(await msg("unlock", { password: PW }), "unlock");
   }
 
   // C6-3: final sweep

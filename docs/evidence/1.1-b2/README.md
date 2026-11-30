@@ -10,7 +10,7 @@ Throwaway profile, synthetic data only. The session-key lifetime checks stay in
 
 | Run | Result |
 |---|---|
-| Chrome 158.0.8127.38, Windows, local ([chromium-suite-chrome-158.0.8127.38.json](chromium-suite-chrome-158.0.8127.38.json)) | **34 PASS, 0 FAIL**; 1 NOT_TESTED (B3-real-2), 2 platform differences (C6-1, B3-real-4a) |
+| Chrome 158.0.8127.38, Windows, local ([chromium-suite-chrome-158.0.8127.38.json](chromium-suite-chrome-158.0.8127.38.json)) | **43 PASS, 0 FAIL**; 1 NOT_TESTED (B3-real-2), 2 platform differences (C6-1, B3-real-4a) |
 | Chrome 158.0.8127.89, CI `windows-latest`, run 46416727273 (earlier suite version, 21 checks) ([chromium-suite-chrome-158.0.8127.89.json](chromium-suite-chrome-158.0.8127.89.json)) | **21 PASS, 0 FAIL**; same NOT_TESTED and platform difference. Session-key checks 12/12 in the same job |
 | Edge 158.0.4370.33, CI `windows-latest`, run 46416727273 (earlier suite version, 21 checks) ([chromium-suite-edg-158.0.4370.33.json](chromium-suite-edg-158.0.4370.33.json)) | **21 PASS, 0 FAIL**; same NOT_TESTED and platform difference. Session-key checks 12/12 in the same job |
 
@@ -22,12 +22,19 @@ Areas covered so far:
 - **Setup and unlock:** B6-1, C2-1, C2-2; password change C2-4.
 - **Locking:** B6-3; auto-lock in the session-key checks.
 - **Export and restore:**
-  - C4-1, C4-2, C4-5, C4-7;
+  - C4-1, C4-2, C4-3 (lock during export), C4-5, C4-6 (empty and 1,000 accounts), C4-7, C4-9
+    (partial);
   - R-1 (encrypted restore through the UI);
   - R-3 (worker stop during a pending restore).
 - **Import:** C5-1, C5-2, C5-3, C5-4; C5-5 (worker stop during a pending import).
+- **Session timing:** C3-2, C3-3.
 - **Shortcut:** C6-2 (API level).
-- **Failure recovery:** C2-6 (hard kill), C2-5 (damaged vault).
+- **Failure recovery:**
+  - C2-6 (hard kill);
+  - C2-5 (damaged vault);
+  - C2-5b (destroyed header);
+  - C2-7-400 and C2-7-1200 (kill during a write burst);
+  - C2-8-350 (kill during a password change).
 - **Secrets:** B6-2, C6-3.
 - **Options tabs:** T-1.
 - **Accounts:** B4-1 (partial).
@@ -53,16 +60,16 @@ Harness robustness, all recorded in the result files and never hidden:
 
 | Status | Count |
 |---|---|
-| ported | 33 |
+| ported | 42 |
 | covered by the session-key checks | 3 |
 | platform differences | 2 |
 | Firefox only | 1 (C2-10) |
 | NOT_TESTED | 1 |
 | MANUAL | 1 |
-| not yet | 73 |
+| not yet | 64 |
 
-The B7 appearance matrix (font size × row height × theme) accounts for 37 of the 73 not yet
-ported; the popup CSS is shared. **Porting the rest is the main remaining B2 work.**
+The B7 appearance matrix accounts for 37 of the 64 not yet ported; by owner decision it has lower
+priority than security, vault, recovery and functional checks.
 
 | Firefox ID | Firefox check (shortened) | Firefox 1.0 result | Chromium status | Note |
 |---|---|---|---|---|
@@ -71,43 +78,43 @@ ported; the popup CSS is shared. **Porting the rest is the main remaining B2 wor
 | B3-25 | popup layout with 25 account(s) | PASS | NOT YET |  |
 | B3-50 | popup layout with 50 account(s) | PASS | **PORTED: PASS** |  |
 | B3-100 | popup layout with 100 account(s) | PASS | **PORTED: PASS** |  |
-| B7-12px/auto/dark | appearance 12px/auto/dark with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | font size × row height × theme matrix; the popup CSS is shared |
-| B7-12px/22/light | appearance 12px/22/light with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | font size × row height × theme matrix; the popup CSS is shared |
-| B7-12px/25/auto | appearance 12px/25/auto with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | font size × row height × theme matrix; the popup CSS is shared |
-| B7-12px/30/custom | appearance 12px/30/custom with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | font size × row height × theme matrix; the popup CSS is shared |
-| B7-13px/auto/dark | appearance 13px/auto/dark with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | font size × row height × theme matrix; the popup CSS is shared |
-| B7-13px/22/light | appearance 13px/22/light with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | font size × row height × theme matrix; the popup CSS is shared |
-| B7-13px/25/auto | appearance 13px/25/auto with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | font size × row height × theme matrix; the popup CSS is shared |
-| B7-13px/30/custom | appearance 13px/30/custom with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | font size × row height × theme matrix; the popup CSS is shared |
-| B7-14px/auto/dark | appearance 14px/auto/dark with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | font size × row height × theme matrix; the popup CSS is shared |
-| B7-14px/22/light | appearance 14px/22/light with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | font size × row height × theme matrix; the popup CSS is shared |
-| B7-14px/25/auto | appearance 14px/25/auto with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | font size × row height × theme matrix; the popup CSS is shared |
-| B7-14px/30/custom | appearance 14px/30/custom with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | font size × row height × theme matrix; the popup CSS is shared |
-| B7-15px/auto/dark | appearance 15px/auto/dark with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | font size × row height × theme matrix; the popup CSS is shared |
-| B7-15px/22/light | appearance 15px/22/light with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | font size × row height × theme matrix; the popup CSS is shared |
-| B7-15px/25/auto | appearance 15px/25/auto with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | font size × row height × theme matrix; the popup CSS is shared |
-| B7-15px/30/custom | appearance 15px/30/custom with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | font size × row height × theme matrix; the popup CSS is shared |
-| B7-16px/auto/dark | appearance 16px/auto/dark with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | font size × row height × theme matrix; the popup CSS is shared |
-| B7-16px/22/light | appearance 16px/22/light with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | font size × row height × theme matrix; the popup CSS is shared |
-| B7-16px/25/auto | appearance 16px/25/auto with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | font size × row height × theme matrix; the popup CSS is shared |
-| B7-16px/30/custom | appearance 16px/30/custom with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | font size × row height × theme matrix; the popup CSS is shared |
-| B7-17px/auto/dark | appearance 17px/auto/dark with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | font size × row height × theme matrix; the popup CSS is shared |
-| B7-17px/22/light | appearance 17px/22/light with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | font size × row height × theme matrix; the popup CSS is shared |
-| B7-17px/25/auto | appearance 17px/25/auto with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | font size × row height × theme matrix; the popup CSS is shared |
-| B7-17px/30/custom | appearance 17px/30/custom with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | font size × row height × theme matrix; the popup CSS is shared |
-| B7-18px/auto/dark | appearance 18px/auto/dark with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | font size × row height × theme matrix; the popup CSS is shared |
-| B7-18px/22/light | appearance 18px/22/light with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | font size × row height × theme matrix; the popup CSS is shared |
-| B7-18px/25/auto | appearance 18px/25/auto with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | font size × row height × theme matrix; the popup CSS is shared |
-| B7-18px/30/custom | appearance 18px/30/custom with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | font size × row height × theme matrix; the popup CSS is shared |
-| B7-19px/auto/dark | appearance 19px/auto/dark with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | font size × row height × theme matrix; the popup CSS is shared |
-| B7-19px/22/light | appearance 19px/22/light with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | font size × row height × theme matrix; the popup CSS is shared |
-| B7-19px/25/auto | appearance 19px/25/auto with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | font size × row height × theme matrix; the popup CSS is shared |
-| B7-19px/30/custom | appearance 19px/30/custom with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | font size × row height × theme matrix; the popup CSS is shared |
-| B7-20px/auto/dark | appearance 20px/auto/dark with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | font size × row height × theme matrix; the popup CSS is shared |
-| B7-20px/22/light | appearance 20px/22/light with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | font size × row height × theme matrix; the popup CSS is shared |
-| B7-20px/25/auto | appearance 20px/25/auto with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | font size × row height × theme matrix; the popup CSS is shared |
-| B7-20px/30/custom | appearance 20px/30/custom with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | font size × row height × theme matrix; the popup CSS is shared |
-| B7-20px/22/custom-low-contrast | appearance 20px/22/custom-low-contrast with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | font size × row height × theme matrix; the popup CSS is shared |
+| B7-12px/auto/dark | appearance 12px/auto/dark with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | appearance matrix; popup CSS shared; lower priority (owner) |
+| B7-12px/22/light | appearance 12px/22/light with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | appearance matrix; popup CSS shared; lower priority (owner) |
+| B7-12px/25/auto | appearance 12px/25/auto with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | appearance matrix; popup CSS shared; lower priority (owner) |
+| B7-12px/30/custom | appearance 12px/30/custom with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | appearance matrix; popup CSS shared; lower priority (owner) |
+| B7-13px/auto/dark | appearance 13px/auto/dark with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | appearance matrix; popup CSS shared; lower priority (owner) |
+| B7-13px/22/light | appearance 13px/22/light with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | appearance matrix; popup CSS shared; lower priority (owner) |
+| B7-13px/25/auto | appearance 13px/25/auto with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | appearance matrix; popup CSS shared; lower priority (owner) |
+| B7-13px/30/custom | appearance 13px/30/custom with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | appearance matrix; popup CSS shared; lower priority (owner) |
+| B7-14px/auto/dark | appearance 14px/auto/dark with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | appearance matrix; popup CSS shared; lower priority (owner) |
+| B7-14px/22/light | appearance 14px/22/light with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | appearance matrix; popup CSS shared; lower priority (owner) |
+| B7-14px/25/auto | appearance 14px/25/auto with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | appearance matrix; popup CSS shared; lower priority (owner) |
+| B7-14px/30/custom | appearance 14px/30/custom with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | appearance matrix; popup CSS shared; lower priority (owner) |
+| B7-15px/auto/dark | appearance 15px/auto/dark with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | appearance matrix; popup CSS shared; lower priority (owner) |
+| B7-15px/22/light | appearance 15px/22/light with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | appearance matrix; popup CSS shared; lower priority (owner) |
+| B7-15px/25/auto | appearance 15px/25/auto with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | appearance matrix; popup CSS shared; lower priority (owner) |
+| B7-15px/30/custom | appearance 15px/30/custom with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | appearance matrix; popup CSS shared; lower priority (owner) |
+| B7-16px/auto/dark | appearance 16px/auto/dark with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | appearance matrix; popup CSS shared; lower priority (owner) |
+| B7-16px/22/light | appearance 16px/22/light with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | appearance matrix; popup CSS shared; lower priority (owner) |
+| B7-16px/25/auto | appearance 16px/25/auto with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | appearance matrix; popup CSS shared; lower priority (owner) |
+| B7-16px/30/custom | appearance 16px/30/custom with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | appearance matrix; popup CSS shared; lower priority (owner) |
+| B7-17px/auto/dark | appearance 17px/auto/dark with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | appearance matrix; popup CSS shared; lower priority (owner) |
+| B7-17px/22/light | appearance 17px/22/light with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | appearance matrix; popup CSS shared; lower priority (owner) |
+| B7-17px/25/auto | appearance 17px/25/auto with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | appearance matrix; popup CSS shared; lower priority (owner) |
+| B7-17px/30/custom | appearance 17px/30/custom with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | appearance matrix; popup CSS shared; lower priority (owner) |
+| B7-18px/auto/dark | appearance 18px/auto/dark with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | appearance matrix; popup CSS shared; lower priority (owner) |
+| B7-18px/22/light | appearance 18px/22/light with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | appearance matrix; popup CSS shared; lower priority (owner) |
+| B7-18px/25/auto | appearance 18px/25/auto with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | appearance matrix; popup CSS shared; lower priority (owner) |
+| B7-18px/30/custom | appearance 18px/30/custom with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | appearance matrix; popup CSS shared; lower priority (owner) |
+| B7-19px/auto/dark | appearance 19px/auto/dark with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | appearance matrix; popup CSS shared; lower priority (owner) |
+| B7-19px/22/light | appearance 19px/22/light with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | appearance matrix; popup CSS shared; lower priority (owner) |
+| B7-19px/25/auto | appearance 19px/25/auto with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | appearance matrix; popup CSS shared; lower priority (owner) |
+| B7-19px/30/custom | appearance 19px/30/custom with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | appearance matrix; popup CSS shared; lower priority (owner) |
+| B7-20px/auto/dark | appearance 20px/auto/dark with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | appearance matrix; popup CSS shared; lower priority (owner) |
+| B7-20px/22/light | appearance 20px/22/light with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | appearance matrix; popup CSS shared; lower priority (owner) |
+| B7-20px/25/auto | appearance 20px/25/auto with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | appearance matrix; popup CSS shared; lower priority (owner) |
+| B7-20px/30/custom | appearance 20px/30/custom with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | appearance matrix; popup CSS shared; lower priority (owner) |
+| B7-20px/22/custom-low-contrast | appearance 20px/22/custom-low-contrast with 100 accounts | PASS | NOT YET (partly: B7-light/dark) | appearance matrix; popup CSS shared; lower priority (owner) |
 | B7-auto | theme auto follows live prefers-color-scheme changes | PASS | **PORTED: PASS** |  |
 | B7-options | options: live preview, saved separately, hints, reset keeps behaviour settings | PASS | NOT YET |  |
 | F1-1 | custom colors affect only the popup list and the preview, never the options page (auto, light,  | PASS | NOT YET |  |
@@ -128,29 +135,29 @@ ported; the popup CSS is shared. **Porting the rest is the main remaining B2 wor
 | B3-real-4a | real popup: script click without user activation is refused (error indicator) | PASS | PLATFORM DIFFERENCE | Chromium lets a focused extension popup write to the clipboard without user activation (observed with reset permissions); Firefox refuses. Only CTA's own popup code can trigger it |
 | B3-real-4 | real popup click-to-copy with a real mouse click | MANUAL | **PORTED: PASS** |  |
 | B6-3 | lock wipes key and vault; popup shows locked view | PASS | **PORTED: PASS** |  |
-| B6-4 | works after event page suspension and restart | PASS | COVERED (session-key checks) | session-key checks P6/P8: a worker restart locks (Chromium); Firefox keeps the session across an event-page suspension |
-| B6-5 | auto-lock after 1 min: locked at the deadline; alarm wipes the idle session | PASS | COVERED (session-key checks) | session-key check P4 (auto-lock 1 min, keepalive stops at the deadline) |
+| B6-4 | works after event page suspension and restart | PASS | COVERED (session-key checks) | session-key checks P6/P8 |
+| B6-5 | auto-lock after 1 min: locked at the deadline; alarm wipes the idle session | PASS | COVERED (session-key checks) | session-key check P4 |
 | C2-1 | setup via UI: 12+ characters, confirmation required, vault created and unlocked, inputs cleared | PASS | **PORTED: PASS** |  |
 | C2-2 | popup unlock: wrong passwords rejected, storage.local byte-identical, correct password shows co | PASS | **PORTED: PASS** |  |
 | C2-3 | unlock latency measured; 10M-iteration header fails without freezing the UI; oversized rejected | PASS | NOT YET |  |
 | C2-4 | password change via UI locks at once; old key and old password dead; no rollback; new password  | PASS | **PORTED: PASS** | through messages (the calls the UI sends) |
 | C2-5 | damaged vault: recovery offered without writing; confirmation and correct password required; pr | PASS | **PORTED: PASS** | through messages (the calls the UI sends) |
-| C2-5b | destroyed vault header (issue #8): options page and popup show the damaged message for the righ | PASS | NOT YET |  |
+| C2-5b | destroyed vault header (issue #8): options page and popup show the damaged message for the righ | PASS | **PORTED: PASS** | through messages (the calls the UI sends) |
 | C2-6 | after a hard kill and restart: locked, session storage empty, vault persists and unlocks | PASS | **PORTED: PASS** |  |
-| C2-7-400 | kill 400 ms into a write burst: vault opens (directly or via confirmed restore), data consisten | PASS | NOT YET |  |
-| C2-7-1200 | kill 1200 ms into a write burst: vault opens (directly or via confirmed restore), data consiste | PASS | NOT YET |  |
+| C2-7-400 | kill 400 ms into a write burst: vault opens (directly or via confirmed restore), data consisten | PASS | **PORTED: PASS** |  |
+| C2-7-1200 | kill 1200 ms into a write burst: vault opens (directly or via confirmed restore), data consiste | PASS | **PORTED: PASS** |  |
 | C2-8-100 | kill 100 ms into a password change: exactly one password opens the intact vault | PASS | NOT YET |  |
-| C2-8-350 | kill 350 ms into a password change: exactly one password opens the intact vault | PASS | NOT YET |  |
+| C2-8-350 | kill 350 ms into a password change: exactly one password opens the intact vault | PASS | **PORTED: PASS** |  |
 | C2-8-800 | kill 800 ms into a password change: exactly one password opens the intact vault | PASS | NOT YET |  |
 | C2-9 | authentication scenarios 2-10: wrong passwords fail without writing, correct ones open, after l | PASS | NOT YET |  |
-| C2-10 | repeated-derivation speedup is inside Firefox Web Crypto for byte-identical input; the app deri | PASS | PLATFORM-SPECIFIC (Firefox only) | Firefox Web Crypto implementation detail; not a CTA behaviour |
-| C3-1 | graceful browser restart: locked, no session state, every sensitive command rejected, popup ask | PASS | COVERED (session-key checks) | session-key check P10 (browser restart: locked, vault kept) |
-| C3-2 | auto-lock setting from the options page: shorter applies at once, longer does not extend withou | PASS | NOT YET |  |
-| C3-3 | popup code refresh across a period boundary does not extend the session | PASS | NOT YET |  |
-| C3-4 | optional idle lock | NOT_TESTED | NOT YET | optional idle lock: needs the optional idle permission granted in Chrome |
+| C2-10 | repeated-derivation speedup is inside Firefox Web Crypto for byte-identical input; the app deri | PASS | PLATFORM-SPECIFIC (Firefox only) | Firefox Web Crypto implementation detail |
+| C3-1 | graceful browser restart: locked, no session state, every sensitive command rejected, popup ask | PASS | COVERED (session-key checks) | session-key check P10 |
+| C3-2 | auto-lock setting from the options page: shorter applies at once, longer does not extend withou | PASS | **PORTED: PASS** |  |
+| C3-3 | popup code refresh across a period boundary does not extend the session | PASS | **PORTED: PASS** |  |
+| C3-4 | optional idle lock | NOT_TESTED | NOT YET |  |
 | C4-1 | encrypted export via the options UI: file downloaded, decrypts outside Firefox to identical acc | PASS | **PORTED: PASS** |  |
 | C4-2 | export with a wrong master password or an invalid export password fails with an error and creat | PASS | **PORTED: PASS** |  |
-| C4-3 | lock during an export (session ends while PBKDF2 runs): nothing returned, no file | PASS | NOT YET |  |
+| C4-3 | lock during an export (session ends while PBKDF2 runs): nothing returned, no file | PASS | **PORTED: PASS** | through messages (the calls the UI sends) |
 | C4-4 | after a browser restart, the file restores into a clean vault via the UI (Unicode file name) wi | PASS | NOT YET |  |
 | F2-2 | restore check errors: wrong master password and wrong export password each have their own messa | PASS | NOT YET |  |
 | R-1 | replace a populated vault via the UI (#25 V2): one check with both passwords; preview with coun | PASS | **PORTED: PASS** |  |
@@ -160,9 +167,9 @@ ported; the popup CSS is shared. **Porting the rest is the main remaining B2 wor
 | UX | #25 polish: the green "backup verified" message after a check is cleared when the form changes  | PASS | NOT YET |  |
 | R-2 | hard Firefox termination at the write boundaries of a replacement (after the kept copy, after t | PASS | NOT YET |  |
 | C4-5 | restore refused into a non-empty vault; a modified encrypted export fails authentication; nothi | PASS | **PORTED: PASS** | through messages (the calls the UI sends) |
-| C4-6 | empty vault and 1,000-account vault: export and restore round trip identical | PASS | NOT YET |  |
+| C4-6 | empty vault and 1,000-account vault: export and restore round trip identical | PASS | **PORTED: PASS** |  |
 | C4-7 | plaintext export only after warning + confirmation, complete and versioned; lossy totp.json ref | PASS | **PORTED: PASS** | through messages (the calls the UI sends) |
-| C4-9 | restore requires the fresh destination master password; lock during the restore or a locked ses | PASS | NOT YET |  |
+| C4-9 | restore requires the fresh destination master password; lock during the restore or a locked ses | PASS | **PORTED: PASS** | partial; through messages (the calls the UI sends) |
 | C4-8 | native save dialog, cancelling it and download failures (OS dialog; Firefox download panel) | MANUAL | MANUAL | native save dialog (as in Firefox) |
 | C5-1 | import via the options UI: preview, replacement name for the unnamed entry, apply appends exact | PASS | **PORTED: PASS** |  |
 | C5-6 | import result: skipped entries counted in the message and listed with their reasons; the messag | PASS | NOT YET |  |
