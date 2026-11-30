@@ -34,9 +34,10 @@ export async function mobileQrChecks(h) {
 
   // More synthetic accounts for a realistic list (names only in screenshots; codes are synthetic).
   let { result: { revision } } = await msg("listAccounts");
-  for (const [i, name] of [[11, "Example Mail"], [12, "Synthetic Bank"], [13, "Git Host"]].entries()) {
+  for (const [i, name] of ["Example Mail", "Synthetic Bank", "Git Host"].entries()) {
     const r = await msg("addAccount", { revision, account: { name, secret: secrets.extra[i] } });
-    revision = r.result?.revision ?? revision;
+    if (!r.ok) throw new Error(`seeding "${name}" failed: ${r.error ?? "?"} ${r.reason ?? ""}`);
+    revision = r.result.revision;
   }
 
   // M-popup: touch layout of the popup document (Android platform attribute, 48 px targets,
