@@ -59,6 +59,10 @@ Supported platform: **Firefox for desktop only** (Windows, macOS, Linux; Firefox
 - Trigger is `pull_request`, never `pull_request_target`: workflows from forks run with a
   read-only token and without secrets. Default workflow token permission is read-only.
 - Actions are pinned to commit SHAs; only GitHub-owned actions are allowed.
+- Concurrency: each workflow has its own group per pull request
+  (`<workflow name>-<PR number>`). A newer commit to a pull request cancels only the
+  obsolete run of the same workflow. CI and Android (informational) never cancel each other,
+  and pushes to `main` and manual runs are never cancelled.
 - Fork pull requests from outside contributors need approval before workflows run.
 - `npm run test:browser:os` (real Windows mouse input in the toolbar popup) needs a
   Windows desktop; it runs on the operator machine

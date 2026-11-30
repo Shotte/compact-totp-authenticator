@@ -13,9 +13,12 @@ on:
 permissions:
   contents: read
 
+# One group per workflow and pull request: a newer commit cancels only the obsolete run of the
+# same workflow (CI and Android never share a group). Pushes to main and manual runs are never
+# cancelled, so every main commit keeps complete results.
 concurrency:
-  group: android-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   API_LEVEL: "34"
