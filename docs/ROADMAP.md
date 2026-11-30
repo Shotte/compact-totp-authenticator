@@ -37,12 +37,12 @@ Proposal: [ANDROID-MOBILE-UI-QR.md](ANDROID-MOBILE-UI-QR.md). Status as of 2026-
 
 | # | Sub-item | Status |
 |---|---|---|
-| R1.1-a | Installation and smoke prototype on the emulator (install, setup, account, TOTP, lock/unlock) | in progress (PR #55, CI informational) |
+| R1.1-a | Installation and smoke prototype on the emulator (install, setup, account, TOTP, lock/unlock) | implemented and tested on the emulator: gate PASS in runs 46490510298 and 46491294543. Firefox for Android 160.0.1, Android 14. The touch overlay and the clipboard are NOT_TESTED (phase 2). CI stays informational |
 | R1.1-b | Shared cryptographic core, vault format and security architecture unchanged | constraint; no core change so far |
 | R1.1-c | Desktop Firefox UI unchanged | constraint; no UI change so far |
 | R1.1-d | Measure the real launch path (interactions until a TOTP code is visible) | planned |
 | R1.1-e | Mozilla mobile extension UX recommendations followed | planned (proposal section 2) |
-| R1.1-f | Permissions and browser API limits identified | proposed (proposal section 5); emulator checks planned |
+| R1.1-f | Permissions and browser API limits identified | partly tested: test automation needs geckodriver `--allow-system-access` (automation only). Rest proposed (proposal section 5); emulator checks planned |
 | R1.1-g | QR scan with the device camera; camera only after the user starts scanning | proposed |
 | R1.1-h | QR import from an existing image or screenshot | proposed |
 | R1.1-i | Manual secret entry kept; paste an `otpauth://` URI | proposed (manual entry exists) |

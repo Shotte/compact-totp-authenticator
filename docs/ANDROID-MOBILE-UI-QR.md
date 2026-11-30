@@ -170,8 +170,11 @@ brought to the owner before use.
 
 ## 6. Implementation order (owner decision)
 
-1. **Finish the Android installation and smoke prototype** (in progress, PR #55): install,
-   reach the extension page, setup, account, TOTP check, lock and unlock.
+1. **Finish the Android installation and smoke prototype:** done on the emulator.
+   - Install, extension page, setup, account, TOTP check, session key, lock, unlock and
+     wrong-password refusal all pass.
+   - Gate PASS in runs 46490510298 and 46491294543.
+   - The touch overlay and the clipboard follow in phase 2.
 2. **This proposal:** review and approval by the owner, including the decoder choice.
 3. **Permission and API checks on the emulator:**
    - launch-path measurement (section 2);
