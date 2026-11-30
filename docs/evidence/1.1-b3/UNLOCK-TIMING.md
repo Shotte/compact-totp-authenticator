@@ -39,6 +39,24 @@ Run: GitHub Actions 46520395892 (Android 14 emulator, Firefox for Android 160.0.
   account names.
 - IndexedDB, `localStorage` and the Cache API are empty.
 
+## Desktop cross-check (run 46524359985, Firefox ESR 153.8.0, Linux)
+
+Same instrumentation over RDP (`test/browser/kdf-cache-desktop.mjs`). CTA is installed
+permanently (unsigned, throwaway ESR profile only) so that a real browser restart can be measured.
+
+| Case | PBKDF2 calls | Time |
+|---|---|---|
+| Right password (derived at setup) | 1 × 600,000 | 6 ms |
+| Same wrong password, attempt 1 / 2 / 3 | 1 × 600,000 each | 106 / 4 / 4 ms |
+| Three different wrong passwords | 1 × 600,000 each | 104 / 102 / 103 ms |
+| **After a real browser restart:** first unlock / second unlock | 1 × 600,000 each | **105** / 4 ms |
+| After the restart: the wrong password tried before the restart | 1 × 600,000 | 101 ms (refused) |
+| Page probe: salt A, then n = 1, 2, 4, 8, 16, 32 other salts, then salt A again | – | "again" stays at 0–1 ms for every n |
+| Page probe: salt A, wait 60 s, salt A again | – | 96 ms, then 0 ms |
+| Page probe after the restart: a salt derived before the restart | – | 101 ms, then 0 ms |
+
+Desktop CI derives about 10 times faster than the emulator; the ratios are the same.
+
 ## Findings
 
 1. **Every unlock attempt runs the real derivation**, right or wrong password: exactly one
@@ -57,6 +75,38 @@ Run: GitHub Actions 46520395892 (Android 14 emulator, Firefox for Android 160.0.
 3. **Nothing decrypted or key-like is stored persistently** by CTA (K-store). The cache is
    in-process memory of the browser and ends with the process.
 
+### Confirmed by measurement (Android emulator and desktop ESR)
+- Every attempt runs exactly one PBKDF2-SHA-256 with 600,000 iterations and a 16-byte salt.
+- A repeated derivation with identical inputs returns in 0–20 ms. New inputs always cost the
+  full time.
+- Desktop: **a real browser restart empties the cache.** The first unlock after a restart pays the
+  full cost, and so does any input derived before the restart.
+- Desktop: no entry was lost after 32 other derivations or after 60 s. The capacity is therefore
+  above 32, and no time limit shows within 60 s.
+- Repeated identical wrong passwords: only the first costs the full time; each new wrong
+  password costs it again.
+- Nothing decrypted or key-like is stored by CTA after a lock.
+
+### Inferred, not verified
+- The cache is the PBKDF2 result cache of NSS, Firefox's crypto library. The NSS source was not
+  checked.
+- Its exact capacity and eviction rule are unknown beyond the measurements above.
+- A real restart on Android is not measured. It is expected to behave like desktop (shared
+  crypto library) and is part of the device checklist (G-15 to G-18).
+
+### Repeated wrong passwords
+- **Guessing gains nothing:** every new candidate pays the full PBKDF2 cost. A repeated
+  identical candidate is fast, but it returns the same refusal.
+- **Timing side channel:**
+  - In principle, a short unlock time tells whether a candidate was derived before in this
+    process. That applies to the correct password or to an earlier wrong attempt.
+  - Only code that can send messages to CTA can measure this. That is CTA's own pages; there are
+    no content scripts and no externally connectable pages.
+  - For the correct password the unlock succeeds anyway. The channel therefore reveals nothing
+    an attacker with that access would not learn directly.
+- **Rate limiting:** CTA has none. Each attempt costs one full derivation (100 ms to 1.6 s
+  depending on the device). That is the intended brake against guessing and is unchanged.
+
 ## Assessment
 
 | Aspect | Effect |
@@ -64,7 +114,7 @@ Run: GitHub Actions 46520395892 (Android 14 emulator, Firefox for Android 160.0.
 | Guessing passwords through the UI or messages | Not accelerated: each new guess pays the full PBKDF2 cost. Only a repeated identical guess is fast, and it gives no new information |
 | Offline attack on the stored vault | Unchanged (600,000 iterations, the vault holds only ciphertext) |
 | CTA's lock rule ("lock wipes the session key") | Fulfilled for CTA's own state (K-store). **But after a lock, the browser process may still hold the derived key material of recently used passwords in its crypto cache until the process ends.** An attacker who can read the memory of the running browser could recover it. Such an attacker could usually also capture the password while it is typed |
-| Desktop Firefox | Probably the same, because the crypto library is shared. Not measured here |
+| Desktop Firefox | Measured: the same behaviour (ESR 153.8.0); a real restart empties the cache |
 
 **Not verified on the emulator:**
 - A real Firefox restart: a temporarily installed extension disappears on restart.
@@ -81,5 +131,5 @@ Run: GitHub Actions 46520395892 (Android 14 emulator, Firefox for Android 160.0.
    The next unlock then always derives anew. The old cache entry stays in memory until the process
    ends, so the gain is small. It costs one more full derivation per unlock and an extra write.
    Not recommended without further analysis.
-3. **Measure desktop Firefox** with the same probe before deciding, to confirm the same NSS
-   behaviour there.
+3. ~~Measure desktop Firefox first~~: done (run 46524359985). Same behaviour, and a restart empties
+   the cache.

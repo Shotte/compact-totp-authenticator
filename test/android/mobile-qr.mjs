@@ -11,7 +11,7 @@ import { decodeBase32 } from "../../src/lib/base32.js";
 import { readFileSync } from "node:fs";
 
 // A long German account name (1.1-B3 refinement: full name on touch devices).
-export const LONG_NAME = "Synthetische Organisation mit sehr langem Kontonamen für die Abteilung Rechnungswesen (alice.lang@example.test)";
+export const LONG_NAME = "Synthetische Organisation mit sehr langem Kontonamen für die Abteilung Rechnungswesen"; // 85 of max. 100 characters
 const DE = JSON.parse(readFileSync(new URL("../../src/_locales/de/messages.json", import.meta.url), "utf8"));
 
 const qrcode = createRequire(import.meta.url)("qrcode-generator");
