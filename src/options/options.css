@@ -132,7 +132,14 @@ legend { padding: 0; margin-bottom: 6px; }
 .entry-group > summary h2 { display: inline; margin: 0; }
 .entry-group { margin: 16px 0; }
 :root[data-platform="android"] #manualGroup #formTitle:not([data-mode="edit"]) { display: none; }
-/* Android account table: long names break at word boundaries in a column of at least 9em;
-   the 48 px row buttons wrap to a second line instead of squeezing the name. */
-:root[data-platform="android"] td.name { min-width: 9em; overflow-wrap: break-word; }
-:root[data-platform="android"] td.actions { white-space: normal; }
+/* Android account table: each account is a block with the name (and website) on full width and
+   the four 48 px buttons in one line below, so long names wrap at words and rows stay compact.
+   The column headers stay available to screen readers. */
+:root[data-platform="android"] #accounts thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+:root[data-platform="android"] #accounts tr { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; padding: 8px 0; border-bottom: 1px solid var(--line); }
+:root[data-platform="android"] #accounts td { border: 0; padding: 0 6px; }
+:root[data-platform="android"] #accounts td.name { flex: 1 1 100%; overflow-wrap: break-word; }
+:root[data-platform="android"] #accounts td.site { flex: 1 1 100%; }
+:root[data-platform="android"] #accounts td.site:empty, :root[data-platform="android"] #accounts td.type { display: none; }
+:root[data-platform="android"] #accounts td.actions { flex: 1 1 100%; width: auto; text-align: left; white-space: nowrap; }
+:root[data-platform="android"] #accounts td.actions button:first-child { margin-left: 0; }

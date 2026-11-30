@@ -121,12 +121,14 @@ export async function mobileQrChecks(h) {
     const words = Math.max(...${JSON.stringify(LONG_NAME)}.split(" ").map((w) => w.length));
     const probe = document.createElement("span"); probe.textContent = "Rechnungswesen"; cell.append(probe);
     const longestWordPx = probe.getBoundingClientRect().width; probe.remove();
+    const tops = [...cell.closest("tr").querySelectorAll("td.actions button")].map((x) => Math.round(x.getBoundingClientRect().top));
     return { found: true, cellWidth: Math.round(cell.getBoundingClientRect().width), longestWordPx: Math.round(longestWordPx), longestWordChars: words,
+      buttonsOneLine: tops.length === 4 && Math.max(...tops) - Math.min(...tops) <= 2,
       overflowX: document.documentElement.scrollWidth > innerWidth };
   })())`);
   await screenshot(ctx, "mobile-options-long-name.png");
-  record("M-table", "account table on Android: the long name's column is wide enough for its longest word (no letter-by-letter wrapping), no horizontal scrolling",
-    table.found && table.cellWidth >= table.longestWordPx && !table.overflowX, table);
+  record("M-table", "account table on Android: the long name wraps at words on full width, the four buttons stay in one line, no horizontal scrolling",
+    table.found && table.cellWidth >= table.longestWordPx && table.buttonsOneLine && !table.overflowX, table);
 
   // Q-sections: "Import QR code" open and "Add account manually" closed by default; collapsing
   // keeps typed form values; summaries are keyboard-focusable.
