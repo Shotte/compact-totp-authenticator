@@ -56,11 +56,22 @@ jobs:
           "$ANDROID_HOME/emulator/emulator" -version | head -1
       - name: Start the emulator
         run: |
+          # Explicit AVD location for avdmanager and the emulator (first run failed: "Unknown AVD name").
+          export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
+          echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
           echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n cta -k "$SYSTEM_IMAGE" -d pixel_6 --force
+          "$ANDROID_HOME/emulator/emulator" -list-avds | tee avds.txt
+          grep -qx cta avds.txt || { echo "AVD cta was not created"; exit 1; }
           nohup "$ANDROID_HOME/emulator/emulator" -avd cta -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back none > emulator.log 2>&1 &
-          adb wait-for-device
-          for i in $(seq 1 120); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && break; sleep 5; done
-          adb shell getprop sys.boot_completed
+          EMU=$!
+          # Every wait is bounded and fails fast if the emulator process has died.
+          timeout 300 adb wait-for-device || { echo "no device within 5 min"; tail -50 emulator.log; exit 1; }
+          for i in $(seq 1 120); do
+            kill -0 "$EMU" 2>/dev/null || { echo "emulator exited"; tail -50 emulator.log; exit 1; }
+            [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '')" = "1" ] && break
+            sleep 5
+          done
+          [ "$(adb shell getprop sys.boot_completed | tr -d '')" = "1" ] || { echo "boot not completed within 10 min"; tail -50 emulator.log; exit 1; }
           adb shell settings put global window_animation_scale 0
           adb shell settings put global transition_animation_scale 0
           adb shell settings put global animator_duration_scale 0
@@ -86,7 +97,7 @@ jobs:
         if: always()
         run: |
           mkdir -p android-results
-          cp emulator.log fenix.sha256 fenix-signature.txt android-results/ 2>/dev/null || true
+          cp emulator.log avds.txt fenix.sha256 fenix-signature.txt android-results/ 2>/dev/null || true
           adb exec-out screencap -p > android-results/screen-final.png 2>/dev/null || true
       - name: Upload results
         if: always()
