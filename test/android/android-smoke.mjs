@@ -219,6 +219,9 @@ try {
   const created = await (await fetch("http://127.0.0.1:4444/session", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ capabilities: { alwaysMatch: {
     webSocketUrl: true,
     "moz:firefoxOptions": { androidPackage: PKG, androidDeviceSerial: SERIAL,
+      // Same as the desktop suite (test/browser/bidi.mjs): BiDi evaluation in extension pages needs
+      // it (run 11: "System access is required"). Automation-only, disposable emulator profile.
+      env: { MOZ_REMOTE_ALLOW_SYSTEM_ACCESS: "1" },
       prefs: { "extensions.webextensions.uuids": JSON.stringify({ [EXT_ID]: UUID }),
         // test profile only: enables the remote-debugging socket (fallback route to the extension page)
         "devtools.debugger.remote-enabled": true, "devtools.debugger.prompt-connection": false } },
