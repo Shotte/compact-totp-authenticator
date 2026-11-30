@@ -1,9 +1,17 @@
 # CI gates and branch protection
 
-`main` uses classic branch protection. On 2026-11-30 the only required status check is
-`test`. The Firefox regression suite, the 1.0.0 → current update test and the Chromium checks
-run on every pull request, but **they do not block a merge yet**. Changing that is a GitHub
-setting that only the owner can make.
+`main` uses classic branch protection. **Since 2026-11-30 (owner approval) nine checks are
+required:** `test`, both `unit` jobs, the five Firefox `browser` jobs (including the update test
+from `v1.0.0`) and `chromium (windows-latest, chrome)`. All other protection settings were read
+back and are unchanged: admins enforced, a pull request required (0 reviews), no force pushes, no
+deletions.
+
+**Edge is not required yet.** On commit `5b37bdc`, 3 of 4 Edge runs passed (12/12 and 34 PASS);
+the fourth hung in the functional suite until the 30-minute job limit. Since then:
+- every DevTools call has a 90-second deadline;
+- each run has a watchdog (15 or 25 minutes) that writes an ERROR result instead of hanging.
+
+Edge becomes required once it has been stable over several runs with these guards.
 
 ## Checks to make mandatory
 

@@ -142,6 +142,18 @@ const clearDownloads = () => { for (const f of readdirSync(DL)) rmSync(join(DL, 
 const SECRETS = () => [...syntheticAccounts(25), ...exportRoundTripAccounts()].map((a) => a.secret);
 const leaks = (text) => SECRETS().filter((s) => text.includes(s));
 
+// Watchdog: the whole run must finish within 15 minutes; otherwise the results so far are
+// written with an ERROR and the process exits with 1 (never a silent hang).
+const watchdog = setTimeout(() => {
+  results.checks.push({ id: "ERR", name: "harness watchdog", verdict: "ERROR", details: { message: "run exceeded 15 minutes" } });
+  results.finishedAt = new Date().toISOString();
+  mkdirSync(OUT, { recursive: true });
+  writeFileSync(join(OUT, `chromium-suite-watchdog-${Date.now()}.json`), JSON.stringify(results, null, 2) + "\n");
+  console.log("ERROR harness watchdog: run exceeded 15 minutes");
+  try { br?.proc?.kill(); } catch { /* gone */ }
+  process.exit(1);
+}, 15 * 60_000);
+watchdog.unref();
 try {
   br = await launchChromium({ browser: BROWSER, extensionDir: EXT, port: PORT });
   results.browser = br.version;

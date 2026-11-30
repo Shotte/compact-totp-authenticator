@@ -106,6 +106,18 @@ async function newOptionsPage() {
   throw new Error("options page not available");
 }
 
+// Watchdog: the whole run must finish within 25 minutes; otherwise the results so far are
+// written with an ERROR and the process exits with 1 (never a silent hang).
+const watchdog = setTimeout(() => {
+  results.checks.push({ id: "ERR", name: "harness watchdog", verdict: "ERROR", details: { message: "run exceeded 25 minutes" } });
+  results.finishedAt = new Date().toISOString();
+  mkdirSync(OUT, { recursive: true });
+  writeFileSync(join(OUT, `chromium-check-watchdog-${Date.now()}.json`), JSON.stringify(results, null, 2) + "\n");
+  console.log("ERROR harness watchdog: run exceeded 25 minutes");
+  try { br?.proc?.kill(); } catch { /* gone */ }
+  process.exit(1);
+}, 25 * 60_000);
+watchdog.unref();
 try {
   await newOptionsPage();
   // Setup with three synthetic accounts; then lock so the popup starts locked.
