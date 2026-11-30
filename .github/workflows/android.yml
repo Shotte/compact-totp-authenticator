@@ -94,7 +94,14 @@ jobs:
           echo "${GECKODRIVER_SHA256}  gd.tgz" | sha256sum -c -
           tar -xzf gd.tgz && echo "GECKODRIVER=$PWD/geckodriver" >> "$GITHUB_ENV"
       - name: Android smoke test
-        run: node test/android/android-smoke.mjs
+        run: |
+          # geckodriver pushes its profile/config and changes file ownership on the device; the plain
+          # adb shell may not (run 46466771221: "adb error: fchown failed: Operation not permitted").
+          # The userdebug emulator image allows a root adb daemon; emulator only, never a real device.
+          adb root
+          timeout 120 adb wait-for-device
+          adb shell id
+          node test/android/android-smoke.mjs
       - name: Collect diagnostics
         if: always()
         run: |
