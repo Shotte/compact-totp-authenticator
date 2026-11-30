@@ -17,6 +17,9 @@ deliberately not recorded here.
 
 ## Results ([vm-e0b4abb/](vm-e0b4abb/))
 
+Only the `environment.label` field of the copied result files was edited, to remove the host ID.
+The check results are unchanged.
+
 | Run | Result |
 |---|---|
 | Session-key checks, `--quick` | **8 PASS, 0 FAIL**; gate PASS. NOT_TESTED: P2, P4, P5 (skipped by `--quick`) and P9 (reload: harness limit, supplementary) |

@@ -2,7 +2,7 @@
   "startedAt": "2026-11-30T15:56:36.162Z",
   "environment": {
     "kind": "local",
-    "label": "VM 8032 via SSH as cta-test (session 0, no interactive desktop)",
+    "label": "test VM via SSH as the dedicated test account (session 0, no interactive desktop) [host ID redacted]",
     "isolated": false,
     "note": "local GUI run: mouse clicks or focus changes on this desktop can affect it; not used as unattended regression evidence"
   },
