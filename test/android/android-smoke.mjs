@@ -61,9 +61,11 @@ const w = spawnSync(process.execPath, [join(root, "node_modules/web-ext/bin/web-
 if (w.status !== 0) throw new Error("web-ext build failed: " + (w.stderr || w.stdout));
 const xpiB64 = readFileSync(join(xpiDir, "cta-android.zip")).toString("base64");
 
-// geckodriver + BiDi
+// geckodriver + BiDi. --allow-system-access: BiDi evaluation in extension pages needs it (run 11:
+// "System access is required"; run 12: not settable as a capability). The desktop suite sets the
+// same through MOZ_REMOTE_ALLOW_SYSTEM_ACCESS (test/browser/bidi.mjs). Automation only, emulator profile.
 const gdLog = [];
-const gd = spawn(GD, ["--port", "4444", "--websocket-port", "9222", "--allow-hosts", "127.0.0.1", "localhost"], { stdio: ["ignore", "pipe", "pipe"] });
+const gd = spawn(GD, ["--port", "4444", "--websocket-port", "9222", "--allow-hosts", "127.0.0.1", "localhost", "--allow-system-access"], { stdio: ["ignore", "pipe", "pipe"] });
 gd.stdout.on("data", (d) => gdLog.push(d.toString())); gd.stderr.on("data", (d) => gdLog.push(d.toString()));
 let ws, nextId = 0; const pending = new Map();
 const call = (method, params = {}) => new Promise((res, rej) => {
@@ -219,9 +221,6 @@ try {
   const created = await (await fetch("http://127.0.0.1:4444/session", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ capabilities: { alwaysMatch: {
     webSocketUrl: true,
     "moz:firefoxOptions": { androidPackage: PKG, androidDeviceSerial: SERIAL,
-      // Same as the desktop suite (test/browser/bidi.mjs): BiDi evaluation in extension pages needs
-      // it (run 11: "System access is required"). Automation-only, disposable emulator profile.
-      env: { MOZ_REMOTE_ALLOW_SYSTEM_ACCESS: "1" },
       prefs: { "extensions.webextensions.uuids": JSON.stringify({ [EXT_ID]: UUID }),
         // test profile only: enables the remote-debugging socket (fallback route to the extension page)
         "devtools.debugger.remote-enabled": true, "devtools.debugger.prompt-connection": false } },
