@@ -104,7 +104,9 @@ function finish() {
 // "Set as default browser", "Sign in" or "Allow"). "Continue" accepts the first-run screen of the
 // disposable test profile (terms-of-use notice, run 7); the emulator holds synthetic data only.
 const DISMISS = ["OK", "Okay", "Got it", "Not now", "Skip", "Maybe later", "No thanks", "Close", "Dismiss", "Don't allow", "Don’t allow", "Continue without signing in", "Continue", "Cancel"];
-const same = (n, labels) => labels.some((d) => n.text.trim().toLowerCase() === d.toLowerCase() || n.desc.trim().toLowerCase() === d.toLowerCase());
+// A label is an exact text (case-insensitive) or a RegExp tested against text and description.
+const same = (n, labels) => labels.some((d) => d instanceof RegExp ? d.test(n.text) || d.test(n.desc)
+  : n.text.trim().toLowerCase() === d.toLowerCase() || n.desc.trim().toLowerCase() === d.toLowerCase());
 const tapNode = (n) => { const [x1, y1, x2, y2] = n.bounds.match(/\d+/g).map(Number); adb("shell", "input", "tap", String(Math.round((x1 + x2) / 2)), String(Math.round((y1 + y2) / 2))); };
 let dumpNo = 0;
 const saveDump = (label) => { try { writeFileSync(join(OUT, `ui-${++dumpNo}-${label}.xml`), adb("shell", "cat", "/sdcard/cta-ui.xml")); } catch { /* diagnostics only */ } };
@@ -360,7 +362,7 @@ try {
     await call("browsingContext.navigate", { context: page.context, url: "https://example.com/", wait: "complete" }).catch(() => {});
     await call("browsingContext.activate", { context: page.context }).catch(() => {});
     await sleep(1500);
-    for (const [labels, stage, scrolls] of [[["More options", "Menu", "Main menu"], "open the browser menu", 0], [["Extensions", "Add-ons"], "open Extensions", 2], [["Compact TOTP Authenticator"], "open CTA", 3]]) {
+    for (const [labels, stage, scrolls] of [[["More options", "Menu", "Main menu"], "open the browser menu", 0], [[/^Extensions/, "Add-ons"], "open Extensions", 2], [["Compact TOTP Authenticator"], "open CTA", 3]]) {
       const r = await tapLabel(labels, stage, scrolls); taps.push(r);
       if (r.notFound) break;
       uiNodes(); saveDump(`launch-${taps.length}`); // UI tree after each step, to find the popup entry
