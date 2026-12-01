@@ -92,8 +92,10 @@ export async function mobileQrChecks(h) {
       row.dispatchEvent(new PointerEvent("pointerup", opts));
       row.click();
       await new Promise((res) => setTimeout(res, 200));
-      return { truncatedBefore: truncated, expanded: row.dataset.expanded === "1", fullyVisible: name.scrollWidth <= name.clientWidth + 1,
-        announced: document.getElementById("announce").textContent, copied: row.dataset.copied ?? null };
+      // The list is redrawn when the codes refresh (every 30 s); read the row again (run 46771942662).
+      const now = [...document.querySelectorAll("#list .row")].find((b) => b.title === ${JSON.stringify(LONG_NAME)}), nowName = now.querySelector(".name");
+      return { truncatedBefore: truncated, expanded: now.dataset.expanded === "1", fullyVisible: nowName.scrollWidth <= nowName.clientWidth + 1,
+        announced: document.getElementById("announce").textContent, copied: now.dataset.copied ?? null };
     })()`);
     await screenshot(popCtx, "mobile-popup-long-name.png");
     record("M-longname", "long press on a long account name: the row expands to the full name, the name is announced, nothing is copied",
