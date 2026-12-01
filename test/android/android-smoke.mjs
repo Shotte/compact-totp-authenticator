@@ -15,6 +15,7 @@ import { rdpConnect } from "./rdp.mjs";
 import { mobileQrChecks, noSecretsIn, LONG_NAME } from "./mobile-qr.mjs";
 import { kdfProbe } from "./kdf-probe.mjs";
 import { liveCameraProbe } from "./live-camera-probe.mjs";
+import { startScanPage, screenScanCheck, SCAN_PAGE_URL } from "./screen-scan.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const GD = process.env.GECKODRIVER ?? "geckodriver";
@@ -28,7 +29,9 @@ const PW = "Synthetic-Android-Master-2026";
 // Synthetic secrets of this run: checked against logs and results at the end (Q-nolog).
 const SECRETS = { qr: [21, 22, 23, 24].map(syntheticSecret), extra: [11, 12, 13, 14].map(syntheticSecret) };
 const SEALED_SECRET = syntheticSecret(31);
-const ALL_SECRETS = [syntheticSecret(1), ...SECRETS.qr, ...SECRETS.extra, SEALED_SECRET, PW, "Synthetic-Sealed-Outside-2026"];
+const SCREEN_SECRET = syntheticSecret(41);
+const scanPage = await startScanPage(SCREEN_SECRET); // local synthetic QR page for the screen-scan and launch-path checks
+const ALL_SECRETS = [SCREEN_SECRET, syntheticSecret(1), ...SECRETS.qr, ...SECRETS.extra, SEALED_SECRET, PW, "Synthetic-Sealed-Outside-2026"];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 mkdirSync(OUT, { recursive: true });
 
@@ -372,7 +375,7 @@ try {
     // Run 46499053847: from the home screen "Extensions" opens the add-on manager. Extension
     // actions are offered on a web page, so the path starts on one (synthetic public test page).
     const page = await call("browsingContext.create", { type: "tab" });
-    await call("browsingContext.navigate", { context: page.context, url: "https://example.com/", wait: "complete" }).catch(() => {});
+    await call("browsingContext.navigate", { context: page.context, url: SCAN_PAGE_URL, wait: "complete" }).catch(() => {}); // local page (no external network)
     await call("browsingContext.activate", { context: page.context }).catch(() => {});
     await sleep(1500);
     for (const [labels, stage, scrolls] of [[["More options", "Menu", "Main menu"], "open the browser menu", 0], [[/^Extensions /, "Add-ons"], "open Extensions", 2], [["Compact TOTP Authenticator"], "open CTA", 3]]) {
@@ -430,18 +433,28 @@ try {
       // itself is not read (no extra permission or service access).
       results.checks.push({ id: "A-clipboard-write", name: "Android clipboard preview window appeared after the tap", verdict: "INFO", details: { before: clipBefore, after: clipAfter } });
       console.log(`INFO       A-clipboard-write preview window before ${clipBefore}, after ${clipAfter}`);
+      // S-capture: screen-region scan from the same real overlay (activeTab of a real tap).
+      await sleep(3000);
+      try { await screenScanCheck({ call, evalIn, record, notTested, info, sleep, uiNodes, tapNode, shot, ctx, BASE }); }
+      catch (e) { results.checks.push({ id: "S-capture", name: "screen-region scan", verdict: "ERROR", details: { message: e.message } }); }
     }
   } catch (e) { results.checks.push({ id: "A-launch", name: "launch path", verdict: "INFO", details: { error: e.message } }); }
   if (!results.checks.some((c) => c.id === "A-touch")) notTested("A-touch", "one tap on a row of the real popup overlay copies its code", "launch path failed");
   // Live camera feasibility (R1.1-g2): INFO only.
-  try { await liveCameraProbe({ call, evalIn, info, adb, sleep, uiNodes, tapNode, shot, PKG, BASE }); }
-  catch (e) { info("L-gum", "live camera probe", { error: e.message }); }
+  // A: as shipped (Firefox has no Android camera permission yet). B: counter-check with the Android
+  // camera permission granted to Firefox (test emulator only), to separate an Android-level block
+  // from Firefox not prompting for extension pages.
+  try { await liveCameraProbe({ call, evalIn, info, adb, sleep, uiNodes, tapNode, shot, PKG, BASE, label: "A" }); }
+  catch (e) { info("L-gum-A", "live camera probe A", { error: e.message }); }
+  try { adb("shell", "pm", "grant", PKG, "android.permission.CAMERA"); await liveCameraProbe({ call, evalIn, info, adb, sleep, uiNodes, tapNode, shot, PKG, BASE, label: "B" }); }
+  catch (e) { info("L-gum-B", "live camera probe B", { error: e.message }); }
   notTested("A-clipboard", "click-to-copy into the Android clipboard", "reading the Android clipboard needs adb/service access (phase 2)");
 } catch (e) {
   results.checks.push({ id: "ERR", name: "harness error", verdict: "ERROR", details: { message: e.message } });
   console.log("ERROR", e.message);
 } finally {
   shot("final");
+  try { scanPage.close(); } catch { /* gone */ }
   let logcat = "";
   try { logcat = adb("logcat", "-d", "-t", "5000"); } catch { /* optional */ }
   const leaks = noSecretsIn([logcat, gdLog.join(""), JSON.stringify(results)], ALL_SECRETS);

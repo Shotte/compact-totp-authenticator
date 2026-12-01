@@ -130,20 +130,28 @@ async function screenFromCapture(image) {
 const CAP_TEXT = { available: "scanCapAvailable", unknown: "scanCapUnknown", unavailable: "scanCapUnavailable",
   denied: "scanCapDenied", restricted: "scanCapRestricted", failed: "scanCapFailed" };
 
+// Media device queries wait for a focused document (CI run 46625418231: an inactive window left
+// the list empty). Image, link and screen are shown at once; the camera state has a deadline and
+// falls back to "unknown" (the browser then asks when a scan starts).
+const within = (promise, ms, fallback) => Promise.race([promise, new Promise((r) => setTimeout(() => r(fallback), ms))]);
+
 export async function showCapabilities() {
-  const s = deps.getSettings();
-  const camera = await cameraCapability(s.scanCameraDenied);
-  const screen = deps.screenApi ? "restricted" : "unavailable"; // possible only from the popup on the page
   const text = (state) => deps.t(CAP_TEXT[state]);
-  $("capCamera").textContent = text(camera);
-  $("capScreen").textContent = deps.screenApi ? deps.t("scanCapScreenPopup") : text(screen);
-  $("capImage").textContent = text("available");
-  $("capLink").textContent = text("available");
-  $("scanRetryCamera").hidden = camera !== "denied";
-  $("qrLiveState").textContent = camera === "available" || camera === "unknown" ? "" : text(camera);
-  $("qrScreenState").textContent = deps.screenApi ? deps.t("scanCapScreenPopup") : text("unavailable");
-  document.body.dataset.cameraCapability = camera;
-  await fillCameras(s.scanCameraId);
+  try {
+    const s = deps.getSettings();
+    $("capScreen").textContent = deps.screenApi ? deps.t("scanCapScreenPopup") : text("unavailable");
+    $("capImage").textContent = text("available");
+    $("capLink").textContent = text("available");
+    $("qrScreenState").textContent = deps.screenApi ? deps.t("scanCapScreenPopup") : text("unavailable");
+    const camera = await within(cameraCapability(s.scanCameraDenied), 2500, "unknown");
+    $("capCamera").textContent = text(camera);
+    $("scanRetryCamera").hidden = camera !== "denied";
+    $("qrLiveState").textContent = camera === "available" || camera === "unknown" ? "" : text(camera);
+    document.body.dataset.cameraCapability = camera;
+    await within(fillCameras(s.scanCameraId), 2500, undefined);
+  } catch (e) {
+    document.body.dataset.capError = e?.name ?? "Error"; // diagnosis for the tests; no secret involved
+  }
 }
 
 async function fillCameras(selected) {

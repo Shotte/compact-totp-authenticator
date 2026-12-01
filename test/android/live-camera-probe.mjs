@@ -15,7 +15,7 @@ export async function liveCameraProbe(h) {
   // Media APIs wait for a focused document; browsingContext.activate does not bring a tab to the
   // front on Android. Use the foreground tab (the web page from A-launch) and load the options page there.
   const { contexts } = await call("browsingContext.getTree", {});
-  const fg = contexts.find((c) => c.url.startsWith("https://example.com")) ?? contexts.at(-1);
+  const fg = [...contexts].reverse().find((c) => c.url.startsWith("http://10.0.2.2") || c.url.includes("/options/options.html")) ?? contexts.at(-1);
   await call("browsingContext.navigate", { context: fg.context, url: BASE + "options/options.html", wait: "complete" });
   await sleep(1000);
   shot("live-camera-page");
@@ -56,8 +56,8 @@ export async function liveCameraProbe(h) {
       return { width: w, height: h, distinctColours: distinct }; })()`, "read frames");
   }
   const outcome = { androidCameraPermissionBefore: androidCamera, before, prompts, result: lp, frames };
-  info("L-gum", "live camera: getUserMedia from an extension page on Firefox for Android (emulated back camera)", outcome);
+  info(h.label ? `L-gum-${h.label}` : "L-gum", `live camera: getUserMedia from an extension page on Firefox for Android (emulated back camera)${h.label ? `, ${h.label}` : ""}`, outcome);
   // Feasibility finding, not a product check: INFO only, so a Firefox limitation never fails the gate.
   const usable = lp.state === "granted" && !!frames?.width && frames.distinctColours > 1;
-  info("L-stream", "live camera stream usable in an extension page (granted and delivering frames)", { usable, state: lp.state, reason: lp.state === "pending" ? "no answer within 15 s (no prompt resolved the request)" : lp.name ?? null });
+  info(h.label ? `L-stream-${h.label}` : "L-stream", "live camera stream usable in an extension page (granted and delivering frames)", { usable, state: lp.state, reason: lp.state === "pending" ? "no answer within 15 s (no prompt resolved the request)" : lp.name ?? null });
 }

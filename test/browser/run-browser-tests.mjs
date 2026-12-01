@@ -2264,10 +2264,11 @@ try {
     // gesture (must fail visibly; no capture tab opens).
     {
       await clickAt(opt, "#tab-scanner");
+      await waitFor(opt, "!!document.getElementById('capImage').textContent && !!document.body.dataset.cameraCapability", 6000);
       const caps = () => evalJson(opt, `async () => ({ selected: document.getElementById("tab-scanner").getAttribute("aria-selected"),
         camera: document.getElementById("capCamera").textContent, screen: document.getElementById("capScreen").textContent,
         image: document.getElementById("capImage").textContent, retryHidden: document.getElementById("scanRetryCamera").hidden,
-        cameraState: document.body.dataset.cameraCapability ?? null })`);
+        cameraState: document.body.dataset.cameraCapability ?? null, capError: document.body.dataset.capError ?? null, focused: document.hasFocus() })`);
       const c1 = await caps();
       const before = await evalJson(opt, `async () => (await browser.storage.local.get("settings")).settings ?? {}`);
       await evalJson(opt, `async () => { const r = document.querySelector('input[name="scanMethod"][value="ask"]'); r.click(); }`);

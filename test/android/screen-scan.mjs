@@ -1,0 +1,71 @@
+// Screen-region QR scan on Firefox for Android with a real tap (1.1). A local page with a
+// synthetic QR code is served to the emulator (host 10.0.2.2); the test opens CTA's popup
+// overlay on it through the browser menu, taps "Scan QR code" (preference: screen capture),
+// and checks that the background captured the tab (activeTab of the real gesture), the options
+// page shows the capture overlay, "Scan whole capture" decodes it and the masked preview opens.
+// Synthetic data only; the capture never leaves page memory.
+import { createServer } from "node:http";
+import { createRequire } from "node:module";
+
+const qrcode = createRequire(import.meta.url)("qrcode-generator");
+export const SCAN_PAGE_PORT = 8765;
+export const SCAN_PAGE_URL = `http://10.0.2.2:${SCAN_PAGE_PORT}/qr.html`; // the host as seen from the emulator
+
+// Serves one page: a large synthetic QR code (GIF data URL, no external resources).
+export function startScanPage(secret) {
+  const q = qrcode(0, "M");
+  q.addData(`otpauth://totp/Screen%20Scan:android%40example.test?secret=${secret}&issuer=Screen%20Scan`);
+  q.make();
+  const html = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Synthetic QR</title>
+<body style="margin:0;background:#fff;display:flex;justify-content:center;padding-top:40px"><img alt="synthetic QR" src="${q.createDataURL(8, 4)}" style="width:300px;image-rendering:pixelated"></body>`;
+  const server = createServer((req, res) => {
+    if (req.url !== "/qr.html") { res.statusCode = 404; res.end(); return; }
+    res.setHeader("content-type", "text/html; charset=utf-8");
+    res.end(html);
+  });
+  return new Promise((resolve) => server.listen(SCAN_PAGE_PORT, "0.0.0.0", () => resolve(server)));
+}
+
+export async function screenScanCheck(h) {
+  const { call, evalIn, record, notTested, info, sleep, uiNodes, tapNode, shot, ctx, BASE } = h;
+  // Preference "screen" so that the scan button takes the screen capture directly.
+  await evalIn(ctx, `browser.storage.local.get("settings").then(({ settings }) => browser.storage.local.set({ settings: { ...(settings ?? {}), scanMethod: "screen" } })).then(() => true)`);
+  const scanBtn = uiNodes().find((n) => n.text === "Scan QR code" || n.desc === "Scan QR code");
+  if (!scanBtn) { notTested("S-capture", "screen-region scan from the real overlay", "scan button not found in the overlay"); return; }
+  const before = new Set((await call("browsingContext.getTree", {})).contexts.map((c) => c.context));
+  tapNode(scanBtn);
+  let page = null;
+  for (let i = 0; i < 40 && !page; i++) {
+    await sleep(250);
+    page = (await call("browsingContext.getTree", {})).contexts.find((c) => !before.has(c.context) && c.url.startsWith(BASE + "options/options.html"))?.context ?? null;
+  }
+  if (!page) {
+    // The popup may report a refusal instead (e.g. no capture API or no grant): record it.
+    const msg = uiNodes().map((n) => n.text).find((t) => /cannot be captured|does not offer screen capture|kann nicht erfasst|bietet keinen/i.test(t)) ?? null;
+    shot("screen-scan-no-page");
+    info("S-capture-refused", "screen capture from the overlay did not open the capture page", { popupMessage: msg });
+    notTested("S-capture", "screen-region scan from the real overlay", msg ? `refused by the browser: ${msg}` : "no capture page opened");
+    return;
+  }
+  let overlay = null;
+  for (let i = 0; i < 40; i++) {
+    overlay = await evalIn(page, `Promise.resolve({ shown: !document.getElementById("captureOverlay").hidden, width: document.getElementById("captureImage").naturalWidth, height: document.getElementById("captureImage").naturalHeight, status: document.getElementById("qrStatus").textContent, state: document.body.dataset.state ?? null })`).catch(() => null);
+    if (overlay?.shown && overlay.width) break;
+    await sleep(250);
+  }
+  shot("screen-scan-overlay");
+  if (!overlay?.shown) { record("S-capture", "screen-region scan from the real overlay: capture page shows the frozen capture", false, overlay ?? {}); return; }
+  await evalIn(page, `Promise.resolve(document.getElementById("captureWhole").click()).then(() => true)`);
+  let preview = null;
+  for (let i = 0; i < 20; i++) {
+    preview = await evalIn(page, `Promise.resolve({ preview: !document.getElementById("qrPreview").hidden, name: document.getElementById("qrName").value, masked: !/[A-Z2-7]{4}/.test(document.getElementById("qrSecretValue").textContent), overlayHidden: document.getElementById("captureOverlay").hidden, imageGone: !document.getElementById("captureImage").getAttribute("src") })`);
+    if (preview.preview) break;
+    await sleep(250);
+  }
+  shot("screen-scan-preview");
+  record("S-capture", "screen-region scan on Firefox for Android from the real overlay tap: tab captured (activeTab), frozen capture shown, decoded offline, masked preview, capture removed from the page",
+    overlay.width > 0 && preview.preview && preview.name === "Screen Scan (android@example.test)" && preview.masked && preview.overlayHidden && preview.imageGone,
+    { capture: { width: overlay.width, height: overlay.height }, preview });
+  await evalIn(page, `Promise.resolve(document.getElementById("qrCancel").click()).then(() => true)`).catch(() => {});
+  await evalIn(ctx, `browser.storage.local.get("settings").then(({ settings }) => browser.storage.local.set({ settings: { ...(settings ?? {}), scanMethod: "auto" } })).then(() => true)`).catch(() => {});
+}
