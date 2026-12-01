@@ -76,7 +76,7 @@ export async function scanRoutes(h) {
     leftFirefox(routes.qrChoose) && DOCS.test(routes.qrChoose.activity) && !imageOffersCamera, routes.qrChoose);
 
   // Real picker: the device test card (PNG, both codes on one picture) and a photo-like JPEG.
-  if (label !== "nocam") return; // once is enough; the picker does not depend on the camera grant
+  if (label !== "cam") return; // as on the device: Firefox holds the camera permission
   const jpeg = await evalIn(ctx, `(async () => {
     const png = await (await fetch("data:image/png;base64,${readFileSync(CARD).toString("base64")}")).blob();
     const bmp = await createImageBitmap(png), c = new OffscreenCanvas(3000, 4000), g = c.getContext("2d");
@@ -105,8 +105,8 @@ export async function scanRoutes(h) {
       const roots = nodes.find((n) => n.desc === "Show roots");
       const downloads = nodes.find((n) => /^Downloads?$/.test(n.text));
       const pick = i === 0 && files ? files : downloads ?? roots;
-      if (!pick) break;
-      tapNode(pick); steps.push(`tapped ${pick.text || pick.desc}`);
+      if (!pick) { steps.push({ stuck: top(), offers: texts() }); break; }
+      tapNode(pick); steps.push(`tapped ${pick.text || pick.desc} in ${top()}`);
       await sleep(1500);
     }
     shot(`picker-${want}`);

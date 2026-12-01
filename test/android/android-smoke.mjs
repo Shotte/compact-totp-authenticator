@@ -455,11 +455,13 @@ try {
   catch (e) { results.checks.push({ id: "R-nocam", name: "scan routes", verdict: "ERROR", details: { message: e.message } }); }
   try { await liveCameraProbe({ call, evalIn, info, adb, sleep, uiNodes, tapNode, shot, PKG, BASE, label: "A" }); }
   catch (e) { info("L-gum-A", "live camera probe A", { error: e.message }); }
-  try { adb("shell", "pm", "grant", PKG, "android.permission.CAMERA"); await liveCameraProbe({ call, evalIn, info, adb, sleep, uiNodes, tapNode, shot, PKG, BASE, label: "B" }); }
-  catch (e) { info("L-gum-B", "live camera probe B", { error: e.message }); }
-  // The same routes with the Android camera permission granted to Firefox (as on most phones).
+  adb("shell", "pm", "grant", PKG, "android.permission.CAMERA");
+  // The same routes with the Android camera permission granted to Firefox (as on most phones),
+  // before probe B (run 46655985371: BiDi stopped answering after probe B).
   try { await scanRoutes({ ...routeHelpers, label: "cam" }); }
   catch (e) { results.checks.push({ id: "R-cam", name: "scan routes", verdict: "ERROR", details: { message: e.message } }); }
+  try { await liveCameraProbe({ call, evalIn, info, adb, sleep, uiNodes, tapNode, shot, PKG, BASE, label: "B" }); }
+  catch (e) { info("L-gum-B", "live camera probe B", { error: e.message }); }
   notTested("A-clipboard", "click-to-copy into the Android clipboard", "reading the Android clipboard needs adb/service access (phase 2)");
 } catch (e) {
   results.checks.push({ id: "ERR", name: "harness error", verdict: "ERROR", details: { message: e.message } });
