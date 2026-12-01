@@ -144,7 +144,9 @@ function shot(label) {
   try { const r = spawnSync("adb", ["-s", SERIAL, "exec-out", "screencap", "-p"], { maxBuffer: 64 * 1024 * 1024, timeout: 60_000 }); if (r.stdout?.length) writeFileSync(join(OUT, `screen-${String(++shotNo).padStart(2, "0")}-${label}.png`), r.stdout); } catch { /* diagnostics only */ }
 }
 function uiNodes() {
-  adb("shell", "uiautomator", "dump", "/sdcard/cta-ui.xml");
+  // Bounded on the device: a dump that waits for an idle screen (document picker) wedged adb and
+  // with it the BiDi forward (run 46672466858: logcat and screencap empty, getTree no answer).
+  adb("shell", "rm -f /sdcard/cta-ui.xml; timeout 15 uiautomator dump /sdcard/cta-ui.xml >/dev/null 2>&1 || pkill -f uiautomator");
   const xml = adb("shell", "cat", "/sdcard/cta-ui.xml");
   const attr = (n, a) => { const i = n.indexOf(` ${a}="`); return i < 0 ? "" : n.slice(i + a.length + 3, n.indexOf('"', i + a.length + 3)); };
   return [...xml.matchAll(/<node [^>]*>/g)].map(([n]) => ({ text: attr(n, "text"), desc: attr(n, "content-desc"), id: attr(n, "resource-id"), cls: attr(n, "class"), bounds: attr(n, "bounds"), clickable: attr(n, "clickable") === "true" }));
