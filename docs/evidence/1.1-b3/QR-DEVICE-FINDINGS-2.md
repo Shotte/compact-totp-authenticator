@@ -26,11 +26,33 @@ image contents or secrets. Q-nolog passed in every run.
 |---|---|---|---|
 | F1 | The popup's "Automatic" route on Android went straight to the camera photo (owner decision of 2026-12-01). The tap on the scan icon itself therefore opened Firefox's file request, and with it a system chooser | CTA defect (flow), now reversed | Code path `popup.js startScan` → `methodOrder` (Android: photo first) → `pickHere`. Fixed: P-entry PASS (160.0.1) |
 | F2 | On Android, the popup card "Kamera verwenden" was wired to the camera photo. The label promised the live camera; the tap produced Firefox's [Camera, Media] chooser | CTA defect (label and wiring) on top of browser behaviour | `popup.js`: camera card → `photo` on Android. Firefox shows [Camera, Media] for every camera request (see §2). Fixed: an explicit "Take a photo" card; no live-camera card on Android |
-| F3 | The extension-only `accept` makes Firefox send a single `ACTION_GET_CONTENT` (`*/*`) request **without** a camera intent. Firefox always wraps that request in Android's chooser. On the emulator one app (DocumentsUI) handles it, so DocumentsUI opens directly. On a phone with several file apps (Gallery, My Files, Photos, Drive…), Android lists them | Browser/Android-imposed; not reproducible in the emulator | Firefox 162 Beta source (`FilePicker.kt`, `MimeType.kt`): `Image.matches` needs an `image/…` token; the `Wildcard` intent is `ACTION_GET_CONTENT`, and `showChooser` always calls `Intent.createChooser`. Emulator with camera permission on 160.0.1 and 162.0b4: DocumentsUI directly, no camera (R-image-cam, P-image). **Open:** which apps the S24 Ultra lists, and whether "Kamera" is among them (owner screenshot needed) |
+| F3 | The extension-only `accept` makes Firefox send a single `ACTION_GET_CONTENT` (`*/*`) request **without** a camera intent. Firefox always wraps that request in Android's chooser. On the emulator one app (DocumentsUI) handles it, so DocumentsUI opens directly. On a phone with several file apps (Gallery, My Files, Photos, Drive…), Android lists them | Browser/Android-imposed; not reproducible in the emulator | Firefox 162 Beta source (`FilePicker.kt`, `MimeType.kt`): `Image.matches` needs an `image/…` token; the `Wildcard` intent is `ACTION_GET_CONTENT`, and `showChooser` always calls `Intent.createChooser`. Emulator with camera permission on 160.0.1 and 162.0b4: DocumentsUI directly, no camera (R-image-cam, P-image). **Open:** whether the file-only picker on the S24 Ultra opens without a camera. It has not yet been tested on the device |
 | F4 | **The decoder search was too narrow.** Every picture was reduced to 1600 px on its long side, and jsQR ran once on the whole picture, then on nine 60 % windows. On phone screenshots (1080 × 2340), a card shown at about 35–60 % of the screen width ends up at about 3–4 px per module, below what jsQR reads reliably. Photos with small or two codes fail the same way | CTA defect | Node, shipped jsQR, reproducible tool `test/qr-envelope.mjs`: previous pass **29/40** (seed 987) and **28/40** (seed 4242) synthetic device-like scenes found. Unit regression: a 1080 × 2340 screenshot with the card at half width is not found by the previous pass. Firefox 162 Beta in the emulator decodes the card PNG and a photo-like JPEG (R-pick, run 46733844571), so no browser regression was found. **Not reproduced with the owner's own pictures** (not available) |
 | F5 | **The decoder ran on the page's main thread.** A picture took 0.6–5 s on a desktop CPU in Node. A busy 1600 px picture took up to 35 s per jsQR call in a worst-case benchmark, and a phone is slower. During that time the choice did not react; taps queued up; there was no way to cancel. A cancelled picker also gave no feedback | CTA defect (most probable explanation; the device behaviour is not reproduced in the emulator) | Node timings above; code path `popup.js scanFile` → `decodeQrFile` on the main thread. Fixed: worker, time limit, disabled cards while decoding, Back cancels, message after a cancelled picker. P-repeat and R-repeat PASS |
 | F6 | – | working, unchanged | S-capture PASS on 160.0.1 (real tap, capture, decode, masked preview) |
 | F7 | The options page showed the live-camera card (state "blocked") and a separate camera-app button | CTA defect (UI) | Owner screenshot. Fixed: Q-cards PASS |
+
+### Real-device chooser screenshot (owner, 2026-12-01)
+
+What the screenshot shows on the Galaxy S24 Ultra, Firefox Beta, build `1.0.0.2`:
+- the Android dialog **"Aktion auswählen"** with the two options **"Kamera"** and **"Dateien"**;
+- behind it, CTA's popup with the scan, lock and settings icons.
+
+What the owner clarified:
+- The dialog appeared **right after the tap on the scan icon in CTA's popup**.
+- Neither "Bild auswählen" nor "Foto aufnehmen" had been chosen.
+
+Assessment:
+- **Attribution:** this belongs to finding F1, the entry-point routing of build `1.0.0.2`. Under
+  "Automatic", that route went straight to the camera photo input (`accept="image/*"`).
+- **Consistent with Firefox's request:** a camera intent plus the file request. Samsung shows them
+  as "Kamera" and "Dateien".
+- **Not evidence** that the file-only picker offers a camera.
+- **Current PR #55:** the first tap shows CTA's four cards and opens no system dialog. P-entry
+  passes on Firefox 160.0.1 (run 46745211615) and 162.0b4 Beta (run 46745209707).
+- **Still open:** the file-only picker ("Bild auswählen", extension-only `accept`) on the device.
+
+The screenshot is not committed. It would be kept as evidence only with the owner's approval.
 
 ## 2. Limitations imposed by Firefox for Android (kept apart from the defects)
 
