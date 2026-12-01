@@ -94,20 +94,33 @@ export async function scanRoutes(h) {
     return btoa(s); })()`);
   const jpegPath = join(tmpdir(), "cta-card-photo.jpg");
   writeFileSync(jpegPath, Buffer.from(jpeg, "base64"));
-  adb("push", fileURLToPath(CARD), `${DIR}/cta-card.png`);
-  adb("push", jpegPath, `${DIR}/cta-card-photo.jpg`);
-  for (const f of ["cta-card.png", "cta-card-photo.jpg"]) adb("shell", "am", "broadcast", "-a", "android.intent.action.MEDIA_SCANNER_SCAN_FILE", "-d", `file://${DIR}/${f}`);
-  await sleep(1500);
+  // One file in the media store at a time: the photo picker names entries "Photo taken on …"
+  // (run 46661395353), so the only entry is the file under test.
+  const media = (file, src) => {
+    adb("shell", "content", "delete", "--uri", "content://media/external/images/media", "--where", "_display_name LIKE 'cta-card%'");
+    adb("shell", "rm", "-f", `${DIR}/cta-card.png`, `${DIR}/cta-card-photo.jpg`);
+    if (!file) return;
+    adb("push", src, `${DIR}/${file}`);
+    adb("shell", "am", "broadcast", "-a", "android.intent.action.MEDIA_SCANNER_SCAN_FILE", "-d", `file://${DIR}/${file}`);
+  };
 
-  for (const [file, want] of [["cta-card.png", "png"], ["cta-card-photo.jpg", "jpeg"]]) {
+  for (const [file, want, src] of [["cta-card.png", "png", fileURLToPath(CARD)], ["cta-card-photo.jpg", "jpeg", jpegPath]]) {
+    media(file, src);
+    await sleep(2000);
     await evalIn(ctx, `Promise.resolve((() => { document.getElementById("qrCancel").click(); window.__picked = []; return true; })())`).catch(() => {});
     const r = await tapAction("qrChoose", /^Choose an image/);
     const steps = [r.notFound ? "not tapped" : r.activity];
     // A chooser (camera/files) may come first: take the files entry.
     for (let i = 0; i < 6 && !r.notFound; i++) {
       const nodes = uiNodes();
-      const hit = nodes.find((n) => n.text === file);
-      if (hit) { tapNode(hit); steps.push(`picked ${file}`); break; }
+      const hit = nodes.find((n) => n.text === file || /^Photo taken on /.test(n.desc || n.text));
+      if (hit) {
+        tapNode(hit); steps.push(`picked ${file} in ${top()}`);
+        await sleep(1500);
+        const done = uiNodes().find((n) => /^(Add|Done|Select|Allow)$/i.test(n.text)); // multi-select variants of the picker
+        if (done) { tapNode(done); steps.push(`confirmed ${done.text}`); }
+        break;
+      }
       const files = nodes.find((n) => /^(Files|Browse|Documents|Media)$/i.test(n.text));
       const roots = nodes.find((n) => n.desc === "Show roots");
       const downloads = nodes.find((n) => /^Downloads?$/.test(n.text));
@@ -121,9 +134,9 @@ export async function scanRoutes(h) {
     for (let i = 0; i < 80; i++) { await sleep(250); s = await pageState().catch(() => null); if (s && (s.preview || s.kind === "error")) break; }
     await back();
     const ok = !!s?.preview && /^CTA Test [AB] /.test(s.name);
-    record(`R-pick-${want}`, `device test card as ${want.toUpperCase()} through the real Android document picker: decoded, masked preview`, ok,
+    record(`R-pick-${want}`, `device test card as ${want.toUpperCase()} through the real Android picker (camera/media chooser → photo picker): decoded, masked preview`, ok,
       { steps, picked: s?.picked, status: s?.status, kind: s?.kind, preview: s?.preview, name: s?.name, algorithm: s?.algorithm, digits: s?.digits, period: s?.period });
   }
   await evalIn(ctx, `Promise.resolve(document.getElementById("qrCancel").click())`).catch(() => {});
-  adb("shell", "rm", "-f", `${DIR}/cta-card.png`, `${DIR}/cta-card-photo.jpg`);
+  media(null);
 }
