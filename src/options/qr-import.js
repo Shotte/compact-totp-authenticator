@@ -6,23 +6,12 @@
 // Cancel, a new source, a lock or leaving the page discards it. Nothing is logged or stored
 // except non-secret scanner preferences. No code is computed here: pages never run TOTP.
 import { parseOtpauth } from "../lib/otpauth.js";
-import { decodeQrFile } from "../lib/qr.js";
+import { decodeQrFile, loadJsQR as loadDecoder } from "../lib/qr.js";
 import { startLiveScan, listCameras, cameraCapability } from "./scan-live.js";
 import { runScreenScan } from "./scan-screen.js";
 
 const $ = (id) => document.getElementById(id);
 let pending = null, shown = false, deps = null, live = null, queued = null;
-
-function loadDecoder() {
-  if (globalThis.jsQR) return Promise.resolve(globalThis.jsQR.default ?? globalThis.jsQR);
-  return new Promise((resolve, reject) => {
-    const s = document.createElement("script");
-    s.src = "../vendor/jsqr/jsQR.js";
-    s.onload = () => resolve(globalThis.jsQR.default ?? globalThis.jsQR);
-    s.onerror = () => reject(Object.assign(new Error("decoder"), { code: "unknown" }));
-    document.head.append(s);
-  });
-}
 
 const masked = (secret) => "•".repeat(Math.min(secret.length, 16));
 const grouped = (secret) => secret.replace(/(.{4})/g, "$1 ").trim();
@@ -190,17 +179,18 @@ function groupManualForm(t) {
   section.append(group);
 }
 
-// #scan=<method> from the popup. The screen capture is taken at once (it expires in the
-// background); if the vault is locked, the scan waits for the unlock (resumeScan).
+// #scan=<method> from the popup. A screen capture or a link the popup decoded (#scan=held,
+// Android) is taken at once (it expires in the background); if the vault is locked, the scan
+// waits for the unlock (resumeScan).
 export async function scanFromHash(hash) {
-  const m = /^#scan=(camera|photo|screen|image|link|ask)$/.exec(hash)?.[1];
+  const m = /^#scan=(camera|photo|screen|image|link|ask|held)$/.exec(hash)?.[1];
   if (!m) return;
-  let image = null;
-  if (m === "screen") {
-    try { image = (await deps.call("scanTake")).image; }
+  let taken = {};
+  if (m === "screen" || m === "held") {
+    try { taken = await deps.call("scanTake", { kind: m }); }
     catch (e) { deps.say(deps.errorText(e), "error", "qrStatus"); offerFallback(); return; }
   }
-  queued = { method: m, image };
+  queued = { method: m, image: taken.image ?? null, text: taken.text ?? null };
   if (document.body.dataset.state === "unlocked") await resumeScan();
   else deps.say(deps.t("scanUnlockFirst"), "progress");
 }
@@ -212,6 +202,7 @@ export async function resumeScan() {
   $("qrGroup").open = true;
   $("qrImport").scrollIntoView({ block: "start" });
   if (q.method === "screen") await screenFromCapture(q.image);
+  else if (q.method === "held") fromText(q.text); // decoded in the popup: masked preview, explicit confirmation
   else if (q.method === "camera") await startCamera();
   else if (q.method === "photo") { status("scanPhotoTap", "progress"); $("qrScan").focus(); } // opening the camera app needs the user's tap
   else if (q.method === "image") { status("scanPickImage", "progress"); $("qrChoose").focus(); }

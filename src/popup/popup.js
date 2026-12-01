@@ -2,6 +2,8 @@ import { call, t, localize, applyAppearance, followSystemScheme, errorText } fro
 import { loadSettings } from "../lib/settings.js";
 import { sortForView, matchesSite } from "../lib/accounts.js";
 import { methodOrder } from "../lib/scan.js";
+import { decodeQrFile, loadJsQR } from "../lib/qr.js";
+import { parseOtpauth } from "../lib/otpauth.js";
 
 const $ = (id) => document.getElementById(id);
 // Android (1.1-B3): touch layout from mobile.css, scoped to this attribute; desktop unchanged.
@@ -196,7 +198,32 @@ function showChooser(plan, message = "") {
   $("scanMsg").textContent = message;
   $("scanChooser").querySelector('.scan-choice:not([data-skipped="denied"]):not([data-skipped="unavailable"])')?.focus();
 }
+let scanPlan = { skipped: [] };
+// Android: camera photo and image open the picker from this overlay (it survives the picker and
+// receives the file, run 46665504279), so no second tap in the options page is needed. Must stay
+// synchronous up to click(): the picker needs the user's tap. Desktop popups close on a file
+// dialog, so the desktop keeps the options page.
+function pickHere(method) {
+  if (!android() || (method !== "photo" && method !== "image")) return false;
+  $(method === "photo" ? "scanPhotoInput" : "scanImageInput").click();
+  return true;
+}
+// Decodes offline in this page; only a valid otpauth link goes to the background (one-time, 60 s)
+// for the masked preview and explicit confirmation in the options page. The file is not kept.
+async function scanFile(input) {
+  const file = input.files?.[0];
+  input.value = "";
+  if (!file) return;
+  showChooser(scanPlan, t("qrReading"));
+  try {
+    const text = await decodeQrFile(file, await loadJsQR());
+    parseOtpauth(text); // refuse non-TOTP codes here, where the user can pick again
+    await call("scanHold", { text });
+    window.close();
+  } catch (e) { showChooser(scanPlan, errorText(e)); }
+}
 async function runScan(method, plan) {
+  if (pickHere(method)) return;
   if (method === "screen") {
     try { await call("scanCapture"); window.close(); }
     catch (e) {
@@ -210,6 +237,7 @@ async function runScan(method, plan) {
 }
 async function startScan() {
   const plan = methodOrder({ preference: settings.scanMethod, platform: document.documentElement.dataset.platform, context: "popup", caps: scanCaps() });
+  scanPlan = plan;
   if (plan.ask) { showChooser(plan); return; }
   await runScan(plan.order[0], plan);
 }
@@ -234,6 +262,7 @@ async function init() {
     b.addEventListener("click", () => runScan(b.dataset.method === "camera" && android() ? "photo" : b.dataset.method, { skipped: [] }));
   }
   $("openOptions").addEventListener("click", openOptions);
+  for (const id of ["scanPhotoInput", "scanImageInput"]) $(id).addEventListener("change", (ev) => scanFile(ev.target));
 
   const st = await call("status");
   if (st.unlocked) {

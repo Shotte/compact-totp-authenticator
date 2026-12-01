@@ -1121,6 +1121,9 @@
   "reason_screen_restricted": {
     "message": "diese Seite kann nicht erfasst werden (Browser- oder Store-Seiten oder keine Berechtigung für diesen Tab)"
   },
+  "reason_scan_expired": {
+    "message": "das Scan-Ergebnis ist abgelaufen; starte den Scan erneut"
+  },
   "reason_screen_expired": {
     "message": "der Bildschirmausschnitt ist abgelaufen; starte den Scan erneut"
   },

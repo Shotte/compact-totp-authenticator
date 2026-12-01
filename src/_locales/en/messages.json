@@ -1121,6 +1121,9 @@
   "reason_screen_restricted": {
     "message": "this page cannot be captured (browser or store pages, or no permission for this tab)"
   },
+  "reason_scan_expired": {
+    "message": "the scan result has expired; start the scan again"
+  },
   "reason_screen_expired": {
     "message": "the screen capture has expired; start the scan again"
   },

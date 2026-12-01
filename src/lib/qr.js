@@ -7,6 +7,18 @@ export const MAX_QR_FILE_BYTES = 10 * 1024 * 1024; // larger than any phone scre
 export const MAX_QR_EDGE = 1600; // decode resolution: long edge after downscaling
 const MAX_SOURCE_PIXELS = 50_000_000; // refuse decompression bombs before drawing
 
+// Loads the pinned decoder (classic script) on demand into an extension page (popup or options).
+export function loadJsQR() {
+  if (globalThis.jsQR) return Promise.resolve(globalThis.jsQR.default ?? globalThis.jsQR);
+  return new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = "../vendor/jsqr/jsQR.js";
+    s.onload = () => resolve(globalThis.jsQR.default ?? globalThis.jsQR);
+    s.onerror = () => reject(Object.assign(new Error("decoder"), { code: "unknown" }));
+    document.head.append(s);
+  });
+}
+
 // Checks the file before anything is decoded; throws InputError.
 export function checkQrFile(file) {
   if (!file || typeof file.size !== "number") throw new InputError("qr-file");

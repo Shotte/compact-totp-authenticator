@@ -122,7 +122,7 @@ export async function scanRoutes(h) {
   // (run 46661395353), so the only entry is the file under test.
   const media = (file, src) => {
     adb("shell", "content", "delete", "--uri", "content://media/external/images/media", "--where", "_display_name LIKE 'cta-card%'");
-    adb("shell", "rm", "-f", `${DIR}/cta-card.png`, `${DIR}/cta-card-photo.jpg`);
+    adb("shell", "rm -f /sdcard/Download/cta-card*");
     if (!file) return;
     adb("push", src, `${DIR}/${file}`);
     adb("shell", "am", "broadcast", "-a", "android.intent.action.MEDIA_SCANNER_SCAN_FILE", "-d", `file://${DIR}/${file}`);
@@ -145,35 +145,63 @@ export async function scanRoutes(h) {
   }
   await evalIn(ctx, `Promise.resolve(document.getElementById("qrCancel").click())`).catch(() => {});
 
-  // Can the popup overlay itself open the picker and keep the file? (Would remove the extra tap in
-  // the options page for "Automatic"/"Always ask".) Test-only button injected into the real overlay.
+  // The popup route on Android (device test 2026-12-01): the overlay opens the picker itself,
+  // decodes offline and hands the link to the options page (#scan=held) for the masked preview.
+  // P-image: preference "image" → document picker at once. P-auto: "Automatic" → Firefox's own
+  // Camera/Media chooser (camera app preferred), with an image showing code A only.
   if (h.tapLabel && h.SCAN_PAGE_URL) {
-    media("cta-card.png", fileURLToPath(CARD));
-    await call("browsingContext.navigate", { context: ctx, url: h.SCAN_PAGE_URL, wait: "complete" }).catch(() => {});
-    await sleep(1500);
-    const pre = await tree();
-    const path = [];
-    for (const [labels, stage, scrolls] of [[["More options", "Menu", "Main menu"], "open the browser menu", 0], [[/^Extensions /, "Add-ons"], "open Extensions", 2], [["Compact TOTP Authenticator"], "open CTA", 3]]) {
-      const t = await h.tapLabel(labels, stage, scrolls); path.push(t.text ?? `not found: ${stage}`);
-      if (t.notFound) break;
+    const pngA = await evalIn(ctx, `(async () => {
+      const png = await (await fetch("data:image/png;base64,${readFileSync(CARD).toString("base64")}")).blob();
+      const bmp = await createImageBitmap(png), c = new OffscreenCanvas(1500, 900), g = c.getContext("2d");
+      g.drawImage(bmp, 0, 150, 1500, 900, 0, 0, 1500, 900); bmp.close();
+      const b = new Uint8Array(await (await c.convertToBlob({ type: "image/png" })).arrayBuffer()); let s = "";
+      for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000));
+      return btoa(s); })()`);
+    const pathA = join(tmpdir(), "cta-card-a.png");
+    writeFileSync(pathA, Buffer.from(pngA, "base64"));
+    const setMethod = async (m) => { const ext = (await tree()).find((c) => c.url.startsWith(BASE + "options/"))?.context ?? ctx;
+      await evalIn(ext, `browser.storage.local.get("settings").then(({ settings }) => browser.storage.local.set({ settings: { ...(settings ?? {}), scanMethod: "${m}" } })).then(() => true)`); };
+    const openOverlay = async () => {
+      await call("browsingContext.navigate", { context: ctx, url: h.SCAN_PAGE_URL, wait: "complete" }).catch(() => {});
+      await sleep(1500);
+      const path = [];
+      for (const [labels, stage, scrolls] of [[["More options", "Menu", "Main menu"], "open the browser menu", 0], [[/^Extensions /, "Add-ons"], "open Extensions", 2], [["Compact TOTP Authenticator"], "open CTA", 3]]) {
+        const t = await h.tapLabel(labels, stage, scrolls); path.push(t.text ?? `not found: ${stage}`);
+        if (t.notFound) return { path, ok: false };
+      }
+      await sleep(2000);
+      return { path, ok: true };
+    };
+    for (const [id, method, file, src, want] of [["P-image", "image", "cta-card.png", fileURLToPath(CARD), ["CTA Test B (geraetetest)", "SHA-256", "8", "60"]],
+      ["P-auto", "auto", "cta-card-a.png", pathA, ["CTA Test A (geraetetest@example.test)", "SHA-1", "6", "30"]]]) {
+      media(file, src);
+      await setMethod(method);
+      const pre = await tree();
+      const o = await openOverlay();
+      const scanBtn = o.ok ? uiNodes().find((n) => (n.text === "Scan QR code" || n.desc === "Scan QR code") && n.bounds) : null;
+      if (!scanBtn) { notTested(id, `popup route "${method}"`, o.ok ? "scan button not found in the overlay" : `overlay not reached: ${o.path.join(" > ")}`); continue; }
+      tapNode(scanBtn);
+      await sleep(2500);
+      const first = { activity: top(), offers: texts().slice(0, 12) };
+      const steps = await pickFlow(file);
+      let page = null, v = null;
+      for (let i = 0; i < 60 && !v?.preview; i++) {
+        await sleep(250);
+        page ??= (await tree()).find((c) => !pre.some((b) => b.context === c.context) && c.url.includes("/options/options.html"))?.context ?? null;
+        if (page) v = await evalIn(page, `Promise.resolve({ url: location.hash, preview: !document.getElementById("qrPreview").hidden, name: document.getElementById("qrName").value,
+          algorithm: document.getElementById("qrAlgorithmValue").textContent, digits: document.getElementById("qrDigitsValue").textContent, period: document.getElementById("qrPeriodValue").textContent,
+          masked: !/[A-Z2-7]{4}/.test(document.getElementById("qrSecretValue").textContent), status: document.getElementById("qrStatus").textContent })`).catch(() => null);
+      }
+      shot(`popup-${method}`);
+      const direct = method === "image" ? DOCS.test(first.activity) && !first.offers.some((t) => /^camera$/i.test(t)) : /ChooserActivity|permissioncontroller/.test(first.activity);
+      record(id, method === "image"
+        ? "popup, preference \"image\": one tap opens the document picker directly (no CTA step, no camera); decoded in the overlay; masked preview in the options page"
+        : "popup, \"Automatic\" on Android: one tap opens Firefox's camera/media chooser directly (no CTA step); an image of code A decodes; masked preview",
+        direct && !!v?.preview && v.masked && JSON.stringify([v.name, v.algorithm, v.digits, v.period]) === JSON.stringify(want),
+        { first, steps, page: v ?? null });
+      if (page) await evalIn(page, `Promise.resolve(document.getElementById("qrCancel").click())`).catch(() => {});
     }
-    await sleep(2000);
-    const ov = (await tree()).find((c) => c.url === BASE + "popup/popup.html" && !pre.some((b) => b.context === c.context))?.context ?? null;
-    if (!ov) info("R-popup-picker", "file picker opened from the popup overlay", { path, overlay: "not found" });
-    else {
-      await evalIn(ov, `Promise.resolve((() => { const i = document.createElement("input"); i.type = "file"; i.accept = ".png"; i.hidden = true;
-        i.addEventListener("change", () => { const f = i.files[0]; document.body.dataset.probe = f ? f.type + " " + f.size : "none"; });
-        const b = document.createElement("button"); b.textContent = "PROBE PICK"; b.style.cssText = "position:fixed;top:0;left:0;width:100%;height:96px;z-index:99999";
-        b.addEventListener("click", () => i.click()); document.body.append(i, b); return true; })())`);
-      await sleep(800);
-      const btn = uiNodes().find((n) => n.text === "PROBE PICK" && n.bounds);
-      const steps = [];
-      if (btn) { tapNode(btn); await sleep(2500); steps.push(top()); steps.push(...(await pickFlow("cta-card.png"))); await sleep(2500); }
-      const alive = await Promise.race([evalIn(ov, `Promise.resolve(document.body.dataset.probe ?? "no file")`), sleep(8000).then(() => "no answer")]).catch((e) => `overlay gone: ${e.message.slice(0, 80)}`);
-      shot("popup-picker");
-      info("R-popup-picker", "file picker opened from the popup overlay: does the overlay survive and receive the file?", { path, button: !!btn, steps, overlayAfter: alive, front: top() });
-      await back();
-    }
+    await setMethod("auto");
   }
   media(null);
 }

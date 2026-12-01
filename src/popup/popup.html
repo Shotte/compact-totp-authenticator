@@ -50,6 +50,9 @@
       <button type="button" class="scan-choice" data-method="link"><span class="scan-title" data-i18n="scanUseLink"></span><span class="scan-sub" data-i18n="scanUseLinkSub"></span><span class="scan-state"></span></button>
     </div>
     <p id="scanMsg" class="note" role="status" aria-live="polite"></p>
+    <!-- Android: the overlay opens the picker itself and keeps the file (device test 2026-12-01). -->
+    <input id="scanPhotoInput" type="file" accept="image/*" capture="environment" hidden>
+    <input id="scanImageInput" type="file" accept=".png,.jpg,.jpeg,.webp,.gif,.bmp" hidden>
     <button id="scanBack" type="button" data-i18n="scanBack"></button>
   </section>
 
