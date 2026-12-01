@@ -1,7 +1,9 @@
 # CTA 1.1-B3 – Signiertes Android-Testpaket und Gerätetest
 
-Status: **zweiter Testbuild vorbereitet: Version `1.0.0.2` aus Commit `304bb74`; die Signierung
-führt ausschließlich Ralf aus.**
+Status: **Gerätetest von Version `1.0.0.2` (`304bb74`) am 2026-12-01 nicht bestanden.** Die
+Korrekturen sind auf PR #55 (siehe `docs/evidence/1.1-b3/QR-DEVICE-FINDINGS-2.md`). **Kein neuer
+Testbuild ohne Ralfs Freigabe;** Abschnitt B und die Schritte G-3 bis G-6a werden erst danach auf
+den neuen Ablauf umgestellt. Die Anleitung unten beschreibt noch den Build `1.0.0.2`.
 - Der erste signierte Testbuild (Version `1.0.0` aus `288e340`, SHA-256 `f30ddfb1…54a0`) bleibt
   unverändert. Dieser Build entsteht in einem neuen Ordner und überschreibt keine vorhandene Datei.
 - Version `1.0.0.2` gilt nur für die Test-Add-on-ID. Die produktive CTA (ID `{f587432b-…}`,

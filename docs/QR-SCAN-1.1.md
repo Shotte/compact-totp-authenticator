@@ -139,6 +139,14 @@ Measured on the Android 14 emulator with Firefox for Android 160.0.1 and the emu
      "Scan QR code", then "Capture a screen region", select and confirm, with the shipped build.
 4. Overlay inside the web page: not pursued.
 
+## 8. Failed device acceptance of test build 1.0.0.2 and corrections
+
+See [evidence/1.1-b3/QR-DEVICE-FINDINGS-2.md](evidence/1.1-b3/QR-DEVICE-FINDINGS-2.md).
+- Android: "Scan QR code" always shows CTA's choice (Take a photo, Choose an image, Capture a
+  screen region, Paste a link). A picker opens only from a card. The owner decision "Automatic
+  prefers the camera app" of 2026-12-01 is reversed by the owner's correction of the same day.
+- Picked images are decoded in a worker, with a wider search (`qrAttempts`) and a 25 s limit.
+
 ## 7. Real-device findings of 2026-12-01
 
 Details, root causes and evidence: `docs/evidence/1.1-b3/QR-DEVICE-FINDINGS.md`.

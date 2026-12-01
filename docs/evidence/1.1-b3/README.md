@@ -1,6 +1,7 @@
 # 1.1-B3 – Android prototype evidence (emulator)
 
 QR scanning after the real-device test of 2026-12-01: `QR-DEVICE-FINDINGS.md`.
+Failed device acceptance of test build 1.0.0.2 and the corrections: `QR-DEVICE-FINDINGS-2.md`.
 
 Latest run: GitHub Actions 46531039396 (informational Android workflow), commit `77393e7`.
 Device: Android 14 (API 34) emulator, image `UE1A.230829.050`, Firefox for Android 160.0.1,
