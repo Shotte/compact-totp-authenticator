@@ -108,7 +108,7 @@ export async function scanRoutes(h) {
       const nodes = uiNodes();
       const hit = nodes.find((n) => n.text === file);
       if (hit) { tapNode(hit); steps.push(`picked ${file}`); break; }
-      const files = nodes.find((n) => /^(Files|Browse|Documents)$/i.test(n.text));
+      const files = nodes.find((n) => /^(Files|Browse|Documents|Media)$/i.test(n.text));
       const roots = nodes.find((n) => n.desc === "Show roots");
       const downloads = nodes.find((n) => /^Downloads?$/.test(n.text));
       const pick = i === 0 && files ? files : downloads ?? roots;
