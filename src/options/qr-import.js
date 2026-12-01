@@ -113,7 +113,7 @@ function stopCamera() {
 // After a failed method the next one is offered visibly; nothing is assumed to have worked.
 function offerFallback() {
   $("qrGroup").open = true;
-  $("qrChoose").focus();
+  (deps.android ? $("qrScan") : $("qrChoose")).focus(); // Android: the camera-app photo is the working camera route
 }
 
 // --- Screen region --------------------------------------------------------------------------

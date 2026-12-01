@@ -44,7 +44,13 @@ const br = await launchChromium({ browser: BROWSER, extensionDir: EXT, port: POR
 results.browser = br.version;
 const waitFor = async (t, cond, ms = 8000) => { const end = Date.now() + ms; while (Date.now() < end) { try { if (await t.ev(cond)) return true; } catch { /* loading */ } await sleep(150); } return false; };
 try {
-  const opt = await br.openTab("options/options.html");
+  let opt = null;
+  for (let i = 0; i < 20; i++) { // Edge may need a moment before extension pages work (as in chromium-check)
+    opt = await br.openTab("options/options.html");
+    if (await opt.ev("typeof browser !== 'undefined' && !!browser.runtime?.id").catch(() => false)) break;
+    await br.cdp("Target.closeTarget", { targetId: opt.targetId }).catch(() => {});
+    await sleep(500);
+  }
   const msg = (cmd, a = {}) => opt.ev(`browser.runtime.sendMessage(${JSON.stringify({ cmd, ...a })})`);
   await msg("setup", { password: PW, confirm: PW });
   const { targetId: pageId } = await br.cdp("Target.createTarget", { url: PAGE });

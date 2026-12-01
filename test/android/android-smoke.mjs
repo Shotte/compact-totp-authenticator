@@ -369,6 +369,10 @@ try {
   try { await kdfProbe({ evalIn, msg, record, notTested, info, sleep, ctx, rdpForward, BASE, EXT_ID, PW, results, sealedSecret: SEALED_SECRET }); }
   catch (e) { results.checks.push({ id: "ERR-K", name: "unlock-timing probe", verdict: "ERROR", details: { message: e.message } }); console.log("ERROR K", e.message); }
 
+  // The popup reads the scan preference when it opens: set "screen" before the overlay is opened
+  // (run 46629685099 opened the live camera because the overlay still had "auto").
+  await evalIn(ctx, `browser.storage.local.get("settings").then(({ settings }) => browser.storage.local.set({ settings: { ...(settings ?? {}), scanMethod: "screen" } })).then(() => true)`);
+
   // A-launch: the real launch path through the browser menu (R1.1-d), measured by visible text.
   try {
     const taps = [];

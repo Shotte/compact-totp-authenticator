@@ -2284,6 +2284,7 @@ try {
       await waitFor(opt, "document.body.dataset.state === 'unlocked'");
       await waitFor(opt, "document.body.dataset.cameraCapability === 'denied'", 5000);
       const c2 = await caps();
+      await clickAt(opt, "#tab-entries"); // the camera card lives in the entries tab
       const noAutoRequest = await evalJson(opt, `async () => { document.getElementById("qrLive").click(); await new Promise((r) => setTimeout(r, 300));
         return { dialogOpen: document.getElementById("liveDialog").open, status: document.getElementById("qrStatus").textContent }; }`);
       record("QS-2", "a refused camera is remembered: shown as denied, the retry button appears, and the camera is not requested again without the explicit retry",

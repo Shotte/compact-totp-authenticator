@@ -28,8 +28,7 @@ export function startScanPage(secret) {
 
 export async function screenScanCheck(h) {
   const { call, evalIn, record, notTested, info, sleep, uiNodes, tapNode, shot, ctx, BASE } = h;
-  // Preference "screen" so that the scan button takes the screen capture directly.
-  await evalIn(ctx, `browser.storage.local.get("settings").then(({ settings }) => browser.storage.local.set({ settings: { ...(settings ?? {}), scanMethod: "screen" } })).then(() => true)`);
+  // The preference "screen" was set before the overlay opened (android-smoke.mjs).
   const scanBtn = uiNodes().find((n) => n.text === "Scan QR code" || n.desc === "Scan QR code");
   if (!scanBtn) { notTested("S-capture", "screen-region scan from the real overlay", "scan button not found in the overlay"); return; }
   const before = new Set((await call("browsingContext.getTree", {})).contexts.map((c) => c.context));

@@ -42,7 +42,7 @@ export async function liveCameraProbe(h) {
     await sleep(500);
     const nodes = uiNodes();
     const texts = nodes.map((n) => n.text || n.desc).filter(Boolean);
-    const camText = texts.find((t) => /camera|kamera/i.test(t));
+    const camText = texts.find((t) => /camera|kamera|pictures|record video|fotos|videos aufnehmen/i.test(t));
     if (camText && !prompts.some((p) => p.text === camText)) {
       prompts.push({ text: camText.slice(0, 160), buttons: texts.filter((t) => /allow|erlauben|while using|only this time|nur dieses mal|deny|block|don.t allow/i.test(t)).slice(0, 6) });
       shot("live-camera-prompt");

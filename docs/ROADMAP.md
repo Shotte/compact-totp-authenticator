@@ -44,7 +44,10 @@ Proposal: [ANDROID-MOBILE-UI-QR.md](ANDROID-MOBILE-UI-QR.md). Status as of 2026-
 | R1.1-e | Mozilla mobile extension UX recommendations followed | planned (proposal section 2) |
 | R1.1-f | Permissions and browser API limits identified | partly tested: test automation needs geckodriver `--allow-system-access` (automation only). Rest proposed (proposal section 5); emulator checks planned |
 | R1.1-g | **Mandatory for 1.1:** camera-based QR import. The user opens the phone camera, captures the QR code, it is decoded offline, the account is reviewed and the import confirmed; the camera is used only after the user starts it | implemented as camera capture (native camera app via the capture file input); tested on the emulator with an in-memory image. **Real-device verification pending** (device test G-3 to G-5). Camera capture is the supported route for 1.1 |
-| R1.1-g2 | Live camera QR scanner (getUserMedia) | under investigation: implement and test for 1.1 only if it works reliably in Firefox for Android without security compromises or unjustified permissions; otherwise document the technical limitation (camera capture stays the 1.1 route) |
+| R1.1-g2 | Live camera QR scanner (getUserMedia) | implemented on all platforms (options page, jsQR on frames, stop on hit/cancel/hide, refusal remembered). Firefox desktop: capability detected; Chrome/Edge: to verify with a camera. **Firefox for Android: the request stays unanswered without a prompt (emulator, Firefox 160.0.1; bug 1878830)**, counter-check with the Android permission granted in progress; camera capture remains the Android route until resolved (product decision pending) |
+| R1.1-m | Unified "Scan QR code" entry, preference (automatic, camera, screen, image, always ask), capability layer and fallback chain on all platforms | implemented: popup chooser (owner concept), src/lib/scan.js (unit tests), denied/unavailable methods shown and skipped, failures reported |
+| R1.1-n | Screen-region QR capture of the current tab (snipping-tool style, frozen capture, Escape cancels) on Firefox desktop, Chrome, Edge and Firefox for Android; activeTab only, no new permission | implemented. E2E with a test-only host-permission build: Firefox 161 and Chrome 158 locally PASS, CI job qr-screen; Firefox for Android: capture page opened from a real overlay tap (activeTab works). The real activeTab toolbar path on desktop: manual check |
+| R1.1-o | "QR Scanner" settings tab (entries, appearance, scanner, general): preferred method, camera, capabilities with retry, behaviour | implemented; browser suite QS-1..3, T-1/T-2/T-5 |
 | R1.1-h | QR import from an existing image or screenshot | implemented and tested on the emulator (Q-image, Q-reject) |
 | R1.1-i | Manual secret entry kept; paste an `otpauth://` URI | implemented and tested (Q-uri, unit tests); manual entry unchanged |
 | R1.1-j | Offline decoding; QR images and plaintext secrets never logged, uploaded or persisted | implemented: pinned jsQR, no network; tested (Q-storage, Q-nolog, unit tests) |
@@ -88,7 +91,7 @@ permission, privacy and threat-model approval before implementation.
 
 | # | Requirement | Related |
 |---|---|---|
-| R4.1 | QR-code import | **Desktop QR import only** stays in 1.4. Android QR import (camera capture, image or screenshot, otpauth link) is mandatory in 1.1 (R1.1-g to R1.1-k, #56) |
+| R4.1 | QR-code import | **Moved to 1.1 for every platform** (owner decision 2026-12-01; supersedes "desktop in 1.4"): unified scan entry, live camera, screen region of the current tab, camera photo, image, otpauth link; see R1.1-g to R1.1-n and docs/QR-SCAN-1.1.md. The historical 1.4 placement is kept here for traceability |
 | R4.2 | Additional authenticator import formats | – |
 | R4.3 | Additional export formats | – |
 | R4.4 | Backup reminders | – |
