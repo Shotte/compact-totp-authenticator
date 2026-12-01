@@ -54,21 +54,29 @@ kopieren. Zeigt ein Block `STOPP`, nicht weitermachen und die Ausgabe melden.
   Nicht gelistete Versionen sind auf AMO weder sichtbar noch installierbar; vor dem Signieren läuft
   eine automatische Prüfung.
 
-### B.1 Stand holen
+### B.1 Eigener Worktree am verifizierten Commit
+
+Der Build entsteht in einem eigenen Ordner aus genau dem geprüften Commit. Das normale
+Repository und seine Dateien bleiben unberührt.
 
 ```powershell
 Set-Location C:\Workspace\compact-totp-authenticator
 git fetch origin
-git checkout dev/1.1-b3-android
-git pull --ff-only
-if ((git status --porcelain).Length -gt 0) { Write-Host "STOPP: lokale Änderungen vorhanden" } else { Write-Host "OK: sauberer Stand" }
-$commit = git rev-parse HEAD
-New-Item -ItemType Directory -Force dist | Out-Null
-Set-Content dist/android-test-protokoll.txt "Commit: $commit`nDatum: $(Get-Date -Format o)`nNode: $(node --version)"
-Get-Content dist/android-test-protokoll.txt
+$commit = "288e34031b53736cc3e35b07682a91bc655aecc2"
+$wt = "C:\Workspace\_cta-android-test-288e340"
+if (Test-Path $wt) { Write-Host "STOPP: $wt existiert schon (Abschnitt F, Aufräumen)" } else {
+  git worktree add --detach $wt $commit
+  Set-Location $wt
+  if ((git rev-parse HEAD) -ne $commit) { Write-Host "STOPP: falscher Commit" } elseif ((git status --porcelain).Length -gt 0) { Write-Host "STOPP: Worktree nicht sauber" } else { Write-Host "OK: Worktree $wt auf $commit" }
+  New-Item -ItemType Directory -Force dist | Out-Null
+  Set-Content dist/android-test-protokoll.txt "Commit: $commit`nDatum: $(Get-Date -Format o)`nNode: $(node --version)"
+}
 ```
 
-### B.2 Bauen und prüfen
+**Erwartet:** `OK: Worktree C:\Workspace\_cta-android-test-288e340 auf 288e3403…`.
+**Stopp:** jede `STOPP`-Zeile oder eine Fehlermeldung von `git`.
+
+### B.2 Bauen, prüfen und mit der Referenz vergleichen
 
 ```powershell
 npm ci --ignore-scripts
@@ -76,10 +84,22 @@ node scripts/build-targets.mjs android-test
 npm test; if ($LASTEXITCODE -ne 0) { Write-Host "STOPP: Tests fehlgeschlagen" } else { Write-Host "OK: Tests bestanden" }
 npm run lint; if ($LASTEXITCODE -ne 0) { Write-Host "STOPP: Lint fehlgeschlagen" } else { Write-Host "OK: Lint" }
 npx web-ext lint --source-dir dist/targets/android-test; if ($LASTEXITCODE -ne 0) { Write-Host "STOPP: web-ext lint fehlgeschlagen" } else { Write-Host "OK: web-ext lint" }
-node -e "const m=require('./dist/targets/android-test/manifest.json'); const ok=m.browser_specific_settings.gecko.id==='{51e386f1-3428-4a4a-9485-4ce1605e9c78}' && /Android-Test/.test(m.name) && !!m.browser_specific_settings.gecko_android && m.permissions.join()==='storage,alarms,activeTab'; console.log(ok ? 'Manifest OK, Version ' + m.version : 'STOPP: Manifest falsch'); process.exit(ok?0:1)"
+node -e "const m=require('./dist/targets/android-test/manifest.json'); const ok=m.browser_specific_settings.gecko.id==='{51e386f1-3428-4a4a-9485-4ce1605e9c78}' && /Android-Test/.test(m.name) && !!m.browser_specific_settings.gecko_android && m.permissions.join()==='storage,alarms,activeTab' && !m.host_permissions && !m.content_scripts; console.log(ok ? 'Manifest OK, Version ' + m.version : 'STOPP: Manifest falsch'); process.exit(ok?0:1)"
+$root = (Resolve-Path dist/targets/android-test).Path
+[string[]]$lines = Get-ChildItem $root -Recurse -File | ForEach-Object { $_.FullName.Substring($root.Length + 1).Replace('\', '/') + ' ' + (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower() }
+[Array]::Sort($lines, [StringComparer]::Ordinal)
+$fp = [BitConverter]::ToString([System.Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($lines -join "`n"))).Replace('-', '').ToLower()
+if ($lines.Count -eq 39 -and $fp -eq "dd651d7f940380c4938d3799315b3efe22ca29edfa9ba199b0d7d1caa0f2c34a") { Write-Host "OK: Inhalt identisch mit der geprüften Referenz" } else { Write-Host "STOPP: Inhalt weicht ab ($($lines.Count) Dateien, $fp)" }
+Add-Content dist/android-test-protokoll.txt "Inhalts-Fingerabdruck: $fp ($($lines.Count) Dateien)"
 ```
 
-**Erwartet:** drei Zeilen mit `OK` und `Manifest OK, Version 1.0.0`.
+**Erwartet** (die Ausgaben von Tests und Lint stehen dazwischen):
+- `OK: Tests bestanden`, `OK: Lint`, `OK: web-ext lint`;
+- `Manifest OK, Version 1.0.0`;
+- `OK: Inhalt identisch mit der geprüften Referenz`.
+
+Der Fingerabdruck stammt aus Claudes Build desselben Commits: 39 Dateien, `dd651d7f…c34a`.
+**Stopp:** jede `STOPP`-Zeile.
 
 ### B.3 Unsigniertes Paket und Prüfsumme
 
@@ -228,13 +248,13 @@ otpauth://totp/CTA%20Test%20B:geraetetest?secret=INKECLKTLFHFISCFKREUGLKEIVLESQ2
 - Firefox Beta oder Nightly bei Bedarf deinstallieren.
 - Anzeigegröße, Schriftgröße und Sprache zurückstellen.
 
-**Am Rechner:**
+**Am Rechner** (der signierte Build liegt nur im Worktree):
 
 ```powershell
 Set-Location C:\Workspace\compact-totp-authenticator
-Copy-Item dist/android-test-protokoll.txt "$env:USERPROFILE\Documents\cta-android-test-protokoll.txt"
-Remove-Item -Recurse -Force dist/android-test, dist/android-test-signed, dist/targets/android-test -ErrorAction SilentlyContinue
-Remove-Item dist/android-test-protokoll.txt -ErrorAction SilentlyContinue
+Copy-Item C:\Workspace\_cta-android-test-288e340\dist\android-test-protokoll.txt "$env:USERPROFILE\Documents\cta-android-test-protokoll.txt"
+git worktree remove --force C:\Workspace\_cta-android-test-288e340
+git worktree list
 ```
 
 **Bei der adb-Variante zusätzlich:**
