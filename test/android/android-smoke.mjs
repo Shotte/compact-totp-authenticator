@@ -434,7 +434,7 @@ try {
   } catch (e) { results.checks.push({ id: "A-launch", name: "launch path", verdict: "INFO", details: { error: e.message } }); }
   if (!results.checks.some((c) => c.id === "A-touch")) notTested("A-touch", "one tap on a row of the real popup overlay copies its code", "launch path failed");
   // Live camera feasibility (R1.1-g2): INFO only.
-  try { await liveCameraProbe({ call, evalIn, info, adb, sleep, uiNodes, tapNode, shot, ctx, PKG }); }
+  try { await liveCameraProbe({ call, evalIn, info, adb, sleep, uiNodes, tapNode, shot, PKG, BASE }); }
   catch (e) { info("L-gum", "live camera probe", { error: e.message }); }
   notTested("A-clipboard", "click-to-copy into the Android clipboard", "reading the Android clipboard needs adb/service access (phase 2)");
 } catch (e) {

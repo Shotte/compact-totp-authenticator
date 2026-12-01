@@ -670,9 +670,6 @@
   "replaceCancelled": {
     "message": "Abgebrochen. Es wurde nichts geändert."
   },
-  "replaceNeedConfirm": {
-    "message": "Bitte bestätige ausdrücklich, dass deine aktuellen 2FA-Einträge ersetzt werden sollen. Es wurde nichts geändert."
-  },
   "replaceFailed": {
     "message": "Das Ersetzen ist fehlgeschlagen. Dein Tresor ist unverändert; du kannst es erneut versuchen."
   },
@@ -935,5 +932,14 @@
   },
   "manualTitle": {
     "message": "Konto manuell hinzufügen"
+  },
+  "previewName1": {
+    "message": "Beispiel-Mail 01"
+  },
+  "previewName2": {
+    "message": "Demo-Cloud 02"
+  },
+  "previewName3": {
+    "message": "Platzhalter-Hosting mit langem Namen 03"
   }
 }

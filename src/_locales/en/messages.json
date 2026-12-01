@@ -670,9 +670,6 @@
   "replaceCancelled": {
     "message": "Cancelled. Nothing was changed."
   },
-  "replaceNeedConfirm": {
-    "message": "Please confirm explicitly that your current 2FA entries should be replaced. Nothing was changed."
-  },
   "replaceFailed": {
     "message": "The replacement failed. Your vault is unchanged; you can try again."
   },
@@ -935,5 +932,14 @@
   },
   "manualTitle": {
     "message": "Add account manually"
+  },
+  "previewName1": {
+    "message": "Example Mail 01"
+  },
+  "previewName2": {
+    "message": "Demo Cloud 02"
+  },
+  "previewName3": {
+    "message": "Placeholder Hosting with a long name 03"
   }
 }
