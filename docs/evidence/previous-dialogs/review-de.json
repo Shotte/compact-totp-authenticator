@@ -1,7 +1,7 @@
 {
   "lang": "de",
-  "startedAt": "2026-12-01T22:48:22.170Z",
-  "browser": "161.0",
+  "startedAt": "2026-11-22T16:46:51.881Z",
+  "browser": "160.0.1",
   "uiLanguage": "de",
   "shots": [
     "previous-restore-light-1280px-100pct-de.png",
@@ -14,7 +14,7 @@
     "previous-discard-focus-confirm-de.png",
     "previous-wrong-password-de.png"
   ],
-  "finishedAt": "2026-12-01T22:48:58.928Z",
+  "finishedAt": "2026-11-22T16:47:04.166Z",
   "checks": [
     {
       "id": "V-1",
@@ -38,13 +38,13 @@
       "details": {
         "restore": {
           "title": "Vorherigen Tresorstand zurückholen?",
-          "text": "Dein aktueller Stand (3 Einträge) und der vorherige Tresorstand vom 1.12.2026, 23:48:49 (2 Einträge) werden getauscht. Es geht nichts verloren: Dein aktueller Stand wird danach als vorheriger Tresorstand aufbewahrt.",
+          "text": "Dein aktueller Stand (3 Einträge) und der vorherige Tresorstand vom 22.11.2026, 17:46:55 (2 Einträge) werden getauscht. Es geht nichts verloren: Dein aktueller Stand wird danach als vorheriger Tresorstand aufbewahrt.",
           "confirm": "Tauschen",
           "cancel": "Abbrechen"
         },
         "discard": {
           "title": "Vorherigen Tresorstand endgültig löschen?",
-          "text": "Die verschlüsselte Kopie vom 1.12.2026, 23:48:49 mit 2 Einträgen wird gelöscht. Das lässt sich nicht rückgängig machen. Deine aktuellen Einträge bleiben unverändert.",
+          "text": "Die verschlüsselte Kopie vom 22.11.2026, 17:46:55 mit 2 Einträgen wird gelöscht. Das lässt sich nicht rückgängig machen. Deine aktuellen Einträge bleiben unverändert.",
           "confirm": "Endgültig löschen"
         },
         "discardColors": {
@@ -189,7 +189,7 @@
           ],
           "previous": {
             "exists": true,
-            "replacedAt": 1796165338173,
+            "replacedAt": 1795366023422,
             "count": 3
           }
         },
@@ -216,7 +216,7 @@
         ],
         "previous": {
           "exists": true,
-          "replacedAt": 1796165338780,
+          "replacedAt": 1795366024023,
           "count": 3
         }
       }
