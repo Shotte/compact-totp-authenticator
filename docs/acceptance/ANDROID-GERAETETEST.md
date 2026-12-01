@@ -167,10 +167,12 @@ ein Bildschirmfoto, **nie** mit sichtbarem Schlüssel.
 | G-0 | Gerät (Hersteller, Modell), Android-Version, Firefox-Variante und -Version notieren (Einstellungen → Über Firefox) | Notiert; „Erweiterung aus Datei installieren“ war vorhanden |
 | G-1 | Eine beliebige Webseite öffnen → Menü (⋮) → Erweiterungen → „Compact TOTP Authenticator (Android-Test)“ | Overlay öffnet sich mit „Einrichten“. Anzahl der Taps notieren |
 | G-2 | Einstellungen öffnen, Tresor mit `Geraetetest-2026-synthetisch` einrichten | Tresor angelegt, entsperrt |
-| G-3 | **Kamera (Pflicht für 1.1):** Bereich „QR-Code importieren“ → „Mit Kamera scannen“ → die Kamera-App öffnet sich → Code A der Testkarte fotografieren → bestätigen | Eine Kamera-Berechtigung fragt höchstens die Kamera-App, erst jetzt. Vorschau: Name „CTA Test A (geraetetest@example.test)“, SHA-1, 6 Stellen, 30, Schlüssel maskiert, **noch nichts gespeichert** |
+| G-3 | **Kamera-Foto (Pflicht für 1.1):** Einstellungen → Bereich „QR-Code importieren“ → „Foto mit der Kamera-App aufnehmen“ → die Kamera-App öffnet sich → Code A der Testkarte fotografieren → bestätigen | Eine Kamera-Berechtigung fragt höchstens die Kamera-App, erst jetzt. Vorschau: Name „CTA Test A (geraetetest@example.test)“, SHA-1, 6 Stellen, 30, Schlüssel maskiert, **noch nichts gespeichert** |
 | G-4 | In der Vorschau „Schlüssel zeigen“, dann „Schlüssel verbergen“, dann **„Abbrechen“** | Vorschau verschwindet, „Verworfen. Es wurde nichts gespeichert.“; kein neues Konto in der Liste |
 | G-5 | G-3 wiederholen und diesmal **„Konto hinzufügen“** | Konto „CTA Test A …“ erscheint in der Liste und im Overlay |
 | G-6 | **Bildschirmfoto:** Bildschirmfoto von Code B (Testkarte auf dem Gerät öffnen oder abfotografierte Karte anzeigen) → „Bild auswählen“ → das Bildschirmfoto wählen | Vorschau: SHA-256, 8 Stellen, 60; hinzufügen |
+| G-6a | **Bildschirmausschnitt:** Testkarte (Code B) in Firefox Beta/Nightly als Seite oder Bild öffnen → Menü (⋮) → Erweiterungen → CTA → Knopf „QR-Code scannen“ (Rahmen-Symbol unten) → „Bildschirmausschnitt erfassen“ → Rahmen um den QR-Code ziehen → „Auswahl scannen“ | Eine Erfassungsansicht zeigt die eingefrorene Seite; nach dem Scan erscheint die maskierte Vorschau; „Abbrechen“ speichert nichts |
+| G-6b | **Live-Kamera:** im Auswahlfenster „Kamera verwenden“ | Erwartet nach den Emulator-Messungen: Firefox lehnt die Kamera für die Erweiterung ab (Meldung, dass der Zugriff verweigert wurde), CTA bietet das Kamera-Foto an. Bitte genau notieren, welche Abfragen erscheinen |
 | G-7 | Link A aus der Tabelle unten in das Feld „otpauth://-Link“ einfügen → „Link lesen“ | Vorschau korrekt; „Abbrechen“ (Konto A existiert schon) |
 | G-8 | `https://example.com` einfügen → „Link lesen“ | Fehlermeldung, keine Vorschau |
 | G-9 | **Touch:** Overlay öffnen, einmal auf „CTA Test A“ tippen | Sofort Häkchen und „Code kopiert“ |
@@ -206,8 +208,8 @@ otpauth://totp/CTA%20Test%20B:geraetetest?secret=INKECLKTLFHFISCFKREUGLKEIVLESQ2
    - drei Zeiten aus G-20 in Sekunden;
    - der eingefügte Text aus G-10 im Vergleich zum angezeigten Code; die synthetischen Codes darf
      man nennen.
-5. **Kamera-Ablauf (G-3):**
-   - Welche App öffnete sich?
+5. **Kamera-Ablauf (G-3, G-6b):**
+   - Welche App öffnete sich (G-3)? Welche Meldung kam bei der Live-Kamera (G-6b)?
    - Kam eine Berechtigungsabfrage, und von wem: Firefox oder Kamera-App?
    - Wie viele Schritte waren es bis zur Vorschau?
 6. **Bildschirmfotos** (nur synthetische Daten, kein sichtbarer Schlüssel):
