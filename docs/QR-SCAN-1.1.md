@@ -76,7 +76,29 @@ web page:**
 
 ## 4. Firefox for Android findings
 
-(Filled from the emulator probe L-gum/L-stream; real-device confirmation is in the device test.)
+Measured on the Android 14 emulator with Firefox for Android 160.0.1 and the emulated back camera
+(runs 46623742236, 46629685099). Confirmation on a real device is part of the device test.
+
+| Question | Observation | Status |
+|---|---|---|
+| `getUserMedia` present in an extension page | yes; 1 video input; `permissions.query({name:"camera"})` = `prompt`; page visible and focused | confirmed |
+| Live camera without the Android camera permission | the request waits at Android's system dialog "Allow Firefox to take pictures and record video?" (seen in the real flow) | confirmed |
+| Live camera with the Android permission granted to Firefox | **rejected at once with `NotAllowedError`; Firefox shows no prompt of its own for the extension page** | confirmed (emulator); matches [bug 1878830](https://bugzilla.mozilla.org/show_bug.cgi?id=1878830) |
+| `tabs.captureVisibleTab` present | yes (`function`) | confirmed |
+| Screen capture from a real tap in the popup overlay (activeTab) | the background captured the tab and opened the capture page | confirmed; the full decode check follows in the next run |
+| Camera photo (native camera app) and screenshots from other apps | implemented; not testable on the emulator | device test G-3 to G-6 |
+
+**Conclusion:**
+- **On Firefox for Android the live camera is blocked by Firefox for extension pages.** The prompt
+  that would grant the moz-extension origin never appears, and the request is refused.
+- CTA cannot work around this without a security compromise (for example a content script on a web
+  page, which would need new permissions and expose the camera stream to that page).
+- **The supported Android camera route for 1.1 is the camera photo** (native camera app), plus
+  screen capture of the current tab and image import.
+- Owner decision needed:
+  - accept this for 1.1;
+  - change "automatic" on Android to start with the camera photo instead of the live camera, so
+    that a Firefox refusal is not shown as the user's own refusal.
 
 ## 5. Security
 
