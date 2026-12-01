@@ -79,13 +79,17 @@ async function saveScan(patch) {
 
 async function startCamera() {
   const s = deps.getSettings();
-  if (s.scanCameraDenied) { status("scanCameraDeniedRetry"); offerFallback(); return; }
+  if (s.scanCameraDenied && !deps.android) { status("scanCameraDeniedRetry"); offerFallback(); return; }
+  if (deps.android) {
+    const cap = await within(cameraCapability(false, { blockedByBrowser: true }), 2500, "blocked");
+    if (cap === "blocked" || cap === "unavailable") { status(cap === "blocked" ? "scanCameraBlocked" : "scanCameraUnavailable"); offerFallback(); return; }
+  }
   clearQr();
   const dialog = $("liveDialog");
   $("liveStatus").textContent = deps.t("scanCameraStarting");
   if (!dialog.open) dialog.showModal();
   const jsQR = await loadDecoder();
-  live = await startLiveScan({ video: $("liveVideo"), jsQR, deviceId: s.scanCameraId, onText: (text) => {
+  live = await startLiveScan({ video: $("liveVideo"), jsQR, deviceId: s.scanCameraId, blockedByBrowser: deps.android, onText: (text) => {
     live = null;
     dialog.close();
     if (s.scanVibrate) navigator.vibrate?.(60);
@@ -95,8 +99,9 @@ async function startCamera() {
     const state = live.state;
     live = null;
     dialog.close();
-    if (state === "denied") await saveScan({ scanCameraDenied: true }); // never asked again until the user retries
-    status(state === "denied" ? "scanCameraDenied" : state === "unavailable" ? "scanCameraUnavailable" : "scanCameraFailed");
+    if (state === "denied") await saveScan({ scanCameraDenied: true }); // the user refused: not asked again until a retry
+    // A browser block is not the user's refusal (owner decision 2026-12-01): no flag, own message.
+    status({ denied: "scanCameraDenied", blocked: "scanCameraBlocked", unavailable: "scanCameraUnavailable" }[state] ?? "scanCameraFailed");
     offerFallback();
     await showCapabilities();
     return;
@@ -128,7 +133,7 @@ async function screenFromCapture(image) {
 // --- Capabilities and the scanner tab -------------------------------------------------------
 
 const CAP_TEXT = { available: "scanCapAvailable", unknown: "scanCapUnknown", unavailable: "scanCapUnavailable",
-  denied: "scanCapDenied", restricted: "scanCapRestricted", failed: "scanCapFailed" };
+  denied: "scanCapDenied", blocked: "scanCapBlocked", restricted: "scanCapRestricted", failed: "scanCapFailed" };
 
 // Media device queries wait for a focused document (CI run 46625418231: an inactive window left
 // the list empty). Image, link and screen are shown at once; the camera state has a deadline and
@@ -143,7 +148,7 @@ export async function showCapabilities() {
     $("capImage").textContent = text("available");
     $("capLink").textContent = text("available");
     $("qrScreenState").textContent = deps.screenApi ? deps.t("scanCapScreenPopup") : text("unavailable");
-    const camera = await within(cameraCapability(s.scanCameraDenied), 2500, "unknown");
+    const camera = await within(cameraCapability(s.scanCameraDenied, { blockedByBrowser: deps.android }), 2500, deps.android ? "blocked" : "unknown");
     $("capCamera").textContent = text(camera);
     $("scanRetryCamera").hidden = camera !== "denied";
     $("qrLiveState").textContent = camera === "available" || camera === "unknown" ? "" : text(camera);
@@ -188,7 +193,7 @@ function groupManualForm(t) {
 // #scan=<method> from the popup. The screen capture is taken at once (it expires in the
 // background); if the vault is locked, the scan waits for the unlock (resumeScan).
 export async function scanFromHash(hash) {
-  const m = /^#scan=(camera|screen|image|link|ask)$/.exec(hash)?.[1];
+  const m = /^#scan=(camera|photo|screen|image|link|ask)$/.exec(hash)?.[1];
   if (!m) return;
   let image = null;
   if (m === "screen") {
@@ -208,6 +213,7 @@ export async function resumeScan() {
   $("qrImport").scrollIntoView({ block: "start" });
   if (q.method === "screen") await screenFromCapture(q.image);
   else if (q.method === "camera") await startCamera();
+  else if (q.method === "photo") { status("scanPhotoTap", "progress"); $("qrScan").focus(); } // opening the camera app needs the user's tap
   else if (q.method === "image") { status("scanPickImage", "progress"); $("qrChoose").focus(); }
   else if (q.method === "link") $("qrUri").focus();
   else $("qrLive").focus(); // ask: the choices are shown

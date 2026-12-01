@@ -116,14 +116,23 @@ Measured on the Android 14 emulator with Firefox for Android 160.0.1 and the emu
 - **The existing masked preview and explicit confirmation** are the only way to store a decoded
   account.
 
-## 6. Owner decisions
+## 6. Owner decisions (2026-12-01)
 
-1. **An overlay inside the original web page instead of the frozen capture** needs the `scripting`
-   permission and a content script. Not proposed; the frozen capture meets the workflow without
-   it.
-2. **Firefox for Android limits** (§4), if live camera or tab capture are blocked there.
-3. **Automated end-to-end tests of screen capture** need the `activeTab` grant of a real toolbar
-   click. Automation cannot produce it (B3-real-2).
-   - The CI uses a test-only build with a host permission instead. It is never shipped and is
-     clearly labelled.
-   - The real `activeTab` path is checked manually or with OS-level input.
+1. **Firefox for Android camera limitation accepted.**
+   - No content-script camera workaround, no broader permission, no other security compromise.
+   - Native camera capture (camera app) is the supported Android fallback for 1.1, subject to the
+     real-device acceptance.
+   - Live scanning stays available where it works.
+2. **Automatic on Firefox for Android prefers the camera app while the live camera is blocked.**
+   The states are kept apart:
+   - no camera (`unavailable`);
+   - the user denied (`denied`, remembered, explicit retry);
+   - the browser blocks (`blocked`, never shown or stored as a denial);
+   - the camera app is available (`photo`).
+3. **Frozen-tab capture with region selection approved; no `scripting` permission.**
+   - Before the release, the real user-invoked `activeTab` workflow must be verified on Firefox
+     desktop, Chrome and Edge without the test-only host permission.
+   - Manual check: open a page with a synthetic QR code, click the CTA toolbar button, then
+     "Scan QR code", then "Capture a screen region", select and confirm, with the shipped build.
+4. Overlay inside the web page: not pursued.
+

@@ -174,9 +174,12 @@ function tick() {
 // Unified QR scan (1.1, docs/QR-SCAN-1.1.md). Camera, image and link continue in the options
 // page; the screen capture is taken here (activeTab of this popup gesture) by the background.
 // A failed method is reported and the next one offered; nothing is treated as done silently.
-const SCAN_TEXT = { denied: "scanCapDenied", unavailable: "scanCapUnavailable", restricted: "scanCapRestricted" };
+const SCAN_TEXT = { denied: "scanCapDenied", blocked: "scanCapBlocked", unavailable: "scanCapUnavailable", restricted: "scanCapRestricted" };
+const android = () => document.documentElement.dataset.platform === "android";
+// Firefox for Android blocks the live camera for extension pages (bug 1878830): "blocked", never
+// "denied"; the camera app (photo) is used instead.
 function scanCaps() {
-  return { camera: settings.scanCameraDenied ? "denied" : "unknown",
+  return { camera: android() ? "blocked" : settings.scanCameraDenied ? "denied" : "unknown",
     screen: typeof browser.tabs?.captureVisibleTab === "function" ? "available" : "unavailable" };
 }
 function showChooser(plan, message = "") {
@@ -185,7 +188,8 @@ function showChooser(plan, message = "") {
   $("scanChooser").hidden = false;
   document.body.dataset.state = "scan";
   for (const b of $("scanChooser").querySelectorAll(".scan-choice")) {
-    const skip = plan.skipped.find((x) => x.method === b.dataset.method);
+    const skip = b.dataset.method === "camera" && android() ? null // the camera card opens the camera app here
+      : plan.skipped.find((x) => x.method === b.dataset.method);
     b.querySelector(".scan-state").textContent = skip ? t(SCAN_TEXT[skip.state] ?? "scanCapFailed") : "";
     b.dataset.skipped = skip ? skip.state : "";
   }
@@ -227,7 +231,7 @@ async function init() {
   $("scan").addEventListener("click", startScan);
   $("scanBack").addEventListener("click", () => { $("scanChooser").hidden = true; showUnlocked(); });
   for (const b of $("scanChooser").querySelectorAll(".scan-choice")) {
-    b.addEventListener("click", () => runScan(b.dataset.method, { skipped: [] }));
+    b.addEventListener("click", () => runScan(b.dataset.method === "camera" && android() ? "photo" : b.dataset.method, { skipped: [] }));
   }
   $("openOptions").addEventListener("click", openOptions);
 

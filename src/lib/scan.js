@@ -3,27 +3,36 @@
 // Detection itself runs in the pages (camera) and the background (screen capture); see
 // docs/QR-SCAN-1.1.md.
 
-export const SCAN_METHODS = ["camera", "screen", "image", "link"];
+// camera = live camera (getUserMedia); photo = native camera app (file input with capture).
+export const SCAN_METHODS = ["camera", "photo", "screen", "image", "link"];
 export const SCAN_PREFERENCES = ["auto", "camera", "screen", "image", "ask"];
 // Capability states. Only "available" and "unknown" may be attempted without an explicit retry.
-export const CAPABILITY_STATES = ["available", "unknown", "unavailable", "denied", "restricted", "failed"];
+// unavailable = no camera or API; denied = the user refused; blocked = the browser refuses the
+// live camera for extension pages (Firefox for Android, bug 1878830) — never shown as a denial.
+export const CAPABILITY_STATES = ["available", "unknown", "unavailable", "denied", "blocked", "restricted", "failed"];
 const TRY = new Set(["available", "unknown"]);
 
 // Order of the methods to offer.
 // preference: one of SCAN_PREFERENCES; platform: "android" | "desktop";
 // context: "popup" (screen capture possible, activeTab gesture) | "page" (options page);
-// caps: { camera, screen } capability states (image and link are always available).
+// caps: { camera, photo, screen } capability states (image and link are always available;
+// photo defaults to available on Android, where the camera app opens, and unavailable elsewhere).
 // Returns { ask, order, skipped }: ask = show the chooser; order = methods to try in turn;
 // skipped = methods left out with their state (shown to the user, never tried silently).
 export function methodOrder({ preference = "auto", platform = "desktop", context = "page", caps = {} }) {
   const state = (m) => (m === "image" || m === "link") ? "available"
     : m === "screen" && context !== "popup" ? "restricted" // capture needs the popup gesture
+    : m === "photo" ? caps.photo ?? (platform === "android" ? "available" : "unavailable")
     : caps[m] ?? "unknown";
+  // Android: the live camera first where it works; when it is blocked, unavailable or denied the
+  // camera app (photo) takes its place (owner decision 2026-12-01).
   const auto = platform === "android"
-    ? ["camera", "screen", "image"]
+    ? ["camera", "photo", "screen", "image"]
     : context === "popup" ? ["screen", "camera", "image"] : ["camera", "image"];
+  // A preferred "camera" on Android falls back to the camera app before other methods.
+  const preferred = preference === "camera" && platform === "android" ? ["camera", "photo"] : [preference];
   const base = preference === "auto" || preference === "ask" ? auto
-    : [preference, ...auto.filter((m) => m !== preference)];
+    : [...preferred, ...auto.filter((m) => !preferred.includes(m))];
   const order = [], skipped = [];
   for (const m of base) {
     const s = state(m);
@@ -48,8 +57,10 @@ export function selectionToImage(sel, displayed, natural) {
 }
 
 // Classifies a getUserMedia failure into a capability state.
-export function cameraErrorState(name) {
-  if (name === "NotAllowedError" || name === "SecurityError") return "denied";
+// blockedByBrowser: true where the browser is known to refuse the live camera for extension
+// pages (Firefox for Android); a NotAllowedError there is the browser, not the user.
+export function cameraErrorState(name, { blockedByBrowser = false } = {}) {
+  if (name === "NotAllowedError" || name === "SecurityError") return blockedByBrowser ? "blocked" : "denied";
   if (name === "NotFoundError" || name === "OverconstrainedError" || name === "NotReadableError") return "unavailable";
   return "failed";
 }

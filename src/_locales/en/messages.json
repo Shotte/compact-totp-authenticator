@@ -1123,5 +1123,14 @@
   },
   "reason_screen_expired": {
     "message": "the screen capture has expired; start the scan again"
+  },
+  "scanCapBlocked": {
+    "message": "blocked by this browser for extensions (use the camera app photo)"
+  },
+  "scanCameraBlocked": {
+    "message": "This browser does not allow extensions to use the live camera. Take a photo with the camera app instead."
+  },
+  "scanPhotoTap": {
+    "message": "Tap “Take a photo with the camera app” and photograph the QR code."
   }
 }

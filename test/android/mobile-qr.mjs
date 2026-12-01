@@ -130,6 +130,19 @@ export async function mobileQrChecks(h) {
   record("M-table", "account table on Android: the long name wraps at words on full width, the four buttons stay in one line, no horizontal scrolling",
     table.found && table.cellWidth >= table.longestWordPx && table.buttonsOneLine && !table.overflowX, table);
 
+  // Q-camera-blocked (owner decision 2026-12-01): on Firefox for Android the live camera is shown as
+  // blocked by the browser (not as the user's denial), no retry button, no denial flag, and the
+  // camera card offers the camera-app photo.
+  await evalIn(ctx, `Promise.resolve(document.getElementById("tab-scanner").click()).then(() => true)`);
+  let cam = null;
+  for (let i = 0; i < 30; i++) { cam = await evalIn(ctx, `Promise.resolve({ state: document.body.dataset.cameraCapability ?? null, text: document.getElementById("capCamera").textContent, retryHidden: document.getElementById("scanRetryCamera").hidden })`); if (cam.state) break; await sleep(200); }
+  await evalIn(ctx, `Promise.resolve(document.getElementById("tab-entries").click()).then(() => true)`);
+  const tapCam = await evalIn(ctx, `(async () => { document.getElementById("qrLive").click(); await new Promise((r) => setTimeout(r, 3000));
+    const { settings } = await browser.storage.local.get("settings");
+    return { dialogOpen: document.getElementById("liveDialog").open, status: document.getElementById("qrStatus").textContent, focus: document.activeElement?.id ?? null, deniedFlag: settings?.scanCameraDenied ?? false }; })()`);
+  record("Q-camera-blocked", "Firefox for Android: live camera shown as blocked by the browser (not a denial), no retry, no denial flag; the camera card offers the camera-app photo",
+    cam.state === "blocked" && cam.retryHidden && !tapCam.dialogOpen && tapCam.deniedFlag === false && tapCam.focus === "qrScan" && /does not allow extensions/.test(tapCam.status), { capability: cam, tap: tapCam });
+
   // Q-sections: "Import QR code" open and "Add account manually" closed by default; collapsing
   // keeps typed form values; summaries are keyboard-focusable.
   const groups = await evalIn(ctx, `(async () => {

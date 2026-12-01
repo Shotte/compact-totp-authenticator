@@ -10,14 +10,14 @@ const INTERVAL_MS = 250;
 
 // Opens the camera and scans until a QR code is found or stop() is called.
 // Returns { ok: true, stop } or { ok: false, state, name } (state from cameraErrorState).
-export async function startLiveScan({ video, jsQR, deviceId = "", onText }) {
+export async function startLiveScan({ video, jsQR, deviceId = "", onText, blockedByBrowser = false }) {
   if (!navigator.mediaDevices?.getUserMedia) return { ok: false, state: "unavailable", name: "NoApi" };
   let stream;
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio: false,
       video: deviceId ? { deviceId: { exact: deviceId } } : { facingMode: { ideal: "environment" } } });
   } catch (e) {
-    return { ok: false, state: cameraErrorState(e?.name), name: e?.name ?? "Error" };
+    return { ok: false, state: cameraErrorState(e?.name, { blockedByBrowser }), name: e?.name ?? "Error" };
   }
   let timer = null, stopped = false;
   const canvas = new OffscreenCanvas(1, 1);
@@ -65,13 +65,17 @@ export async function listCameras() {
 
 // Camera capability without opening the camera: API presence, inputs and the permission state
 // where the browser reports it. The final word is the result of a real open attempt.
-export async function cameraCapability(rememberedDenied) {
+// blockedByBrowser: Firefox for Android refuses the live camera for extension pages (bug 1878830);
+// reported as "blocked" unless the browser reports the camera as granted (re-evaluated each time,
+// so a future Firefox that allows it is picked up).
+export async function cameraCapability(rememberedDenied, { blockedByBrowser = false } = {}) {
   if (!navigator.mediaDevices?.getUserMedia) return "unavailable";
-  if (rememberedDenied) return "denied";
+  if (rememberedDenied && !blockedByBrowser) return "denied";
   let permission = "prompt";
   try { permission = (await navigator.permissions.query({ name: "camera" })).state; } catch { permission = "unknown"; }
-  if (permission === "denied") return "denied";
+  if (permission === "denied" && !blockedByBrowser) return "denied";
   const cams = await listCameras();
-  if (!cams.length) return "unavailable";
+  if (!cams.length) return "unavailable"; // no camera: reported before a browser block
+  if (blockedByBrowser && permission !== "granted") return "blocked";
   return permission === "granted" ? "available" : "unknown";
 }

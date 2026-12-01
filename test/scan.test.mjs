@@ -5,19 +5,19 @@ import { methodOrder, selectionToImage, cameraErrorState } from "../src/lib/scan
 import { validateSettings, DEFAULT_SETTINGS } from "../src/lib/settings.js";
 
 test("automatic order: Android camera first; desktop popup screen first; options page without screen", () => {
-  assert.deepEqual(methodOrder({ platform: "android", context: "popup", caps: { camera: "available", screen: "available" } }).order, ["camera", "screen", "image"]);
+  assert.deepEqual(methodOrder({ platform: "android", context: "popup", caps: { camera: "available", screen: "available" } }).order, ["camera", "photo", "screen", "image"]);
   assert.deepEqual(methodOrder({ platform: "desktop", context: "popup", caps: { camera: "available", screen: "available" } }).order, ["screen", "camera", "image"]);
   const page = methodOrder({ platform: "desktop", context: "page", caps: { camera: "available", screen: "available" } });
   assert.deepEqual(page.order, ["camera", "image"]);
 });
 
 test("fallback chain: denied camera is skipped (not retried), then screen, then image", () => {
-  const r = methodOrder({ platform: "android", context: "popup", caps: { camera: "denied", screen: "available" } });
-  assert.deepEqual(r.order, ["screen", "image"]);
-  assert.deepEqual(r.skipped, [{ method: "camera", state: "denied" }]);
-  const none = methodOrder({ platform: "android", context: "popup", caps: { camera: "unavailable", screen: "unavailable" } });
+  const r = methodOrder({ platform: "desktop", context: "popup", caps: { camera: "denied", screen: "unavailable" } });
+  assert.deepEqual(r.order, ["image"]);
+  assert.deepEqual(r.skipped, [{ method: "screen", state: "unavailable" }, { method: "camera", state: "denied" }]);
+  const none = methodOrder({ platform: "android", context: "popup", caps: { camera: "unavailable", photo: "unavailable", screen: "unavailable" } });
   assert.deepEqual(none.order, ["image"]);
-  assert.equal(none.skipped.length, 2);
+  assert.equal(none.skipped.length, 3);
 });
 
 test("preferences: a preferred method comes first when usable; ask shows the chooser", () => {
@@ -54,4 +54,19 @@ test("scan settings: defaults, validation, and existing settings kept on upgrade
   const bad = validateSettings({ scanMethod: "telepathy", scanCameraId: "<script>", scanCameraDenied: "yes" });
   assert.deepEqual([bad.scanMethod, bad.scanCameraId, bad.scanCameraDenied], ["auto", "", false]);
   assert.equal(validateSettings({ scanCameraId: "x".repeat(300) }).scanCameraId, "");
+});
+
+test("Firefox for Android: a blocked live camera makes the camera app (photo) the automatic first choice", () => {
+  const auto = methodOrder({ platform: "android", context: "popup", caps: { camera: "blocked", screen: "available" } });
+  assert.deepEqual(auto.order, ["photo", "screen", "image"]);
+  assert.deepEqual(auto.skipped, [{ method: "camera", state: "blocked" }], "shown as blocked by the browser, not as a denial");
+  const preferCamera = methodOrder({ preference: "camera", platform: "android", context: "popup", caps: { camera: "blocked", screen: "available" } });
+  assert.deepEqual(preferCamera.order, ["photo", "screen", "image"], "a preferred camera falls back to the camera app first");
+  assert.deepEqual(methodOrder({ platform: "desktop", context: "popup", caps: { camera: "available", screen: "available" } }).order, ["screen", "camera", "image"], "desktop has no photo step");
+});
+
+test("camera states are kept apart: no camera, user denial, browser block", () => {
+  assert.equal(cameraErrorState("NotAllowedError"), "denied");
+  assert.equal(cameraErrorState("NotAllowedError", { blockedByBrowser: true }), "blocked");
+  assert.equal(cameraErrorState("NotFoundError", { blockedByBrowser: true }), "unavailable");
 });

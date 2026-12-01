@@ -1123,5 +1123,14 @@
   },
   "reason_screen_expired": {
     "message": "der Bildschirmausschnitt ist abgelaufen; starte den Scan erneut"
+  },
+  "scanCapBlocked": {
+    "message": "von diesem Browser für Erweiterungen gesperrt (Foto mit der Kamera-App verwenden)"
+  },
+  "scanCameraBlocked": {
+    "message": "Dieser Browser erlaubt Erweiterungen keine Live-Kamera. Nimm stattdessen ein Foto mit der Kamera-App auf."
+  },
+  "scanPhotoTap": {
+    "message": "Tippe auf „Foto mit der Kamera-App aufnehmen“ und fotografiere den QR-Code."
   }
 }
