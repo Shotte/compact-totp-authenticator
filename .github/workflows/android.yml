@@ -9,6 +9,11 @@ name: Android (informational)
 on:
   pull_request:
   workflow_dispatch:
+    inputs:
+      fenix_version:
+        description: "Firefox for Android version from archive.mozilla.org/pub/fenix/releases (e.g. 162.0b4 for Beta)"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -23,7 +28,8 @@ concurrency:
 env:
   API_LEVEL: "34"
   SYSTEM_IMAGE: "system-images;android-34;google_apis;x86_64"
-  FENIX_VERSION: "160.0.1"
+  # Manual runs may pick another version (device test 2026-12-01 used Firefox Beta).
+  FENIX_VERSION: ${{ inputs.fenix_version || '160.0.1' }}
   GECKODRIVER_VERSION: "0.37.1"
   GECKODRIVER_SHA256: "e815130ea95983e162ae91843b48d3a3ce991735635fce83a647afde21e09f7e"
 
@@ -88,9 +94,13 @@ jobs:
           grep -q "certificate DN: .*O=Mozilla Corporation" fenix-signature.txt || { echo "unexpected APK signer"; exit 1; }
           grep -m1 "certificate SHA-256 digest" fenix-signature.txt
           adb install -r fenix.apk
+          # Release builds are org.mozilla.firefox, Beta builds org.mozilla.firefox_beta.
+          PKG=$(aapt2 dump packagename fenix.apk | tr -d '\r')
+          case "$PKG" in org.mozilla.firefox|org.mozilla.firefox_beta) ;; *) echo "unexpected package $PKG"; exit 1;; esac
+          echo "FENIX_PACKAGE=$PKG" >> "$GITHUB_ENV"
           # GeckoView reads its automation config only for the selected debug app (geckodriver writes it).
-          adb shell am set-debug-app --persistent org.mozilla.firefox
-          adb shell dumpsys package org.mozilla.firefox | grep -m1 versionName
+          adb shell am set-debug-app --persistent "$PKG"
+          adb shell dumpsys package "$PKG" | grep -m1 versionName
       - name: geckodriver (pinned, checksum verified)
         run: |
           curl -fsSL -o gd.tgz "https://github.com/mozilla/geckodriver/releases/download/v${GECKODRIVER_VERSION}/geckodriver-v${GECKODRIVER_VERSION}-linux64.tar.gz"
