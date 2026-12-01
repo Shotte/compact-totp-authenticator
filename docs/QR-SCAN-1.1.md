@@ -16,8 +16,8 @@ needed for the parts below; anything that would need one is listed under "Owner 
 |---|---|---|---|---|---|
 | Live camera | `getUserMedia` in an extension page, frames decoded with jsQR | site permission prompt; no manifest permission | expected: works where a camera exists | expected: works | **measured, see §4** |
 | Screen region of the current tab | `tabs.captureVisibleTab()` after a user gesture (popup) | existing `activeTab` (Firefox 126+, Chromium) | yes | yes | API availability is probed on the emulator (§4) |
-| Camera photo | `<input type="file" accept="image/*" capture>` | none (camera app) | file picker | file picker | native camera app (implemented) |
-| Image or screenshot file | `<input type="file" accept="image/*">` | none | yes | yes | yes, including screenshots taken in other apps |
+| Camera photo | `<input type="file" accept="image/*" capture>` | none (camera app) | file picker | file picker | Firefox's own [Camera, Media] chooser, then the camera app (`capture` is ignored); opened from the popup overlay |
+| Image or screenshot file | `<input type="file">`; `accept="image/*"` on desktop, file extensions only on Android | none | yes | yes | document picker without the camera; opened from the popup overlay; includes screenshots taken in other apps |
 | `otpauth://` link | text field | none | yes | yes | yes |
 
 **What screen capture means here:**
@@ -86,7 +86,10 @@ Measured on the Android 14 emulator with Firefox for Android 160.0.1 and the emu
 | Live camera with the Android permission granted to Firefox | **rejected at once with `NotAllowedError`; Firefox shows no prompt of its own for the extension page** | confirmed (emulator); matches [bug 1878830](https://bugzilla.mozilla.org/show_bug.cgi?id=1878830) |
 | `tabs.captureVisibleTab` present | yes (`function`) | confirmed |
 | Screen capture from a real tap in the popup overlay (activeTab) | the background captured the tab and opened the capture page | confirmed; the full decode check follows in the next run |
-| Camera photo (native camera app) and screenshots from other apps | implemented; not testable on the emulator | device test G-3 to G-6 |
+| Camera photo (native camera app) and screenshots from other apps | implemented; the picker path is tested with real taps (P-auto, P-image, R-pick); the camera app itself is not testable on the emulator | device test G-3 to G-6 |
+| Picker for `accept="image/*"` (with or without `capture`) | Firefox's chooser [Camera, Media]; without the Android camera grant, first the Android camera permission dialog | confirmed (run 46659538351); android-components `MimeType.kt` |
+| Picker for an extension-only `accept` (`.png,.jpg,…`) | document picker at once, no camera, no permission dialog | confirmed (run 46665504279) |
+| Picker opened from the popup overlay | the overlay survives the picker and receives the file | confirmed (run 46665504279; P-image, P-auto in run 46674737862) |
 
 **Conclusion:**
 - **On Firefox for Android the live camera is blocked by Firefox for extension pages.** The prompt
@@ -136,3 +139,22 @@ Measured on the Android 14 emulator with Firefox for Android 160.0.1 and the emu
      "Scan QR code", then "Capture a screen region", select and confirm, with the shipped build.
 4. Overlay inside the web page: not pursued.
 
+## 7. Real-device findings of 2026-12-01
+
+Details, root causes and evidence: `docs/evidence/1.1-b3/QR-DEVICE-FINDINGS.md`.
+
+- **Decoding:** a picture showing several codes (photo or screenshot of the test card) defeated
+  jsQR after the downscale. `findQr()` in `src/lib/qr.js` tries the whole picture, then
+  overlapping windows; used for image files and the screen capture.
+- **Routes on Android:** the popup opens the picker itself (camera photo and image), decodes
+  offline and hands only the otpauth link to the options page (`#scan=held`, one-time, 60 s) for
+  the masked preview and the confirmation. The image input accepts file extensions only, so the
+  document picker opens without the camera.
+- **Flow on Android after the fix:**
+  - Automatic: popup "Scan QR code" → Firefox's [Camera, Media] chooser → camera app → preview.
+  - Image: popup → document picker → preview.
+  - Screen region: popup → frozen capture → selection → preview (no picker).
+  - Always ask: popup chooser once → the chosen route as above.
+- **Browser-imposed:** Firefox's [Camera, Media] chooser before the camera app (`capture` is
+  ignored), the live-camera block for extension pages, and pickers only after a user tap in the
+  page that opens them.
