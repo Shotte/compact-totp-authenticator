@@ -1,15 +1,17 @@
-// QR import for Firefox for Android (1.1-B3). Sources: Android image selection, camera capture
-// (file input with capture) or a pasted otpauth:// link. The QR decoder (vendor/jsqr, pinned) is
-// loaded only when an image is picked. The decoded account lives only in this module until the
-// user confirms "Add account"; it goes through the normal addAccount message (validated and
-// encrypted by the background like a manual entry). Cancel, a new source, a lock or leaving the
-// page discards it. Nothing is logged or stored. No code is computed here: pages never run TOTP
-// (static test); the code appears in the list after the account is added.
+// Unified QR import (1.1, docs/QR-SCAN-1.1.md) on every platform: live camera, screen region of
+// the user's tab (started from the popup), camera photo (file input with capture), image file
+// and pasted otpauth:// link. The pinned decoder (vendor/jsqr) is loaded on demand. A decoded
+// account lives only in this module until the user confirms "Add account"; it goes through the
+// normal addAccount message (validated and encrypted by the background like a manual entry).
+// Cancel, a new source, a lock or leaving the page discards it. Nothing is logged or stored
+// except non-secret scanner preferences. No code is computed here: pages never run TOTP.
 import { parseOtpauth } from "../lib/otpauth.js";
 import { decodeQrFile } from "../lib/qr.js";
+import { startLiveScan, listCameras, cameraCapability } from "./scan-live.js";
+import { runScreenScan } from "./scan-screen.js";
 
 const $ = (id) => document.getElementById(id);
-let pending = null, shown = false, deps = null;
+let pending = null, shown = false, deps = null, live = null, queued = null;
 
 function loadDecoder() {
   if (globalThis.jsQR) return Promise.resolve(globalThis.jsQR.default ?? globalThis.jsQR);
@@ -24,6 +26,7 @@ function loadDecoder() {
 
 const masked = (secret) => "•".repeat(Math.min(secret.length, 16));
 const grouped = (secret) => secret.replace(/(.{4})/g, "$1 ").trim();
+const status = (key, kind = "error", subs) => deps.say(deps.t(key, subs), kind, "qrStatus");
 
 // Removes every trace of the decoded account from the page.
 export function clearQr() {
@@ -38,6 +41,7 @@ export function clearQr() {
 function showPreview(account) {
   clearQr();
   pending = account;
+  $("qrGroup").open = true;
   $("qrName").value = account.name;
   $("qrIssuerValue").textContent = account.issuer || "–";
   $("qrAccountValue").textContent = account.account || "–";
@@ -51,24 +55,112 @@ function showPreview(account) {
   $("qrName").focus();
 }
 
-async function fromText(text) {
-  const { say, errorText } = deps;
+function fromText(text) {
   try { showPreview(parseOtpauth(text)); $("qrStatus").textContent = ""; delete $("qrStatus").dataset.kind; } // the preview heading says it
-  catch (e) { clearQr(); say(errorText(e), "error", "qrStatus"); }
+  catch (e) { clearQr(); deps.say(deps.errorText(e), "error", "qrStatus"); }
 }
 
 async function fromFile(input) {
-  const { say, t, errorText } = deps;
   const file = input.files?.[0];
   input.value = ""; // the File reference is not kept
   if (!file) return;
   clearQr();
-  say(t("qrReading"), "progress", "qrStatus");
-  try {
-    const text = await decodeQrFile(file, await loadDecoder());
-    await fromText(text);
-  } catch (e) { clearQr(); say(errorText(e), "error", "qrStatus"); }
+  status("qrReading", "progress");
+  try { fromText(await decodeQrFile(file, await loadDecoder())); }
+  catch (e) { clearQr(); deps.say(deps.errorText(e), "error", "qrStatus"); }
 }
+
+// --- Camera (live) --------------------------------------------------------------------------
+
+async function saveScan(patch) {
+  const settings = { ...deps.getSettings(), ...patch };
+  await deps.saveSettings(settings, "scannerStatus");
+}
+
+async function startCamera() {
+  const s = deps.getSettings();
+  if (s.scanCameraDenied) { status("scanCameraDeniedRetry"); offerFallback(); return; }
+  clearQr();
+  const dialog = $("liveDialog");
+  $("liveStatus").textContent = deps.t("scanCameraStarting");
+  if (!dialog.open) dialog.showModal();
+  const jsQR = await loadDecoder();
+  live = await startLiveScan({ video: $("liveVideo"), jsQR, deviceId: s.scanCameraId, onText: (text) => {
+    live = null;
+    dialog.close();
+    if (s.scanVibrate) navigator.vibrate?.(60);
+    fromText(text);
+  } });
+  if (!live.ok) {
+    const state = live.state;
+    live = null;
+    dialog.close();
+    if (state === "denied") await saveScan({ scanCameraDenied: true }); // never asked again until the user retries
+    status(state === "denied" ? "scanCameraDenied" : state === "unavailable" ? "scanCameraUnavailable" : "scanCameraFailed");
+    offerFallback();
+    await showCapabilities();
+    return;
+  }
+  $("liveStatus").textContent = deps.t("scanCameraLooking");
+}
+
+function stopCamera() {
+  live?.stop?.();
+  live = null;
+  if ($("liveDialog").open) $("liveDialog").close();
+}
+
+// After a failed method the next one is offered visibly; nothing is assumed to have worked.
+function offerFallback() {
+  $("qrGroup").open = true;
+  $("qrChoose").focus();
+}
+
+// --- Screen region --------------------------------------------------------------------------
+
+async function screenFromCapture(image) {
+  clearQr();
+  const text = await runScreenScan({ image, jsQR: await loadDecoder(), onMiss: () => status("scanNoQrInSelection") });
+  if (text === null) { status("scanCaptureCancelled", "ok"); return; }
+  fromText(text);
+}
+
+// --- Capabilities and the scanner tab -------------------------------------------------------
+
+const CAP_TEXT = { available: "scanCapAvailable", unknown: "scanCapUnknown", unavailable: "scanCapUnavailable",
+  denied: "scanCapDenied", restricted: "scanCapRestricted", failed: "scanCapFailed" };
+
+export async function showCapabilities() {
+  const s = deps.getSettings();
+  const camera = await cameraCapability(s.scanCameraDenied);
+  const screen = deps.screenApi ? "restricted" : "unavailable"; // possible only from the popup on the page
+  const text = (state) => deps.t(CAP_TEXT[state]);
+  $("capCamera").textContent = text(camera);
+  $("capScreen").textContent = deps.screenApi ? deps.t("scanCapScreenPopup") : text(screen);
+  $("capImage").textContent = text("available");
+  $("capLink").textContent = text("available");
+  $("scanRetryCamera").hidden = camera !== "denied";
+  $("qrLiveState").textContent = camera === "available" || camera === "unknown" ? "" : text(camera);
+  $("qrScreenState").textContent = deps.screenApi ? deps.t("scanCapScreenPopup") : text("unavailable");
+  document.body.dataset.cameraCapability = camera;
+  await fillCameras(s.scanCameraId);
+}
+
+async function fillCameras(selected) {
+  const select = $("scanCameraSelect");
+  const cams = await listCameras();
+  for (const o of [...select.options].slice(1)) o.remove();
+  cams.forEach((c, i) => {
+    const o = document.createElement("option");
+    o.value = c.id;
+    o.textContent = c.label || deps.t("scanCameraNumbered", [String(i + 1)]);
+    select.append(o);
+  });
+  select.value = cams.some((c) => c.id === selected) ? selected : "";
+  select.disabled = cams.length < 2;
+}
+
+// --- Entry ----------------------------------------------------------------------------------
 
 // Android: the manual form goes into a collapsed "Add account manually" section (the QR section
 // is open by default). Collapsing only hides content: form values and a QR preview stay.
@@ -85,15 +177,56 @@ function groupManualForm(t) {
   section.append(group);
 }
 
+// #scan=<method> from the popup. The screen capture is taken at once (it expires in the
+// background); if the vault is locked, the scan waits for the unlock (resumeScan).
+export async function scanFromHash() {
+  const m = /^#scan=(camera|screen|image|link|ask)$/.exec(location.hash)?.[1];
+  if (!m) return;
+  history.replaceState(null, "", "#entries");
+  let image = null;
+  if (m === "screen") {
+    try { image = (await deps.call("scanTake")).image; }
+    catch (e) { deps.say(deps.errorText(e), "error", "qrStatus"); offerFallback(); return; }
+  }
+  queued = { method: m, image };
+  if (document.body.dataset.state === "unlocked") await resumeScan();
+  else deps.say(deps.t("scanUnlockFirst"), "progress");
+}
+
+export async function resumeScan() {
+  const q = queued;
+  queued = null;
+  if (!q) return;
+  $("qrGroup").open = true;
+  $("qrImport").scrollIntoView({ block: "start" });
+  if (q.method === "screen") await screenFromCapture(q.image);
+  else if (q.method === "camera") await startCamera();
+  else if (q.method === "image") { status("scanPickImage", "progress"); $("qrChoose").focus(); }
+  else if (q.method === "link") $("qrUri").focus();
+  else $("qrLive").focus(); // ask: the choices are shown
+}
+
 export function setupQrImport(d) {
   deps = d;
   $("qrImport").hidden = false;
-  groupManualForm(d.t);
+  if (d.android) groupManualForm(d.t);
+  $("scanVibrateRow").hidden = !d.android;
+  $("qrLive").addEventListener("click", startCamera);
+  $("qrScreen").addEventListener("click", () => status("scanScreenFromPopup", "progress"));
   $("qrScan").addEventListener("click", () => $("qrCameraInput").click());
   $("qrChoose").addEventListener("click", () => $("qrImageInput").click());
+  $("qrLinkChoice").addEventListener("click", () => $("qrUri").focus());
   $("qrCameraInput").addEventListener("change", (ev) => fromFile(ev.target));
   $("qrImageInput").addEventListener("change", (ev) => fromFile(ev.target));
   $("qrRead").addEventListener("click", () => { const v = $("qrUri").value; $("qrUri").value = ""; fromText(v); });
+  $("liveCancel").addEventListener("click", () => { stopCamera(); status("scanCameraCancelled", "ok"); });
+  $("liveDialog").addEventListener("cancel", () => { stopCamera(); status("scanCameraCancelled", "ok"); }); // Escape
+  $("scanRetryCamera").addEventListener("click", async () => {
+    await saveScan({ scanCameraDenied: false });
+    await showCapabilities();
+    deps.selectTab("entries");
+    await startCamera(); // an explicit retry by the user
+  });
   $("qrToggleSecret").addEventListener("click", () => {
     if (!pending) return;
     shown = !shown;
@@ -109,5 +242,6 @@ export function setupQrImport(d) {
     const ok = await d.mutate("addAccount", { account }, undefined, "qrStatus");
     if (ok) { clearQr(); delete document.body.dataset.qrPreview; }
   });
-  window.addEventListener("pagehide", clearQr);
+  addEventListener("pagehide", () => { stopCamera(); clearQr(); });
+  showCapabilities();
 }

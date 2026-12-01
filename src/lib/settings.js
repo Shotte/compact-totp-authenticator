@@ -11,6 +11,12 @@ export const DEFAULT_SETTINGS = Object.freeze({
   autoLockMinutes: 15,
   idleLock: false,        // C3.4: also lock when the system is idle (optional "idle" permission)
   idleLockMinutes: 5,     // 1–60
+  // QR scanner tab (1.1). Non-secret preferences; scanCameraId is a device ID from enumerateDevices.
+  scanMethod: "auto",     // auto | camera | screen | image | ask
+  scanCameraId: "",       // "" = environment-facing default
+  scanCameraDenied: false, // camera refused once: not requested again until the user retries
+  scanVibrate: true,      // short vibration on detection where supported (Android)
+  scanCloseCapture: true, // close the capture view after a screen-capture import
 });
 export const FONT_SIZES = { min: 12, max: 20 };
 export const ROW_HEIGHTS = ["auto", 22, 25, 30];
@@ -33,6 +39,9 @@ export function validateSettings(input = {}) {
   if (typeof input.idleLock === "boolean") s.idleLock = input.idleLock;
   const i = Number(input.idleLockMinutes);
   if (Number.isInteger(i) && i >= 1 && i <= 60) s.idleLockMinutes = i;
+  if (["auto", "camera", "screen", "image", "ask"].includes(input.scanMethod)) s.scanMethod = input.scanMethod;
+  if (typeof input.scanCameraId === "string" && input.scanCameraId.length <= 256 && /^[\w+/=.-]*$/.test(input.scanCameraId)) s.scanCameraId = input.scanCameraId;
+  for (const k of ["scanCameraDenied", "scanVibrate", "scanCloseCapture"]) if (typeof input[k] === "boolean") s[k] = input[k];
   return s;
 }
 

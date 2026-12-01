@@ -143,3 +143,21 @@ legend { padding: 0; margin-bottom: 6px; }
 :root[data-platform="android"] #accounts td.site:empty, :root[data-platform="android"] #accounts td.type { display: none; }
 :root[data-platform="android"] #accounts td.actions { flex: 1 1 100%; width: auto; text-align: left; white-space: nowrap; }
 :root[data-platform="android"] #accounts td.actions button:first-child { margin-left: 0; }
+
+/* 1.1: unified QR scan choices, live camera dialog and the screen-region overlay. */
+.scan-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 8px; margin: 10px 0; }
+.scan-choice { display: grid; grid-template-columns: 20px 1fr; column-gap: 10px; row-gap: 2px; align-items: start; text-align: left; padding: 10px 12px; border-radius: 8px; background: var(--bg); }
+.scan-choice svg { grid-row: 1 / span 3; width: 18px; height: 18px; margin-top: 2px; }
+.scan-title { font-weight: 600; }
+.scan-sub, .scan-state { color: var(--muted); font-size: .9em; }
+.scan-state:empty { display: none; }
+#liveDialog { width: min(36rem, calc(100vw - 32px)); }
+#liveVideo { width: 100%; max-height: 60vh; background: #000; border-radius: 6px; }
+#captureOverlay { position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; background: rgb(0 0 0 / .85); }
+#captureOverlay[hidden] { display: none; }
+.capture-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; background: var(--bg); color: var(--fg); }
+#captureHint { flex: 1 1 16rem; }
+#captureStage { position: relative; flex: 1; overflow: auto; }
+#captureImage { display: block; max-width: 100%; cursor: crosshair; user-select: none; touch-action: none; }
+#captureSelection { position: absolute; border: 2px solid #3fb950; background: rgb(63 185 80 / .15); pointer-events: none; }
+:root[data-platform="android"] .scan-choice { min-height: 56px; }

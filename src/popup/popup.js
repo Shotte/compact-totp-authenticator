@@ -1,6 +1,7 @@
 import { call, t, localize, applyAppearance, followSystemScheme, errorText } from "../lib/ui.js";
 import { loadSettings } from "../lib/settings.js";
 import { sortForView, matchesSite } from "../lib/accounts.js";
+import { methodOrder } from "../lib/scan.js";
 
 const $ = (id) => document.getElementById(id);
 // Android (1.1-B3): touch layout from mobile.css, scoped to this attribute; desktop unchanged.
@@ -170,6 +171,45 @@ function tick() {
   if (codes.some((c) => c.validUntil <= now)) refresh();
 }
 
+// Unified QR scan (1.1, docs/QR-SCAN-1.1.md). Camera, image and link continue in the options
+// page; the screen capture is taken here (activeTab of this popup gesture) by the background.
+// A failed method is reported and the next one offered; nothing is treated as done silently.
+const SCAN_TEXT = { denied: "scanCapDenied", unavailable: "scanCapUnavailable", restricted: "scanCapRestricted" };
+function scanCaps() {
+  return { camera: settings.scanCameraDenied ? "denied" : "unknown",
+    screen: typeof browser.tabs?.captureVisibleTab === "function" ? "available" : "unavailable" };
+}
+function showChooser(plan, message = "") {
+  $("unlocked").hidden = true;
+  $("locked").hidden = true;
+  $("scanChooser").hidden = false;
+  document.body.dataset.state = "scan";
+  for (const b of $("scanChooser").querySelectorAll(".scan-choice")) {
+    const skip = plan.skipped.find((x) => x.method === b.dataset.method);
+    b.querySelector(".scan-state").textContent = skip ? t(SCAN_TEXT[skip.state] ?? "scanCapFailed") : "";
+    b.dataset.skipped = skip ? skip.state : "";
+  }
+  $("scanMsg").textContent = message;
+  $("scanChooser").querySelector('.scan-choice:not([data-skipped="denied"]):not([data-skipped="unavailable"])')?.focus();
+}
+async function runScan(method, plan) {
+  if (method === "screen") {
+    try { await call("scanCapture"); window.close(); }
+    catch (e) {
+      const next = { ...plan, skipped: [...plan.skipped.filter((x) => x.method !== "screen"), { method: "screen", state: "restricted" }] };
+      showChooser(next, errorText(e));
+    }
+    return;
+  }
+  await browser.tabs.create({ url: browser.runtime.getURL(`options/options.html#scan=${method}`) });
+  window.close();
+}
+async function startScan() {
+  const plan = methodOrder({ preference: settings.scanMethod, platform: document.documentElement.dataset.platform, context: "popup", caps: scanCaps() });
+  if (plan.ask) { showChooser(plan); return; }
+  await runScan(plan.order[0], plan);
+}
+
 async function init() {
   await platformReady;
   localize();
@@ -184,6 +224,11 @@ async function init() {
   $("lock").addEventListener("click", async () => { await call("lock"); showLocked("unlock"); });
   const openOptions = () => { browser.runtime.openOptionsPage(); window.close(); };
   $("settings").addEventListener("click", openOptions);
+  $("scan").addEventListener("click", startScan);
+  $("scanBack").addEventListener("click", () => { $("scanChooser").hidden = true; showUnlocked(); });
+  for (const b of $("scanChooser").querySelectorAll(".scan-choice")) {
+    b.addEventListener("click", () => runScan(b.dataset.method, { skipped: [] }));
+  }
   $("openOptions").addEventListener("click", openOptions);
 
   const st = await call("status");

@@ -584,13 +584,14 @@ try {
       await keys(TAB); const third = await where();
       await keys(SPACE); const spaceCopies = await copiedRow(2);
       await keys(...Array(97).fill(TAB)); const lastRow = await where();
+      await keys(TAB); const scanBtn = await where(); // 1.1: the scan button comes first in the footer
       await keys(TAB); const lockBtn = await where();
       await keys(TAB); const settingsBtn = await where();
       const writes = await evalJson(pop, `async () => window.__writes.length`);
-      record("B8-4", "keyboard only (issue #3, supporting evidence): first Tab lands on a row (list not a tab stop), Tab walks the rows, Enter and Space copy the focused row once each, Tab reaches lock and settings",
-        start.row === 0 && second.row === 1 && enterCopies && third.row === 2 && spaceCopies && lastRow.row === 99 && lockBtn.id === "lock" &&
+      record("B8-4", "keyboard only (issue #3, supporting evidence): first Tab lands on a row (list not a tab stop), Tab walks the rows, Enter and Space copy the focused row once each, Tab reaches scan, lock and settings",
+        start.row === 0 && second.row === 1 && enterCopies && third.row === 2 && spaceCopies && lastRow.row === 99 && scanBtn.id === "scan" && scanBtn.focusVisible && lockBtn.id === "lock" &&
         settingsBtn.id === "settings" && lockBtn.focusVisible && settingsBtn.focusVisible && writes === 2,
-        { start, second, enterCopies, third, spaceCopies, lastRow, lockBtn, settingsBtn, writes });
+        { start, second, enterCopies, third, spaceCopies, lastRow, scanBtn, lockBtn, settingsBtn, writes });
     }
 
     // B8-5 (issue #3): the rows are rebuilt when the codes expire (every 30 s); the keyboard
@@ -2191,7 +2192,7 @@ try {
   // T: options tabs (#21). Synthetic entries only.
   {
     await resetVault(6);
-    const tabState = () => evalJson(opt, `async () => Object.fromEntries(["entries", "appearance", "general"].map((t) => {
+    const tabState = () => evalJson(opt, `async () => Object.fromEntries(["entries", "appearance", "scanner", "general"].map((t) => {
       const tab = document.getElementById("tab-" + t), panel = document.getElementById("panel-" + t);
       return [t, { selected: tab.getAttribute("aria-selected"), tabindex: tab.tabIndex, panelHidden: panel.hidden,
         controls: tab.getAttribute("aria-controls"), labelledby: panel.getAttribute("aria-labelledby"), role: [tab.getAttribute("role"), panel.getAttribute("role")].join("/") }];
@@ -2205,8 +2206,8 @@ try {
     const t1hash = await evalJson(opt, `async () => ({ hash: location.hash, list: document.getElementById("tabs").getAttribute("role"),
       label: document.getElementById("tabs").getAttribute("aria-label"), rows: document.querySelectorAll("#accounts tbody tr").length })`);
     record("T-1", "options tabs: opens on \"2FA-Einträge\"; tablist/tab/tabpanel roles, aria-selected, aria-controls, aria-labelledby, roving tabindex; only the selected panel visible",
-      same(selected(t1), ["entries"]) && t1.entries.tabindex === 0 && t1.appearance.tabindex === -1 && t1.general.tabindex === -1 &&
-      !t1.entries.panelHidden && t1.appearance.panelHidden && t1.general.panelHidden && t1hash.list === "tablist" && !!t1hash.label &&
+      same(selected(t1), ["entries"]) && t1.entries.tabindex === 0 && t1.appearance.tabindex === -1 && t1.scanner.tabindex === -1 && t1.general.tabindex === -1 &&
+      !t1.entries.panelHidden && t1.appearance.panelHidden && t1.scanner.panelHidden && t1.general.panelHidden && t1hash.list === "tablist" && !!t1hash.label &&
       Object.entries(t1).every(([k, v]) => v.role === "tab/tabpanel" && v.controls === "panel-" + k && v.labelledby === "tab-" + k) &&
       t1hash.hash === "#entries" && t1hash.rows === 6, { tabs: t1, page: t1hash });
 
@@ -2221,14 +2222,14 @@ try {
     await press("\uE004"); // Tab: from the header's lock button to the selected tab
     const reached = await focusInfo();
     const seq = [];
-    for (const [label, key] of [["right", "\uE014"], ["right", "\uE014"], ["right (wraps)", "\uE014"], ["left (wraps)", "\uE012"], ["home", "\uE011"], ["end", "\uE010"]]) {
+    for (const [label, key] of [["right", "\uE014"], ["right", "\uE014"], ["right", "\uE014"], ["right (wraps)", "\uE014"], ["left (wraps)", "\uE012"], ["home", "\uE011"], ["end", "\uE010"]]) {
       await press(key);
       await sleep(80);
       seq.push({ key: label, selected: selected(await tabState()), focus: await focusInfo() });
     }
     await press("\uE004"); // Tab moves from the tab into the selected panel
     const intoPanel = await evalJson(opt, `async () => document.activeElement.id`);
-    const want = [["appearance"], ["general"], ["entries"], ["general"], ["entries"], ["general"]];
+    const want = [["appearance"], ["scanner"], ["general"], ["entries"], ["general"], ["entries"], ["general"]]; // 1.1: four tabs
     const windowActive = await evalJson(opt, `async () => document.hasFocus()`);
     const behaviour = reached.id === "tab-entries" && seq.every((x, i) => same(x.selected, want[i]) && x.focus.id === "tab-" + want[i][0]) && intoPanel === "panel-general";
     if (!windowActive && behaviour) notTested("T-2", "options tabs by keyboard: arrow keys, Home and End select and focus tabs (wrapping), focus visible; Tab moves into the panel",
@@ -2257,6 +2258,46 @@ try {
     record("T-3", "options tabs: the selected tab stays after a reload, a saved setting and an error; the messages appear in the section of the action, inside the visible tab",
       same(afterReload, ["general"]) && same(afterSave, ["general"]) && save.stored === 9 && save.kind === "ok" && !!save.text &&
       same(afterError, ["general"]) && err3.area === "importStatus" && err3.visible, { afterReload, save, afterSave, error: err3, afterError });
+
+    // QS: QR Scanner tab (1.1). Preference persistence, capability states, a remembered camera
+    // refusal with explicit retry, and screen capture without the activeTab grant of a popup
+    // gesture (must fail visibly; no capture tab opens).
+    {
+      await clickAt(opt, "#tab-scanner");
+      const caps = () => evalJson(opt, `async () => ({ selected: document.getElementById("tab-scanner").getAttribute("aria-selected"),
+        camera: document.getElementById("capCamera").textContent, screen: document.getElementById("capScreen").textContent,
+        image: document.getElementById("capImage").textContent, retryHidden: document.getElementById("scanRetryCamera").hidden,
+        cameraState: document.body.dataset.cameraCapability ?? null })`);
+      const c1 = await caps();
+      const before = await evalJson(opt, `async () => (await browser.storage.local.get("settings")).settings ?? {}`);
+      await evalJson(opt, `async () => { const r = document.querySelector('input[name="scanMethod"][value="ask"]'); r.click(); }`);
+      await waitFor(opt, `browser.storage.local.get("settings").then(({ settings }) => settings?.scanMethod === "ask")`);
+      const stored = await evalJson(opt, `async () => (await browser.storage.local.get("settings")).settings`);
+      record("QS-1", "QR Scanner tab: selectable by click, capability list filled (camera, screen, image), method preference saved without touching other settings",
+        c1.selected === "true" && !!c1.camera && !!c1.screen && !!c1.image && stored.scanMethod === "ask" && stored.sort === (before.sort ?? "manual") && stored.autoLockMinutes === (before.autoLockMinutes ?? 15) && stored.theme === (before.theme ?? "auto"),
+        { capabilities: c1, stored: { scanMethod: stored.scanMethod, sort: stored.sort } });
+      // A refused camera is remembered and offered for an explicit retry only.
+      await evalJson(opt, `async () => { const { settings } = await browser.storage.local.get("settings"); await browser.storage.local.set({ settings: { ...settings, scanCameraDenied: true } }); }`);
+      await call("browsingContext.navigate", { context: opt, url: BASE + "options/options.html#scanner", wait: "complete" });
+      await waitFor(opt, "document.body.dataset.state === 'unlocked'");
+      await waitFor(opt, "document.body.dataset.cameraCapability === 'denied'", 5000);
+      const c2 = await caps();
+      const noAutoRequest = await evalJson(opt, `async () => { document.getElementById("qrLive").click(); await new Promise((r) => setTimeout(r, 300));
+        return { dialogOpen: document.getElementById("liveDialog").open, status: document.getElementById("qrStatus").textContent }; }`);
+      record("QS-2", "a refused camera is remembered: shown as denied, the retry button appears, and the camera is not requested again without the explicit retry",
+        c2.cameraState === "denied" && c2.retryHidden === false && noAutoRequest.dialogOpen === false && !!noAutoRequest.status, { capabilities: c2, noAutoRequest });
+      await evalJson(opt, `async () => { const { settings } = await browser.storage.local.get("settings"); await browser.storage.local.set({ settings: { ...settings, scanCameraDenied: false, scanMethod: "auto" } }); }`);
+      // Screen capture from a page without the popup gesture: refused with a reason, no capture tab.
+      const tabsBefore = (await call("browsingContext.getTree", {})).contexts.length;
+      const sc = await msg(opt, "scanCapture");
+      const take = await msg(opt, "scanTake");
+      const tabsAfter = (await call("browsingContext.getTree", {})).contexts.length;
+      record("QS-3", "screen capture without the activeTab grant of a popup gesture: refused with a reason (screen-restricted), nothing to take, no capture tab opened",
+        sc.ok === false && sc.reason === "screen-restricted" && take.ok === false && take.reason === "screen-expired" && tabsAfter === tabsBefore,
+        { capture: { ok: sc.ok, reason: sc.reason }, take: { ok: take.ok, reason: take.reason }, tabsBefore, tabsAfter });
+      await call("browsingContext.navigate", { context: opt, url: BASE + "options/options.html", wait: "complete" });
+      await waitFor(opt, "document.body.dataset.state === 'unlocked'");
+    }
 
     // T-6 (review): popup sorting lives in General → Behaviour; a change is saved and reported there
     await clickAt(opt, "#tab-general");
@@ -2300,7 +2341,7 @@ try {
     for (const [w, h] of [[1024, 768], [1280, 800], [1920, 1080]]) {
       const ctx = await sized(w, h, "entries");
       for (const zoom of [1, 1.5, 2]) {
-        for (const t of ["entries", "appearance", "general"]) {
+        for (const t of ["entries", "appearance", "scanner", "general"]) {
           const m = await evalJson(ctx, `async () => { document.documentElement.style.zoom = "${zoom}"; document.getElementById("tab-${t}").click();
             await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
             const tabs = document.getElementById("tabs").getBoundingClientRect();
@@ -2310,7 +2351,7 @@ try {
       }
       await call("browsingContext.close", { context: ctx });
     }
-    for (const t of ["entries", "appearance", "general"]) {
+    for (const t of ["entries", "appearance", "scanner", "general"]) {
       const ctx = await sized(1280, 800, t);
       await sleep(200);
       const box = await evalJson(ctx, `async () => { const m = document.querySelector("main").getBoundingClientRect();

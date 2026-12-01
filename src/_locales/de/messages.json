@@ -865,10 +865,7 @@
     "message": "Scanne den QR-Code des Dienstes, wähle einen Screenshot oder füge einen otpauth://-Link ein. Das Bild wird auf diesem Gerät gelesen und nicht gespeichert."
   },
   "qrScan": {
-    "message": "Mit Kamera scannen"
-  },
-  "qrChooseImage": {
-    "message": "Bild auswählen"
+    "message": "Foto mit der Kamera-App aufnehmen"
   },
   "qrPasteLabel": {
     "message": "otpauth://-Link"
@@ -941,5 +938,190 @@
   },
   "previewName3": {
     "message": "Platzhalter-Hosting mit langem Namen 03"
+  },
+  "tabScanner": {
+    "message": "QR-Scanner"
+  },
+  "scanQr": {
+    "message": "QR-Code scannen"
+  },
+  "scanChooserTitle": {
+    "message": "QR-Code scannen"
+  },
+  "scanBack": {
+    "message": "Zurück zu den Codes"
+  },
+  "scanPreferredMethod": {
+    "message": "Bevorzugte Scan-Methode"
+  },
+  "scanMethodAuto": {
+    "message": "Automatisch (empfohlen)"
+  },
+  "scanMethodCamera": {
+    "message": "Kamera"
+  },
+  "scanMethodScreen": {
+    "message": "Bildschirmausschnitt"
+  },
+  "scanMethodImage": {
+    "message": "Bilddatei"
+  },
+  "scanMethodAsk": {
+    "message": "Immer fragen"
+  },
+  "scanMethodNote": {
+    "message": "Automatisch nutzt auf dem Smartphone zuerst die Kamera, am Computer zuerst den Bildschirmausschnitt. Ist eine Methode nicht verfügbar oder abgelehnt, wird die nächste angeboten."
+  },
+  "scanCameraTitle": {
+    "message": "Kamera"
+  },
+  "scanCameraLabel": {
+    "message": "Bevorzugte Kamera"
+  },
+  "scanCameraDefault": {
+    "message": "Standard (Rückkamera)"
+  },
+  "scanCameraNumbered": {
+    "message": "Kamera $NUM$",
+    "placeholders": {
+      "num": {
+        "content": "$1"
+      }
+    }
+  },
+  "scanCameraNote": {
+    "message": "Die Liste zeigt die Kameras, die der Browser freigibt. Namen erscheinen, nachdem die Kamera einmal erlaubt wurde."
+  },
+  "scanCapabilitiesTitle": {
+    "message": "Verfügbare Methoden"
+  },
+  "scanCapCamera": {
+    "message": "Live-Kamera"
+  },
+  "scanCapScreen": {
+    "message": "Bildschirmausschnitt"
+  },
+  "scanCapImage": {
+    "message": "Bild oder Screenshot"
+  },
+  "scanCapLink": {
+    "message": "otpauth://-Link"
+  },
+  "scanCapAvailable": {
+    "message": "verfügbar"
+  },
+  "scanCapUnknown": {
+    "message": "verfügbar (der Browser fragt nach der Erlaubnis)"
+  },
+  "scanCapUnavailable": {
+    "message": "auf diesem Gerät oder Browser nicht verfügbar"
+  },
+  "scanCapDenied": {
+    "message": "Erlaubnis verweigert"
+  },
+  "scanCapRestricted": {
+    "message": "hier nicht möglich"
+  },
+  "scanCapFailed": {
+    "message": "konnte nicht geöffnet werden"
+  },
+  "scanCapScreenPopup": {
+    "message": "verfügbar über den CTA-Knopf auf der Seite mit dem QR-Code"
+  },
+  "scanRetryCamera": {
+    "message": "Kamera erneut versuchen"
+  },
+  "scanScreenNote": {
+    "message": "Der Bildschirmausschnitt erfasst nur den sichtbaren Teil des aktuellen Browser-Tabs, wenn du ihn im CTA-Popup wählst. Er zeichnet nie deinen Bildschirm oder andere Apps auf."
+  },
+  "scanBehaviorTitle": {
+    "message": "Verhalten"
+  },
+  "scanCloseCapture": {
+    "message": "Erfassungsansicht nach dem Import schließen"
+  },
+  "scanVibrate": {
+    "message": "Kurz vibrieren, wenn ein QR-Code erkannt wurde"
+  },
+  "scanUseCamera": {
+    "message": "Kamera verwenden"
+  },
+  "scanUseCameraSub": {
+    "message": "QR-Code direkt erkennen"
+  },
+  "scanUseScreen": {
+    "message": "Bildschirmausschnitt erfassen"
+  },
+  "scanUseScreenSub": {
+    "message": "QR-Code auf der aktuellen Webseite auswählen"
+  },
+  "scanUseImage": {
+    "message": "Bild auswählen"
+  },
+  "scanUseImageSub": {
+    "message": "Screenshot oder Bilddatei importieren"
+  },
+  "scanUseLink": {
+    "message": "Link einfügen"
+  },
+  "scanUseLinkSub": {
+    "message": "otpauth://-Adresse verwenden"
+  },
+  "scanCaptureHint": {
+    "message": "Ziehe einen Rahmen um den QR-Code. Escape bricht ab."
+  },
+  "scanCaptureScan": {
+    "message": "Auswahl scannen"
+  },
+  "scanCaptureWhole": {
+    "message": "Ganze Aufnahme scannen"
+  },
+  "scanCaptureAlt": {
+    "message": "Aufnahme der Webseite"
+  },
+  "scanCaptureCancelled": {
+    "message": "Bildschirmausschnitt abgebrochen. Es wurde nichts gespeichert."
+  },
+  "scanNoQrInSelection": {
+    "message": "In der Auswahl wurde kein QR-Code gefunden. Ziehe einen neuen Rahmen oder scanne die ganze Aufnahme."
+  },
+  "scanCameraStarting": {
+    "message": "Kamera wird geöffnet …"
+  },
+  "scanCameraLooking": {
+    "message": "Halte den QR-Code vor die Kamera."
+  },
+  "scanCameraCancelled": {
+    "message": "Kamera geschlossen. Es wurde nichts gespeichert."
+  },
+  "scanCameraDenied": {
+    "message": "Der Kamerazugriff wurde verweigert. Wähle stattdessen ein Bild oder füge einen Link ein, oder erlaube die Kamera und versuche es im Reiter „QR-Scanner“ erneut."
+  },
+  "scanCameraDeniedRetry": {
+    "message": "Der Kamerazugriff wurde früher verweigert. Nutze „Kamera erneut versuchen“ im Reiter „QR-Scanner“ oder wähle ein Bild."
+  },
+  "scanCameraUnavailable": {
+    "message": "Es wurde keine nutzbare Kamera gefunden. Wähle stattdessen ein Bild oder füge einen Link ein."
+  },
+  "scanCameraFailed": {
+    "message": "Die Kamera konnte nicht geöffnet werden. Wähle stattdessen ein Bild oder füge einen Link ein."
+  },
+  "scanUnlockFirst": {
+    "message": "Entsperre den Tresor, um den QR-Import abzuschließen."
+  },
+  "scanPickImage": {
+    "message": "Wähle das Bild mit dem QR-Code."
+  },
+  "scanScreenFromPopup": {
+    "message": "Öffne die Webseite mit dem QR-Code, klicke auf den CTA-Knopf und wähle „Bildschirmausschnitt erfassen“."
+  },
+  "reason_screen_unavailable": {
+    "message": "dieser Browser bietet keinen Bildschirmausschnitt an"
+  },
+  "reason_screen_restricted": {
+    "message": "diese Seite kann nicht erfasst werden (Browser- oder Store-Seiten oder keine Berechtigung für diesen Tab)"
+  },
+  "reason_screen_expired": {
+    "message": "der Bildschirmausschnitt ist abgelaufen; starte den Scan erneut"
   }
 }

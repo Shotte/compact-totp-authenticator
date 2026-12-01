@@ -45,9 +45,38 @@ browser.permissions.onAdded.addListener((p) => {
   if (p.permissions?.includes("idle")) { watchIdle(); configureIdle(); }
 });
 
+// QR scan from the screen (1.1, docs/QR-SCAN-1.1.md): the popup asks for a capture of the
+// visible area of the current tab (activeTab grant of the user's popup gesture; no new
+// permission). The image stays only in this variable, expires after 60 s and is handed out
+// once to the options page, which shows the selection; nothing is stored or logged.
+let pendingCapture = null, captureTimer = null;
+const CAPTURE_TTL_MS = 60_000;
+function dropCapture() { pendingCapture = null; clearTimeout(captureTimer); captureTimer = null; }
+async function scanCapture() {
+  if (typeof browser.tabs?.captureVisibleTab !== "function") return { ok: false, error: "invalid", reason: "screen-unavailable" };
+  const [tab] = await browser.tabs.query({ active: true, lastFocusedWindow: true });
+  if (!tab) return { ok: false, error: "invalid", reason: "screen-restricted" };
+  let dataUrl;
+  try { dataUrl = await browser.tabs.captureVisibleTab(tab.windowId, { format: "png" }); }
+  catch { return { ok: false, error: "invalid", reason: "screen-restricted" }; } // browser pages, store pages, missing grant
+  if (typeof dataUrl !== "string" || !dataUrl.startsWith("data:image/png;base64,")) return { ok: false, error: "invalid", reason: "screen-restricted" };
+  dropCapture();
+  pendingCapture = dataUrl;
+  captureTimer = setTimeout(dropCapture, CAPTURE_TTL_MS);
+  await browser.tabs.create({ url: browser.runtime.getURL("options/options.html#scan=screen"), index: tab.index + 1, windowId: tab.windowId });
+  return { ok: true, result: { opened: true } };
+}
+function scanTake() {
+  const image = pendingCapture;
+  dropCapture(); // one-time
+  return image ? { ok: true, result: { image } } : { ok: false, error: "invalid", reason: "screen-expired" };
+}
+
 const OWN_ORIGIN = browser.runtime.getURL("");
 browser.runtime.onMessage.addListener((msg, sender) => {
   // Only our own extension pages; no content scripts, no external senders.
   if (sender.id !== browser.runtime.id || !sender.url?.startsWith(OWN_ORIGIN)) return undefined;
+  if (msg?.cmd === "scanCapture") return scanCapture();
+  if (msg?.cmd === "scanTake") return Promise.resolve(scanTake());
   return service.handle(msg);
 });

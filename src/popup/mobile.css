@@ -30,3 +30,6 @@
    whole name. */
 :root[data-platform="android"] .row { user-select: none; -webkit-touch-callout: none; }
 :root[data-platform="android"] .row[data-expanded] .name { white-space: normal; overflow-wrap: anywhere; text-overflow: clip; }
+:root[data-platform="android"] #scanChooser { padding: 16px; font-size: 1rem; }
+:root[data-platform="android"] .scan-choice { min-height: 56px; padding: 12px 14px; }
+:root[data-platform="android"] #scanBack { height: 48px; }

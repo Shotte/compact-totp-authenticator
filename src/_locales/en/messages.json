@@ -865,10 +865,7 @@
     "message": "Scan the QR code a service shows, choose a screenshot, or paste an otpauth:// link. The image is decoded on this device and not stored."
   },
   "qrScan": {
-    "message": "Scan with camera"
-  },
-  "qrChooseImage": {
-    "message": "Choose image"
+    "message": "Take a photo with the camera app"
   },
   "qrPasteLabel": {
     "message": "otpauth:// link"
@@ -941,5 +938,190 @@
   },
   "previewName3": {
     "message": "Placeholder Hosting with a long name 03"
+  },
+  "tabScanner": {
+    "message": "QR Scanner"
+  },
+  "scanQr": {
+    "message": "Scan QR code"
+  },
+  "scanChooserTitle": {
+    "message": "Scan QR code"
+  },
+  "scanBack": {
+    "message": "Back to the codes"
+  },
+  "scanPreferredMethod": {
+    "message": "Preferred scanning method"
+  },
+  "scanMethodAuto": {
+    "message": "Automatic (recommended)"
+  },
+  "scanMethodCamera": {
+    "message": "Camera"
+  },
+  "scanMethodScreen": {
+    "message": "Screen capture"
+  },
+  "scanMethodImage": {
+    "message": "Image file"
+  },
+  "scanMethodAsk": {
+    "message": "Always ask"
+  },
+  "scanMethodNote": {
+    "message": "Automatic uses the camera first on phones and the screen capture first on computers. If a method is unavailable or refused, the next one is offered."
+  },
+  "scanCameraTitle": {
+    "message": "Camera"
+  },
+  "scanCameraLabel": {
+    "message": "Preferred camera"
+  },
+  "scanCameraDefault": {
+    "message": "Default (rear camera)"
+  },
+  "scanCameraNumbered": {
+    "message": "Camera $NUM$",
+    "placeholders": {
+      "num": {
+        "content": "$1"
+      }
+    }
+  },
+  "scanCameraNote": {
+    "message": "The list shows the cameras the browser allows. Names appear after the camera has been allowed once."
+  },
+  "scanCapabilitiesTitle": {
+    "message": "Available methods"
+  },
+  "scanCapCamera": {
+    "message": "Live camera"
+  },
+  "scanCapScreen": {
+    "message": "Screen capture"
+  },
+  "scanCapImage": {
+    "message": "Image or screenshot"
+  },
+  "scanCapLink": {
+    "message": "otpauth:// link"
+  },
+  "scanCapAvailable": {
+    "message": "available"
+  },
+  "scanCapUnknown": {
+    "message": "available (the browser asks for permission)"
+  },
+  "scanCapUnavailable": {
+    "message": "not available on this device or browser"
+  },
+  "scanCapDenied": {
+    "message": "permission refused"
+  },
+  "scanCapRestricted": {
+    "message": "not possible here"
+  },
+  "scanCapFailed": {
+    "message": "could not be opened"
+  },
+  "scanCapScreenPopup": {
+    "message": "available from the CTA button on the page with the QR code"
+  },
+  "scanRetryCamera": {
+    "message": "Try the camera again"
+  },
+  "scanScreenNote": {
+    "message": "Screen capture takes only the visible part of the current browser tab when you choose it in the CTA popup. It never records your screen or other apps."
+  },
+  "scanBehaviorTitle": {
+    "message": "Behaviour"
+  },
+  "scanCloseCapture": {
+    "message": "Close the capture view after the import"
+  },
+  "scanVibrate": {
+    "message": "Vibrate briefly when a QR code is recognised"
+  },
+  "scanUseCamera": {
+    "message": "Use the camera"
+  },
+  "scanUseCameraSub": {
+    "message": "Recognise the QR code directly"
+  },
+  "scanUseScreen": {
+    "message": "Capture a screen region"
+  },
+  "scanUseScreenSub": {
+    "message": "Select the QR code on the current web page"
+  },
+  "scanUseImage": {
+    "message": "Choose an image"
+  },
+  "scanUseImageSub": {
+    "message": "Import a screenshot or image file"
+  },
+  "scanUseLink": {
+    "message": "Paste a link"
+  },
+  "scanUseLinkSub": {
+    "message": "Use an otpauth:// address"
+  },
+  "scanCaptureHint": {
+    "message": "Draw a rectangle around the QR code. Escape cancels."
+  },
+  "scanCaptureScan": {
+    "message": "Scan selection"
+  },
+  "scanCaptureWhole": {
+    "message": "Scan whole capture"
+  },
+  "scanCaptureAlt": {
+    "message": "Capture of the web page"
+  },
+  "scanCaptureCancelled": {
+    "message": "Screen capture cancelled. Nothing was saved."
+  },
+  "scanNoQrInSelection": {
+    "message": "No QR code found in the selection. Draw a new rectangle or scan the whole capture."
+  },
+  "scanCameraStarting": {
+    "message": "Opening the camera…"
+  },
+  "scanCameraLooking": {
+    "message": "Hold the QR code in front of the camera."
+  },
+  "scanCameraCancelled": {
+    "message": "Camera closed. Nothing was saved."
+  },
+  "scanCameraDenied": {
+    "message": "Camera access was refused. Choose an image or paste a link instead, or allow the camera and try again in the QR Scanner tab."
+  },
+  "scanCameraDeniedRetry": {
+    "message": "Camera access was refused earlier. Use “Try the camera again” in the QR Scanner tab, or choose an image."
+  },
+  "scanCameraUnavailable": {
+    "message": "No usable camera was found. Choose an image or paste a link instead."
+  },
+  "scanCameraFailed": {
+    "message": "The camera could not be opened. Choose an image or paste a link instead."
+  },
+  "scanUnlockFirst": {
+    "message": "Unlock the vault to finish the QR import."
+  },
+  "scanPickImage": {
+    "message": "Choose the image with the QR code."
+  },
+  "scanScreenFromPopup": {
+    "message": "Open the web page with the QR code, click the CTA button and choose “Capture a screen region”."
+  },
+  "reason_screen_unavailable": {
+    "message": "this browser does not offer screen capture"
+  },
+  "reason_screen_restricted": {
+    "message": "this page cannot be captured (browser or store pages, or no permission for this tab)"
+  },
+  "reason_screen_expired": {
+    "message": "the screen capture has expired; start the scan again"
   }
 }

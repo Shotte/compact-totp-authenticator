@@ -3,7 +3,7 @@ import { loadSettings, validateSettings, DEFAULT_SETTINGS, APPEARANCE_KEYS } fro
 import { rowHeightPx, contrast, TEXT_CONTRAST } from "../lib/appearance.js";
 import { MAX_IMPORT_BYTES } from "../lib/legacy.js";
 import { legacyCompatibility, secretWarnings } from "../lib/accounts.js";
-import { setupQrImport, clearQr } from "./qr-import.js";
+import { setupQrImport, clearQr, scanFromHash, resumeScan, showCapabilities } from "./qr-import.js";
 
 const $ = (id) => document.getElementById(id);
 let state = { revision: 0, accounts: [] };
@@ -37,7 +37,7 @@ function reveal(focusEl, viewEl = focusEl) {
 // End). The selected tab lives in the location hash, so re-rendering, saving, importing or an
 // error never switches it; a fresh page opens on "2FA entries". Leaving a tab clears its
 // password fields: no password survives a tab switch.
-const TABS = ["entries", "appearance", "general"];
+const TABS = ["entries", "appearance", "scanner", "general"];
 const currentTab = () => TABS.find((t) => $(`tab-${t}`).getAttribute("aria-selected") === "true");
 function selectTab(name, { focus = false } = {}) {
   if (!TABS.includes(name)) name = "entries";
@@ -149,6 +149,7 @@ async function refresh(clearMessage = true) {
   updateExportForm();
   await showPrevious(); // before the state flips, so "unlocked" means the page is complete
   document.body.dataset.state = "unlocked";
+  await resumeScan(); // a scan started from the popup while the vault was locked
 }
 
 function cell(cls, text) {
@@ -376,14 +377,20 @@ function fillSettingsForm(s) {
   f.idleLock.checked = s.idleLock;
   f.idleLockMinutes.value = String(s.idleLockMinutes);
   f.idleLockMinutes.disabled = !s.idleLock;
+  f.scanMethod.value = s.scanMethod;
+  f.scanCameraId.value = s.scanCameraId;
+  f.scanVibrate.checked = s.scanVibrate;
+  f.scanCloseCapture.checked = s.scanCloseCapture;
 }
 
 function readSettingsForm() {
   const f = $("settingsForm").elements;
-  return validateSettings({ theme: f.theme.value, customColors: f.customColors.checked, fg: f.fg.value,
+  // Starts from the current settings, so state that has no form field (scanCameraDenied) is kept.
+  return validateSettings({ ...settings, theme: f.theme.value, customColors: f.customColors.checked, fg: f.fg.value,
     bg: f.bg.value, fontSize: Number(f.fontSize.value), rowHeight: f.rowHeight.value, sort: f.sort.value,
     autoLockMinutes: Number(f.autoLockMinutes.value), idleLock: f.idleLock.checked,
-    idleLockMinutes: Number(f.idleLockMinutes.value) });
+    idleLockMinutes: Number(f.idleLockMinutes.value), scanMethod: f.scanMethod.value, scanCameraId: f.scanCameraId.value,
+    scanVibrate: f.scanVibrate.checked, scanCloseCapture: f.scanCloseCapture.checked });
 }
 
 // The options page follows only the theme (auto, light, dark). Custom colors, font size and
@@ -717,9 +724,13 @@ async function init() {
   // Desktop keeps its layout; desktop QR import is planned for 1.4.
   const android = (await browser.runtime.getPlatformInfo().catch(() => ({}))).os === "android";
   document.documentElement.dataset.platform = android ? "android" : "desktop";
-  if (android) setupQrImport({ t, say, errorText, mutate });
   initTabs();
   await initSettings();
+  // Unified QR scanning on every platform (1.1); the manual form is grouped on Android only.
+  setupQrImport({ t, say, errorText, mutate, call, android, selectTab, getSettings: () => settings,
+    saveSettings: (next, where) => { fillSettingsForm(next); return saveSettings(next, where); },
+    screenApi: typeof browser.tabs?.captureVisibleTab === "function" });
+  $("tab-scanner").addEventListener("click", () => showCapabilities()); // re-evaluated whenever shown
   $("accountForm").addEventListener("submit", submitAccount);
   // Shared secret policy: a valid but short secret is accepted with a visible warning.
   $("accountForm").elements.secret.addEventListener("input", (ev) => {
@@ -788,6 +799,7 @@ async function init() {
   $("exportForm").addEventListener("change", updateExportForm);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(false); });
   await refresh();
+  await scanFromHash();
 }
 
 init();
