@@ -1,5 +1,5 @@
-// Offline QR decoding of an image the user picked (Android image selection or camera capture).
-// The decoder (vendor/jsqr, pinned) is passed in, so this module stays pure and testable. The
+// Offline QR decoding of an image the user picked (image selection or camera photo) and of screen
+// captures. The decoder (vendor/jsqr, pinned) is passed in, so the decoding stays testable. The
 // image stays in memory only; pixels are overwritten and the bitmap closed after decoding.
 import { InputError } from "./accounts.js";
 
@@ -59,24 +59,80 @@ export function findQr(jsQR, data, width, height) {
   return null;
 }
 
-export async function decodeQrFile(file, jsQR) {
+// Attempts for a picked image, cheapest and most likely first; the first hit wins. Whole picture
+// (inverted codes too), then windows at the same scale (several codes, as findQr), then windows at
+// a finer scale for small codes. Device test 2026-12-01: photos and phone screenshots of the test
+// card were not found because the downscaled codes were too small (about 3 px per module) or two
+// codes confused jsQR. On 40 random synthetic device-like scenes the previous pass found 27, these
+// attempts 34 (docs/evidence/1.1-b3/QR-DEVICE-FINDINGS-2.md); jsQR itself limits the rest.
+// Each attempt: source rectangle x, y, w, h; edge = longest side after downscaling (never upscaled).
+export function qrAttempts(width, height) {
+  const out = [{ x: 0, y: 0, w: width, h: height, edge: MAX_QR_EDGE, invert: true }];
+  const grid = (f, starts, edge) => {
+    for (const oy of starts) for (const ox of starts) {
+      out.push({ x: Math.round(width * ox), y: Math.round(height * oy), w: Math.round(width * f), h: Math.round(height * f), edge, invert: false });
+    }
+  };
+  grid(0.6, [0, 0.2, 0.4], Math.round(MAX_QR_EDGE * 0.6));
+  grid(0.55, [0, 0.225, 0.45], 1000);
+  grid(0.35, [0, 0.217, 0.433, 0.65], 800);
+  return out;
+}
+
+export const QR_TIME_LIMIT_MS = 25_000; // a long decode on a phone ends with a message, not a hang
+
+// Decodes a picked image (in the decoder worker, see decodeInWorker). Pixels are overwritten after
+// each attempt and the bitmap is closed. now: clock for the time limit (tests).
+export async function decodeQrFile(file, jsQR, { timeLimitMs = QR_TIME_LIMIT_MS, now = () => performance.now() } = {}) {
   checkQrFile(file);
   let bmp;
   try { bmp = await createImageBitmap(file); } catch { throw new InputError("qr-not-image"); }
+  let canvas = null, ctx = null;
   try {
     if (bmp.width * bmp.height > MAX_SOURCE_PIXELS) throw new InputError("qr-too-large");
-    const scale = Math.min(1, MAX_QR_EDGE / Math.max(bmp.width, bmp.height));
-    const w = Math.max(1, Math.round(bmp.width * scale)), h = Math.max(1, Math.round(bmp.height * scale));
-    const canvas = new OffscreenCanvas(w, h);
-    const ctx = canvas.getContext("2d", { willReadFrequently: true });
-    ctx.drawImage(bmp, 0, 0, w, h);
-    const img = ctx.getImageData(0, 0, w, h);
-    const text = findQr(jsQR, img.data, w, h);
-    img.data.fill(0);
-    ctx.clearRect(0, 0, w, h);
-    if (!text) throw new InputError("qr-none");
-    return text;
+    const start = now();
+    for (const a of qrAttempts(bmp.width, bmp.height)) {
+      if (now() - start > timeLimitMs) throw new InputError("qr-timeout");
+      const scale = Math.min(1, a.edge / Math.max(a.w, a.h));
+      const w = Math.max(1, Math.round(a.w * scale)), h = Math.max(1, Math.round(a.h * scale));
+      if (!canvas || canvas.width !== w || canvas.height !== h) {
+        canvas = new OffscreenCanvas(w, h);
+        ctx = canvas.getContext("2d", { willReadFrequently: true });
+      }
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(bmp, a.x, a.y, a.w, a.h, 0, 0, w, h);
+      const img = ctx.getImageData(0, 0, w, h);
+      const text = decodeQrPixels(jsQR, img.data, w, h, a.invert ? "attemptBoth" : "dontInvert");
+      img.data.fill(0);
+      if (text) return text;
+    }
+    throw new InputError("qr-none");
   } finally {
+    ctx?.clearRect(0, 0, canvas.width, canvas.height);
     bmp.close();
   }
+}
+
+const WORKER_REASONS = new Set(["qr-file", "qr-not-image", "qr-too-large", "qr-none", "qr-timeout"]);
+
+// Decodes a picked image in a worker, so a long decode never freezes the popup or the options page
+// (device test 2026-12-01). Returns { result, cancel }: result resolves to the QR text or rejects
+// with an InputError; cancel() stops the worker (result then rejects with code "cancelled").
+export function decodeInWorker(file) {
+  const worker = new Worker(new URL("./qr-worker.js", import.meta.url), { type: "module" });
+  let finish;
+  const result = new Promise((resolve, reject) => {
+    const timer = setTimeout(() => finish(new InputError("qr-timeout")), QR_TIME_LIMIT_MS + 5000);
+    finish = (outcome) => {
+      clearTimeout(timer);
+      worker.terminate();
+      finish = () => {};
+      if (typeof outcome === "string") resolve(outcome); else reject(outcome);
+    };
+    worker.onmessage = ({ data }) => finish(typeof data?.text === "string" && data.text ? data.text
+      : WORKER_REASONS.has(data?.reason) ? new InputError(data.reason) : Object.assign(new Error("decoder"), { code: "unknown" }));
+    worker.onerror = (ev) => { ev.preventDefault(); finish(Object.assign(new Error("decoder"), { code: "unknown" })); };
+    worker.postMessage(file);
+  });
+  return { result, cancel: () => finish(Object.assign(new Error("cancelled"), { code: "cancelled" })) };
 }

@@ -386,7 +386,9 @@ try {
     await call("browsingContext.navigate", { context: page.context, url: SCAN_PAGE_URL, wait: "complete" }).catch(() => {}); // local page (no external network)
     await call("browsingContext.activate", { context: page.context }).catch(() => {});
     await sleep(1500);
-    for (const [labels, stage, scrolls] of [[["More options", "Menu", "Main menu"], "open the browser menu", 0], [[/^Extensions /, "Add-ons"], "open Extensions", 2], [["Compact TOTP Authenticator"], "open CTA", 3]]) {
+    // Release 160: menu → "Extensions …" → CTA. Beta 162 (run 46733844571): CTA is listed in the menu.
+    for (const [labels, stage, scrolls] of [[["More options", "Menu", "Main menu"], "open the browser menu", 0], [[/^Extensions\b/, "Add-ons"], "open Extensions", 2], [["Compact TOTP Authenticator"], "open CTA", 3]]) {
+      if (stage === "open Extensions" && uiNodes().some((n) => n.text === "Compact TOTP Authenticator" && n.bounds)) continue;
       const r = await tapLabel(labels, stage, scrolls); taps.push(r);
       if (r.notFound) break;
       uiNodes(); saveDump(`launch-${taps.length}`); // UI tree after each step, to find the popup entry

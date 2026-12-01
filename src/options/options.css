@@ -147,6 +147,7 @@ legend { padding: 0; margin-bottom: 6px; }
 /* 1.1: unified QR scan choices, live camera dialog and the screen-region overlay. */
 .scan-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 8px; margin: 10px 0; }
 .scan-choice { display: grid; grid-template-columns: 20px 1fr; column-gap: 10px; row-gap: 2px; align-items: start; text-align: left; padding: 10px 12px; border-radius: 8px; background: var(--bg); }
+.scan-choice[hidden], .actions[hidden] { display: none; }
 .scan-choice svg { grid-row: 1 / span 3; width: 18px; height: 18px; margin-top: 2px; }
 .scan-title { font-weight: 600; }
 .scan-sub, .scan-state { color: var(--muted); font-size: .9em; }

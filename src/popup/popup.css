@@ -45,6 +45,8 @@ footer {
   display: grid; gap: 2px; text-align: left; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px;
   background: var(--bg); color: var(--fg); font: inherit; cursor: pointer;
 }
+.scan-choice[hidden] { display: none; }
+.scan-choice:disabled { opacity: .5; }
 .scan-choice:hover, .scan-choice:focus-visible { background: var(--hover); }
 .scan-choice:focus-visible { outline: 2px solid var(--fg); outline-offset: 1px; }
 .scan-title { font-weight: 600; }

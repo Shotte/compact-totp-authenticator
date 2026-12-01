@@ -6,12 +6,12 @@
 // Cancel, a new source, a lock or leaving the page discards it. Nothing is logged or stored
 // except non-secret scanner preferences. No code is computed here: pages never run TOTP.
 import { parseOtpauth } from "../lib/otpauth.js";
-import { decodeQrFile, loadJsQR as loadDecoder } from "../lib/qr.js";
+import { decodeInWorker, loadJsQR as loadDecoder } from "../lib/qr.js";
 import { startLiveScan, listCameras, cameraCapability } from "./scan-live.js";
 import { runScreenScan } from "./scan-screen.js";
 
 const $ = (id) => document.getElementById(id);
-let pending = null, shown = false, deps = null, live = null, queued = null;
+let pending = null, shown = false, deps = null, live = null, queued = null, decoding = null;
 
 const masked = (secret) => "•".repeat(Math.min(secret.length, 16));
 const grouped = (secret) => secret.replace(/(.{4})/g, "$1 ").trim();
@@ -54,9 +54,13 @@ async function fromFile(input) {
   input.value = ""; // the File reference is not kept
   if (!file) return;
   clearQr();
+  decoding?.cancel(); // a newer picture replaces a running decode
   status("qrReading", "progress");
-  try { fromText(await decodeQrFile(file, await loadDecoder())); }
-  catch (e) { clearQr(); deps.say(deps.errorText(e), "error", "qrStatus"); }
+  const run = decodeInWorker(file); // off the main thread: the page stays usable (device test 2026-12-01)
+  decoding = run;
+  try { fromText(await run.result); }
+  catch (e) { if (e?.code !== "cancelled") { clearQr(); deps.say(deps.errorText(e), "error", "qrStatus"); } }
+  finally { if (decoding === run) decoding = null; }
 }
 
 // --- Camera (live) --------------------------------------------------------------------------
@@ -107,7 +111,7 @@ function stopCamera() {
 // After a failed method the next one is offered visibly; nothing is assumed to have worked.
 function offerFallback() {
   $("qrGroup").open = true;
-  (deps.android ? $("qrScan") : $("qrChoose")).focus(); // Android: the camera-app photo is the working camera route
+  (deps.android ? $("qrPhoto") : $("qrChoose")).focus(); // Android: the camera-app photo is the working camera route
 }
 
 // --- Screen region --------------------------------------------------------------------------
@@ -204,7 +208,7 @@ export async function resumeScan() {
   if (q.method === "screen") await screenFromCapture(q.image);
   else if (q.method === "held") fromText(q.text); // decoded in the popup: masked preview, explicit confirmation
   else if (q.method === "camera") await startCamera();
-  else if (q.method === "photo") { status("scanPhotoTap", "progress"); $("qrScan").focus(); } // opening the camera app needs the user's tap
+  else if (q.method === "photo") { status("scanPhotoTap", "progress"); (deps.android ? $("qrPhoto") : $("qrScan")).focus(); } // opening the camera app needs the user's tap
   else if (q.method === "image") { status("scanPickImage", "progress"); $("qrChoose").focus(); }
   else if (q.method === "link") $("qrUri").focus();
   else $("qrLive").focus(); // ask: the choices are shown
@@ -217,11 +221,24 @@ export function setupQrImport(d) {
   // Firefox for Android adds its camera to the picker for any "image/…" accept value (and ignores
   // `capture`); file extensions alone open the document picker without it. Desktop keeps image/*.
   if (d.android) $("qrImageInput").accept = ".png,.jpg,.jpeg,.webp,.gif,.bmp";
+  // Android (device test 2026-12-01): one card per working route. "Take a photo" replaces the live
+  // camera (blocked by Firefox for extensions) and the separate camera-app button; the screen region
+  // is started from the popup on the page with the code, so it is not offered here.
+  if (d.android) {
+    $("qrLive").hidden = true;
+    $("qrScreen").hidden = true;
+    $("qrScan").closest(".actions").hidden = true;
+    $("qrPhoto").hidden = false;
+    $("scanMethodGroup").hidden = true;
+    $("scanMethodNote").hidden = true;
+    $("scanMethodAndroid").hidden = false;
+  }
   $("scanVibrateRow").hidden = !d.android;
   $("qrLive").addEventListener("click", startCamera);
   $("qrScreen").addEventListener("click", () => status("scanScreenFromPopup", "progress"));
   $("qrScan").addEventListener("click", () => $("qrCameraInput").click());
-  $("qrChoose").addEventListener("click", () => $("qrImageInput").click());
+  $("qrPhoto").addEventListener("click", () => { $("qrCameraInput").value = ""; $("qrCameraInput").click(); });
+  $("qrChoose").addEventListener("click", () => { $("qrImageInput").value = ""; $("qrImageInput").click(); });
   $("qrLinkChoice").addEventListener("click", () => $("qrUri").focus());
   $("qrCameraInput").addEventListener("change", (ev) => fromFile(ev.target));
   $("qrImageInput").addEventListener("change", (ev) => fromFile(ev.target));
@@ -249,6 +266,7 @@ export function setupQrImport(d) {
     const ok = await d.mutate("addAccount", { account }, undefined, "qrStatus");
     if (ok) { clearQr(); delete document.body.dataset.qrPreview; }
   });
-  addEventListener("pagehide", () => { stopCamera(); clearQr(); });
+  for (const id of ["qrCameraInput", "qrImageInput"]) $(id).addEventListener("cancel", () => status("scanPickCancelled", "ok"));
+  addEventListener("pagehide", () => { stopCamera(); decoding?.cancel(); clearQr(); });
   showCapabilities();
 }

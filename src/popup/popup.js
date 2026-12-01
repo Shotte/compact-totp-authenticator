@@ -2,7 +2,7 @@ import { call, t, localize, applyAppearance, followSystemScheme, errorText } fro
 import { loadSettings } from "../lib/settings.js";
 import { sortForView, matchesSite } from "../lib/accounts.js";
 import { methodOrder } from "../lib/scan.js";
-import { decodeQrFile, loadJsQR } from "../lib/qr.js";
+import { decodeInWorker } from "../lib/qr.js";
 import { parseOtpauth } from "../lib/otpauth.js";
 
 const $ = (id) => document.getElementById(id);
@@ -173,16 +173,22 @@ function tick() {
   if (codes.some((c) => c.validUntil <= now)) refresh();
 }
 
-// Unified QR scan (1.1, docs/QR-SCAN-1.1.md). Camera, image and link continue in the options
-// page; the screen capture is taken here (activeTab of this popup gesture) by the background.
-// A failed method is reported and the next one offered; nothing is treated as done silently.
+// Unified QR scan (1.1, docs/QR-SCAN-1.1.md). The screen capture is taken here (activeTab of this
+// popup gesture) by the background. A failed method is reported and the choice stays usable;
+// nothing is treated as done silently.
+// Android (device test 2026-12-01): "Scan QR code" always shows CTA's choice first; a camera or
+// file picker opens only after the user picked "Take a photo" or "Choose an image". The live camera
+// is not offered there: Firefox blocks it for extensions (bug 1878830).
 const SCAN_TEXT = { denied: "scanCapDenied", blocked: "scanCapBlocked", unavailable: "scanCapUnavailable", restricted: "scanCapRestricted" };
 const android = () => document.documentElement.dataset.platform === "android";
-// Firefox for Android blocks the live camera for extension pages (bug 1878830): "blocked", never
-// "denied"; the camera app (photo) is used instead.
 function scanCaps() {
-  return { camera: android() ? "blocked" : settings.scanCameraDenied ? "denied" : "unknown",
+  return { camera: settings.scanCameraDenied ? "denied" : "unknown",
     screen: typeof browser.tabs?.captureVisibleTab === "function" ? "available" : "unavailable" };
+}
+let scanPlan = { skipped: [] }, decoding = null;
+function setBusy(busy) {
+  for (const b of $("scanChooser").querySelectorAll(".scan-choice")) b.disabled = busy;
+  $("scanChooser").setAttribute("aria-busy", String(busy));
 }
 function showChooser(plan, message = "") {
   $("unlocked").hidden = true;
@@ -190,37 +196,47 @@ function showChooser(plan, message = "") {
   $("scanChooser").hidden = false;
   document.body.dataset.state = "scan";
   for (const b of $("scanChooser").querySelectorAll(".scan-choice")) {
-    const skip = b.dataset.method === "camera" && android() ? null // the camera card opens the camera app here
-      : plan.skipped.find((x) => x.method === b.dataset.method);
+    b.hidden = android() ? b.dataset.method === "camera" : b.dataset.method === "photo";
+    const skip = plan.skipped.find((x) => x.method === b.dataset.method);
     b.querySelector(".scan-state").textContent = skip ? t(SCAN_TEXT[skip.state] ?? "scanCapFailed") : "";
     b.dataset.skipped = skip ? skip.state : "";
   }
+  setBusy(false);
   $("scanMsg").textContent = message;
-  $("scanChooser").querySelector('.scan-choice:not([data-skipped="denied"]):not([data-skipped="unavailable"])')?.focus();
+  $("scanChooser").querySelector('.scan-choice:not([hidden]):not([data-skipped="denied"]):not([data-skipped="unavailable"])')?.focus();
 }
-let scanPlan = { skipped: [] };
-// Android: camera photo and image open the picker from this overlay (it survives the picker and
-// receives the file, run 46665504279), so no second tap in the options page is needed. Must stay
-// synchronous up to click(): the picker needs the user's tap. Desktop popups close on a file
-// dialog, so the desktop keeps the options page.
+// Android: photo and image open the picker from this overlay, which survives the picker and
+// receives the file (runs 46665504279, 46733844571). Must stay synchronous up to click(): the
+// picker needs the user's tap. Desktop popups close on a file dialog, so the desktop keeps the
+// options page.
 function pickHere(method) {
   if (!android() || (method !== "photo" && method !== "image")) return false;
-  $(method === "photo" ? "scanPhotoInput" : "scanImageInput").click();
+  const input = $(method === "photo" ? "scanPhotoInput" : "scanImageInput");
+  input.value = ""; // the same picture can be picked again after a failure
+  input.click();
   return true;
 }
-// Decodes offline in this page; only a valid otpauth link goes to the background (one-time, 60 s)
-// for the masked preview and explicit confirmation in the options page. The file is not kept.
+// Decodes offline in a worker, so the choice stays responsive; only a valid otpauth link goes to the
+// background (one-time, 60 s) for the masked preview and explicit confirmation in the options page.
+// The file is not kept. "Back" cancels a running decode.
 async function scanFile(input) {
   const file = input.files?.[0];
   input.value = "";
   if (!file) return;
   showChooser(scanPlan, t("qrReading"));
+  setBusy(true);
+  decoding = decodeInWorker(file);
   try {
-    const text = await decodeQrFile(file, await loadJsQR());
+    const text = await decoding.result;
     parseOtpauth(text); // refuse non-TOTP codes here, where the user can pick again
     await call("scanHold", { text });
     window.close();
-  } catch (e) { showChooser(scanPlan, errorText(e)); }
+  } catch (e) {
+    if (e?.code !== "cancelled") showChooser(scanPlan, errorText(e));
+  } finally {
+    decoding = null;
+    setBusy(false);
+  }
 }
 async function runScan(method, plan) {
   if (pickHere(method)) return;
@@ -236,7 +252,8 @@ async function runScan(method, plan) {
   window.close();
 }
 async function startScan() {
-  const plan = methodOrder({ preference: settings.scanMethod, platform: document.documentElement.dataset.platform, context: "popup", caps: scanCaps() });
+  if (android()) { scanPlan = { skipped: [] }; showChooser(scanPlan); return; }
+  const plan = methodOrder({ preference: settings.scanMethod, platform: "desktop", context: "popup", caps: scanCaps() });
   scanPlan = plan;
   if (plan.ask) { showChooser(plan); return; }
   await runScan(plan.order[0], plan);
@@ -257,12 +274,15 @@ async function init() {
   const openOptions = () => { browser.runtime.openOptionsPage(); window.close(); };
   $("settings").addEventListener("click", openOptions);
   $("scan").addEventListener("click", startScan);
-  $("scanBack").addEventListener("click", () => { $("scanChooser").hidden = true; showUnlocked(); });
+  $("scanBack").addEventListener("click", () => { decoding?.cancel(); $("scanChooser").hidden = true; showUnlocked(); });
   for (const b of $("scanChooser").querySelectorAll(".scan-choice")) {
-    b.addEventListener("click", () => runScan(b.dataset.method === "camera" && android() ? "photo" : b.dataset.method, { skipped: [] }));
+    b.addEventListener("click", () => { if (!decoding) runScan(b.dataset.method, scanPlan); });
   }
   $("openOptions").addEventListener("click", openOptions);
-  for (const id of ["scanPhotoInput", "scanImageInput"]) $(id).addEventListener("change", (ev) => scanFile(ev.target));
+  for (const id of ["scanPhotoInput", "scanImageInput"]) {
+    $(id).addEventListener("change", (ev) => scanFile(ev.target));
+    $(id).addEventListener("cancel", () => { $("scanMsg").textContent = t("scanPickCancelled"); }); // the choice stays usable
+  }
 
   const st = await call("status");
   if (st.unlocked) {

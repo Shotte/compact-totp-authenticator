@@ -80,6 +80,10 @@
             <button type="button" class="scan-choice" id="qrLive" data-method="camera">
               <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h2.5l1.2-1.5h4.6l1.2 1.5H14v8.5H2z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="8" cy="8.6" r="2.4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
               <span class="scan-title" data-i18n="scanUseCamera"></span><span class="scan-sub" data-i18n="scanUseCameraSub"></span><span class="scan-state" id="qrLiveState"></span></button>
+            <!-- Android: the camera app replaces the live camera, which Firefox blocks for extensions. -->
+            <button type="button" class="scan-choice" id="qrPhoto" data-method="photo" hidden>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h2.5l1.2-1.5h4.6l1.2 1.5H14v8.5H2z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="8" cy="8.6" r="2.4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+              <span class="scan-title" data-i18n="scanUsePhoto"></span><span class="scan-sub" data-i18n="scanUsePhotoSub"></span></button>
             <button type="button" class="scan-choice" id="qrScreen" data-method="screen">
               <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5V2h3M11 2h3v3M14 11v3h-3M5 14H2v-3" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
               <span class="scan-title" data-i18n="scanUseScreen"></span><span class="scan-sub" data-i18n="scanUseScreenSub"></span><span class="scan-state" id="qrScreenState"></span></button>
@@ -218,7 +222,7 @@
     <div role="tabpanel" id="panel-scanner" aria-labelledby="tab-scanner" tabindex="0" hidden>
       <section id="scannerSettings">
         <h2 data-i18n="scanPreferredMethod"></h2>
-        <fieldset class="radios">
+        <fieldset class="radios" id="scanMethodGroup">
           <legend class="sr-only" data-i18n="scanPreferredMethod"></legend>
           <label><input form="settingsForm" type="radio" name="scanMethod" value="auto"><span data-i18n="scanMethodAuto"></span></label>
           <label><input form="settingsForm" type="radio" name="scanMethod" value="camera"><span data-i18n="scanMethodCamera"></span></label>
@@ -226,7 +230,8 @@
           <label><input form="settingsForm" type="radio" name="scanMethod" value="image"><span data-i18n="scanMethodImage"></span></label>
           <label><input form="settingsForm" type="radio" name="scanMethod" value="ask"><span data-i18n="scanMethodAsk"></span></label>
         </fieldset>
-        <p class="note" data-i18n="scanMethodNote"></p>
+        <p class="note" id="scanMethodNote" data-i18n="scanMethodNote"></p>
+        <p class="note" id="scanMethodAndroid" data-i18n="scanMethodAndroidNote" hidden></p>
 
         <h2 data-i18n="scanCameraTitle"></h2>
         <label><span data-i18n="scanCameraLabel"></span>

@@ -909,6 +909,9 @@
   "reason_qr_none": {
     "message": "no QR code found in the image"
   },
+  "reason_qr_timeout": {
+    "message": "recognition took too long; crop the picture to the QR code and try again"
+  },
   "reason_otpauth_format": {
     "message": "not a valid otpauth:// link"
   },
@@ -970,7 +973,7 @@
     "message": "Always ask"
   },
   "scanMethodNote": {
-    "message": "Automatic uses the camera first on phones and the screen capture first on computers. If a method is unavailable or refused, the next one is offered."
+    "message": "Automatic uses the screen capture of the current page first. If a method is unavailable or refused, the next one is offered."
   },
   "scanCameraTitle": {
     "message": "Camera"
@@ -1134,6 +1137,18 @@
     "message": "This browser does not allow extensions to use the live camera. Take a photo with the camera app instead."
   },
   "scanPhotoTap": {
-    "message": "Tap “Take a photo with the camera app” and photograph the QR code."
+    "message": "Tap “Take a photo” and photograph the QR code."
+  },
+  "scanUsePhoto": {
+    "message": "Take a photo"
+  },
+  "scanUsePhotoSub": {
+    "message": "Opens the camera app (Firefox first asks: camera or media)"
+  },
+  "scanPickCancelled": {
+    "message": "No picture selected. Choose a method again."
+  },
+  "scanMethodAndroidNote": {
+    "message": "On Android, “Scan QR code” always shows the choice first, so no camera or file picker opens before you pick a method."
   }
 }

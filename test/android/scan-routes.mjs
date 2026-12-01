@@ -1,11 +1,12 @@
-// Scan routes with real taps on Firefox for Android (device test 2026-12-01: "no QR code found"
-// for photos and stored images; "Capture a screen region" and "Choose an image" both showed the
-// Android camera/file chooser). For each scan action of the options page it records, after a real
-// tap, which Android activity comes to the front and what the system dialog offers; it then picks
-// the synthetic device test card (PNG) and a photo-like JPEG of it through the real Android
-// document picker and checks the decoded preview. Emulator only; synthetic codes only. Only
-// activity names, visible dialog labels, file sizes/types and page status are recorded; never
-// image contents or secrets.
+// Scan routes with real taps on Firefox for Android (device tests 2026-12-01: "no QR code found"
+// for photos and stored images; system choosers before CTA's own choice; the choice unusable after
+// repeated attempts). Options page: after a real tap on each card, which Android activity comes to
+// the front and what it offers; a picker can be opened again after a cancel; the device test card
+// (PNG), a photo-like JPEG and a phone screenshot of it decode through the real document picker.
+// Popup overlay: "Scan QR code" shows CTA's choice and opens no system dialog; "Take a photo" and
+// "Choose an image" can be repeated after a cancel; both routes decode and hand over to the masked
+// preview. Emulator only; synthetic codes only. Only activity names, visible dialog labels, file
+// sizes/types, timings and page status are recorded; never image contents or secrets.
 import { readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -23,6 +24,8 @@ export async function scanRoutes(h) {
   const texts = () => { try { return [...new Set(uiNodes().flatMap((n) => [n.text, n.desc]).filter((t) => t && t.length < 60))].slice(0, 40); } catch { return []; } };
   const back = async () => { for (let i = 0; i < 4 && !top().startsWith(PKG); i++) { adb("shell", "input", "keyevent", "KEYCODE_BACK"); await sleep(1200); } };
   const camera = adb("shell", "dumpsys", "package", PKG).includes("android.permission.CAMERA: granted=true");
+  // Firefox 162 Beta (run 46733844571): an earlier step left the browser menu open over the page.
+  if (uiNodes().some((n) => n.desc === "Close menu" || n.text === "Close menu")) { adb("shell", "input", "keyevent", "KEYCODE_BACK"); await sleep(1200); }
 
   // A new foreground tab with the options page, opened by the extension as the popup does under
   // "Automatic" on Android (camera blocked → camera-app photo). Run 46654058810: a BACK key here
@@ -93,8 +96,8 @@ export async function scanRoutes(h) {
   const routes = {};
   // Without the camera grant the camera-app photo only raises Android's permission dialog (runs
   // 46655985371 to 46665504279); dismissing it preceded BiDi hangs (run 46668044876), so it is
-  // tapped in the granted variant only.
-  const actions = [["qrScreen", /^Capture a screen region/], ["qrChoose", /^Choose an image/], ...(camera ? [["qrScan", /^Take a photo with the camera app/]] : [])];
+  // tapped in the granted variant only. The screen region has no card on this page on Android.
+  const actions = [["qrChoose", /^Choose an image/], ...(camera ? [["qrPhoto", /^Take a photo/]] : [])];
   for (const [id, re] of actions) {
     const r = await tapAction(id, re);
     shot(`route-${label}-${id}`);
@@ -102,13 +105,18 @@ export async function scanRoutes(h) {
     await back();
     await evalIn(ctx, `Promise.resolve(document.getElementById("qrStatus").textContent = "")`).catch(() => {});
   }
-  info(`R-routes-${label}`, `activity in front after a real tap on each scan action (Firefox camera permission: ${camera})`, { camera, routes, page: await pageState() });
+  info(`R-routes-${label}`, `activity in front after a real tap on each scan card (Firefox camera permission: ${camera})`, { camera, routes, page: await pageState() });
   const leftFirefox = (r) => r && !r.notFound && !r.activity.startsWith(PKG);
-  record(`R-screen-${label}`, "\"Capture a screen region\" in the options page opens no camera or file dialog (it explains the popup route)",
-    !routes.qrScreen.notFound && !leftFirefox(routes.qrScreen), routes.qrScreen);
   const imageOffersCamera = (routes.qrChoose?.offers ?? []).some((t) => /^camera$/i.test(t));
   record(`R-image-${label}`, "\"Choose an image\" opens the document picker directly, without a camera choice",
     leftFirefox(routes.qrChoose) && DOCS.test(routes.qrChoose.activity) && !imageOffersCamera, routes.qrChoose);
+  if (routes.qrPhoto) info(`R-photo-${label}`, "\"Take a photo\": the system dialog Firefox shows first (Firefox ignores capture; browser-imposed)", routes.qrPhoto);
+  // R-repeat: a cancelled picker leaves the page usable; the same card opens the picker again.
+  const again = [];
+  for (let i = 0; i < 2; i++) { const r = await tapAction("qrChoose", /^Choose an image/); again.push(r.activity); await back(); }
+  const after = await evalIn(ctx, `Promise.resolve({ status: document.getElementById("qrStatus").textContent, disabled: document.getElementById("qrChoose").disabled })`).catch(() => null);
+  record(`R-repeat-${label}`, "options page: \"Choose an image\" opens the picker again after a cancel; the card stays usable",
+    again.length === 2 && again.every((a) => DOCS.test(a)) && !!after && !after.disabled, { activities: again, after });
 
   // Real picker: the device test card (PNG, both codes on one picture) and a photo-like JPEG.
   if (label !== "cam") return; // as on the device: Firefox holds the camera permission
@@ -122,6 +130,17 @@ export async function scanRoutes(h) {
     return btoa(s); })()`);
   const jpegPath = join(tmpdir(), "cta-card-photo.jpg");
   writeFileSync(jpegPath, Buffer.from(jpeg, "base64"));
+  // Phone screenshot (FHD+ 1080 x 2340, as the S24 Ultra stores them) with the card at half the
+  // screen width, as inside a web page: the previous single pass found nothing here (unit test).
+  const shotPath = join(tmpdir(), "cta-card-shot.png");
+  writeFileSync(shotPath, Buffer.from(await evalIn(ctx, `(async () => {
+    const png = await (await fetch("data:image/png;base64,${readFileSync(CARD).toString("base64")}")).blob();
+    const bmp = await createImageBitmap(png), c = new OffscreenCanvas(1080, 2340), g = c.getContext("2d");
+    g.fillStyle = "#ffffff"; g.fillRect(0, 0, 1080, 2340); g.fillStyle = "#202124"; g.fillRect(0, 0, 1080, 230);
+    g.drawImage(bmp, 270, 900, 540, 823); bmp.close();
+    const b = new Uint8Array(await (await c.convertToBlob({ type: "image/png" })).arrayBuffer()); let s = "";
+    for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000));
+    return btoa(s); })()`), "base64"));
   // One file in the media store at a time: the photo picker names entries "Photo taken on …"
   // (run 46661395353), so the only entry is the file under test.
   const media = (file, src) => {
@@ -132,7 +151,7 @@ export async function scanRoutes(h) {
     adb("shell", "am", "broadcast", "-a", "android.intent.action.MEDIA_SCANNER_SCAN_FILE", "-d", `file://${DIR}/${file}`);
   };
 
-  for (const [file, want, src] of [["cta-card.png", "png", fileURLToPath(CARD)], ["cta-card-photo.jpg", "jpeg", jpegPath]]) {
+  for (const [file, want, src] of [["cta-card.png", "png", fileURLToPath(CARD)], ["cta-card-photo.jpg", "jpeg", jpegPath], ["cta-card-shot.png", "shot", shotPath]]) {
     media(file, src);
     await sleep(2000);
     await evalIn(ctx, `Promise.resolve((() => { document.getElementById("qrCancel").click(); window.__picked = []; return true; })())`).catch(() => {});
@@ -141,18 +160,20 @@ export async function scanRoutes(h) {
     if (!r.notFound) steps.push(...(await pickFlow(file)));
     shot(`picker-${want}`);
     let s;
-    for (let i = 0; i < 80; i++) { await sleep(250); s = await pageState().catch(() => null); if (s && (s.preview || s.kind === "error")) break; }
+    const t0 = Date.now();
+    for (let i = 0; i < 160; i++) { await sleep(250); s = await pageState().catch(() => null); if (s && (s.preview || s.kind === "error")) break; }
+    const pickToResultMs = Date.now() - t0;
     await back();
     const ok = !!s?.preview && /^CTA Test [AB] /.test(s.name);
-    record(`R-pick-${want}`, `device test card as ${want.toUpperCase()} through the real Android picker (camera/media chooser → photo picker): decoded, masked preview`, ok,
-      { steps, picked: s?.picked, status: s?.status, kind: s?.kind, preview: s?.preview, name: s?.name, algorithm: s?.algorithm, digits: s?.digits, period: s?.period });
+    const what = { png: "device test card as PNG", jpeg: "photo-like JPEG of the card (3000 x 4000)", shot: "phone screenshot 1080 x 2340 with the card at half width" }[want];
+    record(`R-pick-${want}`, `${what} through the real Android document picker: decoded, masked preview`, ok,
+      { steps, pickToResultMs, picked: s?.picked, status: s?.status, kind: s?.kind, preview: s?.preview, name: s?.name, algorithm: s?.algorithm, digits: s?.digits, period: s?.period });
   }
   await evalIn(ctx, `Promise.resolve(document.getElementById("qrCancel").click())`).catch(() => {});
 
-  // The popup route on Android (device test 2026-12-01): the overlay opens the picker itself,
-  // decodes offline and hands the link to the options page (#scan=held) for the masked preview.
-  // P-image: preference "image" → document picker at once. P-auto: "Automatic" → Firefox's own
-  // Camera/Media chooser (camera app preferred), with an image showing code A only.
+  // The popup overlay on Android (device test 2026-12-01, build 1.0.0.2): "Scan QR code" opened a
+  // system chooser before CTA's choice. Now the tap shows CTA's choice (even with the preference
+  // "auto"), and a picker opens only from "Take a photo" or "Choose an image".
   if (h.tapLabel && h.SCAN_PAGE_URL) {
     const pngA = await evalIn(ctx, `(async () => {
       const png = await (await fetch("data:image/png;base64,${readFileSync(CARD).toString("base64")}")).blob();
@@ -163,49 +184,79 @@ export async function scanRoutes(h) {
       return btoa(s); })()`);
     const pathA = join(tmpdir(), "cta-card-a.png");
     writeFileSync(pathA, Buffer.from(pngA, "base64"));
-    const setMethod = async (m) => { const ext = (await tree()).find((c) => c.url.startsWith(BASE + "options/"))?.context ?? ctx;
-      await evalIn(ext, `browser.storage.local.get("settings").then(({ settings }) => browser.storage.local.set({ settings: { ...(settings ?? {}), scanMethod: "${m}" } })).then(() => true)`); };
+    const ext = (await tree()).find((c) => c.url.startsWith(BASE + "options/"))?.context ?? ctx;
+    await evalIn(ext, `browser.storage.local.get("settings").then(({ settings }) => browser.storage.local.set({ settings: { ...(settings ?? {}), scanMethod: "auto" } })).then(() => true)`);
+    // Release 160: menu → "Extensions …" → CTA. Beta 162: the menu lists CTA under "Extensions".
     const openOverlay = async () => {
       await call("browsingContext.navigate", { context: ctx, url: h.SCAN_PAGE_URL, wait: "complete" }).catch(() => {});
       await sleep(1500);
       const path = [];
-      for (const [labels, stage, scrolls] of [[["More options", "Menu", "Main menu"], "open the browser menu", 0], [[/^Extensions /, "Add-ons"], "open Extensions", 2], [["Compact TOTP Authenticator"], "open CTA", 3]]) {
-        const t = await h.tapLabel(labels, stage, scrolls); path.push(t.text ?? `not found: ${stage}`);
-        if (t.notFound) return { path, ok: false };
-      }
+      const step = async (labels, stage, scrolls = 0) => { const t = await h.tapLabel(labels, stage, scrolls); path.push(t.text ?? `not found: ${stage}`); return !t.notFound; };
+      if (!(await step(["More options", "Menu", "Main menu"], "open the browser menu"))) return { path, ok: false };
+      if (!uiNodes().some((n) => n.text === "Compact TOTP Authenticator" && n.bounds) && !(await step([/^Extensions\b/, "Add-ons"], "open Extensions", 2))) return { path, ok: false };
+      if (!(await step(["Compact TOTP Authenticator"], "open CTA", 3))) return { path, ok: false };
       await sleep(2000);
       return { path, ok: true };
     };
-    for (const [id, method, file, src, want] of [["P-image", "image", "cta-card.png", fileURLToPath(CARD), ["CTA Test B (geraetetest)", "SHA-256", "8", "60"]],
-      ["P-auto", "auto", "cta-card-a.png", pathA, ["CTA Test A (geraetetest@example.test)", "SHA-1", "6", "30"]]]) {
-      media(file, src);
-      await setMethod(method);
-      const pre = await tree();
-      const o = await openOverlay();
-      const scanBtn = o.ok ? uiNodes().find((n) => (n.text === "Scan QR code" || n.desc === "Scan QR code") && n.bounds) : null;
-      if (!scanBtn) { notTested(id, `popup route "${method}"`, o.ok ? "scan button not found in the overlay" : `overlay not reached: ${o.path.join(" > ")}`); continue; }
-      tapNode(scanBtn);
-      await sleep(2500);
-      const first = { activity: top(), offers: texts().slice(0, 12) };
-      const steps = await pickFlow(file);
-      let page = null, v = null;
-      for (let i = 0; i < 60 && !v?.preview; i++) {
+    const choiceShown = () => { const t = texts(); return ["Take a photo", "Choose an image", "Capture a screen region", "Paste a link"].every((x) => t.includes(x)) && !t.includes("Use the camera"); };
+    const tapText = async (text) => { const n = uiNodes().find((x) => (x.text === text || x.desc === text) && x.bounds); if (!n) return false; tapNode(n); await sleep(2500); return true; };
+    const waitPreview = async (pre) => {
+      let page = null, v = null; const t0 = Date.now();
+      for (let i = 0; i < 160 && !v?.preview; i++) {
         await sleep(250);
         page ??= (await tree()).find((c) => !pre.some((b) => b.context === c.context) && c.url.includes("/options/options.html"))?.context ?? null;
         if (page) v = await evalIn(page, `Promise.resolve({ url: location.hash, preview: !document.getElementById("qrPreview").hidden, name: document.getElementById("qrName").value,
           algorithm: document.getElementById("qrAlgorithmValue").textContent, digits: document.getElementById("qrDigitsValue").textContent, period: document.getElementById("qrPeriodValue").textContent,
           masked: !/[A-Z2-7]{4}/.test(document.getElementById("qrSecretValue").textContent), status: document.getElementById("qrStatus").textContent })`).catch(() => null);
       }
-      shot(`popup-${method}`);
-      const direct = method === "image" ? DOCS.test(first.activity) && !first.offers.some((t) => /^camera$/i.test(t)) : /ChooserActivity|permissioncontroller/.test(first.activity);
-      record(id, method === "image"
-        ? "popup, preference \"image\": one tap opens the document picker directly (no CTA step, no camera); decoded in the overlay; masked preview in the options page"
-        : "popup, \"Automatic\" on Android: one tap opens Firefox's camera/media chooser directly (no CTA step); an image of code A decodes; masked preview",
-        direct && !!v?.preview && v.masked && JSON.stringify([v.name, v.algorithm, v.digits, v.period]) === JSON.stringify(want),
-        { first, steps, page: v ?? null });
       if (page) await evalIn(page, `Promise.resolve(document.getElementById("qrCancel").click())`).catch(() => {});
+      return { v, pickToPreviewMs: Date.now() - t0 };
+    };
+    const scanBtn = () => uiNodes().find((n) => (n.text === "Scan QR code" || n.desc === "Scan QR code") && n.bounds);
+
+    // P-entry and P-repeat: the tap shows the choice; Take a photo and Choose an image open their
+    // dialog, a cancel (BACK) returns to the choice, and the same card opens the dialog again.
+    let o = await openOverlay();
+    if (!o.ok || !scanBtn()) {
+      notTested("P-entry", "popup: Scan QR code shows CTA's choice", o.ok ? "scan button not found in the overlay" : `overlay not reached: ${o.path.join(" > ")}`);
+    } else {
+      tapNode(scanBtn()); await sleep(2500);
+      const entry = { activity: top(), choice: choiceShown(), offers: texts().slice(0, 16) };
+      record("P-entry", "popup, preference \"auto\": Scan QR code shows CTA's choice (Take a photo, Choose an image, Capture a screen region, Paste a link; no live camera) and opens no system dialog",
+        entry.activity.startsWith(PKG) && entry.choice, entry);
+      const rounds = [];
+      for (const card of [...(camera ? ["Take a photo", "Take a photo"] : []), "Choose an image", "Choose an image"]) {
+        const tapped = await tapText(card);
+        const dialog = top();
+        adb("shell", "input", "keyevent", "KEYCODE_BACK"); await sleep(1500);
+        rounds.push({ card, tapped, dialog, backTo: top(), choice: choiceShown() });
+      }
+      const opened = (r) => r.tapped && !r.dialog.startsWith(PKG) && (r.card === "Choose an image" ? DOCS.test(r.dialog) : /ChooserActivity/.test(r.dialog));
+      record("P-repeat", "popup: Take a photo and Choose an image open their dialog again after a cancel; the choice stays usable (Firefox's Camera/Media chooser for the photo is browser-imposed)",
+        rounds.every((r) => opened(r) && r.backTo.startsWith(PKG) && r.choice), { rounds });
     }
-    await setMethod("auto");
+
+    // P-image and P-photo: decode through the real dialogs; masked preview with the right account.
+    for (const [id, card, file, src, check] of [
+      ["P-image", "Choose an image", "cta-card.png", fileURLToPath(CARD), (v) => /^CTA Test [AB] /.test(v.name)],
+      ["P-photo", "Take a photo", "cta-card-a.png", pathA, (v) => JSON.stringify([v.name, v.algorithm, v.digits, v.period]) === JSON.stringify(["CTA Test A (geraetetest@example.test)", "SHA-1", "6", "30"])]]) {
+      if (card === "Take a photo" && !camera) continue;
+      media(file, src);
+      const pre = await tree();
+      o = await openOverlay();
+      if (!o.ok || !scanBtn()) { notTested(id, `popup route "${card}"`, o.ok ? "scan button not found" : `overlay not reached: ${o.path.join(" > ")}`); continue; }
+      tapNode(scanBtn()); await sleep(2000);
+      const tapped = await tapText(card);
+      const first = { activity: top(), offers: texts().slice(0, 12) };
+      const steps = tapped ? await pickFlow(file) : ["card not found"];
+      const { v, pickToPreviewMs } = await waitPreview(pre);
+      shot(`popup-${id}`);
+      const direct = card === "Choose an image" ? DOCS.test(first.activity) && !first.offers.some((t) => /^camera$/i.test(t)) : /ChooserActivity/.test(first.activity);
+      record(id, card === "Choose an image"
+        ? "popup: Choose an image opens the document picker directly (no camera); the test card (both codes) decodes; masked preview, nothing saved before confirmation"
+        : "popup: Take a photo opens Firefox's Camera/Media chooser; an image of code A decodes to SHA-1/6/30; masked preview",
+        tapped && direct && !!v?.preview && v.masked && check(v), { first, steps, pickToPreviewMs, page: v ?? null });
+    }
   }
   media(null);
 }

@@ -7,7 +7,7 @@ import { createRequire } from "node:module";
 import vm from "node:vm";
 import { inflateSync } from "node:zlib";
 import { parseOtpauth, MAX_URI_LENGTH } from "../src/lib/otpauth.js";
-import { checkQrFile, decodeQrPixels, findQr, MAX_QR_FILE_BYTES, MAX_QR_EDGE } from "../src/lib/qr.js";
+import { checkQrFile, decodeQrPixels, findQr, qrAttempts, decodeQrFile, MAX_QR_FILE_BYTES, MAX_QR_EDGE, QR_TIME_LIMIT_MS } from "../src/lib/qr.js";
 
 const SECRET = "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP"; // synthetic (RFC 4648 example bytes repeated)
 const reason = (fn) => { try { fn(); return null; } catch (e) { return e.reason; } };
@@ -175,4 +175,108 @@ test("QR: findQr gives null for a picture without a code and clears nothing it w
   const blank = new Uint8ClampedArray(300 * 400 * 4).fill(255);
   assert.equal(findQr(jsQR, blank, 300, 400), null);
   assert.ok(blank.every((v) => v === 255));
+});
+
+// Phone screenshot (S24 Ultra, FHD+ 1080 x 2340) of the test card shown at half the screen width,
+// as in a web page: grey card pixels placed on white, then each attempt is cut and downscaled with
+// an area filter (what drawImage with a source rectangle does).
+function screenshotOfCard(card, width, height, cardWidth) {
+  const s = cardWidth / card.width, g = new Float32Array(width * height).fill(255);
+  const ox = (width - card.width * s) / 2, oy = (height - card.height * s) / 2;
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    const u = Math.floor((x - ox) / s), v = Math.floor((y - oy) / s);
+    if (u < 0 || v < 0 || u >= card.width || v >= card.height) continue;
+    const i = (v * card.width + u) * 4;
+    g[y * width + x] = (card.data[i] + card.data[i + 1] + card.data[i + 2]) / 3;
+  }
+  return { g, width, height };
+}
+function cut(img, { x, y, w, h, edge }) {
+  const scale = Math.min(1, edge / Math.max(w, h)), dw = Math.max(1, Math.round(w * scale)), dh = Math.max(1, Math.round(h * scale));
+  const d = new Uint8ClampedArray(dw * dh * 4), fx = w / dw, fy = h / dh;
+  for (let r = 0; r < dh; r++) for (let c = 0; c < dw; c++) {
+    let acc = 0, n = 0;
+    const y0 = Math.floor(y + r * fy), y1 = Math.max(y0 + 1, Math.floor(y + (r + 1) * fy)), x0 = Math.floor(x + c * fx), x1 = Math.max(x0 + 1, Math.floor(x + (c + 1) * fx));
+    for (let yy = y0; yy < Math.min(img.height, y1); yy++) for (let xx = x0; xx < Math.min(img.width, x1); xx++) { acc += img.g[yy * img.width + xx]; n++; }
+    d.fill(acc / n, (r * dw + c) * 4, (r * dw + c) * 4 + 3); d[(r * dw + c) * 4 + 3] = 255;
+  }
+  return { data: d, width: dw, height: dh };
+}
+
+test("QR attempts: whole picture first (inverted too), then windows inside the picture, finer last", () => {
+  for (const [w, h] of [[1080, 2340], [4000, 3000], [300, 200]]) {
+    const list = qrAttempts(w, h);
+    assert.equal(list.length, 35);
+    assert.deepEqual(list[0], { x: 0, y: 0, w, h, edge: MAX_QR_EDGE, invert: true });
+    assert.ok(list.slice(1).every((a) => !a.invert && a.x >= 0 && a.y >= 0 && a.x + a.w <= w && a.y + a.h <= h && a.w < w && a.h < h), `${w}x${h}`);
+    const sizes = list.map((a) => a.w * a.h);
+    assert.ok(sizes[1] >= sizes[10] && sizes[10] >= sizes[34], "coarse windows before fine windows");
+  }
+});
+
+test("QR: phone screenshot with the card at half width decodes with the attempts (regression, device test 2026-12-01)", () => {
+  const card = readPng(new URL("../docs/acceptance/android-qr-testkarte.png", import.meta.url));
+  const shot = screenshotOfCard(card, 1080, 2340, 540);
+  // The defect: the previous single pass (whole picture at 1600 px, then findQr) finds nothing.
+  const whole = cut(shot, { x: 0, y: 0, w: shot.width, h: shot.height, edge: MAX_QR_EDGE });
+  assert.equal(findQr(jsQR, whole.data, whole.width, whole.height), null, "previous single pass");
+  let text = null, tried = 0;
+  for (const a of qrAttempts(shot.width, shot.height)) {
+    tried++;
+    const v = cut(shot, a);
+    text = decodeQrPixels(jsQR, v.data, v.width, v.height, a.invert ? "attemptBoth" : "dontInvert");
+    if (text) break;
+  }
+  const account = parseOtpauth(text);
+  assert.match(account.name, /^CTA Test [AB] /);
+  assert.ok(tried > 1 && tried < 35, `found after ${tried} attempts`);
+});
+
+// decodeQrFile with stand-ins for createImageBitmap and OffscreenCanvas (Node has neither): the
+// control flow (attempts, time limit, clearing, closing) without real pixels.
+async function withFakeCanvas(fn) {
+  const log = { draws: 0, closed: 0, cleared: true, datas: [] };
+  const saved = { createImageBitmap: globalThis.createImageBitmap, OffscreenCanvas: globalThis.OffscreenCanvas };
+  globalThis.createImageBitmap = async () => ({ width: 1080, height: 2340, close() { log.closed++; } });
+  globalThis.OffscreenCanvas = class {
+    constructor(w, h) { this.width = w; this.height = h; }
+    getContext() {
+      const c = this;
+      return { drawImage() { log.draws++; }, clearRect() {},
+        getImageData() { const data = new Uint8ClampedArray(c.width * c.height * 4).fill(200); log.datas.push(data); return { data }; } };
+    }
+  };
+  try { return await fn(log); } finally { Object.assign(globalThis, saved); }
+}
+const file = { size: 1000, type: "image/png" };
+
+test("QR file decode: no code after every attempt, pixels overwritten, bitmap closed", async () => {
+  await withFakeCanvas(async (log) => {
+    const blankDecoder = () => null;
+    assert.equal((await decodeQrFile(file, blankDecoder).then(() => null, (e) => e))?.reason, "qr-none");
+    assert.equal(log.draws, 35);
+    assert.equal(log.closed, 1);
+    assert.ok(log.datas.every((d) => d.every((v) => v === 0)), "pixel data cleared after each attempt");
+  });
+});
+
+test("QR file decode: the time limit ends a long search with its own message", async () => {
+  await withFakeCanvas(async (log) => {
+    let clock = 0;
+    const slowDecoder = () => { clock += 10_000; return null; };
+    const err = await decodeQrFile(file, slowDecoder, { now: () => clock }).then(() => null, (e) => e);
+    assert.equal(err?.reason, "qr-timeout");
+    assert.ok(log.draws < 35 && log.draws * 10_000 > QR_TIME_LIMIT_MS);
+    assert.equal(log.closed, 1);
+  });
+});
+
+test("QR file decode: the first hit wins and stops the search", async () => {
+  await withFakeCanvas(async (log) => {
+    let n = 0;
+    const decoder = () => (++n === 3 ? { data: "otpauth://totp/x?secret=JBSWY3DPEHPK3PXP" } : null);
+    assert.equal(await decodeQrFile(file, decoder), "otpauth://totp/x?secret=JBSWY3DPEHPK3PXP");
+    assert.equal(log.draws, 3);
+    assert.equal(log.closed, 1);
+  });
 });

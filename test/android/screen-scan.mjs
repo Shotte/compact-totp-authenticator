@@ -1,6 +1,7 @@
 // Screen-region QR scan on Firefox for Android with a real tap (1.1). A local page with a
 // synthetic QR code is served to the emulator (host 10.0.2.2); the test opens CTA's popup
-// overlay on it through the browser menu, taps "Scan QR code" (preference: screen capture),
+// overlay on it through the browser menu, taps "Scan QR code" and then "Capture a screen region"
+// in CTA's choice (Android always asks first, device test 2026-12-01),
 // and checks that the background captured the tab (activeTab of the real gesture), the options
 // page shows the capture overlay, "Scan whole capture" decodes it and the masked preview opens.
 // Synthetic data only; the capture never leaves page memory.
@@ -28,11 +29,14 @@ export function startScanPage(secret) {
 
 export async function screenScanCheck(h) {
   const { call, evalIn, record, notTested, info, sleep, uiNodes, tapNode, shot, ctx, BASE } = h;
-  // The preference "screen" was set before the overlay opened (android-smoke.mjs).
   const scanBtn = uiNodes().find((n) => n.text === "Scan QR code" || n.desc === "Scan QR code");
   if (!scanBtn) { notTested("S-capture", "screen-region scan from the real overlay", "scan button not found in the overlay"); return; }
   const before = new Set((await call("browsingContext.getTree", {})).contexts.map((c) => c.context));
   tapNode(scanBtn);
+  await sleep(1500);
+  const card = uiNodes().find((n) => (n.text === "Capture a screen region" || n.desc === "Capture a screen region") && n.bounds);
+  if (!card) { shot("screen-scan-no-card"); notTested("S-capture", "screen-region scan from the real overlay", "\"Capture a screen region\" not found in CTA's choice"); return; }
+  tapNode(card);
   let page = null;
   for (let i = 0; i < 40 && !page; i++) {
     await sleep(250);
