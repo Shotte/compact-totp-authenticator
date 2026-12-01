@@ -1,0 +1,48 @@
+{
+  "startedAt": "2026-12-01T22:52:10.975Z",
+  "firefox": "C:/Program Files/Mozilla Firefox/firefox.exe",
+  "platform": "win32",
+  "rounds": [
+    {
+      "round": 1,
+      "ms": 40853,
+      "finalCount": 1000,
+      "finalRevision": 1001,
+      "complete": true,
+      "anomalies": []
+    },
+    {
+      "round": 2,
+      "ms": 36496,
+      "finalCount": 1000,
+      "finalRevision": 1001,
+      "complete": true,
+      "anomalies": []
+    },
+    {
+      "round": 3,
+      "ms": 36086,
+      "finalCount": 1000,
+      "finalRevision": 1001,
+      "complete": true,
+      "anomalies": []
+    },
+    {
+      "round": 4,
+      "ms": 35709,
+      "finalCount": 1000,
+      "finalRevision": 1001,
+      "complete": true,
+      "anomalies": []
+    },
+    {
+      "round": 5,
+      "ms": 34421,
+      "finalCount": 1000,
+      "finalRevision": 1001,
+      "complete": true,
+      "anomalies": []
+    }
+  ],
+  "verdict": "PASS"
+}

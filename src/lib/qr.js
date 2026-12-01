@@ -1,19 +1,35 @@
-// Offline QR decoding of an image the user picked (image selection or camera photo) and of screen
-// captures. The decoder (vendor/jsqr, pinned) is passed in, so the decoding stays testable. The
-// image stays in memory only; pixels are overwritten and the bitmap closed after decoding.
+// Offline QR decoding of an image the user picked (image selection or camera photo), of screen
+// captures and of live camera frames. The decoder is ZXing (vendor/zxing, @zxing/library 0.23.0,
+// pinned; owner approval of 2026-12-01 after the evaluation in
+// docs/evidence/1.1-b3/QR-DECODER-EVALUATION.md). A reader function is passed in, so the decoding
+// stays testable. The image stays in memory only; pixels are overwritten and the bitmap closed
+// after decoding.
 import { InputError } from "./accounts.js";
 
 export const MAX_QR_FILE_BYTES = 10 * 1024 * 1024; // larger than any phone screenshot or photo we expect
 export const MAX_QR_EDGE = 1600; // decode resolution: long edge after downscaling
 const MAX_SOURCE_PIXELS = 50_000_000; // refuse decompression bombs before drawing
 
+// A reader for ZXing (the UMD bundle's global): read(luminance, width, height) → text or null.
+// QR codes only, TRY_HARDER; "nothing found" (ZXing throws) is null.
+export function qrReader(ZX) {
+  const hints = new Map([[ZX.DecodeHintType.TRY_HARDER, true], [ZX.DecodeHintType.POSSIBLE_FORMATS, [ZX.BarcodeFormat.QR_CODE]]]);
+  const reader = new ZX.QRCodeReader();
+  return (lum, width, height) => {
+    try {
+      const text = reader.decode(new ZX.BinaryBitmap(new ZX.HybridBinarizer(new ZX.RGBLuminanceSource(lum, width, height))), hints).getText();
+      return typeof text === "string" && text ? text : null;
+    } catch { return null; } finally { reader.reset(); }
+  };
+}
+
 // Loads the pinned decoder (classic script) on demand into an extension page (popup or options).
-export function loadJsQR() {
-  if (globalThis.jsQR) return Promise.resolve(globalThis.jsQR.default ?? globalThis.jsQR);
+export function loadQrReader() {
+  if (globalThis.ZXing) return Promise.resolve(qrReader(globalThis.ZXing));
   return new Promise((resolve, reject) => {
     const s = document.createElement("script");
-    s.src = "../vendor/jsqr/jsQR.js";
-    s.onload = () => resolve(globalThis.jsQR.default ?? globalThis.jsQR);
+    s.src = "../vendor/zxing/zxing.min.js";
+    s.onload = () => resolve(qrReader(globalThis.ZXing));
     s.onerror = () => reject(Object.assign(new Error("decoder"), { code: "unknown" }));
     document.head.append(s);
   });
@@ -27,21 +43,58 @@ export function checkQrFile(file) {
   if (file.type && !file.type.startsWith("image/")) throw new InputError("qr-not-image");
 }
 
-// Decodes RGBA pixels; returns the QR text or null.
-export function decodeQrPixels(jsQR, data, width, height, inversionAttempts = "attemptBoth") {
-  const r = jsQR(data, width, height, { inversionAttempts });
-  return typeof r?.data === "string" && r.data ? r.data : null;
+// Luminance of RGBA pixels (green-weighted, as ZXing computes it).
+export function luminance(data) {
+  const lum = new Uint8ClampedArray(data.length >> 2);
+  for (let i = 0; i < lum.length; i++) lum[i] = (data[i * 4] + 2 * data[i * 4 + 1] + data[i * 4 + 2]) >> 2;
+  return lum;
+}
+
+// Decodes luminance; returns the QR text or null. invert: also try light-on-dark codes (lum is
+// inverted in place then).
+export function decodeQrLuminance(read, lum, width, height, invert = true) {
+  const text = read(lum, width, height);
+  if (text || !invert) return text;
+  for (let i = 0; i < lum.length; i++) lum[i] = 255 - lum[i];
+  return read(lum, width, height);
+}
+
+// Decodes RGBA pixels; returns the QR text or null. The luminance copy is overwritten after use.
+export function decodeQrPixels(read, data, width, height, invert = true) {
+  const lum = luminance(data);
+  try { return decodeQrLuminance(read, lum, width, height, invert); } finally { lum.fill(0); }
+}
+
+// Cuts a rectangle out of a luminance image and shrinks it to at most `edge` px on its long side by
+// averaging each target pixel's source area (never upscales). Done in JavaScript, not with canvas
+// drawImage: Firefox ignores imageSmoothingQuality/imageSmoothingEnabled there (identical pixels
+// for "high" and "nearest", 2026-12-01), and on the S24 Ultra the same JPEG was not readable after
+// Firefox's downscale while Chromium's was (QR-DECODER-EVALUATION.md). Area averaging gives the
+// same pixels in every browser.
+export function shrinkLuminance(src, srcWidth, { x, y, w, h, edge }) {
+  const scale = Math.min(1, edge / Math.max(w, h));
+  const dw = Math.max(1, Math.round(w * scale)), dh = Math.max(1, Math.round(h * scale));
+  const out = new Uint8ClampedArray(dw * dh), fx = w / dw, fy = h / dh;
+  for (let r = 0; r < dh; r++) {
+    const y0 = y + Math.floor(r * fy), y1 = Math.max(y0 + 1, y + Math.floor((r + 1) * fy));
+    for (let c = 0; c < dw; c++) {
+      const x0 = x + Math.floor(c * fx), x1 = Math.max(x0 + 1, x + Math.floor((c + 1) * fx));
+      let sum = 0;
+      for (let yy = y0; yy < y1; yy++) { const row = yy * srcWidth; for (let xx = x0; xx < x1; xx++) sum += src[row + xx]; }
+      out[r * dw + c] = sum / ((y1 - y0) * (x1 - x0));
+    }
+  }
+  return { lum: out, width: dw, height: dh };
 }
 
 // Overlapping windows (fraction of each side, start offsets) for pictures with several codes.
 const WINDOWS = [[0.6, [0, 0.2, 0.4]]];
 
-// Decodes a whole picture; returns the QR text or null. A picture showing several codes (a photo
-// or screenshot of the device test card) can make jsQR combine finder patterns of different codes
-// and find nothing (device test 2026-12-01); overlapping windows isolate one code. Window pixels
-// are overwritten after use.
-export function findQr(jsQR, data, width, height) {
-  const whole = decodeQrPixels(jsQR, data, width, height);
+// Decodes a whole picture; returns the QR text or null. On a picture showing several codes (a photo
+// or screenshot of the device test card) the whole-picture pass can fail; overlapping windows
+// isolate one code. Window pixels are overwritten after use.
+export function findQr(read, data, width, height) {
+  const whole = decodeQrPixels(read, data, width, height);
   if (whole) return whole;
   for (const [f, starts] of WINDOWS) {
     const cw = Math.round(width * f), ch = Math.round(height * f);
@@ -51,7 +104,7 @@ export function findQr(jsQR, data, width, height) {
       for (const sy of starts) for (const sx of starts) {
         const x = Math.round(width * sx), y = Math.round(height * sy);
         for (let r = 0; r < ch; r++) win.set(data.subarray(((y + r) * width + x) * 4, ((y + r) * width + x + cw) * 4), r * cw * 4);
-        const text = decodeQrPixels(jsQR, win, cw, ch, "dontInvert"); // the whole picture already tried both
+        const text = decodeQrPixels(read, win, cw, ch, false); // the whole picture already tried both
         if (text) return text;
       }
     } finally { win.fill(0); }
@@ -62,12 +115,14 @@ export function findQr(jsQR, data, width, height) {
 // Attempts for a picked image, cheapest and most likely first; the first hit wins. Whole picture
 // (inverted codes too), then windows at the same scale (several codes, as findQr), then windows at
 // a finer scale for small codes. Device test 2026-12-01: photos and phone screenshots of the test
-// card were not found because the downscaled codes were too small (about 3 px per module) or two
-// codes confused jsQR. On 40 random synthetic device-like scenes the previous pass found 29, these
-// attempts 37 (test/qr-envelope.mjs, seed 987); jsQR itself limits the rest.
+// card were not found. With ZXing the whole picture alone finds 80 of 113 synthetic scenes, the
+// windows bring it to 111 of 113, median 63 ms (QR-DECODER-EVALUATION.md).
 // Each attempt: source rectangle x, y, w, h; edge = longest side after downscaling (never upscaled).
 export function qrAttempts(width, height) {
-  const out = [{ x: 0, y: 0, w: width, h: height, edge: MAX_QR_EDGE, invert: true }];
+  // The whole picture at half resolution as well: ZXing misses some sharp high-version codes
+  // (v10-v15, long labels) at their full size but reads them halved (18 of 22 such misses).
+  const out = [{ x: 0, y: 0, w: width, h: height, edge: MAX_QR_EDGE, invert: true },
+    { x: 0, y: 0, w: width, h: height, edge: Math.max(64, Math.round(Math.min(MAX_QR_EDGE, Math.max(width, height)) / 2)), invert: false }];
   const grid = (f, starts, edge) => {
     for (const oy of starts) for (const ox of starts) {
       out.push({ x: Math.round(width * ox), y: Math.round(height * oy), w: Math.round(width * f), h: Math.round(height * f), edge, invert: false });
@@ -81,34 +136,35 @@ export function qrAttempts(width, height) {
 
 export const QR_TIME_LIMIT_MS = 25_000; // a long decode on a phone ends with a message, not a hang
 
-// Decodes a picked image (in the decoder worker, see decodeInWorker). Pixels are overwritten after
-// each attempt and the bitmap is closed. now: clock for the time limit (tests).
-export async function decodeQrFile(file, jsQR, { timeLimitMs = QR_TIME_LIMIT_MS, now = () => performance.now() } = {}) {
+// Decodes a picked image (in the decoder worker, see decodeInWorker). The bitmap (EXIF orientation
+// applied by createImageBitmap) is drawn once at its own size, so the canvas does no scaling; each
+// attempt is cut and shrunk from that luminance (shrinkLuminance). Every pixel copy is overwritten
+// after use and the bitmap is closed. now: clock for the time limit (tests).
+export async function decodeQrFile(file, read, { timeLimitMs = QR_TIME_LIMIT_MS, now = () => performance.now() } = {}) {
   checkQrFile(file);
   let bmp;
   try { bmp = await createImageBitmap(file); } catch { throw new InputError("qr-not-image"); }
-  let canvas = null, ctx = null;
+  let full = null;
   try {
     if (bmp.width * bmp.height > MAX_SOURCE_PIXELS) throw new InputError("qr-too-large");
+    const W = bmp.width, H = bmp.height;
+    const canvas = new OffscreenCanvas(W, H), ctx = canvas.getContext("2d", { willReadFrequently: true });
+    ctx.drawImage(bmp, 0, 0);
+    const img = ctx.getImageData(0, 0, W, H);
+    full = luminance(img.data);
+    img.data.fill(0);
+    ctx.clearRect(0, 0, W, H);
     const start = now();
-    for (const a of qrAttempts(bmp.width, bmp.height)) {
+    for (const a of qrAttempts(W, H)) {
       if (now() - start > timeLimitMs) throw new InputError("qr-timeout");
-      const scale = Math.min(1, a.edge / Math.max(a.w, a.h));
-      const w = Math.max(1, Math.round(a.w * scale)), h = Math.max(1, Math.round(a.h * scale));
-      if (!canvas || canvas.width !== w || canvas.height !== h) {
-        canvas = new OffscreenCanvas(w, h);
-        ctx = canvas.getContext("2d", { willReadFrequently: true });
-      }
-      ctx.imageSmoothingQuality = "high";
-      ctx.drawImage(bmp, a.x, a.y, a.w, a.h, 0, 0, w, h);
-      const img = ctx.getImageData(0, 0, w, h);
-      const text = decodeQrPixels(jsQR, img.data, w, h, a.invert ? "attemptBoth" : "dontInvert");
-      img.data.fill(0);
+      const v = shrinkLuminance(full, W, a);
+      const text = decodeQrLuminance(read, v.lum, v.width, v.height, a.invert);
+      v.lum.fill(0);
       if (text) return text;
     }
     throw new InputError("qr-none");
   } finally {
-    ctx?.clearRect(0, 0, canvas.width, canvas.height);
+    full?.fill(0);
     bmp.close();
   }
 }

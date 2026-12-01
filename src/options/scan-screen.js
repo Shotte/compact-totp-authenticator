@@ -10,7 +10,7 @@ const $ = (id) => document.getElementById(id);
 
 // Resolves with the decoded text, or null when the user cancels.
 // onMiss(): called when a selection holds no QR code (the overlay stays for another try).
-export function runScreenScan({ image, jsQR, onMiss }) {
+export function runScreenScan({ image, read, onMiss }) {
   return new Promise((resolve) => {
     const overlay = $("captureOverlay"), img = $("captureImage"), box = $("captureSelection"), scanBtn = $("captureScan");
     let sel = null, start = null;
@@ -30,7 +30,7 @@ export function runScreenScan({ image, jsQR, onMiss }) {
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(img, r.x, r.y, r.width, r.height, 0, 0, canvas.width, canvas.height);
       const data = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      const text = findQr(jsQR, data.data, canvas.width, canvas.height); // the whole capture may show several codes
+      const text = findQr(read, data.data, canvas.width, canvas.height); // the whole capture may show several codes
       data.data.fill(0);
       canvas.width = canvas.height = 1;
       return text;

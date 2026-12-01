@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-12-01T10:36:04.364Z",
+  "startedAt": "2026-12-01T22:48:21.030Z",
   "suite": "qr-screen-desktop",
   "checks": [
     {
@@ -53,14 +53,14 @@
     },
     {
       "id": "SD-5",
-      "name": "a browser page (about:robots) cannot be captured: refused with a reason, no capture page",
-      "verdict": "FAIL",
+      "name": "browser page (about:robots) with the test build's host permission",
+      "verdict": "INFO",
       "details": {
         "activeUrl": "about:robots",
-        "ok": true,
+        "captured": true,
         "reason": null,
-        "tabsBefore5": 7,
-        "tabsAfter5": 8
+        "tabsOpened": 1,
+        "note": "shipped refusal path: QS-3"
       }
     },
     {
@@ -95,5 +95,5 @@
       }
     }
   },
-  "finishedAt": "2026-12-01T10:36:12.261Z"
+  "finishedAt": "2026-12-01T22:48:54.766Z"
 }

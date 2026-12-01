@@ -3,11 +3,11 @@
 // Firefox profile on the exact files (format, dimensions and EXIF orientation preserved) and
 // records, per file, only non-secret diagnostics:
 //   file type and size, EXIF orientation, bitmap size after decoding (orientation applied),
-//   luminance and alpha statistics of the pixels jsQR receives, the production result
+//   luminance, alpha and sharpness statistics of the unscaled pixels, the production result
 //   (decodeInWorker: which test code, algorithm/digits/period, reason, time), and which attempt of
-//   qrAttempts finds the code with the module size at that attempt.
+//   qrAttempts finds the code (ZXing on area-averaged luminance, as decodeQrFile does).
 // Never prints or stores the decoded link, the secret or image data; the files are only read.
-// Optional --dump <dir>: writes the oriented full-resolution grey values (one byte per pixel) to
+// Optional --dump <dir>: writes the oriented full-resolution luminance (one byte per pixel) to
 // <dir> for an offline decoder comparison on identical pixels. Keep <dir> outside the repository.
 // Usage: node test/browser/qr-regression.mjs [--dump <dir>] <image> [<image> ...]
 // Images with real credentials must never be used: synthetic test codes only.
@@ -64,7 +64,7 @@ try {
   for (const path of args) {
     const bytes = readFileSync(path), type = MIME[extname(path).toLowerCase()] ?? "";
     const r = await ev(page, `(async () => {
-      const { decodeInWorker, qrAttempts, decodeQrPixels, loadJsQR } = await import("../lib/qr.js");
+      const { decodeInWorker, qrAttempts } = await import("../lib/qr.js");
       const { parseOtpauth } = await import("../lib/otpauth.js");
       const bin = atob(${JSON.stringify(bytes.toString("base64"))}), u8 = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
@@ -74,30 +74,27 @@ try {
       let t0 = performance.now(), production;
       try { production = { found: describe(await decodeInWorker(file).result) }; } catch (e) { production = { reason: e.reason ?? e.code ?? "error" }; }
       production.ms = Math.round(performance.now() - t0);
-      // Pipeline diagnostics on the page (same steps as decodeQrFile).
+      // Pipeline diagnostics on the page (same steps as decodeQrFile: one unscaled draw, then
+      // area-averaged luminance per attempt).
+      const { luminance, shrinkLuminance, decodeQrLuminance, loadQrReader } = await import("../lib/qr.js");
       const bmp = await createImageBitmap(file);
-      const diag = { bitmap: [bmp.width, bmp.height] };
-      const jsQR = await loadJsQR(); let n = 0, hit = null; t0 = performance.now();
-      for (const a of qrAttempts(bmp.width, bmp.height)) {
+      const W = bmp.width, H = bmp.height, c0 = new OffscreenCanvas(W, H), g0 = c0.getContext("2d", { willReadFrequently: true });
+      g0.drawImage(bmp, 0, 0);
+      const d0 = g0.getImageData(0, 0, W, H).data, full = luminance(d0);
+      let clear = 0, alpha = 0, grad = 0;
+      for (let i = 0; i < W * H; i++) { if (!d0[i * 4 + 3]) clear++; alpha += d0[i * 4 + 3]; if ((i + 1) % W) grad += Math.abs(full[i + 1] - full[i]); }
+      let min = 255, max = 0, sum = 0; for (const v of full) { if (v < min) min = v; if (v > max) max = v; sum += v; }
+      const diag = { bitmap: [W, H], unscaled: { luminance: { min, max, mean: Math.round(sum / full.length) }, alphaMean: Math.round(alpha / (W * H)), transparentShare: +(clear / (W * H)).toFixed(3), sharpness: +(grad / (W * H)).toFixed(2) } };
+      const read = await loadQrReader(); let n = 0, hit = null; t0 = performance.now();
+      for (const a of qrAttempts(W, H)) {
         n++;
-        const s = Math.min(1, a.edge / Math.max(a.w, a.h)), w = Math.max(1, Math.round(a.w * s)), h = Math.max(1, Math.round(a.h * s));
-        const c = new OffscreenCanvas(w, h), g = c.getContext("2d", { willReadFrequently: true });
-        g.imageSmoothingQuality = "high"; g.drawImage(bmp, a.x, a.y, a.w, a.h, 0, 0, w, h);
-        const img = g.getImageData(0, 0, w, h);
-        if (n === 1) { let min = 255, max = 0, sum = 0, alpha = 0, zero = 0; const px = w * h;
-          for (let i = 0; i < img.data.length; i += 4) { const l = (img.data[i] + img.data[i + 1] + img.data[i + 2]) / 3; min = Math.min(min, l); max = Math.max(max, l); sum += l; alpha += img.data[i + 3]; if (!img.data[i] && !img.data[i + 1] && !img.data[i + 2] && !img.data[i + 3]) zero++; }
-          diag.firstAttempt = { canvas: [w, h], scale: +s.toFixed(3), luminance: { min: Math.round(min), max: Math.round(max), mean: Math.round(sum / px) }, alphaMean: Math.round(alpha / px), transparentBlackShare: +(zero / px).toFixed(3) }; }
-        const r = jsQR(img.data, w, h, { inversionAttempts: a.invert ? "attemptBoth" : "dontInvert" });
-        img.data.fill(0);
-        if (r?.data) { const L = r.location, side = Math.hypot(L.topRightCorner.x - L.topLeftCorner.x, L.topRightCorner.y - L.topLeftCorner.y), modules = 17 + 4 * r.version;
-          hit = { attempt: n, rect: [a.x, a.y, a.w, a.h], canvas: [w, h], version: r.version, modulePxAtAttempt: +(side / modules).toFixed(2), modulePxInOriginal: +(side / modules / s).toFixed(2), found: describe(r.data) }; break; }
+        const v = shrinkLuminance(full, W, a);
+        const text = decodeQrLuminance(read, v.lum, v.width, v.height, a.invert);
+        if (text) { hit = { attempt: n, rect: [a.x, a.y, a.w, a.h], size: [v.width, v.height], found: describe(text) }; break; }
       }
       diag.attempts = { tried: n, ms: Math.round(performance.now() - t0), hit };
-      ${dumpDir ? `{ const c = new OffscreenCanvas(bmp.width, bmp.height), g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(bmp, 0, 0);
-        const d = g.getImageData(0, 0, bmp.width, bmp.height).data, gray = new Uint8Array(bmp.width * bmp.height);
-        for (let i = 0; i < gray.length; i++) gray[i] = (d[i * 4] + d[i * 4 + 1] + d[i * 4 + 2]) / 3; d.fill(0);
-        let s = ""; for (let i = 0; i < gray.length; i += 0x8000) s += String.fromCharCode(...gray.subarray(i, i + 0x8000)); diag.gray = btoa(s); }` : ""}
-      bmp.close();
+      ${dumpDir ? `{ let s = ""; for (let i = 0; i < full.length; i += 0x8000) s += String.fromCharCode(...full.subarray(i, i + 0x8000)); diag.gray = btoa(s); }` : ""}
+      d0.fill(0); full.fill(0); bmp.close();
       return { production, diag };
     })()`);
     const name = basename(path), entry = { file: name, type: type || "unknown", bytes: statSync(path).size, exifOrientation: exifOrientation(bytes), ...r };

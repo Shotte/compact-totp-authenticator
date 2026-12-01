@@ -1,12 +1,12 @@
 // Unified QR import (1.1, docs/QR-SCAN-1.1.md) on every platform: live camera, screen region of
 // the user's tab (started from the popup), camera photo (file input with capture), image file
-// and pasted otpauth:// link. The pinned decoder (vendor/jsqr) is loaded on demand. A decoded
+// and pasted otpauth:// link. The pinned decoder (vendor/zxing) is loaded on demand. A decoded
 // account lives only in this module until the user confirms "Add account"; it goes through the
 // normal addAccount message (validated and encrypted by the background like a manual entry).
 // Cancel, a new source, a lock or leaving the page discards it. Nothing is logged or stored
 // except non-secret scanner preferences. No code is computed here: pages never run TOTP.
 import { parseOtpauth } from "../lib/otpauth.js";
-import { decodeInWorker, loadJsQR as loadDecoder } from "../lib/qr.js";
+import { decodeInWorker, loadQrReader } from "../lib/qr.js";
 import { startLiveScan, listCameras, cameraCapability } from "./scan-live.js";
 import { runScreenScan } from "./scan-screen.js";
 
@@ -81,8 +81,8 @@ async function startCamera() {
   const dialog = $("liveDialog");
   $("liveStatus").textContent = deps.t("scanCameraStarting");
   if (!dialog.open) dialog.showModal();
-  const jsQR = await loadDecoder();
-  live = await startLiveScan({ video: $("liveVideo"), jsQR, deviceId: s.scanCameraId, blockedByBrowser: deps.android, onText: (text) => {
+  const read = await loadQrReader();
+  live = await startLiveScan({ video: $("liveVideo"), read, deviceId: s.scanCameraId, blockedByBrowser: deps.android, onText: (text) => {
     live = null;
     dialog.close();
     if (s.scanVibrate) navigator.vibrate?.(60);
@@ -118,7 +118,7 @@ function offerFallback() {
 
 async function screenFromCapture(image) {
   clearQr();
-  const text = await runScreenScan({ image, jsQR: await loadDecoder(), onMiss: () => status("scanNoQrInSelection") });
+  const text = await runScreenScan({ image, read: await loadQrReader(), onMiss: () => status("scanNoQrInSelection") });
   if (text === null) { status("scanCaptureCancelled", "ok"); return; }
   fromText(text);
 }

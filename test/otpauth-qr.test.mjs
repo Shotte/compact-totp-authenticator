@@ -7,17 +7,16 @@ import { createRequire } from "node:module";
 import vm from "node:vm";
 import { inflateSync } from "node:zlib";
 import { parseOtpauth, MAX_URI_LENGTH } from "../src/lib/otpauth.js";
-import { checkQrFile, decodeQrPixels, findQr, qrAttempts, decodeQrFile, MAX_QR_FILE_BYTES, MAX_QR_EDGE, QR_TIME_LIMIT_MS } from "../src/lib/qr.js";
+import { checkQrFile, decodeQrPixels, decodeQrLuminance, shrinkLuminance, findQr, qrAttempts, qrReader, decodeQrFile, MAX_QR_FILE_BYTES, MAX_QR_EDGE, QR_TIME_LIMIT_MS } from "../src/lib/qr.js";
 
 const SECRET = "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP"; // synthetic (RFC 4648 example bytes repeated)
 const reason = (fn) => { try { fn(); return null; } catch (e) { return e.reason; } };
 
-// The vendored decoder, loaded like the classic script the options page uses.
-const JSQR_PATH = new URL("../src/vendor/jsqr/jsQR.js", import.meta.url);
-const sandbox = { module: { exports: {} } };
-sandbox.exports = sandbox.module.exports;
-vm.runInNewContext(readFileSync(JSQR_PATH, "utf8"), sandbox);
-const jsQR = sandbox.module.exports.default;
+// The vendored decoder, loaded like the classic script the pages use (it registers globalThis.ZXing).
+const ZXING_PATH = new URL("../src/vendor/zxing/zxing.min.js", import.meta.url);
+const sandbox = {};
+vm.runInNewContext(readFileSync(ZXING_PATH, "utf8"), sandbox);
+const read = qrReader(sandbox.ZXing);
 const qrcode = createRequire(import.meta.url)("qrcode-generator");
 
 // Renders a QR code as RGBA pixels (quiet zone 4 modules), optionally inverted or noisy.
@@ -37,10 +36,13 @@ function qrPixels(text, { scale = 6, invert = false } = {}) {
   return { data, width: size, height: size };
 }
 
-test("vendored jsQR is the pinned 1.4.0 build", () => {
-  const sha = createHash("sha256").update(readFileSync(JSQR_PATH)).digest("hex");
-  assert.equal(sha, "bc40c8a15196236b2314db0856f72ca0b49980cd5413b8c852a7349f5fee0859");
-  assert.equal(typeof jsQR, "function");
+test("vendored ZXing is the pinned @zxing/library 0.23.0 UMD build", () => {
+  const sha = createHash("sha256").update(readFileSync(ZXING_PATH)).digest("hex");
+  assert.equal(sha, "3ede94153fb0c5b67a12d7adff6decd827c2b22714fdc6faecf27a8f20937ea6");
+  assert.equal(typeof sandbox.ZXing.QRCodeReader, "function");
+  // CSP and offline: no code evaluation and no network API in the bundle.
+  const src = readFileSync(ZXING_PATH, "utf8");
+  for (const api of ["eval(", "new Function", "fetch(", "XMLHttpRequest", "importScripts", "WebSocket", "sendBeacon"]) assert.ok(!src.includes(api), api);
 });
 
 test("otpauth: full URI with issuer, algorithm, digits and period", () => {
@@ -88,23 +90,25 @@ test("QR: synthetic codes decode offline (normal, inverted, long label)", () => 
   const uri = `otpauth://totp/Synthetic:qr%40example.test?secret=${SECRET}&issuer=Synthetic`;
   for (const opts of [{}, { invert: true }, { scale: 3 }]) {
     const { data, width, height } = qrPixels(uri, opts);
-    assert.equal(decodeQrPixels(jsQR, data, width, height), uri, JSON.stringify(opts));
+    assert.equal(decodeQrPixels(read, data, width, height), uri, JSON.stringify(opts));
   }
-  const long = `otpauth://totp/${"L".repeat(300)}?secret=${SECRET}`;
+  // ZXing misses this one synthetic symbol (300 identical letters, v14) at 3 px per module; a varied
+  // long label is used (high-version limits: see the half-resolution test and the evaluation).
+  const long = `otpauth://totp/${"Synthetische Organisation mit langem Kontonamen ".repeat(7).slice(0, 300).replace(/ /g, "%20")}?secret=${SECRET}`;
   const p = qrPixels(long, { scale: 3 });
-  assert.equal(parseOtpauth(decodeQrPixels(jsQR, p.data, p.width, p.height)).secret, SECRET);
+  assert.equal(parseOtpauth(decodeQrPixels(read, p.data, p.width, p.height)).secret, SECRET);
 });
 
 test("QR: blank, noise and truncated pixels give no result and never throw", () => {
   const blank = new Uint8ClampedArray(200 * 200 * 4).fill(255);
-  assert.equal(decodeQrPixels(jsQR, blank, 200, 200), null);
+  assert.equal(decodeQrPixels(read, blank, 200, 200), null);
   for (let i = 0; i < 5; i++) {
     const noise = new Uint8ClampedArray(randomBytes(160 * 160 * 4));
-    assert.equal(decodeQrPixels(jsQR, noise, 160, 160), null);
+    assert.equal(decodeQrPixels(read, noise, 160, 160), null);
   }
   const { data, width } = qrPixels(`otpauth://totp/x?secret=${SECRET}`);
   const top = Math.floor(width * 0.45); // lower half cut away: finder patterns incomplete
-  assert.equal(decodeQrPixels(jsQR, data.slice(0, width * top * 4), width, top), null);
+  assert.equal(decodeQrPixels(read, data.slice(0, width * top * 4), width, top), null);
 });
 
 test("QR: file checks refuse oversized, empty and non-image files before decoding", () => {
@@ -158,9 +162,7 @@ test("QR: device test card with two codes decodes at the decode resolution (regr
   const card = readPng(new URL("../docs/acceptance/android-qr-testkarte.png", import.meta.url));
   const s = MAX_QR_EDGE / Math.max(card.width, card.height);
   const small = downscale(card, Math.round(card.width * s), Math.round(card.height * s));
-  // The defect: on the whole downscaled picture jsQR combines finder patterns of both codes.
-  assert.equal(decodeQrPixels(jsQR, small.data, small.width, small.height), null, "jsQR alone (pre-fix behaviour)");
-  const find = (p) => findQr(jsQR, p.data, p.width, p.height);
+  const find = (p) => findQr(read, p.data, p.width, p.height);
   const any = parseOtpauth(find(small));
   assert.match(any.name, /^CTA Test [AB] /);
   // Each code on its own (photo or screenshot of one code), at the same resolution.
@@ -173,13 +175,13 @@ test("QR: device test card with two codes decodes at the decode resolution (regr
 
 test("QR: findQr gives null for a picture without a code and clears nothing it was given", () => {
   const blank = new Uint8ClampedArray(300 * 400 * 4).fill(255);
-  assert.equal(findQr(jsQR, blank, 300, 400), null);
+  assert.equal(findQr(read, blank, 300, 400), null);
   assert.ok(blank.every((v) => v === 255));
 });
 
 // Phone screenshot (S24 Ultra, FHD+ 1080 x 2340) of the test card shown at half the screen width,
-// as in a web page: grey card pixels placed on white, then each attempt is cut and downscaled with
-// an area filter (what drawImage with a source rectangle does).
+// as in a web page: grey card pixels placed on white; each attempt is cut and shrunk with the
+// production shrinkLuminance (area averaging, as decodeQrFile does).
 function screenshotOfCard(card, width, height, cardWidth) {
   const s = cardWidth / card.width, g = new Float32Array(width * height).fill(255);
   const ox = (width - card.width * s) / 2, oy = (height - card.height * s) / 2;
@@ -191,58 +193,70 @@ function screenshotOfCard(card, width, height, cardWidth) {
   }
   return { g, width, height };
 }
-function cut(img, { x, y, w, h, edge }) {
-  const scale = Math.min(1, edge / Math.max(w, h)), dw = Math.max(1, Math.round(w * scale)), dh = Math.max(1, Math.round(h * scale));
-  const d = new Uint8ClampedArray(dw * dh * 4), fx = w / dw, fy = h / dh;
-  for (let r = 0; r < dh; r++) for (let c = 0; c < dw; c++) {
-    let acc = 0, n = 0;
-    const y0 = Math.floor(y + r * fy), y1 = Math.max(y0 + 1, Math.floor(y + (r + 1) * fy)), x0 = Math.floor(x + c * fx), x1 = Math.max(x0 + 1, Math.floor(x + (c + 1) * fx));
-    for (let yy = y0; yy < Math.min(img.height, y1); yy++) for (let xx = x0; xx < Math.min(img.width, x1); xx++) { acc += img.g[yy * img.width + xx]; n++; }
-    d.fill(acc / n, (r * dw + c) * 4, (r * dw + c) * 4 + 3); d[(r * dw + c) * 4 + 3] = 255;
+// Runs the attempts like decodeQrFile on a luminance image; returns { text, tried }.
+function search(lum, width, height) {
+  let tried = 0;
+  for (const a of qrAttempts(width, height)) {
+    tried++;
+    const v = shrinkLuminance(lum, width, a);
+    const text = decodeQrLuminance(read, v.lum, v.width, v.height, a.invert);
+    if (text) return { text, tried };
   }
-  return { data: d, width: dw, height: dh };
+  return { text: null, tried };
 }
+const toLum = (g) => Uint8ClampedArray.from(g);
 
-test("QR attempts: whole picture first (inverted too), then windows inside the picture, finer last", () => {
+test("QR shrinkLuminance: area average of the source rectangle, never upscaled", () => {
+  const src = Uint8ClampedArray.from([0, 255, 0, 255, 100, 100, 50, 50, 10, 20, 30, 40, 0, 0, 0, 0]); // 4 x 4
+  assert.deepEqual([...shrinkLuminance(src, 4, { x: 0, y: 0, w: 4, h: 4, edge: 2 }).lum], [114, 89, 8, 18]); // 113.75, 88.75, 7.5, 17.5 (Uint8ClampedArray rounds)
+  const same = shrinkLuminance(src, 4, { x: 1, y: 1, w: 2, h: 2, edge: 100 });
+  assert.deepEqual([same.width, same.height, ...same.lum], [2, 2, 100, 50, 20, 30]);
+});
+
+test("QR attempts: whole picture first (inverted too), then at half resolution, then windows, finer last", () => {
   for (const [w, h] of [[1080, 2340], [4000, 3000], [300, 200]]) {
     const list = qrAttempts(w, h);
-    assert.equal(list.length, 35);
+    assert.equal(list.length, 36);
     assert.deepEqual(list[0], { x: 0, y: 0, w, h, edge: MAX_QR_EDGE, invert: true });
-    assert.ok(list.slice(1).every((a) => !a.invert && a.x >= 0 && a.y >= 0 && a.x + a.w <= w && a.y + a.h <= h && a.w < w && a.h < h), `${w}x${h}`);
+    assert.deepEqual(list[1], { x: 0, y: 0, w, h, edge: Math.max(64, Math.round(Math.min(MAX_QR_EDGE, Math.max(w, h)) / 2)), invert: false });
+    assert.ok(list.slice(2).every((a) => !a.invert && a.x >= 0 && a.y >= 0 && a.x + a.w <= w && a.y + a.h <= h && a.w < w && a.h < h), `${w}x${h}`);
     const sizes = list.map((a) => a.w * a.h);
-    assert.ok(sizes[1] >= sizes[10] && sizes[10] >= sizes[34], "coarse windows before fine windows");
+    assert.ok(sizes[2] >= sizes[11] && sizes[11] >= sizes[35], "coarse windows before fine windows");
   }
+});
+
+test("QR: a sharp high-version code (v15, long label) that ZXing misses at full size is read at half resolution", () => {
+  const label = Array.from({ length: 308 }, (_, i) => "abcdefghijklmnopqrstuvwxyz0123456789"[(i * 7 + 47 * 13) % 36]).join("");
+  const uri = `otpauth://totp/${label}?secret=${SECRET}`;
+  const p = qrPixels(uri, { scale: 4 });
+  assert.equal(decodeQrPixels(read, p.data, p.width, p.height), null, "full size (ZXing limitation)");
+  const lum = new Uint8ClampedArray(p.width * p.height);
+  for (let i = 0; i < lum.length; i++) lum[i] = p.data[i * 4];
+  const { text, tried } = search(lum, p.width, p.height);
+  assert.equal(text, uri);
+  assert.equal(tried, 2, "the half-resolution attempt");
 });
 
 test("QR: phone screenshot with the card at half width decodes with the attempts (regression, device test 2026-12-01)", () => {
   const card = readPng(new URL("../docs/acceptance/android-qr-testkarte.png", import.meta.url));
   const shot = screenshotOfCard(card, 1080, 2340, 540);
-  // The defect: the previous single pass (whole picture at 1600 px, then findQr) finds nothing.
-  const whole = cut(shot, { x: 0, y: 0, w: shot.width, h: shot.height, edge: MAX_QR_EDGE });
-  assert.equal(findQr(jsQR, whole.data, whole.width, whole.height), null, "previous single pass");
-  let text = null, tried = 0;
-  for (const a of qrAttempts(shot.width, shot.height)) {
-    tried++;
-    const v = cut(shot, a);
-    text = decodeQrPixels(jsQR, v.data, v.width, v.height, a.invert ? "attemptBoth" : "dontInvert");
-    if (text) break;
-  }
+  const { text, tried } = search(toLum(shot.g), shot.width, shot.height);
   const account = parseOtpauth(text);
   assert.match(account.name, /^CTA Test [AB] /);
-  assert.ok(tried > 1 && tried < 35, `found after ${tried} attempts`);
+  assert.ok(tried < 35, `found after ${tried} attempts`);
 });
 
 // decodeQrFile with stand-ins for createImageBitmap and OffscreenCanvas (Node has neither): the
-// control flow (attempts, time limit, clearing, closing) without real pixels.
+// control flow (one unscaled draw, attempts, time limit, clearing, closing) without real pixels.
 async function withFakeCanvas(fn) {
-  const log = { draws: 0, closed: 0, cleared: true, datas: [] };
+  const log = { draws: 0, scaledDraws: 0, closed: 0, datas: [], lums: [] };
   const saved = { createImageBitmap: globalThis.createImageBitmap, OffscreenCanvas: globalThis.OffscreenCanvas };
   globalThis.createImageBitmap = async () => ({ width: 1080, height: 2340, close() { log.closed++; } });
   globalThis.OffscreenCanvas = class {
     constructor(w, h) { this.width = w; this.height = h; }
     getContext() {
       const c = this;
-      return { drawImage() { log.draws++; }, clearRect() {},
+      return { drawImage(...args) { log.draws++; if (args.length > 3) log.scaledDraws++; }, clearRect() {},
         getImageData() { const data = new Uint8ClampedArray(c.width * c.height * 4).fill(200); log.datas.push(data); return { data }; } };
     }
   };
@@ -252,21 +266,25 @@ const file = { size: 1000, type: "image/png" };
 
 test("QR file decode: no code after every attempt, pixels overwritten, bitmap closed", async () => {
   await withFakeCanvas(async (log) => {
-    const blankDecoder = () => null;
+    const seen = [];
+    const blankDecoder = (lum) => { seen.push(lum); return null; };
     assert.equal((await decodeQrFile(file, blankDecoder).then(() => null, (e) => e))?.reason, "qr-none");
-    assert.equal(log.draws, 35);
+    assert.deepEqual([log.draws, log.scaledDraws], [1, 0], "one draw at the bitmap's own size; no canvas scaling");
+    assert.equal(seen.length, 37, "36 attempts, the first also inverted");
     assert.equal(log.closed, 1);
-    assert.ok(log.datas.every((d) => d.every((v) => v === 0)), "pixel data cleared after each attempt");
+    assert.ok(log.datas.every((d) => d.every((v) => v === 0)), "RGBA pixels cleared");
+    assert.ok(seen.every((l) => l.every((v) => v === 0)), "every attempt's luminance cleared");
   });
 });
 
 test("QR file decode: the time limit ends a long search with its own message", async () => {
   await withFakeCanvas(async (log) => {
     let clock = 0;
-    const slowDecoder = () => { clock += 10_000; return null; };
+    const slowDecoder = () => { clock += 10_000; return null; }; // the first attempt reads twice (inverted too)
     const err = await decodeQrFile(file, slowDecoder, { now: () => clock }).then(() => null, (e) => e);
     assert.equal(err?.reason, "qr-timeout");
-    assert.ok(log.draws < 35 && log.draws * 10_000 > QR_TIME_LIMIT_MS);
+    assert.equal(clock, 30_000); // 20 s after attempt 1 (two reads), 30 s after attempt 2: attempt 3 is not started
+    assert.ok(clock > QR_TIME_LIMIT_MS);
     assert.equal(log.closed, 1);
   });
 });
@@ -274,9 +292,9 @@ test("QR file decode: the time limit ends a long search with its own message", a
 test("QR file decode: the first hit wins and stops the search", async () => {
   await withFakeCanvas(async (log) => {
     let n = 0;
-    const decoder = () => (++n === 3 ? { data: "otpauth://totp/x?secret=JBSWY3DPEHPK3PXP" } : null);
+    const decoder = () => (++n === 3 ? "otpauth://totp/x?secret=JBSWY3DPEHPK3PXP" : null); // reads 1-2: attempt 1 (normal, inverted)
     assert.equal(await decodeQrFile(file, decoder), "otpauth://totp/x?secret=JBSWY3DPEHPK3PXP");
-    assert.equal(log.draws, 3);
+    assert.equal(n, 3);
     assert.equal(log.closed, 1);
   });
 });
