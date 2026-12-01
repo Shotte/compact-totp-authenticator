@@ -3,7 +3,7 @@
 // snipping tool: drag a rectangle (pointer or touch), or scan the whole capture; Escape or
 // Cancel ends it. The region is mapped to capture pixels (zoom and HiDPI independent) and
 // decoded offline. The image is removed from the page when the overlay closes.
-import { decodeQrPixels } from "../lib/qr.js";
+import { findQr } from "../lib/qr.js";
 import { selectionToImage } from "../lib/scan.js";
 
 const $ = (id) => document.getElementById(id);
@@ -30,7 +30,7 @@ export function runScreenScan({ image, jsQR, onMiss }) {
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(img, r.x, r.y, r.width, r.height, 0, 0, canvas.width, canvas.height);
       const data = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      const text = decodeQrPixels(jsQR, data.data, canvas.width, canvas.height);
+      const text = findQr(jsQR, data.data, canvas.width, canvas.height); // the whole capture may show several codes
       data.data.fill(0);
       canvas.width = canvas.height = 1;
       return text;

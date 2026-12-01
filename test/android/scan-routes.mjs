@@ -66,6 +66,30 @@ export async function scanRoutes(h) {
     return { activity: top(), offers: texts() };
   };
 
+  // Walks the Android picker to the only synthetic file: chooser → "Media"/"Files" → entry.
+  async function pickFlow(file) {
+    const steps = [];
+    for (let i = 0; i < 6; i++) {
+      const nodes = uiNodes();
+      const hit = nodes.find((n) => n.text === file || /^Photo taken on /.test(n.desc || n.text));
+      if (hit) {
+        tapNode(hit); steps.push(`picked ${file} in ${top()}`);
+        await sleep(1500);
+        const done = uiNodes().find((n) => /^(Add|Done|Select|Allow)$/i.test(n.text)); // multi-select variants of the picker
+        if (done) { tapNode(done); steps.push(`confirmed ${done.text}`); }
+        return steps;
+      }
+      const files = nodes.find((n) => /^(Files|Browse|Documents|Media)$/i.test(n.text));
+      const roots = nodes.find((n) => n.desc === "Show roots");
+      const downloads = nodes.find((n) => /^Downloads?$/.test(n.text));
+      const pick = i === 0 && files ? files : downloads ?? roots;
+      if (!pick) { steps.push({ stuck: top(), offers: texts() }); return steps; }
+      tapNode(pick); steps.push(`tapped ${pick.text || pick.desc} in ${top()}`);
+      await sleep(1500);
+    }
+    return steps;
+  }
+
   const routes = {};
   for (const [id, re] of [["qrScreen", /^Capture a screen region/], ["qrChoose", /^Choose an image/], ["qrScan", /^Take a photo with the camera app/]]) {
     const r = await tapAction(id, re);
@@ -110,25 +134,7 @@ export async function scanRoutes(h) {
     await evalIn(ctx, `Promise.resolve((() => { document.getElementById("qrCancel").click(); window.__picked = []; return true; })())`).catch(() => {});
     const r = await tapAction("qrChoose", /^Choose an image/);
     const steps = [r.notFound ? "not tapped" : r.activity];
-    // A chooser (camera/files) may come first: take the files entry.
-    for (let i = 0; i < 6 && !r.notFound; i++) {
-      const nodes = uiNodes();
-      const hit = nodes.find((n) => n.text === file || /^Photo taken on /.test(n.desc || n.text));
-      if (hit) {
-        tapNode(hit); steps.push(`picked ${file} in ${top()}`);
-        await sleep(1500);
-        const done = uiNodes().find((n) => /^(Add|Done|Select|Allow)$/i.test(n.text)); // multi-select variants of the picker
-        if (done) { tapNode(done); steps.push(`confirmed ${done.text}`); }
-        break;
-      }
-      const files = nodes.find((n) => /^(Files|Browse|Documents|Media)$/i.test(n.text));
-      const roots = nodes.find((n) => n.desc === "Show roots");
-      const downloads = nodes.find((n) => /^Downloads?$/.test(n.text));
-      const pick = i === 0 && files ? files : downloads ?? roots;
-      if (!pick) { steps.push({ stuck: top(), offers: texts() }); break; }
-      tapNode(pick); steps.push(`tapped ${pick.text || pick.desc} in ${top()}`);
-      await sleep(1500);
-    }
+    if (!r.notFound) steps.push(...(await pickFlow(file)));
     shot(`picker-${want}`);
     let s;
     for (let i = 0; i < 80; i++) { await sleep(250); s = await pageState().catch(() => null); if (s && (s.preview || s.kind === "error")) break; }
@@ -138,5 +144,36 @@ export async function scanRoutes(h) {
       { steps, picked: s?.picked, status: s?.status, kind: s?.kind, preview: s?.preview, name: s?.name, algorithm: s?.algorithm, digits: s?.digits, period: s?.period });
   }
   await evalIn(ctx, `Promise.resolve(document.getElementById("qrCancel").click())`).catch(() => {});
+
+  // Can the popup overlay itself open the picker and keep the file? (Would remove the extra tap in
+  // the options page for "Automatic"/"Always ask".) Test-only button injected into the real overlay.
+  if (h.tapLabel && h.SCAN_PAGE_URL) {
+    media("cta-card.png", fileURLToPath(CARD));
+    await call("browsingContext.navigate", { context: ctx, url: h.SCAN_PAGE_URL, wait: "complete" }).catch(() => {});
+    await sleep(1500);
+    const pre = await tree();
+    const path = [];
+    for (const [labels, stage, scrolls] of [[["More options", "Menu", "Main menu"], "open the browser menu", 0], [[/^Extensions /, "Add-ons"], "open Extensions", 2], [["Compact TOTP Authenticator"], "open CTA", 3]]) {
+      const t = await h.tapLabel(labels, stage, scrolls); path.push(t.text ?? `not found: ${stage}`);
+      if (t.notFound) break;
+    }
+    await sleep(2000);
+    const ov = (await tree()).find((c) => c.url === BASE + "popup/popup.html" && !pre.some((b) => b.context === c.context))?.context ?? null;
+    if (!ov) info("R-popup-picker", "file picker opened from the popup overlay", { path, overlay: "not found" });
+    else {
+      await evalIn(ov, `Promise.resolve((() => { const i = document.createElement("input"); i.type = "file"; i.accept = ".png"; i.hidden = true;
+        i.addEventListener("change", () => { const f = i.files[0]; document.body.dataset.probe = f ? f.type + " " + f.size : "none"; });
+        const b = document.createElement("button"); b.textContent = "PROBE PICK"; b.style.cssText = "position:fixed;top:0;left:0;width:100%;height:96px;z-index:99999";
+        b.addEventListener("click", () => i.click()); document.body.append(i, b); return true; })())`);
+      await sleep(800);
+      const btn = uiNodes().find((n) => n.text === "PROBE PICK" && n.bounds);
+      const steps = [];
+      if (btn) { tapNode(btn); await sleep(2500); steps.push(top()); steps.push(...(await pickFlow("cta-card.png"))); await sleep(2500); }
+      const alive = await Promise.race([evalIn(ov, `Promise.resolve(document.body.dataset.probe ?? "no file")`), sleep(8000).then(() => "no answer")]).catch((e) => `overlay gone: ${e.message.slice(0, 80)}`);
+      shot("popup-picker");
+      info("R-popup-picker", "file picker opened from the popup overlay: does the overlay survive and receive the file?", { path, button: !!btn, steps, overlayAfter: alive, front: top() });
+      await back();
+    }
+  }
   media(null);
 }

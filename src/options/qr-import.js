@@ -223,6 +223,9 @@ export function setupQrImport(d) {
   deps = d;
   $("qrImport").hidden = false;
   if (d.android) groupManualForm(d.t);
+  // Firefox for Android adds its camera to the picker for any "image/…" accept value (and ignores
+  // `capture`); file extensions alone open the document picker without it. Desktop keeps image/*.
+  if (d.android) $("qrImageInput").accept = ".png,.jpg,.jpeg,.webp,.gif,.bmp";
   $("scanVibrateRow").hidden = !d.android;
   $("qrLive").addEventListener("click", startCamera);
   $("qrScreen").addEventListener("click", () => status("scanScreenFromPopup", "progress"));

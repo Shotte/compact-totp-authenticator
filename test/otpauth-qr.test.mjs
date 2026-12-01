@@ -5,8 +5,9 @@ import { readFileSync } from "node:fs";
 import { createHash, randomBytes } from "node:crypto";
 import { createRequire } from "node:module";
 import vm from "node:vm";
+import { inflateSync } from "node:zlib";
 import { parseOtpauth, MAX_URI_LENGTH } from "../src/lib/otpauth.js";
-import { checkQrFile, decodeQrPixels, MAX_QR_FILE_BYTES } from "../src/lib/qr.js";
+import { checkQrFile, decodeQrPixels, findQr, MAX_QR_FILE_BYTES, MAX_QR_EDGE } from "../src/lib/qr.js";
 
 const SECRET = "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP"; // synthetic (RFC 4648 example bytes repeated)
 const reason = (fn) => { try { fn(); return null; } catch (e) { return e.reason; } };
@@ -113,4 +114,65 @@ test("QR: file checks refuse oversized, empty and non-image files before decodin
   assert.equal(reason(() => checkQrFile(null)), "qr-file");
   assert.equal(reason(() => checkQrFile({ size: 100, type: "image/jpeg" })), null);
   assert.equal(reason(() => checkQrFile({ size: 100, type: "" })), null); // some pickers omit the type; the decoder decides
+});
+
+// Device test card (synthetic codes, docs/acceptance): 8-bit RGB PNG decoder and the bilinear
+// downscale the options page applies before decoding (canvas drawImage to MAX_QR_EDGE).
+function readPng(path) {
+  const b = readFileSync(path); let p = 8, w, h, idat = [];
+  while (p < b.length) {
+    const len = b.readUInt32BE(p), type = b.toString("ascii", p + 4, p + 8), d = b.subarray(p + 8, p + 8 + len);
+    if (type === "IHDR") { w = d.readUInt32BE(0); h = d.readUInt32BE(4); assert.deepEqual([d[8], d[9], d[12]], [8, 2, 0], "8-bit RGB, not interlaced"); }
+    if (type === "IDAT") idat.push(d);
+    p += 12 + len;
+  }
+  const raw = inflateSync(Buffer.concat(idat)), stride = w * 3, out = Buffer.alloc(w * h * 3);
+  for (let y = 0; y < h; y++) {
+    const f = raw[y * (stride + 1)], o = y * (stride + 1) + 1;
+    for (let x = 0; x < stride; x++) {
+      const a = x >= 3 ? out[y * stride + x - 3] : 0, up = y ? out[(y - 1) * stride + x] : 0, c = x >= 3 && y ? out[(y - 1) * stride + x - 3] : 0;
+      const pa = Math.abs(up - c), pb = Math.abs(a - c), pc = Math.abs(a + up - 2 * c);
+      out[y * stride + x] = (raw[o + x] + [0, a, up, (a + up) >> 1, pa <= pb && pa <= pc ? a : pb <= pc ? up : c][f]) & 255;
+    }
+  }
+  const rgba = new Uint8ClampedArray(w * h * 4);
+  for (let i = 0; i < w * h; i++) { rgba.set(out.subarray(i * 3, i * 3 + 3), i * 4); rgba[i * 4 + 3] = 255; }
+  return { data: rgba, width: w, height: h };
+}
+function downscale({ data, width, height }, nw, nh) {
+  const o = new Uint8ClampedArray(nw * nh * 4);
+  for (let y = 0; y < nh; y++) for (let x = 0; x < nw; x++) {
+    const fx = Math.max(0, (x + 0.5) * width / nw - 0.5), fy = Math.max(0, (y + 0.5) * height / nh - 0.5);
+    const x0 = Math.floor(fx), y0 = Math.floor(fy), x1 = Math.min(width - 1, x0 + 1), y1 = Math.min(height - 1, y0 + 1), ax = fx - x0, ay = fy - y0;
+    for (let k = 0; k < 4; k++) {
+      const v = (data[(y0 * width + x0) * 4 + k] * (1 - ax) + data[(y0 * width + x1) * 4 + k] * ax) * (1 - ay)
+        + (data[(y1 * width + x0) * 4 + k] * (1 - ax) + data[(y1 * width + x1) * 4 + k] * ax) * ay;
+      o[(y * nw + x) * 4 + k] = v;
+    }
+  }
+  return { data: o, width: nw, height: nh };
+}
+const crop = ({ data, width }, y, h) => ({ data: data.slice(y * width * 4, (y + h) * width * 4), width, height: h });
+
+test("QR: device test card with two codes decodes at the decode resolution (regression, device test 2026-12-01)", () => {
+  const card = readPng(new URL("../docs/acceptance/android-qr-testkarte.png", import.meta.url));
+  const s = MAX_QR_EDGE / Math.max(card.width, card.height);
+  const small = downscale(card, Math.round(card.width * s), Math.round(card.height * s));
+  // The defect: on the whole downscaled picture jsQR combines finder patterns of both codes.
+  assert.equal(decodeQrPixels(jsQR, small.data, small.width, small.height), null, "jsQR alone (pre-fix behaviour)");
+  const find = (p) => findQr(jsQR, p.data, p.width, p.height);
+  const any = parseOtpauth(find(small));
+  assert.match(any.name, /^CTA Test [AB] /);
+  // Each code on its own (photo or screenshot of one code), at the same resolution.
+  const half = Math.round(small.height / 2);
+  const a = parseOtpauth(find(crop(small, 0, half)));
+  const b = parseOtpauth(find(crop(small, half, small.height - half)));
+  assert.deepEqual([a.name, a.algorithm, a.digits, a.period], ["CTA Test A (geraetetest@example.test)", "SHA-1", 6, 30]);
+  assert.deepEqual([b.name, b.algorithm, b.digits, b.period], ["CTA Test B (geraetetest)", "SHA-256", 8, 60]);
+});
+
+test("QR: findQr gives null for a picture without a code and clears nothing it was given", () => {
+  const blank = new Uint8ClampedArray(300 * 400 * 4).fill(255);
+  assert.equal(findQr(jsQR, blank, 300, 400), null);
+  assert.ok(blank.every((v) => v === 255));
 });

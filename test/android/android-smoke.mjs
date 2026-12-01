@@ -450,7 +450,7 @@ try {
   // camera permission granted to Firefox (test emulator only), to separate an Android-level block
   // from Firefox not prompting for extension pages.
   // Scan routes and the real document picker (device test 2026-12-01), before the camera grant.
-  const routeHelpers = { call, evalIn, info, record, notTested, adb, sleep, uiNodes, tapNode, shot, BASE, PKG };
+  const routeHelpers = { call, evalIn, info, record, notTested, adb, sleep, uiNodes, tapNode, shot, tapLabel, BASE, PKG, SCAN_PAGE_URL };
   try { await scanRoutes({ ...routeHelpers, label: "nocam" }); }
   catch (e) { results.checks.push({ id: "R-nocam", name: "scan routes", verdict: "ERROR", details: { message: e.message } }); }
   try { await liveCameraProbe({ call, evalIn, info, adb, sleep, uiNodes, tapNode, shot, PKG, BASE, label: "A" }); }

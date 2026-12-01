@@ -16,9 +16,35 @@ export function checkQrFile(file) {
 }
 
 // Decodes RGBA pixels; returns the QR text or null.
-export function decodeQrPixels(jsQR, data, width, height) {
-  const r = jsQR(data, width, height, { inversionAttempts: "attemptBoth" });
+export function decodeQrPixels(jsQR, data, width, height, inversionAttempts = "attemptBoth") {
+  const r = jsQR(data, width, height, { inversionAttempts });
   return typeof r?.data === "string" && r.data ? r.data : null;
+}
+
+// Overlapping windows (fraction of each side, start offsets) for pictures with several codes.
+const WINDOWS = [[0.6, [0, 0.2, 0.4]]];
+
+// Decodes a whole picture; returns the QR text or null. A picture showing several codes (a photo
+// or screenshot of the device test card) can make jsQR combine finder patterns of different codes
+// and find nothing (device test 2026-12-01); overlapping windows isolate one code. Window pixels
+// are overwritten after use.
+export function findQr(jsQR, data, width, height) {
+  const whole = decodeQrPixels(jsQR, data, width, height);
+  if (whole) return whole;
+  for (const [f, starts] of WINDOWS) {
+    const cw = Math.round(width * f), ch = Math.round(height * f);
+    if (cw < 64 || ch < 64) continue;
+    const win = new Uint8ClampedArray(cw * ch * 4);
+    try {
+      for (const sy of starts) for (const sx of starts) {
+        const x = Math.round(width * sx), y = Math.round(height * sy);
+        for (let r = 0; r < ch; r++) win.set(data.subarray(((y + r) * width + x) * 4, ((y + r) * width + x + cw) * 4), r * cw * 4);
+        const text = decodeQrPixels(jsQR, win, cw, ch, "dontInvert"); // the whole picture already tried both
+        if (text) return text;
+      }
+    } finally { win.fill(0); }
+  }
+  return null;
 }
 
 export async function decodeQrFile(file, jsQR) {
@@ -33,7 +59,7 @@ export async function decodeQrFile(file, jsQR) {
     const ctx = canvas.getContext("2d", { willReadFrequently: true });
     ctx.drawImage(bmp, 0, 0, w, h);
     const img = ctx.getImageData(0, 0, w, h);
-    const text = decodeQrPixels(jsQR, img.data, w, h);
+    const text = findQr(jsQR, img.data, w, h);
     img.data.fill(0);
     ctx.clearRect(0, 0, w, h);
     if (!text) throw new InputError("qr-none");
