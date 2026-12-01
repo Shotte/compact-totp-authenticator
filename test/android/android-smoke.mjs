@@ -134,7 +134,12 @@ async function tapLabel(labels, stage, scrolls = 0, last = false) {
       tapNode(block); console.log(`UI         ${stage}: dismissed "${block.text || block.desc}" (${block.id || block.cls})`); await sleep(1500);
     }
     const hits = uiNodes().filter((n) => same(n, labels) && n.bounds), hit = last ? hits.at(-1) : hits[0];
-    if (hit) { tapNode(hit); console.log(`UI         ${stage}: tapped "${hit.text || hit.desc}" (${hit.id || hit.cls})`); await sleep(1200); return { stage, text: hit.text || hit.desc, id: hit.id }; }
+    if (hit) {
+      tapNode(hit); console.log(`UI         ${stage}: tapped "${hit.text || hit.desc}" (${hit.id || hit.cls})`); await sleep(1200);
+      // Beta 162 (run 46742528106): a tap during the menu animation was ignored; the menu stayed open.
+      if (last && uiNodes().some((n) => n.desc === "Manage extensions" && n.bounds)) { await sleep(1500); tapNode(hit); console.log(`UI         ${stage}: tapped again`); await sleep(1500); }
+      return { stage, text: hit.text || hit.desc, id: hit.id };
+    }
     if (i < scrolls) { adb("shell", "input", "swipe", "540", "1800", "540", "700", "300"); await sleep(600); }
   }
   const label = stage.replace(/\W+/g, "-");
