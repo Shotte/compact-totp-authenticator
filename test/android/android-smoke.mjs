@@ -16,6 +16,7 @@ import { mobileQrChecks, noSecretsIn, LONG_NAME } from "./mobile-qr.mjs";
 import { kdfProbe } from "./kdf-probe.mjs";
 import { liveCameraProbe } from "./live-camera-probe.mjs";
 import { startScanPage, screenScanCheck, SCAN_PAGE_URL } from "./screen-scan.mjs";
+import { scanRoutes, CARD_SECRETS } from "./scan-routes.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const GD = process.env.GECKODRIVER ?? "geckodriver";
@@ -31,7 +32,7 @@ const SECRETS = { qr: [21, 22, 23, 24].map(syntheticSecret), extra: [11, 12, 13,
 const SEALED_SECRET = syntheticSecret(31);
 const SCREEN_SECRET = syntheticSecret(41);
 const scanPage = await startScanPage(SCREEN_SECRET); // local synthetic QR page for the screen-scan and launch-path checks
-const ALL_SECRETS = [SCREEN_SECRET, syntheticSecret(1), ...SECRETS.qr, ...SECRETS.extra, SEALED_SECRET, PW, "Synthetic-Sealed-Outside-2026"];
+const ALL_SECRETS = [SCREEN_SECRET, syntheticSecret(1), ...SECRETS.qr, ...SECRETS.extra, SEALED_SECRET, PW, "Synthetic-Sealed-Outside-2026", ...CARD_SECRETS];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 mkdirSync(OUT, { recursive: true });
 
@@ -448,10 +449,17 @@ try {
   // A: as shipped (Firefox has no Android camera permission yet). B: counter-check with the Android
   // camera permission granted to Firefox (test emulator only), to separate an Android-level block
   // from Firefox not prompting for extension pages.
+  // Scan routes and the real document picker (device test 2026-12-01), before the camera grant.
+  const routeHelpers = { call, evalIn, info, record, notTested, adb, sleep, uiNodes, tapNode, shot, BASE, PKG };
+  try { await scanRoutes({ ...routeHelpers, label: "nocam" }); }
+  catch (e) { results.checks.push({ id: "R-nocam", name: "scan routes", verdict: "ERROR", details: { message: e.message } }); }
   try { await liveCameraProbe({ call, evalIn, info, adb, sleep, uiNodes, tapNode, shot, PKG, BASE, label: "A" }); }
   catch (e) { info("L-gum-A", "live camera probe A", { error: e.message }); }
   try { adb("shell", "pm", "grant", PKG, "android.permission.CAMERA"); await liveCameraProbe({ call, evalIn, info, adb, sleep, uiNodes, tapNode, shot, PKG, BASE, label: "B" }); }
   catch (e) { info("L-gum-B", "live camera probe B", { error: e.message }); }
+  // The same routes with the Android camera permission granted to Firefox (as on most phones).
+  try { await scanRoutes({ ...routeHelpers, label: "cam" }); }
+  catch (e) { results.checks.push({ id: "R-cam", name: "scan routes", verdict: "ERROR", details: { message: e.message } }); }
   notTested("A-clipboard", "click-to-copy into the Android clipboard", "reading the Android clipboard needs adb/service access (phase 2)");
 } catch (e) {
   results.checks.push({ id: "ERR", name: "harness error", verdict: "ERROR", details: { message: e.message } });
