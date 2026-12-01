@@ -135,9 +135,10 @@ export function qrAttempts(width, height) {
 }
 
 export const QR_TIME_LIMIT_MS = 25_000; // a long decode on a phone ends with a message, not a hang
+const QR_STRIP_ROWS = 256; // rows per read of the unscaled picture
 
 // Decodes a picked image (in the decoder worker, see decodeInWorker). The bitmap (EXIF orientation
-// applied by createImageBitmap) is drawn once at its own size, so the canvas does no scaling; each
+// applied by createImageBitmap) is read at its own size, so the canvas does no scaling; each
 // attempt is cut and shrunk from that luminance (shrinkLuminance). Every pixel copy is overwritten
 // after use and the bitmap is closed. now: clock for the time limit (tests).
 export async function decodeQrFile(file, read, { timeLimitMs = QR_TIME_LIMIT_MS, now = () => performance.now() } = {}) {
@@ -148,12 +149,22 @@ export async function decodeQrFile(file, read, { timeLimitMs = QR_TIME_LIMIT_MS,
   try {
     if (bmp.width * bmp.height > MAX_SOURCE_PIXELS) throw new InputError("qr-too-large");
     const W = bmp.width, H = bmp.height;
-    const canvas = new OffscreenCanvas(W, H), ctx = canvas.getContext("2d", { willReadFrequently: true });
-    ctx.drawImage(bmp, 0, 0);
-    const img = ctx.getImageData(0, 0, W, H);
-    full = luminance(img.data);
-    img.data.fill(0);
-    ctx.clearRect(0, 0, W, H);
+    // Read in strips of QR_STRIP_ROWS rows, copied 1:1 (no scaling): only the luminance of the whole
+    // picture is kept (W x H bytes), not its RGBA copy (4 x W x H bytes; 192 MB at 48 MP).
+    const strip = Math.min(H, QR_STRIP_ROWS);
+    const canvas = new OffscreenCanvas(W, strip), ctx = canvas.getContext("2d", { willReadFrequently: true });
+    full = new Uint8ClampedArray(W * H);
+    for (let y = 0; y < H; y += strip) {
+      const rows = Math.min(strip, H - y);
+      ctx.clearRect(0, 0, W, strip);
+      ctx.drawImage(bmp, 0, y, W, rows, 0, 0, W, rows);
+      const img = ctx.getImageData(0, 0, W, rows);
+      const lum = luminance(img.data);
+      full.set(lum, y * W);
+      lum.fill(0);
+      img.data.fill(0);
+    }
+    ctx.clearRect(0, 0, W, strip);
     const start = now();
     for (const a of qrAttempts(W, H)) {
       if (now() - start > timeLimitMs) throw new InputError("qr-timeout");

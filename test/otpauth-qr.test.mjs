@@ -256,8 +256,8 @@ async function withFakeCanvas(fn) {
     constructor(w, h) { this.width = w; this.height = h; }
     getContext() {
       const c = this;
-      return { drawImage(...args) { log.draws++; if (args.length > 3) log.scaledDraws++; }, clearRect() {},
-        getImageData() { const data = new Uint8ClampedArray(c.width * c.height * 4).fill(200); log.datas.push(data); return { data }; } };
+      return { drawImage(...args) { log.draws++; if (args.length === 9 ? args[3] !== args[7] || args[4] !== args[8] : args.length > 3) log.scaledDraws++; }, clearRect() {},
+        getImageData(x, y, w, h) { const data = new Uint8ClampedArray(w * h * 4).fill(200); log.datas.push(data); return { data }; } };
     }
   };
   try { return await fn(log); } finally { Object.assign(globalThis, saved); }
@@ -269,7 +269,8 @@ test("QR file decode: no code after every attempt, pixels overwritten, bitmap cl
     const seen = [];
     const blankDecoder = (lum) => { seen.push(lum); return null; };
     assert.equal((await decodeQrFile(file, blankDecoder).then(() => null, (e) => e))?.reason, "qr-none");
-    assert.deepEqual([log.draws, log.scaledDraws], [1, 0], "one draw at the bitmap's own size; no canvas scaling");
+    assert.deepEqual([log.draws, log.scaledDraws], [Math.ceil(2340 / 256), 0], "read in 256-row strips at the bitmap's own size; no canvas scaling");
+    assert.ok(log.datas.every((d) => d.length <= 1080 * 256 * 4), "never a full-size RGBA copy");
     assert.equal(seen.length, 37, "36 attempts, the first also inverted");
     assert.equal(log.closed, 1);
     assert.ok(log.datas.every((d) => d.every((v) => v === 0)), "RGBA pixels cleared");
