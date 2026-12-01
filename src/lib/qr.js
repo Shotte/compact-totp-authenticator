@@ -63,8 +63,8 @@ export function findQr(jsQR, data, width, height) {
 // (inverted codes too), then windows at the same scale (several codes, as findQr), then windows at
 // a finer scale for small codes. Device test 2026-12-01: photos and phone screenshots of the test
 // card were not found because the downscaled codes were too small (about 3 px per module) or two
-// codes confused jsQR. On 40 random synthetic device-like scenes the previous pass found 27, these
-// attempts 34 (docs/evidence/1.1-b3/QR-DEVICE-FINDINGS-2.md); jsQR itself limits the rest.
+// codes confused jsQR. On 40 random synthetic device-like scenes the previous pass found 29, these
+// attempts 37 (test/qr-envelope.mjs, seed 987); jsQR itself limits the rest.
 // Each attempt: source rectangle x, y, w, h; edge = longest side after downscaling (never upscaled).
 export function qrAttempts(width, height) {
   const out = [{ x: 0, y: 0, w: width, h: height, edge: MAX_QR_EDGE, invert: true }];

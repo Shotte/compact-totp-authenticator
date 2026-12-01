@@ -120,7 +120,9 @@ const tapNode = (n) => { const [x1, y1, x2, y2] = n.bounds.match(/\d+/g).map(Num
 let dumpNo = 0;
 const saveDump = (label) => { try { writeFileSync(join(OUT, `ui-${++dumpNo}-${label}.xml`), adb("shell", "cat", "/sdcard/cta-ui.xml")); } catch { /* diagnostics only */ } };
 // Taps the first node whose exact text or description is one of the labels; swipes up between tries.
-async function tapLabel(labels, stage, scrolls = 0) {
+// last: tap the lowest match (Beta 162 lists "Compact TOTP Authenticator" first as the subtitle of
+// the "Extensions" row, which collapses the list, then as the entry itself; run 46740082415).
+async function tapLabel(labels, stage, scrolls = 0, last = false) {
   for (let i = 0; i <= scrolls; i++) {
     // Late first-run screens and system dialogs (run 8: "Set Firefox as your default browser app?",
     // then "Not now") are dismissed first; at most 6 per call.
@@ -131,7 +133,7 @@ async function tapLabel(labels, stage, scrolls = 0) {
       if (!block) break;
       tapNode(block); console.log(`UI         ${stage}: dismissed "${block.text || block.desc}" (${block.id || block.cls})`); await sleep(1500);
     }
-    const hit = uiNodes().find((n) => same(n, labels) && n.bounds);
+    const hits = uiNodes().filter((n) => same(n, labels) && n.bounds), hit = last ? hits.at(-1) : hits[0];
     if (hit) { tapNode(hit); console.log(`UI         ${stage}: tapped "${hit.text || hit.desc}" (${hit.id || hit.cls})`); await sleep(1200); return { stage, text: hit.text || hit.desc, id: hit.id }; }
     if (i < scrolls) { adb("shell", "input", "swipe", "540", "1800", "540", "700", "300"); await sleep(600); }
   }
@@ -389,7 +391,7 @@ try {
     // Release 160: menu → "Extensions …" → CTA. Beta 162 (run 46733844571): CTA is listed in the menu.
     for (const [labels, stage, scrolls] of [[["More options", "Menu", "Main menu"], "open the browser menu", 0], [[/^Extensions\b/, "Add-ons"], "open Extensions", 2], [["Compact TOTP Authenticator"], "open CTA", 3]]) {
       if (stage === "open Extensions" && uiNodes().some((n) => n.text === "Compact TOTP Authenticator" && n.bounds)) continue;
-      const r = await tapLabel(labels, stage, scrolls); taps.push(r);
+      const r = await tapLabel(labels, stage, scrolls, stage === "open CTA"); taps.push(r);
       if (r.notFound) break;
       uiNodes(); saveDump(`launch-${taps.length}`); // UI tree after each step, to find the popup entry
     }

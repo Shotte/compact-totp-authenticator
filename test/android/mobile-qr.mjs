@@ -104,7 +104,7 @@ export async function mobileQrChecks(h) {
   await call("browsingContext.reload", { context: ctx, wait: "complete" }).catch(() => {});
   for (let i = 0; i < 40; i++) { if (await evalIn(ctx, `Promise.resolve(document.body.dataset.state ?? null)`).catch(() => null)) break; await sleep(250); }
   const opt = await evalIn(ctx, `Promise.resolve((() => { const q = document.getElementById("qrImport");
-    const sizes = ["qrScan", "qrChoose", "qrRead", "qrUri"].map((id) => document.getElementById(id).getBoundingClientRect().height);
+    const sizes = ["qrPhoto", "qrChoose", "qrRead", "qrUri"].map((id) => document.getElementById(id).getBoundingClientRect().height);
     const tabs = [...document.querySelectorAll('[role="tab"]')].map((t) => t.getBoundingClientRect().height);
     q.scrollIntoView({ block: "start" });
     return { platform: document.documentElement.dataset.platform, qrVisible: !q.hidden && q.offsetParent !== null, minControl: Math.min(...sizes, ...tabs),

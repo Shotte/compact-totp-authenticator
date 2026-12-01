@@ -191,7 +191,9 @@ export async function scanRoutes(h) {
       await call("browsingContext.navigate", { context: ctx, url: h.SCAN_PAGE_URL, wait: "complete" }).catch(() => {});
       await sleep(1500);
       const path = [];
-      const step = async (labels, stage, scrolls = 0) => { const t = await h.tapLabel(labels, stage, scrolls); path.push(t.text ?? `not found: ${stage}`); return !t.notFound; };
+      // An overlay left open by the previous check covers the menu button (run 46740088654).
+      for (let i = 0; i < 3 && uiNodes().some((n) => ["Scan QR code", "Choose an image"].includes(n.text) || n.desc === "Scan QR code"); i++) { adb("shell", "input", "keyevent", "KEYCODE_BACK"); await sleep(1200); }
+      const step = async (labels, stage, scrolls = 0) => { const t = await h.tapLabel(labels, stage, scrolls, stage === "open CTA"); path.push(t.text ?? `not found: ${stage}`); return !t.notFound; };
       if (!(await step(["More options", "Menu", "Main menu"], "open the browser menu"))) return { path, ok: false };
       if (!uiNodes().some((n) => n.text === "Compact TOTP Authenticator" && n.bounds) && !(await step([/^Extensions\b/, "Add-ons"], "open Extensions", 2))) return { path, ok: false };
       if (!(await step(["Compact TOTP Authenticator"], "open CTA", 3))) return { path, ok: false };
