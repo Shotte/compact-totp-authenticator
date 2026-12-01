@@ -24,14 +24,17 @@ export async function scanRoutes(h) {
   const back = async () => { for (let i = 0; i < 4 && !top().startsWith(PKG); i++) { adb("shell", "input", "keyevent", "KEYCODE_BACK"); await sleep(1200); } };
   const camera = adb("shell", "dumpsys", "package", PKG).includes("android.permission.CAMERA: granted=true");
 
-  // Foreground tab with the options page (activate does not bring a tab to the front on Android).
-  adb("shell", "input", "keyevent", "KEYCODE_BACK");
-  await sleep(800);
-  const { contexts } = await call("browsingContext.getTree", {});
-  const fg = [...contexts].reverse().find((c) => c.url.startsWith("http://10.0.2.2") || c.url.includes("/options/options.html")) ?? contexts.at(-1);
-  // As the popup opens it under "Automatic" on Android (camera blocked → camera-app photo).
-  await call("browsingContext.navigate", { context: fg.context, url: BASE + "options/options.html#scan=photo", wait: "complete" });
-  const ctx = fg.context;
+  // A new foreground tab with the options page, opened by the extension as the popup does under
+  // "Automatic" on Android (camera blocked → camera-app photo). Run 46654058810: a BACK key here
+  // left the tab for the home screen, and browsingContext.activate does not bring a tab to the front.
+  const tree = async () => (await call("browsingContext.getTree", {})).contexts;
+  const before = await tree();
+  const ext = before.find((c) => c.url.startsWith(BASE));
+  if (!ext) { notTested(`R-${label}`, "scan routes with real taps", "no extension page to open the options tab from"); return; }
+  await evalIn(ext.context, `browser.tabs.create({ url: browser.runtime.getURL("options/options.html#scan=photo"), active: true }).then(() => true)`);
+  let ctx = null;
+  for (let i = 0; i < 40 && !ctx; i++) { await sleep(250); ctx = (await tree()).find((c) => !before.some((b) => b.context === c.context) && c.url.includes("/options/options.html"))?.context ?? null; }
+  if (!ctx) { notTested(`R-${label}`, "scan routes with real taps", "options tab did not appear"); return; }
   for (let i = 0; i < 40; i++) { if ((await evalIn(ctx, `Promise.resolve(document.body.dataset.state ?? null)`).catch(() => null)) === "unlocked") break; await sleep(250); }
   const state = await evalIn(ctx, `Promise.resolve(document.body.dataset.state ?? null)`).catch(() => null);
   if (state !== "unlocked") { notTested(`R-${label}`, "scan routes with real taps", `options page not unlocked (${state})`); return; }
@@ -50,7 +53,7 @@ export async function scanRoutes(h) {
     await evalIn(ctx, `Promise.resolve((() => { document.getElementById("qrGroup").open = true; document.getElementById("${id}").scrollIntoView({ block: "center" }); return true; })())`);
     await sleep(600);
     const node = uiNodes().find((n) => labelRe.test(n.text) || labelRe.test(n.desc));
-    if (!node) return null;
+    if (!node) return { notFound: true, activity: top(), offers: texts() };
     tapNode(node);
     await sleep(2500);
     return { activity: top(), offers: texts() };
@@ -60,14 +63,14 @@ export async function scanRoutes(h) {
   for (const [id, re] of [["qrScreen", /^Capture a screen region/], ["qrChoose", /^Choose an image/], ["qrScan", /^Take a photo with the camera app/]]) {
     const r = await tapAction(id, re);
     shot(`route-${label}-${id}`);
-    routes[id] = r ?? { notFound: true };
+    routes[id] = r;
     await back();
     await evalIn(ctx, `Promise.resolve(document.getElementById("qrStatus").textContent = "")`).catch(() => {});
   }
   info(`R-routes-${label}`, `activity in front after a real tap on each scan action (Firefox camera permission: ${camera})`, { camera, routes, page: await pageState() });
   const leftFirefox = (r) => r && !r.notFound && !r.activity.startsWith(PKG);
   record(`R-screen-${label}`, "\"Capture a screen region\" in the options page opens no camera or file dialog (it explains the popup route)",
-    !!routes.qrScreen && !routes.qrScreen.notFound && !leftFirefox(routes.qrScreen), routes.qrScreen);
+    !routes.qrScreen.notFound && !leftFirefox(routes.qrScreen), routes.qrScreen);
   const imageOffersCamera = (routes.qrChoose?.offers ?? []).some((t) => /^camera$/i.test(t));
   record(`R-image-${label}`, "\"Choose an image\" opens the document picker directly, without a camera choice",
     leftFirefox(routes.qrChoose) && DOCS.test(routes.qrChoose.activity) && !imageOffersCamera, routes.qrChoose);
@@ -92,9 +95,9 @@ export async function scanRoutes(h) {
   for (const [file, want] of [["cta-card.png", "png"], ["cta-card-photo.jpg", "jpeg"]]) {
     await evalIn(ctx, `Promise.resolve((() => { document.getElementById("qrCancel").click(); window.__picked = []; return true; })())`).catch(() => {});
     const r = await tapAction("qrChoose", /^Choose an image/);
-    const steps = [r?.activity ?? "not tapped"];
+    const steps = [r.notFound ? "not tapped" : r.activity];
     // A chooser (camera/files) may come first: take the files entry.
-    for (let i = 0; i < 6 && r; i++) {
+    for (let i = 0; i < 6 && !r.notFound; i++) {
       const nodes = uiNodes();
       const hit = nodes.find((n) => n.text === file);
       if (hit) { tapNode(hit); steps.push(`picked ${file}`); break; }
