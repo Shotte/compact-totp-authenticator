@@ -58,6 +58,7 @@ export function runScreenScan({ image, jsQR, onMiss }) {
       const r = sel && selectionToImage(sel, { width: img.clientWidth, height: img.clientHeight }, { width: img.naturalWidth, height: img.naturalHeight });
       attempt(r ?? undefined);
     };
+    img.ondragstart = (ev) => ev.preventDefault(); // images are draggable by default: a drag would cancel the selection
     img.onload = () => { overlay.hidden = false; overlay.tabIndex = -1; overlay.focus(); draw(); };
     img.src = image;
     img.addEventListener("pointerdown", onDown);

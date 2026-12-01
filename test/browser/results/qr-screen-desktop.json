@@ -1,0 +1,99 @@
+{
+  "startedAt": "2026-12-01T10:36:04.364Z",
+  "suite": "qr-screen-desktop",
+  "checks": [
+    {
+      "id": "SD-1",
+      "name": "Firefox: capture of the active tab, rectangle drawn by pointer, offline decode, masked preview, explicit confirm stores exactly that account, capture leaves the page",
+      "verdict": "PASS",
+      "details": {
+        "capture": {
+          "ok": true,
+          "result": {
+            "opened": true
+          }
+        },
+        "preview": {
+          "name": "Desktop Screen (qr@example.test)",
+          "masked": true,
+          "overlayHidden": true,
+          "imageGone": true
+        },
+        "stored": true
+      }
+    },
+    {
+      "id": "SD-2",
+      "name": "the capture is handed out once (a second take finds nothing)",
+      "verdict": "PASS",
+      "details": {
+        "reason": "screen-expired"
+      }
+    },
+    {
+      "id": "SD-3",
+      "name": "Escape cancels the selection: overlay removed, capture gone, no preview, nothing stored",
+      "verdict": "PASS",
+      "details": {
+        "hidden": true,
+        "imageGone": true,
+        "preview": false,
+        "status": "Bildschirmausschnitt abgebrochen. Es wurde nichts gespeichert."
+      }
+    },
+    {
+      "id": "SD-4",
+      "name": "a selection without a QR code is reported as such (error), the overlay stays for another try; Cancel ends it without storing",
+      "verdict": "PASS",
+      "details": {
+        "overlay": true,
+        "status": "In der Auswahl wurde kein QR-Code gefunden. Ziehe einen neuen Rahmen oder scanne die ganze Aufnahme.",
+        "kind": "error"
+      }
+    },
+    {
+      "id": "SD-5",
+      "name": "a browser page (about:robots) cannot be captured: refused with a reason, no capture page",
+      "verdict": "FAIL",
+      "details": {
+        "activeUrl": "about:robots",
+        "ok": true,
+        "reason": null,
+        "tabsBefore5": 7,
+        "tabsAfter5": 8
+      }
+    },
+    {
+      "id": "SD-6",
+      "name": "no secret, otpauth link or capture image in extension storage",
+      "verdict": "PASS",
+      "details": {
+        "size": 824
+      }
+    },
+    {
+      "id": "SD-real",
+      "name": "activeTab grant from a real toolbar click",
+      "verdict": "NOT_TESTED",
+      "details": {
+        "why": "automation cannot click the toolbar; manual check (desktop test plan) with the shipped build"
+      }
+    }
+  ],
+  "browser": "Session already started",
+  "firefox": "161.0",
+  "geometry": {
+    "x": 0,
+    "y": 50.30000305175781,
+    "w": 1263,
+    "nw": 1280,
+    "pageWidth": 1280,
+    "capture": {
+      "ok": true,
+      "result": {
+        "opened": true
+      }
+    }
+  },
+  "finishedAt": "2026-12-01T10:36:12.261Z"
+}

@@ -173,3 +173,47 @@ jobs:
           path: chromium-results/
           retention-days: 14
           if-no-files-found: warn
+
+  # 1.1 QR scan from the screen, end to end (informational, not a required check). Automation
+  # cannot produce the activeTab grant of a real toolbar click, so these use a TEST-ONLY build
+  # with a host permission (never shipped); the real activeTab path is a manual check.
+  qr-screen:
+    name: qr-screen (${{ matrix.os }}, ${{ matrix.browser }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, browser: firefox }
+          - { os: windows-latest, browser: chrome, bin: "C:/Program Files/Google/Chrome/Application/chrome.exe" }
+          - { os: windows-latest, browser: edge, bin: "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    continue-on-error: true
+    env:
+      RESULTS_DIR: qr-screen-results
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Firefox (headless)
+        if: matrix.browser == 'firefox'
+        env:
+          MOZ_HEADLESS: "1"
+        run: node test/browser/qr-screen-desktop.mjs
+      - name: Chromium (visible window)
+        if: matrix.browser != 'firefox'
+        shell: bash
+        run: node test/chromium/qr-screen-chromium.mjs "${{ matrix.bin }}"
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: qr-screen-results-${{ matrix.os }}-${{ matrix.browser }}
+          path: qr-screen-results/
+          retention-days: 14
+          if-no-files-found: warn

@@ -719,6 +719,7 @@ async function runPrevious(action) {
 }
 
 async function init() {
+  const scanRequest = location.hash; // read before initTabs() normalizes the hash to a tab name
   localize();
   // Android: touch layout (options.css, scoped to data-platform) and QR import (1.1-B3).
   // Desktop keeps its layout; desktop QR import is planned for 1.4.
@@ -799,7 +800,7 @@ async function init() {
   $("exportForm").addEventListener("change", updateExportForm);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(false); });
   await refresh();
-  await scanFromHash();
+  await scanFromHash(scanRequest);
 }
 
 init();

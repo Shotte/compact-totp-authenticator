@@ -2279,7 +2279,8 @@ try {
         { capabilities: c1, stored: { scanMethod: stored.scanMethod, sort: stored.sort } });
       // A refused camera is remembered and offered for an explicit retry only.
       await evalJson(opt, `async () => { const { settings } = await browser.storage.local.get("settings"); await browser.storage.local.set({ settings: { ...settings, scanCameraDenied: true } }); }`);
-      await call("browsingContext.navigate", { context: opt, url: BASE + "options/options.html#scanner", wait: "complete" });
+      // A real reload: navigating to the same URL with only a hash would stay in the same document (CI run 46627607190).
+      await call("browsingContext.reload", { context: opt, wait: "complete" });
       await waitFor(opt, "document.body.dataset.state === 'unlocked'");
       await waitFor(opt, "document.body.dataset.cameraCapability === 'denied'", 5000);
       const c2 = await caps();

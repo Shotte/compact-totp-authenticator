@@ -187,10 +187,9 @@ function groupManualForm(t) {
 
 // #scan=<method> from the popup. The screen capture is taken at once (it expires in the
 // background); if the vault is locked, the scan waits for the unlock (resumeScan).
-export async function scanFromHash() {
-  const m = /^#scan=(camera|screen|image|link|ask)$/.exec(location.hash)?.[1];
+export async function scanFromHash(hash) {
+  const m = /^#scan=(camera|screen|image|link|ask)$/.exec(hash)?.[1];
   if (!m) return;
-  history.replaceState(null, "", "#entries");
   let image = null;
   if (m === "screen") {
     try { image = (await deps.call("scanTake")).image; }

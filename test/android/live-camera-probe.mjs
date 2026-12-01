@@ -20,9 +20,16 @@ export async function liveCameraProbe(h) {
   await sleep(1000);
   shot("live-camera-page");
   const ctx = fg.context;
-  const before = await evalIn(ctx, `(async () => ({ hasApi: !!navigator.mediaDevices?.getUserMedia,
-    permission: await navigator.permissions?.query({ name: "camera" }).then((p) => p.state).catch((e) => "query failed: " + e.name),
-    devices: (await navigator.mediaDevices?.enumerateDevices?.().catch(() => []) ?? []).filter((d) => d.kind === "videoinput").length, visible: document.visibilityState, focused: document.hasFocus(), tabCaptureApi: typeof browser.tabs?.captureVisibleTab }))()`, "capabilities");
+  // Each value separately with its own deadline (run 46627607272 hung on the combined query).
+  const part = (expr, name) => evalIn(ctx, expr, name, 6000).catch((e) => `timeout: ${e.message}`);
+  const before = {
+    hasApi: await part(`Promise.resolve(!!navigator.mediaDevices?.getUserMedia)`, "api"),
+    visible: await part(`Promise.resolve(document.visibilityState)`, "visibility"),
+    focused: await part(`Promise.resolve(document.hasFocus())`, "focus"),
+    tabCaptureApi: await part(`Promise.resolve(typeof browser.tabs?.captureVisibleTab)`, "tab capture api"),
+    permission: await part(`navigator.permissions.query({ name: "camera" }).then((p) => p.state).catch((e) => "query failed: " + e.name)`, "permission"),
+    devices: await part(`navigator.mediaDevices.enumerateDevices().then((d) => d.filter((x) => x.kind === "videoinput").length)`, "devices"),
+  };
   // Start the request without awaiting it, so prompts can be observed and answered meanwhile.
   await evalIn(ctx, `Promise.resolve((() => { window.__lp = { state: "pending" };
     navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } })
