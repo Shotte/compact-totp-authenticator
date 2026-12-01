@@ -55,7 +55,8 @@ const results = { startedAt: new Date().toISOString(), environment: environment(
 const record = (id, name, pass, details = {}) => { const verdict = pass ? "PASS" : "FAIL"; results.checks.push({ id, name, verdict, details }); console.log(`${verdict.padEnd(10)} ${id} ${name} ${JSON.stringify(details).slice(0, 300)}`); };
 const info = (id, name, details) => { results.checks.push({ id, name, verdict: "INFO", details }); console.log(`INFO       ${id} ${JSON.stringify(details).slice(0, 300)}`); };
 const notTested = (id, name, why) => { results.checks.push({ id, name, verdict: "NOT_TESTED", details: { why } }); console.log(`NOT_TESTED ${id} ${name} (${why})`); };
-const adb = (...a) => spawnSync("adb", ["-s", SERIAL, ...a], { encoding: "utf8" }).stdout.trim();
+// Bounded: a blocking adb call would also block the watchdog timer (run 46668044876 hung 20 min).
+const adb = (...a) => (spawnSync("adb", ["-s", SERIAL, ...a], { encoding: "utf8", timeout: 60_000 }).stdout ?? "").trim();
 
 // Versions of the device under test
 results.versions.android = adb("shell", "getprop", "ro.build.version.release");
@@ -140,7 +141,7 @@ async function tapLabel(labels, stage, scrolls = 0) {
 }
 let shotNo = 0;
 function shot(label) {
-  try { const r = spawnSync("adb", ["-s", SERIAL, "exec-out", "screencap", "-p"], { maxBuffer: 64 * 1024 * 1024 }); if (r.stdout?.length) writeFileSync(join(OUT, `screen-${String(++shotNo).padStart(2, "0")}-${label}.png`), r.stdout); } catch { /* diagnostics only */ }
+  try { const r = spawnSync("adb", ["-s", SERIAL, "exec-out", "screencap", "-p"], { maxBuffer: 64 * 1024 * 1024, timeout: 60_000 }); if (r.stdout?.length) writeFileSync(join(OUT, `screen-${String(++shotNo).padStart(2, "0")}-${label}.png`), r.stdout); } catch { /* diagnostics only */ }
 }
 function uiNodes() {
   adb("shell", "uiautomator", "dump", "/sdcard/cta-ui.xml");
@@ -452,14 +453,14 @@ try {
   // Scan routes and the real document picker (device test 2026-12-01), before the camera grant.
   const routeHelpers = { call, evalIn, info, record, notTested, adb, sleep, uiNodes, tapNode, shot, tapLabel, BASE, PKG, SCAN_PAGE_URL };
   try { await scanRoutes({ ...routeHelpers, label: "nocam" }); }
-  catch (e) { results.checks.push({ id: "R-nocam", name: "scan routes", verdict: "ERROR", details: { message: e.message } }); }
+  catch (e) { results.checks.push({ id: "R-nocam", name: "scan routes", verdict: "ERROR", details: { message: e.message } }); console.log("ERROR R-nocam", e.message); }
   try { await liveCameraProbe({ call, evalIn, info, adb, sleep, uiNodes, tapNode, shot, PKG, BASE, label: "A" }); }
   catch (e) { info("L-gum-A", "live camera probe A", { error: e.message }); }
   adb("shell", "pm", "grant", PKG, "android.permission.CAMERA");
   // The same routes with the Android camera permission granted to Firefox (as on most phones),
   // before probe B (run 46655985371: BiDi stopped answering after probe B).
   try { await scanRoutes({ ...routeHelpers, label: "cam" }); }
-  catch (e) { results.checks.push({ id: "R-cam", name: "scan routes", verdict: "ERROR", details: { message: e.message } }); }
+  catch (e) { results.checks.push({ id: "R-cam", name: "scan routes", verdict: "ERROR", details: { message: e.message } }); console.log("ERROR R-cam", e.message); }
   try { await liveCameraProbe({ call, evalIn, info, adb, sleep, uiNodes, tapNode, shot, PKG, BASE, label: "B" }); }
   catch (e) { info("L-gum-B", "live camera probe B", { error: e.message }); }
   notTested("A-clipboard", "click-to-copy into the Android clipboard", "reading the Android clipboard needs adb/service access (phase 2)");

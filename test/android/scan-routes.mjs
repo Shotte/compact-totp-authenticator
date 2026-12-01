@@ -91,7 +91,11 @@ export async function scanRoutes(h) {
   }
 
   const routes = {};
-  for (const [id, re] of [["qrScreen", /^Capture a screen region/], ["qrChoose", /^Choose an image/], ["qrScan", /^Take a photo with the camera app/]]) {
+  // Without the camera grant the camera-app photo only raises Android's permission dialog (runs
+  // 46655985371 to 46665504279); dismissing it preceded BiDi hangs (run 46668044876), so it is
+  // tapped in the granted variant only.
+  const actions = [["qrScreen", /^Capture a screen region/], ["qrChoose", /^Choose an image/], ...(camera ? [["qrScan", /^Take a photo with the camera app/]] : [])];
+  for (const [id, re] of actions) {
     const r = await tapAction(id, re);
     shot(`route-${label}-${id}`);
     routes[id] = r;
