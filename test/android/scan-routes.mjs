@@ -36,6 +36,13 @@ export async function scanRoutes(h) {
   for (let i = 0; i < 40 && !ctx; i++) { await sleep(250); ctx = (await tree()).find((c) => !before.some((b) => b.context === c.context) && c.url.includes("/options/options.html"))?.context ?? null; }
   if (!ctx) { notTested(`R-${label}`, "scan routes with real taps", "options tab did not appear"); return; }
   for (let i = 0; i < 40; i++) { if ((await evalIn(ctx, `Promise.resolve(document.body.dataset.state ?? null)`).catch(() => null)) === "unlocked") break; await sleep(250); }
+  // Run 46657939464: after the live-camera probe the home screen stayed in front of the new tab;
+  // its "Continue" card (the most recent tab) brings the options page to the front.
+  await sleep(1000);
+  if (!uiNodes().some((n) => n.text === "Import QR code")) {
+    const card = uiNodes().find((n) => n.text === "Compact TOTP Authenticator" && n.bounds);
+    if (card) { tapNode(card); await sleep(1500); }
+  }
   const state = await evalIn(ctx, `Promise.resolve(document.body.dataset.state ?? null)`).catch(() => null);
   if (state !== "unlocked") { notTested(`R-${label}`, "scan routes with real taps", `options page not unlocked (${state})`); return; }
 
