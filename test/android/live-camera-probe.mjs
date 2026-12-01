@@ -1,0 +1,54 @@
+// Live camera feasibility probe (1.1-B3, owner correction 2026-12-01): can an extension page in
+// Firefox for Android obtain a camera stream with getUserMedia, and does it deliver frames? No
+// product code is involved; the probe runs in the options page of the test build on the
+// emulator's emulated back camera (synthetic picture, no host camera). Bug 1878830 reports that
+// the permission prompt does not appear for extension pages on Firefox for Android; this
+// records what actually happens on the version under test. No manifest permission is added.
+export async function liveCameraProbe(h) {
+  const { call, evalIn, info, adb, sleep, uiNodes, tapNode, shot, ctx, PKG } = h;
+  const androidCamera = adb("shell", "dumpsys", "package", PKG).includes("android.permission.CAMERA: granted=true");
+  await call("browsingContext.activate", { context: ctx }).catch(() => {});
+  adb("shell", "input", "keyevent", "KEYCODE_BACK"); // close a popup overlay if one is open
+  await sleep(800);
+  await call("browsingContext.activate", { context: ctx }).catch(() => {});
+  const before = await evalIn(ctx, `(async () => ({ hasApi: !!navigator.mediaDevices?.getUserMedia,
+    permission: await navigator.permissions?.query({ name: "camera" }).then((p) => p.state).catch((e) => "query failed: " + e.name),
+    devices: (await navigator.mediaDevices?.enumerateDevices?.().catch(() => []) ?? []).filter((d) => d.kind === "videoinput").length }))()`);
+  // Start the request without awaiting it, so prompts can be observed and answered meanwhile.
+  await evalIn(ctx, `Promise.resolve((() => { window.__lp = { state: "pending" };
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } })
+      .then((s) => { window.__lp = { state: "granted", label: s.getVideoTracks()[0]?.label ?? "", settings: s.getVideoTracks()[0]?.getSettings() ?? {} }; window.__lpStream = s; })
+      .catch((e) => { window.__lp = { state: "rejected", name: e.name, message: String(e.message).slice(0, 160) }; });
+    return true; })())`);
+  const prompts = [];
+  let lp = { state: "pending" };
+  for (let i = 0; i < 30 && lp.state === "pending"; i++) {
+    await sleep(500);
+    const nodes = uiNodes();
+    const texts = nodes.map((n) => n.text || n.desc).filter(Boolean);
+    const camText = texts.find((t) => /camera|kamera/i.test(t));
+    if (camText && !prompts.some((p) => p.text === camText)) {
+      prompts.push({ text: camText.slice(0, 160), buttons: texts.filter((t) => /allow|erlauben|while using|only this time|nur dieses mal|deny|block|don.t allow/i.test(t)).slice(0, 6) });
+      shot("live-camera-prompt");
+      // Test emulator only: accept the prompt to see whether a stream follows.
+      const allow = nodes.find((n) => /^(allow|erlauben|while using the app|only this time|bei nutzung der app|nur dieses mal)$/i.test((n.text || n.desc).trim()));
+      if (allow) { tapNode(allow); await sleep(1000); }
+    }
+    lp = await evalIn(ctx, `Promise.resolve(window.__lp)`);
+  }
+  let frames = null;
+  if (lp.state === "granted") {
+    frames = await evalIn(ctx, `(async () => { const v = document.createElement("video"); v.muted = true; v.playsInline = true; v.srcObject = window.__lpStream;
+      await v.play().catch(() => {}); await new Promise((r) => setTimeout(r, 1500));
+      const w = v.videoWidth, h = v.videoHeight; let distinct = 0;
+      if (w && h) { const c = new OffscreenCanvas(w, h), g = c.getContext("2d"); g.drawImage(v, 0, 0); const d = g.getImageData(0, 0, w, h).data; const seen = new Set();
+        for (let i = 0; i < d.length; i += 4 * 997) seen.add((d[i] >> 4) * 256 + (d[i + 1] >> 4) * 16 + (d[i + 2] >> 4)); distinct = seen.size; d.fill(0); }
+      for (const t of window.__lpStream.getTracks()) t.stop(); window.__lpStream = null;
+      return { width: w, height: h, distinctColours: distinct }; })()`);
+  }
+  const outcome = { androidCameraPermissionBefore: androidCamera, before, prompts, result: lp, frames };
+  info("L-gum", "live camera: getUserMedia from an extension page on Firefox for Android (emulated back camera)", outcome);
+  // Feasibility finding, not a product check: INFO only, so a Firefox limitation never fails the gate.
+  const usable = lp.state === "granted" && !!frames?.width && frames.distinctColours > 1;
+  info("L-stream", "live camera stream usable in an extension page (granted and delivering frames)", { usable, state: lp.state, reason: lp.state === "pending" ? "no answer within 15 s (no prompt resolved the request)" : lp.name ?? null });
+}

@@ -226,8 +226,12 @@ brought to the owner before use.
 2. QR decoding is tested with synthetic images, malformed input, unsupported URI schemes and
    oversized files.
 3. **Android image selection and camera capture** are the primary import route.
-4. **Live camera** is prototyped separately. It goes into 1.1 only if it works reliably without
-   additional unjustified permissions. Not started.
+4. **Camera-based QR import is mandatory for 1.1** (owner correction 2026-12-01):
+   - Camera capture (native camera app) is implemented and is the supported route; real-device
+     verification is pending.
+   - A **live camera scanner** is investigated and goes into 1.1 if it works reliably without
+     security compromises or unjustified permissions. Otherwise the limitation is documented.
+   - Only desktop QR import stays in 1.4.
 5. **The existing options page is made responsive.** No separate options implementation.
 6. **Desktop QR image import stays in 1.4** (R4.1). The QR section is shown only on Android.
 7. The desktop UI, the vault format, the encryption and the session-key rules stay unchanged.

@@ -1,172 +1,245 @@
-# CTA 1.1-B3 – Gerätetest Firefox für Android (Abnahme-Checkliste)
+# CTA 1.1-B3 – Signiertes Android-Testpaket und Gerätetest
 
-Status: **vorbereitet, nicht freigegeben.** Signierung und Verteilung des Testpakets erst nach
-ausdrücklicher Freigabe durch Ralf. Nur synthetische Daten (Testkarte
-`docs/acceptance/android-qr-testkarte.png`). Der produktive CTA-Tresor bleibt unberührt.
+Status: **vorbereitet; die Signierung führt ausschließlich Ralf aus.**
+- Nur synthetische Daten: Testkarte `docs/acceptance/android-qr-testkarte.png`, Testpasswort
+  `Geraetetest-2026-synthetisch`.
+- Zugangsdaten, Geheimnisse und Passwörter gehören **nie** in einen Chat, ein Issue oder ein
+  Protokoll.
 
-## 1. Trennung vom produktiven Tresor
+Ablauf: **A** Schutz und Voraussetzungen → **B** Paket bauen, prüfen, signieren, kontrollieren →
+**C** Installation am Gerät → **D** Gerätetest → **E** Rückmeldung → **F** Aufräumen.
 
-- **Eigenes Testpaket:**
-  - Build-Ziel `android-test` mit eigener Add-on-ID `{51e386f1-3428-4a4a-9485-4ce1605e9c78}` und
-    dem Namen „Compact TOTP Authenticator (Android-Test)“.
-  - Es hat einen eigenen Speicher und kann den Tresor der produktiven CTA-ID weder lesen noch
-    überschreiben.
-- **Eigene Browser-App:**
-  - Firefox Beta oder Firefox Nightly aus dem Play Store, ohne Anmeldung bei Firefox Sync.
-  - Das ist eine andere App mit eigenen Daten als ein eventuell installiertes Firefox.
-- **Nicht nötig und nicht erlaubt:** echte Konten, der Export eines produktiven Tresors, die
-  Desktop-Installation von CTA.
+## A. Schutz des produktiven Profils und Voraussetzungen
 
-## 2. Testpaket bauen, prüfen und signieren (Ralfs Rechner, PowerShell)
+**Schutz des produktiven Tresors (verbindlich):**
+1. **Eigenes Testpaket:**
+   - Build-Ziel `android-test` mit eigener Add-on-ID `{51e386f1-3428-4a4a-9485-4ce1605e9c78}` und
+     dem Namen „Compact TOTP Authenticator (Android-Test)“.
+   - Firefox gibt jeder Add-on-ID einen eigenen Speicher. Das Testpaket kann den Tresor der
+     produktiven CTA-ID `{f587432b-…}` weder lesen noch schreiben.
+2. **Eigene Browser-App am Gerät:**
+   - Firefox **Beta** (`org.mozilla.firefox_beta`) oder **Nightly** (`org.mozilla.fenix`) aus dem
+     Play Store.
+   - **Nicht** bei Firefox Sync anmelden, keine Daten importieren.
+   - Ein vorhandenes Firefox (Release) auf dem Gerät bleibt unberührt.
+3. **Desktop-Firefox bleibt unberührt:**
+   - Die signierte `.xpi` **nicht** in Desktop-Firefox öffnen oder per Drag-and-drop ablegen;
+     Firefox würde sie sonst im produktiven Desktop-Profil installieren.
+   - Kein Export und kein Import eines produktiven Tresors.
+4. **Nur synthetische Konten:** die Testkarte, die Links in Abschnitt D und selbst erfundene Namen.
+
+**Voraussetzungen am Rechner (Windows, PowerShell):**
+- Git und Node 24 (`node --version` zeigt v24.x).
+- Ein AMO-Konto mit akzeptierter Entwicklervereinbarung.
+- AMO-API-Zugangsdaten (JWT-Issuer und JWT-Secret) unter
+  <https://addons.mozilla.org/developers/addon/api/key/>. Sie werden in B.4 nur in die
+  PowerShell-Sitzung eingegeben.
+- Optional die Android-Plattform-Tools (`adb`) für die Übertragung per USB-Kabel.
+
+**Voraussetzungen am Gerät:**
+- Android 10 oder neuer: Laut Mozilla-Bug-Berichten fehlt „Install Extension from File“ unter
+  Android 9 und älter.
+- Eine Kamera auf der Rückseite, Bildschirmfotos möglich.
+- Die Testkarte auf einem zweiten Bildschirm (Rechner) oder ausgedruckt.
+
+## B. Paket bauen, prüfen, signieren und kontrollieren (Rechner)
+
+Alle Blöcke der Reihe nach in **einer** PowerShell-Sitzung ausführen und jeden Block vollständig
+kopieren. Zeigt ein Block `STOPP`, nicht weitermachen und die Ausgabe melden.
 
 **Quellen:**
-- Signierkanal: [web-ext sign](https://extensionworkshop.com/documentation/develop/web-ext-command-reference/). `--channel unlisted` bedeutet Selbstverteilung; die Version ist auf AMO weder sichtbar noch installierbar.
-- [Signing and distribution overview](https://extensionworkshop.com/documentation/publish/signing-and-distribution-overview/): Vor dem Signieren läuft eine automatische Prüfung; Mozilla kann jederzeit manuell nachprüfen.
-- Eine neue Add-on-ID legt in Ralfs AMO-Konto ein neues, nicht gelistetes Add-on an.
+- [web-ext sign](https://extensionworkshop.com/documentation/develop/web-ext-command-reference/):
+  `--channel unlisted` bedeutet Selbstverteilung.
+- [Signing and distribution overview](https://extensionworkshop.com/documentation/publish/signing-and-distribution-overview/):
+  Nicht gelistete Versionen sind auf AMO weder sichtbar noch installierbar; vor dem Signieren läuft
+  eine automatische Prüfung.
 
-**Voraussetzungen:**
-- Node 24, Git, die Android-Plattform-Tools (`adb`) nur für die USB-Variante.
-- AMO-API-Zugangsdaten (JWT-Issuer und -Secret) aus dem AMO Developer Hub, nur für Schritt 2.4.
-
-### 2.1 Stand holen und bauen
+### B.1 Stand holen
 
 ```powershell
 Set-Location C:\Workspace\compact-totp-authenticator
 git fetch origin
 git checkout dev/1.1-b3-android
 git pull --ff-only
-git log --oneline -1                  # Commit notieren
-npm ci --ignore-scripts
-node scripts/build-targets.mjs android-test
+if ((git status --porcelain).Length -gt 0) { Write-Host "STOPP: lokale Änderungen vorhanden" } else { Write-Host "OK: sauberer Stand" }
+$commit = git rev-parse HEAD
+New-Item -ItemType Directory -Force dist | Out-Null
+Set-Content dist/android-test-protokoll.txt "Commit: $commit`nDatum: $(Get-Date -Format o)`nNode: $(node --version)"
+Get-Content dist/android-test-protokoll.txt
 ```
 
-### 2.2 Prüfungen vor dem Signieren
+### B.2 Bauen und prüfen
 
 ```powershell
-npm test                              # erwartet: alle Tests bestanden
-npm run lint                          # erwartet: errors 0
-npx web-ext lint --source-dir dist/targets/android-test --self-hosted
-node -e "const m=require('./dist/targets/android-test/manifest.json'); const ok=m.browser_specific_settings.gecko.id==='{51e386f1-3428-4a4a-9485-4ce1605e9c78}' && /Android-Test/.test(m.name) && !!m.browser_specific_settings.gecko_android && m.permissions.join()==='storage,alarms,activeTab'; console.log(ok ? 'Manifest OK' : 'Manifest FALSCH'); process.exit(ok?0:1)"
+npm ci --ignore-scripts
+node scripts/build-targets.mjs android-test
+npm test; if ($LASTEXITCODE -ne 0) { Write-Host "STOPP: Tests fehlgeschlagen" } else { Write-Host "OK: Tests bestanden" }
+npm run lint; if ($LASTEXITCODE -ne 0) { Write-Host "STOPP: Lint fehlgeschlagen" } else { Write-Host "OK: Lint" }
+npx web-ext lint --source-dir dist/targets/android-test; if ($LASTEXITCODE -ne 0) { Write-Host "STOPP: web-ext lint fehlgeschlagen" } else { Write-Host "OK: web-ext lint" }
+node -e "const m=require('./dist/targets/android-test/manifest.json'); const ok=m.browser_specific_settings.gecko.id==='{51e386f1-3428-4a4a-9485-4ce1605e9c78}' && /Android-Test/.test(m.name) && !!m.browser_specific_settings.gecko_android && m.permissions.join()==='storage,alarms,activeTab'; console.log(ok ? 'Manifest OK, Version ' + m.version : 'STOPP: Manifest falsch'); process.exit(ok?0:1)"
 ```
 
-Nur weitermachen, wenn alle vier Befehle fehlerfrei durchlaufen und „Manifest OK“ erscheint.
-Die Test-ID darf **nie** die produktive ID `{f587432b-…}` sein.
+**Erwartet:** drei Zeilen mit `OK` und `Manifest OK, Version 1.0.0`.
 
-### 2.3 Unsigniertes Paket und Hash
+### B.3 Unsigniertes Paket und Prüfsumme
 
 ```powershell
 npx web-ext build --source-dir dist/targets/android-test --artifacts-dir dist/android-test --filename cta-android-test-unsigned.zip --overwrite-dest
-Get-FileHash dist/android-test/cta-android-test-unsigned.zip -Algorithm SHA256
+$unsigned = (Get-Item dist/android-test/cta-android-test-unsigned.zip).FullName
+$unsignedHash = (Get-FileHash $unsigned -Algorithm SHA256).Hash
+Add-Content dist/android-test-protokoll.txt "Unsigniert SHA-256: $unsignedHash"
+Write-Host "Unsigniert SHA-256: $unsignedHash"
 ```
 
-### 2.4 Signieren (erst nach ausdrücklicher Freigabe, nur durch Ralf)
+### B.4 Signieren (nur Ralf, Kanal unlisted)
 
-Die Zugangsdaten werden nur für diese Sitzung abgefragt und nirgends gespeichert:
+Die Zugangsdaten werden nur abgefragt und am Ende des Blocks wieder entfernt. Sie erscheinen
+nicht im Protokoll.
 
 ```powershell
-$env:WEB_EXT_API_KEY    = Read-Host "AMO JWT-Issuer"
+$env:WEB_EXT_API_KEY = Read-Host "AMO JWT-Issuer"
 $env:WEB_EXT_API_SECRET = [System.Net.NetworkCredential]::new("", (Read-Host "AMO JWT-Secret" -AsSecureString)).Password
-npx web-ext sign --channel unlisted --source-dir dist/targets/android-test --artifacts-dir dist/android-test-signed --approval-timeout 900000
-Remove-Item Env:WEB_EXT_API_KEY, Env:WEB_EXT_API_SECRET
+try {
+  npx web-ext sign --channel unlisted --source-dir dist/targets/android-test --artifacts-dir dist/android-test-signed --approval-timeout 900000
+  if ($LASTEXITCODE -ne 0) { Write-Host "STOPP: Signierung fehlgeschlagen (Ausgabe ohne Zugangsdaten melden)" }
+} finally {
+  Remove-Item Env:WEB_EXT_API_KEY, Env:WEB_EXT_API_SECRET -ErrorAction SilentlyContinue
+}
+Get-ChildItem dist/android-test-signed/*.xpi
 ```
 
-- Erwartet: eine `.xpi` in `dist\android-test-signed\`.
+**Ergebnis:**
+- Erwartet wird eine `.xpi` in `dist\android-test-signed\`.
 - Dauert die automatische Prüfung länger als 15 Minuten, bricht der Befehl ab. Die signierte Datei
-  ist dann später im AMO Developer Hub beim nicht gelisteten Add-on abrufbar.
+  lässt sich dann später im AMO Developer Hub beim nicht gelisteten Add-on herunterladen und in
+  `dist\android-test-signed\` ablegen.
+- **Hinweis zur Version:** AMO nimmt jede Version nur einmal an. Für eine zweite Signierung muss das
+  Testpaket eine höhere Version bekommen; das passt Claude im Build-Ziel an.
 
-### 2.5 Signatur, Inhalt und Hash kontrollieren
+### B.5 Signierte Datei kontrollieren und Prüfsumme festhalten
 
 ```powershell
-$xpi = Get-ChildItem dist/android-test-signed/*.xpi | Select-Object -First 1
-Get-FileHash $xpi.FullName -Algorithm SHA256        # SHA-256 notieren (Abnahmeprotokoll)
+$xpi = (Get-ChildItem dist/android-test-signed/*.xpi | Select-Object -First 1).FullName
+$signedHash = (Get-FileHash $xpi -Algorithm SHA256).Hash
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-$zip = [System.IO.Compression.ZipFile]::OpenRead($xpi.FullName)
-$zip.Entries.FullName | Where-Object { $_ -like 'META-INF/*' }   # erwartet: mozilla.rsa, mozilla.sf, manifest.mf, cose.*
-$m = New-Object System.IO.StreamReader(($zip.Entries | Where-Object FullName -eq 'manifest.json').Open()); $man = $m.ReadToEnd() | ConvertFrom-Json; $m.Close(); $zip.Dispose()
-$man.browser_specific_settings.gecko.id             # erwartet: {51e386f1-3428-4a4a-9485-4ce1605e9c78}
-$man.name                                           # erwartet: Compact TOTP Authenticator (Android-Test)
+function Get-Entries($path) { $z = [System.IO.Compression.ZipFile]::OpenRead($path); try { $sha = [System.Security.Cryptography.SHA256]::Create(); foreach ($e in $z.Entries | Where-Object { $_.FullName -notlike 'META-INF/*' -and $_.Length -gt 0 }) { $s = $e.Open(); [pscustomobject]@{ Name = $e.FullName; Hash = [BitConverter]::ToString($sha.ComputeHash($s)) }; $s.Close() } } finally { $z.Dispose() } }
+$z = [System.IO.Compression.ZipFile]::OpenRead($xpi); $meta = @($z.Entries.FullName | Where-Object { $_ -like 'META-INF/*' }); $r = New-Object System.IO.StreamReader(($z.Entries | Where-Object FullName -eq 'manifest.json').Open()); $man = $r.ReadToEnd() | ConvertFrom-Json; $r.Close(); $z.Dispose()
+$diff = Compare-Object (Get-Entries $unsigned) (Get-Entries $xpi) -Property Name, Hash
+$checks = [ordered]@{ "Signaturdateien (META-INF)" = ($meta -contains 'META-INF/mozilla.rsa') -and ($meta -contains 'META-INF/manifest.mf'); "Test-ID" = $man.browser_specific_settings.gecko.id -eq '{51e386f1-3428-4a4a-9485-4ce1605e9c78}'; "Name" = $man.name -eq 'Compact TOTP Authenticator (Android-Test)'; "Inhalt = unsigniertes Paket" = ($null -eq $diff) }
+$checks.GetEnumerator() | ForEach-Object { "{0}: {1}" -f $_.Key, $(if ($_.Value) { 'OK' } else { 'STOPP' }) }
+Add-Content dist/android-test-protokoll.txt "Signiert: $(Split-Path $xpi -Leaf)`nSigniert SHA-256: $signedHash`nVersion: $($man.version)`nMETA-INF: $($meta -join ', ')`nKontrollen: $(($checks.GetEnumerator() | ForEach-Object { "$($_.Key)=$($_.Value)" }) -join '; ')"
+Get-Content dist/android-test-protokoll.txt
 ```
 
-## 3. Installation auf dem Gerät
+**Erwartet:**
+- Alle vier Kontrollen zeigen `OK`.
+- „Inhalt = unsigniertes Paket“ belegt, dass AMO genau den geprüften Build signiert und nur die
+  Signaturdateien ergänzt hat.
+
+## C. Installation am Gerät
 
 **Quelle:** [Installing self-distributed extensions – Install from file on Android](https://extensionworkshop.com/documentation/publish/install-self-distributed/)
-- Pfad: Einstellungen → Über Firefox → fünfmal auf das Logo tippen → Einstellungen → „Install Extension from File“.
-- Laut Mozilla-Bug-Berichten erst ab Android 10. Die Seite selbst nennt keine Kanäle oder Mindestversionen; das prüft der Test (G-0).
 
-1. **Firefox Beta oder Nightly** aus dem Play Store installieren. Den Willkommensbildschirm
-   abschließen, **nicht** bei Sync anmelden, keine anderen Erweiterungen installieren.
-2. Die signierte `.xpi` auf das Gerät bringen:
-   - per USB-Dateiübertragung in den Ordner `Download`, oder
-   - per adb (USB-Debugging am Gerät eingeschaltet):
+1. Firefox **Beta** oder **Nightly** aus dem Play Store installieren und öffnen. Den
+   Willkommensbildschirm abschließen, **nicht** bei Sync anmelden.
+2. Die `.xpi` aufs Gerät bringen, auf **einem** der beiden Wege:
+   - **USB-Dateiübertragung:** die Datei aus `dist\android-test-signed\` in den Ordner `Download`
+     des Geräts kopieren und in `cta-android-test.xpi` umbenennen.
+   - **adb** (USB-Debugging am Gerät eingeschaltet), in derselben PowerShell-Sitzung:
 
      ```powershell
      adb devices
-     adb push $xpi.FullName /sdcard/Download/cta-android-test.xpi
+     adb push $xpi /sdcard/Download/cta-android-test.xpi
      ```
-3. In Firefox: **Einstellungen → Über Firefox** (bei Beta/Nightly „Über Firefox Beta/Nightly“) →
-   fünfmal schnell auf das Logo tippen.
-4. Zurück zu **Einstellungen** → **Erweiterung aus Datei installieren** (englisch „Install
-   Extension from File“) → `Download/cta-android-test.xpi` wählen → **Hinzufügen**.
+3. In Firefox: **Einstellungen → Über Firefox Beta** (bzw. Nightly) → fünfmal schnell auf das Logo
+   tippen.
+4. Zurück zu **Einstellungen** → **Erweiterung aus Datei installieren** („Install Extension from
+   File“) → `Download/cta-android-test.xpi` → **Hinzufügen**.
 5. Kontrolle: **Menü (⋮) → Erweiterungen** zeigt „Compact TOTP Authenticator (Android-Test)“.
 
-### 3.1 Aufräumen nach dem Test
+## D. Gerätetest (der Reihe nach)
 
-- Am Gerät:
-  - Erweiterung entfernen (Menü → Erweiterungen → Erweiterung → Entfernen).
-  - `Download/cta-android-test.xpi` und die Screenshots der Testkarte löschen.
-  - Firefox Beta oder Nightly bei Bedarf deinstallieren.
-- Am Rechner:
-
-  ```powershell
-  Remove-Item -Recurse -Force dist/android-test, dist/android-test-signed, dist/targets/android-test
-  adb shell rm /sdcard/Download/cta-android-test.xpi   # nur bei der adb-Variante
-  ```
-
-- Das nicht gelistete Test-Add-on im AMO Developer Hub bleibt bestehen. Eine spätere Version
-  erhält eine höhere Versionsnummer.
-
-## 4. Checkliste
-
-Testgerät notieren: Hersteller und Modell, Android-Version, Firefox-Variante und Version.
-Ergebnis je Zeile: **OK / Fehler / nicht getestet**, bei Fehler eine kurze Beschreibung und ein
-Bildschirmfoto.
+Ergebnis je Schritt: **OK / Fehler / nicht getestet**. Bei einem Fehler eine kurze Beschreibung und
+ein Bildschirmfoto, **nie** mit sichtbarem Schlüssel.
 
 | Nr. | Schritt | Erwartung |
 |---|---|---|
-| G-0 | Firefox-Variante, Version und Android-Version notieren; ist „Erweiterung aus Datei installieren“ vorhanden? | Menüpunkt vorhanden (sonst Test abbrechen und melden) |
-| G-1 | Auf einer beliebigen Webseite: Menü (⋮) → Erweiterungen → „Compact TOTP Authenticator (Android-Test)“ | Ein Overlay öffnet sich; ohne Tresor erscheint die Einrichtung. Anzahl der Taps bis hier notieren |
-| G-2 | Einstellungen öffnen, Tresor mit einem Testpasswort einrichten, zum Beispiel `Geraetetest-2026-synthetisch` | Tresor angelegt, entsperrt |
-| G-3 | **Kamera:** QR-Bereich → „Mit Kamera scannen“ → Testkarte Code A abfotografieren (die Karte liegt auf einem zweiten Bildschirm oder ausgedruckt vor) | Die Kamera fragt erst jetzt nach der Berechtigung (Kamera-App); Vorschau wie auf der Karte; der Schlüssel ist maskiert |
-| G-4 | In der Vorschau „Schlüssel zeigen“, dann „Schlüssel verbergen“; danach „Konto hinzufügen“ | Erst jetzt erscheint das Konto in der Liste |
-| G-5 | **Screenshot:** Screenshot von Code B machen → „Bild auswählen“ → Screenshot wählen | Vorschau: SHA-256, 8 Stellen, 60 s. Zuerst „Abbrechen“ (nichts gespeichert), dann erneut wählen und hinzufügen |
-| G-6 | Einen `otpauth://`-Link aus der Testkarte (Text unten) einfügen → „Link lesen“ | Vorschau korrekt |
-| G-7 | Den Text `https://example.com` einfügen → „Link lesen“ | Fehlermeldung, keine Vorschau, nichts gespeichert |
-| G-8 | **Touch:** Overlay öffnen, auf eine Kontozeile tippen | Häkchen erscheint, „Code kopiert“ |
-| G-8a | **Langer Name:** Ein Konto mit sehr langem Namen anlegen (z. B. „Synthetische Organisation mit sehr langem Kontonamen für die Abteilung Rechnungswesen“), im Overlay lange auf die Zeile drücken | Die Zeile zeigt den vollen Namen; **kein** Kopieren (kein Häkchen, keine Android-Kopiervorschau). Ein normaler Tap danach kopiert |
-| G-8b | Einstellungen: Bereiche „QR-Code importieren“ (offen) und „Konto manuell hinzufügen“ (zu); im manuellen Bereich einen Namen tippen, Bereich zu- und wieder aufklappen | Eingabe bleibt erhalten; bei offener QR-Vorschau bleibt sie beim Zu- und Aufklappen erhalten |
-| G-9 | **Zwischenablage:** In die Adressleiste lange drücken → Einfügen | Eingefügt wird genau der angezeigte Code, ohne Leerzeichen |
-| G-10 | Schloss-Symbol im Overlay antippen, Overlay neu öffnen | Gesperrt; Entsperren nur mit Passwort |
-| G-11 | Falsches Passwort eingeben | Abgelehnt |
-| G-12 | **Drehung:** Gerät ins Querformat drehen (Overlay und Einstellungen) | Lesbar, keine waagerechte Scrollleiste; im Querformat zwei Spalten ab ausreichender Breite |
-| G-13 | **Hintergrund:** Auto-Sperre auf 1 Minute stellen, Firefox in den Hintergrund (Home), 2 Minuten warten, Overlay öffnen | Gesperrt |
-| G-14 | **Hintergrund kurz:** Auto-Sperre 15 Minuten, 30 Sekunden in eine andere App, zurück | Noch entsperrt |
-| G-15 | **Neustart:** Firefox in den Android-Einstellungen beenden („Beenden erzwingen“), neu öffnen, Overlay öffnen | Gesperrt; die Konten sind nach dem Entsperren vollständig |
-| G-16 | **PBKDF2-Zeit:** direkt nach G-15 das erste Entsperren mit der Stoppuhr messen (Tippen auf „Entsperren“ bis die Codes erscheinen) | Zeit notieren (erwartet etwa 0,5–3 s, je nach Gerät) |
-| G-17 | Sofort sperren und erneut entsperren, Zeit messen | Zeit notieren. Ist sie deutlich kürzer als G-16, ist das zu erwarten: Firefox hält die letzte Ableitung im Speicher; siehe Untersuchung K-cache |
-| G-18 | Falsches Passwort, Zeit messen | Zeit notieren (etwa wie G-16) |
-| G-19 | Einstellungen: Ziele (Knöpfe, Felder, Reiter) gut mit dem Finger treffbar; der Text ist bei großer Systemschrift lesbar | OK oder konkrete Stelle |
-| G-20 | **Aufräumen:** Erweiterung entfernen (Menü → Erweiterungen → Erweiterung → Entfernen), Testkarte löschen, ggf. Firefox Beta oder Nightly deinstallieren | Keine Testdaten bleiben zurück |
+| G-0 | Gerät (Hersteller, Modell), Android-Version, Firefox-Variante und -Version notieren (Einstellungen → Über Firefox) | Notiert; „Erweiterung aus Datei installieren“ war vorhanden |
+| G-1 | Eine beliebige Webseite öffnen → Menü (⋮) → Erweiterungen → „Compact TOTP Authenticator (Android-Test)“ | Overlay öffnet sich mit „Einrichten“. Anzahl der Taps notieren |
+| G-2 | Einstellungen öffnen, Tresor mit `Geraetetest-2026-synthetisch` einrichten | Tresor angelegt, entsperrt |
+| G-3 | **Kamera (Pflicht für 1.1):** Bereich „QR-Code importieren“ → „Mit Kamera scannen“ → die Kamera-App öffnet sich → Code A der Testkarte fotografieren → bestätigen | Eine Kamera-Berechtigung fragt höchstens die Kamera-App, erst jetzt. Vorschau: Name „CTA Test A (geraetetest@example.test)“, SHA-1, 6 Stellen, 30, Schlüssel maskiert, **noch nichts gespeichert** |
+| G-4 | In der Vorschau „Schlüssel zeigen“, dann „Schlüssel verbergen“, dann **„Abbrechen“** | Vorschau verschwindet, „Verworfen. Es wurde nichts gespeichert.“; kein neues Konto in der Liste |
+| G-5 | G-3 wiederholen und diesmal **„Konto hinzufügen“** | Konto „CTA Test A …“ erscheint in der Liste und im Overlay |
+| G-6 | **Bildschirmfoto:** Bildschirmfoto von Code B (Testkarte auf dem Gerät öffnen oder abfotografierte Karte anzeigen) → „Bild auswählen“ → das Bildschirmfoto wählen | Vorschau: SHA-256, 8 Stellen, 60; hinzufügen |
+| G-7 | Link A aus der Tabelle unten in das Feld „otpauth://-Link“ einfügen → „Link lesen“ | Vorschau korrekt; „Abbrechen“ (Konto A existiert schon) |
+| G-8 | `https://example.com` einfügen → „Link lesen“ | Fehlermeldung, keine Vorschau |
+| G-9 | **Touch:** Overlay öffnen, einmal auf „CTA Test A“ tippen | Sofort Häkchen und „Code kopiert“ |
+| G-10 | **Zwischenablage:** Adressleiste antippen → lange drücken → Einfügen. Mit dem Code im Overlay vergleichen | Eingefügt ist **genau** der angezeigte Code (6 Ziffern, ohne Leerzeichen) |
+| G-11 | **Langer Name:** manuell ein Konto „Synthetische Organisation mit sehr langem Kontonamen für die Abteilung Rechnungswesen“ mit dem Schlüssel `JBSWY3DPEHPK3PXP` anlegen (Bereich „Konto manuell hinzufügen“ aufklappen). Im Overlay lange auf diese Zeile drücken | Die Zeile zeigt den vollen Namen; **kein** Häkchen, keine Kopiervorschau von Android. Danach ein normaler Tap: kopiert |
+| G-12 | Im manuellen Bereich einen Namen tippen, Bereich zu- und wieder aufklappen; ebenso bei offener QR-Vorschau | Eingabe und Vorschau bleiben erhalten |
+| G-13 | **Schmaler Bildschirm:** Android-Einstellungen → Display → „Anzeigegröße“ und „Schriftgröße“ auf das Maximum → Overlay und CTA-Einstellungen öffnen | Keine waagerechte Scrollleiste, keine abgeschnittenen Knöpfe oder Beschriftungen; danach zurückstellen |
+| G-14 | **Drehung:** Gerät quer halten (Overlay und Einstellungen), dann wieder hoch | Lesbar; quer zwei Spalten, wenn breit genug |
+| G-15 | **Sprache:** Android-Systemsprache Deutsch (falls nicht schon), Overlay und Einstellungen ansehen | Deutsche Texte, nichts abgeschnitten |
+| G-16 | Schloss im Overlay antippen, Overlay neu öffnen; falsches Passwort | Gesperrt; das falsche Passwort wird abgelehnt |
+| G-17 | **Hintergrund lang:** Auto-Sperre 1 Minute → Home → 2 Minuten warten → Overlay | Gesperrt |
+| G-18 | **Hintergrund kurz:** Auto-Sperre 15 Minuten → 30 Sekunden andere App → zurück | Noch entsperrt |
+| G-19 | **Browser-Neustart:** Android-Einstellungen → Apps → Firefox Beta/Nightly → „Beenden erzwingen“ → neu öffnen → Overlay | Gesperrt; nach dem Entsperren sind alle Konten da |
+| G-20 | **PBKDF2-Zeit:** direkt nach G-19 das erste Entsperren stoppen (Tippen auf „Entsperren“ bis die Codes erscheinen); dann sperren und erneut entsperren; dann ein falsches Passwort | Drei Zeiten notieren. Erwartet: das erste und das falsche etwa gleich lang (0,5–3 s), das zweite deutlich kürzer (Firefox-Zwischenspeicher, siehe UNLOCK-TIMING.md) |
 
-**Links zum Einfügen (synthetisch, gleiche Codes wie auf der Testkarte):**
+**Links zum Einfügen (synthetisch, wie Testkarte):**
 
 ```text
 otpauth://totp/CTA%20Test%20A:geraetetest%40example.test?secret=INKECLKTLFHFISCFKREUGLKEIVLESQ2FFVAQ&issuer=CTA%20Test%20A
 otpauth://totp/CTA%20Test%20B:geraetetest?secret=INKECLKTLFHFISCFKREUGLKEIVLESQ2FFVBA&issuer=CTA%20Test%20B&algorithm=SHA256&digits=8&period=60
 ```
 
-## 5. Rückmeldung
+## E. Rückmeldung (bitte genau diese Angaben)
 
-- Die Tabelle mit den Ergebnissen, die Gerätedaten, die Zeiten aus G-16 bis G-18 und die Anzahl
-  der Taps aus G-1.
-- Bildschirmfotos nur mit synthetischen Daten.
-- Keine Bildschirmfotos mit sichtbarem Schlüssel aus G-4.
+1. **Inhalt von `dist\android-test-protokoll.txt`:** Commit, Hashes, Version und Kontrollen.
+   Die Datei enthält keine Zugangsdaten.
+2. **Gerät und Software aus G-0:** Hersteller und Modell, Android-Version, Firefox-Variante und
+   -Version.
+3. **Die Tabelle G-0 bis G-20**, mit OK / Fehler / nicht getestet und einer Kurzbeschreibung bei
+   Fehlern.
+4. **Messwerte:**
+   - Taps aus G-1;
+   - drei Zeiten aus G-20 in Sekunden;
+   - der eingefügte Text aus G-10 im Vergleich zum angezeigten Code; die synthetischen Codes darf
+     man nennen.
+5. **Kamera-Ablauf (G-3):**
+   - Welche App öffnete sich?
+   - Kam eine Berechtigungsabfrage, und von wem: Firefox oder Kamera-App?
+   - Wie viele Schritte waren es bis zur Vorschau?
+6. **Bildschirmfotos** (nur synthetische Daten, kein sichtbarer Schlüssel):
+   - die Vorschau aus G-3;
+   - G-11 mit langem Druck;
+   - G-13 schmal;
+   - G-14 quer.
+7. **Auffälligkeiten:** Fehlermeldungen im Wortlaut, Abstürze, unerwartete Dialoge, und die
+   Ausgabe von `web-ext sign` bei Problemen, ohne Zugangsdaten.
+
+## F. Aufräumen
+
+**Am Gerät:**
+- Erweiterung entfernen: Menü → Erweiterungen → Erweiterung → Entfernen.
+- Die Bildschirmfotos der Testkarte und `Download/cta-android-test.xpi` löschen.
+- Firefox Beta oder Nightly bei Bedarf deinstallieren.
+- Anzeigegröße, Schriftgröße und Sprache zurückstellen.
+
+**Am Rechner:**
+
+```powershell
+Set-Location C:\Workspace\compact-totp-authenticator
+Copy-Item dist/android-test-protokoll.txt "$env:USERPROFILE\Documents\cta-android-test-protokoll.txt"
+Remove-Item -Recurse -Force dist/android-test, dist/android-test-signed, dist/targets/android-test -ErrorAction SilentlyContinue
+Remove-Item dist/android-test-protokoll.txt -ErrorAction SilentlyContinue
+```
+
+**Bei der adb-Variante zusätzlich:**
+
+```powershell
+adb shell rm /sdcard/Download/cta-android-test.xpi
+```
+
+Das nicht gelistete Test-Add-on im AMO Developer Hub bleibt bestehen. Es ist nicht öffentlich, und
+ein Löschen ist nicht nötig.

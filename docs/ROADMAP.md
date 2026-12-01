@@ -38,17 +38,18 @@ Proposal: [ANDROID-MOBILE-UI-QR.md](ANDROID-MOBILE-UI-QR.md). Status as of 2026-
 | # | Sub-item | Status |
 |---|---|---|
 | R1.1-a | Installation and smoke prototype on the emulator (install, setup, account, TOTP, lock/unlock) | implemented and tested on the emulator: gate PASS, latest run 46506261807 with 19 PASS (smoke, mobile UI, QR, overlay touch). Firefox for Android 160.0.1, Android 14. Clipboard value not read (NOT_TESTED). CI stays informational |
-| R1.1-b | Shared cryptographic core, vault format and security architecture unchanged | constraint; held: one PBKDF2 600,000 per unlock (K-derive, D-derive); nothing decrypted is stored after a lock (K-store). Browser-side PBKDF2 result cache measured on Android and desktop; a restart empties it (docs/evidence/1.1-b3/UNLOCK-TIMING.md). Owner decision open |
+| R1.1-b | Shared cryptographic core, vault format and security architecture unchanged | constraint; held: one PBKDF2 600,000 per unlock (K-derive, D-derive); nothing decrypted is stored after a lock (K-store). Browser-side PBKDF2 result cache documented in SECURITY.md §11.5/§11.7 and docs/evidence/1.1-b3/UNLOCK-TIMING.md; investigation closed (owner decision 2026-12-01), no crypto, salt or format change |
 | R1.1-c | Desktop Firefox UI unchanged | constraint; no UI change so far |
 | R1.1-d | Measure the real launch path (interactions until a TOTP code is visible) | measured on the emulator: 3 taps from a web page to visible codes (unlocked), 1 more tap copies (A-launch, A-touch). Real device: acceptance pending |
 | R1.1-e | Mozilla mobile extension UX recommendations followed | planned (proposal section 2) |
 | R1.1-f | Permissions and browser API limits identified | partly tested: test automation needs geckodriver `--allow-system-access` (automation only). Rest proposed (proposal section 5); emulator checks planned |
-| R1.1-g | QR scan with the device camera; camera only after the user starts scanning | implemented (camera capture file input); tested on the emulator with an in-memory image. The real camera app needs real-device acceptance. Live camera: separate prototype (owner decision) |
+| R1.1-g | **Mandatory for 1.1:** camera-based QR import. The user opens the phone camera, captures the QR code, it is decoded offline, the account is reviewed and the import confirmed; the camera is used only after the user starts it | implemented as camera capture (native camera app via the capture file input); tested on the emulator with an in-memory image. **Real-device verification pending** (device test G-3 to G-5). Camera capture is the supported route for 1.1 |
+| R1.1-g2 | Live camera QR scanner (getUserMedia) | under investigation: implement and test for 1.1 only if it works reliably in Firefox for Android without security compromises or unjustified permissions; otherwise document the technical limitation (camera capture stays the 1.1 route) |
 | R1.1-h | QR import from an existing image or screenshot | implemented and tested on the emulator (Q-image, Q-reject) |
 | R1.1-i | Manual secret entry kept; paste an `otpauth://` URI | implemented and tested (Q-uri, unit tests); manual entry unchanged |
 | R1.1-j | Offline decoding; QR images and plaintext secrets never logged, uploaded or persisted | implemented: pinned jsQR, no network; tested (Q-storage, Q-nolog, unit tests) |
 | R1.1-k | Validated preview before writing to the encrypted vault | implemented and tested (Q-image, Q-confirm, Q-cancel) |
-| R1.1-l | Emulator regression tests and real-device acceptance | emulator regression tests: gate PASS, 28 PASS (run 46531039396). German device checklist with a verified PowerShell guide and the android-test build target prepared (docs/acceptance/ANDROID-GERAETETEST.md); signing by the owner pending |
+| R1.1-l | Emulator regression tests and real-device acceptance | emulator regression tests: gate PASS, 28 PASS. Signing and device-test guide ready for the owner (docs/acceptance/ANDROID-GERAETETEST.md: build, checks, checksums, unlisted signing by the owner, signed-XPI verification against the unsigned build, installation, 21 device steps, clean-up). Waiting for the owner's signing and device results |
 | R1.6-a | Compact mobile account list, touch targets of at least 48 dp, one-tap copy | implemented and tested on the emulator (M-popup, M-height, M-longname, A-longpress); visually approved 2026-11-30 with refinements, which are implemented: long press shows the full name without copying |
 | R1.6-b | Portrait and landscape | implemented and tested on the emulator (M-landscape) |
 | R1.6-c | Mobile-friendly settings and unlock | implemented and tested: responsive options page with "Import QR code" (open) and "Add account manually" (collapsed) sections (Q-sections, Q-preview-kept), account blocks for long names (M-table), German labels (M-german-narrow at 414 px; 320 px not settable on the emulator) |
@@ -87,7 +88,7 @@ permission, privacy and threat-model approval before implementation.
 
 | # | Requirement | Related |
 |---|---|---|
-| R4.1 | QR-code import | Android QR provisioning is pulled forward into 1.1 (R1.1-g to R1.1-k, #56); desktop QR import stays here unless the owner decides otherwise |
+| R4.1 | QR-code import | **Desktop QR import only** stays in 1.4. Android QR import (camera capture, image or screenshot, otpauth link) is mandatory in 1.1 (R1.1-g to R1.1-k, #56) |
 | R4.2 | Additional authenticator import formats | – |
 | R4.3 | Additional export formats | – |
 | R4.4 | Backup reminders | – |

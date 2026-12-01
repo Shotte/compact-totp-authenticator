@@ -1,5 +1,13 @@
 # 1.1-B3 – Android unlock timing investigation
 
+**Status: closed (owner decision 2026-12-01).** The behaviour is documented in SECURITY.md §11.5 and
+§11.7. There are no changes to crypto, salt handling or the vault format. The investigation
+reopens only on new evidence.
+
+**Note:** SECURITY.md §11.7 already analysed the same cache for desktop Firefox in the 1.0 review
+(C2-9, C2-10, `test/auth-invariant.test.mjs`, NSS `PBECache` source references). This
+investigation repeats it for Firefox for Android and Firefox ESR and agrees with it.
+
 Question (owner, 2026-11-30): why does a successful unlock take 8–44 ms on the Android emulator
 while a direct PBKDF2-SHA-256 with 600,000 iterations takes about 0.9–1.6 s? Does the unlock run
 the real derivation?
@@ -79,7 +87,7 @@ Desktop CI derives about 10 times faster than the emulator; the ratios are the s
 - Every attempt runs exactly one PBKDF2-SHA-256 with 600,000 iterations and a 16-byte salt.
 - A repeated derivation with identical inputs returns in 0–20 ms. New inputs always cost the
   full time.
-- Desktop: **a real browser restart empties the cache.** The first unlock after a restart pays the
+- Desktop: **after a real browser restart nothing is served from the cache** (invalidation observed; no claim about memory being overwritten). The first unlock after a restart pays the
   full cost, and so does any input derived before the restart.
 - Desktop: no entry was lost after 32 other derivations or after 60 s. The capacity is therefore
   above 32, and no time limit shows within 60 s.
@@ -88,8 +96,8 @@ Desktop CI derives about 10 times faster than the emulator; the ratios are the s
 - Nothing decrypted or key-like is stored by CTA after a lock.
 
 ### Inferred, not verified
-- The cache is the PBKDF2 result cache of NSS, Firefox's crypto library. The NSS source was not
-  checked.
+- The cache is the PBKDF2 result cache of NSS (`PBECache` in `lib/softoken/lowpbe.c`). This is
+  strong evidence from the source references in SECURITY.md §11.7, not executed or verified here.
 - Its exact capacity and eviction rule are unknown beyond the measurements above.
 - A real restart on Android is not measured. It is expected to behave like desktop (shared
   crypto library) and is part of the device checklist (G-15 to G-18).
@@ -114,7 +122,7 @@ Desktop CI derives about 10 times faster than the emulator; the ratios are the s
 | Guessing passwords through the UI or messages | Not accelerated: each new guess pays the full PBKDF2 cost. Only a repeated identical guess is fast, and it gives no new information |
 | Offline attack on the stored vault | Unchanged (600,000 iterations, the vault holds only ciphertext) |
 | CTA's lock rule ("lock wipes the session key") | Fulfilled for CTA's own state (K-store). **But after a lock, the browser process may still hold the derived key material of recently used passwords in its crypto cache until the process ends.** An attacker who can read the memory of the running browser could recover it. Such an attacker could usually also capture the password while it is typed |
-| Desktop Firefox | Measured: the same behaviour (ESR 153.8.0); a real restart empties the cache |
+| Desktop Firefox | Measured: the same behaviour (ESR 153.8.0). After a real restart nothing is served from the cache (invalidation observed); whether the old process memory was overwritten is not known and not claimed |
 
 **Not verified on the emulator:**
 - A real Firefox restart: a temporarily installed extension disappears on restart.
@@ -131,5 +139,5 @@ Desktop CI derives about 10 times faster than the emulator; the ratios are the s
    The next unlock then always derives anew. The old cache entry stays in memory until the process
    ends, so the gain is small. It costs one more full derivation per unlock and an extra write.
    Not recommended without further analysis.
-3. ~~Measure desktop Firefox first~~: done (run 46524359985). Same behaviour, and a restart empties
+3. ~~Measure desktop Firefox first~~: done (run 46524359985). Same behaviour; after a restart nothing is served from
    the cache.
