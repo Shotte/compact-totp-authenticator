@@ -135,3 +135,62 @@ licence notice, AMO source notes.
    idle; the time limit is ≤ 25 s.
 7. Unchanged: no new permission, no CSP change, offline, masked preview and explicit confirmation;
    Android emulator gate PASS on 160 and 162 Beta; desktop CI green.
+
+## 6. Real-device result and integration (2026-12-01/02)
+
+**Owner's original JPEG** (S24 Ultra photo of code A): 6,265,216 bytes, EXIF orientation 6, bitmap
+3000 × 4000. QR Pixel Check on the device gave:
+
+| Environment | Pixels after downscale to 1200 × 1600 | jsQR (whole + 35 search attempts) | ZXing (whole) |
+|---|---|---|---|
+| Claude Android WebView (Chromium 157) | min/mean/max 2/132/252, no transparency | not found (6.8–7.0 s) | **found** code A, SHA-1/6/30, 11–27 ms, on all three paths |
+| Firefox Beta 162 | 1/132/254, no transparency | not found (10–11 s) | **not found** (22–24 ms) on all three paths |
+
+The same device's PNG test card decodes in Firefox Beta. ZXing finds A and jsQR, with the search,
+finds B. Firefox reported a transparent share of 0.121 for that PNG. The owner's copy is
+111,880 bytes; the repository card (110,382 bytes) gives 0 on desktop Firefox. Open: is this an
+alpha channel in the file, or an incompletely drawn bitmap?
+
+**Confirmed on desktop Firefox 161:** `drawImage` scaling ignores `imageSmoothingQuality` and
+`imageSmoothingEnabled`. "low", "high" and "nearest" give identical pixel hashes; JavaScript area
+averaging differs.
+
+**Hypothesis, not yet confirmed on the device:** the first divergence between Firefox and Chromium
+is the downscale (`drawImage`). Chromium filters it; Firefox samples coarsely, which on a photo of
+a screen leaves the code unreadable. Not reproduced locally with a synthetic monitor photo: desktop
+Firefox decodes it with `drawImage` as well.
+
+**Correction prepared (`63b3ac0`, experimental):**
+- `decodeQrFile` draws the bitmap once at its own size; no canvas scaling.
+- Each attempt is cut and area-averaged in JavaScript (`shrinkLuminance`), so every browser gets
+  the same pixels.
+- QR Pixel Check version 3 runs this pipeline ("neueCtaPipeline") together with file variants:
+  - EXIF orientation not applied;
+  - lossless PNG;
+  - orientation-normalised JPEG;
+  - full-resolution windows;
+  - pixel hashes and sharpness.
+- The owner runs it on the same JPEG in Firefox Beta and in the WebView, to find the first point of
+  divergence and to show the correction.
+
+**ZXing integration (owner approval of 2026-12-01; experimental until the JPEG discrepancy is
+explained):**
+- `src/vendor/zxing/zxing.min.js`, unchanged from the verified tarball and pinned. Licences in
+  THIRD-PARTY.md.
+- jsQR is removed.
+- The search gains one attempt: the whole picture at half resolution. ZXing misses some sharp
+  high-version codes (v10–v15) at full size; long labels: 290 of 300 found through the full search.
+  This is a residual limitation.
+- Unit tests: 298/298. web-ext lint: 0 errors, 0 warnings. Release check: 29/29.
+
+**Firefox for Android extension context:** gate PASS with 41 PASS, 0 FAIL on 160.0.1 (run
+46765116251) and 162.0b4 Beta (run 46765144837). Q-image, R-pick-png/jpeg/shot, P-entry, P-repeat,
+P-image, S-capture and Q-nolog pass.
+
+**Desktop:** CI 46765116257 success. It covers Firefox release, ESR 140 and ESR latest, Chrome and
+Edge, the screen region on all three, and unit tests on three operating systems.
+
+**Not tested:**
+- the owner's JPEG in the extension (the next device build needs approval);
+- P-photo in the emulator;
+- decode latency on the device.
