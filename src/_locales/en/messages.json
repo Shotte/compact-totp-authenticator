@@ -1156,5 +1156,34 @@
   },
   "scanMethodAndroidNote": {
     "message": "On Android, “Scan QR code” always shows the choice first, so no camera or file picker opens before you pick a method."
+  },
+  "reason_duplicate": {
+    "message": "this account is already stored (same key, algorithm, digits and period); no new entry was added"
+  },
+  "qrDuplicate": {
+    "message": "This account is already stored as “$NAME$”. No second entry will be added.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "scanCaptureReading": {
+    "message": "Reading the selection…"
+  },
+  "scanScreenCapturing": {
+    "message": "Capturing the web page again…"
+  },
+  "scanScreenNoSource": {
+    "message": "For a screen region, open CTA on the web page with the QR code: menu (⋮) → Extensions → CTA → “Scan QR code” → “Capture a screen region”."
+  },
+  "scanScreenSourceLost": {
+    "message": "The web page cannot be captured again (it changed or was closed). Open CTA there again from the menu."
+  },
+  "scanBackToPage": {
+    "message": "Go to the web page"
+  },
+  "scanCapScreenRecapture": {
+    "message": "captures the web page you opened CTA on again"
   }
 }

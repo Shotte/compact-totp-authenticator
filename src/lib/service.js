@@ -5,6 +5,7 @@
 // storage.session holds only the non-extractable key, its key generation and deadlines.
 import { newSession, checkSession, touch } from "./session-policy.js";
 import { totp } from "./totp.js";
+import { MAX_URI_LENGTH } from "./otpauth.js";
 import { decodeBase32 } from "./base32.js";
 import * as acc from "./accounts.js";
 import { planImport, MAX_IMPORT_BYTES, MAX_IMPORT_ENTRIES } from "./legacy.js";
@@ -394,6 +395,14 @@ export function createService({ session, local, alarms, now = Date.now,
       return { revision, accounts: accounts.map(acc.publicView) };
     },
 
+    // QR preview: is this TOTP configuration already stored? Answers with the stored name only.
+    async findAccount({ account }) {
+      const ctx = await requireSession();
+      const { accounts } = await readVault(ctx);
+      await recheck(ctx);
+      return { name: acc.findDuplicate(accounts, account)?.name ?? null };
+    },
+
     // warnings: ["short-secret"] for a weak but valid secret (shared policy, accounts.js).
     async addAccount({ account, revision }) {
       const r = await mutate(revision, (list) => acc.addAccount(list, account, randomId()));
@@ -646,6 +655,11 @@ export function createService({ session, local, alarms, now = Date.now,
     restore: (m) => ({ password: str(m.password), confirmed: m.confirmed === true }),
     changePassword: (m) => ({ current: str(m.current), next: str(m.next), confirm: str(m.confirm), discardPrevious: m.discardPrevious === true }),
     addAccount: (m) => ({ account: m.account, revision: rev(m) }),
+    findAccount: (m) => {
+      const a = m.account;
+      if (!a || typeof a !== "object" || typeof a.secret !== "string" || a.secret.length > MAX_URI_LENGTH) throw new acc.InputError("secret-format");
+      return { account: { secret: a.secret, algorithm: a.algorithm, digits: a.digits, period: a.period } };
+    },
     updateAccount: (m) => ({ id: id(m), patch: m.patch, revision: rev(m) }),
     deleteAccount: (m) => ({ id: id(m), revision: rev(m) }),
     moveAccount: (m) => ({ id: id(m), toIndex: m.toIndex, revision: rev(m) }),

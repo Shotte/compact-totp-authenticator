@@ -95,5 +95,64 @@ export async function screenScanCheck(h) {
     overlay.width > 0 && preview.preview && preview.name === "Screen Scan (android@example.test)" && preview.masked && preview.overlayHidden && preview.imageGone,
     { capture: { width: overlay.width, height: overlay.height }, preview });
   await evalIn(page, `Promise.resolve(document.getElementById("qrCancel").click()).then(() => true)`).catch(() => {});
+  await repeatChecks({ ...h, page });
   await evalIn(ctx, `browser.storage.local.get("settings").then(({ settings }) => browser.storage.local.set({ settings: { ...(settings ?? {}), scanMethod: "auto" } })).then(() => true)`).catch(() => {});
+}
+
+// Device test 1.0.0.4 (findings A, B and duplicates): another screen region from the options page
+// without the web page's menu; a selection without a code answers inside the capture view; the same
+// code scanned again is shown as already stored and is not added twice; an options page without a
+// web page explains the way instead of capturing anything.
+async function repeatChecks({ call, evalIn, record, sleep, shot, BASE, page, screenSecret }) {
+  const waitFor = async (ctxId, expr, n = 60) => { for (let i = 0; i < n; i++) { const v = await evalIn(ctxId, `Promise.resolve(${expr})`).catch(() => null); if (v) return v; await sleep(250); } return null; };
+  const overlayUp = `!document.getElementById("captureOverlay").hidden && document.getElementById("captureImage").naturalWidth > 0`;
+  const count = () => evalIn(page, `browser.runtime.sendMessage({ cmd: "listAccounts" }).then((r) => r.result.accounts.filter((a) => a.name === "Screen Scan (android@example.test)").length)`);
+  const recapture = async () => { await evalIn(page, `Promise.resolve(document.getElementById("qrScreen").click()).then(() => true)`); return waitFor(page, overlayUp); };
+  const card = await evalIn(page, `Promise.resolve({ visible: !document.getElementById("qrScreen").hidden && document.getElementById("qrScreen").offsetParent !== null, state: document.getElementById("qrScreenState").textContent })`);
+  const again = await recapture();
+  shot("screen-scan-recapture");
+  const back = await evalIn(page, `Promise.resolve({ visible: document.visibilityState, status: document.getElementById("qrStatus").textContent })`).catch(() => ({}));
+  record("S-recapture", "options page on Android keeps \"Capture a screen region\"; it captures the same web page again (its activeTab grant), returns to the options page and shows the capture view",
+    card.visible && !!again && back.visible === "visible", { card, overlay: !!again, page: back });
+  if (!again) return;
+  // S-miss: a selection on the white area below the code, then "Scan selection".
+  const miss = await evalIn(page, `(async () => { const img = document.getElementById("captureImage"), $ = (id) => document.getElementById(id), r = img.getBoundingClientRect();
+    const at = (fx, fy) => ({ bubbles: true, cancelable: true, pointerId: 1, pointerType: "touch", isPrimary: true, clientX: r.left + fx * r.width, clientY: r.top + fy * r.height });
+    img.dispatchEvent(new PointerEvent("pointerdown", at(.15, .75))); window.dispatchEvent(new PointerEvent("pointermove", at(.6, .95))); window.dispatchEvent(new PointerEvent("pointerup", at(.6, .95)));
+    $("captureScan").click();
+    for (let i = 0; i < 40 && $("captureStatus").dataset.kind !== "error"; i++) await new Promise((res) => setTimeout(res, 250));
+    const s = $("captureStatus"), b = s.getBoundingClientRect(), top = document.elementFromPoint(b.left + 4, b.top + 4);
+    return { kind: s.dataset.kind ?? null, text: s.textContent, visible: top === s || s.contains(top), overlayOpen: !$("captureOverlay").hidden, scanUsable: !$("captureWhole").disabled }; })()`);
+  shot("screen-scan-miss");
+  record("S-miss", "a selection without a code answers inside the capture view (\"no QR code in the selection\"), the view stays open and usable",
+    miss.kind === "error" && /QR/.test(miss.text) && miss.visible && miss.overlayOpen && miss.scanUsable, miss);
+  // Scan the whole capture, add the account; then capture again: the preview says it is stored.
+  const n0 = await count();
+  await evalIn(page, `Promise.resolve(document.getElementById("captureWhole").click()).then(() => true)`);
+  await waitFor(page, `!document.getElementById("qrPreview").hidden`);
+  const fresh = await evalIn(page, `Promise.resolve({ duplicate: !document.getElementById("qrDuplicate").hidden, addEnabled: !document.getElementById("qrAdd").disabled })`);
+  await evalIn(page, `Promise.resolve(document.getElementById("qrAdd").click()).then(() => true)`);
+  await waitFor(page, `document.getElementById("qrPreview").hidden`);
+  const n1 = await count();
+  const third = await recapture();
+  if (third) await evalIn(page, `Promise.resolve(document.getElementById("captureWhole").click()).then(() => true)`);
+  const dup = third ? await waitFor(page, `!document.getElementById("qrPreview").hidden && !document.getElementById("qrDuplicate").hidden && { text: document.getElementById("qrDuplicate").textContent, addDisabled: document.getElementById("qrAdd").disabled }`) : null;
+  shot("screen-scan-duplicate");
+  // A click on the (disabled) button and a direct save attempt with the same configuration: nothing written.
+  await evalIn(page, `Promise.resolve(document.getElementById("qrAdd").click()).then(() => true)`).catch(() => {});
+  const direct = await evalIn(page, `browser.runtime.sendMessage({ cmd: "listAccounts" }).then((l) => browser.runtime.sendMessage({ cmd: "addAccount", revision: l.result.revision, account: { name: "Screen Scan again", secret: ${JSON.stringify(screenSecret)} } })).then((r) => r.ok ? "stored" : r.reason ?? r.error)`).catch((e) => e.message);
+  const n2 = await count();
+  record("S-duplicate", "the same code scanned again: the preview says it is already stored (by name, no secret) and \"Add account\" is off; no second entry, not even by a direct save",
+    !fresh.duplicate && fresh.addEnabled && n1 === n0 + 1 && !!dup && dup.addDisabled && /Screen Scan/.test(dup.text) && n2 === n1, { before: n0, afterAdd: n1, afterRepeat: n2, firstPreview: fresh, duplicatePreview: dup, directSave: direct });
+  await evalIn(page, `Promise.resolve(document.getElementById("qrCancel").click()).then(() => true)`).catch(() => {});
+  // S-nosource: an options page that was not opened from a web page; nothing is captured.
+  const lone = (await call("browsingContext.create", { type: "tab" })).context;
+  await call("browsingContext.navigate", { context: lone, url: BASE + "options/options.html", wait: "complete" });
+  await waitFor(lone, `document.body.dataset.state === "unlocked"`);
+  await evalIn(lone, `Promise.resolve(document.getElementById("qrScreen").click()).then(() => true)`);
+  const ns = await waitFor(lone, `document.getElementById("qrStatus").dataset.kind === "error" && { text: document.getElementById("qrStatus").textContent, overlay: !document.getElementById("captureOverlay").hidden }`, 40);
+  shot("screen-scan-nosource");
+  record("S-nosource", "options page without a source web page: \"Capture a screen region\" explains how to start it on the web page; nothing is captured",
+    !!ns && !ns.overlay && /web page|Webseite/.test(ns.text), ns ?? {});
+  await call("browsingContext.close", { context: lone }).catch(() => {});
 }

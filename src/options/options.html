@@ -105,7 +105,7 @@
           </dialog>
           <div id="captureOverlay" hidden>
             <div class="capture-bar">
-              <span id="captureHint" data-i18n="scanCaptureHint"></span><span id="captureHintTouch" data-i18n="scanCaptureHintTouch"></span>
+              <span id="captureHint" data-i18n="scanCaptureHint"></span><span id="captureHintTouch" data-i18n="scanCaptureHintTouch"></span><span id="captureStatus" class="status" role="status" aria-live="polite"></span>
               <button type="button" id="captureScan" class="primary" data-i18n="scanCaptureScan" disabled></button>
               <button type="button" id="captureWhole" data-i18n="scanCaptureWhole"></button>
               <button type="button" id="captureCancel" data-i18n="cancel"></button>
@@ -116,6 +116,7 @@
             <input id="qrUri" type="text" inputmode="url" autocomplete="off" spellcheck="false" maxlength="2048" placeholder="otpauth://totp/…"></label>
           <div class="actions"><button type="button" id="qrRead" data-i18n="qrRead"></button></div>
           <p id="qrStatus" class="status" role="status"></p>
+          <div class="actions" id="scanBackRow" hidden><button type="button" id="scanBackToPage" data-i18n="scanBackToPage"></button></div>
           <div id="qrPreview" class="notice" hidden>
             <h3 data-i18n="qrPreviewTitle"></h3>
             <label class="qr-uri"><span data-i18n="fieldName"></span><input id="qrName" maxlength="100"></label>
@@ -128,6 +129,7 @@
               <dt data-i18n="fieldSecret"></dt><dd><span id="qrSecretValue" class="mono"></span></dd>
             </dl>
             <p id="qrWeak" class="note" data-i18n="secretWeak" hidden></p>
+            <p id="qrDuplicate" class="note" role="status" hidden></p>
             <div class="actions">
               <button type="button" id="qrToggleSecret" aria-pressed="false" data-i18n="qrShowSecret"></button>
               <button type="button" id="qrAdd" class="primary" data-i18n="qrAdd"></button>

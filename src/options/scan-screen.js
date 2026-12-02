@@ -7,17 +7,22 @@
 // fingers pan and pinch-zoom the captured image (never the web page: only captured pixels are
 // there); a second finger cancels an unfinished selection and restores the previous one.
 // "Reset view" returns to the fitted view. On Android the capture is fitted to the free area.
-import { findQr } from "../lib/qr.js";
+import { luminance, decodeQrPixels, searchQr, selectionAttempts, qrAttempts } from "../lib/qr.js";
 import { selectionToImage, pinchView } from "../lib/scan.js";
 
 const $ = (id) => document.getElementById(id);
 
 // Resolves with the decoded text, or null when the user cancels.
 // onMiss(): called when a selection holds no QR code (the overlay stays for another try).
-export function runScreenScan({ image, read, onMiss }) {
+// t(key): localized text. Every scan click shows its result in the capture view itself (device test
+// 1.0.0.4: a miss was only reported on the page below the full-screen view and looked ignored).
+export function runScreenScan({ image, read, onMiss, t = (k) => k }) {
   return new Promise((resolve) => {
     const overlay = $("captureOverlay"), stage = $("captureStage"), viewEl = $("captureView"), img = $("captureImage"), box = $("captureSelection");
-    const scanBtn = $("captureScan"), resetBtn = $("captureReset"), android = document.documentElement.dataset.platform === "android";
+    const scanBtn = $("captureScan"), wholeBtn = $("captureWhole"), resetBtn = $("captureReset"), note = $("captureStatus");
+    const android = document.documentElement.dataset.platform === "android";
+    let busy = false, done = false;
+    const say = (key, kind) => { note.textContent = key ? t(key) : ""; if (kind) note.dataset.kind = kind; else delete note.dataset.kind; };
     const natural = () => ({ width: img.naturalWidth, height: img.naturalHeight });
     let sel = null, start = null, before = null; // selection in capture pixels; drag start; selection before this drag
     let view = null, home = null, gesture = null; // { s, x, y } in stage coordinates; two-finger gesture state
@@ -34,7 +39,7 @@ export function runScreenScan({ image, read, onMiss }) {
       const x = Math.min(sel.x, sel.x + sel.width), y = Math.min(sel.y, sel.y + sel.height);
       Object.assign(box.style, { left: `${x * k}px`, top: `${y * k}px`, width: `${Math.abs(sel.width) * k}px`, height: `${Math.abs(sel.height) * k}px`, borderWidth: `${2 / (view?.s ?? 1)}px` });
       box.hidden = false;
-      scanBtn.disabled = !region();
+      scanBtn.disabled = busy || !region();
     };
     const applyView = () => {
       viewEl.style.transform = view && home ? `translate(${view.x - home.x}px, ${view.y - home.y}px) scale(${view.s})` : "";
@@ -54,20 +59,36 @@ export function runScreenScan({ image, read, onMiss }) {
     };
     const bounds = () => ({ stage: { width: stage.clientWidth, height: stage.clientHeight }, image: { width: img.clientWidth, height: img.clientHeight } });
 
+    // Capture pixels of the region (the whole capture without one), as luminance. A selection is read
+    // with the selection ladder, the whole capture like a picked image (qrAttempts). A very small
+    // selection is also tried enlarged (nearest neighbour), as before.
     const decode = (r0) => {
       const r = r0 ?? { x: 0, y: 0, width: img.naturalWidth, height: img.naturalHeight };
-      const up = Math.max(1, Math.min(3, Math.floor(400 / Math.max(r.width, r.height)))); // small QR codes: upscale for the decoder
-      const canvas = new OffscreenCanvas(r.width * up, r.height * up);
+      const canvas = new OffscreenCanvas(r.width, r.height);
       const ctx = canvas.getContext("2d", { willReadFrequently: true });
-      ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(img, r.x, r.y, r.width, r.height, 0, 0, canvas.width, canvas.height);
-      const data = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      const text = findQr(read, data.data, canvas.width, canvas.height); // the whole capture may show several codes
-      data.data.fill(0);
-      canvas.width = canvas.height = 1;
-      return text;
+      ctx.drawImage(img, r.x, r.y, r.width, r.height, 0, 0, r.width, r.height);
+      const data = ctx.getImageData(0, 0, r.width, r.height);
+      const lum = luminance(data.data);
+      try {
+        let text = searchQr(read, lum, r.width, r.height, r0 ? selectionAttempts(r.width, r.height) : qrAttempts(r.width, r.height));
+        const up = Math.min(3, Math.floor(400 / Math.max(r.width, r.height)));
+        if (!text && r0 && up > 1) {
+          const big = new OffscreenCanvas(r.width * up, r.height * up), bctx = big.getContext("2d", { willReadFrequently: true });
+          bctx.imageSmoothingEnabled = false;
+          bctx.drawImage(img, r.x, r.y, r.width, r.height, 0, 0, big.width, big.height);
+          const bd = bctx.getImageData(0, 0, big.width, big.height);
+          text = decodeQrPixels(read, bd.data, big.width, big.height);
+          bd.data.fill(0);
+          big.width = big.height = 1;
+        }
+        return text;
+      } finally { data.data.fill(0); lum.fill(0); canvas.width = canvas.height = 1; }
     };
     const finish = (text) => {
+      if (done) return;
+      done = true;
+      say(null);
+      wholeBtn.disabled = false; scanBtn.disabled = true; // the next capture starts clean
       overlay.hidden = true;
       img.removeAttribute("src"); // the capture leaves the page
       img.removeAttribute("style");
@@ -83,7 +104,23 @@ export function runScreenScan({ image, read, onMiss }) {
       scanBtn.onclick = $("captureWhole").onclick = $("captureCancel").onclick = resetBtn.onclick = img.onload = null;
       resolve(text);
     };
-    const attempt = (r) => { const text = decode(r); if (text) finish(text); else onMiss?.(); };
+    // One scan at a time; the click always shows "reading", then the preview or the miss message.
+    const attempt = async (r) => {
+      if (busy || done) return;
+      busy = true;
+      scanBtn.disabled = wholeBtn.disabled = true;
+      say("scanCaptureReading", "progress");
+      await new Promise((res) => requestAnimationFrame(() => setTimeout(res, 0))); // paint the state first
+      let text = null;
+      try { text = decode(r); } catch { text = null; }
+      busy = false;
+      if (done) return;
+      wholeBtn.disabled = false;
+      draw();
+      if (text) { finish(text); return; }
+      say("scanNoQrInSelection", "error");
+      onMiss?.();
+    };
 
     const onDown = (ev) => {
       if (ev.target.closest("button")) return; // "Reset view" is a button on the stage

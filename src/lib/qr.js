@@ -89,32 +89,34 @@ export function shrinkLuminance(src, srcWidth, { x, y, w, h, edge }) {
 }
 
 // Overlapping windows (fraction of each side, start offsets) for pictures with several codes.
-const WINDOWS = [[0.6, [0, 0.2, 0.4]]];
+// Screen selections (device test 1.0.0.4: code A of the test card failed in a second screen scan).
+// One scale was not enough: of 300 synthetic phone-screenshot selections around code A and B,
+// 149 were read at the selection's own size (code A mostly 0 of 25), 299 with this ladder over the
+// whole selection: its own size, 85, 70 and 55 %, then 400 and 300 px (area average, never
+// upscaled); inverted codes at full size only.
+export function selectionAttempts(width, height) {
+  const long = Math.max(width, height), out = [];
+  for (const e of [long, long * 0.85, long * 0.7, long * 0.55, 400, 300]) {
+    const edge = Math.round(Math.min(long, e));
+    if (edge < 64 || out.some((a) => a.edge === edge)) continue;
+    out.push({ x: 0, y: 0, w: width, h: height, edge, invert: out.length === 0 });
+  }
+  return out;
+}
 
-// Decodes a whole picture; returns the QR text or null. On a picture showing several codes (a photo
-// or screenshot of the device test card) the whole-picture pass can fail; overlapping windows
-// isolate one code. Window pixels are overwritten after use.
-export function findQr(read, data, width, height) {
-  const whole = decodeQrPixels(read, data, width, height);
-  if (whole) return whole;
-  for (const [f, starts] of WINDOWS) {
-    const cw = Math.round(width * f), ch = Math.round(height * f);
-    if (cw < 64 || ch < 64) continue;
-    const win = new Uint8ClampedArray(cw * ch * 4);
-    try {
-      for (const sy of starts) for (const sx of starts) {
-        const x = Math.round(width * sx), y = Math.round(height * sy);
-        for (let r = 0; r < ch; r++) win.set(data.subarray(((y + r) * width + x) * 4, ((y + r) * width + x + cw) * 4), r * cw * 4);
-        const text = decodeQrPixels(read, win, cw, ch, false); // the whole picture already tried both
-        if (text) return text;
-      }
-    } finally { win.fill(0); }
+// Runs attempts on a luminance picture; the first hit wins. Each attempt's copy is overwritten.
+export function searchQr(read, lum, width, height, attempts) {
+  for (const a of attempts) {
+    const v = shrinkLuminance(lum, width, a);
+    const text = decodeQrLuminance(read, v.lum, v.width, v.height, a.invert);
+    v.lum.fill(0);
+    if (text) return text;
   }
   return null;
 }
 
 // Attempts for a picked image, cheapest and most likely first; the first hit wins. Whole picture
-// (inverted codes too), then windows at the same scale (several codes, as findQr), then windows at
+// (inverted codes too), then windows at the same scale (several codes), then windows at
 // a finer scale for small codes. Device test 2026-12-01: photos and phone screenshots of the test
 // card were not found. With ZXing the whole picture alone finds 80 of 113 synthetic scenes, the
 // windows bring it to 111 of 113, median 63 ms (QR-DECODER-EVALUATION.md).

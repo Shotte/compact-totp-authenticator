@@ -452,7 +452,7 @@ try {
       console.log(`INFO       A-clipboard-write preview window before ${clipBefore}, after ${clipAfter}`);
       // S-capture: screen-region scan from the same real overlay (activeTab of a real tap).
       await sleep(3000);
-      try { await screenScanCheck({ call, evalIn, record, notTested, info, sleep, uiNodes, tapNode, shot, ctx, BASE }); }
+      try { await screenScanCheck({ call, evalIn, record, notTested, info, sleep, uiNodes, tapNode, shot, ctx, BASE, screenSecret: SCREEN_SECRET }); }
       catch (e) { results.checks.push({ id: "S-capture", name: "screen-region scan", verdict: "ERROR", details: { message: e.message } }); }
     }
   } catch (e) { results.checks.push({ id: "A-launch", name: "launch path", verdict: "INFO", details: { error: e.message } }); }

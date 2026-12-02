@@ -22,7 +22,9 @@ export function clearQr() {
   pending = null;
   shown = false;
   for (const id of ["qrName", "qrUri", "qrCameraInput", "qrImageInput"]) if ($(id)) $(id).value = "";
-  for (const id of ["qrIssuerValue", "qrAccountValue", "qrAlgorithmValue", "qrDigitsValue", "qrPeriodValue", "qrSecretValue"]) if ($(id)) $(id).textContent = "";
+  for (const id of ["qrIssuerValue", "qrAccountValue", "qrAlgorithmValue", "qrDigitsValue", "qrPeriodValue", "qrSecretValue", "qrDuplicate"]) if ($(id)) $(id).textContent = "";
+  if ($("qrDuplicate")) $("qrDuplicate").hidden = true;
+  if ($("qrAdd")) $("qrAdd").disabled = false;
   if ($("qrPreview")) $("qrPreview").hidden = true;
   if ($("qrToggleSecret")) { $("qrToggleSecret").setAttribute("aria-pressed", "false"); $("qrToggleSecret").textContent = deps?.t("qrShowSecret") ?? ""; }
 }
@@ -42,6 +44,21 @@ function showPreview(account) {
   $("qrPreview").hidden = false;
   document.body.dataset.qrPreview = "shown";
   $("qrName").focus();
+  checkDuplicate(account);
+}
+
+// Device test 1.0.0.4: the same code scanned again must not become a second entry. The preview says
+// so at once (by the stored name, never a secret) and "Add account" is off; the background refuses a
+// duplicate in any case (accounts.js addAccount).
+async function checkDuplicate(account) {
+  let name = null;
+  try { ({ name } = await deps.call("findAccount", { account: { secret: account.secret, algorithm: account.algorithm, digits: account.digits, period: account.period } })); }
+  catch { return; } // locked or not answered: the save itself still refuses a duplicate
+  if (pending !== account || !name) return; // another preview meanwhile, or new
+  $("qrDuplicate").textContent = deps.t("qrDuplicate", [name]);
+  $("qrDuplicate").hidden = false;
+  $("qrAdd").disabled = true;
+  document.body.dataset.qrPreview = "duplicate";
 }
 
 function fromText(text) {
@@ -116,9 +133,33 @@ function offerFallback() {
 
 // --- Screen region --------------------------------------------------------------------------
 
+// Android (device test 1.0.0.4): the screen region again from this page. The background captures
+// only the web page this page was opened from (its activeTab grant); otherwise it explains the way
+// back and offers to switch to that page.
+let recapturing = false;
+async function recapture() {
+  if (recapturing) return;
+  recapturing = true;
+  $("qrScreen").disabled = true;
+  $("scanBackRow").hidden = true;
+  status("scanScreenCapturing", "progress");
+  try {
+    const r = await deps.call("scanRecapture");
+    await screenFromCapture(r.image);
+  } catch (e) {
+    if (e?.reason === "screen-source-lost") status("scanScreenSourceLost");
+    else if (e?.reason === "screen-no-source") status("scanScreenNoSource");
+    else deps.say(deps.errorText(e), "error", "qrStatus");
+    $("scanBackRow").hidden = e?.reason !== "screen-source-lost"; // the page still exists: offer to switch to it
+  } finally {
+    recapturing = false;
+    $("qrScreen").disabled = false;
+  }
+}
+
 async function screenFromCapture(image) {
   clearQr();
-  const text = await runScreenScan({ image, read: await loadQrReader(), onMiss: () => status("scanNoQrInSelection") });
+  const text = await runScreenScan({ image, read: await loadQrReader(), onMiss: () => status("scanNoQrInSelection"), t: deps.t });
   if (text === null) { status("scanCaptureCancelled", "ok"); return; }
   fromText(text);
 }
@@ -140,7 +181,7 @@ export async function showCapabilities() {
     $("capScreen").textContent = deps.screenApi ? deps.t("scanCapScreenPopup") : text("unavailable");
     $("capImage").textContent = text("available");
     $("capLink").textContent = text("available");
-    $("qrScreenState").textContent = deps.screenApi ? deps.t("scanCapScreenPopup") : text("unavailable");
+    $("qrScreenState").textContent = !deps.screenApi ? text("unavailable") : deps.t(deps.android ? "scanCapScreenRecapture" : "scanCapScreenPopup");
     const camera = await within(cameraCapability(s.scanCameraDenied, { blockedByBrowser: deps.android }), 2500, deps.android ? "blocked" : "unknown");
     $("capCamera").textContent = text(camera);
     $("scanRetryCamera").hidden = camera !== "denied";
@@ -222,11 +263,10 @@ export function setupQrImport(d) {
   // `capture`); file extensions alone open the document picker without it. Desktop keeps image/*.
   if (d.android) $("qrImageInput").accept = ".png,.jpg,.jpeg,.webp,.gif,.bmp";
   // Android (device test 2026-12-01): one card per working route. "Take a photo" replaces the live
-  // camera (blocked by Firefox for extensions) and the separate camera-app button; the screen region
-  // is started from the popup on the page with the code, so it is not offered here.
+  // camera (blocked by Firefox for extensions) and the separate camera-app button. The screen region
+  // stays offered (device test 1.0.0.4): it captures the page this page was opened from again.
   if (d.android) {
     $("qrLive").hidden = true;
-    $("qrScreen").hidden = true;
     $("qrScan").closest(".actions").hidden = true;
     $("qrPhoto").hidden = false;
     $("scanMethodGroup").hidden = true;
@@ -235,7 +275,8 @@ export function setupQrImport(d) {
   }
   $("scanVibrateRow").hidden = !d.android;
   $("qrLive").addEventListener("click", startCamera);
-  $("qrScreen").addEventListener("click", () => status("scanScreenFromPopup", "progress"));
+  $("qrScreen").addEventListener("click", () => (d.android ? recapture() : status("scanScreenFromPopup", "progress")));
+  $("scanBackToPage").addEventListener("click", () => deps.call("scanShowSource").catch(() => status("scanScreenNoSource")));
   $("qrScan").addEventListener("click", () => $("qrCameraInput").click());
   $("qrPhoto").addEventListener("click", () => { $("qrCameraInput").value = ""; $("qrCameraInput").click(); });
   $("qrChoose").addEventListener("click", () => { $("qrImageInput").value = ""; $("qrImageInput").click(); });

@@ -7,7 +7,7 @@ import { createRequire } from "node:module";
 import vm from "node:vm";
 import { inflateSync } from "node:zlib";
 import { parseOtpauth, MAX_URI_LENGTH } from "../src/lib/otpauth.js";
-import { checkQrFile, decodeQrPixels, decodeQrLuminance, shrinkLuminance, findQr, qrAttempts, qrReader, decodeQrFile, MAX_QR_FILE_BYTES, MAX_QR_EDGE, QR_TIME_LIMIT_MS } from "../src/lib/qr.js";
+import { checkQrFile, decodeQrPixels, decodeQrLuminance, shrinkLuminance, searchQr, selectionAttempts, luminance, qrAttempts, qrReader, decodeQrFile, MAX_QR_FILE_BYTES, MAX_QR_EDGE, QR_TIME_LIMIT_MS } from "../src/lib/qr.js";
 
 const SECRET = "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP"; // synthetic (RFC 4648 example bytes repeated)
 const reason = (fn) => { try { fn(); return null; } catch (e) { return e.reason; } };
@@ -162,7 +162,7 @@ test("QR: device test card with two codes decodes at the decode resolution (regr
   const card = readPng(new URL("../docs/acceptance/android-qr-testkarte.png", import.meta.url));
   const s = MAX_QR_EDGE / Math.max(card.width, card.height);
   const small = downscale(card, Math.round(card.width * s), Math.round(card.height * s));
-  const find = (p) => findQr(read, p.data, p.width, p.height);
+  const find = (p) => searchQr(read, luminance(p.data), p.width, p.height, qrAttempts(p.width, p.height));
   const any = parseOtpauth(find(small));
   assert.match(any.name, /^CTA Test [AB] /);
   // Each code on its own (photo or screenshot of one code), at the same resolution.
@@ -173,10 +173,20 @@ test("QR: device test card with two codes decodes at the decode resolution (regr
   assert.deepEqual([b.name, b.algorithm, b.digits, b.period], ["CTA Test B (geraetetest)", "SHA-256", 8, 60]);
 });
 
-test("QR: findQr gives null for a picture without a code and clears nothing it was given", () => {
-  const blank = new Uint8ClampedArray(300 * 400 * 4).fill(255);
-  assert.equal(findQr(read, blank, 300, 400), null);
+test("QR: searchQr gives null for a picture without a code and leaves the picture as given", () => {
+  const blank = new Uint8ClampedArray(300 * 400).fill(255);
+  assert.equal(searchQr(read, blank, 300, 400, selectionAttempts(300, 400)), null);
+  assert.equal(searchQr(read, blank, 300, 400, qrAttempts(300, 400)), null);
   assert.ok(blank.every((v) => v === 255));
+});
+
+test("QR selection attempts: the whole selection at its size, 85, 70, 55 %, 400 and 300 px; never upscaled, no repeats", () => {
+  const a = selectionAttempts(1000, 600);
+  assert.deepEqual(a.map((x) => x.edge), [1000, 850, 700, 550, 400, 300]);
+  assert.ok(a.every((x) => x.x === 0 && x.y === 0 && x.w === 1000 && x.h === 600));
+  assert.deepEqual(a.map((x) => x.invert), [true, false, false, false, false, false]);
+  assert.deepEqual(selectionAttempts(350, 200).map((x) => x.edge), [350, 298, 245, 193, 300].filter((e, i, l) => l.indexOf(e) === i));
+  assert.deepEqual(selectionAttempts(60, 60), [], "too small for any attempt");
 });
 
 // Phone screenshot (S24 Ultra, FHD+ 1080 x 2340) of the test card shown at half the screen width,
@@ -277,6 +287,32 @@ test("QR: photographed screen (moire) that the 1600 and 800 px attempts miss is 
   assert.equal(tried, 3, "the 400 px attempt");
   const account = parseOtpauth(text);
   assert.deepEqual([account.algorithm, account.digits, account.period], ["SHA-256", 8, 60]);
+});
+
+// Device test 1.0.0.4: in a second screen scan code A (upper code) was not read, code B was. A screen
+// selection was decoded at one scale only; ZXing misses code A at many sizes. Phone screenshots of
+// the card at three widths; selections around A and B with a tight and a generous margin.
+test("QR: screen selections around code A and code B are read with the selection ladder (regression, device test 1.0.0.4)", () => {
+  const card = readPng(new URL("../docs/acceptance/android-qr-testkarte.png", import.meta.url));
+  const CODES = { A: [60, 260, 744, 744, "CTA Test A (geraetetest@example.test)"], B: [60, 1172, 800, 800, "CTA Test B (geraetetest)"] };
+  let single = 0, ladder = 0, n = 0;
+  for (const cardWidth of [900, 760, 600]) {
+    const shot = screenshotOfCard(card, 1080, 2340, cardWidth), lum = toLum(shot.g);
+    const s = cardWidth / card.width, ox = (1080 - card.width * s) / 2, oy = (2340 - card.height * s) / 2;
+    for (const [name, [x, y, w, h, want]] of Object.entries(CODES)) for (const margin of [0.02, 0.12]) {
+      const m = w * margin, x0 = Math.round(ox + (x - m) * s), y0 = Math.round(oy + (y - m) * s), sw = Math.round((w + 2 * m) * s), sh = Math.round((h + 2 * m) * s);
+      const sel = new Uint8ClampedArray(sw * sh);
+      for (let r = 0; r < sh; r++) sel.set(lum.subarray((y0 + r) * 1080 + x0, (y0 + r) * 1080 + x0 + sw), r * sw);
+      n++;
+      if (decodeQrLuminance(read, sel.slice(), sw, sh)) single++;
+      const text = searchQr(read, sel, sw, sh, selectionAttempts(sw, sh));
+      assert.ok(text, `${name} at card width ${cardWidth}, margin ${margin}`);
+      assert.equal(parseOtpauth(text).name, want);
+      ladder++;
+    }
+  }
+  assert.equal(ladder, n);
+  assert.ok(single < n, `one scale alone reads ${single} of ${n} (the device failure)`);
 });
 
 // decodeQrFile with stand-ins for createImageBitmap and OffscreenCanvas (Node has neither): the

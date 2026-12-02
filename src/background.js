@@ -64,8 +64,47 @@ async function scanCapture() {
   dropCapture();
   pendingCapture = dataUrl;
   captureTimer = setTimeout(dropCapture, CAPTURE_TTL_MS);
-  await browser.tabs.create({ url: browser.runtime.getURL("options/options.html#scan=screen"), index: tab.index + 1, windowId: tab.windowId });
+  const page = await browser.tabs.create({ url: browser.runtime.getURL("options/options.html#scan=screen"), index: tab.index + 1, windowId: tab.windowId });
+  await rememberSource(page, tab);
   return { ok: true, result: { opened: true } };
+}
+// Android (device test 1.0.0.4): another screen region from the options page without going back
+// through the web page and the extension menu. Only the tab the user opened CTA on (recorded when
+// the options tab was created from it) is captured, under the activeTab grant of that gesture; a
+// navigated or closed tab has lost the grant and is not captured. Tab ids only, in storage.session
+// (survives a suspended background; cleared at browser start).
+async function rememberSource(page, tab) {
+  if (!page?.id || !tab?.id) return;
+  const { scanSources = {} } = await browser.storage.session.get("scanSources");
+  scanSources[page.id] = { tabId: tab.id, windowId: tab.windowId };
+  await browser.storage.session.set({ scanSources });
+}
+async function sourceOf(pageTabId) {
+  const { scanSources = {} } = await browser.storage.session.get("scanSources");
+  const src = scanSources[pageTabId];
+  if (!src) return null;
+  try { return await browser.tabs.get(src.tabId); } catch { return null; } // closed
+}
+async function scanRecapture(pageTabId) {
+  if (typeof browser.tabs?.captureVisibleTab !== "function") return { ok: false, error: "invalid", reason: "screen-unavailable" };
+  const src = await sourceOf(pageTabId);
+  if (!src) return { ok: false, error: "invalid", reason: "screen-no-source" };
+  let dataUrl = null;
+  try {
+    await browser.tabs.update(src.id, { active: true });
+    await new Promise((r) => setTimeout(r, 500)); // let the page paint before the capture
+    const [visible] = await browser.tabs.query({ active: true, windowId: src.windowId });
+    if (visible?.id === src.id) dataUrl = await browser.tabs.captureVisibleTab(src.windowId, { format: "png" });
+  } catch { dataUrl = null; } // grant gone (navigated) or a restricted page
+  finally { await browser.tabs.update(pageTabId, { active: true }).catch(() => {}); }
+  if (typeof dataUrl !== "string" || !dataUrl.startsWith("data:image/png;base64,")) return { ok: false, error: "invalid", reason: "screen-source-lost" };
+  return { ok: true, result: { image: dataUrl } };
+}
+async function scanShowSource(pageTabId) {
+  const src = await sourceOf(pageTabId);
+  if (!src) return { ok: false, error: "invalid", reason: "screen-no-source" };
+  await browser.tabs.update(src.id, { active: true });
+  return { ok: true, result: {} };
 }
 // Android: the popup picked and decoded an image itself (the overlay keeps the file, device test
 // 2026-12-01) and hands over only the otpauth link, under the same one-time 60 s rule; the options
@@ -76,7 +115,8 @@ async function scanHold(text) {
   dropCapture();
   pendingCapture = { text };
   captureTimer = setTimeout(dropCapture, CAPTURE_TTL_MS);
-  await browser.tabs.create({ url: browser.runtime.getURL("options/options.html#scan=held"), ...(tab ? { index: tab.index + 1, windowId: tab.windowId } : {}) });
+  const page = await browser.tabs.create({ url: browser.runtime.getURL("options/options.html#scan=held"), ...(tab ? { index: tab.index + 1, windowId: tab.windowId } : {}) });
+  await rememberSource(page, tab);
   return { ok: true, result: { opened: true } };
 }
 function scanTake(kind) {
@@ -93,5 +133,7 @@ browser.runtime.onMessage.addListener((msg, sender) => {
   if (msg?.cmd === "scanCapture") return scanCapture();
   if (msg?.cmd === "scanTake") return Promise.resolve(scanTake(msg.kind));
   if (msg?.cmd === "scanHold") return scanHold(msg.text);
+  if (msg?.cmd === "scanRecapture") return sender.tab?.id ? scanRecapture(sender.tab.id) : Promise.resolve({ ok: false, error: "invalid", reason: "screen-no-source" });
+  if (msg?.cmd === "scanShowSource") return sender.tab?.id ? scanShowSource(sender.tab.id) : Promise.resolve({ ok: false, error: "invalid", reason: "screen-no-source" });
   return service.handle(msg);
 });

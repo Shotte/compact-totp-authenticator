@@ -1156,5 +1156,34 @@
   },
   "scanMethodAndroidNote": {
     "message": "Unter Android zeigt „QR-Code scannen“ immer zuerst die Auswahl. So öffnet sich kein Kamera- oder Dateiwähler, bevor du eine Methode gewählt hast."
+  },
+  "reason_duplicate": {
+    "message": "dieses Konto ist bereits gespeichert (gleicher Schlüssel, Algorithmus, Stellen und Intervall); es wurde kein neuer Eintrag angelegt"
+  },
+  "qrDuplicate": {
+    "message": "Dieses Konto ist bereits gespeichert als „$NAME$“. Es wird kein zweiter Eintrag angelegt.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "scanCaptureReading": {
+    "message": "Auswahl wird gelesen …"
+  },
+  "scanScreenCapturing": {
+    "message": "Die Webseite wird erneut erfasst …"
+  },
+  "scanScreenNoSource": {
+    "message": "Für einen Bildschirmausschnitt CTA auf der Webseite mit dem QR-Code öffnen: Menü (⋮) → Erweiterungen → CTA → „QR-Code scannen“ → „Bildschirmausschnitt erfassen“."
+  },
+  "scanScreenSourceLost": {
+    "message": "Die Webseite kann nicht erneut erfasst werden (sie wurde geändert oder geschlossen). Öffne CTA dort wieder über das Menü."
+  },
+  "scanBackToPage": {
+    "message": "Zur Webseite wechseln"
+  },
+  "scanCapScreenRecapture": {
+    "message": "erfasst erneut die Webseite, auf der du CTA geöffnet hast"
   }
 }

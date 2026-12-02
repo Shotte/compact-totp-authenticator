@@ -51,9 +51,25 @@ function normalizeMeta(input, base = {}) {
   return m;
 }
 
+// Duplicates (device test 1.0.0.4: scanning a stored code again added a second entry). Identity is
+// the effective TOTP configuration: normalized secret (Base32 case, spaces and padding removed),
+// algorithm, digits and period, with the same defaults as a new entry. Never the name: two accounts
+// of one provider or with one display name stay distinct. Returns the stored entry or null.
+export function findDuplicate(list, input) {
+  if (!input || typeof input !== "object") return null;
+  let secret;
+  try { secret = normalizeSecret(input.secret); } catch { return null; }
+  const algorithm = input.algorithm ?? "SHA-1", digits = Number(input.digits ?? 6), period = Number(input.period ?? 30);
+  return list.find((a) => a.secret === secret && a.algorithm === algorithm && a.digits === digits && a.period === period) ?? null;
+}
+
+// Every creation path (manual entry, otpauth link, camera, image, screen region) ends here; the
+// duplicate check runs inside the vault's serialized mutation, so repeated clicks cannot race past it.
 export function addAccount(list, input, id) {
   if (!input || typeof input !== "object") throw new InputError("account");
-  return [...list, { id, ...normalizeMeta(input), secret: normalizeSecret(input.secret) }];
+  const entry = { id, ...normalizeMeta(input), secret: normalizeSecret(input.secret) };
+  if (findDuplicate(list, entry)) throw new InputError("duplicate");
+  return [...list, entry];
 }
 
 // Secret is write-only: replaced only when a non-empty value is supplied.
