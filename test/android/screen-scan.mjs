@@ -11,18 +11,24 @@ import { createRequire } from "node:module";
 const qrcode = createRequire(import.meta.url)("qrcode-generator");
 export const SCAN_PAGE_PORT = 8765;
 export const SCAN_PAGE_URL = `http://10.0.2.2:${SCAN_PAGE_PORT}/qr.html`; // the host as seen from the emulator
+export const OTHER_PAGE_URL = `http://10.0.2.2:${SCAN_PAGE_PORT}/other.html`; // page B: another synthetic code, must never be captured
 
-// Serves one page: a large synthetic QR code (GIF data URL, no external resources).
-export function startScanPage(secret) {
+// Serves two pages with a large synthetic QR code each (GIF data URL, no external resources):
+// /qr.html (the scan page) and /other.html (page B of the recapture safety check, its own code).
+function codePage(text) {
   const q = qrcode(0, "M");
-  q.addData(`otpauth://totp/Screen%20Scan:android%40example.test?secret=${secret}&issuer=Screen%20Scan`);
+  q.addData(text);
   q.make();
-  const html = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Synthetic QR</title>
+  return `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Synthetic QR</title>
 <body style="margin:0;background:#fff;display:flex;justify-content:center;padding-top:40px"><img alt="synthetic QR" src="${q.createDataURL(8, 4)}" style="width:300px;image-rendering:pixelated"></body>`;
+}
+export function startScanPage(secret) {
+  const pages = { "/qr.html": codePage(`otpauth://totp/Screen%20Scan:android%40example.test?secret=${secret}&issuer=Screen%20Scan`),
+    "/other.html": codePage("otpauth://totp/Other%20Page:b%40example.test?secret=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXQ&issuer=Other%20Page") };
   const server = createServer((req, res) => {
-    if (req.url !== "/qr.html") { res.statusCode = 404; res.end(); return; }
+    if (!pages[req.url]) { res.statusCode = 404; res.end(); return; }
     res.setHeader("content-type", "text/html; charset=utf-8");
-    res.end(html);
+    res.end(pages[req.url]);
   });
   return new Promise((resolve) => server.listen(SCAN_PAGE_PORT, "0.0.0.0", () => resolve(server)));
 }
@@ -145,6 +151,34 @@ async function repeatChecks({ call, evalIn, record, sleep, shot, BASE, page, scr
   record("S-duplicate", "the same code scanned again: the preview says it is already stored (by name, no secret) and \"Add account\" is off; no second entry, not even by a direct save",
     !fresh.duplicate && fresh.addEnabled && n1 === n0 + 1 && !!dup && dup.addDisabled && /Screen Scan/.test(dup.text) && n2 === n1, { before: n0, afterAdd: n1, afterRepeat: n2, firstPreview: fresh, duplicatePreview: dup, directSave: direct });
   await evalIn(page, `Promise.resolve(document.getElementById("qrCancel").click()).then(() => true)`).catch(() => {});
+  // Owner's safety check (2026-12-02): the source tab navigated to page B, then closed. The card must
+  // not capture page B (address check, not the tab id alone) and must explain the way back.
+  const src = (await call("browsingContext.getTree", {})).contexts.find((c) => c.url === SCAN_PAGE_URL)?.context ?? null;
+  const tryCard = async () => {
+    await call("browsingContext.activate", { context: page }).catch(() => {});
+    await evalIn(page, `Promise.resolve((() => { const s = document.getElementById("qrStatus"); s.textContent = ""; delete s.dataset.kind; document.getElementById("qrScreen").click(); return true; })())`);
+    return waitFor(page, `document.getElementById("qrStatus").dataset.kind === "error" && { text: document.getElementById("qrStatus").textContent, back: !document.getElementById("scanBackRow").hidden,
+      overlay: !document.getElementById("captureOverlay").hidden, image: !!document.getElementById("captureImage").getAttribute("src"), preview: !document.getElementById("qrPreview").hidden, previewName: document.getElementById("qrName").value }`, 60);
+  };
+  if (!src) record("S-navigated", "recapture after the source tab navigated to another page", false, { error: "source tab not found" });
+  else {
+    await call("browsingContext.navigate", { context: src, url: OTHER_PAGE_URL, wait: "complete" });
+    const nav = await tryCard();
+    shot("screen-scan-navigated");
+    // The recovery action switches to the tab (page B now); nothing is captured.
+    const backTap = nav?.back ? await evalIn(page, `Promise.resolve(document.getElementById("scanBackToPage").click()).then(() => true)`).catch(() => false) : false;
+    await sleep(800);
+    const tree = (await call("browsingContext.getTree", {})).contexts.map((c) => c.url);
+    record("S-navigated", "source tab navigated to page B: no capture of page B (address check), an explanation and \"Go to the web page\"",
+      !!nav && !nav.overlay && !nav.image && !nav.preview && !/Other Page/.test(nav.previewName) && /cannot be captured again|nicht erneut erfasst/.test(nav.text) && nav.back && backTap === true,
+      { result: nav, recoveryTapped: backTap, pageBOpen: tree.includes(OTHER_PAGE_URL) });
+    await call("browsingContext.close", { context: src });
+    await sleep(500);
+    const closed = await tryCard();
+    shot("screen-scan-closed");
+    record("S-closed", "source tab closed: nothing captured, an explanation how to start on a web page",
+      !!closed && !closed.overlay && !closed.image && !closed.preview && /open CTA on the web page|CTA auf der Webseite/.test(closed.text) && !closed.back, closed ?? {});
+  }
   // S-nosource: an options page that was not opened from a web page; nothing is captured.
   const lone = (await call("browsingContext.create", { type: "tab" })).context;
   await call("browsingContext.navigate", { context: lone, url: BASE + "options/options.html", wait: "complete" });
