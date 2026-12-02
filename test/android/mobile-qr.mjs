@@ -171,14 +171,14 @@ export async function mobileQrChecks(h) {
     cam.state === "blocked" && cam.retryHidden && !tapCam.dialogOpen && tapCam.deniedFlag === false && tapCam.focus === "qrPhoto" && /does not allow extensions/.test(tapCam.status), { capability: cam, tap: tapCam });
 
   // Q-cards (device test 2026-12-01): one card per working route on Android. "Take a photo" instead
-  // of the blocked live camera and the separate camera-app button; no screen card on this page (the
-  // screen region starts from the popup); no method preference (the popup always asks first).
+  // of the blocked live camera and the separate camera-app button; the screen card stays (device test
+  // 1.0.0.4: it captures the web page again, S-recapture); no method preference (the popup asks first).
   const cards = await evalIn(ctx, `Promise.resolve((() => { const shown = (id) => { const e = document.getElementById(id); return !!e && !e.hidden && e.getClientRects().length > 0; };
     return { photo: shown("qrPhoto"), image: shown("qrChoose"), link: shown("qrLinkChoice"), live: shown("qrLive"), screen: shown("qrScreen"), cameraAppButton: shown("qrScan"),
       preference: !document.getElementById("scanMethodGroup").hidden, androidNote: !document.getElementById("scanMethodAndroid").hidden,
       photoLabel: document.querySelector("#qrPhoto .scan-title").textContent }; })())`);
-  record("Q-cards", "options page on Android: cards Take a photo, Choose an image, Paste a link; no live-camera card, no screen card, no separate camera-app button; no method preference (the popup asks first)",
-    cards.photo && cards.image && cards.link && !cards.live && !cards.screen && !cards.cameraAppButton && !cards.preference && cards.androidNote, cards);
+  record("Q-cards", "options page on Android: cards Take a photo, Choose an image, Capture a screen region, Paste a link; no live-camera card, no separate camera-app button; no method preference (the popup asks first)",
+    cards.photo && cards.image && cards.link && !cards.live && cards.screen && !cards.cameraAppButton && !cards.preference && cards.androidNote, cards);
 
   // Q-sections: "Import QR code" open and "Add account manually" closed by default; collapsing
   // keeps typed form values; summaries are keyboard-focusable.
