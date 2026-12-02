@@ -1073,6 +1073,9 @@
   "scanCaptureHint": {
     "message": "Ziehe einen Rahmen um den QR-Code. Escape bricht ab."
   },
+  "scanCaptureHintTouch": {
+    "message": "Rahmen um den QR-Code ziehen. Aufgenommen ist nur der sichtbare Teil der Seite."
+  },
   "scanCaptureScan": {
     "message": "Auswahl scannen"
   },

@@ -58,6 +58,14 @@ export async function screenScanCheck(h) {
   }
   shot("screen-scan-overlay");
   if (!overlay?.shown) { record("S-capture", "screen-region scan from the real overlay: capture page shows the frozen capture", false, overlay ?? {}); return; }
+  // S-fit (device test 1.0.0.3, G-6a: the lower part of the capture was out of reach): the whole
+  // capture is visible below the compact toolbar, without scrolling; the touch hint is shown.
+  const fit = await evalIn(page, `Promise.resolve((() => { const r = document.getElementById("captureImage").getBoundingClientRect(), bar = document.querySelector(".capture-bar").getBoundingClientRect();
+    return { viewport: [innerWidth, innerHeight], bar: Math.round(bar.height), image: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)],
+      wholeVisible: r.top >= bar.bottom - 1 && r.bottom <= innerHeight + 1 && r.left >= -1 && r.right <= innerWidth + 1, overflowX: document.documentElement.scrollWidth > innerWidth,
+      touchHint: getComputedStyle(document.getElementById("captureHintTouch")).display !== "none" && getComputedStyle(document.getElementById("captureHint")).display === "none" }; })())`);
+  record("S-fit", "capture view on Android: the whole capture visible below a compact toolbar (no panning needed), touch hint shown, no horizontal scrolling",
+    fit.wholeVisible && fit.touchHint && !fit.overflowX && fit.bar <= fit.viewport[1] * 0.25, fit);
   await evalIn(page, `Promise.resolve(document.getElementById("captureWhole").click()).then(() => true)`);
   let preview = null;
   for (let i = 0; i < 20; i++) {
