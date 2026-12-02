@@ -213,15 +213,16 @@ test("QR shrinkLuminance: area average of the source rectangle, never upscaled",
   assert.deepEqual([same.width, same.height, ...same.lum], [2, 2, 100, 50, 20, 30]);
 });
 
-test("QR attempts: whole picture first (inverted too), then at half resolution, then windows, finer last", () => {
+test("QR attempts: whole picture first (inverted too), then at half resolution and at 400 px, then windows, finer last", () => {
   for (const [w, h] of [[1080, 2340], [4000, 3000], [300, 200]]) {
     const list = qrAttempts(w, h);
-    assert.equal(list.length, 36);
+    assert.equal(list.length, 37);
     assert.deepEqual(list[0], { x: 0, y: 0, w, h, edge: MAX_QR_EDGE, invert: true });
     assert.deepEqual(list[1], { x: 0, y: 0, w, h, edge: Math.max(64, Math.round(Math.min(MAX_QR_EDGE, Math.max(w, h)) / 2)), invert: false });
-    assert.ok(list.slice(2).every((a) => !a.invert && a.x >= 0 && a.y >= 0 && a.x + a.w <= w && a.y + a.h <= h && a.w < w && a.h < h), `${w}x${h}`);
+    assert.deepEqual(list[2], { x: 0, y: 0, w, h, edge: Math.min(400, Math.max(w, h)), invert: false });
+    assert.ok(list.slice(3).every((a) => !a.invert && a.x >= 0 && a.y >= 0 && a.x + a.w <= w && a.y + a.h <= h && a.w < w && a.h < h), `${w}x${h}`);
     const sizes = list.map((a) => a.w * a.h);
-    assert.ok(sizes[2] >= sizes[11] && sizes[11] >= sizes[35], "coarse windows before fine windows");
+    assert.ok(sizes[3] >= sizes[12] && sizes[12] >= sizes[36], "coarse windows before fine windows");
   }
 });
 
@@ -244,6 +245,38 @@ test("QR: phone screenshot with the card at half width decodes with the attempts
   const account = parseOtpauth(text);
   assert.match(account.name, /^CTA Test [AB] /);
   assert.ok(tried < 35, `found after ${tried} attempts`);
+});
+
+// A code shown on a screen and photographed (device test 1.0.0.3, code B): screen pixels with dark
+// gaps and subpixel columns, slightly rotated, blurred. Synthetic link; luminance only.
+function screenPhoto(text, { W, H, cell, rot, frac = 0.8 }) {
+  const q = qrcode(0, "M"); q.addData(text); q.make();
+  const n = q.getModuleCount(), mod = (frac * W) / (n + 8), size = (n + 8) * mod, c = Math.cos(rot), s = Math.sin(rot);
+  const g = new Uint8ClampedArray(W * H).fill(55);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const dx = x - W / 2, dy = y - H / 2, u = c * dx + s * dy + size / 2, v = -s * dx + c * dy + size / 2;
+    if (u < 0 || v < 0 || u >= size || v >= size) continue;
+    const su = u / cell, sv = v / cell, fu = su % 1, fv = sv % 1;
+    const mx = Math.floor((Math.floor(su) + 0.5) * cell / mod) - 4, my = Math.floor((Math.floor(sv) + 0.5) * cell / mod) - 4;
+    const dark = mx >= 0 && my >= 0 && mx < n && my < n && q.isDark(my, mx);
+    g[y * W + x] = (dark ? 18 : 225) * (fu < 0.28 || fv < 0.28 ? 0.55 : 1) * [0.75, 1, 0.7][Math.min(2, Math.floor(fu * 3))];
+  }
+  const t = g.slice();
+  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { let a = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) a += t[(y + j) * W + x + i]; g[y * W + x] = a / 9; }
+  return g;
+}
+
+test("QR: photographed screen (moire) that the 1600 and 800 px attempts miss is read at 400 px (regression, device test 1.0.0.3)", () => {
+  const uri = `otpauth://totp/CTA%20Test%20B:synthetic%40example.test?secret=${SECRET}JBSWY3DPEHPK3PXA&issuer=CTA%20Test%20B&algorithm=SHA256&digits=8&period=60`;
+  const W = 1500, H = 2000, lum = screenPhoto(uri, { W, H, cell: 7, rot: 0.02 });
+  for (const edge of [MAX_QR_EDGE, 800]) {
+    const v = shrinkLuminance(lum, W, { x: 0, y: 0, w: W, h: H, edge });
+    assert.equal(decodeQrLuminance(read, v.lum, v.width, v.height), null, `whole picture at ${edge} px (screen grid)`);
+  }
+  const { text, tried } = search(lum, W, H);
+  assert.equal(tried, 3, "the 400 px attempt");
+  const account = parseOtpauth(text);
+  assert.deepEqual([account.algorithm, account.digits, account.period], ["SHA-256", 8, 60]);
 });
 
 // decodeQrFile with stand-ins for createImageBitmap and OffscreenCanvas (Node has neither): the
@@ -271,7 +304,7 @@ test("QR file decode: no code after every attempt, pixels overwritten, bitmap cl
     assert.equal((await decodeQrFile(file, blankDecoder).then(() => null, (e) => e))?.reason, "qr-none");
     assert.deepEqual([log.draws, log.scaledDraws], [Math.ceil(2340 / 256), 0], "read in 256-row strips at the bitmap's own size; no canvas scaling");
     assert.ok(log.datas.every((d) => d.length <= 1080 * 256 * 4), "never a full-size RGBA copy");
-    assert.equal(seen.length, 37, "36 attempts, the first also inverted");
+    assert.equal(seen.length, 38, "37 attempts, the first also inverted");
     assert.equal(log.closed, 1);
     assert.ok(log.datas.every((d) => d.every((v) => v === 0)), "RGBA pixels cleared");
     assert.ok(seen.every((l) => l.every((v) => v === 0)), "every attempt's luminance cleared");

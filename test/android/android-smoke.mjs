@@ -28,7 +28,7 @@ const UUID = "7a2d3b8f-1c4e-4f6a-9b0d-2e3f4a5b6c7d";
 const BASE = `moz-extension://${UUID}/`;
 const PW = "Synthetic-Android-Master-2026";
 // Synthetic secrets of this run: checked against logs and results at the end (Q-nolog).
-const SECRETS = { qr: [21, 22, 23, 24].map(syntheticSecret), extra: [11, 12, 13, 14].map(syntheticSecret) };
+const SECRETS = { qr: [21, 22, 23, 24].map(syntheticSecret), extra: [11, 12, 13, 14, 15, 16].map(syntheticSecret) };
 const SEALED_SECRET = syntheticSecret(31);
 const SCREEN_SECRET = syntheticSecret(41);
 const scanPage = await startScanPage(SCREEN_SECRET); // local synthetic QR page for the screen-scan and launch-path checks

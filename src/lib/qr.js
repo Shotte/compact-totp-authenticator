@@ -8,6 +8,7 @@ import { InputError } from "./accounts.js";
 
 export const MAX_QR_FILE_BYTES = 10 * 1024 * 1024; // larger than any phone screenshot or photo we expect
 export const MAX_QR_EDGE = 1600; // decode resolution: long edge after downscaling
+const QR_COARSE_EDGE = 400; // coarse whole-picture attempt for photographed screens (qrAttempts)
 const MAX_SOURCE_PIXELS = 50_000_000; // refuse decompression bombs before drawing
 
 // A reader for ZXing (the UMD bundle's global): read(luminance, width, height) → text or null.
@@ -121,8 +122,13 @@ export function findQr(read, data, width, height) {
 export function qrAttempts(width, height) {
   // The whole picture at half resolution as well: ZXing misses some sharp high-version codes
   // (v10-v15, long labels) at their full size but reads them halved (18 of 22 such misses).
+  // And at 400 px: in photos of a screen ZXing takes the screen's pixel grid (moire) for finder
+  // patterns and computes a wrong module grid at 800-1600 px (device test 1.0.0.3, photo of code B:
+  // grid 197-385 instead of 49 modules); a coarse average removes the grid. Synthetic screen photos:
+  // 10 -> 23 of 36 read (QR-DEVICE-FINDINGS-3.md). One attempt, a few milliseconds.
   const out = [{ x: 0, y: 0, w: width, h: height, edge: MAX_QR_EDGE, invert: true },
-    { x: 0, y: 0, w: width, h: height, edge: Math.max(64, Math.round(Math.min(MAX_QR_EDGE, Math.max(width, height)) / 2)), invert: false }];
+    { x: 0, y: 0, w: width, h: height, edge: Math.max(64, Math.round(Math.min(MAX_QR_EDGE, Math.max(width, height)) / 2)), invert: false },
+    { x: 0, y: 0, w: width, h: height, edge: Math.min(QR_COARSE_EDGE, Math.max(width, height)), invert: false }];
   const grid = (f, starts, edge) => {
     for (const oy of starts) for (const ox of starts) {
       out.push({ x: Math.round(width * ox), y: Math.round(height * oy), w: Math.round(width * f), h: Math.round(height * f), edge, invert: false });

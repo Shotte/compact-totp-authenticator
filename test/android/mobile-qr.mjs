@@ -12,6 +12,8 @@ import { readFileSync } from "node:fs";
 
 // A long German account name (1.1-B3 refinement: full name on touch devices).
 export const LONG_NAME = "Synthetische Organisation mit sehr langem Kontonamen für die Abteilung Rechnungswesen"; // 85 of max. 100 characters
+// Two accounts of one service (device test 1.0.0.3: names were cut before the address).
+export const SAME_ISSUER = ["Example Mail (alice@example.test)", "Example Mail (robert.mustermann.buchhaltung@example.test)"];
 const DE = JSON.parse(readFileSync(new URL("../../src/_locales/de/messages.json", import.meta.url), "utf8"));
 
 const qrcode = createRequire(import.meta.url)("qrcode-generator");
@@ -39,7 +41,7 @@ export async function mobileQrChecks(h) {
 
   // More synthetic accounts for a realistic list (names only in screenshots; codes are synthetic).
   let { result: { revision } } = await msg("listAccounts");
-  for (const [i, name] of ["Example Mail", "Synthetic Bank", "Git Host", LONG_NAME].entries()) {
+  for (const [i, name] of ["Example Mail", "Synthetic Bank", "Git Host", LONG_NAME, ...SAME_ISSUER].entries()) {
     const r = await msg("addAccount", { revision, account: { name, secret: secrets.extra[i] } });
     if (!r.ok) throw new Error(`seeding "${name}" failed: ${r.error ?? "?"} ${r.reason ?? ""}`);
     revision = r.result.revision;
@@ -60,7 +62,7 @@ export async function mobileQrChecks(h) {
     const portrait = await evalIn(popCtx, layout);
     await screenshot(popCtx, "mobile-popup-portrait.png");
     record("M-popup", "popup on Android: touch layout (rows and buttons at least 48 CSS px, full width, no horizontal scrolling)",
-      portrait.platform === "android" && portrait.rows === 5 && portrait.minRow >= 48 && portrait.minButton >= 48 && !portrait.overflowX && portrait.rowWidth >= portrait.width * 0.9, portrait);
+      portrait.platform === "android" && portrait.rows === 7 && portrait.minRow >= 48 && portrait.minButton >= 48 && !portrait.overflowX && portrait.rowWidth >= portrait.width * 0.9, portrait);
     const turned = await rotate(true, popCtx);
     await sleep(800);
     const landscape = turned ? await evalIn(popCtx, layout) : null;
@@ -69,6 +71,29 @@ export async function mobileQrChecks(h) {
     else record("M-landscape", "popup in landscape: two columns from 600 CSS px, touch targets kept, no horizontal scrolling",
       landscape.width > landscape.height && (landscape.width < 600 || landscape.columns === 2) && landscape.minRow >= 48 && !landscape.overflowX, landscape);
     await rotate(false, popCtx);
+
+    // M-rows: two-line account rows (device test 1.0.0.3). Per row: the whole code is visible and
+    // ends before the copy icon, the name takes at most two lines, the row stays compact; the two
+    // accounts of one service show their full names. Again at 200 % text size (root font size,
+    // as Android's font scale enlarges rem-based text), then reset.
+    const rowsCheck = `Promise.resolve((() => { const out = [];
+      for (const r of document.querySelectorAll("#list .row")) { const n = r.querySelector(".name"), c = r.querySelector(".code"), i = r.querySelector(".icon");
+        const rb = r.getBoundingClientRect(), cb = c.getBoundingClientRect(), ib = i.getBoundingClientRect(), lh = parseFloat(getComputedStyle(n).lineHeight) || n.getBoundingClientRect().height;
+        out.push({ name: r.title, height: Math.round(rb.height), nameLines: Math.round(n.getBoundingClientRect().height / lh),
+          nameFull: n.scrollHeight <= n.clientHeight + 1 && n.scrollWidth <= n.clientWidth + 1, codeFull: c.scrollWidth <= c.clientWidth + 1 && cb.right <= ib.left + 1 && cb.right <= rb.right,
+          iconInside: ib.right <= rb.right && ib.width >= 20, codeLen: c.textContent.length }); }
+      return { width: innerWidth, fontSize: getComputedStyle(document.documentElement).fontSize, overflowX: document.documentElement.scrollWidth > innerWidth, rows: out }; })())`;
+    const rowsOk = (v, maxHeight) => !v.overflowX && v.rows.length === 7 && v.rows.every((r) => r.codeFull && r.iconInside && r.nameLines <= 2 && r.height <= maxHeight)
+      && SAME_ISSUER.every((n) => v.rows.find((r) => r.name === n)?.nameFull);
+    const normal = await evalIn(popCtx, rowsCheck);
+    await screenshot(popCtx, "mobile-popup-rows.png");
+    await evalIn(popCtx, `Promise.resolve(document.documentElement.style.fontSize = "200%")`);
+    await sleep(300);
+    const large = await evalIn(popCtx, rowsCheck);
+    await screenshot(popCtx, "mobile-popup-rows-200.png");
+    await evalIn(popCtx, `Promise.resolve(document.documentElement.style.fontSize = "")`);
+    record("M-rows", "account rows: full code beside the copy icon, name on up to two lines, two accounts of one service distinguishable, compact, also at 200 % text size",
+      rowsOk(normal, 110) && large.rows.every((r) => r.codeFull && r.iconInside && r.nameLines <= 2) && !large.overflowX, { normal, large });
 
     // M-height: CTA adds no minimum height or blank space; the document ends with its content
     // (the rest of the overlay belongs to Firefox).
@@ -84,7 +109,7 @@ export async function mobileQrChecks(h) {
     const lp = await evalIn(popCtx, `(async () => {
       const row = [...document.querySelectorAll("#list .row")].find((b) => b.title === ${JSON.stringify(LONG_NAME)});
       const name = row.querySelector(".name");
-      const truncated = name.scrollWidth > name.clientWidth + 1;
+      const truncated = name.scrollWidth > name.clientWidth + 1 || name.scrollHeight > name.clientHeight + 1;
       document.getElementById("announce").textContent = "";
       const r = row.getBoundingClientRect(), opts = { bubbles: true, pointerId: 1, pointerType: "touch", clientX: r.left + 20, clientY: r.top + 20 };
       row.dispatchEvent(new PointerEvent("pointerdown", opts));
@@ -94,7 +119,7 @@ export async function mobileQrChecks(h) {
       await new Promise((res) => setTimeout(res, 200));
       // The list is redrawn when the codes refresh (every 30 s); read the row again (run 46771942662).
       const now = [...document.querySelectorAll("#list .row")].find((b) => b.title === ${JSON.stringify(LONG_NAME)}), nowName = now.querySelector(".name");
-      return { truncatedBefore: truncated, expanded: now.dataset.expanded === "1", fullyVisible: nowName.scrollWidth <= nowName.clientWidth + 1,
+      return { truncatedBefore: truncated, expanded: now.dataset.expanded === "1", fullyVisible: nowName.scrollWidth <= nowName.clientWidth + 1 && nowName.scrollHeight <= nowName.clientHeight + 1,
         announced: document.getElementById("announce").textContent, copied: now.dataset.copied ?? null };
     })()`);
     await screenshot(popCtx, "mobile-popup-long-name.png");
