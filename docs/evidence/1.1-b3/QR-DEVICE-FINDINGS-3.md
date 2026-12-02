@@ -1,4 +1,4 @@
-# 1.1-B3 – Device test of signed test build 1.0.0.3: results, code B photo, account rows
+# 1.1-B3 – Device test of signed test build 1.0.0.3: results, code B photo, account rows, capture view
 
 Status: findings and proposal on draft PR #55. No new test build, signing, merge or release.
 Synthetic test codes only. The owner's photos are **not** in the repository. They are identified
@@ -14,6 +14,7 @@ below by size and SHA-256 and were read only, never re-encoded.
 | Camera photo of code B (SHA-256), first photo | **FAIL** | "Im Bild wurde kein QR-Code gefunden." |
 | Camera photo of code B, second photo of the same card | **PASS** | SHA-256 recognised on real hardware |
 | "Foto aufnehmen" | Firefox shows "Kamera" / "Dateien" | Known Firefox limitation, see below |
+| G-6a: screen region | **Works, usability issue** | Code B near the bottom of the capture could not be reached (section 5) |
 
 The chooser after "Foto aufnehmen" matches the analysis in `QR-DEVICE-FINDINGS-2.md`:
 - Firefox for Android adds a camera intent for every `image/*` accept token.
@@ -160,3 +161,92 @@ M-longname now also detects a name cut over two lines.
 
 **Open owner decision:** whether separate issuer and account fields should be stored in future.
 This would affect the data model and the exports, and it is not part of this proposal.
+
+## 5. Capture view on Android (G-6a)
+
+**Finding.** The capture view shows the current page and a selection works. Code A was fully
+visible. Code B near the bottom was cut off, and the capture could not be scrolled or moved.
+Large instructions and three buttons took much of the upper screen.
+
+**Captured or clipped?** The content was **captured but clipped by the view**, not missing from the
+capture. Three facts show this:
+- `captureVisibleTab` returns the whole visible area of the tab.
+- The view scaled the capture to the full width, which made it taller than the space below the
+  toolbar on a portrait phone.
+- The stage could scroll, but the image has `touch-action: none` so that a touch drag draws the
+  selection. Every swipe therefore started a rectangle instead of scrolling.
+
+Local reproduction with the previous CSS, 360 × 740 CSS px:
+- The toolbar was 252 px high.
+- The capture extended below the viewport.
+
+**Solution (owner's gesture mapping of 2026-12-02; no Pan/Select mode switch).**
+- **One-finger drag:** draws or adjusts the selection rectangle.
+- **Two-finger translation:** pans the captured image.
+- **Two-finger pinch:** zooms it, between the fitted size and 8×.
+- **"Ansicht zurücksetzen":** restores the fitted view. The button appears on the image only
+  after zooming or panning.
+
+Technical details (`src/options/scan-screen.js`, view arithmetic `pinchView`/`clampView` in
+`src/lib/scan.js`):
+- **Pointer handling:** Pointer Events with pointer IDs. A second finger drops an unfinished
+  selection and restores the previous one. It never scans, and no selection starts again until
+  every finger is up.
+- **Selection coordinates:** the selection is kept in capture pixels, so the crop is independent of
+  zoom, pan, CSS scaling and device pixel ratio. The selection stays in place while panning,
+  zooming and rotating.
+- **Browser gestures:** `touch-action: none` on the stage and the overlay, so neither page
+  scrolling nor browser pinch-zoom interferes.
+- **Image in view:** the image cannot leave the view. Zoomed beyond the stage, it covers the stage
+  edge to edge; smaller, it stays inside.
+- **Start view:** on Android the capture is fitted to the free area, so it is complete without any
+  gesture. A rotation fits it again.
+- **Toolbar:** compact, with one small hint line and three buttons.
+- **Hint:** "1 Finger: Rahmen ziehen. 2 Finger: verschieben, zoomen. Nur der sichtbare
+  Seitenbereich ist aufgenommen." (en and de). The gestures move the capture, never the web page.
+  Only captured pixels exist.
+- **Desktop:** mouse selection on the image, Escape, Enter and "Ganze Aufnahme scannen" are
+  unchanged. The mouse path ignores the touch logic, and the fitted layout and compact toolbar
+  apply to Android only.
+
+**Local check** (desktop Firefox 161):
+- Setup: real `options.html` overlay markup, `options.css`, `scan-screen.js` and decoder; the test
+  card as a phone-shaped capture of 1500 × 2286 px; synthetic touch pointer events with separate
+  pointer IDs.
+- Every viewport passed every check:
+  - fitted start view, completely visible;
+  - a second finger during a selection: rectangle dropped, nothing scanned, view still open;
+  - pinch ×2 with the Reset button shown;
+  - a pan far past the edge keeps the image in view;
+  - Reset returns exactly to the fitted view;
+  - rotation keeps the selection;
+  - after zooming in, a one-finger selection around code B reads **CTA Test B**.
+
+| Viewport | Toolbar before (first version) | Toolbar now |
+|---|---|---|
+| 360 × 740, 100 % | 252 px | 110 px |
+| 412 × 870, 100 % | 229 px | 94 px |
+| 320 × 640, 130 % | 308 px | 156 px |
+| 360 × 740, 200 % | 252 px (capture not visible) | 356 px |
+| 740 × 360, landscape | 126 px | 78 px |
+
+**Emulator checks** (`test/android/screen-scan.mjs`, real capture from the overlay tap):
+- **S-fit:** the whole capture is visible below the toolbar, the touch hint is shown, there is no
+  horizontal scrolling, and the toolbar takes at most a quarter of the height.
+- **S-gesture:** the second-finger cancel, pinch, Reset and `touch-action: none`.
+- **S-capture:** "scan entire capture" still works.
+
+The view arithmetic has a unit test (`test/scan.test.mjs`): zoom about the midpoint, pan, limits
+and the in-view clamp.
+
+**Limitations:**
+- Only the visible area of the tab is captured. Content outside it needs scrolling the web page
+  before starting the capture.
+- At 200 % text size the toolbar is 356 px high at 360 × 740. The capture then starts small (184 px
+  wide) but is complete and can be zoomed.
+- The gestures are tested with synthetic pointer events (desktop Firefox and the Firefox for
+  Android emulator), not with real multi-touch. The owner's device test is the acceptance: select
+  with one finger while navigating with two, without a mode change and without an unintended
+  selection.
+- The desktop mouse selection is covered by the desktop CI suites (`qr-screen-desktop.mjs`,
+  `qr-screen-chromium.mjs`), not by a separate local run.

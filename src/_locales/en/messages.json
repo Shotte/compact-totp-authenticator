@@ -1073,8 +1073,11 @@
   "scanCaptureHint": {
     "message": "Draw a rectangle around the QR code. Escape cancels."
   },
+  "scanCaptureReset": {
+    "message": "Reset view"
+  },
   "scanCaptureHintTouch": {
-    "message": "Drag a frame around the QR code. Only the visible part of the page was captured."
+    "message": "1 finger: draw a frame. 2 fingers: move, zoom. Only the visible part of the page is captured."
   },
   "scanCaptureScan": {
     "message": "Scan selection"

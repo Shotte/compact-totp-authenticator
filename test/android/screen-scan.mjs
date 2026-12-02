@@ -66,6 +66,23 @@ export async function screenScanCheck(h) {
       touchHint: getComputedStyle(document.getElementById("captureHintTouch")).display !== "none" && getComputedStyle(document.getElementById("captureHint")).display === "none" }; })())`);
   record("S-fit", "capture view on Android: the whole capture visible below a compact toolbar (no panning needed), touch hint shown, no horizontal scrolling",
     fit.wholeVisible && fit.touchHint && !fit.overflowX && fit.bar <= fit.viewport[1] * 0.25, fit);
+  // S-gesture (owner's mapping): one finger selects, a second finger drops the unfinished selection
+  // (nothing scanned), two fingers pinch-zoom the capture, "Reset view" restores the fitted view.
+  // Touch pointer events with their own pointerIds, dispatched in the real extension page.
+  const g = await evalIn(page, `(async () => { const img = document.getElementById("captureImage"), $ = (id) => document.getElementById(id);
+    const r0 = img.getBoundingClientRect(), at = (fx, fy) => ({ x: r0.left + fx * r0.width, y: r0.top + fy * r0.height });
+    const send = (type, id, p) => (type === "pointerdown" ? document.elementFromPoint(p.x, p.y) ?? img : window).dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: id, pointerType: "touch", isPrimary: id === 1, clientX: p.x, clientY: p.y }));
+    send("pointerdown", 1, at(.2, .2)); send("pointermove", 1, at(.5, .5)); const drawing = !$("captureSelection").hidden;
+    send("pointerdown", 2, at(.7, .7)); const dropped = $("captureSelection").hidden;
+    send("pointerup", 2, at(.7, .7)); send("pointermove", 1, at(.6, .6)); send("pointerup", 1, at(.6, .6));
+    const noSelection = $("captureSelection").hidden && $("captureScan").disabled;
+    const c = at(.5, .5); send("pointerdown", 1, { x: c.x - 30, y: c.y }); send("pointerdown", 2, { x: c.x + 30, y: c.y });
+    send("pointermove", 1, { x: c.x - 60, y: c.y }); send("pointermove", 2, { x: c.x + 60, y: c.y }); send("pointerup", 1, c); send("pointerup", 2, c);
+    const zoom = img.getBoundingClientRect().width / r0.width, resetShown = !$("captureReset").hidden;
+    $("captureReset").click(); const back = Math.abs(img.getBoundingClientRect().width - r0.width) < 1 && Math.abs(img.getBoundingClientRect().left - r0.left) < 1;
+    return { drawing, dropped, noSelection, zoom: Math.round(zoom * 100) / 100, resetShown, back, stillOpen: !$("captureOverlay").hidden, touchAction: getComputedStyle($("captureStage")).touchAction }; })()`);
+  record("S-gesture", "capture view gestures: one finger selects, a second finger drops the unfinished selection without scanning, two-finger pinch zooms, Reset view restores; browser gestures off (touch-action none)",
+    g.drawing && g.dropped && g.noSelection && g.zoom >= 1.9 && g.resetShown && g.back && g.stillOpen && g.touchAction === "none", g);
   await evalIn(page, `Promise.resolve(document.getElementById("captureWhole").click()).then(() => true)`);
   let preview = null;
   for (let i = 0; i < 20; i++) {

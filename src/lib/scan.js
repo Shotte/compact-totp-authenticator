@@ -56,6 +56,22 @@ export function selectionToImage(sel, displayed, natural) {
   return r.width >= 8 && r.height >= 8 ? r : null;
 }
 
+// Two-finger navigation of the capture view (device test 1.0.0.3, owner's gesture mapping).
+// view: { s, x, y } = scale of the fitted image and the stage position of its top-left corner.
+// From the fingers at the gesture start (`from`, two points) to now (`to`): zoom by the change of
+// their distance about their midpoint and follow the midpoint; scale 1 (fitted) to `max`.
+export function pinchView(view, from, to, { stage, image, max = 8 }) {
+  const dist = (p) => Math.hypot(p[1].x - p[0].x, p[1].y - p[0].y), mid = (p) => ({ x: (p[0].x + p[1].x) / 2, y: (p[0].y + p[1].y) / 2 });
+  const s = Math.min(max, Math.max(1, view.s * (dist(to) / (dist(from) || 1))));
+  const m0 = mid(from), m1 = mid(to), px = (m0.x - view.x) / view.s, py = (m0.y - view.y) / view.s; // image point under the fingers
+  return clampView({ s, x: m1.x - s * px, y: m1.y - s * py }, stage, image);
+}
+// Keeps the image in view: a larger image covers the stage edge to edge, a smaller one stays inside.
+export function clampView(v, stage, image) {
+  const fit = (p, size, room) => Math.min(Math.max(0, room - size), Math.max(Math.min(0, room - size), p));
+  return { s: v.s, x: fit(v.x, image.width * v.s, stage.width), y: fit(v.y, image.height * v.s, stage.height) };
+}
+
 // Classifies a getUserMedia failure into a capability state.
 // blockedByBrowser: true where the browser is known to refuse the live camera for extension
 // pages (Firefox for Android); a NotAllowedError there is the browser, not the user.

@@ -1073,8 +1073,11 @@
   "scanCaptureHint": {
     "message": "Ziehe einen Rahmen um den QR-Code. Escape bricht ab."
   },
+  "scanCaptureReset": {
+    "message": "Ansicht zurücksetzen"
+  },
   "scanCaptureHintTouch": {
-    "message": "Rahmen um den QR-Code ziehen. Aufgenommen ist nur der sichtbare Teil der Seite."
+    "message": "1 Finger: Rahmen ziehen. 2 Finger: verschieben, zoomen. Nur der sichtbare Seitenbereich ist aufgenommen."
   },
   "scanCaptureScan": {
     "message": "Auswahl scannen"
