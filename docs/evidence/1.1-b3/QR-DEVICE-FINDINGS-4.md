@@ -192,3 +192,48 @@ Steps added to section D of the guide when a build is prepared:
   "Ansicht zurücksetzen" helps.
 - **Several options tabs:** each capture from the web page's menu still opens a new options tab.
 - **The R-cam emulator hang** remains an open CI item (`QR-DEVICE-FINDINGS-3.md` §6.2).
+
+## 8. Owner's safety check before 1.0.0.5: the recorded source tab
+
+**Requirement (2026-12-02):** a recapture must not capture another page that the remembered tab
+now shows, must not rely on the tab id alone, must handle a revoked activeTab grant and a closed
+tab, and must explain the situation and offer a recovery action (de and en). No new permission and
+no other tab.
+
+**State of `518ed80`.** The recapture relied on the tab id and, implicitly, on Firefox revoking the
+activeTab grant when the tab navigates. That is not enough under the requirement.
+
+**Fix (`2522ab3`, `src/lib/scan-source.js`):**
+- **Recording:** CTA records the tab id and a SHA-256 fingerprint of the page address. The address
+  itself is not stored, only in `storage.session`.
+- **Checks:** a recapture compares the address before switching to the tab, before the capture
+  and after it.
+- **Results:**
+
+  | Situation | Result |
+  |---|---|
+  | Different address, or none visible (grant revoked) | No switch, no capture; "Die Webseite kann nicht erneut erfasst werden …" with "Zur Webseite wechseln" |
+  | Picture taken while the tab navigates | Discarded |
+  | Closed tab | "Für einen Bildschirmausschnitt CTA auf der Webseite mit dem QR-Code öffnen …" |
+  | Address unknown when recorded | No recapture |
+
+**Tests:**
+- **Unit** (`test/scan-source.test.mjs`, 6 tests): same page; navigated; grant revoked; closed or
+  unknown tab; navigation during the switch or the capture; only id and fingerprint stored;
+  the recovery action captures nothing.
+- **Emulator** (`test/android/screen-scan.mjs`):
+  - **S-navigated:** the source tab is navigated to page B, which carries its own synthetic code.
+    The card does not capture: no capture view, no preview, no "Other Page". The message and
+    "Go to the web page" appear, and the button works.
+  - **S-closed:** the source tab is closed. No capture, and the explanation appears.
+
+**Results on the candidate `7777dcd`:**
+
+| Run | Firefox | Result |
+|---|---|---|
+| 46983242697 | Android 160.0.1 | gate PASS, 50 PASS, 0 FAIL |
+| 46985481981 | Android 162.0b4 Beta | gate PASS, 50 PASS, 0 FAIL |
+| 46983242527 | Desktop CI | success |
+
+S-navigated and S-closed passed on both Android versions. The capture view, the preview and
+"Other Page" never appeared.
