@@ -152,12 +152,17 @@ including two of the same service:
 - the full code ends before the copy icon;
 - the name takes at most two lines;
 - the rows are at most 110 px high;
-- the two same-service names are shown in full;
+- the two same-service names ("Example Mail (alice@…)", "Example Mail (bob@…)") are shown in full;
 - there is no horizontal scrolling;
 - the same holds at 200 % text size.
 
 Screenshots: `mobile-popup-rows.png` and `mobile-popup-rows-200.png` in the run artifacts.
 M-longname now also detects a name cut over two lines.
+A very long address is cut at the end of line 2 by design; the long press shows it in full. The
+first emulator runs (46926132060, 46926347424 on `fe7ee62`) failed M-rows because the check also
+required the 56-character name "Example Mail (robert.mustermann.buchhaltung@example.test)" to fit
+in full at 414 px. The rows stayed distinguishable, so the check was corrected to two ordinary
+addresses; long names stay covered by M-longname.
 
 **Open owner decision:** whether separate issuer and account fields should be stored in future.
 This would affect the data model and the exports, and it is not part of this proposal.
