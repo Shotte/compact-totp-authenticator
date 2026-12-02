@@ -255,3 +255,116 @@ and the in-view clamp.
   selection.
 - The desktop mouse selection is covered by the desktop CI suites (`qr-screen-desktop.mjs`,
   `qr-screen-chromium.mjs`), not by a separate local run.
+
+## 6. Verification of `bfc6d8c` (owner request of 2026-12-02, before a fourth test build)
+
+**Scope.** No new test build, signing or merge. Production `src/manifest.json` is identical to
+`v1.0.0`. The signed test packages 1.0.0, 1.0.0.2 and 1.0.0.3 are untouched.
+
+**Evidence categories:**
+- **Confirmed** means measured with the production code: unit tests, local Firefox, emulator.
+- **Physical device** means still open until the owner's next device test.
+
+### 6.1 CI runs (commit `bfc6d8cf`)
+
+| Run | Firefox | Trigger | Result |
+|---|---|---|---|
+| 46939102783 | Android 160.0.1 | pull_request | gate PASS, 44 PASS, 0 FAIL, 2 NOT_TESTED (P-photo, A-clipboard) |
+| 46946708633 | Android 160.0.1 | manual repeat | gate PASS, 44 PASS, 0 FAIL, 2 NOT_TESTED |
+| 46944325568 | Android 162.0b4 Beta | manual | gate PASS, 44 PASS, 0 FAIL, 2 NOT_TESTED |
+| 46935502575 | Android 160.0.1 | manual | **gate FAIL**: R-cam ERROR (section 6.2), otherwise 36 PASS |
+| 46939102749 | Desktop (Firefox, ESR, Chrome, Edge, screen capture) | pull_request | success |
+
+Requested checks:
+
+| Check | 46939102783 | 46946708633 | 46944325568 (Beta) | 46935502575 |
+|---|---|---|---|---|
+| S-fit | PASS (toolbar 98 px, whole capture visible) | PASS | PASS (94 px) | PASS |
+| S-capture | PASS | PASS | PASS | PASS |
+| S-gesture | PASS | PASS | PASS (zoom 2.0, reset back, `touch-action: none`) | PASS |
+| M-rows | PASS | PASS | PASS | PASS |
+| M-longname | PASS | PASS | PASS | PASS |
+| Camera-permission route phase ("R-cam") | all PASS | all PASS | all PASS | **ERROR** |
+| QR from the real picker (R-pick-png/jpeg/shot, P-image, Q-image) | PASS | PASS | PASS | not reached |
+| Repeated cancel (P-repeat, R-repeat-nocam/-cam, Q-cancel) | PASS | PASS | PASS | R-repeat-nocam and Q-cancel PASS; the rest not reached |
+
+The camera-permission route phase consists of R-image-cam, R-repeat-cam, R-pick-*, P-entry,
+P-repeat and P-image. "R-cam" is the error record the harness writes when that phase throws.
+
+### 6.2 Open CI item: adb/WebDriver stop answering (R-cam ERROR)
+
+**Observed.** In 2 of 6 Android runs on the new commits, the first WebDriver call after the
+live-camera probe got no answer for 90 s:
+- 46926132060 on `fe7ee62`, already during probe A;
+- 46935502575 on `bfc6d8c`, right after probe A.
+
+As a result, the whole camera-permission route phase was missing in those runs. The same commits
+passed this phase in 4 other runs. In the 25 Android runs before `431aee6` this never happened.
+
+**Evidence of where it breaks:**
+- In both failed runs, `adb logcat -d` at the end returned nothing, while the passing runs collected
+  about 5,300 lines.
+- No screenshot was taken after the hang.
+- WebDriver BiDi runs over an adb port forward. So the adb channel between runner and emulator
+  stopped answering.
+- The same symptom was recorded once before (run 46672466858, caused by a uiautomator dump, fixed in
+  `bbc68c7`).
+
+**Not established:** the cause.
+- It follows the live-camera probe. That probe leaves a `getUserMedia` request pending in every
+  run, because the browser blocks the live camera for extension pages on Android.
+- The product does not offer the live camera on Android, and that path is unchanged.
+- Today's runs also fell into a GitHub Actions incident ("Webhooks and Actions", major outage from
+  17:42 UTC); this is not shown to be the cause either.
+
+The item is therefore **not** classified as an infrastructure failure. It stays open until it is
+reproduced or explained. Run 46939102783 and repeat 46946708633 on the same commit and Firefox
+version passed the full phase.
+
+An earlier statement in this session's report, "R-cam passed in the second run", was wrong. The
+pull_request run did not contain the error record because the phase did not throw.
+
+### 6.3 Local verification (desktop Firefox 161, production code at `bfc6d8c`)
+
+**QR recognition** (`test/browser/qr-regression.mjs`, worker path):
+
+| Image | Result |
+|---|---|
+| Photo A = original G-6c JPEG (6,265,216 bytes, EXIF 6) | CTA Test A, SHA-1/6/30, attempt 1, 432 ms |
+| Photo B (5,953,123 bytes) | **CTA Test B, SHA-256/8/60, attempt 3** (the 400 px attempt), 517 ms |
+| Synthetic moiré JPEGs, test card PNG | unchanged (attempts 1, 4, 2, 1) |
+
+The 400 px attempt is one entry of the same bounded attempt list (37 attempts). It is subject to
+the 25 s limit and to cancellation by terminating the worker, and its buffer is cleared like every
+attempt. The unit tests check the 37 attempts with clearing, the time limit and first-hit stop.
+
+**Benchmarks** (section 3): 113 + 42 scenes without regressions or false hits; harsh screen photos
+10 → 23 of 36.
+
+**Unit tests:** 300 of 300. **Release check:** 29 of 29.
+
+**Account rows** (real CSS, 6 rows with 6- and 8-digit codes, 320/360/412 px × 100/130/200 %):
+- In all 9 combinations every code is complete before the copy icon, every name takes at most two
+  lines, and there is no horizontal scrolling.
+- "Example Mail (alice@…)" and "Example Mail (bob@…)" are shown in full on the emulator (M-rows).
+- Long names end after two lines; the long press shows them in full (M-longname).
+- The 8-digit code at 320 px and 200 % fits after the size limit; before that fix it was cut.
+
+**Capture gestures** (real `scan-screen.js`, synthetic touch pointer events, 5 viewports including
+200 % and landscape). Every viewport passed:
+- one-finger selection;
+- a second finger drops an unfinished selection without scanning;
+- two-finger pinch ×2 and pan, with the image kept in view;
+- Reset returns exactly to the fitted view;
+- rotation keeps the selection;
+- after zooming, a one-finger selection around code B at the bottom of the capture reads
+  **CTA Test B** (crop in capture pixels).
+
+### 6.4 Still open for the physical device (owner)
+
+- **Real multi-touch on the S24 Ultra:** one finger selects while two fingers navigate, without a
+  mode change or an unintended selection. Only synthetic pointer events were tested.
+- **Account rows:** at the device's real font and display size settings.
+- **Camera photo through "Foto aufnehmen":** P-photo is not testable in the emulator. The Firefox
+  chooser "Kamera" / "Dateien" remains.
+- **The retake of code B:** not available here (`not_tested`).
