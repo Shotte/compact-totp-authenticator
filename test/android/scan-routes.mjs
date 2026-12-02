@@ -22,7 +22,16 @@ export async function scanRoutes(h) {
   const { call, evalIn, info, record, notTested, adb, sleep, uiNodes, tapNode, shot, BASE, PKG, label } = h;
   const top = () => (adb("shell", "dumpsys", "activity", "activities").match(/topResumedActivity[^\n]*?\{[^}]*?\s(\S+\/\S+)/) ?? adb("shell", "dumpsys", "activity", "activities").match(/mResumedActivity[^\n]*?\s(\S+\/\S+)/) ?? [])[1] ?? "unknown";
   const texts = () => { try { return [...new Set(uiNodes().flatMap((n) => [n.text, n.desc]).filter((t) => t && t.length < 60))].slice(0, 40); } catch { return []; } };
-  const back = async () => { for (let i = 0; i < 4 && !top().startsWith(PKG); i++) { adb("shell", "input", "keyevent", "KEYCODE_BACK"); await sleep(1200); } };
+  // Android's "Set Firefox as your default browser app?" (RequestRoleActivity) can appear at any
+  // time and cover the page (runs 46774082147, 46774084689): dismissed with "Cancel".
+  const dismissRole = async () => {
+    for (let i = 0; i < 2 && /RequestRoleActivity/.test(top()); i++) {
+      const cancel = uiNodes().find((n) => n.text === "Cancel" && n.bounds);
+      if (!cancel) break;
+      tapNode(cancel); await sleep(1500);
+    }
+  };
+  const back = async () => { await dismissRole(); for (let i = 0; i < 4 && !top().startsWith(PKG); i++) { adb("shell", "input", "keyevent", "KEYCODE_BACK"); await sleep(1200); } };
   const camera = adb("shell", "dumpsys", "package", PKG).includes("android.permission.CAMERA: granted=true");
   // Firefox 162 Beta (run 46733844571): an earlier step left the browser menu open over the page.
   if (uiNodes().some((n) => n.desc === "Close menu" || n.text === "Close menu")) { adb("shell", "input", "keyevent", "KEYCODE_BACK"); await sleep(1200); }
@@ -60,6 +69,7 @@ export async function scanRoutes(h) {
 
   // Real tap on a scan action, found by its visible label in the accessibility tree.
   const tapAction = async (id, labelRe) => {
+    await dismissRole();
     await evalIn(ctx, `Promise.resolve((() => { document.getElementById("qrGroup").open = true; document.getElementById("${id}").scrollIntoView({ block: "center" }); return true; })())`);
     await sleep(600);
     const node = uiNodes().find((n) => labelRe.test(n.text) || labelRe.test(n.desc));
