@@ -302,7 +302,8 @@ not individually confirmed and are not counted as PASS:
 - R-16, Google Password Manager;
 - R-17, Firefox 160 Release.
 
-**Not verified:** **R-13, a full phone reboot.** The owner has not confirmed it.
+**R-13, a full phone reboot:** marked "not confirmed" in `a8613a4`. **Corrected to PASS in §9.1**
+(owner-confirmed full phone reboot).
 
 **Results:**
 - `compact-totp-auth.github.io` is the **preferred candidate RP ID**, tested successfully on the
@@ -321,14 +322,20 @@ not individually confirmed and are not counted as PASS:
   0.0.1.
 - Biometric access stays outside CTA 1.1.0.
 
-### 9.1 R-13 phone reboot: PASS (owner, reported 2026-12-04)
+### 9.1 R-13 phone reboot: PASS, physical device, owner-confirmed full phone reboot (correction of `a8613a4`)
 
 **What was tested:** the S24 Ultra was fully restarted, with the same environment (Android 17,
 Firefox Beta 162, Samsung Pass, RP ID `compact-totp-auth.github.io`, isolated S0 test extension).
 Passkey unlock succeeded afterwards.
 
-**Log after the restart:** `ok: true`, `prfOnGet: true`, `fp: c6e99c8564cd4d8c`,
-`sameAsEnrolled: true`, `decryptOk: true`, `uv: true`, `up: true`.
+**Unlock records after the restart** (owner-supplied): `2026-12-03T23:23:50.422Z` and
+`2026-12-03T23:26:49.113Z`. Both have `ok: true`, `prfOnGet: true`, `fp: c6e99c8564cd4d8c`,
+`sameAsEnrolled: true`, `decryptOk: true`, `uv: true` and `up: true`.
+
+**Evidence basis:**
+- The full phone reboot rests on the owner's explicit confirmation.
+- The log shows successful unlocks with the enrolled fingerprint.
+- The log alone does **not** prove that a reboot happened.
 - `fp` is a SHA-256 prefix used for comparison, not key material.
 
 **Owner report:** repeated unlocks returned the same fingerprint and decrypted the synthetic
@@ -340,7 +347,7 @@ payload.
 |---|---|
 | R-2 to R-5, R-7, R-9 | PASS (logs, §9) |
 | R-8 repeated unlock | PASS (owner report plus the post-restart log) |
-| **R-13 phone reboot** | **PASS** (log above) |
+| **R-13 phone reboot** | **PASS**: physical device, owner-confirmed full phone reboot, plus the two unlock records above |
 | R-6 provider entry count | Not itemized |
 | R-10 cancel | Open |
 | R-11 PIN fallback | Open |
