@@ -54,8 +54,10 @@ function zip(files) {
 }
 const xpi = zip({
   "manifest.json": JSON.stringify({ manifest_version: 3, name: "rcam diag (test only)", version: "1.0", browser_specific_settings: { gecko: { id: EXT_ID }, gecko_android: {} },
-    // run 47174278056: WebDriver may not navigate a tab to a plain extension page; a web-accessible page it may
-    web_accessible_resources: [{ resources: ["diag.html"], matches: ["<all_urls>"] }] }),
+    // Runs 47174278056 and 47177774716: WebDriver may not navigate a web tab to an extension page (even a
+    // web-accessible one); as in the CTA harness, the extension opens its own page, and V2 uses that tab.
+    background: { scripts: ["bg.js"] } }),
+  "bg.js": `browser.tabs.create({ url: browser.runtime.getURL("diag.html") });`,
   "diag.html": `<!doctype html><meta charset="utf-8"><title>rcam diag ext</title><p>rcam diag extension page</p>`,
 });
 
@@ -118,7 +120,10 @@ const V = {
     return { dumps: d, gum: state, prompt };
   },
   V2: async () => {
-    await call("browsingContext.navigate", { context: ctx, url: BASE + "diag.html", wait: "complete" });
+    const ext = (await call("browsingContext.getTree", {}, 30_000)).contexts.find((c) => c.url.startsWith(BASE))?.context;
+    if (!ext) return { error: "extension tab not found" };
+    await call("browsingContext.navigate", { context: ext, url: BASE + "diag.html", wait: "complete" }); // reload from its own tab
+    const ctx = ext;
     await evalIn(ctx, `Promise.resolve((() => { window.__g = "pending"; navigator.mediaDevices.getUserMedia({ video: true }).then((s) => { window.__g = "granted"; s.getTracks().forEach((t) => t.stop()); }, (e) => { window.__g = "rejected:" + e.name; }); return true; })())`, 20_000);
     const d = await dumps(30);
     return { dumps: d, gum: await evalIn(ctx, `Promise.resolve(window.__g)`, 20_000).catch((e) => "eval: " + e.message) };
