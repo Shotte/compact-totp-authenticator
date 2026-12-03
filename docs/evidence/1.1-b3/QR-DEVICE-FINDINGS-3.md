@@ -321,6 +321,17 @@ The item is therefore **not** classified as an infrastructure failure. It stays 
 reproduced or explained. Run 46939102783 and repeat 46946708633 on the same commit and Firefox
 version passed the full phase.
 
+**Later occurrences (monitoring, owner decision B4):** run 47165418791 (Firefox 160.0.1, commit
+`da3208d`, 2026-12-03). It has the same signature:
+- probe A hung (`getTree` no answer within 90 s);
+- `adb logcat -d` was empty afterwards;
+- no screenshot was taken after the hang.
+
+All product checks before it passed, including S-navigated and S-duplicate. That makes 3 of about
+14 Android runs since `431aee6`, always at the live-camera probe. Separately, run 47157320703
+(`a263430`) failed before any test with an Android SDK download error ("Premature EOF" in
+`sdkmanager`); its re-run passed.
+
 An earlier statement in this session's report, "R-cam passed in the second run", was wrong. The
 pull_request run did not contain the error record because the phase did not throw.
 
