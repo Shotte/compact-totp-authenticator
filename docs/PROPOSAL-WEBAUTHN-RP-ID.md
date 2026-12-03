@@ -3,6 +3,7 @@
 **Owner decisions 2026-12-03 (after this proposal):**
 - Organization `compact-totp-auth` created.
 - **`compact-totp-auth.github.io` is the candidate permanent RP ID**, subject to the device test `docs/acceptance/S0-RPID-MIGRATION.md`.
+- **Device test PASS (reported 2026-12-04):** S24 Ultra, Firefox Beta 162, Samsung Pass. Registration, PRF, sealing, other salt, and (owner report) repeated unlock. Phone reboot not confirmed. It is now the **preferred candidate RP ID** (`docs/evidence/1.1-b3/S0-DEVICE-FINDINGS-1.md` §9).
 - The minimal static Pages site stays: no JavaScript, no WebAuthn, no third-party resources.
 - Production CTA requests `https://compact-totp-auth.github.io/*` only when the user enables passkey unlock.
 - Synced passkeys are permitted and not considered device-bound.

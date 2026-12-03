@@ -438,10 +438,10 @@ Biometric access stays **outside CTA 1.1.0**. The owner decision of §1 stands:
 
 | # | Prerequisite | Why | Kind |
 |---|---|---|---|
-| 1 | **Owner decision on the host permission** for a dedicated RP domain in the CTA manifest (R5.9) | Firefox allows WebAuthn from extension pages only this way. It is a new permission and conflicts with the permission policy | Owner decision |
-| 2 | **A zero-cost, neutral RP ID under project control** (`docs/PROPOSAL-WEBAUTHN-RP-ID.md`) | Whoever controls `https://<RP ID>` can request assertions and PRF outputs for the user's passkey. The design stays confidential without the wrapped K_cv (§4a), but a hostile origin can still deceive users. Recommended: a dedicated GitHub organization, `<org>.github.io`, no Pages site, never renamed or deleted. No paid domain, no personal domain, no home network | Owner decision, operations |
+| 1 | **Host permission** `https://compact-totp-auth.github.io/*` (R5.9) | **Decided 2026-12-03:** requested only when the user enables passkey unlock. Still open: verify that an optional (run-time) host permission works on every target browser, and how its revocation by the user is handled (biometric access off, password fallback) | Compatibility check |
+| 2 | **RP ID `compact-totp-auth.github.io`** (`docs/PROPOSAL-WEBAUTHN-RP-ID.md`) | **Preferred candidate, device-tested 2026-12-04** (S0-DEVICE-FINDINGS-1 §9). Remaining operations rules: never rename or delete the organization, 2FA, at most two owners, the static site without scripts or third-party resources, and the RP ID as a permanent build constant. Whoever controls the site can deceive users; the codes stay protected without the wrapped K_cv (§4a) | Operations |
 | 3 | **Reliability of `get()` on Android** | The first S0 attempt failed with "no passkeys" and the cause is unknown. Needs: several clean enrol-and-unlock cycles; the failure either explained or reproduced and reported to Mozilla or Samsung; a defined fallback (password, then re-enrolment) | Device tests, analysis |
-| 4 | **Future test matrix** (§4a.5) | Phone reboot, repeated unlock (at least three in a row), cancel, wrong finger and the PIN fallback, an additional fingerprint, alternative authenticators (Google Password Manager; on desktop a security key and Windows Hello), Firefox Release | Device tests, owner |
+| 4 | **Future test matrix** (§4a.5). Done on the new RP ID: registration, PRF, other salt, repeated unlock (owner report). **Still open: phone reboot**, cancel and unavailable passkey (not itemized), PIN fallback, Firefox restart on the new RP ID, Google Password Manager, Firefox Release | Phone reboot, repeated unlock (at least three in a row), cancel, wrong finger and the PIN fallback, an additional fingerprint, alternative authenticators (Google Password Manager; on desktop a security key and Windows Hello), Firefox Release | Device tests, owner |
 | 5 | **Policy for synchronized passkeys** (§4) | BE and BS are normal. The trust base includes the provider account. CTA cannot enforce device binding. User texts (en and de) must say so | Decision, texts |
 | 6 | **S1 desktop and Chromium matrix** | Firefox desktop (security key, Windows Hello PRF unconfirmed), Chrome and Edge with their own extension origins | Spikes |
 | 7 | **S2 architecture review** | Code-view store and wrapped-key records (vault record v1 unchanged). Plus: signed code-view store (ECDSA, private key in the vault), settings MAC under K_pw, K_cv rotation on revocation, write, backup, rollback, restore and import protocol, two session levels with every command classified, threat model including synced passkeys and RP-domain control, `docs/SECURITY.md` update | Review, owner approval of the storage schema |
@@ -450,13 +450,12 @@ Biometric access stays **outside CTA 1.1.0**. The owner decision of §1 stands:
 
 ## 11. Decisions requiring owner approval (status 2026-12-03)
 
-1. **The RP ID:**
-   - create a dedicated GitHub organization (name to choose) and use `<org>.github.io`;
-   - no Pages site;
-   - rules: never rename or delete the organization, 2FA, at most two owners.
-2. **The new host permission** `https://<org>.github.io/*` for CTA, requested at enrolment (R5.9).
-3. **A new S0 build and signing** with the new RP ID for the device check without a site, then the
-   test matrix of §4a.5.
+1. ~~The RP ID~~: **decided and device-tested.** `compact-totp-auth.github.io`, with a static
+   site without scripts (2026-12-03/04).
+2. ~~The host permission~~: **decided.** `https://compact-totp-auth.github.io/*`, requested only on
+   opt-in. Compatibility of the run-time request is still to be verified.
+3. **The remaining device matrix** on the new RP ID, as owner device tests: phone reboot, cancel,
+   unavailable passkey, PIN fallback, Firefox restart, Google Password Manager, Firefox Release.
 4. **User-facing wording:**
    - "device biometrics or screen lock";
    - "this browser on this device, together with your passkey";

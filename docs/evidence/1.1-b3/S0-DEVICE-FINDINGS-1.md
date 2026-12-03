@@ -270,3 +270,53 @@ failure **did not recur**.
   one Firefox channel, and the first attempt failed for an unknown reason.
 - It does not cover the reboot, other providers, the Firefox release channel, Chromium or desktop.
 - The prerequisites are in `docs/PROPOSAL-BIOMETRIC-UNLOCK.md` §10.
+
+## 9. RP-ID migration test: `compact-totp-auth.github.io` PASS (owner, reported 2026-12-04)
+
+**Setup:**
+- Device: S24 Ultra, Android 17, Firefox Beta 162, Samsung Pass.
+- Package: S0 test extension with its own test ID `{171f5d65-cd47-42c5-a947-336715b2470e}`, built
+  from `891cda4` by `docs/acceptance/S0-RPID-MIGRATION.md`, and signed by the owner.
+- RP ID `compact-totp-auth.github.io`, whose only host permission is
+  `https://compact-totp-auth.github.io/*`.
+- The static GitHub Pages site of the organization `compact-totp-auth` exists, without scripts.
+
+**Confirmed from the device logs:**
+
+| Step | Result |
+|---|---|
+| R-2, R-3 environment, PRF capability, host permission | PASS |
+| R-4 RP ID outside `host_permissions`, and no RP ID | PASS (`SecurityError`) |
+| R-5 passkey registration (Samsung Pass) | PASS |
+| R-7 PRF on `get()`, synthetic payload sealed | PASS |
+| R-9 other salt | PASS: different PRF fingerprint, decryption refused |
+
+**Reported by the owner, not itemized in the logs:** "repeated unlocking and subsequent tests
+without problems". The repeated unlock (R-8) is recorded as an owner report. The other steps are
+not individually confirmed and are not counted as PASS:
+- R-6, the provider entry count;
+- R-10, cancel;
+- R-11, the PIN fallback;
+- R-12, Firefox restart;
+- R-14 and R-15, the unavailable-passkey handling;
+- R-16, Google Password Manager;
+- R-17, Firefox 160 Release.
+
+**Not verified:** **R-13, a full phone reboot.** The owner has not confirmed it.
+
+**Results:**
+- `compact-totp-auth.github.io` is the **preferred candidate RP ID**, tested successfully on the
+  physical Android device. It needs no paid domain, no personal domain and no home network.
+- The browser-side RP-ID rules hold on Android as analysed: the PSL entry `github.io` and the host
+  permission.
+- Samsung Pass accepted a `github.io` RP ID with a static site.
+- **Not tested:** an RP ID *without* any published site, because the site existed. This is no
+  longer needed: the owner decided to keep the static site.
+- **Reliability observation, unchanged:** the first S0 attempt with `cta.shotte.de` failed with
+  "Keine Passkeys verfügbar" (§1–§5). Its cause is **unknown** and it is **not fixed**. It did not
+  occur in the clean rerun (§8) or in this migration test.
+
+**Unchanged:**
+- Production CTA, the vault formats, Android-Test 1.0.0.5, production 1.0.0 and the signed S0
+  0.0.1.
+- Biometric access stays outside CTA 1.1.0.
