@@ -1071,13 +1071,13 @@
     "message": "otpauth://-Adresse verwenden"
   },
   "scanCaptureHint": {
-    "message": "Ziehe einen Rahmen um den QR-Code. Escape bricht ab."
+    "message": "Ziehe einen Rahmen um den ganzen QR-Code, mit etwas Rand. Escape bricht ab."
   },
   "scanCaptureReset": {
     "message": "Ansicht zurücksetzen"
   },
   "scanCaptureHintTouch": {
-    "message": "1 Finger: Rahmen ziehen. 2 Finger: verschieben, zoomen. Nur der sichtbare Seitenbereich ist aufgenommen."
+    "message": "1 Finger: ganzen QR-Code mit etwas Rand umrahmen. 2 Finger: verschieben, zoomen. Nur der sichtbare Seitenbereich ist aufgenommen."
   },
   "scanCaptureScan": {
     "message": "Auswahl scannen"
@@ -1092,7 +1092,7 @@
     "message": "Bildschirmausschnitt abgebrochen. Es wurde nichts gespeichert."
   },
   "scanNoQrInSelection": {
-    "message": "In der Auswahl wurde kein QR-Code gefunden. Ziehe einen neuen Rahmen oder scanne die ganze Aufnahme."
+    "message": "In der Auswahl wurde kein QR-Code gefunden. Ziehe den Rahmen um den ganzen Code, mit etwas Rand, oder scanne die ganze Aufnahme."
   },
   "scanCameraStarting": {
     "message": "Kamera wird geöffnet …"
@@ -1161,7 +1161,7 @@
     "message": "dieses Konto ist bereits gespeichert (gleicher Schlüssel, Algorithmus, Stellen und Intervall); es wurde kein neuer Eintrag angelegt"
   },
   "qrDuplicate": {
-    "message": "Dieses Konto ist bereits gespeichert als „$NAME$“. Es wird kein zweiter Eintrag angelegt.",
+    "message": "Dieses Konto ist bereits gespeichert als „$NAME$“ (gleicher Schlüssel und gleiche Einstellungen). Es wird kein zweiter Eintrag angelegt; das gespeicherte Konto bleibt unverändert.",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -1185,5 +1185,8 @@
   },
   "scanCapScreenRecapture": {
     "message": "erfasst erneut die Webseite, auf der du CTA geöffnet hast"
+  },
+  "qrDuplicateTitle": {
+    "message": "Bereits gespeichert."
   }
 }

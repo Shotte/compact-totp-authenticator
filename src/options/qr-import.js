@@ -22,7 +22,7 @@ export function clearQr() {
   pending = null;
   shown = false;
   for (const id of ["qrName", "qrUri", "qrCameraInput", "qrImageInput"]) if ($(id)) $(id).value = "";
-  for (const id of ["qrIssuerValue", "qrAccountValue", "qrAlgorithmValue", "qrDigitsValue", "qrPeriodValue", "qrSecretValue", "qrDuplicate"]) if ($(id)) $(id).textContent = "";
+  for (const id of ["qrIssuerValue", "qrAccountValue", "qrAlgorithmValue", "qrDigitsValue", "qrPeriodValue", "qrSecretValue", "qrDuplicateText"]) if ($(id)) $(id).textContent = "";
   if ($("qrDuplicate")) $("qrDuplicate").hidden = true;
   if ($("qrAdd")) $("qrAdd").disabled = false;
   if ($("qrPreview")) $("qrPreview").hidden = true;
@@ -55,7 +55,7 @@ async function checkDuplicate(account) {
   try { ({ name } = await deps.call("findAccount", { account: { secret: account.secret, algorithm: account.algorithm, digits: account.digits, period: account.period } })); }
   catch { return; } // locked or not answered: the save itself still refuses a duplicate
   if (pending !== account || !name) return; // another preview meanwhile, or new
-  $("qrDuplicate").textContent = deps.t("qrDuplicate", [name]);
+  $("qrDuplicateText").textContent = deps.t("qrDuplicate", [name]);
   $("qrDuplicate").hidden = false;
   $("qrAdd").disabled = true;
   document.body.dataset.qrPreview = "duplicate";

@@ -121,6 +121,21 @@ export async function scanRoutes(h) {
   record(`R-image-${label}`, "\"Choose an image\" opens the document picker directly, without a camera choice",
     leftFirefox(routes.qrChoose) && DOCS.test(routes.qrChoose.activity) && !imageOffersCamera, routes.qrChoose);
   if (routes.qrPhoto) info(`R-photo-${label}`, "\"Take a photo\": the system dialog Firefox shows first (Firefox ignores capture; browser-imposed)", routes.qrPhoto);
+  // Owner's question (2026-12-03): can "Take a photo" open the camera directly? Investigation only
+  // (INFO): the same real tap with other accept/capture values on the camera input (bugs 1939616,
+  // 1992270 comment 3); the shipped values are restored afterwards.
+  if (camera) {
+    const variants = [["image/*", "environment"], ["image/*", "user"], ["image/jpeg", "environment"], ["image/*", null], ["image/*;capture=camera", null], ["", "environment"]];
+    const seen = [];
+    for (const [accept, capture] of variants) {
+      await evalIn(ctx, `Promise.resolve((() => { const i = document.getElementById("qrCameraInput"); i.accept = ${JSON.stringify(accept)}; ${capture ? `i.setAttribute("capture", ${JSON.stringify(capture)})` : `i.removeAttribute("capture")`}; return true; })())`);
+      const r = await tapAction("qrPhoto", /^Take a photo/);
+      seen.push({ accept, capture, activity: r?.activity ?? null, offers: r?.offers ?? null, directCamera: !!r?.activity && /camera/i.test(r.activity) && !/Chooser|Resolver/i.test(r.activity) });
+      await back();
+    }
+    await evalIn(ctx, `Promise.resolve((() => { const i = document.getElementById("qrCameraInput"); i.accept = "image/*"; i.setAttribute("capture", "environment"); return true; })())`).catch(() => {});
+    info(`R-photo-variants-${label}`, "\"Take a photo\" with other accept/capture values: which Android activity opens (direct camera or chooser)", { variants: seen });
+  }
   // R-repeat: a cancelled picker leaves the page usable; the same card opens the picker again.
   const again = [];
   for (let i = 0; i < 2; i++) { const r = await tapAction("qrChoose", /^Choose an image/); again.push(r.activity); await back(); }

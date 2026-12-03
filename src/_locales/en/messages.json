@@ -1071,13 +1071,13 @@
     "message": "Use an otpauth:// address"
   },
   "scanCaptureHint": {
-    "message": "Draw a rectangle around the QR code. Escape cancels."
+    "message": "Draw a rectangle around the whole QR code, with a little margin. Escape cancels."
   },
   "scanCaptureReset": {
     "message": "Reset view"
   },
   "scanCaptureHintTouch": {
-    "message": "1 finger: draw a frame. 2 fingers: move, zoom. Only the visible part of the page is captured."
+    "message": "1 finger: frame the whole QR code with some margin. 2 fingers: move, zoom. Only the visible part of the page is captured."
   },
   "scanCaptureScan": {
     "message": "Scan selection"
@@ -1092,7 +1092,7 @@
     "message": "Screen capture cancelled. Nothing was saved."
   },
   "scanNoQrInSelection": {
-    "message": "No QR code found in the selection. Draw a new rectangle or scan the whole capture."
+    "message": "No QR code found in the selection. Frame the whole code with a little margin, or scan the whole capture."
   },
   "scanCameraStarting": {
     "message": "Opening the camera…"
@@ -1161,7 +1161,7 @@
     "message": "this account is already stored (same key, algorithm, digits and period); no new entry was added"
   },
   "qrDuplicate": {
-    "message": "This account is already stored as “$NAME$”. No second entry will be added.",
+    "message": "This account is already stored as “$NAME$” (same key and settings). No second entry will be added; the stored account stays unchanged.",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -1185,5 +1185,8 @@
   },
   "scanCapScreenRecapture": {
     "message": "captures the web page you opened CTA on again"
+  },
+  "qrDuplicateTitle": {
+    "message": "Already stored."
   }
 }
