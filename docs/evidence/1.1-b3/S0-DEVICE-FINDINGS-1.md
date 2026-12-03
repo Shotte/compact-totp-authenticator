@@ -320,3 +320,43 @@ not individually confirmed and are not counted as PASS:
 - Production CTA, the vault formats, Android-Test 1.0.0.5, production 1.0.0 and the signed S0
   0.0.1.
 - Biometric access stays outside CTA 1.1.0.
+
+### 9.1 R-13 phone reboot: PASS (owner, reported 2026-12-04)
+
+**What was tested:** the S24 Ultra was fully restarted, with the same environment (Android 17,
+Firefox Beta 162, Samsung Pass, RP ID `compact-totp-auth.github.io`, isolated S0 test extension).
+Passkey unlock succeeded afterwards.
+
+**Log after the restart:** `ok: true`, `prfOnGet: true`, `fp: c6e99c8564cd4d8c`,
+`sameAsEnrolled: true`, `decryptOk: true`, `uv: true`, `up: true`.
+- `fp` is a SHA-256 prefix used for comparison, not key material.
+
+**Owner report:** repeated unlocks returned the same fingerprint and decrypted the synthetic
+payload.
+
+**Consolidated status of the migration test (`compact-totp-auth.github.io`):**
+
+| Step | Status |
+|---|---|
+| R-2 to R-5, R-7, R-9 | PASS (logs, §9) |
+| R-8 repeated unlock | PASS (owner report plus the post-restart log) |
+| **R-13 phone reboot** | **PASS** (log above) |
+| R-6 provider entry count | Not itemized |
+| R-10 cancel | Open |
+| R-11 PIN fallback | Open |
+| R-12 Firefox restart on the new RP ID | Not itemized. It passed with the old RP ID in §8 |
+| R-14, R-15 unavailable passkey | Open |
+| R-16 Google Password Manager and other providers | Open |
+| R-17 Firefox Release | Open |
+
+**Result:**
+- `compact-totp-auth.github.io` is the **successfully device-tested candidate RP ID**.
+- The PRF output survives a full phone restart. All go criteria of the S0 procedure are now met on
+  one device with one provider: WebAuthn from the extension page, PRF on `get()`, stability across
+  unlocks, the browser restart (§8) and the reboot, and refusal of another salt.
+
+**Technical feasibility, not production readiness:**
+- It is one device, one provider (Samsung Pass) and the Beta channel.
+- Cancel, PIN fallback, the unavailable passkey, other providers and Firefox Release are open.
+- The first-attempt "Keine Passkeys verfügbar" incident (§1–§5) stays **unexplained**.
+- No CTA design element (S2) is implemented or reviewed.

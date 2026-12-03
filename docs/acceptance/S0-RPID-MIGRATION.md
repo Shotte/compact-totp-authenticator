@@ -28,7 +28,8 @@ Ob Samsung Pass oder Google die RP ID auf dem Gerät akzeptieren, zeigt erst der
 (Abschnitt C).
 
 **Ergebnis am Gerät (Meldung 2026-12-04):** bestanden für R-2 bis R-5, R-7 und R-9 (Protokoll),
-wiederholtes Entsperren laut Meldung; Telefon-Neustart (R-13) **nicht bestätigt**. Auswertung:
+wiederholtes Entsperren laut Meldung; **Telefon-Neustart (R-13) bestanden** (Protokoll 2026-12-04,
+derselbe `fp`, `decryptOk: true`). Offen: R-10, R-11, R-14, R-15, R-16, R-17. Auswertung:
 `docs/evidence/1.1-b3/S0-DEVICE-FINDINGS-1.md` §9.
 
 ## A. Bauen und prüfen (PowerShell, Windows)

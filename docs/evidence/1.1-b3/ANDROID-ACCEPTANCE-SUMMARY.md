@@ -79,4 +79,4 @@ it.
 | R1.11 cross-browser test matrix | Open, including #31 and the C3-1 observation |
 | Documentation | USER-GUIDE (Android, QR import, duplicate notice, recapture), SECURITY.md (duplicate rule, recapture source records in `storage.session`), AMO listing texts, release notes |
 
-**Not part of 1.1.0:** biometric access (R5; S0 technical feasibility PASS on the S24 Ultra on 2026-12-03, `S0-DEVICE-FINDINGS-1.md` §8, not production-ready) and synchronization (1.2.0).
+**Not part of 1.1.0:** biometric access (R5; S0 technical feasibility PASS on the S24 Ultra, including the RP ID `compact-totp-auth.github.io` and a phone reboot, `S0-DEVICE-FINDINGS-1.md` §8, §9, §9.1; not production-ready) and synchronization (1.2.0).
