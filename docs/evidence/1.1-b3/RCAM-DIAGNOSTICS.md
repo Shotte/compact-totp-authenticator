@@ -123,3 +123,36 @@ These apply to **every** Android run, smoke and diagnostics:
      camera hypothesis.
 3. **Until then:** a Android gate failure with R-cam ERROR is evaluated using the new artifacts
    (`emulator-exit.txt`, `host-dmesg.txt`, `host-state.txt`) before the run is judged.
+
+## WP-1 harness stabilization (`f8b134c`, 2026-12-04)
+
+Test code only; no product change.
+
+**Changes:**
+- **Q-confirm:** the expected code is computed for the time step the product reported
+  (`validUntil`). That step must be current at request or answer time
+  (`test/android/code-check.mjs`; unit test `test/android-code-check.test.mjs`, including the
+  boundary case and wrong, stale or future codes).
+- **Blind BACK removed:**
+  - smoke: BACK only while a settings screen is visible;
+  - live-camera probe: only when a CTA overlay is visible;
+  - scan routes: only when a foreign dialog activity is in front;
+  - rcam-diag: only for a visible prompt or an open picker.
+- **`ensureForeground()`** brings Firefox to the front (launcher intent) before R-nocam, L-gum-A,
+  R-cam and L-gum-B, and after each dialog cancel. Every use is recorded in `results.foreground`
+  and logged.
+- **Emulator exit-code and kernel-log collection:** unchanged.
+
+**Results:**
+
+| Run | Firefox for Android | Result |
+|---|---|---|
+| 47229685580 (PR) | 160.0.1 | 50 PASS, 0 FAIL/ERROR, 2 NOT_TESTED; gate PASS. Q-confirm `codeMatches:true`, `currentStep:true`, `boundaryCrossed:false` |
+| 47229675956 (dispatch) | 162.0b4 | 50 PASS, 0 FAIL/ERROR, 2 NOT_TESTED; gate PASS. Same Q-confirm details |
+
+**Observations:**
+- `ensureForeground()` did not have to act in either run: Firefox was in front at every checkpoint.
+- **Remaining uncertainty:**
+  - Mode A (the emulator process vanishes) has no new occurrence. Its cause stays open, and the
+    exit code and kernel log are still recorded.
+  - Two green runs do not prove stability. The next failures are judged with the artifacts.
