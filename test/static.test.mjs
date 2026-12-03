@@ -49,6 +49,8 @@ test("only the background (through the platform adapter) uses storage.session (p
   assert.deepEqual(users, ["background.js", "platform/index.js"]);
   const importers = stripped.filter(([, src]) => /platform\/index\.js/.test(src)).map(([f]) => f);
   assert.deepEqual(importers, ["background.js"], "only the background imports the platform adapter");
+  // Shared code stays browser-neutral: no lib/ module depends on a platform adapter (1.1-B2).
+  for (const [f, src] of stripped.filter(([f]) => f.startsWith("lib/"))) assert.doesNotMatch(src, /platform\//, f);
   const pages = code.filter(([f]) => /^(popup|options)\//.test(f));
   for (const [f, src] of pages) assert.doesNotMatch(src, /service\.js|crypto\.js|fixtures\.js|totp\.js|vault\.js|export\.js|kdf\.js|platform\//, f);
 });

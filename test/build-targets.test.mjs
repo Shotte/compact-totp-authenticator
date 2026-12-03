@@ -78,3 +78,49 @@ test("android-test target: own add-on ID and name, gecko_android, otherwise the 
   assert.deepEqual(m.permissions, src.permissions, "no extra permissions");
   assert.equal(src.browser_specific_settings.gecko.id, "{f587432b-b553-483e-b08d-4feac6378113}", "src/ unchanged");
 });
+
+test("chromium package audit: the build passes; Firefox-only or unsafe changes fail", async () => {
+  const { cpSync, writeFileSync } = await import("node:fs");
+  const out = mkdtempSync(join(tmpdir(), "cta-audit-"));
+  try {
+    build(out);
+    const audit = (d) => spawnSync(process.execPath, [join(root, "scripts/check-release.mjs"), d, "--target", "chromium"], { encoding: "utf8" });
+    const ok = audit(join(out, "chromium"));
+    assert.equal(ok.status, 0, ok.stdout);
+    const cases = [
+      ["SVG file", (d) => writeFileSync(join(d, "icons/x.svg"), "<svg/>"), /FAIL\s+only extension files/],
+      ["gecko settings", (d) => edit(d, (m) => { m.browser_specific_settings = { gecko: {} }; }), /FAIL\s+chromium: no browser_specific_settings/],
+      ["extra permission", (d) => edit(d, (m) => { m.permissions.push("tabs"); }), /FAIL\s+permissions exactly/],
+      ["update_url", (d) => edit(d, (m) => { m.update_url = "https://example.org/u.xml"; }), /FAIL\s+chromium: no update_url/],
+      ["old Chrome", (d) => edit(d, (m) => { m.minimum_chrome_version = "120"; }), /FAIL\s+chromium: minimum_chrome_version/],
+      ["event page", (d) => edit(d, (m) => { m.background = { scripts: ["background.js"] }; }), /FAIL\s+chromium: background/],
+    ];
+    function edit(d, fn) { const p = join(d, "manifest.json"); const m = JSON.parse(readFileSync(p, "utf8")); fn(m); writeFileSync(p, JSON.stringify(m)); }
+    for (const [label, mutate, expected] of cases) {
+      const d = join(out, `case-${label.replace(/\W+/g, "-")}`);
+      cpSync(join(out, "chromium"), d, { recursive: true });
+      mutate(d);
+      const r = audit(d);
+      assert.equal(r.status, 1, `${label}: ${r.stdout}`);
+      assert.match(r.stdout, expected, label);
+    }
+  } finally { rmSync(out, { recursive: true, force: true }); }
+});
+
+test("reproducible ZIP: valid entries, identical bytes over two builds", () => {
+  const zips = [];
+  let entries = 0;
+  for (const n of ["a", "b"]) {
+    const out = mkdtempSync(join(tmpdir(), `cta-zip-${n}-`));
+    const r = spawnSync(process.execPath, [join(root, "scripts/build-targets.mjs"), "chromium", "--out", out, "--zip"], { encoding: "utf8" });
+    assert.equal(r.status, 0, r.stderr);
+    zips.push(readFileSync(join(out, "chromium.zip")));
+    entries = files(join(out, "chromium")).length;
+    rmSync(out, { recursive: true, force: true });
+  }
+  assert.ok(zips[0].equals(zips[1]), "same bytes");
+  assert.equal(zips[0].readUInt32LE(0), 0x04034b50, "local file header");
+  const end = zips[0].subarray(zips[0].length - 22);
+  assert.equal(end.readUInt32LE(0), 0x06054b50, "end of central directory");
+  assert.equal(end.readUInt16LE(10), entries, "one entry per package file");
+});
