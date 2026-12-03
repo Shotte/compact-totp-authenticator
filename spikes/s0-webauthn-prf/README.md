@@ -4,7 +4,10 @@ Owner authorization of 2026-12-03 for the isolated feasibility phase S0 of biome
 (`docs/PROPOSAL-BIOMETRIC-UNLOCK.md`). **Not part of CTA.**
 
 **Isolation:**
-- Own test add-on ID `{c8e7268e-0c5a-447e-ba45-66d2b2d290f0}`.
+- Own test add-on ID `{c8e7268e-0c5a-447e-ba45-66d2b2d290f0}` (signed 0.0.1, RP ID of the first S0 run).
+- RP-ID migration test (2026-12-03): `--test-id {171f5d65-cd47-42c5-a947-336715b2470e}` with
+  `--rp-id compact-totp-auth.github.io`, so it never collides with the signed 0.0.1
+  (`docs/acceptance/S0-RPID-MIGRATION.md`).
 - Own `storage.local` key `s0`.
 - Synthetic payload only. No access to CTA vaults, accounts or TOTP secrets.
 - `spikes/` is excluded from every CTA package (`scripts/check-package.mjs`,
