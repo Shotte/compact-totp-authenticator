@@ -237,3 +237,14 @@ activeTab grant when the tab navigates. That is not enough under the requirement
 
 S-navigated and S-closed passed on both Android versions. The capture view, the preview and
 "Other Page" never appeared.
+
+## 9. Device result of 1.0.0.5 (owner, 2026-12-03)
+
+| Step | Result |
+|---|---|
+| G-6g, G-6h, G-6i | PASS |
+| G-6j A: source tab navigated to `https://example.com` | PASS: recapture refused with an understandable message, no capture |
+| G-6j B: source tab closed | PASS: recapture refused, no unrelated tab captured |
+| One-finger selection, two-finger pan and zoom, SHA-256 recognition | PASS |
+
+No further anomalies were reported. Summary: `ANDROID-ACCEPTANCE-SUMMARY.md`.

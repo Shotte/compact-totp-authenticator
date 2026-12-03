@@ -195,6 +195,69 @@ Android).
   replace it, because biometrics never authorize administration. A future recovery key would be a
   separate decision.
 
+## 7a. Security review of the code-store design (owner request of 2026-12-03)
+
+**1. Duplicated secret material and attack surface**
+- The TOTP secrets exist twice at rest: in the vault (under K_pw) and in the code-view store
+  (under K_cv). Both are AES-256-GCM.
+- **Offline attack.** The vault can be attacked by guessing the password (PBKDF2, 600,000
+  iterations). The code-view store has no password: K_cv is random. It can only be reached through
+  its two wrappings:
+  - K_pw: the same strength as the vault;
+  - K_bio: the PRF secret of the passkey **plus** this profile's stored salt **plus** a successful
+    OS user verification on a device holding the passkey.
+- **What is added** is the K_bio path. An attacker who has this browser profile's data and can
+  pass user verification on any device with the passkey can read the secrets.
+  - Synced passkeys (Google Password Manager) widen "any device".
+  - The salt binds the attack to a copy of this profile.
+  - This is the inherent price of biometric access, and it must be stated to users.
+- **The password does not get weaker:** the code-view store adds no password-guessing surface.
+
+**2. Cryptographic separation: what it guarantees and what it does not**
+
+| Property | Guaranteed? | Why |
+|---|---|---|
+| A biometric session cannot read the vault key or decrypt the vault | **Yes** | It never holds K_pw; K_pw is derived only from the password |
+| A biometric session cannot produce a valid vault (add, edit, delete accounts or settings inside the vault) | **Yes** | AES-GCM under K_pw; without K_pw no valid ciphertext |
+| A biometric session cannot export | **Yes** | Exports are built from the vault and sealed under the password |
+| A biometric session cannot **forge the code-view store** | **No**, unless signed | It holds K_cv, so faulty or compromised code in that session could write a store that decrypts correctly (wrong codes shown) |
+| Storage integrity and availability: nothing deletes or overwrites records | **No** | Extension code with `storage` access can delete or overwrite any record, the vault included; that is equally true today |
+| Settings in `storage.local` (lock times and others) | **No**, policy only | Unencrypted today; a MAC under K_pw would make changes detectable |
+
+**Recommendation.** Sign the code-view store:
+- An ECDSA P-256 key pair; the private key is stored **inside the vault** (password only), the
+  public key next to the store.
+- A biometric session can verify the store but cannot forge it. A failed verification shows "codes
+  unavailable; unlock with the password".
+- Settings get a MAC under a key derived from K_pw. A biometric session can read settings but not
+  change them undetected.
+
+**3. "Read-only" while the code can still write storage**
+- An extension is one trust domain. The background code of a biometric session technically keeps
+  `browser.storage` write access, and no browser mechanism removes it per session.
+- **"Read-only" is therefore a property of the keys, not of storage access.** Without K_pw no write
+  can produce a valid vault, and without the signing key no valid code-view store. Deleting or
+  rolling back records stays possible for any code in the extension, as today.
+- The existing backup, read-back and rollback protocol (`docs/SECURITY.md` §7) and the revision
+  checks limit the damage of unintended writes.
+
+**4. Revocation, recovery, backup, synchronization**
+
+| Topic | Design |
+|---|---|
+| **Revocation** (disable biometric access, a suspected device, a changed passkey) | In a password session: delete the wrapped K_cv for K_bio and the salt, then **rotate K_cv**: re-encrypt the code-view store under a new K_cv and re-wrap it for the password. Rotation matters because the old K_cv may have been used in biometric sessions. The passkey itself is deleted in the provider by the user, and CTA explains how. |
+| **Recovery** | The vault password always opens the vault. The code-view store is derived data and is rebuilt from the vault. Losing K_cv, the salt or the passkey never loses data. |
+| **Backup and export** | The code-view store, wrapped keys and salt are **never** exported or backed up as user data. They are device-local, derived data. Rollback or restore of the vault marks the store stale and rebuilds it. |
+| **Synchronization** | Only vault ciphertext is synced. K_cv, the salt, the wrapped keys and the code-view store stay on the device. A device that receives new vault data updates its biometric view at the next password session. A stolen sync copy contains no biometric material. |
+
+**5. Verdict**
+- **Sound** for confidentiality of the vault key and integrity of the vault itself.
+- **Two additions are needed** before implementation:
+  - a signed code-view store;
+  - authenticated settings.
+- **One limit must be documented,** because no extension design can remove it: storage
+  availability against code running inside the extension.
+
 ## 8. Phases (each with an owner gate)
 
 | Phase | Content | Exit criterion |

@@ -23,7 +23,7 @@ const PKG = process.env.FENIX_PACKAGE ?? "org.mozilla.firefox";
 const OUT = resolve(process.env.RESULTS_DIR ?? "test/android/results");
 const ROUNDS = Number(process.env.RCAM_ROUNDS ?? 6);
 const EXT_ID = "rcam-diag@cta-tests.invalid", UUID = "5c1d9e2a-7b3f-4e6d-8a0c-9f1e2d3c4b5a", BASE = `moz-extension://${UUID}/`;
-const PAGE = "http://10.0.2.2:8766/";
+const PAGE = "http://localhost:8766/"; // via adb reverse: localhost is a secure context (getUserMedia needs one)
 mkdirSync(OUT, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const now = () => new Date().toISOString();
@@ -38,6 +38,7 @@ const html = `<!doctype html><meta charset="utf-8"><meta name="viewport" content
 <body style="margin:0;padding:24px;font:20px sans-serif"><p>rcam diag page</p><input id="pick" type="file" accept=".png,.jpg" style="font-size:28px;width:90%;height:120px"></body>`;
 const server = createServer((req, res) => { res.setHeader("content-type", "text/html; charset=utf-8"); res.end(html); });
 await new Promise((r) => server.listen(8766, "0.0.0.0", r));
+spawnSync("adb", ["-s", SERIAL, "reverse", "tcp:8766", "tcp:8766"], { timeout: 20_000 });
 
 // Minimal extension (not CTA): one page, no permissions; stored zip, built here.
 function zip(files) {
@@ -52,7 +53,9 @@ function zip(files) {
   return Buffer.concat([...parts, cd, e]);
 }
 const xpi = zip({
-  "manifest.json": JSON.stringify({ manifest_version: 3, name: "rcam diag (test only)", version: "1.0", browser_specific_settings: { gecko: { id: EXT_ID }, gecko_android: {} } }),
+  "manifest.json": JSON.stringify({ manifest_version: 3, name: "rcam diag (test only)", version: "1.0", browser_specific_settings: { gecko: { id: EXT_ID }, gecko_android: {} },
+    // run 47174278056: WebDriver may not navigate a tab to a plain extension page; a web-accessible page it may
+    web_accessible_resources: [{ resources: ["diag.html"], matches: ["<all_urls>"] }] }),
   "diag.html": `<!doctype html><meta charset="utf-8"><title>rcam diag ext</title><p>rcam diag extension page</p>`,
 });
 
