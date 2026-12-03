@@ -14,6 +14,14 @@ on:
         description: "Firefox for Android version from archive.mozilla.org/pub/fenix/releases (e.g. 162.0b4 for Beta)"
         required: false
         default: ""
+      suite:
+        description: "smoke (default) or rcam-diag (R-cam stability diagnostics without CTA, test/android/rcam-diag.mjs)"
+        required: false
+        default: "smoke"
+      rcam_rounds:
+        description: "rcam-diag only: rounds (half without, half with Firefox's camera permission)"
+        required: false
+        default: "8"
 
 permissions:
   contents: read
@@ -114,8 +122,15 @@ jobs:
           adb root
           timeout 120 adb wait-for-device
           adb shell id
-          node test/android/rdp.mjs --self-test
-          node test/android/android-smoke.mjs
+          if [ "${{ inputs.suite }}" = "rcam-diag" ]; then
+            # Continuous logcat from here on, so evidence survives if adb stops answering later.
+            mkdir -p "$RESULTS_DIR"
+            nohup adb logcat -v threadtime > "$RESULTS_DIR/rcam-logcat.txt" 2>&1 &
+            RCAM_ROUNDS="${{ inputs.rcam_rounds }}" node test/android/rcam-diag.mjs
+          else
+            node test/android/rdp.mjs --self-test
+            node test/android/android-smoke.mjs
+          fi
       - name: Collect diagnostics
         if: always()
         run: |
