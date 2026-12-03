@@ -1,0 +1,1204 @@
+{
+  "extName": {
+    "message": "Compact TOTP Authenticator"
+  },
+  "extDescription": {
+    "message": "Códigos TOTP compactos y sin conexión: una fila por cuenta, clic para copiar."
+  },
+  "lockedTitle": {
+    "message": "Bloqueado"
+  },
+  "secondsLeft": {
+    "message": "Segundos hasta el próximo código de 30 segundos"
+  },
+  "lock": {
+    "message": "Bloquear"
+  },
+  "settings": {
+    "message": "Ajustes"
+  },
+  "noAccounts": {
+    "message": "Sin entradas 2FA"
+  },
+  "copyCode": {
+    "message": "Copiar código de $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "copied": {
+    "message": "Código copiado"
+  },
+  "copyFailed": {
+    "message": "Error al copiar"
+  },
+  "optionsTitle": {
+    "message": "Compact TOTP Authenticator – Ajustes"
+  },
+  "accounts": {
+    "message": "Entradas 2FA"
+  },
+  "colName": {
+    "message": "Nombre"
+  },
+  "colSite": {
+    "message": "Sitio web"
+  },
+  "colType": {
+    "message": "Tipo"
+  },
+  "colActions": {
+    "message": "Acciones"
+  },
+  "colStatus": {
+    "message": "Estado"
+  },
+  "moveUp": {
+    "message": "Subir"
+  },
+  "moveDown": {
+    "message": "Bajar"
+  },
+  "edit": {
+    "message": "Editar"
+  },
+  "delete": {
+    "message": "Eliminar"
+  },
+  "confirmDelete": {
+    "message": "¿Eliminar «$NAME$»?",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "deleted": {
+    "message": "Eliminado"
+  },
+  "saved": {
+    "message": "Guardado"
+  },
+  "addAccount": {
+    "message": "Añadir entrada 2FA"
+  },
+  "editAccount": {
+    "message": "Editar entrada 2FA"
+  },
+  "fieldName": {
+    "message": "Nombre"
+  },
+  "fieldSecret": {
+    "message": "Clave secreta"
+  },
+  "fieldSecretKeep": {
+    "message": "Déjelo vacío para conservar la clave actual."
+  },
+  "fieldUrl": {
+    "message": "Sitio web (opcional)"
+  },
+  "advanced": {
+    "message": "Avanzado"
+  },
+  "fieldAlgorithm": {
+    "message": "Algoritmo"
+  },
+  "fieldDigits": {
+    "message": "Dígitos"
+  },
+  "fieldPeriod": {
+    "message": "Intervalo (segundos)"
+  },
+  "save": {
+    "message": "Guardar"
+  },
+  "cancel": {
+    "message": "Cancelar"
+  },
+  "sortOrder": {
+    "message": "Orden"
+  },
+  "sortManual": {
+    "message": "Manual"
+  },
+  "sortAlpha": {
+    "message": "A–Z"
+  },
+  "sortRevalpha": {
+    "message": "Z–A"
+  },
+  "themeDark": {
+    "message": "Oscuro"
+  },
+  "themeLight": {
+    "message": "Claro"
+  },
+  "colorFg": {
+    "message": "Color del texto"
+  },
+  "colorBg": {
+    "message": "Color de fondo"
+  },
+  "autoLock": {
+    "message": "Bloqueo automático tras (minutos)"
+  },
+  "idleLock": {
+    "message": "Bloquear también si el equipo está inactivo"
+  },
+  "idleLockMinutes": {
+    "message": "Inactividad antes de bloquear (minutos)"
+  },
+  "idleLockNote": {
+    "message": "Usa la detección de inactividad del sistema de Firefox y requiere el permiso opcional «idle». Una pantalla bloqueada por sí sola no se detecta; el tiempo de bloqueo automático indicado arriba se aplica siempre."
+  },
+  "idlePermissionDenied": {
+    "message": "Permiso no concedido; el bloqueo por inactividad sigue desactivado."
+  },
+  "importTitle": {
+    "message": "Importar: añadir entradas (totp.json de la extensión original o exportación CTA sin cifrar)"
+  },
+  "importPreviewNote": {
+    "message": "Elija un archivo para ver una vista previa. No se guarda nada hasta que lo confirme con su contraseña maestra. Las entradas 2FA existentes nunca se modifican; los duplicados se omiten; las entradas con el mismo nombre se conservan."
+  },
+  "importApply": {
+    "message": "Importar"
+  },
+  "importCounts": {
+    "message": "$NEW$ nuevas, $DUP$ duplicadas, $CONFLICT$ conflictos de nombre, $NONAME$ sin nombre, $INVALID$ no válidas",
+    "placeholders": {
+      "new": {
+        "content": "$1"
+      },
+      "dup": {
+        "content": "$2"
+      },
+      "conflict": {
+        "content": "$3"
+      },
+      "noname": {
+        "content": "$4"
+      },
+      "invalid": {
+        "content": "$5"
+      }
+    }
+  },
+  "statusNew": {
+    "message": "Nueva"
+  },
+  "statusDuplicate": {
+    "message": "Duplicada (se omite)"
+  },
+  "statusNameConflict": {
+    "message": "Nombre existente con otra clave"
+  },
+  "statusInvalid": {
+    "message": "No válida"
+  },
+  "warnShort": {
+    "message": "clave corta"
+  },
+  "errLocked": {
+    "message": "Bloqueado. Desbloquee primero."
+  },
+  "errConflict": {
+    "message": "Los datos han cambiado entretanto; la lista se ha recargado. Inténtelo de nuevo."
+  },
+  "errInvalid": {
+    "message": "Entrada no válida: $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "errMalformed": {
+    "message": "El archivo no es válido o no es compatible."
+  },
+  "errUnknown": {
+    "message": "No se sabe si el cambio se guardó. La lista actual se ha recargado; revísela antes de volver a intentarlo."
+  },
+  "savedLocked": {
+    "message": "El cambio se ha guardado. Entretanto la sesión se bloqueó; desbloquee de nuevo."
+  },
+  "errInternal": {
+    "message": "Error inesperado."
+  },
+  "reason_name": {
+    "message": "falta el nombre o es demasiado largo"
+  },
+  "reason_url": {
+    "message": "sitio web demasiado largo"
+  },
+  "reason_secret_format": {
+    "message": "la clave secreta no es Base32 válido"
+  },
+  "reason_algorithm": {
+    "message": "algoritmo no compatible"
+  },
+  "reason_digits": {
+    "message": "los dígitos deben ser 6, 7 u 8"
+  },
+  "reason_period": {
+    "message": "el intervalo debe ser de 10–300 segundos"
+  },
+  "reason_unknown_account": {
+    "message": "la entrada 2FA ya no existe"
+  },
+  "appearance": {
+    "message": "Apariencia"
+  },
+  "previewLabel": {
+    "message": "Vista previa"
+  },
+  "colorScheme": {
+    "message": "Esquema de color"
+  },
+  "themeAuto": {
+    "message": "Automático"
+  },
+  "customColors": {
+    "message": "Usar colores propios"
+  },
+  "fontSize": {
+    "message": "Tamaño de letra"
+  },
+  "rowHeight": {
+    "message": "Altura de fila"
+  },
+  "rowAuto": {
+    "message": "Automática, según la letra"
+  },
+  "row22": {
+    "message": "Extracompacta – 22 px"
+  },
+  "row25": {
+    "message": "Clásica – 25 px"
+  },
+  "row30": {
+    "message": "Cómoda – 30 px"
+  },
+  "rowRaised": {
+    "message": "Con este tamaño de letra las filas miden $PX$ px para que no se corte ningún texto.",
+    "placeholders": {
+      "px": {
+        "content": "$1"
+      }
+    }
+  },
+  "rowEffective": {
+    "message": "$PX$ px",
+    "placeholders": {
+      "px": {
+        "content": "$1"
+      }
+    }
+  },
+  "rowEffectiveNote": {
+    "message": "Altura de fila real en el popup: $PX$ px.",
+    "placeholders": {
+      "px": {
+        "content": "$1"
+      }
+    }
+  },
+  "resetAppearance": {
+    "message": "Restablecer apariencia"
+  },
+  "behavior": {
+    "message": "Comportamiento"
+  },
+  "passwordLabel": {
+    "message": "Contraseña maestra"
+  },
+  "unlockButton": {
+    "message": "Desbloquear"
+  },
+  "unlocking": {
+    "message": "Comprobando contraseña…"
+  },
+  "unlockFailed": {
+    "message": "Error al desbloquear. Compruebe la contraseña."
+  },
+  "notInitialized": {
+    "message": "Aún no configurado. Cree una contraseña maestra en los ajustes."
+  },
+  "setupButton": {
+    "message": "Configurar"
+  },
+  "setupTitle": {
+    "message": "Crear contraseña maestra"
+  },
+  "setupWarning": {
+    "message": "Sus entradas 2FA se cifran con esta contraseña. No hay forma de recuperarla: si la olvida, sus entradas 2FA se pierden. Guárdela en un lugar seguro, p. ej. en un gestor de contraseñas."
+  },
+  "newPassword": {
+    "message": "Nueva contraseña maestra"
+  },
+  "confirmPassword": {
+    "message": "Repetir contraseña maestra"
+  },
+  "passwordRules": {
+    "message": "Al menos 12 caracteres. Las frases de contraseña largas son bienvenidas; sin reglas de caracteres especiales."
+  },
+  "setupDone": {
+    "message": "Contraseña maestra creada. La bóveda está desbloqueada."
+  },
+  "openRecovery": {
+    "message": "Abrir restauración en los ajustes"
+  },
+  "recoverableTitle": {
+    "message": "Restaurar desde copia"
+  },
+  "recoverableText": {
+    "message": "La bóveda actual está dañada, pero hay una copia de seguridad verificada de la misma generación de contraseña. Al restaurarla puede perderse el último cambio."
+  },
+  "vaultDamaged": {
+    "message": "Los datos guardados están dañados y no se pueden restaurar de forma segura. Volver a intentar la contraseña no sirve. Restaure sus entradas 2FA desde una exportación cifrada: quite CTA, vuelva a instalarlo, establezca una contraseña maestra y elija «Restaurar desde una copia de seguridad cifrada»."
+  },
+  "vaultDamagedShort": {
+    "message": "Los datos guardados están dañados. Abra los ajustes para ver cómo restaurar sus entradas 2FA desde una exportación cifrada."
+  },
+  "restoreConfirm": {
+    "message": "Entiendo que el último cambio puede perderse."
+  },
+  "restoreButton": {
+    "message": "Restaurar copia"
+  },
+  "restoreDone": {
+    "message": "Copia restaurada. La bóveda está desbloqueada."
+  },
+  "changePasswordTitle": {
+    "message": "Cambiar contraseña maestra"
+  },
+  "currentPassword": {
+    "message": "Contraseña maestra actual"
+  },
+  "changePasswordButton": {
+    "message": "Cambiar contraseña"
+  },
+  "changePasswordNote": {
+    "message": "Tras el cambio la bóveda se bloquea; desbloquéela con la nueva contraseña."
+  },
+  "passwordChanged": {
+    "message": "Contraseña maestra cambiada. Desbloquee con la nueva contraseña."
+  },
+  "reason_password": {
+    "message": "falta la contraseña o es demasiado larga"
+  },
+  "reason_password_short": {
+    "message": "la contraseña necesita al menos 12 caracteres"
+  },
+  "reason_password_long": {
+    "message": "la contraseña es demasiado larga (máx. 1024 caracteres)"
+  },
+  "reason_password_mismatch": {
+    "message": "las contraseñas no coinciden"
+  },
+  "reason_current_password": {
+    "message": "la contraseña actual es incorrecta"
+  },
+  "reason_exists": {
+    "message": "ya existe una bóveda"
+  },
+  "reason_no_vault": {
+    "message": "no hay ninguna bóveda"
+  },
+  "reason_confirmation": {
+    "message": "confirme la restauración"
+  },
+  "exportTitle": {
+    "message": "Exportación y copia"
+  },
+  "exportKind": {
+    "message": "Formato"
+  },
+  "exportEncrypted": {
+    "message": "Copia CTA cifrada (recomendada)"
+  },
+  "exportPlain": {
+    "message": "Archivo CTA sin cifrar (todos los parámetros)"
+  },
+  "exportLegacy": {
+    "message": "totp.json sin cifrar para la extensión original"
+  },
+  "exportEncryptedNote": {
+    "message": "El archivo está protegido con su propia contraseña de exportación. Sin esa contraseña no se puede abrir, así que guárdela en un lugar seguro y separada del archivo."
+  },
+  "exportPassword": {
+    "message": "Contraseña de exportación"
+  },
+  "exportConfirm": {
+    "message": "Repetir contraseña"
+  },
+  "exportUseMaster": {
+    "message": "Usar en su lugar mi contraseña maestra como contraseña de exportación (no recomendado)"
+  },
+  "exportPlainWarning": {
+    "message": "Atención: este archivo contiene todas las claves secretas sin cifrar. Cualquiera que lo obtenga puede generar sus códigos. Créelo solo cuando sea necesario, guárdelo sin conexión y elimínelo después."
+  },
+  "exportPlainConfirm": {
+    "message": "Entiendo que este archivo no está cifrado"
+  },
+  "legacyCompatible": {
+    "message": "Las $COUNT$ entradas 2FA pueden guardarse en totp.json sin perder información.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "legacyIncompatible": {
+    "message": "No es posible sin perder información: la extensión original solo admite SHA-1, 6 dígitos y 30 segundos. Use en su lugar el archivo CTA sin cifrar. Entradas 2FA afectadas:"
+  },
+  "exportButton": {
+    "message": "Exportar"
+  },
+  "exporting": {
+    "message": "Creando exportación…"
+  },
+  "exportDone": {
+    "message": "Exportación cifrada creada ($COUNT$ entradas 2FA) y entregada a Firefox para guardarla. Compruebe en las descargas de Firefox que el archivo se ha guardado; si canceló el diálogo de guardado, no se guardó ningún archivo.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "exportPlainDone": {
+    "message": "Archivo sin cifrar creado ($COUNT$ entradas 2FA) y entregado a Firefox para guardarlo. Compruebe en las descargas de Firefox que se ha guardado y elimine el archivo en cuanto ya no lo necesite.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "restoreExportTitle": {
+    "message": "Restaurar: sustituir la bóveda por una copia de seguridad cifrada"
+  },
+  "restoreExportNote": {
+    "message": "A diferencia de la importación, esto no añade nada: sus entradas 2FA actuales se sustituyen por completo por la copia de seguridad. Introducirá una vez la contraseña de exportación y su contraseña maestra; CTA comprueba la copia y muestra qué cambiaría. Su estado actual se conserva como copia cifrada y su contraseña maestra no cambia."
+  },
+  "exportFile": {
+    "message": "Archivo de copia"
+  },
+  "restoreExportButton": {
+    "message": "Restaurar"
+  },
+  "restoreExportDone": {
+    "message": "$COUNT$ entradas 2FA restauradas.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reason_export_password_same": {
+    "message": "la contraseña de exportación debe ser distinta de la contraseña maestra (o elija la opción de contraseña maestra)"
+  },
+  "reason_kind": {
+    "message": "tipo de exportación desconocido"
+  },
+  "reason_legacy_incompatible": {
+    "message": "algunas entradas 2FA no se pueden representar en totp.json"
+  },
+  "reason_export_verify": {
+    "message": "no se pudo verificar la exportación; no se creó ningún archivo"
+  },
+  "reason_vault_not_empty": {
+    "message": "solo se puede restaurar en una bóveda vacía; sus entradas 2FA existentes no cambian"
+  },
+  "reason_import_decrypt": {
+    "message": "contraseña de exportación incorrecta o archivo dañado"
+  },
+  "reason_text": {
+    "message": "el archivo es demasiado grande o no se puede leer"
+  },
+  "secretWeak": {
+    "message": "Clave corta (menos de 16 caracteres): funciona, pero es más débil de lo habitual. Compruebe que ha copiado la clave completa."
+  },
+  "savedWeak": {
+    "message": "Guardado. Nota: la clave tiene menos de 16 caracteres (débil, pero utilizable)."
+  },
+  "statusNeedsName": {
+    "message": "Sin nombre: escriba uno"
+  },
+  "importNameLabel": {
+    "message": "Nombre para la entrada sin nombre"
+  },
+  "importUnnamed": {
+    "message": "Sin nombre $N$",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "importCancel": {
+    "message": "Cancelar"
+  },
+  "importDone": {
+    "message": "$COUNT$ entradas 2FA importadas. Elimine ahora el archivo sin cifrar: contiene sus claves secretas en texto plano.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "importDoneSkipped": {
+    "message": "$IMPORTED$ entradas 2FA importadas, $SKIPPED$ omitidas (motivos en la lista de abajo). Elimine ahora el archivo sin cifrar: contiene sus claves secretas en texto plano.",
+    "placeholders": {
+      "imported": {
+        "content": "$1"
+      },
+      "skipped": {
+        "content": "$2"
+      }
+    }
+  },
+  "importSkippedSummary": {
+    "message": "Mostrar $COUNT$ entradas omitidas y motivos",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "importCancelled": {
+    "message": "Importación cancelada. No se ha guardado nada."
+  },
+  "reason_import_name": {
+    "message": "cada entrada sin nombre necesita un nombre"
+  },
+  "reason_import_nothing": {
+    "message": "nada que importar (solo duplicados o entradas no válidas)"
+  },
+  "reason_import_too_many": {
+    "message": "más de 1000 entradas 2FA en total"
+  },
+  "reason_parameters": {
+    "message": "faltan algoritmo, dígitos o intervalo"
+  },
+  "reason_file_hash": {
+    "message": "error al verificar archivo"
+  },
+  "importing": {
+    "message": "Importando…"
+  },
+  "importReread": {
+    "message": "No se pudo volver a leer el archivo. Elíjalo de nuevo para una nueva vista previa."
+  },
+  "importGeneratedName": {
+    "message": "nombre generado, editable"
+  },
+  "contrastAdjustedDetail": {
+    "message": "El color de texto elegido $CHOSEN$ tiene muy poco contraste con el fondo ($RATIO$ : 1; se necesita al menos $MIN$ : 1). Para que el texto siga siendo legible, el popup usa $USED$. Su elección queda guardada; elija un color más claro u oscuro u otro fondo.",
+    "placeholders": {
+      "chosen": {
+        "content": "$1"
+      },
+      "used": {
+        "content": "$2"
+      },
+      "ratio": {
+        "content": "$3"
+      },
+      "min": {
+        "content": "$4"
+      }
+    }
+  },
+  "decimalSep": {
+    "message": ","
+  },
+  "lockedDuringAction": {
+    "message": "La sesión caducó o se bloqueó (bloqueo automático). La acción no se realizó y no se cambió nada. Desbloquee CTA e inténtelo de nuevo."
+  },
+  "restoreWrongMaster": {
+    "message": "La contraseña maestra de esta bóveda es incorrecta. No se ha restaurado nada."
+  },
+  "restoreDecryptFailed": {
+    "message": "No se pudo descifrar la copia de seguridad: la contraseña de exportación es incorrecta o el archivo está dañado. No se ha restaurado nada."
+  },
+  "sortNote": {
+    "message": "El orden se aplica a la vista del popup. La tabla de entradas 2FA de aquí mantiene su orden manual."
+  },
+  "replaceCheck": {
+    "message": "Comprobar copia"
+  },
+  "replaceChecking": {
+    "message": "Comprobando la copia …"
+  },
+  "replaceLoseIntro": {
+    "message": "Estas $COUNT$ entradas solo existen en su bóveda actual; tras la sustitución solo estarán en la copia conservada:",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "replaceLoseNone": {
+    "message": "Todas las entradas de su bóveda actual están también en la copia de seguridad."
+  },
+  "replaceMore": {
+    "message": "… y $COUNT$ más",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "replaceKeepsCopy": {
+    "message": "Antes de la sustitución, su estado actual se guarda y se verifica como copia cifrada. Después puede recuperarlo en «Estado anterior de la bóveda» hasta que descarte la copia, vuelva a sustituir o cambie su contraseña maestra."
+  },
+  "replacing": {
+    "message": "Procesando …"
+  },
+  "replaceDone": {
+    "message": "Bóveda sustituida: ahora contiene las $NEW$ entradas 2FA de la copia de seguridad. Su estado anterior con $OLD$ entradas se conserva cifrado y puede recuperarse abajo en «Estado anterior de la bóveda».",
+    "placeholders": {
+      "new": {
+        "content": "$1"
+      },
+      "old": {
+        "content": "$2"
+      }
+    }
+  },
+  "replaceCancelled": {
+    "message": "Cancelado. No se ha cambiado nada."
+  },
+  "replaceFailed": {
+    "message": "La sustitución ha fallado. Su bóveda no ha cambiado; puede intentarlo de nuevo."
+  },
+  "replaceConflict": {
+    "message": "Su bóveda cambió después de la comprobación. No se ha sustituido nada. Compruebe de nuevo la copia de seguridad."
+  },
+  "replaceTooMany": {
+    "message": "La copia de seguridad contiene más de 1000 entradas 2FA. No se ha cambiado nada."
+  },
+  "replaceInvalidFile": {
+    "message": "El archivo no es una copia de seguridad CTA cifrada válida. No se ha cambiado nada."
+  },
+  "previousText": {
+    "message": "Estado anterior de la bóveda del $WHEN$ con $COUNT$ entradas 2FA: se conserva cifrado y se abre con su contraseña maestra.",
+    "placeholders": {
+      "when": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "previousTitle": {
+    "message": "Estado anterior"
+  },
+  "previousRestore": {
+    "message": "Restaurar bóveda anterior"
+  },
+  "previousDiscard": {
+    "message": "Eliminar estado anterior"
+  },
+  "previousRestored": {
+    "message": "Bóveda anterior restaurada: $COUNT$ entradas 2FA. El estado sustituido es ahora el estado anterior de la bóveda.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "previousDiscarded": {
+    "message": "Se ha eliminado el estado anterior de la bóveda."
+  },
+  "previousGone": {
+    "message": "Ya no hay ningún estado anterior de la bóveda. No se ha cambiado nada."
+  },
+  "replaceOverwritesCopy": {
+    "message": "Siempre se conserva exactamente un estado anterior de la bóveda. El actual, del $WHEN$, se sustituirá por su estado presente.",
+    "placeholders": {
+      "when": {
+        "content": "$1"
+      }
+    }
+  },
+  "changePreviousText": {
+    "message": "Solo importa si cambia la contraseña maestra: el estado anterior de la bóveda del $WHEN$ está cifrado con su contraseña maestra actual y se eliminaría con el cambio. Si aún lo necesita, restáurelo antes en «Restaurar» o exporte sus entradas.",
+    "placeholders": {
+      "when": {
+        "content": "$1"
+      }
+    }
+  },
+  "changePreviousConfirm": {
+    "message": "Entiendo que el estado anterior de la bóveda se elimina al cambiar la contraseña."
+  },
+  "changePreviousNeeded": {
+    "message": "Confirme primero que el estado anterior de la bóveda puede eliminarse. La contraseña no se ha cambiado."
+  },
+  "tabsLabel": {
+    "message": "Secciones de ajustes"
+  },
+  "tabEntries": {
+    "message": "Entradas 2FA"
+  },
+  "tabAppearance": {
+    "message": "Apariencia"
+  },
+  "tabGeneral": {
+    "message": "General"
+  },
+  "lockedHint": {
+    "message": "La bóveda está bloqueada o aún no está configurada. Desbloquéela arriba con su contraseña maestra o cree una allí."
+  },
+  "replaceCheckNote": {
+    "message": "La comprobación aún no cambia nada."
+  },
+  "replacePreviewTitle": {
+    "message": "Vista previa"
+  },
+  "replaceCounts": {
+    "message": "Actual: $CURRENT$ entradas · copia: $BACKUP$ entradas · en ambas: $BOTH$.",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "backup": {
+        "content": "$2"
+      },
+      "both": {
+        "content": "$3"
+      }
+    }
+  },
+  "restorePreviewEmpty": {
+    "message": "Su bóveda está vacía. La copia de seguridad contiene $COUNT$ entradas 2FA.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "replaceGainIntro": {
+    "message": "Solo en la copia ($COUNT$):",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "replaceNow": {
+    "message": "Sustituir bóveda ahora"
+  },
+  "replaceDialogTitle": {
+    "message": "¿Sustituir la bóveda ahora?"
+  },
+  "replaceDialogText": {
+    "message": "Sus $CURRENT$ entradas 2FA actuales se sustituirán por las $BACKUP$ entradas de la copia de seguridad. El estado actual se conserva como copia cifrada y puede recuperarse en «Estado anterior de la bóveda».",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "backup": {
+        "content": "$2"
+      }
+    }
+  },
+  "replaceDialogConfirm": {
+    "message": "Sustituir"
+  },
+  "replaceExpired": {
+    "message": "La comprobación ya no es válida (tras 3 minutos, un bloqueo o un cambio). No se ha cambiado nada. Introduzca las contraseñas y compruebe de nuevo la copia de seguridad; el archivo sigue seleccionado."
+  },
+  "replaceTooLarge": {
+    "message": "La copia de seguridad es demasiado grande para restaurarla. No se ha cambiado nada."
+  },
+  "previousRestoreTitle": {
+    "message": "¿Recuperar el estado anterior?"
+  },
+  "previousRestoreText": {
+    "message": "Su estado actual ($CURRENT$ entradas) y el estado anterior de la bóveda del $WHEN$ ($COUNT$ entradas) se intercambian. No se pierde nada: después, su estado actual se conserva como estado anterior de la bóveda.",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "when": {
+        "content": "$2"
+      },
+      "count": {
+        "content": "$3"
+      }
+    }
+  },
+  "previousRestoreConfirm": {
+    "message": "Intercambiar"
+  },
+  "previousDiscardTitle": {
+    "message": "¿Eliminar definitivamente el estado anterior de la bóveda?"
+  },
+  "previousDiscardText": {
+    "message": "Se eliminará la copia cifrada del $WHEN$ con $COUNT$ entradas. Esta acción no se puede deshacer. Sus entradas actuales no cambian.",
+    "placeholders": {
+      "when": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "previousDiscardConfirm": {
+    "message": "Eliminar definitivamente"
+  },
+  "replaceVerified": {
+    "message": "Copia de seguridad verificada correctamente. Su bóveda no se ha modificado."
+  },
+  "previousAgeNote": {
+    "message": "Nota: su estado anterior de la bóveda tiene más de 30 días. Puede seguir restaurándolo o eliminarlo si ya no lo necesita."
+  },
+  "qrTitle": {
+    "message": "Importar código QR"
+  },
+  "qrIntro": {
+    "message": "Escanee el código QR que muestra el servicio, elija una captura de pantalla o pegue un enlace otpauth://. La imagen se descodifica en este dispositivo y no se guarda."
+  },
+  "qrScan": {
+    "message": "Hacer una foto con la cámara"
+  },
+  "qrPasteLabel": {
+    "message": "Enlace otpauth://"
+  },
+  "qrRead": {
+    "message": "Leer enlace"
+  },
+  "qrReading": {
+    "message": "Leyendo el código QR…"
+  },
+  "qrPreviewTitle": {
+    "message": "Revisar antes de añadir"
+  },
+  "qrIssuer": {
+    "message": "Emisor"
+  },
+  "qrAccount": {
+    "message": "Cuenta"
+  },
+  "qrShowSecret": {
+    "message": "Mostrar clave"
+  },
+  "qrHideSecret": {
+    "message": "Ocultar clave"
+  },
+  "qrAdd": {
+    "message": "Añadir cuenta"
+  },
+  "qrDiscarded": {
+    "message": "Descartado. No se ha guardado nada."
+  },
+  "reason_qr_file": {
+    "message": "sin archivo seleccionado"
+  },
+  "reason_qr_too_large": {
+    "message": "la imagen supera los 10 MB"
+  },
+  "reason_qr_not_image": {
+    "message": "el archivo no es una imagen legible"
+  },
+  "reason_qr_none": {
+    "message": "no se encontró ningún código QR en la imagen"
+  },
+  "reason_qr_timeout": {
+    "message": "el reconocimiento tardó demasiado; recorte la imagen al código QR e inténtelo de nuevo"
+  },
+  "reason_otpauth_format": {
+    "message": "no es un enlace otpauth:// válido"
+  },
+  "reason_otpauth_scheme": {
+    "message": "el código QR o el texto no es un enlace otpauth://"
+  },
+  "reason_otpauth_migration": {
+    "message": "las exportaciones de otras apps de autenticación (otpauth-migration) aún no son compatibles"
+  },
+  "reason_otpauth_hotp": {
+    "message": "los códigos basados en contador (HOTP) no son compatibles"
+  },
+  "reason_otpauth_secret": {
+    "message": "el enlace no contiene una clave secreta válida"
+  },
+  "reason_otpauth_size": {
+    "message": "el enlace es demasiado largo"
+  },
+  "manualTitle": {
+    "message": "Añadir cuenta manualmente"
+  },
+  "previewName1": {
+    "message": "Correo de ejemplo 01"
+  },
+  "previewName2": {
+    "message": "Nube demo 02"
+  },
+  "previewName3": {
+    "message": "Hosting de ejemplo con un nombre largo 03"
+  },
+  "tabScanner": {
+    "message": "Escáner QR"
+  },
+  "scanQr": {
+    "message": "Escanear código QR"
+  },
+  "scanChooserTitle": {
+    "message": "Escanear código QR"
+  },
+  "scanBack": {
+    "message": "Volver a los códigos"
+  },
+  "scanPreferredMethod": {
+    "message": "Método de escaneo preferido"
+  },
+  "scanMethodAuto": {
+    "message": "Automático (recomendado)"
+  },
+  "scanMethodCamera": {
+    "message": "Cámara"
+  },
+  "scanMethodScreen": {
+    "message": "Captura de pantalla"
+  },
+  "scanMethodImage": {
+    "message": "Archivo de imagen"
+  },
+  "scanMethodAsk": {
+    "message": "Preguntar siempre"
+  },
+  "scanMethodNote": {
+    "message": "En modo automático se usa primero la captura de pantalla de la página actual. Si un método no está disponible o se rechaza, se ofrece el siguiente."
+  },
+  "scanCameraTitle": {
+    "message": "Cámara"
+  },
+  "scanCameraLabel": {
+    "message": "Cámara preferida"
+  },
+  "scanCameraDefault": {
+    "message": "Predeterminada (trasera)"
+  },
+  "scanCameraNumbered": {
+    "message": "Cámara $NUM$",
+    "placeholders": {
+      "num": {
+        "content": "$1"
+      }
+    }
+  },
+  "scanCameraNote": {
+    "message": "La lista muestra las cámaras que permite el navegador. Los nombres aparecen después de haber permitido la cámara una vez."
+  },
+  "scanCapabilitiesTitle": {
+    "message": "Métodos disponibles"
+  },
+  "scanCapCamera": {
+    "message": "Cámara en directo"
+  },
+  "scanCapScreen": {
+    "message": "Captura de pantalla"
+  },
+  "scanCapImage": {
+    "message": "Imagen o captura"
+  },
+  "scanCapLink": {
+    "message": "Enlace otpauth://"
+  },
+  "scanCapAvailable": {
+    "message": "disponible"
+  },
+  "scanCapUnknown": {
+    "message": "disponible (el navegador pide permiso)"
+  },
+  "scanCapUnavailable": {
+    "message": "no disponible en este dispositivo o navegador"
+  },
+  "scanCapDenied": {
+    "message": "permiso denegado"
+  },
+  "scanCapRestricted": {
+    "message": "no es posible aquí"
+  },
+  "scanCapFailed": {
+    "message": "no se pudo abrir"
+  },
+  "scanCapScreenPopup": {
+    "message": "disponible con el botón de CTA en la página con el código QR"
+  },
+  "scanRetryCamera": {
+    "message": "Reintentar la cámara"
+  },
+  "scanScreenNote": {
+    "message": "La captura de pantalla toma solo la parte visible de la pestaña actual del navegador cuando la elige en el popup de CTA. Nunca graba su pantalla ni otras apps."
+  },
+  "scanBehaviorTitle": {
+    "message": "Comportamiento"
+  },
+  "scanCloseCapture": {
+    "message": "Cerrar la vista de captura tras la importación"
+  },
+  "scanVibrate": {
+    "message": "Vibrar brevemente al reconocer un código QR"
+  },
+  "scanUseCamera": {
+    "message": "Usar la cámara"
+  },
+  "scanUseCameraSub": {
+    "message": "Reconocer el código QR directamente"
+  },
+  "scanUseScreen": {
+    "message": "Capturar zona de pantalla"
+  },
+  "scanUseScreenSub": {
+    "message": "Seleccionar el código QR en la página web actual"
+  },
+  "scanUseImage": {
+    "message": "Elegir una imagen"
+  },
+  "scanUseImageSub": {
+    "message": "Importar una captura o un archivo de imagen"
+  },
+  "scanUseLink": {
+    "message": "Pegar un enlace"
+  },
+  "scanUseLinkSub": {
+    "message": "Usar una dirección otpauth://"
+  },
+  "scanCaptureHint": {
+    "message": "Dibuje un rectángulo alrededor de todo el código QR, con algo de margen. Escape cancela."
+  },
+  "scanCaptureReset": {
+    "message": "Restablecer vista"
+  },
+  "scanCaptureHintTouch": {
+    "message": "1 dedo: enmarque todo el código QR con algo de margen. 2 dedos: mover, ampliar. Solo se captura la parte visible de la página."
+  },
+  "scanCaptureScan": {
+    "message": "Escanear selección"
+  },
+  "scanCaptureWhole": {
+    "message": "Escanear toda la captura"
+  },
+  "scanCaptureAlt": {
+    "message": "Captura de la página web"
+  },
+  "scanCaptureCancelled": {
+    "message": "Captura de pantalla cancelada. No se ha guardado nada."
+  },
+  "scanNoQrInSelection": {
+    "message": "No se encontró ningún código QR en la selección. Enmarque todo el código con algo de margen o escanee toda la captura."
+  },
+  "scanCameraStarting": {
+    "message": "Abriendo la cámara…"
+  },
+  "scanCameraLooking": {
+    "message": "Sostenga el código QR delante de la cámara."
+  },
+  "scanCameraCancelled": {
+    "message": "Cámara cerrada. No se ha guardado nada."
+  },
+  "scanCameraDenied": {
+    "message": "Se denegó el acceso a la cámara. Elija una imagen o pegue un enlace, o permita la cámara e inténtelo de nuevo en la pestaña «Escáner QR»."
+  },
+  "scanCameraDeniedRetry": {
+    "message": "El acceso a la cámara se denegó anteriormente. Use «Reintentar la cámara» en la pestaña «Escáner QR» o elija una imagen."
+  },
+  "scanCameraUnavailable": {
+    "message": "No se encontró ninguna cámara utilizable. Elija una imagen o pegue un enlace."
+  },
+  "scanCameraFailed": {
+    "message": "No se pudo abrir la cámara. Elija una imagen o pegue un enlace."
+  },
+  "scanUnlockFirst": {
+    "message": "Desbloquee la bóveda para terminar la importación QR."
+  },
+  "scanPickImage": {
+    "message": "Elija la imagen con el código QR."
+  },
+  "scanScreenFromPopup": {
+    "message": "Abra la página web con el código QR, haga clic en el botón de CTA y elija «Capturar zona de pantalla»."
+  },
+  "reason_screen_unavailable": {
+    "message": "este navegador no ofrece captura de pantalla"
+  },
+  "reason_screen_restricted": {
+    "message": "esta página no se puede capturar (páginas del navegador o de la tienda, o sin permiso para esta pestaña)"
+  },
+  "reason_scan_expired": {
+    "message": "el resultado del escaneo ha caducado; vuelva a iniciar el escaneo"
+  },
+  "reason_screen_expired": {
+    "message": "la captura de pantalla ha caducado; vuelva a iniciar el escaneo"
+  },
+  "scanCapBlocked": {
+    "message": "bloqueado por este navegador para extensiones (use la foto de la app de cámara)"
+  },
+  "scanCameraBlocked": {
+    "message": "Este navegador no permite que las extensiones usen la cámara en directo. Haga una foto con la app de cámara."
+  },
+  "scanPhotoTap": {
+    "message": "Toque «Hacer foto» y fotografíe el código QR."
+  },
+  "scanUsePhoto": {
+    "message": "Hacer foto"
+  },
+  "scanUsePhotoSub": {
+    "message": "Abre la app de cámara (Firefox pregunta antes: cámara o archivos)"
+  },
+  "scanPickCancelled": {
+    "message": "No se seleccionó ninguna imagen. Elija de nuevo un método."
+  },
+  "scanMethodAndroidNote": {
+    "message": "En Android, «Escanear código QR» muestra siempre primero la selección, así que no se abre ninguna cámara ni selector de archivos antes de que elija un método."
+  },
+  "reason_duplicate": {
+    "message": "esta cuenta ya está guardada (misma clave, algoritmo, dígitos e intervalo); no se añadió ninguna entrada nueva"
+  },
+  "qrDuplicate": {
+    "message": "Esta cuenta ya está guardada como «$NAME$» (misma clave y ajustes). No se añadirá una segunda entrada; la cuenta guardada no cambia.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "scanCaptureReading": {
+    "message": "Leyendo la selección…"
+  },
+  "scanScreenCapturing": {
+    "message": "Capturando de nuevo la página web…"
+  },
+  "scanScreenNoSource": {
+    "message": "Para capturar una zona de pantalla, abra CTA en la página web con el código QR: menú (⋮) → Extensiones → CTA → «Escanear código QR» → «Capturar zona de pantalla»."
+  },
+  "scanScreenSourceLost": {
+    "message": "La página web no se puede volver a capturar (cambió o se cerró). Vuelva a abrir CTA allí desde el menú."
+  },
+  "scanBackToPage": {
+    "message": "Ir a la página web"
+  },
+  "scanCapScreenRecapture": {
+    "message": "vuelve a capturar la página web en la que abrió CTA"
+  },
+  "qrDuplicateTitle": {
+    "message": "Ya guardada."
+  },
+  "languageTitle": {
+    "message": "Idioma"
+  },
+  "languageLabel": {
+    "message": "Idioma de la interfaz"
+  },
+  "languageAuto": {
+    "message": "Automático (idioma del navegador)"
+  },
+  "languageNote": {
+    "message": "«Automático» sigue el idioma del navegador y, si no está disponible, usa el inglés. El nombre de la extensión en los menús del navegador siempre sigue el idioma del navegador."
+  }
+}

@@ -1,0 +1,1204 @@
+{
+  "extName": {
+    "message": "Compact TOTP Authenticator"
+  },
+  "extDescription": {
+    "message": "Kompaktowe kody TOTP offline: jeden wiersz na konto, kliknięcie kopiuje."
+  },
+  "lockedTitle": {
+    "message": "Zablokowano"
+  },
+  "secondsLeft": {
+    "message": "Sekundy do następnego kodu 30-sekundowego"
+  },
+  "lock": {
+    "message": "Zablokuj"
+  },
+  "settings": {
+    "message": "Ustawienia"
+  },
+  "noAccounts": {
+    "message": "Brak wpisów 2FA"
+  },
+  "copyCode": {
+    "message": "Kopiuj kod dla $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "copied": {
+    "message": "Skopiowano kod"
+  },
+  "copyFailed": {
+    "message": "Błąd kopiowania"
+  },
+  "optionsTitle": {
+    "message": "Compact TOTP Authenticator – Ustawienia"
+  },
+  "accounts": {
+    "message": "Wpisy 2FA"
+  },
+  "colName": {
+    "message": "Nazwa"
+  },
+  "colSite": {
+    "message": "Witryna"
+  },
+  "colType": {
+    "message": "Typ"
+  },
+  "colActions": {
+    "message": "Akcje"
+  },
+  "colStatus": {
+    "message": "Status"
+  },
+  "moveUp": {
+    "message": "W górę"
+  },
+  "moveDown": {
+    "message": "W dół"
+  },
+  "edit": {
+    "message": "Edytuj"
+  },
+  "delete": {
+    "message": "Usuń"
+  },
+  "confirmDelete": {
+    "message": "Usunąć „$NAME$”?",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "deleted": {
+    "message": "Usunięto"
+  },
+  "saved": {
+    "message": "Zapisano"
+  },
+  "addAccount": {
+    "message": "Dodaj wpis 2FA"
+  },
+  "editAccount": {
+    "message": "Edytuj wpis 2FA"
+  },
+  "fieldName": {
+    "message": "Nazwa"
+  },
+  "fieldSecret": {
+    "message": "Klucz tajny"
+  },
+  "fieldSecretKeep": {
+    "message": "Pozostaw puste, aby zachować obecny klucz."
+  },
+  "fieldUrl": {
+    "message": "Witryna (opcjonalnie)"
+  },
+  "advanced": {
+    "message": "Zaawansowane"
+  },
+  "fieldAlgorithm": {
+    "message": "Algorytm"
+  },
+  "fieldDigits": {
+    "message": "Liczba cyfr"
+  },
+  "fieldPeriod": {
+    "message": "Okres (sekundy)"
+  },
+  "save": {
+    "message": "Zapisz"
+  },
+  "cancel": {
+    "message": "Anuluj"
+  },
+  "sortOrder": {
+    "message": "Sortowanie"
+  },
+  "sortManual": {
+    "message": "Ręcznie"
+  },
+  "sortAlpha": {
+    "message": "A–Z"
+  },
+  "sortRevalpha": {
+    "message": "Z–A"
+  },
+  "themeDark": {
+    "message": "Ciemny"
+  },
+  "themeLight": {
+    "message": "Jasny"
+  },
+  "colorFg": {
+    "message": "Kolor tekstu"
+  },
+  "colorBg": {
+    "message": "Kolor tła"
+  },
+  "autoLock": {
+    "message": "Automatyczna blokada po (minutach)"
+  },
+  "idleLock": {
+    "message": "Blokuj także, gdy komputer jest bezczynny"
+  },
+  "idleLockMinutes": {
+    "message": "Czas bezczynności do blokady (minuty)"
+  },
+  "idleLockNote": {
+    "message": "Korzysta z systemowego wykrywania bezczynności w przeglądarce Firefox i wymaga opcjonalnego uprawnienia „idle”. Sam zablokowany ekran nie jest wykrywany; powyższy czas automatycznej blokady obowiązuje zawsze."
+  },
+  "idlePermissionDenied": {
+    "message": "Nie udzielono uprawnienia; blokada przy bezczynności pozostaje wyłączona."
+  },
+  "importTitle": {
+    "message": "Import: dodawanie wpisów (totp.json oryginalnego rozszerzenia lub nieszyfrowany eksport CTA)"
+  },
+  "importPreviewNote": {
+    "message": "Wybierz plik, aby zobaczyć podgląd. Nic nie zostanie zapisane, dopóki nie potwierdzisz hasłem głównym. Istniejące wpisy 2FA nigdy nie są zmieniane; duplikaty są pomijane; wpisy o tej samej nazwie zostają zachowane."
+  },
+  "importApply": {
+    "message": "Importuj"
+  },
+  "importCounts": {
+    "message": "Nowe: $NEW$, duplikaty: $DUP$, konflikty nazw: $CONFLICT$, bez nazwy: $NONAME$, nieprawidłowe: $INVALID$",
+    "placeholders": {
+      "new": {
+        "content": "$1"
+      },
+      "dup": {
+        "content": "$2"
+      },
+      "conflict": {
+        "content": "$3"
+      },
+      "noname": {
+        "content": "$4"
+      },
+      "invalid": {
+        "content": "$5"
+      }
+    }
+  },
+  "statusNew": {
+    "message": "Nowy"
+  },
+  "statusDuplicate": {
+    "message": "Duplikat (pominięty)"
+  },
+  "statusNameConflict": {
+    "message": "Nazwa istnieje z innym kluczem"
+  },
+  "statusInvalid": {
+    "message": "Nieprawidłowy"
+  },
+  "warnShort": {
+    "message": "krótki klucz"
+  },
+  "errLocked": {
+    "message": "Zablokowano. Odblokuj."
+  },
+  "errConflict": {
+    "message": "Dane zmieniły się w międzyczasie; lista została ponownie wczytana. Spróbuj ponownie."
+  },
+  "errInvalid": {
+    "message": "Nieprawidłowe dane: $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "errMalformed": {
+    "message": "Plik jest nieprawidłowy lub nieobsługiwany."
+  },
+  "errUnknown": {
+    "message": "Nie wiadomo, czy zmiana została zapisana. Bieżąca lista została ponownie wczytana; sprawdź ją przed ponowną próbą."
+  },
+  "savedLocked": {
+    "message": "Zmiana została zapisana. W międzyczasie sesja została zablokowana; odblokuj ponownie."
+  },
+  "errInternal": {
+    "message": "Nieoczekiwany błąd."
+  },
+  "reason_name": {
+    "message": "brak nazwy lub nazwa jest za długa"
+  },
+  "reason_url": {
+    "message": "adres witryny za długi"
+  },
+  "reason_secret_format": {
+    "message": "klucz tajny nie jest prawidłowym Base32"
+  },
+  "reason_algorithm": {
+    "message": "nieobsługiwany algorytm"
+  },
+  "reason_digits": {
+    "message": "liczba cyfr musi wynosić 6, 7 lub 8"
+  },
+  "reason_period": {
+    "message": "okres musi wynosić 10–300 sekund"
+  },
+  "reason_unknown_account": {
+    "message": "wpis 2FA już nie istnieje"
+  },
+  "appearance": {
+    "message": "Wygląd"
+  },
+  "previewLabel": {
+    "message": "Podgląd"
+  },
+  "colorScheme": {
+    "message": "Schemat kolorów"
+  },
+  "themeAuto": {
+    "message": "Automatyczny"
+  },
+  "customColors": {
+    "message": "Użyj własnych kolorów"
+  },
+  "fontSize": {
+    "message": "Rozmiar czcionki"
+  },
+  "rowHeight": {
+    "message": "Wysokość wiersza"
+  },
+  "rowAuto": {
+    "message": "Automatycznie, zależnie od czcionki"
+  },
+  "row22": {
+    "message": "Bardzo kompaktowy – 22 px"
+  },
+  "row25": {
+    "message": "Klasyczny – 25 px"
+  },
+  "row30": {
+    "message": "Wygodny – 30 px"
+  },
+  "rowRaised": {
+    "message": "Przy tym rozmiarze czcionki wiersze mają $PX$ px, aby żaden tekst nie był ucięty.",
+    "placeholders": {
+      "px": {
+        "content": "$1"
+      }
+    }
+  },
+  "rowEffective": {
+    "message": "$PX$ px",
+    "placeholders": {
+      "px": {
+        "content": "$1"
+      }
+    }
+  },
+  "rowEffectiveNote": {
+    "message": "Rzeczywista wysokość wiersza w oknie podręcznym: $PX$ px.",
+    "placeholders": {
+      "px": {
+        "content": "$1"
+      }
+    }
+  },
+  "resetAppearance": {
+    "message": "Przywróć domyślny wygląd"
+  },
+  "behavior": {
+    "message": "Zachowanie"
+  },
+  "passwordLabel": {
+    "message": "Hasło główne"
+  },
+  "unlockButton": {
+    "message": "Odblokuj"
+  },
+  "unlocking": {
+    "message": "Sprawdzanie hasła…"
+  },
+  "unlockFailed": {
+    "message": "Odblokowanie nie powiodło się. Sprawdź hasło."
+  },
+  "notInitialized": {
+    "message": "Jeszcze nie skonfigurowano. Utwórz hasło główne w ustawieniach."
+  },
+  "setupButton": {
+    "message": "Konfiguruj"
+  },
+  "setupTitle": {
+    "message": "Utwórz hasło główne"
+  },
+  "setupWarning": {
+    "message": "Twoje wpisy 2FA są szyfrowane tym hasłem. Nie ma możliwości jego odzyskania: jeśli je zapomnisz, Twoje wpisy 2FA zostaną utracone. Przechowuj je w bezpiecznym miejscu, np. w menedżerze haseł."
+  },
+  "newPassword": {
+    "message": "Nowe hasło główne"
+  },
+  "confirmPassword": {
+    "message": "Powtórz nowe hasło główne"
+  },
+  "passwordRules": {
+    "message": "Co najmniej 12 znaków. Długie frazy hasłowe są mile widziane; brak wymagań co do znaków specjalnych."
+  },
+  "setupDone": {
+    "message": "Utworzono hasło główne. Sejf jest odblokowany."
+  },
+  "openRecovery": {
+    "message": "Otwórz przywracanie w ustawieniach"
+  },
+  "recoverableTitle": {
+    "message": "Przywróć z kopii zapasowej"
+  },
+  "recoverableText": {
+    "message": "Bieżący sejf jest uszkodzony, ale dostępna jest zweryfikowana kopia zapasowa z tej samej generacji hasła. Jej przywrócenie może spowodować utratę ostatniej zmiany."
+  },
+  "vaultDamaged": {
+    "message": "Zapisane dane są uszkodzone i nie można ich bezpiecznie przywrócić. Ponowne wpisanie hasła nie pomoże. Przywróć wpisy 2FA z zaszyfrowanego eksportu: usuń CTA, zainstaluj je ponownie, ustaw hasło główne i wybierz „Przywróć z zaszyfrowanej kopii zapasowej”."
+  },
+  "vaultDamagedShort": {
+    "message": "Zapisane dane są uszkodzone. Otwórz ustawienia, aby zobaczyć, jak przywrócić wpisy 2FA z zaszyfrowanego eksportu."
+  },
+  "restoreConfirm": {
+    "message": "Rozumiem, że ostatnia zmiana może zostać utracona."
+  },
+  "restoreButton": {
+    "message": "Przywróć kopię"
+  },
+  "restoreDone": {
+    "message": "Przywrócono kopię zapasową. Sejf jest odblokowany."
+  },
+  "changePasswordTitle": {
+    "message": "Zmień hasło główne"
+  },
+  "currentPassword": {
+    "message": "Bieżące hasło główne"
+  },
+  "changePasswordButton": {
+    "message": "Zmień hasło"
+  },
+  "changePasswordNote": {
+    "message": "Po zmianie sejf zostanie zablokowany; odblokuj go nowym hasłem."
+  },
+  "passwordChanged": {
+    "message": "Zmieniono hasło główne. Odblokuj sejf nowym hasłem."
+  },
+  "reason_password": {
+    "message": "brak hasła lub hasło jest za długie"
+  },
+  "reason_password_short": {
+    "message": "hasło musi mieć co najmniej 12 znaków"
+  },
+  "reason_password_long": {
+    "message": "hasło jest za długie (maks. 1024 znaki)"
+  },
+  "reason_password_mismatch": {
+    "message": "hasła nie są zgodne"
+  },
+  "reason_current_password": {
+    "message": "bieżące hasło jest nieprawidłowe"
+  },
+  "reason_exists": {
+    "message": "sejf już istnieje"
+  },
+  "reason_no_vault": {
+    "message": "nie znaleziono sejfu"
+  },
+  "reason_confirmation": {
+    "message": "potwierdź przywracanie"
+  },
+  "exportTitle": {
+    "message": "Eksport i kopia zapasowa"
+  },
+  "exportKind": {
+    "message": "Format"
+  },
+  "exportEncrypted": {
+    "message": "Zaszyfrowana kopia zapasowa CTA (zalecane)"
+  },
+  "exportPlain": {
+    "message": "Nieszyfrowany plik CTA (wszystkie parametry)"
+  },
+  "exportLegacy": {
+    "message": "Nieszyfrowany totp.json dla oryginalnego rozszerzenia"
+  },
+  "exportEncryptedNote": {
+    "message": "Plik jest chroniony własnym hasłem eksportu. Bez tego hasła nie da się go otworzyć, dlatego przechowuj hasło w bezpiecznym miejscu, oddzielnie od pliku."
+  },
+  "exportPassword": {
+    "message": "Hasło eksportu"
+  },
+  "exportConfirm": {
+    "message": "Powtórz hasło eksportu"
+  },
+  "exportUseMaster": {
+    "message": "Zamiast tego użyj mojego hasła głównego jako hasła eksportu (niezalecane)"
+  },
+  "exportPlainWarning": {
+    "message": "Uwaga: ten plik zawiera wszystkie klucze tajne w postaci niezaszyfrowanej. Każdy, kto go zdobędzie, może generować Twoje kody. Twórz go tylko w razie potrzeby, przechowuj offline i usuń po użyciu."
+  },
+  "exportPlainConfirm": {
+    "message": "Rozumiem, że ten plik nie jest zaszyfrowany"
+  },
+  "legacyCompatible": {
+    "message": "Wszystkie wpisy 2FA (liczba: $COUNT$) można zapisać w totp.json bez utraty informacji.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "legacyIncompatible": {
+    "message": "Nie jest to możliwe bez utraty informacji: oryginalne rozszerzenie obsługuje tylko SHA-1, 6 cyfr i 30 sekund. Użyj zamiast tego nieszyfrowanego pliku CTA. Dotyczy wpisów 2FA:"
+  },
+  "exportButton": {
+    "message": "Eksportuj"
+  },
+  "exporting": {
+    "message": "Tworzenie eksportu…"
+  },
+  "exportDone": {
+    "message": "Utworzono zaszyfrowany eksport (wpisy 2FA: $COUNT$) i przekazano go do zapisania przeglądarce Firefox. Sprawdź pobrane pliki w przeglądarce Firefox, aby upewnić się, że plik został zapisany; jeśli anulowano okno zapisu, żaden plik nie został zapisany.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "exportPlainDone": {
+    "message": "Utworzono nieszyfrowany plik (wpisy 2FA: $COUNT$) i przekazano go do zapisania przeglądarce Firefox. Sprawdź pobrane pliki w przeglądarce Firefox, aby upewnić się, że został zapisany, i usuń plik, gdy tylko przestanie być potrzebny.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "restoreExportTitle": {
+    "message": "Przywracanie: zastąp sejf zaszyfrowaną kopią zapasową"
+  },
+  "restoreExportNote": {
+    "message": "W przeciwieństwie do importu nic nie zostaje dodane: Twoje bieżące wpisy 2FA zostaną całkowicie zastąpione kopią zapasową. Hasło eksportu i hasło główne wpisujesz jeden raz; CTA sprawdza kopię zapasową i pokazuje, co by się zmieniło. Twój bieżący stan zostaje zachowany jako zaszyfrowana kopia, a hasło główne pozostaje bez zmian."
+  },
+  "exportFile": {
+    "message": "Plik kopii"
+  },
+  "restoreExportButton": {
+    "message": "Przywróć"
+  },
+  "restoreExportDone": {
+    "message": "Przywrócono wpisy 2FA (liczba: $COUNT$).",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reason_export_password_same": {
+    "message": "hasło eksportu musi różnić się od hasła głównego (lub wybierz opcję hasła głównego)"
+  },
+  "reason_kind": {
+    "message": "nieznany format eksportu"
+  },
+  "reason_legacy_incompatible": {
+    "message": "niektórych wpisów 2FA nie da się przedstawić w totp.json"
+  },
+  "reason_export_verify": {
+    "message": "nie udało się zweryfikować eksportu; nie utworzono pliku"
+  },
+  "reason_vault_not_empty": {
+    "message": "przywracanie działa tylko do pustego sejfu; Twoje istniejące wpisy 2FA pozostają bez zmian"
+  },
+  "reason_import_decrypt": {
+    "message": "nieprawidłowe hasło eksportu lub uszkodzony plik"
+  },
+  "reason_text": {
+    "message": "plik jest za duży lub nieczytelny"
+  },
+  "secretWeak": {
+    "message": "Krótki klucz (mniej niż 16 znaków): działa, ale jest słabszy niż zwykle. Sprawdź, czy skopiowano cały klucz."
+  },
+  "savedWeak": {
+    "message": "Zapisano. Uwaga: klucz ma mniej niż 16 znaków (słaby, ale użyteczny)."
+  },
+  "statusNeedsName": {
+    "message": "Brak nazwy: wpisz ją"
+  },
+  "importNameLabel": {
+    "message": "Nazwa dla wpisu bez nazwy"
+  },
+  "importUnnamed": {
+    "message": "Bez nazwy $N$",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "importCancel": {
+    "message": "Anuluj"
+  },
+  "importDone": {
+    "message": "Zaimportowano wpisy 2FA (liczba: $COUNT$). Usuń teraz nieszyfrowany plik: zawiera Twoje klucze tajne w postaci jawnego tekstu.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "importDoneSkipped": {
+    "message": "Zaimportowane wpisy 2FA: $IMPORTED$, pominięte: $SKIPPED$ (powody na liście poniżej). Usuń teraz nieszyfrowany plik: zawiera Twoje klucze tajne w postaci jawnego tekstu.",
+    "placeholders": {
+      "imported": {
+        "content": "$1"
+      },
+      "skipped": {
+        "content": "$2"
+      }
+    }
+  },
+  "importSkippedSummary": {
+    "message": "Pokaż pominięte wpisy ($COUNT$) i powody",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "importCancelled": {
+    "message": "Import anulowany. Nic nie zostało zapisane."
+  },
+  "reason_import_name": {
+    "message": "każdy wpis bez nazwy wymaga nazwy"
+  },
+  "reason_import_nothing": {
+    "message": "nic do zaimportowania (tylko duplikaty lub nieprawidłowe wpisy)"
+  },
+  "reason_import_too_many": {
+    "message": "łącznie ponad 1000 wpisów 2FA"
+  },
+  "reason_parameters": {
+    "message": "brak algorytmu, liczby cyfr lub okresu"
+  },
+  "reason_file_hash": {
+    "message": "błąd weryfikacji pliku"
+  },
+  "importing": {
+    "message": "Importowanie…"
+  },
+  "importReread": {
+    "message": "Nie udało się ponownie odczytać pliku. Wybierz go jeszcze raz, aby zobaczyć nowy podgląd."
+  },
+  "importGeneratedName": {
+    "message": "nazwa wygenerowana, można zmienić"
+  },
+  "contrastAdjustedDetail": {
+    "message": "Wybrany kolor tekstu $CHOSEN$ ma za mały kontrast z tłem ($RATIO$ : 1, wymagane co najmniej $MIN$ : 1). Aby tekst pozostał czytelny, okno podręczne używa koloru $USED$. Twój wybór pozostaje zapisany; wybierz jaśniejszy lub ciemniejszy kolor albo inne tło.",
+    "placeholders": {
+      "chosen": {
+        "content": "$1"
+      },
+      "used": {
+        "content": "$2"
+      },
+      "ratio": {
+        "content": "$3"
+      },
+      "min": {
+        "content": "$4"
+      }
+    }
+  },
+  "decimalSep": {
+    "message": ","
+  },
+  "lockedDuringAction": {
+    "message": "Sesja wygasła lub została zablokowana (automatyczna blokada). Operacja nie została wykonana i nic nie zostało zmienione. Odblokuj CTA i spróbuj ponownie."
+  },
+  "restoreWrongMaster": {
+    "message": "Hasło główne tego sejfu jest nieprawidłowe. Nic nie zostało przywrócone."
+  },
+  "restoreDecryptFailed": {
+    "message": "Nie udało się odszyfrować kopii zapasowej: hasło eksportu jest nieprawidłowe lub plik jest uszkodzony. Nic nie zostało przywrócone."
+  },
+  "sortNote": {
+    "message": "Sortowanie dotyczy widoku w oknie podręcznym. Tabela wpisów 2FA tutaj zachowuje Twoją ręczną kolejność."
+  },
+  "replaceCheck": {
+    "message": "Sprawdź kopię"
+  },
+  "replaceChecking": {
+    "message": "Sprawdzanie kopii zapasowej …"
+  },
+  "replaceLoseIntro": {
+    "message": "Te wpisy (liczba: $COUNT$) istnieją tylko w Twoim bieżącym sejfie; po zastąpieniu będą tylko w zachowanej kopii:",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "replaceLoseNone": {
+    "message": "Każdy wpis Twojego bieżącego sejfu znajduje się również w kopii zapasowej."
+  },
+  "replaceMore": {
+    "message": "… i jeszcze $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "replaceKeepsCopy": {
+    "message": "Przed zastąpieniem Twój bieżący stan zostaje zapisany i zweryfikowany jako zaszyfrowana kopia. Później możesz go przywrócić w sekcji „Poprzedni stan sejfu”, dopóki nie usuniesz kopii, ponownie nie zastąpisz sejfu lub nie zmienisz hasła głównego."
+  },
+  "replacing": {
+    "message": "Przetwarzanie …"
+  },
+  "replaceDone": {
+    "message": "Sejf zastąpiony: zawiera teraz wpisy 2FA z kopii zapasowej (liczba: $NEW$). Twój poprzedni stan (wpisy: $OLD$) jest przechowywany w postaci zaszyfrowanej i można go przywrócić poniżej w sekcji „Poprzedni stan sejfu”.",
+    "placeholders": {
+      "new": {
+        "content": "$1"
+      },
+      "old": {
+        "content": "$2"
+      }
+    }
+  },
+  "replaceCancelled": {
+    "message": "Anulowano. Nic nie zostało zmienione."
+  },
+  "replaceFailed": {
+    "message": "Zastąpienie nie powiodło się. Twój sejf jest niezmieniony; możesz spróbować ponownie."
+  },
+  "replaceConflict": {
+    "message": "Twój sejf zmienił się po sprawdzeniu. Nic nie zostało zastąpione. Sprawdź kopię zapasową ponownie."
+  },
+  "replaceTooMany": {
+    "message": "Kopia zapasowa zawiera ponad 1000 wpisów 2FA. Nic nie zostało zmienione."
+  },
+  "replaceInvalidFile": {
+    "message": "Plik nie jest prawidłową zaszyfrowaną kopią zapasową CTA. Nic nie zostało zmienione."
+  },
+  "previousText": {
+    "message": "Poprzedni stan sejfu z $WHEN$ (wpisy 2FA: $COUNT$) – przechowywany w postaci zaszyfrowanej, otwierany hasłem głównym.",
+    "placeholders": {
+      "when": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "previousTitle": {
+    "message": "Poprzedni stan sejfu"
+  },
+  "previousRestore": {
+    "message": "Przywróć poprzedni sejf"
+  },
+  "previousDiscard": {
+    "message": "Usuń poprzedni stan sejfu"
+  },
+  "previousRestored": {
+    "message": "Przywrócono poprzedni sejf (wpisy 2FA: $COUNT$). Zastąpiony stan jest teraz poprzednim stanem sejfu.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "previousDiscarded": {
+    "message": "Poprzedni stan sejfu został usunięty."
+  },
+  "previousGone": {
+    "message": "Poprzedni stan sejfu już nie istnieje. Nic nie zostało zmienione."
+  },
+  "replaceOverwritesCopy": {
+    "message": "Zawsze przechowywany jest dokładnie jeden poprzedni stan sejfu. Obecny, z $WHEN$, zostanie zastąpiony Twoim bieżącym stanem.",
+    "placeholders": {
+      "when": {
+        "content": "$1"
+      }
+    }
+  },
+  "changePreviousText": {
+    "message": "Ma znaczenie tylko przy zmianie hasła głównego: poprzedni stan sejfu z $WHEN$ jest zaszyfrowany Twoim obecnym hasłem głównym i zostałby usunięty podczas zmiany. Jeśli nadal go potrzebujesz, najpierw przywróć go w sekcji „Przywróć” lub wyeksportuj swoje wpisy.",
+    "placeholders": {
+      "when": {
+        "content": "$1"
+      }
+    }
+  },
+  "changePreviousConfirm": {
+    "message": "Rozumiem, że poprzedni stan sejfu zostanie usunięty, gdy zmienię hasło."
+  },
+  "changePreviousNeeded": {
+    "message": "Najpierw potwierdź, że poprzedni stan sejfu może zostać usunięty. Hasło nie zostało zmienione."
+  },
+  "tabsLabel": {
+    "message": "Sekcje ustawień"
+  },
+  "tabEntries": {
+    "message": "Wpisy 2FA"
+  },
+  "tabAppearance": {
+    "message": "Wygląd"
+  },
+  "tabGeneral": {
+    "message": "Ogólne"
+  },
+  "lockedHint": {
+    "message": "Sejf jest zablokowany lub jeszcze nieskonfigurowany. Odblokuj go powyżej hasłem głównym albo ustaw je tam."
+  },
+  "replaceCheckNote": {
+    "message": "Sprawdzenie niczego jeszcze nie zmienia."
+  },
+  "replacePreviewTitle": {
+    "message": "Podgląd"
+  },
+  "replaceCounts": {
+    "message": "Bieżące wpisy: $CURRENT$ · w kopii zapasowej: $BACKUP$ · w obu: $BOTH$.",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "backup": {
+        "content": "$2"
+      },
+      "both": {
+        "content": "$3"
+      }
+    }
+  },
+  "restorePreviewEmpty": {
+    "message": "Twój sejf jest pusty. Kopia zapasowa zawiera wpisy 2FA (liczba: $COUNT$).",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "replaceGainIntro": {
+    "message": "Tylko w kopii zapasowej ($COUNT$):",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "replaceNow": {
+    "message": "Zastąp sejf teraz"
+  },
+  "replaceDialogTitle": {
+    "message": "Zastąpić sejf teraz?"
+  },
+  "replaceDialogText": {
+    "message": "Twoje bieżące wpisy 2FA (liczba: $CURRENT$) zostaną zastąpione wpisami z kopii zapasowej (liczba: $BACKUP$). Bieżący stan zostanie zachowany jako zaszyfrowana kopia i można go przywrócić w sekcji „Poprzedni stan sejfu”.",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "backup": {
+        "content": "$2"
+      }
+    }
+  },
+  "replaceDialogConfirm": {
+    "message": "Zastąp"
+  },
+  "replaceExpired": {
+    "message": "Sprawdzenie jest już nieważne (po 3 minutach, blokadzie lub zmianie). Nic nie zostało zmienione. Wpisz hasła i ponownie sprawdź kopię zapasową; plik pozostaje wybrany."
+  },
+  "replaceTooLarge": {
+    "message": "Kopia zapasowa jest za duża, aby ją przywrócić. Nic nie zostało zmienione."
+  },
+  "previousRestoreTitle": {
+    "message": "Przywrócić poprzedni stan sejfu?"
+  },
+  "previousRestoreText": {
+    "message": "Twój bieżący stan (wpisy: $CURRENT$) i poprzedni stan sejfu z $WHEN$ (wpisy: $COUNT$) zostaną zamienione. Nic nie zostanie utracone: Twój bieżący stan zostanie potem zachowany jako poprzedni stan sejfu.",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "when": {
+        "content": "$2"
+      },
+      "count": {
+        "content": "$3"
+      }
+    }
+  },
+  "previousRestoreConfirm": {
+    "message": "Zamień"
+  },
+  "previousDiscardTitle": {
+    "message": "Trwale usunąć poprzedni stan sejfu?"
+  },
+  "previousDiscardText": {
+    "message": "Zaszyfrowana kopia z $WHEN$ (wpisy: $COUNT$) zostanie usunięta. Tej operacji nie można cofnąć. Twoje bieżące wpisy pozostaną bez zmian.",
+    "placeholders": {
+      "when": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "previousDiscardConfirm": {
+    "message": "Usuń trwale"
+  },
+  "replaceVerified": {
+    "message": "Kopia zapasowa została pomyślnie zweryfikowana. Twój sejf nie został jeszcze zmieniony."
+  },
+  "previousAgeNote": {
+    "message": "Uwaga: Twój poprzedni stan sejfu ma ponad 30 dni. Nadal możesz go przywrócić lub usunąć, jeśli nie jest już potrzebny."
+  },
+  "qrTitle": {
+    "message": "Importuj kod QR"
+  },
+  "qrIntro": {
+    "message": "Zeskanuj kod QR wyświetlany przez usługę, wybierz zrzut ekranu lub wklej link otpauth://. Obraz jest dekodowany na tym urządzeniu i nie jest zapisywany."
+  },
+  "qrScan": {
+    "message": "Zrób zdjęcie aplikacją aparatu"
+  },
+  "qrPasteLabel": {
+    "message": "Link otpauth://"
+  },
+  "qrRead": {
+    "message": "Odczytaj link"
+  },
+  "qrReading": {
+    "message": "Odczytywanie kodu QR…"
+  },
+  "qrPreviewTitle": {
+    "message": "Sprawdź przed dodaniem"
+  },
+  "qrIssuer": {
+    "message": "Wystawca"
+  },
+  "qrAccount": {
+    "message": "Konto"
+  },
+  "qrShowSecret": {
+    "message": "Pokaż klucz"
+  },
+  "qrHideSecret": {
+    "message": "Ukryj klucz"
+  },
+  "qrAdd": {
+    "message": "Dodaj konto"
+  },
+  "qrDiscarded": {
+    "message": "Odrzucono. Nic nie zostało zapisane."
+  },
+  "reason_qr_file": {
+    "message": "nie wybrano pliku"
+  },
+  "reason_qr_too_large": {
+    "message": "obraz jest większy niż 10 MB"
+  },
+  "reason_qr_not_image": {
+    "message": "plik nie jest czytelnym obrazem"
+  },
+  "reason_qr_none": {
+    "message": "nie znaleziono kodu QR na obrazie"
+  },
+  "reason_qr_timeout": {
+    "message": "rozpoznawanie trwało zbyt długo; przytnij obraz do kodu QR i spróbuj ponownie"
+  },
+  "reason_otpauth_format": {
+    "message": "nieprawidłowy link otpauth://"
+  },
+  "reason_otpauth_scheme": {
+    "message": "kod QR lub tekst nie jest linkiem otpauth://"
+  },
+  "reason_otpauth_migration": {
+    "message": "eksporty z innych aplikacji uwierzytelniających (otpauth-migration) nie są jeszcze obsługiwane"
+  },
+  "reason_otpauth_hotp": {
+    "message": "kody oparte na liczniku (HOTP) nie są obsługiwane"
+  },
+  "reason_otpauth_secret": {
+    "message": "link nie zawiera prawidłowego klucza tajnego"
+  },
+  "reason_otpauth_size": {
+    "message": "link jest za długi"
+  },
+  "manualTitle": {
+    "message": "Dodaj konto ręcznie"
+  },
+  "previewName1": {
+    "message": "Przykładowa poczta 01"
+  },
+  "previewName2": {
+    "message": "Demo Chmura 02"
+  },
+  "previewName3": {
+    "message": "Hosting zastępczy z długą nazwą 03"
+  },
+  "tabScanner": {
+    "message": "Skaner QR"
+  },
+  "scanQr": {
+    "message": "Skanuj kod QR"
+  },
+  "scanChooserTitle": {
+    "message": "Skanuj kod QR"
+  },
+  "scanBack": {
+    "message": "Powrót do kodów"
+  },
+  "scanPreferredMethod": {
+    "message": "Preferowana metoda skanowania"
+  },
+  "scanMethodAuto": {
+    "message": "Automatycznie (zalecane)"
+  },
+  "scanMethodCamera": {
+    "message": "Kamera"
+  },
+  "scanMethodScreen": {
+    "message": "Wycinek ekranu"
+  },
+  "scanMethodImage": {
+    "message": "Plik obrazu"
+  },
+  "scanMethodAsk": {
+    "message": "Zawsze pytaj"
+  },
+  "scanMethodNote": {
+    "message": "Tryb automatyczny najpierw używa wycinka ekranu bieżącej strony. Jeśli metoda jest niedostępna lub odrzucona, proponowana jest następna."
+  },
+  "scanCameraTitle": {
+    "message": "Kamera"
+  },
+  "scanCameraLabel": {
+    "message": "Preferowana kamera"
+  },
+  "scanCameraDefault": {
+    "message": "Domyślna (tylna kamera)"
+  },
+  "scanCameraNumbered": {
+    "message": "Kamera $NUM$",
+    "placeholders": {
+      "num": {
+        "content": "$1"
+      }
+    }
+  },
+  "scanCameraNote": {
+    "message": "Lista pokazuje kamery udostępniane przez przeglądarkę. Nazwy pojawią się po jednorazowym zezwoleniu na dostęp do kamery."
+  },
+  "scanCapabilitiesTitle": {
+    "message": "Dostępne metody"
+  },
+  "scanCapCamera": {
+    "message": "Kamera na żywo"
+  },
+  "scanCapScreen": {
+    "message": "Wycinek ekranu"
+  },
+  "scanCapImage": {
+    "message": "Obraz lub zrzut ekranu"
+  },
+  "scanCapLink": {
+    "message": "Link otpauth://"
+  },
+  "scanCapAvailable": {
+    "message": "dostępne"
+  },
+  "scanCapUnknown": {
+    "message": "dostępne (przeglądarka zapyta o zgodę)"
+  },
+  "scanCapUnavailable": {
+    "message": "niedostępne na tym urządzeniu lub w tej przeglądarce"
+  },
+  "scanCapDenied": {
+    "message": "odmówiono zgody"
+  },
+  "scanCapRestricted": {
+    "message": "tutaj niemożliwe"
+  },
+  "scanCapFailed": {
+    "message": "nie udało się otworzyć"
+  },
+  "scanCapScreenPopup": {
+    "message": "dostępne przez przycisk CTA na stronie z kodem QR"
+  },
+  "scanRetryCamera": {
+    "message": "Spróbuj ponownie z kamerą"
+  },
+  "scanScreenNote": {
+    "message": "Wycinek ekranu obejmuje tylko widoczną część bieżącej karty przeglądarki, gdy wybierzesz go w oknie podręcznym CTA. Nigdy nie nagrywa ekranu ani innych aplikacji."
+  },
+  "scanBehaviorTitle": {
+    "message": "Zachowanie"
+  },
+  "scanCloseCapture": {
+    "message": "Zamknij widok przechwytywania po imporcie"
+  },
+  "scanVibrate": {
+    "message": "Krótka wibracja po rozpoznaniu kodu QR"
+  },
+  "scanUseCamera": {
+    "message": "Użyj kamery"
+  },
+  "scanUseCameraSub": {
+    "message": "Rozpoznaj kod QR bezpośrednio"
+  },
+  "scanUseScreen": {
+    "message": "Zaznacz obszar ekranu"
+  },
+  "scanUseScreenSub": {
+    "message": "Zaznacz kod QR na bieżącej stronie internetowej"
+  },
+  "scanUseImage": {
+    "message": "Wybierz obraz"
+  },
+  "scanUseImageSub": {
+    "message": "Importuj zrzut ekranu lub plik obrazu"
+  },
+  "scanUseLink": {
+    "message": "Wklej link"
+  },
+  "scanUseLinkSub": {
+    "message": "Użyj adresu otpauth://"
+  },
+  "scanCaptureHint": {
+    "message": "Narysuj prostokąt wokół całego kodu QR, z niewielkim marginesem. Escape anuluje."
+  },
+  "scanCaptureReset": {
+    "message": "Resetuj widok"
+  },
+  "scanCaptureHintTouch": {
+    "message": "1 palec: obramuj cały kod QR z marginesem. 2 palce: przesuwanie, powiększanie. Przechwytywana jest tylko widoczna część strony."
+  },
+  "scanCaptureScan": {
+    "message": "Skanuj zaznaczenie"
+  },
+  "scanCaptureWhole": {
+    "message": "Skanuj cały obraz"
+  },
+  "scanCaptureAlt": {
+    "message": "Obraz strony internetowej"
+  },
+  "scanCaptureCancelled": {
+    "message": "Anulowano wycinek ekranu. Nic nie zostało zapisane."
+  },
+  "scanNoQrInSelection": {
+    "message": "Nie znaleziono kodu QR w zaznaczeniu. Obramuj cały kod z niewielkim marginesem albo zeskanuj cały obraz."
+  },
+  "scanCameraStarting": {
+    "message": "Otwieranie kamery…"
+  },
+  "scanCameraLooking": {
+    "message": "Trzymaj kod QR przed kamerą."
+  },
+  "scanCameraCancelled": {
+    "message": "Kamera zamknięta. Nic nie zostało zapisane."
+  },
+  "scanCameraDenied": {
+    "message": "Odmówiono dostępu do kamery. Zamiast tego wybierz obraz lub wklej link albo zezwól na dostęp do kamery i spróbuj ponownie na karcie „Skaner QR”."
+  },
+  "scanCameraDeniedRetry": {
+    "message": "Wcześniej odmówiono dostępu do kamery. Użyj opcji „Spróbuj ponownie z kamerą” na karcie „Skaner QR” lub wybierz obraz."
+  },
+  "scanCameraUnavailable": {
+    "message": "Nie znaleziono kamery, której można użyć. Zamiast tego wybierz obraz lub wklej link."
+  },
+  "scanCameraFailed": {
+    "message": "Nie udało się otworzyć kamery. Zamiast tego wybierz obraz lub wklej link."
+  },
+  "scanUnlockFirst": {
+    "message": "Odblokuj sejf, aby dokończyć import kodu QR."
+  },
+  "scanPickImage": {
+    "message": "Wybierz obraz z kodem QR."
+  },
+  "scanScreenFromPopup": {
+    "message": "Otwórz stronę internetową z kodem QR, kliknij przycisk CTA i wybierz „Zaznacz obszar ekranu”."
+  },
+  "reason_screen_unavailable": {
+    "message": "ta przeglądarka nie obsługuje przechwytywania ekranu"
+  },
+  "reason_screen_restricted": {
+    "message": "tej strony nie można przechwycić (strony przeglądarki lub sklepu albo brak uprawnienia dla tej karty)"
+  },
+  "reason_scan_expired": {
+    "message": "wynik skanowania wygasł; rozpocznij skanowanie ponownie"
+  },
+  "reason_screen_expired": {
+    "message": "wycinek ekranu wygasł; rozpocznij skanowanie ponownie"
+  },
+  "scanCapBlocked": {
+    "message": "zablokowane przez tę przeglądarkę dla rozszerzeń (użyj zdjęcia z aplikacji aparatu)"
+  },
+  "scanCameraBlocked": {
+    "message": "Ta przeglądarka nie pozwala rozszerzeniom korzystać z kamery na żywo. Zamiast tego zrób zdjęcie aplikacją aparatu."
+  },
+  "scanPhotoTap": {
+    "message": "Dotknij „Zrób zdjęcie” i sfotografuj kod QR."
+  },
+  "scanUsePhoto": {
+    "message": "Zrób zdjęcie"
+  },
+  "scanUsePhotoSub": {
+    "message": "Otwiera aplikację aparatu (Firefox najpierw zapyta: aparat czy multimedia)"
+  },
+  "scanPickCancelled": {
+    "message": "Nie wybrano obrazu. Wybierz metodę ponownie."
+  },
+  "scanMethodAndroidNote": {
+    "message": "W systemie Android „Skanuj kod QR” zawsze najpierw pokazuje wybór, więc aparat ani okno wyboru pliku nie otworzą się, zanim nie wybierzesz metody."
+  },
+  "reason_duplicate": {
+    "message": "to konto jest już zapisane (ten sam klucz, algorytm, liczba cyfr i okres); nie dodano nowego wpisu"
+  },
+  "qrDuplicate": {
+    "message": "To konto jest już zapisane jako „$NAME$” (ten sam klucz i te same ustawienia). Drugi wpis nie zostanie dodany; zapisane konto pozostaje bez zmian.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "scanCaptureReading": {
+    "message": "Odczytywanie zaznaczenia…"
+  },
+  "scanScreenCapturing": {
+    "message": "Ponowne przechwytywanie strony…"
+  },
+  "scanScreenNoSource": {
+    "message": "Aby zaznaczyć obszar ekranu, otwórz CTA na stronie internetowej z kodem QR: menu (⋮) → Rozszerzenia → CTA → „Skanuj kod QR” → „Zaznacz obszar ekranu”."
+  },
+  "scanScreenSourceLost": {
+    "message": "Nie można ponownie przechwycić strony (została zmieniona lub zamknięta). Otwórz tam ponownie CTA z menu."
+  },
+  "scanBackToPage": {
+    "message": "Przejdź do strony"
+  },
+  "scanCapScreenRecapture": {
+    "message": "ponownie przechwytuje stronę, na której otwarto CTA"
+  },
+  "qrDuplicateTitle": {
+    "message": "Już zapisane."
+  },
+  "languageTitle": {
+    "message": "Język"
+  },
+  "languageLabel": {
+    "message": "Język interfejsu"
+  },
+  "languageAuto": {
+    "message": "Automatycznie (język przeglądarki)"
+  },
+  "languageNote": {
+    "message": "Tryb „Automatycznie” używa języka przeglądarki, a gdy nie jest on dostępny – angielskiego. Nazwa rozszerzenia w menu przeglądarki zawsze jest zgodna z językiem przeglądarki."
+  }
+}

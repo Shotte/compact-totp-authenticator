@@ -1,0 +1,1204 @@
+{
+  "extName": {
+    "message": "Compact TOTP Authenticator"
+  },
+  "extDescription": {
+    "message": "Compacte offline TOTP-codes: één regel per account, klik om te kopiëren."
+  },
+  "lockedTitle": {
+    "message": "Vergrendeld"
+  },
+  "secondsLeft": {
+    "message": "Seconden tot de volgende 30-secondencode"
+  },
+  "lock": {
+    "message": "Vergrendelen"
+  },
+  "settings": {
+    "message": "Instellingen"
+  },
+  "noAccounts": {
+    "message": "Geen 2FA-items"
+  },
+  "copyCode": {
+    "message": "Code voor $NAME$ kopiëren",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "copied": {
+    "message": "Code gekopieerd"
+  },
+  "copyFailed": {
+    "message": "Kopiëren mislukt"
+  },
+  "optionsTitle": {
+    "message": "Compact TOTP Authenticator – Instellingen"
+  },
+  "accounts": {
+    "message": "2FA-items"
+  },
+  "colName": {
+    "message": "Naam"
+  },
+  "colSite": {
+    "message": "Website"
+  },
+  "colType": {
+    "message": "Type"
+  },
+  "colActions": {
+    "message": "Acties"
+  },
+  "colStatus": {
+    "message": "Status"
+  },
+  "moveUp": {
+    "message": "Omhoog"
+  },
+  "moveDown": {
+    "message": "Omlaag"
+  },
+  "edit": {
+    "message": "Bewerken"
+  },
+  "delete": {
+    "message": "Verwijderen"
+  },
+  "confirmDelete": {
+    "message": "“$NAME$” verwijderen?",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "deleted": {
+    "message": "Verwijderd"
+  },
+  "saved": {
+    "message": "Opgeslagen"
+  },
+  "addAccount": {
+    "message": "2FA-item toevoegen"
+  },
+  "editAccount": {
+    "message": "2FA-item bewerken"
+  },
+  "fieldName": {
+    "message": "Naam"
+  },
+  "fieldSecret": {
+    "message": "Geheime sleutel"
+  },
+  "fieldSecretKeep": {
+    "message": "Laat leeg om de huidige sleutel te behouden."
+  },
+  "fieldUrl": {
+    "message": "Website (optioneel)"
+  },
+  "advanced": {
+    "message": "Geavanceerd"
+  },
+  "fieldAlgorithm": {
+    "message": "Algoritme"
+  },
+  "fieldDigits": {
+    "message": "Cijfers"
+  },
+  "fieldPeriod": {
+    "message": "Interval (seconden)"
+  },
+  "save": {
+    "message": "Opslaan"
+  },
+  "cancel": {
+    "message": "Annuleren"
+  },
+  "sortOrder": {
+    "message": "Sortering"
+  },
+  "sortManual": {
+    "message": "Handmatig"
+  },
+  "sortAlpha": {
+    "message": "A–Z"
+  },
+  "sortRevalpha": {
+    "message": "Z–A"
+  },
+  "themeDark": {
+    "message": "Donker"
+  },
+  "themeLight": {
+    "message": "Licht"
+  },
+  "colorFg": {
+    "message": "Tekstkleur"
+  },
+  "colorBg": {
+    "message": "Achtergrondkleur"
+  },
+  "autoLock": {
+    "message": "Automatisch vergrendelen na (minuten)"
+  },
+  "idleLock": {
+    "message": "Ook vergrendelen als de computer inactief is"
+  },
+  "idleLockMinutes": {
+    "message": "Inactieve tijd tot vergrendeling (minuten)"
+  },
+  "idleLockNote": {
+    "message": "Gebruikt de inactiviteitsdetectie van Firefox en vereist de optionele toestemming “idle”. Een vergrendeld scherm alleen wordt niet herkend; de tijd voor automatisch vergrendelen hierboven geldt altijd."
+  },
+  "idlePermissionDenied": {
+    "message": "Toestemming niet verleend; vergrendelen bij inactiviteit blijft uit."
+  },
+  "importTitle": {
+    "message": "Importeren: items toevoegen (totp.json van de oorspronkelijke extensie of onversleutelde CTA-export)"
+  },
+  "importPreviewNote": {
+    "message": "Kies een bestand om een voorbeeld te zien. Er wordt pas iets opgeslagen nadat je bevestigt met je hoofdwachtwoord. Bestaande 2FA-items worden nooit gewijzigd; duplicaten worden overgeslagen; items met dezelfde naam blijven behouden."
+  },
+  "importApply": {
+    "message": "Importeren"
+  },
+  "importCounts": {
+    "message": "$NEW$ nieuw, $DUP$ duplicaten, $CONFLICT$ naamconflicten, $NONAME$ zonder naam, $INVALID$ ongeldig",
+    "placeholders": {
+      "new": {
+        "content": "$1"
+      },
+      "dup": {
+        "content": "$2"
+      },
+      "conflict": {
+        "content": "$3"
+      },
+      "noname": {
+        "content": "$4"
+      },
+      "invalid": {
+        "content": "$5"
+      }
+    }
+  },
+  "statusNew": {
+    "message": "Nieuw"
+  },
+  "statusDuplicate": {
+    "message": "Duplicaat (overgeslagen)"
+  },
+  "statusNameConflict": {
+    "message": "Naam bestaat met andere sleutel"
+  },
+  "statusInvalid": {
+    "message": "Ongeldig"
+  },
+  "warnShort": {
+    "message": "korte sleutel"
+  },
+  "errLocked": {
+    "message": "Vergrendeld. Ontgrendel eerst."
+  },
+  "errConflict": {
+    "message": "De gegevens zijn intussen gewijzigd; de lijst is opnieuw geladen. Probeer het opnieuw."
+  },
+  "errInvalid": {
+    "message": "Ongeldige invoer: $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "errMalformed": {
+    "message": "Het bestand is ongeldig of wordt niet ondersteund."
+  },
+  "errUnknown": {
+    "message": "Het is onbekend of de wijziging is opgeslagen. De huidige lijst is opnieuw geladen; controleer deze voordat je het opnieuw probeert."
+  },
+  "savedLocked": {
+    "message": "De wijziging is opgeslagen. De sessie is intussen vergrendeld; ontgrendel opnieuw."
+  },
+  "errInternal": {
+    "message": "Onverwachte fout."
+  },
+  "reason_name": {
+    "message": "naam ontbreekt of is te lang"
+  },
+  "reason_url": {
+    "message": "website te lang"
+  },
+  "reason_secret_format": {
+    "message": "geheime sleutel is geen geldige Base32"
+  },
+  "reason_algorithm": {
+    "message": "niet-ondersteund algoritme"
+  },
+  "reason_digits": {
+    "message": "cijfers moeten 6, 7 of 8 zijn"
+  },
+  "reason_period": {
+    "message": "interval moet 10–300 seconden zijn"
+  },
+  "reason_unknown_account": {
+    "message": "2FA-item bestaat niet meer"
+  },
+  "appearance": {
+    "message": "Weergave"
+  },
+  "previewLabel": {
+    "message": "Voorbeeld"
+  },
+  "colorScheme": {
+    "message": "Kleurenschema"
+  },
+  "themeAuto": {
+    "message": "Automatisch"
+  },
+  "customColors": {
+    "message": "Eigen kleuren gebruiken"
+  },
+  "fontSize": {
+    "message": "Lettergrootte"
+  },
+  "rowHeight": {
+    "message": "Regelhoogte"
+  },
+  "rowAuto": {
+    "message": "Automatisch, passend bij lettergrootte"
+  },
+  "row22": {
+    "message": "Extra compact – 22 px"
+  },
+  "row25": {
+    "message": "Klassiek – 25 px"
+  },
+  "row30": {
+    "message": "Ruim – 30 px"
+  },
+  "rowRaised": {
+    "message": "Bij deze lettergrootte worden regels $PX$ px hoog, zodat er geen tekst wordt afgesneden.",
+    "placeholders": {
+      "px": {
+        "content": "$1"
+      }
+    }
+  },
+  "rowEffective": {
+    "message": "$PX$ px",
+    "placeholders": {
+      "px": {
+        "content": "$1"
+      }
+    }
+  },
+  "rowEffectiveNote": {
+    "message": "Werkelijke regelhoogte in de pop-up: $PX$ px.",
+    "placeholders": {
+      "px": {
+        "content": "$1"
+      }
+    }
+  },
+  "resetAppearance": {
+    "message": "Weergave herstellen naar standaard"
+  },
+  "behavior": {
+    "message": "Gedrag"
+  },
+  "passwordLabel": {
+    "message": "Hoofdwachtwoord"
+  },
+  "unlockButton": {
+    "message": "Ontgrendelen"
+  },
+  "unlocking": {
+    "message": "Wachtwoord controleren…"
+  },
+  "unlockFailed": {
+    "message": "Ontgrendelen mislukt. Controleer het wachtwoord."
+  },
+  "notInitialized": {
+    "message": "Nog niet ingesteld. Maak in de instellingen een hoofdwachtwoord aan."
+  },
+  "setupButton": {
+    "message": "Instellen"
+  },
+  "setupTitle": {
+    "message": "Hoofdwachtwoord aanmaken"
+  },
+  "setupWarning": {
+    "message": "Je 2FA-items worden met dit wachtwoord versleuteld. Het kan op geen enkele manier worden hersteld: als je het vergeet, ben je je 2FA-items kwijt. Bewaar het veilig, bijvoorbeeld in een wachtwoordmanager."
+  },
+  "newPassword": {
+    "message": "Nieuw hoofdwachtwoord"
+  },
+  "confirmPassword": {
+    "message": "Nieuw hoofdwachtwoord herhalen"
+  },
+  "passwordRules": {
+    "message": "Minimaal 12 tekens. Lange wachtzinnen zijn welkom; geen regels voor speciale tekens."
+  },
+  "setupDone": {
+    "message": "Hoofdwachtwoord aangemaakt. De kluis is ontgrendeld."
+  },
+  "openRecovery": {
+    "message": "Herstel openen in instellingen"
+  },
+  "recoverableTitle": {
+    "message": "Herstellen uit back-up"
+  },
+  "recoverableText": {
+    "message": "De huidige kluis is beschadigd, maar er is een gecontroleerde back-up van dezelfde wachtwoordgeneratie beschikbaar. Bij het herstellen kan de laatste wijziging verloren gaan."
+  },
+  "vaultDamaged": {
+    "message": "De opgeslagen gegevens zijn beschadigd en kunnen niet veilig worden hersteld. Het wachtwoord opnieuw proberen helpt niet. Herstel je 2FA-items uit een versleutelde export: verwijder CTA, installeer het opnieuw, stel een hoofdwachtwoord in en kies “Herstellen uit een versleutelde back-up”."
+  },
+  "vaultDamagedShort": {
+    "message": "De opgeslagen gegevens zijn beschadigd. Open de instellingen om te zien hoe je je 2FA-items herstelt uit een versleutelde export."
+  },
+  "restoreConfirm": {
+    "message": "Ik begrijp dat de laatste wijziging verloren kan gaan."
+  },
+  "restoreButton": {
+    "message": "Back-up herstellen"
+  },
+  "restoreDone": {
+    "message": "Back-up hersteld. De kluis is ontgrendeld."
+  },
+  "changePasswordTitle": {
+    "message": "Hoofdwachtwoord wijzigen"
+  },
+  "currentPassword": {
+    "message": "Huidig hoofdwachtwoord"
+  },
+  "changePasswordButton": {
+    "message": "Wachtwoord wijzigen"
+  },
+  "changePasswordNote": {
+    "message": "Na de wijziging wordt de kluis vergrendeld; ontgrendel hem met het nieuwe wachtwoord."
+  },
+  "passwordChanged": {
+    "message": "Hoofdwachtwoord gewijzigd. Ontgrendel met het nieuwe wachtwoord."
+  },
+  "reason_password": {
+    "message": "wachtwoord ontbreekt of is te lang"
+  },
+  "reason_password_short": {
+    "message": "het wachtwoord moet minimaal 12 tekens hebben"
+  },
+  "reason_password_long": {
+    "message": "het wachtwoord is te lang (max. 1024 tekens)"
+  },
+  "reason_password_mismatch": {
+    "message": "de wachtwoorden komen niet overeen"
+  },
+  "reason_current_password": {
+    "message": "het huidige wachtwoord is onjuist"
+  },
+  "reason_exists": {
+    "message": "er bestaat al een kluis"
+  },
+  "reason_no_vault": {
+    "message": "geen kluis gevonden"
+  },
+  "reason_confirmation": {
+    "message": "bevestig het herstellen"
+  },
+  "exportTitle": {
+    "message": "Export en back-up"
+  },
+  "exportKind": {
+    "message": "Formaat"
+  },
+  "exportEncrypted": {
+    "message": "Versleutelde CTA-back-up (aanbevolen)"
+  },
+  "exportPlain": {
+    "message": "Onversleuteld CTA-bestand (alle parameters)"
+  },
+  "exportLegacy": {
+    "message": "Onversleutelde totp.json voor de oorspronkelijke extensie"
+  },
+  "exportEncryptedNote": {
+    "message": "Het bestand is beveiligd met een eigen exportwachtwoord. Zonder dat wachtwoord kan het niet worden geopend, dus bewaar het wachtwoord veilig en gescheiden van het bestand."
+  },
+  "exportPassword": {
+    "message": "Exportwachtwoord"
+  },
+  "exportConfirm": {
+    "message": "Exportwachtwoord herhalen"
+  },
+  "exportUseMaster": {
+    "message": "In plaats daarvan mijn hoofdwachtwoord als exportwachtwoord gebruiken (niet aanbevolen)"
+  },
+  "exportPlainWarning": {
+    "message": "Let op: dit bestand bevat alle geheime sleutels onversleuteld. Iedereen die het in handen krijgt, kan je codes genereren. Maak het alleen aan als het nodig is, bewaar het offline en verwijder het daarna."
+  },
+  "exportPlainConfirm": {
+    "message": "Ik begrijp dat dit bestand niet versleuteld is"
+  },
+  "legacyCompatible": {
+    "message": "Alle $COUNT$ 2FA-items kunnen zonder informatieverlies naar totp.json worden geschreven.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "legacyIncompatible": {
+    "message": "Niet mogelijk zonder informatieverlies: de oorspronkelijke extensie ondersteunt alleen SHA-1, 6 cijfers en 30 seconden. Gebruik in plaats daarvan het onversleutelde CTA-bestand. Betrokken 2FA-items:"
+  },
+  "exportButton": {
+    "message": "Exporteren"
+  },
+  "exporting": {
+    "message": "Export wordt gemaakt…"
+  },
+  "exportDone": {
+    "message": "Versleutelde export gemaakt ($COUNT$ 2FA-items) en aan Firefox doorgegeven om op te slaan. Controleer in de downloads van Firefox of het bestand is opgeslagen; als je het opslagvenster hebt geannuleerd, is er geen bestand opgeslagen.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "exportPlainDone": {
+    "message": "Onversleuteld bestand gemaakt ($COUNT$ 2FA-items) en aan Firefox doorgegeven om op te slaan. Controleer in de downloads van Firefox of het is opgeslagen, en verwijder het bestand zodra je het niet meer nodig hebt.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "restoreExportTitle": {
+    "message": "Herstellen: kluis vervangen door een versleutelde back-up"
+  },
+  "restoreExportNote": {
+    "message": "Anders dan bij importeren wordt er niets toegevoegd: je huidige 2FA-items worden volledig vervangen door de back-up. Je voert het exportwachtwoord en je hoofdwachtwoord één keer in; CTA controleert de back-up en laat zien wat er zou veranderen. Je huidige stand blijft bewaard als versleutelde kopie en je hoofdwachtwoord blijft hetzelfde."
+  },
+  "exportFile": {
+    "message": "Back-upbestand"
+  },
+  "restoreExportButton": {
+    "message": "Herstellen"
+  },
+  "restoreExportDone": {
+    "message": "$COUNT$ 2FA-items hersteld.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reason_export_password_same": {
+    "message": "het exportwachtwoord moet verschillen van het hoofdwachtwoord (of kies de optie voor het hoofdwachtwoord)"
+  },
+  "reason_kind": {
+    "message": "onbekend exportformaat"
+  },
+  "reason_legacy_incompatible": {
+    "message": "sommige 2FA-items kunnen niet in totp.json worden weergegeven"
+  },
+  "reason_export_verify": {
+    "message": "de export kon niet worden gecontroleerd; er is geen bestand gemaakt"
+  },
+  "reason_vault_not_empty": {
+    "message": "herstellen kan alleen in een lege kluis; je bestaande 2FA-items blijven ongewijzigd"
+  },
+  "reason_import_decrypt": {
+    "message": "onjuist exportwachtwoord of beschadigd bestand"
+  },
+  "reason_text": {
+    "message": "het bestand is te groot of onleesbaar"
+  },
+  "secretWeak": {
+    "message": "Korte sleutel (minder dan 16 tekens): werkt wel, maar is zwakker dan gebruikelijk. Controleer of je de hele sleutel hebt gekopieerd."
+  },
+  "savedWeak": {
+    "message": "Opgeslagen. Let op: de sleutel is korter dan 16 tekens (zwak, maar bruikbaar)."
+  },
+  "statusNeedsName": {
+    "message": "Geen naam: vul er een in"
+  },
+  "importNameLabel": {
+    "message": "Naam voor het item zonder naam"
+  },
+  "importUnnamed": {
+    "message": "Naamloos $N$",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "importCancel": {
+    "message": "Annuleren"
+  },
+  "importDone": {
+    "message": "$COUNT$ 2FA-items geïmporteerd. Verwijder nu het onversleutelde bestand: het bevat je geheime sleutels als leesbare tekst.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "importDoneSkipped": {
+    "message": "$IMPORTED$ 2FA-items geïmporteerd, $SKIPPED$ overgeslagen (redenen in de lijst hieronder). Verwijder nu het onversleutelde bestand: het bevat je geheime sleutels als leesbare tekst.",
+    "placeholders": {
+      "imported": {
+        "content": "$1"
+      },
+      "skipped": {
+        "content": "$2"
+      }
+    }
+  },
+  "importSkippedSummary": {
+    "message": "$COUNT$ overgeslagen items en redenen tonen",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "importCancelled": {
+    "message": "Importeren geannuleerd. Er is niets opgeslagen."
+  },
+  "reason_import_name": {
+    "message": "elk item zonder naam heeft een naam nodig"
+  },
+  "reason_import_nothing": {
+    "message": "niets te importeren (alleen duplicaten of ongeldige items)"
+  },
+  "reason_import_too_many": {
+    "message": "in totaal meer dan 1.000 2FA-items"
+  },
+  "reason_parameters": {
+    "message": "algoritme, cijfers of interval ontbreekt"
+  },
+  "reason_file_hash": {
+    "message": "bestandscontrole mislukt"
+  },
+  "importing": {
+    "message": "Importeren…"
+  },
+  "importReread": {
+    "message": "Het bestand kon niet opnieuw worden gelezen. Kies het opnieuw voor een nieuw voorbeeld."
+  },
+  "importGeneratedName": {
+    "message": "gegenereerde naam, aanpasbaar"
+  },
+  "contrastAdjustedDetail": {
+    "message": "De gekozen tekstkleur $CHOSEN$ heeft te weinig contrast met de achtergrond ($RATIO$ : 1, minimaal $MIN$ : 1 is nodig). Om de tekst leesbaar te houden, gebruikt de pop-up $USED$. Je keuze blijft opgeslagen; kies een lichtere of donkerdere kleur of een andere achtergrond.",
+    "placeholders": {
+      "chosen": {
+        "content": "$1"
+      },
+      "used": {
+        "content": "$2"
+      },
+      "ratio": {
+        "content": "$3"
+      },
+      "min": {
+        "content": "$4"
+      }
+    }
+  },
+  "decimalSep": {
+    "message": ","
+  },
+  "lockedDuringAction": {
+    "message": "De sessie is verlopen of vergrendeld (automatische vergrendeling). De actie is niet uitgevoerd en er is niets gewijzigd. Ontgrendel CTA en probeer het opnieuw."
+  },
+  "restoreWrongMaster": {
+    "message": "Het hoofdwachtwoord van deze kluis is onjuist. Er is niets hersteld."
+  },
+  "restoreDecryptFailed": {
+    "message": "De back-up kon niet worden ontsleuteld: het exportwachtwoord is onjuist of het bestand is beschadigd. Er is niets hersteld."
+  },
+  "sortNote": {
+    "message": "De sortering geldt voor de weergave in de pop-up. De tabel met 2FA-items hier behoudt je handmatige volgorde."
+  },
+  "replaceCheck": {
+    "message": "Back-up controleren"
+  },
+  "replaceChecking": {
+    "message": "Back-up wordt gecontroleerd …"
+  },
+  "replaceLoseIntro": {
+    "message": "Deze $COUNT$ items staan alleen in je huidige kluis; na het vervangen staan ze alleen nog in de bewaarde kopie:",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "replaceLoseNone": {
+    "message": "Elk item uit je huidige kluis staat ook in de back-up."
+  },
+  "replaceMore": {
+    "message": "… en nog $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "replaceKeepsCopy": {
+    "message": "Vóór het vervangen wordt je huidige stand als versleutelde kopie opgeslagen en gecontroleerd. Je kunt die daarna terugzetten onder “Vorige kluisversie”, totdat je de kopie verwijdert, opnieuw vervangt of je hoofdwachtwoord wijzigt."
+  },
+  "replacing": {
+    "message": "Bezig …"
+  },
+  "replaceDone": {
+    "message": "Kluis vervangen: deze bevat nu de $NEW$ 2FA-items uit de back-up. Je vorige stand met $OLD$ items is versleuteld bewaard en kan hieronder worden teruggezet onder “Vorige kluisversie”.",
+    "placeholders": {
+      "new": {
+        "content": "$1"
+      },
+      "old": {
+        "content": "$2"
+      }
+    }
+  },
+  "replaceCancelled": {
+    "message": "Geannuleerd. Er is niets gewijzigd."
+  },
+  "replaceFailed": {
+    "message": "Het vervangen is mislukt. Je kluis is ongewijzigd; je kunt het opnieuw proberen."
+  },
+  "replaceConflict": {
+    "message": "Je kluis is na de controle gewijzigd. Er is niets vervangen. Controleer de back-up opnieuw."
+  },
+  "replaceTooMany": {
+    "message": "De back-up bevat meer dan 1.000 2FA-items. Er is niets gewijzigd."
+  },
+  "replaceInvalidFile": {
+    "message": "Het bestand is geen geldige versleutelde CTA-back-up. Er is niets gewijzigd."
+  },
+  "previousText": {
+    "message": "Vorige kluisversie van $WHEN$ met $COUNT$ 2FA-items – versleuteld bewaard, te openen met je hoofdwachtwoord.",
+    "placeholders": {
+      "when": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "previousTitle": {
+    "message": "Vorige kluisversie"
+  },
+  "previousRestore": {
+    "message": "Vorige kluis herstellen"
+  },
+  "previousDiscard": {
+    "message": "Vorige kluisversie verwijderen"
+  },
+  "previousRestored": {
+    "message": "Vorige kluis hersteld: $COUNT$ 2FA-items. De vervangen stand is nu de vorige kluisversie.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "previousDiscarded": {
+    "message": "De vorige kluisversie is verwijderd."
+  },
+  "previousGone": {
+    "message": "Er is geen vorige kluisversie meer. Er is niets gewijzigd."
+  },
+  "replaceOverwritesCopy": {
+    "message": "Er wordt altijd precies één vorige kluisversie bewaard. De huidige van $WHEN$ wordt vervangen door je huidige stand.",
+    "placeholders": {
+      "when": {
+        "content": "$1"
+      }
+    }
+  },
+  "changePreviousText": {
+    "message": "Alleen van belang als je het hoofdwachtwoord wijzigt: de vorige kluisversie van $WHEN$ is versleuteld met je huidige hoofdwachtwoord en wordt bij de wijziging verwijderd. Heb je die nog nodig, herstel hem dan eerst onder “Herstellen” of exporteer je items.",
+    "placeholders": {
+      "when": {
+        "content": "$1"
+      }
+    }
+  },
+  "changePreviousConfirm": {
+    "message": "Ik begrijp dat de vorige kluisversie wordt verwijderd als ik het wachtwoord wijzig."
+  },
+  "changePreviousNeeded": {
+    "message": "Bevestig eerst dat de vorige kluisversie mag worden verwijderd. Het wachtwoord is niet gewijzigd."
+  },
+  "tabsLabel": {
+    "message": "Instellingsonderdelen"
+  },
+  "tabEntries": {
+    "message": "2FA-items"
+  },
+  "tabAppearance": {
+    "message": "Weergave"
+  },
+  "tabGeneral": {
+    "message": "Algemeen"
+  },
+  "lockedHint": {
+    "message": "De kluis is vergrendeld of nog niet ingesteld. Ontgrendel hem hierboven met je hoofdwachtwoord, of stel daar een hoofdwachtwoord in."
+  },
+  "replaceCheckNote": {
+    "message": "Controleren wijzigt nog niets."
+  },
+  "replacePreviewTitle": {
+    "message": "Voorbeeld"
+  },
+  "replaceCounts": {
+    "message": "Huidig $CURRENT$ items · back-up $BACKUP$ items · in beide $BOTH$.",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "backup": {
+        "content": "$2"
+      },
+      "both": {
+        "content": "$3"
+      }
+    }
+  },
+  "restorePreviewEmpty": {
+    "message": "Je kluis is leeg. De back-up bevat $COUNT$ 2FA-items.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "replaceGainIntro": {
+    "message": "Alleen in de back-up ($COUNT$):",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "replaceNow": {
+    "message": "Kluis nu vervangen"
+  },
+  "replaceDialogTitle": {
+    "message": "Kluis nu vervangen?"
+  },
+  "replaceDialogText": {
+    "message": "Je $CURRENT$ huidige 2FA-items worden vervangen door de $BACKUP$ items uit de back-up. De huidige stand blijft bewaard als versleutelde kopie en kan worden teruggezet onder “Vorige kluisversie”.",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "backup": {
+        "content": "$2"
+      }
+    }
+  },
+  "replaceDialogConfirm": {
+    "message": "Vervangen"
+  },
+  "replaceExpired": {
+    "message": "De controle is niet meer geldig (na 3 minuten, een vergrendeling of een wijziging). Er is niets gewijzigd. Voer de wachtwoorden in en controleer de back-up opnieuw; het bestand blijft geselecteerd."
+  },
+  "replaceTooLarge": {
+    "message": "De back-up is te groot om te herstellen. Er is niets gewijzigd."
+  },
+  "previousRestoreTitle": {
+    "message": "Vorige kluisversie terugzetten?"
+  },
+  "previousRestoreText": {
+    "message": "Je huidige stand ($CURRENT$ items) en de vorige kluisversie van $WHEN$ ($COUNT$ items) worden omgewisseld. Er gaat niets verloren: je huidige stand wordt daarna bewaard als vorige kluisversie.",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "when": {
+        "content": "$2"
+      },
+      "count": {
+        "content": "$3"
+      }
+    }
+  },
+  "previousRestoreConfirm": {
+    "message": "Omwisselen"
+  },
+  "previousDiscardTitle": {
+    "message": "Vorige kluisversie definitief verwijderen?"
+  },
+  "previousDiscardText": {
+    "message": "De versleutelde kopie van $WHEN$ met $COUNT$ items wordt verwijderd. Dit kan niet ongedaan worden gemaakt. Je huidige items blijven ongewijzigd.",
+    "placeholders": {
+      "when": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "previousDiscardConfirm": {
+    "message": "Definitief verwijderen"
+  },
+  "replaceVerified": {
+    "message": "Back-up met succes gecontroleerd. Je kluis is nog niet gewijzigd."
+  },
+  "previousAgeNote": {
+    "message": "Let op: je vorige kluisversie is ouder dan 30 dagen. Je kunt deze nog steeds herstellen, of verwijderen als je die niet meer nodig hebt."
+  },
+  "qrTitle": {
+    "message": "QR-code importeren"
+  },
+  "qrIntro": {
+    "message": "Scan de QR-code die een dienst toont, kies een screenshot of plak een otpauth://-link. De afbeelding wordt op dit apparaat gelezen en niet opgeslagen."
+  },
+  "qrScan": {
+    "message": "Foto maken met de camera-app"
+  },
+  "qrPasteLabel": {
+    "message": "otpauth://-link"
+  },
+  "qrRead": {
+    "message": "Link lezen"
+  },
+  "qrReading": {
+    "message": "QR-code wordt gelezen…"
+  },
+  "qrPreviewTitle": {
+    "message": "Controleer voor toevoegen"
+  },
+  "qrIssuer": {
+    "message": "Uitgever"
+  },
+  "qrAccount": {
+    "message": "Account"
+  },
+  "qrShowSecret": {
+    "message": "Toon sleutel"
+  },
+  "qrHideSecret": {
+    "message": "Verberg sleutel"
+  },
+  "qrAdd": {
+    "message": "Account toevoegen"
+  },
+  "qrDiscarded": {
+    "message": "Verworpen. Er is niets opgeslagen."
+  },
+  "reason_qr_file": {
+    "message": "geen bestand geselecteerd"
+  },
+  "reason_qr_too_large": {
+    "message": "de afbeelding is groter dan 10 MB"
+  },
+  "reason_qr_not_image": {
+    "message": "het bestand is geen leesbare afbeelding"
+  },
+  "reason_qr_none": {
+    "message": "geen QR-code gevonden in de afbeelding"
+  },
+  "reason_qr_timeout": {
+    "message": "herkenning duurde te lang; snijd de afbeelding bij tot de QR-code en probeer het opnieuw"
+  },
+  "reason_otpauth_format": {
+    "message": "geen geldige otpauth://-link"
+  },
+  "reason_otpauth_scheme": {
+    "message": "de QR-code of tekst is geen otpauth://-link"
+  },
+  "reason_otpauth_migration": {
+    "message": "exports uit andere authenticator-apps (otpauth-migration) worden nog niet ondersteund"
+  },
+  "reason_otpauth_hotp": {
+    "message": "tellergebaseerde codes (HOTP) worden niet ondersteund"
+  },
+  "reason_otpauth_secret": {
+    "message": "de link bevat geen geldige geheime sleutel"
+  },
+  "reason_otpauth_size": {
+    "message": "de link is te lang"
+  },
+  "manualTitle": {
+    "message": "Account handmatig toevoegen"
+  },
+  "previewName1": {
+    "message": "Voorbeeld Mail 01"
+  },
+  "previewName2": {
+    "message": "Demo Cloud 02"
+  },
+  "previewName3": {
+    "message": "Placeholder Hosting met een lange naam 03"
+  },
+  "tabScanner": {
+    "message": "QR-scanner"
+  },
+  "scanQr": {
+    "message": "QR-code scannen"
+  },
+  "scanChooserTitle": {
+    "message": "QR-code scannen"
+  },
+  "scanBack": {
+    "message": "Terug naar de codes"
+  },
+  "scanPreferredMethod": {
+    "message": "Voorkeursmethode voor scannen"
+  },
+  "scanMethodAuto": {
+    "message": "Automatisch (aanbevolen)"
+  },
+  "scanMethodCamera": {
+    "message": "Camera"
+  },
+  "scanMethodScreen": {
+    "message": "Schermopname"
+  },
+  "scanMethodImage": {
+    "message": "Afbeelding"
+  },
+  "scanMethodAsk": {
+    "message": "Altijd vragen"
+  },
+  "scanMethodNote": {
+    "message": "Automatisch gebruikt eerst de schermopname van de huidige pagina. Als een methode niet beschikbaar is of geweigerd wordt, wordt de volgende aangeboden."
+  },
+  "scanCameraTitle": {
+    "message": "Camera"
+  },
+  "scanCameraLabel": {
+    "message": "Voorkeurscamera"
+  },
+  "scanCameraDefault": {
+    "message": "Standaard (achtercamera)"
+  },
+  "scanCameraNumbered": {
+    "message": "Camera $NUM$",
+    "placeholders": {
+      "num": {
+        "content": "$1"
+      }
+    }
+  },
+  "scanCameraNote": {
+    "message": "De lijst toont de camera's die de browser toestaat. Namen verschijnen nadat de camera één keer is toegestaan."
+  },
+  "scanCapabilitiesTitle": {
+    "message": "Beschikbare methoden"
+  },
+  "scanCapCamera": {
+    "message": "Livecamera"
+  },
+  "scanCapScreen": {
+    "message": "Schermopname"
+  },
+  "scanCapImage": {
+    "message": "Afbeelding of screenshot"
+  },
+  "scanCapLink": {
+    "message": "otpauth://-link"
+  },
+  "scanCapAvailable": {
+    "message": "beschikbaar"
+  },
+  "scanCapUnknown": {
+    "message": "beschikbaar (de browser vraagt om toestemming)"
+  },
+  "scanCapUnavailable": {
+    "message": "niet beschikbaar op dit apparaat of in deze browser"
+  },
+  "scanCapDenied": {
+    "message": "toestemming geweigerd"
+  },
+  "scanCapRestricted": {
+    "message": "hier niet mogelijk"
+  },
+  "scanCapFailed": {
+    "message": "kon niet worden geopend"
+  },
+  "scanCapScreenPopup": {
+    "message": "beschikbaar via de CTA-knop op de pagina met de QR-code"
+  },
+  "scanRetryCamera": {
+    "message": "Camera opnieuw proberen"
+  },
+  "scanScreenNote": {
+    "message": "De schermopname legt alleen het zichtbare deel van het huidige browsertabblad vast als je deze kiest in de CTA-pop-up. Je scherm of andere apps worden nooit opgenomen."
+  },
+  "scanBehaviorTitle": {
+    "message": "Gedrag"
+  },
+  "scanCloseCapture": {
+    "message": "Opnameweergave sluiten na het importeren"
+  },
+  "scanVibrate": {
+    "message": "Kort trillen als een QR-code is herkend"
+  },
+  "scanUseCamera": {
+    "message": "Camera gebruiken"
+  },
+  "scanUseCameraSub": {
+    "message": "QR-code direct herkennen"
+  },
+  "scanUseScreen": {
+    "message": "Schermgebied vastleggen"
+  },
+  "scanUseScreenSub": {
+    "message": "Selecteer de QR-code op de huidige webpagina"
+  },
+  "scanUseImage": {
+    "message": "Afbeelding kiezen"
+  },
+  "scanUseImageSub": {
+    "message": "Een screenshot of afbeelding importeren"
+  },
+  "scanUseLink": {
+    "message": "Link plakken"
+  },
+  "scanUseLinkSub": {
+    "message": "Een otpauth://-adres gebruiken"
+  },
+  "scanCaptureHint": {
+    "message": "Trek een rechthoek om de hele QR-code, met wat marge. Escape annuleert."
+  },
+  "scanCaptureReset": {
+    "message": "Weergave resetten"
+  },
+  "scanCaptureHintTouch": {
+    "message": "1 vinger: omkader de hele QR-code met wat marge. 2 vingers: verschuiven, zoomen. Alleen het zichtbare deel van de pagina wordt vastgelegd."
+  },
+  "scanCaptureScan": {
+    "message": "Selectie scannen"
+  },
+  "scanCaptureWhole": {
+    "message": "Hele opname scannen"
+  },
+  "scanCaptureAlt": {
+    "message": "Opname van de webpagina"
+  },
+  "scanCaptureCancelled": {
+    "message": "Schermopname geannuleerd. Er is niets opgeslagen."
+  },
+  "scanNoQrInSelection": {
+    "message": "Geen QR-code gevonden in de selectie. Omkader de hele code met wat marge, of scan de hele opname."
+  },
+  "scanCameraStarting": {
+    "message": "Camera wordt geopend…"
+  },
+  "scanCameraLooking": {
+    "message": "Houd de QR-code voor de camera."
+  },
+  "scanCameraCancelled": {
+    "message": "Camera gesloten. Er is niets opgeslagen."
+  },
+  "scanCameraDenied": {
+    "message": "Toegang tot de camera is geweigerd. Kies in plaats daarvan een afbeelding of plak een link, of sta de camera toe en probeer het opnieuw op het tabblad QR-scanner."
+  },
+  "scanCameraDeniedRetry": {
+    "message": "Toegang tot de camera is eerder geweigerd. Gebruik “Camera opnieuw proberen” op het tabblad QR-scanner, of kies een afbeelding."
+  },
+  "scanCameraUnavailable": {
+    "message": "Er is geen bruikbare camera gevonden. Kies in plaats daarvan een afbeelding of plak een link."
+  },
+  "scanCameraFailed": {
+    "message": "De camera kon niet worden geopend. Kies in plaats daarvan een afbeelding of plak een link."
+  },
+  "scanUnlockFirst": {
+    "message": "Ontgrendel de kluis om het importeren van de QR-code af te ronden."
+  },
+  "scanPickImage": {
+    "message": "Kies de afbeelding met de QR-code."
+  },
+  "scanScreenFromPopup": {
+    "message": "Open de webpagina met de QR-code, klik op de CTA-knop en kies “Schermgebied vastleggen”."
+  },
+  "reason_screen_unavailable": {
+    "message": "deze browser biedt geen schermopname"
+  },
+  "reason_screen_restricted": {
+    "message": "deze pagina kan niet worden vastgelegd (browser- of storepagina's, of geen toestemming voor dit tabblad)"
+  },
+  "reason_scan_expired": {
+    "message": "het scanresultaat is verlopen; start de scan opnieuw"
+  },
+  "reason_screen_expired": {
+    "message": "de schermopname is verlopen; start de scan opnieuw"
+  },
+  "scanCapBlocked": {
+    "message": "door deze browser geblokkeerd voor extensies (gebruik een foto met de camera-app)"
+  },
+  "scanCameraBlocked": {
+    "message": "Deze browser staat extensies niet toe de livecamera te gebruiken. Maak in plaats daarvan een foto met de camera-app."
+  },
+  "scanPhotoTap": {
+    "message": "Tik op “Foto maken” en fotografeer de QR-code."
+  },
+  "scanUsePhoto": {
+    "message": "Foto maken"
+  },
+  "scanUsePhotoSub": {
+    "message": "Opent de camera-app (Firefox vraagt eerst: camera of media)"
+  },
+  "scanPickCancelled": {
+    "message": "Geen afbeelding gekozen. Kies opnieuw een methode."
+  },
+  "scanMethodAndroidNote": {
+    "message": "Op Android toont “QR-code scannen” altijd eerst de keuze, zodat er geen camera of bestandskiezer opent voordat je een methode kiest."
+  },
+  "reason_duplicate": {
+    "message": "dit account is al opgeslagen (zelfde sleutel, algoritme, cijfers en interval); er is geen nieuw item toegevoegd"
+  },
+  "qrDuplicate": {
+    "message": "Dit account is al opgeslagen als “$NAME$” (zelfde sleutel en instellingen). Er wordt geen tweede item toegevoegd; het opgeslagen account blijft ongewijzigd.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "scanCaptureReading": {
+    "message": "Selectie wordt gelezen…"
+  },
+  "scanScreenCapturing": {
+    "message": "De webpagina wordt opnieuw vastgelegd…"
+  },
+  "scanScreenNoSource": {
+    "message": "Voor een schermgebied open je CTA op de webpagina met de QR-code: menu (⋮) → Extensies → CTA → “QR-code scannen” → “Schermgebied vastleggen”."
+  },
+  "scanScreenSourceLost": {
+    "message": "De webpagina kan niet opnieuw worden vastgelegd (deze is gewijzigd of gesloten). Open CTA daar opnieuw via het menu."
+  },
+  "scanBackToPage": {
+    "message": "Naar de webpagina"
+  },
+  "scanCapScreenRecapture": {
+    "message": "legt opnieuw de webpagina vast waarop je CTA hebt geopend"
+  },
+  "qrDuplicateTitle": {
+    "message": "Al opgeslagen."
+  },
+  "languageTitle": {
+    "message": "Taal"
+  },
+  "languageLabel": {
+    "message": "Weergavetaal"
+  },
+  "languageAuto": {
+    "message": "Automatisch (browsertaal)"
+  },
+  "languageNote": {
+    "message": "Automatisch volgt de taal van de browser en valt terug op Engels. De naam van de extensie in de browsermenu's volgt altijd de taal van de browser."
+  }
+}
