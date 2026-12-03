@@ -53,9 +53,12 @@ it.
 1. **Remaining device steps:** G-21 and G-13 (account rows), plus the rest of guide section D on the
    final candidate. Alternatively, an owner decision on which of these the earlier builds already
    cover.
-2. **R-cam emulator hang:** open CI stability item. Targeted diagnostics without CTA are running
-   (`test/android/rcam-diag.mjs`). Not a product defect as far as known, but the Android gate must
-   be reliable (R1.11).
+2. **R-cam emulator hang:** reproduced **without CTA** in two modes (`RCAM-DIAGNOSTICS.md`):
+   - the emulator process vanishes (cause open; the exit code is now recorded);
+   - Firefox frozen by Android after a blind BACK in the harness.
+
+   This is a test-environment failure, not a product defect. The Android gate must still become
+   reliable (R1.11).
 3. **Release packaging:**
    - production build target `android` (production ID, `gecko_android`);
    - the production version 1.1.0;
