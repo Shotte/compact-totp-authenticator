@@ -17,7 +17,9 @@ Status: **roadmap and architecture only.**
 | 2026-12-03 | **Biometric authentication is only for everyday access to TOTP codes. Vault management always requires the vault password; biometrics never bypass it.** |
 
 **Requirements of the second decision:**
-1. OS-managed biometrics only. CTA never collects or stores fingerprints.
+1. OS-managed biometrics only. CTA never collects or stores fingerprints. *Clarified
+   2026-12-03 (§4a.3):* the platform may accept the device PIN, pattern or password instead of a
+   biometric. CTA cannot require a fingerprint and does not promise fingerprint-only access.
 2. Biometrics may unlock the **read-only code view** (show and copy codes).
 3. The vault password is required to add, change, delete, import or export accounts, and to change
    sensitive security settings.
@@ -99,7 +101,8 @@ password session.
   (requirement 6).
 
 **What is stored:**
-- Stored: credential id, a random 32-byte salt (secret, section 5) and the wrapped K_cv.
+- Stored: credential id, a random 32-byte PRF input ("salt") and the wrapped K_cv. The salt is
+  treated as **public**; security does not depend on its secrecy (§4a.1).
 - Never stored: PRF output, K_bio, K_cv in plain form, K_pw, the password.
 
 **Device binding:**
@@ -109,22 +112,24 @@ password session.
   passkeys too.
 - So the authenticator secret, and with it the PRF function, is available on every device signed
   in to the provider account.
-- Those devices still lack this profile's salt and wrapped key. The binding is to **this browser
-  profile plus the passkey**, not to hardware.
+- Those devices still lack this profile's wrapped K_cv. The binding is to **this extension's
+  storage in this browser profile plus the passkey**. This is profile binding, **not physical
+  device binding** (§4a.2).
 - A device-bound credential, such as a security key or a non-syncing provider, would bind to
   hardware. *Which Android providers offer that with PRF is unconfirmed.*
 
 **Consequences of synchronized passkeys (design rules):**
-1. **The salt and the wrapped K_cv are the device binding.**
-   - They stay in the browser profile.
-   - They are never exported, backed up or synchronized by CTA (§7a.4).
-   - The salt must be treated as secret. With the salt, anyone who can use the synced passkey
-     (another device in the provider account, or a page on the RP domain, see §5 item 1) can
-     derive K_bio.
+1. **The wrapped K_cv is the profile binding.**
+   - It stays in the extension's storage in this browser profile.
+   - CTA never exports, backs up or synchronizes it (§7a.4).
+   - Anyone who can use the synced passkey can compute the PRF output, because the salt is
+     treated as public. That covers another device in the provider account, a page on the RP
+     domain and another extension (§4a.4). Without the wrapped K_cv, that output opens
+     nothing.
 2. **The provider account is part of the trust base.**
    - A takeover of the Samsung or Google account gives the attacker the passkey on their own
      device.
-   - Without a copy of this profile's salt and wrapped K_cv, that yields nothing.
+   - Without a copy of this profile's wrapped K_cv, that yields nothing.
    - Users must be told this in plain words.
 3. **CTA cannot enforce device-bound passkeys.**
    - The BE and BS flags come from the provider, without attestation.
@@ -157,6 +162,100 @@ password session.
 | Password change | K_cv stays; only "K_cv for the password" is re-wrapped |
 | Restore or replace of the vault | The code-view store is rebuilt from the restored vault |
 
+## 4a. Security clarifications (owner requirements 2026-12-03)
+
+**1. The salt is not a secret.**
+
+The design must stay secure if the PRF salt is disclosed. The salt is stored next to the wrapped
+K_cv in the same profile, so it never was an independent factor.
+
+**What protects the code-view secrets on the biometric path:**
+- **(a)** the wrapped K_cv, which exists only in the extension's storage of this browser profile
+  and is never exported, backed up or synchronized;
+- **(b)** the PRF secret of the passkey, which the authenticator releases only after user
+  verification;
+- **(c)** control of the RP ID, which limits who can ask the user for that verification.
+
+**With a disclosed salt:**
+- An attacker who can obtain a PRF evaluation computes K_bio, but without (a) it opens nothing.
+  Such an attacker is one who controls an origin or extension allowed to use the RP ID, and gets
+  the user to verify.
+- An attacker who has (a) has a copy of the profile, and so had the salt anyway.
+- Salt secrecy therefore adds no protection, and the design does not claim any.
+
+**Derivation with domain separation** (unchanged security, clearer purpose):
+- PRF input = `SHA-256("CTA code-view PRF v1" || enrolment id)`, with a random enrolment id.
+- K_bio = `HKDF-SHA-256(PRF output, salt = "CTA code-view v1", info = RP ID || credential id || enrolment id)`.
+
+**2. Profile binding vs. physical device binding.**
+- **Profile binding (provided):** biometric access works only where this extension's storage
+  holds the wrapped K_cv.
+- **Physical device binding (not provided):**
+  - Synced passkeys (Samsung Pass and Google Password Manager, BE and BS set in S0) put the PRF
+    secret on every device in the provider account.
+  - A copied browser profile carries the wrapped K_cv. On desktop, file system access is
+    enough. On Android the profile is app-private; whether Android backup excludes it is
+    *unverified*.
+- CTA texts say "this browser on this device, together with your passkey", never "only this
+  phone".
+
+**3. User verification is not fingerprint-only.**
+- WebAuthn's UV flag says only that the platform verified the user. It does not say how: by
+  fingerprint, face, or the device PIN, pattern or password.
+- Samsung Pass and Android may fall back to the screen lock, and S0-8 (wrong finger) is meant to
+  show this.
+- So the security level of the biometric path equals the **device screen lock**.
+- CTA must not promise fingerprint-only access. The feature is described as "unlock with your
+  device's biometrics or screen lock".
+
+**4. Other origins and extensions under the same RP ID.**
+
+WebAuthn scopes a passkey to its RP ID, not to the calling origin. The PRF output for a given
+input is the same for every caller allowed to use the RP ID: the client hashes the input the same
+way for every caller. These callers can request the CTA passkey on their own:
+- **a web page** whose origin may claim the RP ID. For `<org>.github.io` that is only
+  `https://<org>.github.io`. The PSL entry `github.io` isolates other Pages sites, and Pages serves
+  no deeper subdomains;
+- **any other extension with a host permission covering the RP ID**, including `<all_urls>`
+  (Firefox `CanAccessURI`, Chromium host permissions);
+- **origins that a hostile RP-domain owner lists in `/.well-known/webauthn`** (Related Origin
+  Requests, Chromium).
+
+Each of them needs the user to complete a user verification prompt, which names the RP ID. None
+of them can read CTA's extension storage, so none can use the result without (a).
+
+**Requirements this places on CTA:**
+- **Origin validation.** CTA accepts a PRF result only from its **own** `navigator.credentials.get()`
+  call. It checks every assertion before use:
+  - `clientDataJSON.type` is `"webauthn.get"`;
+  - the `challenge` is the one CTA just generated;
+  - the `origin` is CTA's own extension origin;
+  - `rpIdHash` equals SHA-256 of the build-time RP ID;
+  - the UV flag is set;
+  - the credential id matches the enrolment.
+
+  CTA never receives K_bio, a PRF output or an assertion through messaging, from a content script
+  or from a web page.
+- **Key separation:**
+  - The RP ID and its passkey serve **only** CTA's code view: no website login, no other purpose.
+  - PRF inputs and HKDF labels are CTA-specific and versioned (item 1).
+  - K_bio wraps only K_cv, never K_pw or the vault key.
+  - A future second use, for example sync device approval, gets its own label and its own
+    enrolment.
+- **No active content on the RP origin:** no Pages site, or a script-free static page with a CSP
+  meta tag. No `.well-known/webauthn` file.
+
+**5. Future test matrix** (all `not_tested` so far, apart from the S0 steps reported PASS):
+
+| Area | Cases |
+|---|---|
+| Stability | Phone reboot; at least three unlocks in a row; Firefox restart (PASS in S0, repeat on the final RP ID) |
+| Failure paths | Cancel; wrong finger until the PIN fallback (records whether the screen lock satisfies UV); fingerprint added or removed |
+| Authenticators | Samsung Pass (S0), Google Password Manager, another provider if offered; desktop: security key, Windows Hello, macOS |
+| Browsers | Firefox Release (160) and Beta on Android; Firefox desktop; Chrome and Edge (S1) |
+| RP ID | The chosen zero-cost RP ID without a published site (`docs/PROPOSAL-WEBAUTHN-RP-ID.md` §6) |
+| Reliability | Several clean enrol-and-unlock cycles; the first-attempt "no passkeys" failure (S0-DEVICE-FINDINGS-1 §1–§5) stays **open** until explained or reproduced |
+
 ## 5. Compatibility and technical incompatibilities
 
 | Browser | WebAuthn from an extension page | Platform authenticator | PRF |
@@ -173,8 +272,9 @@ Android).
 1. **Firefox needs a new permission.** WebAuthn from CTA pages needs a host permission for a domain
    the owner controls, which serves nothing else.
    - This conflicts with "no unnecessary permissions".
-   - The PRF salt must stay secret, because any page on that domain could request assertions for
-     the credential.
+   - Any page on that domain, and any extension with a host permission for it, can request
+     assertions and PRF outputs for the credential. The design does not rely on salt secrecy
+     against this (§4a).
    - **Owner decision.**
 2. **Firefox for Android: feasible, reliability open.**
    - S0 showed WebAuthn from an extension page, with PRF on `get()`, on one device, one provider
@@ -240,13 +340,14 @@ Android).
   iterations). The code-view store has no password: K_cv is random. It can only be reached through
   its two wrappings:
   - K_pw: the same strength as the vault;
-  - K_bio: the PRF secret of the passkey **plus** this profile's stored salt **plus** a successful
-    OS user verification on a device holding the passkey.
+  - K_bio: the PRF secret of the passkey **plus** a successful OS user verification on a device
+    holding the passkey. It opens only this profile's wrapped K_cv.
 - **What is added** is the K_bio path. An attacker who has this browser profile's data and can
   pass user verification on any device with the passkey can read the secrets.
   - Synced passkeys widen "any device". S0 measured this with Samsung Pass (BE and BS set), and
     Google Password Manager synchronizes too; see §4.
-  - The salt binds the attack to a copy of this profile.
+  - The wrapped K_cv binds the attack to a copy of this profile. The salt is public and adds no
+    protection (§4a.1).
   - This is the inherent price of biometric access, and it must be stated to users.
 - **The password does not get weaker:** the code-view store adds no password-guessing surface.
 
@@ -338,11 +439,32 @@ Biometric access stays **outside CTA 1.1.0**. The owner decision of §1 stands:
 | # | Prerequisite | Why | Kind |
 |---|---|---|---|
 | 1 | **Owner decision on the host permission** for a dedicated RP domain in the CTA manifest (R5.9) | Firefox allows WebAuthn from extension pages only this way. It is a new permission and conflicts with the permission policy | Owner decision |
-| 2 | **Long-term control of the RP domain** | The passkeys are bound to this domain. Whoever controls `https://<domain>` can request assertions and PRF outputs for the user's passkey from a web page. The secret salt protects K_bio, but losing the domain still makes every enrolment untrustworthy. Rules: the domain serves no active content, renewal is secured, and the RP ID is never changed silently | Owner decision, operations |
+| 2 | **A zero-cost, neutral RP ID under project control** (`docs/PROPOSAL-WEBAUTHN-RP-ID.md`) | Whoever controls `https://<RP ID>` can request assertions and PRF outputs for the user's passkey. The design stays confidential without the wrapped K_cv (§4a), but a hostile origin can still deceive users. Recommended: a dedicated GitHub organization, `<org>.github.io`, no Pages site, never renamed or deleted. No paid domain, no personal domain, no home network | Owner decision, operations |
 | 3 | **Reliability of `get()` on Android** | The first S0 attempt failed with "no passkeys" and the cause is unknown. Needs: several clean enrol-and-unlock cycles; the failure either explained or reproduced and reported to Mozilla or Samsung; a defined fallback (password, then re-enrolment) | Device tests, analysis |
-| 4 | **Remaining S0 steps** | Phone reboot (part of the go criteria), three unlocks in a row, cancel, wrong finger, additional fingerprint, Google Password Manager, Firefox 160 release | Device test, owner |
+| 4 | **Future test matrix** (§4a.5) | Phone reboot, repeated unlock (at least three in a row), cancel, wrong finger and the PIN fallback, an additional fingerprint, alternative authenticators (Google Password Manager; on desktop a security key and Windows Hello), Firefox Release | Device tests, owner |
 | 5 | **Policy for synchronized passkeys** (§4) | BE and BS are normal. The trust base includes the provider account. CTA cannot enforce device binding. User texts (en and de) must say so | Decision, texts |
 | 6 | **S1 desktop and Chromium matrix** | Firefox desktop (security key, Windows Hello PRF unconfirmed), Chrome and Edge with their own extension origins | Spikes |
 | 7 | **S2 architecture review** | Code-view store and wrapped-key records (vault record v1 unchanged). Plus: signed code-view store (ECDSA, private key in the vault), settings MAC under K_pw, K_cv rotation on revocation, write, backup, rollback, restore and import protocol, two session levels with every command classified, threat model including synced passkeys and RP-domain control, `docs/SECURITY.md` update | Review, owner approval of the storage schema |
 | 8 | **Popup flow** | Firefox may close the popup during WebAuthn (bug 2026687). Biometric unlock opens a tab | UX design |
 | 9 | **S3 implementation behind a setting, then S4 device acceptance** | Including tests that refuse administration in a biometric session, and a device test that "administration without the password" is refused | Only after 1 to 7 and an owner gate |
+
+## 11. Decisions requiring owner approval (status 2026-12-03)
+
+1. **The RP ID:**
+   - create a dedicated GitHub organization (name to choose) and use `<org>.github.io`;
+   - no Pages site;
+   - rules: never rename or delete the organization, 2FA, at most two owners.
+2. **The new host permission** `https://<org>.github.io/*` for CTA, requested at enrolment (R5.9).
+3. **A new S0 build and signing** with the new RP ID for the device check without a site, then the
+   test matrix of §4a.5.
+4. **User-facing wording:**
+   - "device biometrics or screen lock";
+   - "this browser on this device, together with your passkey";
+   - synchronized passkeys and the provider account as part of the trust base.
+5. **Acceptance of synchronized passkeys.** CTA records BE and BS and informs the user, but does
+   not refuse them.
+6. **The start of S1 and S2** (desktop and Chromium spikes, architecture review). Implementation
+   (S3) only after these.
+
+The first-attempt Samsung Pass failure stays an **open reliability risk**. Biometric access stays
+outside CTA 1.1.0.
