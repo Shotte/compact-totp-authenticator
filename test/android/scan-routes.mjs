@@ -19,7 +19,7 @@ export const CARD_SECRETS = ["INKECLKTLFHFISCFKREUGLKEIVLESQ2FFVAQ", "INKECLKTLF
 const DOCS = /documentsui|com\.android\.providers\.media|photopicker/i;
 
 export async function scanRoutes(h) {
-  const { call, evalIn, info, record, notTested, adb, sleep, uiNodes, tapNode, shot, BASE, PKG, label } = h;
+  const { call, evalIn, info, record, notTested, adb, sleep, uiNodes, tapNode, shot, ensureForeground, BASE, PKG, label } = h;
   const top = () => (adb("shell", "dumpsys", "activity", "activities").match(/topResumedActivity[^\n]*?\{[^}]*?\s(\S+\/\S+)/) ?? adb("shell", "dumpsys", "activity", "activities").match(/mResumedActivity[^\n]*?\s(\S+\/\S+)/) ?? [])[1] ?? "unknown";
   const texts = () => { try { return [...new Set(uiNodes().flatMap((n) => [n.text, n.desc]).filter((t) => t && t.length < 60))].slice(0, 40); } catch { return []; } };
   // Android's "Set Firefox as your default browser app?" (RequestRoleActivity) can appear at any
@@ -31,7 +31,7 @@ export async function scanRoutes(h) {
       tapNode(cancel); await sleep(1500);
     }
   };
-  const back = async () => { await dismissRole(); for (let i = 0; i < 4 && !top().startsWith(PKG); i++) { adb("shell", "input", "keyevent", "KEYCODE_BACK"); await sleep(1200); } };
+  const back = async () => { await dismissRole(); for (let i = 0; i < 4 && !top().startsWith(PKG); i++) { adb("shell", "input", "keyevent", "KEYCODE_BACK"); await sleep(1200); } await ensureForeground?.("scan routes back"); };
   const camera = adb("shell", "dumpsys", "package", PKG).includes("android.permission.CAMERA: granted=true");
   // Firefox 162 Beta (run 46733844571): an earlier step left the browser menu open over the page.
   if (uiNodes().some((n) => n.desc === "Close menu" || n.text === "Close menu")) { adb("shell", "input", "keyevent", "KEYCODE_BACK"); await sleep(1200); }
@@ -255,7 +255,9 @@ export async function scanRoutes(h) {
       for (const card of [...(camera ? ["Take a photo", "Take a photo"] : []), "Choose an image", "Choose an image"]) {
         const tapped = await tapText(card);
         const dialog = top();
-        adb("shell", "input", "keyevent", "KEYCODE_BACK"); await sleep(1500);
+        // Cancel only an opened system dialog; without one, BACK would close CTA's choice or leave Firefox.
+        if (!dialog.startsWith(PKG)) { adb("shell", "input", "keyevent", "KEYCODE_BACK"); await sleep(1500); }
+        await ensureForeground?.(`after ${card}`);
         rounds.push({ card, tapped, dialog, backTo: top(), choice: choiceShown() });
       }
       const opened = (r) => r.tapped && !r.dialog.startsWith(PKG) && (r.card === "Choose an image" ? DOCS.test(r.dialog) : /ChooserActivity/.test(r.dialog));

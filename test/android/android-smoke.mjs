@@ -158,6 +158,20 @@ function uiNodes() {
   const attr = (n, a) => { const i = n.indexOf(` ${a}="`); return i < 0 ? "" : n.slice(i + a.length + 3, n.indexOf('"', i + a.length + 3)); };
   return [...xml.matchAll(/<node [^>]*>/g)].map(([n]) => ({ text: attr(n, "text"), desc: attr(n, "content-desc"), id: attr(n, "resource-id"), cls: attr(n, "class"), bounds: attr(n, "bounds"), clickable: attr(n, "clickable") === "true" }));
 }
+// R-cam mode B (rcam-diag run 47184912954): with Firefox in the background, Android's cached-apps
+// freezer froze it about 10 s later and BiDi stopped answering. Before phases that need BiDi or the
+// UI, Firefox is brought back to the front through its launcher intent (resumes the existing task,
+// opens no page). Every use is recorded in results.foreground.
+const topActivity = () => { const a = adb("shell", "dumpsys", "activity", "activities"); return (a.match(/topResumedActivity[^\n]*?\{[^}]*?\s(\S+\/\S+)/) ?? a.match(/mResumedActivity[^\n]*?\s(\S+\/\S+)/) ?? [])[1] ?? "unknown"; };
+async function ensureForeground(stage) {
+  const before = topActivity();
+  if (before.startsWith(PKG)) return false;
+  adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1");
+  await sleep(1500);
+  (results.foreground ??= []).push({ stage, before, after: topActivity() });
+  console.log(`UI         ${stage}: Firefox was not in front (${before}); brought to the front`);
+  return true;
+}
 async function dismissUi(stage) {
   const taps = [];
   for (let round = 0; round < 8; round++) {
@@ -186,8 +200,10 @@ async function enableRemoteDebugging() {
   steps.push(await tapLabel(["Settings"], "open Settings", 3));
   steps.push(await tapLabel(["Remote debugging via USB"], "switch on remote debugging via USB", 15));
   shot("remote-debugging-setting");
-  adb("shell", "input", "keyevent", "KEYCODE_BACK"); await sleep(800);
-  adb("shell", "input", "keyevent", "KEYCODE_BACK"); await sleep(800);
+  // BACK only while a settings screen is visible: a BACK too many sends Firefox to the home screen,
+  // where Android's cached-apps freezer stops it (R-cam mode B, run 47184912954).
+  for (let i = 0; i < 3 && uiNodes().some((n) => n.text === "Remote debugging via USB" || n.text === "Settings"); i++) { adb("shell", "input", "keyevent", "KEYCODE_BACK"); await sleep(800); }
+  await ensureForeground("after remote-debugging setting");
 }
 // Switches remote debugging on if needed and forwards the socket to tcp:6111; returns the socket.
 async function rdpForward() {
@@ -462,17 +478,21 @@ try {
   // camera permission granted to Firefox (test emulator only), to separate an Android-level block
   // from Firefox not prompting for extension pages.
   // Scan routes and the real document picker (device test 2026-12-01), before the camera grant.
-  const routeHelpers = { call, evalIn, info, record, notTested, adb, sleep, uiNodes, tapNode, shot, tapLabel, BASE, PKG, SCAN_PAGE_URL };
+  const routeHelpers = { call, evalIn, info, record, notTested, adb, sleep, uiNodes, tapNode, shot, tapLabel, ensureForeground, BASE, PKG, SCAN_PAGE_URL };
+  await ensureForeground("before R-nocam");
   try { await scanRoutes({ ...routeHelpers, label: "nocam" }); }
   catch (e) { results.checks.push({ id: "R-nocam", name: "scan routes", verdict: "ERROR", details: { message: e.message } }); console.log("ERROR R-nocam", e.message); }
-  try { await liveCameraProbe({ call, evalIn, info, adb, sleep, uiNodes, tapNode, shot, PKG, BASE, label: "A" }); }
+  await ensureForeground("before L-gum-A");
+  try { await liveCameraProbe({ call, evalIn, info, adb, sleep, uiNodes, tapNode, shot, ensureForeground, PKG, BASE, label: "A" }); }
   catch (e) { info("L-gum-A", "live camera probe A", { error: e.message }); }
   adb("shell", "pm", "grant", PKG, "android.permission.CAMERA");
   // The same routes with the Android camera permission granted to Firefox (as on most phones),
   // before probe B (run 46655985371: BiDi stopped answering after probe B).
+  await ensureForeground("before R-cam");
   try { await scanRoutes({ ...routeHelpers, label: "cam" }); }
   catch (e) { results.checks.push({ id: "R-cam", name: "scan routes", verdict: "ERROR", details: { message: e.message } }); console.log("ERROR R-cam", e.message); }
-  try { await liveCameraProbe({ call, evalIn, info, adb, sleep, uiNodes, tapNode, shot, PKG, BASE, label: "B" }); }
+  await ensureForeground("before L-gum-B");
+  try { await liveCameraProbe({ call, evalIn, info, adb, sleep, uiNodes, tapNode, shot, ensureForeground, PKG, BASE, label: "B" }); }
   catch (e) { info("L-gum-B", "live camera probe B", { error: e.message }); }
   notTested("A-clipboard", "click-to-copy into the Android clipboard", "reading the Android clipboard needs adb/service access (phase 2)");
 } catch (e) {

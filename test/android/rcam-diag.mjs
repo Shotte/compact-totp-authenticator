@@ -116,7 +116,8 @@ const V = {
     const d = await dumps(30);
     const state = await evalIn(ctx, `Promise.resolve(window.__g)`, 20_000).catch((e) => "eval: " + e.message);
     const prompt = uiNodes().map((n) => n.text).find((t) => /camera|allow/i.test(t)) ?? null;
-    adb("shell", "input", "keyevent", "KEYCODE_BACK"); await sleep(800);
+    // BACK only to close a visible prompt; a blind BACK caused mode B in run 47184912954.
+    if (prompt) { adb("shell", "input", "keyevent", "KEYCODE_BACK"); await sleep(800); }
     return { dumps: d, gum: state, prompt };
   },
   V2: async () => {
@@ -136,7 +137,7 @@ const V = {
     await sleep(2500);
     const top = adb("shell", "dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity'");
     const d = await dumps(10);
-    adb("shell", "input", "keyevent", "KEYCODE_BACK"); await sleep(1200);
+    if (!top.includes(PKG)) { adb("shell", "input", "keyevent", "KEYCODE_BACK"); await sleep(1200); } // close the picker only
     return { tappedInput: !!input, picker: /documentsui/i.test(top), dumps: d };
   },
 };

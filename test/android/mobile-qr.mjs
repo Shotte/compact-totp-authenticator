@@ -6,7 +6,7 @@
 import { createRequire } from "node:module";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { totp } from "../../src/lib/totp.js";
+import { checkCode } from "./code-check.mjs";
 import { decodeBase32 } from "../../src/lib/base32.js";
 import { readFileSync } from "node:fs";
 
@@ -256,13 +256,13 @@ export async function mobileQrChecks(h) {
   await click("qrAdd");
   await waitView((v) => !v.preview);
   const acc = (await msg("listAccounts")).result.accounts.find((a) => a.name === "Synthetic QR (alice@example.test)");
+  const sentAt = Date.now();
   const codes = (await msg("getCodes")).result.codes;
-  const got = codes.find((c) => c.id === acc?.id)?.code;
-  const want = (await totp(decodeBase32(s1), { algorithm: "SHA-1", digits: 6, period: 30, time: Date.now() })).code;
+  const code = await checkCode(codes.find((c) => c.id === acc?.id), decodeBase32(s1), { algorithm: "SHA-1", digits: 6, period: 30 }, sentAt, Date.now());
   const after1 = await view();
   record("Q-confirm", "\"Add account\" writes exactly the previewed account through the vault; the page forgets it",
-    (await count()) === n0 + 1 && !!acc && got === want && !after1.preview && after1.inputs === "",
-    { accounts: await count(), codeMatches: got === want, previewClosed: !after1.preview, inputsCleared: after1.inputs === "" });
+    (await count()) === n0 + 1 && !!acc && code.match && !after1.preview && after1.inputs === "",
+    { accounts: await count(), codeMatches: code.match, currentStep: code.currentStep, boundaryCrossed: code.boundaryCrossed, previewClosed: !after1.preview, inputsCleared: after1.inputs === "" });
 
   // Q-cancel: a second QR is previewed and discarded; nothing is written.
   await pickImage(matrix(`otpauth://totp/Discard%20Me?secret=${secrets.qr[1]}`));

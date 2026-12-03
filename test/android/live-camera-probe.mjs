@@ -5,13 +5,15 @@
 // the permission prompt does not appear for extension pages on Firefox for Android; this
 // records what actually happens on the version under test. No manifest permission is added.
 export async function liveCameraProbe(h) {
-  const { call, evalIn: rawEval, info, adb, sleep, uiNodes, tapNode, shot, PKG, BASE } = h;
+  const { call, evalIn: rawEval, info, adb, sleep, uiNodes, tapNode, shot, ensureForeground, PKG, BASE } = h;
   const step = { name: "start" };
   // Every step has its own deadline and name, so a hang is attributed (run 46621885982 hung 90 s).
   const evalIn = (c, expr, name, ms = 20_000) => { step.name = name; return Promise.race([rawEval(c, expr), sleep(ms).then(() => { throw new Error(`${name}: no answer within ${ms} ms`); })]); };
   const androidCamera = adb("shell", "dumpsys", "package", PKG).includes("android.permission.CAMERA: granted=true");
-  adb("shell", "input", "keyevent", "KEYCODE_BACK"); // close a popup overlay if one is open
-  await sleep(800);
+  // Close a CTA popup overlay only if one is open: an unconditional BACK sent Firefox to the home
+  // screen when nothing was open (R-cam mode B, run 47184912954).
+  if (uiNodes().some((n) => ["Scan QR code", "Choose an image"].includes(n.text) || n.desc === "Scan QR code" || /^Copy code for /.test(n.text || n.desc))) { adb("shell", "input", "keyevent", "KEYCODE_BACK"); await sleep(800); }
+  await ensureForeground?.("live camera probe start");
   // Media APIs wait for a focused document; browsingContext.activate does not bring a tab to the
   // front on Android. Use the foreground tab (the web page from A-launch) and load the options page there.
   const { contexts } = await call("browsingContext.getTree", {});
