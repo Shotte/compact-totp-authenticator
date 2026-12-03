@@ -1,5 +1,13 @@
 # Proposal: a free, neutral WebAuthn RP ID for biometric access (2026-12-03)
 
+**Owner decisions 2026-12-03 (after this proposal):**
+- Organization `compact-totp-auth` created.
+- **`compact-totp-auth.github.io` is the candidate permanent RP ID**, subject to the device test `docs/acceptance/S0-RPID-MIGRATION.md`.
+- The minimal static Pages site stays: no JavaScript, no WebAuthn, no third-party resources.
+- Production CTA requests `https://compact-totp-auth.github.io/*` only when the user enables passkey unlock.
+- Synced passkeys are permitted and not considered device-bound.
+- The device PIN may substitute for the fingerprint.
+
 Status: **research and proposal only.**
 - No GitHub organization is created, no permission is changed, and the extension is not modified.
 - The S0 result with `cta.shotte.de` (`docs/evidence/1.1-b3/S0-DEVICE-FINDINGS-1.md` §8) and all
