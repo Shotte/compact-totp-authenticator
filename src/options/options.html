@@ -262,6 +262,15 @@
     </div>
 
     <div role="tabpanel" id="panel-general" aria-labelledby="tab-general" tabindex="0" hidden>
+      <section id="languageSettings">
+        <h2 data-i18n="languageTitle"></h2>
+        <label><span data-i18n="languageLabel"></span>
+          <select form="settingsForm" name="language">
+            <option value="auto" data-i18n="languageAuto"></option>
+          </select></label>
+        <p class="note" data-i18n="languageNote"></p>
+        <p id="languageStatus" class="status" role="status"></p>
+      </section>
       <section id="lockSettings">
         <h2 data-i18n="behavior"></h2>
         <label><span data-i18n="sortOrder"></span>

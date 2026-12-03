@@ -1188,5 +1188,17 @@
   },
   "qrDuplicateTitle": {
     "message": "Already stored."
+  },
+  "languageTitle": {
+    "message": "Language"
+  },
+  "languageLabel": {
+    "message": "Display language"
+  },
+  "languageAuto": {
+    "message": "Automatic (browser language)"
+  },
+  "languageNote": {
+    "message": "Automatic follows the browser's language and falls back to English. The extension's name in the browser's menus always follows the browser's language."
   }
 }

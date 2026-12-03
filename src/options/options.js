@@ -1,4 +1,5 @@
-import { call, t, localize, applyAppearance, errorText } from "../lib/ui.js";
+import { call, t, msg, localize, loadLanguage, uiLanguage, applyAppearance, errorText } from "../lib/ui.js";
+import { LOCALES, LANGUAGE_NAMES } from "../lib/i18n.js";
 import { loadSettings, validateSettings, DEFAULT_SETTINGS, APPEARANCE_KEYS } from "../lib/settings.js";
 import { rowHeightPx, contrast, TEXT_CONTRAST } from "../lib/appearance.js";
 import { MAX_IMPORT_BYTES } from "../lib/legacy.js";
@@ -284,7 +285,7 @@ async function previewFile() {
   $("preview").tBodies[0].replaceChildren(...p.rows.map((r) => {
     const tr = document.createElement("tr");
     let status = t(label[r.status]);
-    if (r.status === "invalid" && r.reason) status += ` (${browser.i18n.getMessage(`reason_${r.reason.replace(/-/g, "_")}`) || r.reason})`;
+    if (r.status === "invalid" && r.reason) status += ` (${msg(`reason_${r.reason.replace(/-/g, "_")}`) || r.reason})`;
     if (r.warnings.includes("short-secret")) status += ` (${t("warnShort")})`;
     const st = cell(`status-${r.status}`, status);
     tr.dataset.status = r.status;
@@ -313,7 +314,7 @@ async function previewFile() {
   const skipped = p.rows.filter((r) => r.status === "duplicate" || r.status === "invalid").map((r) => ({
     name: r.name || "—",
     why: r.status === "duplicate" ? t("statusDuplicate")
-      : `${t("statusInvalid")}${r.reason ? `: ${browser.i18n.getMessage(`reason_${r.reason.replace(/-/g, "_")}`) || r.reason}` : ""}`,
+      : `${t("statusInvalid")}${r.reason ? `: ${msg(`reason_${r.reason.replace(/-/g, "_")}`) || r.reason}` : ""}`,
   }));
   importPlan = { revision: p.revision, fileHash: p.fileHash, nameInputs, file, skipped };
   $("preview").hidden = false;
@@ -378,6 +379,7 @@ function fillSettingsForm(s) {
   f.idleLockMinutes.value = String(s.idleLockMinutes);
   f.idleLockMinutes.disabled = !s.idleLock;
   f.scanMethod.value = s.scanMethod;
+  f.language.value = s.language;
   f.scanCameraId.value = s.scanCameraId;
   f.scanVibrate.checked = s.scanVibrate;
   f.scanCloseCapture.checked = s.scanCloseCapture;
@@ -390,7 +392,7 @@ function readSettingsForm() {
     bg: f.bg.value, fontSize: Number(f.fontSize.value), rowHeight: f.rowHeight.value, sort: f.sort.value,
     autoLockMinutes: Number(f.autoLockMinutes.value), idleLock: f.idleLock.checked,
     idleLockMinutes: Number(f.idleLockMinutes.value), scanMethod: f.scanMethod.value, scanCameraId: f.scanCameraId.value,
-    scanVibrate: f.scanVibrate.checked, scanCloseCapture: f.scanCloseCapture.checked });
+    scanVibrate: f.scanVibrate.checked, scanCloseCapture: f.scanCloseCapture.checked, language: f.language.value });
 }
 
 // The options page follows only the theme (auto, light, dark). Custom colors, font size and
@@ -406,7 +408,7 @@ function showAppearance(s) {
   // popup uses a readable one. Say which color is used and why (feedback 02).
   $("contrastNote").hidden = !tokens.fgAdjusted;
   if (tokens.fgAdjusted) {
-    const ratio = (Math.floor(contrast(s.fg, s.bg) * 10) / 10).toLocaleString(browser.i18n.getUILanguage());
+    const ratio = (Math.floor(contrast(s.fg, s.bg) * 10) / 10).toLocaleString(uiLanguage());
     $("contrastNote").textContent = t("contrastAdjustedDetail", [s.fg, tokens.fg, ratio, String(TEXT_CONTRAST).replace(".", t("decimalSep"))]);
   }
   // Effective height of every choice, so that equal results at large font sizes are visible.
@@ -435,6 +437,12 @@ function idlePermission(checkbox) {
   return browser.permissions.remove(IDLE).catch(() => true).then(() => true);
 }
 
+// Language choices (R1.9): "automatic" plus every bundled locale, named in its own language.
+function fillLanguageChoices() {
+  const sel = $("settingsForm").elements.language;
+  for (const l of LOCALES) { const o = document.createElement("option"); o.value = l; o.lang = l.replace("_", "-"); o.textContent = LANGUAGE_NAMES[l]; sel.append(o); }
+}
+
 async function initSettings() {
   settings = await loadSettings(browser.storage.local);
   if (settings.idleLock && !(await browser.permissions.contains(IDLE))) {
@@ -456,8 +464,11 @@ async function initSettings() {
     const next = readSettingsForm();
     fillSettingsForm(next); // normalizes rejected values
     const where = areaOf(ev.target);
+    const languageChanged = next.language !== settings.language;
     await saveSettings(next, where);
     if (denied) say(t("idlePermissionDenied"), "error", where);
+    // The new language applies to every page opened from now on; this page reloads in it (tab kept in the hash).
+    if (languageChanged) location.reload();
   });
   $("resetAppearance").addEventListener("click", async () => {
     const next = { ...settings };
@@ -610,7 +621,7 @@ function replaceExpired() {
   reveal($("restoreTitle"), $("restoreStatus"));
 }
 
-const when = (ms) => new Date(ms).toLocaleString(browser.i18n.getUILanguage());
+const when = (ms) => new Date(ms).toLocaleString(uiLanguage());
 
 // "Replace vault now": the one confirmation for a populated vault; an empty vault loses
 // nothing and is restored directly.
@@ -720,6 +731,8 @@ async function runPrevious(action) {
 
 async function init() {
   const scanRequest = location.hash; // read before initTabs() normalizes the hash to a tab name
+  await loadLanguage();
+  fillLanguageChoices();
   localize();
   // Android: touch layout (options.css, scoped to data-platform) and QR import (1.1-B3).
   // Desktop keeps its layout; desktop QR import is planned for 1.4.
