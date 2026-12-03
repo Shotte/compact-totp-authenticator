@@ -6,6 +6,7 @@ QR recognition root-cause status and the controlled ZXing evaluation: `QR-DECODE
 Device test of signed test build 1.0.0.3, the code B photo (moiré), the account-row proposal and the capture view: `QR-DEVICE-FINDINGS-3.md`.
 Adaptive image enhancement (evaluation only, not integrated): `QR-ENHANCEMENT-EVALUATION.md`.
 Device test of signed test build 1.0.0.4: screen selections (code A), duplicate accounts, screen region on the options page: `QR-DEVICE-FINDINGS-4.md`.
+Can "Take a photo" open the camera directly? (investigation, 1.0.0.5): `CAMERA-DIRECT-OPEN.md`.
 
 Latest run: GitHub Actions 46531039396 (informational Android workflow), commit `77393e7`.
 Device: Android 14 (API 34) emulator, image `UE1A.230829.050`, Firefox for Android 160.0.1,

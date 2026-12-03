@@ -71,6 +71,8 @@ No new permission, merge, signing, store submission or release without the owner
 | R2.6 | Device management and revocation | – |
 | R2.7 | Full offline operation | – |
 | R2.8 | No transmission of master passwords or plaintext secrets | #24 security requirements |
+| R2.9 | Routine background sync without repeated password entry | owner decision 2026-12-03; design: ciphertext-only transport with a per-device credential, merges at the next password session (`docs/PROPOSAL-BIOMETRIC-UNLOCK.md` §6) |
+| R2.10 | Explicit authorization when enrolling a new sync device | owner decision 2026-12-03; design: vault password on the new device plus approval on an enrolled device (§6) |
 
 Synchronization is the first feature that needs network access. It needs a separate
 permission, privacy and threat-model approval before implementation.
@@ -96,6 +98,27 @@ permission, privacy and threat-model approval before implementation.
 | R4.3 | Additional export formats | – |
 | R4.4 | Backup reminders | – |
 | R4.5 | Improved recovery workflows | #17 (import an encrypted export into a non-empty vault) |
+
+## Planned — Biometric access to TOTP codes (high priority, owner requests 2026-12-03)
+
+Roadmap and architecture only; no implementation, no change to the production vault format or the
+Android test builds. Security concept, compatibility and incompatibilities:
+`docs/PROPOSAL-BIOMETRIC-UNLOCK.md`.
+
+**Owner decision 2026-12-03:** biometrics are only for everyday access to TOTP codes; vault
+management always requires the vault password, with no biometric bypass.
+
+| ID | Requirement | Status |
+|---|---|---|
+| R5.1 | OS-managed biometrics only; CTA never collects or stores fingerprints | design: WebAuthn platform authenticator with user verification (§4) |
+| R5.2 | Biometrics unlock only the read-only code view (show and copy codes) | design: separate code-view store under its own key K_cv (§3) |
+| R5.3 | Vault password required to add, change, delete, import or export accounts and to change sensitive security settings | design: administration only in a password session; step-up from the code view (§3) |
+| R5.4 | Biometrics never authorize vault administration | design: the biometric session holds no vault key, so it cannot decrypt or write the vault; settings remain policy-enforced until authenticated (§3, §5.6) |
+| R5.5 | Secrets encrypted at rest; no cosmetic lock | design: code-view store AES-GCM under random K_cv, wrapped only under the password key or the PRF-derived key (§3, §4) |
+| R5.6 | Cryptographically protected, device-bound biometric mechanism without storing the vault password | design: WebAuthn PRF (user-verified secret) → HKDF → K_bio; **feasibility open on Firefox for Android** (extension-page WebAuthn and PRF `get()` unconfirmed); device spike S0 (§4, §8) |
+| R5.7 | Safe password-based recovery when biometrics are unavailable | design (§7) |
+| R5.8 | Evaluate feasibility, security boundaries and vault-format impact before implementation | done for planning: vault record v1 unchanged, three new storage records and two session levels (§5.4, §5.5) |
+| R5.9 | No unnecessary new permissions | **conflict:** Firefox allows WebAuthn from extension pages only with an RP ID in `host_permissions` (bug 1956484); needs an owner decision |
 
 ## Fallback
 

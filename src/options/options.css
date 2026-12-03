@@ -168,7 +168,7 @@ legend { padding: 0; margin-bottom: 6px; }
    amber accent with at least 4.5:1 text contrast for --fg in every theme (lib/appearance.js). */
 #qrDuplicate:not([hidden]) { display: flex; gap: 10px; align-items: flex-start; margin: 8px 0 12px; padding: 10px 12px;
   color: var(--fg); background: var(--current); border: 1px solid color-mix(in srgb, var(--fg) 30%, var(--current));
-  border-inline-start-width: 4px; border-radius: 6px; line-height: 1.4; }
+  border-radius: 6px; line-height: 1.4; }
 #qrDuplicate svg { flex: none; width: 20px; height: 20px; margin-top: 1px; }
 #captureStatus { flex: 1 1 100%; margin: 0; font-weight: 600; }
 #captureStatus:empty { display: none; }

@@ -1,0 +1,229 @@
+# Proposal: biometric access to TOTP codes (security concept)
+
+Status: **roadmap and architecture only.**
+- Nothing is implemented.
+- The production vault format, CTA 1.0.0 and the Android test builds (1.0.0.5) are unchanged.
+- Research date: 2026-12-03. Facts carry sources; items marked *unconfirmed* need a device test.
+
+## 1. Owner decisions
+
+| Date | Decision |
+|---|---|
+| 2026-12-03 | Biometric unlock as a high-priority roadmap item. Primary target: Firefox for Android on the Samsung Galaxy S24 Ultra; desktop evaluated separately. |
+| 2026-12-03 | **Biometric authentication is only for everyday access to TOTP codes. Vault management always requires the vault password; biometrics never bypass it.** |
+
+**Requirements of the second decision:**
+1. OS-managed biometrics only. CTA never collects or stores fingerprints.
+2. Biometrics may unlock the **read-only code view** (show and copy codes).
+3. The vault password is required to add, change, delete, import or export accounts, and to change
+   sensitive security settings.
+4. Biometrics never authorize vault administration.
+5. TOTP secrets stay encrypted at rest. A cosmetic UI lock is not enough.
+6. Investigate a cryptographically protected, device-bound mechanism for biometric access that
+   does not store the vault password.
+7. Future synchronization: routine background syncing must not need repeated password entry.
+8. Enrolling a new synchronization device needs explicit authorization.
+9. A safe password-based recovery remains when biometrics are unavailable.
+10. Evaluate feasibility, security boundaries and the impact on the vault format before any
+    implementation.
+
+## 2. The central point: read-only access still needs the secrets
+
+A TOTP code is computed from the account's secret, so a code view without the secrets is
+impossible. "Read-only" therefore cannot mean "without decryption". It must mean:
+- the biometric session can decrypt **the data needed for codes**;
+- it holds **no key that can produce a valid vault**.
+
+The separation must be **cryptographic**, not only a check in the user interface (requirement 5).
+
+**Today** (vault format v1, `src/lib/vault.js`, `src/lib/kdf.js`):
+- The whole vault is encrypted with AES-256-GCM under a non-extractable key that PBKDF2 derives
+  from the master password.
+- A password session holds exactly that key in `storage.session`.
+- Whoever holds it can read **and write** the vault.
+
+**Consequence.** A biometric mechanism that recovers this key, or a shared data key of an envelope
+format, would give the biometric session full write power, with only a policy check in the way.
+That contradicts requirement 4. Such designs are therefore **rejected**: options A and B of the
+earlier draft of this document.
+
+## 3. Proposed design: a separate code-view store with its own key
+
+| Component | Content | Key | Who can open it |
+|---|---|---|---|
+| **Vault** (unchanged v1 record) | All accounts, all data; the single source of truth | Password key K_pw (PBKDF2, non-extractable) | Password session only |
+| **Code-view store** (new record) | Per account only what codes need: id, display name, site, secret, algorithm, digits, period; plus the vault revision it was built from | Random 256-bit **code-view key K_cv** (AES-256-GCM) | Whoever holds K_cv |
+| **K_cv wrapped for the password** (new record) | K_cv encrypted under K_pw | K_pw | Password session |
+| **K_cv wrapped for biometrics** (new record) | K_cv encrypted under K_bio | K_bio = HKDF-SHA-256(WebAuthn PRF output) | Only after OS user verification (section 4) |
+
+**How the sessions use it:**
+- **Password session (administration):**
+  - opens the vault as today;
+  - unwraps K_cv;
+  - after every vault write, rebuilds the code-view store in the same write protocol, with backup
+    and rollback (`docs/SECURITY.md` §7).
+  - All administration stays here.
+- **Biometric session (codes only):**
+  - unwraps K_cv;
+  - decrypts the code-view store and computes codes as today.
+  - It **holds no K_pw**, so it cannot decrypt the vault, cannot produce a valid vault record and
+    cannot export (exports are built from the vault and sealed under the password).
+  - Administration commands are refused by the background (policy). They are also
+    **cryptographically impossible**, because the session has no vault key.
+- **Step-up:** in a biometric session, entering the vault password upgrades it to a password
+  session. That is the only way to administration.
+- **Stale store:** if the code-view store's revision does not match the vault's, the biometric view
+  shows the codes it has with the notice "may be out of date; unlock with the password to update".
+  It never writes.
+
+**Sensitive settings** (lock times, biometric on/off, password change, restore, replace) need a
+password session.
+- Limitation: settings are stored unencrypted in `storage.local` today. The rule is therefore
+  enforced by the background, not by cryptography.
+- A later step could authenticate them with a MAC under K_pw.
+
+## 4. Biometric mechanism: WebAuthn PRF (device and OS managed)
+
+**How it works:**
+- The OS performs user verification (fingerprint, face or device PIN); CTA never sees biometric
+  data (requirement 1).
+- A WebAuthn credential with the PRF extension (CTAP2 `hmac-secret`) returns a 32-byte output
+  derived from a secret held by the authenticator and an input ("salt") chosen by CTA.
+- The spec requires the user-verified secret: "MUST be the one used for when user verification is
+  performed" (W3C WebAuthn Level 3, "prf").
+- So the output exists only after a successful OS check, and K_bio is derived from it
+  (requirement 6).
+
+**What is stored:**
+- Stored: credential id, a random 32-byte salt (secret, section 5) and the wrapped K_cv.
+- Never stored: PRF output, K_bio, K_cv in plain form, K_pw, the password.
+
+**Device binding:**
+- The wrapped K_cv and the salt exist only in this browser profile.
+- **Synced passkeys** (Google Password Manager) make the authenticator secret available on the
+  user's other devices. Those devices still lack this profile's salt and wrapped key, so the
+  binding is to *this profile plus the passkey*, not to hardware alone.
+- A device-bound credential, such as a security key or a non-syncing provider, would bind to
+  hardware. *Which Android providers offer that with PRF is unconfirmed.*
+
+**Rejected alternatives:**
+- **"Prompt-only"** (an assertion, then release of a stored key): the stored key would be readable
+  without the prompt.
+- **A non-extractable `CryptoKey` persisted in IndexedDB:** profile-bound, but no user
+  verification. Anyone with extension context can use it, so it is a cosmetic lock.
+
+**Life cycle:**
+
+| Event | Effect |
+|---|---|
+| Enrolment | Only in a password session, after the password is entered again |
+| Disabling | Deletes the wrapped K_cv and the salt |
+| Cancellation, failed verification | Nothing changes; the password is offered |
+| Changed device credentials, removed fingerprint, provider reset, lost passkey | Unwrap fails: "biometric access is no longer available; unlock with the password", then re-enrolment is offered |
+| Auto-lock and idle rules | Unchanged; the same for both session types |
+| Password change | K_cv stays; only "K_cv for the password" is re-wrapped |
+| Restore or replace of the vault | The code-view store is rebuilt from the restored vault |
+
+## 5. Compatibility and technical incompatibilities
+
+| Browser | WebAuthn from an extension page | Platform authenticator | PRF |
+|---|---|---|---|
+| **Firefox desktop** | Yes from Firefox 150 (bug 1956484), but the RP ID must be a domain in **`host_permissions`**; the extension's own origin is rejected (test `test_ext_webauthn.html`; bug 1693562 open) | Yes | Yes, 135/139 (bugs 1935277, 1935278, 1935280); Windows Hello PRF *unconfirmed* |
+| **Firefox for Android** | *Unconfirmed* | Yes (GMS FIDO2 since 68; Credential Manager on Android 14+ since 128, bug 1862132) | `create()` since 149 (bug 1958716); **`get()` marked unsupported in MDN BCD**, so *unconfirmed or conflicting* |
+| **Chrome / Edge desktop** | Yes; the own extension ID is the RP ID; host-permission domains since M122 | Yes | Yes since 116; from an extension origin *unconfirmed* |
+| **Chrome for Android** | No extensions | – | – |
+
+No WebExtension API offers the Android Keystore or biometrics (MDN API list; `pkcs11` is not on
+Android).
+
+**Incompatibilities and impacts:**
+1. **Firefox needs a new permission.** WebAuthn from CTA pages needs a host permission for a domain
+   the owner controls, which serves nothing else.
+   - This conflicts with "no unnecessary permissions".
+   - The PRF salt must stay secret, because any page on that domain could request assertions for
+     the credential.
+   - **Owner decision.**
+2. **Firefox for Android is open.** Whether an extension page may call WebAuthn at all, and whether
+   `get()` returns PRF results. **If not, biometric access is not possible on the primary target**
+   with a sound design.
+3. **Popup.** Firefox may close the popup during WebAuthn (bug 2026687). Biometric unlock would
+   open a tab, which is one step more than today.
+4. **Storage and write protocol.** The vault record format v1 can stay unchanged. Three new records
+   are added: the code-view store and two wrapped K_cv. They must be included in:
+   - backup, read-back verification and rollback (§7);
+   - restore and replace (§13), and import (§14);
+   - "delete all data".
+
+   This is a storage-schema change and needs a review, even though the vault record itself does
+   not change.
+5. **Session model.** Today there is one session type with the vault key. The future service needs
+   two levels: code view (K_cv) and administration (K_pw). Every command must be classified, and
+   the refusal must be tested.
+6. **Settings integrity** is policy-only until settings are authenticated (section 3).
+7. **Secrets in two places at rest** (vault and code-view store), both AES-GCM encrypted. The
+   code-view store must never be weaker than the vault: K_cv is random, and it is wrapped only
+   under K_pw or K_bio.
+8. **Desktop Windows Hello PRF** is unconfirmed; security keys and macOS are supported.
+
+## 6. Synchronization (roadmap 1.2.0) under this decision
+
+**Routine background sync without a password (requirement 7):**
+- The server and the transport only see **ciphertext**: vault record, code-view store and wrapped
+  keys.
+- A background sync uploads and downloads ciphertext and needs no vault key.
+- Each device authenticates to the sync backend with its own device credential: a non-extractable
+  key, never the vault password.
+- **Merging** changes means decrypting the vault, so it happens at the next password session on
+  that device. A fast-forward to a newer remote vault needs no decryption.
+- New accounts from other devices appear in the **biometric** code view only after a password
+  session on this device has rebuilt the code-view store, because K_cv stays on the device. This is
+  a deliberate trade-off.
+
+**New device enrolment (requirement 8):**
+- The vault password is needed on the new device.
+- An approval on an already enrolled device is needed too, for example a short pairing code shown
+  on both devices.
+- Every enrolled device is listed and can be revoked (roadmap R2.6).
+
+**No transmission** of the password, K_pw, K_cv or PRF outputs (R2.8).
+
+## 7. Recovery (requirement 9)
+
+- **Without biometrics:** the vault password always opens the vault, and from there everything,
+  including re-enrolment, is possible.
+- **Losing the vault password** is unrecoverable, as today. Biometric access deliberately cannot
+  replace it, because biometrics never authorize administration. A future recovery key would be a
+  separate decision.
+
+## 8. Phases (each with an owner gate)
+
+| Phase | Content | Exit criterion |
+|---|---|---|
+| **S0 – device spike** | A throwaway test extension (test ID, never published) with a test host permission. It runs `create`/`get` with PRF from a tab-opened extension page on the S24 Ultra in Firefox 160 and 162 Beta, with Google Password Manager and, if offered, Samsung Pass. Synthetic data only. | Measured: is WebAuthn allowed from the extension page; PRF on `create`; PRF on `get`; output stable across 3 unlocks, 2 browser restarts and 1 reboot. **Go/no-go for Android.** |
+| S1 – desktop spike | Firefox 150+ (security key, Windows Hello, macOS), Chrome and Edge (own extension ID) | Compatibility matrix with evidence |
+| S2 – architecture review | Code-view store and wrapped-key records; write protocol, rollback, restore and import; session levels and command classification; `docs/SECURITY.md` update; threat model | Owner approval of the storage schema and the permission |
+| S3 – implementation behind a setting | Enrolment, code view, step-up, disable, failure states, en/de texts; unit tests with a fake authenticator; emulator tests for refusal of administration in a biometric session | Tests green, security review |
+| S4 – device acceptance | Signed Android test build | Owner's device test, including "administration refused without the password" |
+
+## 9. Recommendation
+
+1. **The concept is consistent with the owner's decision.** A code-view store under its own key
+   gives biometrics codes only and no write power. The separation is cryptographic, not cosmetic.
+2. **Feasibility on the primary target is open.** It depends on WebAuthn plus PRF from Firefox
+   for Android extension pages, which is unconfirmed (MDN marks PRF `get()` as unsupported). Only
+   the device spike S0 decides it.
+3. **Firefox needs a new host permission** for a dedicated domain in every case. This is the one
+   hard conflict with the existing permission policy and needs an owner decision before S0.
+4. **No implementation** before S0 and S2. If S0 fails on Android, keep the password there; do not
+   ship a prompt-only shortcut.
+
+**Sources:**
+- W3C WebAuthn Level 3 ("prf").
+- MDN *WebAuthn extensions*, browser-compat-data, Firefox 135 and 139 release notes.
+- Bugzilla 1863819, 1935277, 1935278, 1935280, 1958716, 2008744, 1956484, 1693562, 2026687,
+  1862132, 1391438, 2022389.
+- searchfox `test_ext_webauthn.html`.
+- Chromium `content/browser/webauth/origins.md`.
+- blink-dev *Intent to Ship: WebAuthn PRF*.
+- Google *Passkeys supported environments*.
+- MDN *WebExtensions API* list.
