@@ -4,6 +4,10 @@ Status: **roadmap and architecture only.**
 - Nothing is implemented.
 - The production vault format, CTA 1.0.0 and the Android test builds (1.0.0.5) are unchanged.
 - Research date: 2026-12-03. Facts carry sources; items marked *unconfirmed* need a device test.
+- **S0 device result (2026-12-03):** technical feasibility PASS on the S24 Ultra with Firefox Beta
+  162 and Samsung Pass (`docs/evidence/1.1-b3/S0-DEVICE-FINDINGS-1.md` §8). Not production
+  readiness; see §10.
+- **Not part of CTA 1.1.0.**
 
 ## 1. Owner decisions
 
@@ -100,11 +104,40 @@ password session.
 
 **Device binding:**
 - The wrapped K_cv and the salt exist only in this browser profile.
-- **Synced passkeys** (Google Password Manager) make the authenticator secret available on the
-  user's other devices. Those devices still lack this profile's salt and wrapped key, so the
-  binding is to *this profile plus the passkey*, not to hardware alone.
+- **Synced passkeys are the normal case, not an exception.** In S0, Samsung Pass registered the
+  passkey with `backupEligible=true` and `backedUp=true`. Google Password Manager synchronizes
+  passkeys too.
+- So the authenticator secret, and with it the PRF function, is available on every device signed
+  in to the provider account.
+- Those devices still lack this profile's salt and wrapped key. The binding is to **this browser
+  profile plus the passkey**, not to hardware.
 - A device-bound credential, such as a security key or a non-syncing provider, would bind to
   hardware. *Which Android providers offer that with PRF is unconfirmed.*
+
+**Consequences of synchronized passkeys (design rules):**
+1. **The salt and the wrapped K_cv are the device binding.**
+   - They stay in the browser profile.
+   - They are never exported, backed up or synchronized by CTA (§7a.4).
+   - The salt must be treated as secret. With the salt, anyone who can use the synced passkey
+     (another device in the provider account, or a page on the RP domain, see §5 item 1) can
+     derive K_bio.
+2. **The provider account is part of the trust base.**
+   - A takeover of the Samsung or Google account gives the attacker the passkey on their own
+     device.
+   - Without a copy of this profile's salt and wrapped K_cv, that yields nothing.
+   - Users must be told this in plain words.
+3. **CTA cannot enforce device-bound passkeys.**
+   - The BE and BS flags come from the provider, without attestation.
+   - CTA records them and may show them ("passkey is synchronized"). It does not refuse synced
+     passkeys, because that would rule out the providers shipped with Android.
+4. **Deleting the passkey in the provider deletes it on every synchronized device.**
+   - Biometric access then fails everywhere, with a fall back to the password (life cycle below).
+   - No data is lost.
+5. **A new phone that receives the synced passkey has no biometric access** until the user
+   re-enrols there in a password session. The salt and the wrapped K_cv did not move with it.
+   That is intended.
+6. **PRF stability across synchronized devices is not needed and not assumed.** K_bio is only
+   used on the device that enrolled.
 
 **Rejected alternatives:**
 - **"Prompt-only"** (an assertion, then release of a stored key): the stored key would be readable
@@ -129,7 +162,7 @@ password session.
 | Browser | WebAuthn from an extension page | Platform authenticator | PRF |
 |---|---|---|---|
 | **Firefox desktop** | Yes from Firefox 150 (bug 1956484), but the RP ID must be a domain in **`host_permissions`**; the extension's own origin is rejected (test `test_ext_webauthn.html`; bug 1693562 open) | Yes | Yes, 135/139 (bugs 1935277, 1935278, 1935280); Windows Hello PRF *unconfirmed* |
-| **Firefox for Android** | *Unconfirmed* | Yes (GMS FIDO2 since 68; Credential Manager on Android 14+ since 128, bug 1862132) | `create()` since 149 (bug 1958716); **`get()` marked unsupported in MDN BCD**, so *unconfirmed or conflicting* |
+| **Firefox for Android** | **Yes, measured** (S0, Beta 162, Android 17), with the RP ID in `host_permissions`; an RP ID outside them gives `SecurityError`. Release 160 not tested | Yes (GMS FIDO2 since 68; Credential Manager on Android 14+ since 128, bug 1862132); S0: Samsung Pass | **`get()` returns PRF, measured** in S0, although MDN BCD marks it unsupported. `create()` reported `prfEnabled=true` without an output, so the first `get()` seals |
 | **Chrome / Edge desktop** | Yes; the own extension ID is the RP ID; host-permission domains since M122 | Yes | Yes since 116; from an extension origin *unconfirmed* |
 | **Chrome for Android** | No extensions | – | – |
 
@@ -143,9 +176,12 @@ Android).
    - The PRF salt must stay secret, because any page on that domain could request assertions for
      the credential.
    - **Owner decision.**
-2. **Firefox for Android is open.** Whether an extension page may call WebAuthn at all, and whether
-   `get()` returns PRF results. **If not, biometric access is not possible on the primary target**
-   with a sound design.
+2. **Firefox for Android: feasible, reliability open.**
+   - S0 showed WebAuthn from an extension page, with PRF on `get()`, on one device, one provider
+     and the Beta channel.
+   - The first attempt failed with "no passkeys available" for a just-registered passkey; the cause
+     is unknown (S0-DEVICE-FINDINGS-1 §1–§5, §8).
+   - The phone reboot, Google Password Manager and Firefox 160 release are not tested.
 3. **Popup.** Firefox may close the popup during WebAuthn (bug 2026687). Biometric unlock would
    open a tab, which is one step more than today.
 4. **Storage and write protocol.** The vault record format v1 can stay unchanged. Three new records
@@ -208,7 +244,8 @@ Android).
     OS user verification on a device holding the passkey.
 - **What is added** is the K_bio path. An attacker who has this browser profile's data and can
   pass user verification on any device with the passkey can read the secrets.
-  - Synced passkeys (Google Password Manager) widen "any device".
+  - Synced passkeys widen "any device". S0 measured this with Samsung Pass (BE and BS set), and
+    Google Password Manager synchronizes too; see §4.
   - The salt binds the attack to a copy of this profile.
   - This is the inherent price of biometric access, and it must be stated to users.
 - **The password does not get weaker:** the code-view store adds no password-guessing surface.
@@ -262,7 +299,7 @@ Android).
 
 | Phase | Content | Exit criterion |
 |---|---|---|
-| **S0 – device spike** | A throwaway test extension (test ID, never published) with a test host permission. It runs `create`/`get` with PRF from a tab-opened extension page on the S24 Ultra in Firefox 160 and 162 Beta, with Google Password Manager and, if offered, Samsung Pass. Synthetic data only. | Measured: is WebAuthn allowed from the extension page; PRF on `create`; PRF on `get`; output stable across 3 unlocks, 2 browser restarts and 1 reboot. **Go/no-go for Android.** |
+| **S0 – device spike** | A throwaway test extension (test ID, never published) with a test host permission. It runs `create`/`get` with PRF from a tab-opened extension page on the S24 Ultra in Firefox 160 and 162 Beta, with Google Password Manager and, if offered, Samsung Pass. Synthetic data only. | Measured: is WebAuthn allowed from the extension page; PRF on `create`; PRF on `get`; output stable across 3 unlocks, 2 browser restarts and 1 reboot. **Go/no-go for Android.** **Result 2026-12-03: technical feasibility PASS** (Beta 162, Samsung Pass; 2 unlocks and 1 restart stable). Reboot, cancel, wrong finger, Google Password Manager and Firefox 160 not tested. First-attempt "no passkeys" failure unresolved |
 | S1 – desktop spike | Firefox 150+ (security key, Windows Hello, macOS), Chrome and Edge (own extension ID) | Compatibility matrix with evidence |
 | S2 – architecture review | Code-view store and wrapped-key records; write protocol, rollback, restore and import; session levels and command classification; `docs/SECURITY.md` update; threat model | Owner approval of the storage schema and the permission |
 | S3 – implementation behind a setting | Enrolment, code view, step-up, disable, failure states, en/de texts; unit tests with a fake authenticator; emulator tests for refusal of administration in a biometric session | Tests green, security review |
@@ -272,9 +309,9 @@ Android).
 
 1. **The concept is consistent with the owner's decision.** A code-view store under its own key
    gives biometrics codes only and no write power. The separation is cryptographic, not cosmetic.
-2. **Feasibility on the primary target is open.** It depends on WebAuthn plus PRF from Firefox
-   for Android extension pages, which is unconfirmed (MDN marks PRF `get()` as unsupported). Only
-   the device spike S0 decides it.
+2. **Feasibility on the primary target is shown; production readiness is not.**
+   - S0 measured WebAuthn plus PRF from a Firefox for Android extension page.
+   - Reliability, other providers, the release channel and the reboot case are open (§10).
 3. **Firefox needs a new host permission** for a dedicated domain in every case. This is the one
    hard conflict with the existing permission policy and needs an owner decision before S0.
 4. **No implementation** before S0 and S2. If S0 fails on Android, keep the password there; do not
@@ -290,3 +327,22 @@ Android).
 - blink-dev *Intent to Ship: WebAuthn PRF*.
 - Google *Passkeys supported environments*.
 - MDN *WebExtensions API* list.
+
+## 10. Prerequisites for a future implementation (prioritized, status 2026-12-03)
+
+Biometric access stays **outside CTA 1.1.0**. The owner decision of §1 stands:
+- biometrics authorize only everyday access to TOTP codes;
+- adding, changing, deleting, importing or exporting accounts and changing security settings
+  always need the vault password.
+
+| # | Prerequisite | Why | Kind |
+|---|---|---|---|
+| 1 | **Owner decision on the host permission** for a dedicated RP domain in the CTA manifest (R5.9) | Firefox allows WebAuthn from extension pages only this way. It is a new permission and conflicts with the permission policy | Owner decision |
+| 2 | **Long-term control of the RP domain** | The passkeys are bound to this domain. Whoever controls `https://<domain>` can request assertions and PRF outputs for the user's passkey from a web page. The secret salt protects K_bio, but losing the domain still makes every enrolment untrustworthy. Rules: the domain serves no active content, renewal is secured, and the RP ID is never changed silently | Owner decision, operations |
+| 3 | **Reliability of `get()` on Android** | The first S0 attempt failed with "no passkeys" and the cause is unknown. Needs: several clean enrol-and-unlock cycles; the failure either explained or reproduced and reported to Mozilla or Samsung; a defined fallback (password, then re-enrolment) | Device tests, analysis |
+| 4 | **Remaining S0 steps** | Phone reboot (part of the go criteria), three unlocks in a row, cancel, wrong finger, additional fingerprint, Google Password Manager, Firefox 160 release | Device test, owner |
+| 5 | **Policy for synchronized passkeys** (§4) | BE and BS are normal. The trust base includes the provider account. CTA cannot enforce device binding. User texts (en and de) must say so | Decision, texts |
+| 6 | **S1 desktop and Chromium matrix** | Firefox desktop (security key, Windows Hello PRF unconfirmed), Chrome and Edge with their own extension origins | Spikes |
+| 7 | **S2 architecture review** | Code-view store and wrapped-key records (vault record v1 unchanged). Plus: signed code-view store (ECDSA, private key in the vault), settings MAC under K_pw, K_cv rotation on revocation, write, backup, rollback, restore and import protocol, two session levels with every command classified, threat model including synced passkeys and RP-domain control, `docs/SECURITY.md` update | Review, owner approval of the storage schema |
+| 8 | **Popup flow** | Firefox may close the popup during WebAuthn (bug 2026687). Biometric unlock opens a tab | UX design |
+| 9 | **S3 implementation behind a setting, then S4 device acceptance** | Including tests that refuse administration in a biometric session, and a device test that "administration without the password" is refused | Only after 1 to 7 and an owner gate |

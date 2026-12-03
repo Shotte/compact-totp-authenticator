@@ -210,3 +210,63 @@ applies. They are not part of this experiment.
 - [Bug 2093295](https://bugzilla.mozilla.org/show_bug.cgi?id=2093295), passkey hang, GMS timeout and Credential Manager fallback
 - [Bug 1893366](https://bugzilla.mozilla.org/show_bug.cgi?id=1893366), "No passkeys available" for a passkey created in Firefox
 - [Bug 1693562](https://bugzilla.mozilla.org/show_bug.cgi?id=1693562), extension origins as an RP ID
+
+## 8. Clean-state rerun: S0 feasibility PASS (owner, 2026-12-03)
+
+The owner deleted the old passkey and repeated S0 from a clean state on the same device:
+S24 Ultra, Android 17, Firefox Beta 162, Samsung Pass. The signed S0 0.0.1 was **unchanged**:
+no rebuild, no new signing. The console experiment of §7 was **not run**, because the failure
+did not recur.
+
+| Step | Result |
+|---|---|
+| S0-1, S0-2 environment and host permission | PASS |
+| S0-3 RP ID outside `host_permissions`, and no RP ID | PASS (`SecurityError`) |
+| S0-4 registration with Samsung Pass | PASS, `prfEnabled=true` |
+| S0-5 first unlock: PRF on `get()`, synthetic payload sealed | PASS |
+| Next unlock | PASS: `prfOnGet=true`, `sameAsEnrolled=true`, `decryptOk=true` |
+| S0-9 other salt | PASS: different fingerprint, decryption refused |
+| S0-10 Firefox Beta force-stopped and restarted | PASS: same fingerprint, payload decrypted |
+
+**PRF fingerprint, stable before and after the restart:** `980d04b9071dab9c`.
+- It is the first 8 bytes of the SHA-256 of the PRF output.
+- It is a comparison value, not key material.
+
+**What this establishes (technical feasibility on the primary target):**
+- WebAuthn works from a Firefox for Android extension page, with an RP ID covered by
+  `host_permissions`.
+- PRF is returned on `get()`, contrary to MDN's compatibility data (`get()` unsupported).
+- With the same salt, the PRF output is stable across unlocks and a browser restart. The derived
+  key opens the payload sealed at enrolment.
+- A different salt gives a different output, which does not open the payload.
+- Firefox refuses an RP ID outside `host_permissions`.
+
+**Not reported, so not counted as PASS** (`not_tested`):
+
+| Step | Content |
+|---|---|
+| S0-6 | Three unlocks in a row; two are reported |
+| S0-7 | Cancel |
+| S0-8 | Wrong finger |
+| S0-11 | **Phone reboot** (part of the go criteria) |
+| S0-12 | Additional fingerprint |
+| S0-13 | Google Password Manager as the provider (this run used Samsung Pass) |
+| S0-14 | Firefox 160 release |
+
+**Unresolved reliability risk:** the first attempt failed. Samsung Pass said "Keine Passkeys
+verfügbar" for a passkey registered moments before (§1 to §5). After a clean re-registration, the
+failure **did not recur**.
+- Its root cause is **not known**, and it is **not fixed**.
+- H2 to H5 remain possible.
+- Possible triggers: the first registration on this device and provider, provider sync state, or
+  Firefox's GMS and Credential Manager routing (bug 2093295 was uplifted to Beta 162 in the same
+  period).
+- A production design must treat "the provider does not offer the passkey" as an expected state:
+  fall back to the password, then re-enrol. It must not be treated as an exceptional error.
+
+**Feasibility vs. production readiness:**
+- S0 shows the mechanism **can** work on the primary target.
+- It does **not** show it is reliable or ready for production. It is one device, one provider and
+  one Firefox channel, and the first attempt failed for an unknown reason.
+- It does not cover the reboot, other providers, the Firefox release channel, Chromium or desktop.
+- The prerequisites are in `docs/PROPOSAL-BIOMETRIC-UNLOCK.md` §10.
