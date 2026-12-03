@@ -79,7 +79,9 @@ jobs:
           echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n cta -k "$SYSTEM_IMAGE" -d pixel_6 --force
           "$ANDROID_HOME/emulator/emulator" -list-avds | tee avds.txt
           grep -qx cta avds.txt || { echo "AVD cta was not created"; exit 1; }
-          nohup "$ANDROID_HOME/emulator/emulator" -avd cta -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back emulated > emulator.log 2>&1 &
+          # The wrapper records the emulator's exit code and time: R-cam diagnostics (run 47183243648)
+          # showed the emulator process ending abruptly without output; 139 = SIGSEGV, 137 = SIGKILL.
+          nohup bash -c '"$ANDROID_HOME/emulator/emulator" -avd cta -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back emulated; echo "emulator exited: code $? at $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> emulator-exit.txt' > emulator.log 2>&1 &
           EMU=$!
           # Every wait is bounded and fails fast if the emulator process has died.
           timeout 300 adb wait-for-device || { echo "no device within 5 min"; tail -50 emulator.log; exit 1; }
@@ -135,7 +137,10 @@ jobs:
         if: always()
         run: |
           mkdir -p android-results
-          cp emulator.log avds.txt fenix.sha256 fenix-signature.txt android-results/ 2>/dev/null || true
+          cp emulator.log avds.txt fenix.sha256 fenix-signature.txt emulator-exit.txt android-results/ 2>/dev/null || true
+          # Host kernel log (OOM killer, segfaults) and the emulator process state at the end.
+          sudo dmesg -T 2>/dev/null | tail -300 > android-results/host-dmesg.txt || true
+          { date -u; pgrep -fa qemu-system-x86_64 || echo "no emulator process"; adb devices -l; free -m; uptime; } > android-results/host-state.txt 2>&1 || true
           adb exec-out screencap -p > android-results/screen-final.png 2>/dev/null || true
       - name: Upload results
         if: always()

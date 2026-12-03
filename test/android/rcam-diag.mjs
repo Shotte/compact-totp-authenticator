@@ -122,7 +122,7 @@ const V = {
   V2: async () => {
     const ext = (await call("browsingContext.getTree", {}, 30_000)).contexts.find((c) => c.url.startsWith(BASE))?.context;
     if (!ext) return { error: "extension tab not found" };
-    await call("browsingContext.navigate", { context: ext, url: BASE + "diag.html", wait: "complete" }); // reload from its own tab
+    // No navigation: WebDriver refuses navigating even this tab (run 47183243648); the page is already loaded.
     const ctx = ext;
     await evalIn(ctx, `Promise.resolve((() => { window.__g = "pending"; navigator.mediaDevices.getUserMedia({ video: true }).then((s) => { window.__g = "granted"; s.getTracks().forEach((t) => t.stop()); }, (e) => { window.__g = "rejected:" + e.name; }); return true; })())`, 20_000);
     const d = await dumps(30);
