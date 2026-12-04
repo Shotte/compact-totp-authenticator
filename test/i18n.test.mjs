@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { format, matchLocale, createI18n, LOCALES, LANGUAGE_PREFS, LANGUAGE_NAMES } from "../src/lib/i18n.js";
+import { format, createI18n, LOCALES, LANGUAGE_PREFS, LANGUAGE_NAMES } from "../src/lib/i18n.js";
 import { validateSettings, DEFAULT_SETTINGS, loadSettings } from "../src/lib/settings.js";
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), "..", "src");
@@ -28,17 +28,6 @@ test("format: every real en message with placeholders resolves without leftover 
     const out = format(v, ["A", "B", "C", "D"]);
     assert.doesNotMatch(out, /\$[A-Z_]+\$/, k);
   }
-});
-
-test("matchLocale: exact, regional and base-language matches; unknown languages give null", () => {
-  assert.equal(matchLocale("pt-BR"), "pt_BR");
-  assert.equal(matchLocale("pt_BR"), "pt_BR");
-  assert.equal(matchLocale("pt"), "pt_BR");
-  assert.equal(matchLocale("de-AT"), "de");
-  assert.equal(matchLocale("fr-CA"), "fr");
-  assert.equal(matchLocale("NL"), "nl");
-  assert.equal(matchLocale("ja"), null);
-  assert.equal(matchLocale(""), null);
 });
 
 test("settings: language defaults to auto, accepts the 8 locales, rejects anything else", () => {

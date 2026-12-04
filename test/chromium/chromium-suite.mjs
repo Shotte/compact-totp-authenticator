@@ -531,6 +531,32 @@ try {
     const sel = t1.tabs.filter((t) => t.selected === "true").map((t) => t.id);
     record("T-1", "options tabs: opens on the entries tab; tablist/tab/tabpanel roles, aria-selected, aria-controls, aria-labelledby, roving tabindex; only the selected panel visible",
       t1.list === "tablist" && same(sel, ["tab-entries"]) && t1.tabs.every((t) => (t.selected === "true") === (t.tabindex === 0) && t.panelHidden === (t.selected !== "true") && t.labelledby === t.id), t1);
+
+    // L-1 (R1.9) on Chromium: manual language selection loads the bundled messages.json as a
+    // JSON module (French: a 1.1 locale, never the browser language on CI). The options page
+    // reloads in French, the real toolbar popup follows, and "automatic" returns to the
+    // browser language. Same check ID as the Firefox suite.
+    const fr = JSON.parse(readFileSync(join(root, "src/_locales/fr/messages.json"), "utf8"));
+    const state = (page) => page.ev(`(async () => ({ lang: document.documentElement.lang, general: document.getElementById("tab-general")?.textContent ?? null,
+      lock: document.getElementById("lock")?.getAttribute("aria-label") ?? null, choices: document.querySelectorAll('select[name="language"] option').length,
+      stored: (await browser.storage.local.get("settings")).settings?.language ?? null }))()`);
+    const pick = (v) => opt.ev(`(() => { const s = document.querySelector('select[name="language"]'); s.value = ${JSON.stringify(v)}; s.dispatchEvent(new Event("change", { bubbles: true })); return true; })()`);
+    const base = await state(opt);
+    await pick("fr");
+    await sleep(800);
+    await waitFor(opt, "document.readyState === 'complete' && document.documentElement.lang === 'fr' && document.getElementById('tab-general').textContent !== ''", 10000);
+    const frOpt = await state(opt);
+    await openPopup();
+    await waitFor(pop, "document.documentElement.lang === 'fr'", 8000);
+    const frPop = await state(pop);
+    await closePopup();
+    await pick("auto");
+    await sleep(800);
+    await waitFor(opt, "document.readyState === 'complete' && document.documentElement.lang !== 'fr' && document.getElementById('tab-general').textContent !== ''", 10000);
+    const back = await state(opt);
+    record("L-1", "language selection: 9 choices (automatic + 8); French applies to the options page after the reload and to the real popup; automatic returns to the browser language; stored validated",
+      base.choices === 9 && frOpt.stored === "fr" && frOpt.lang === "fr" && frOpt.general === fr.tabGeneral.message && frPop.lang === "fr" &&
+      frPop.lock === fr.lock.message && back.stored === "auto" && back.general === base.general && back.lang === base.lang, { base, frOpt, frPop, back });
   }
 
   // C6-2: shortcut

@@ -30,8 +30,37 @@ approved, device-tested benchmark.
 | nl | 0 | — |
 | pl | `scanUseCameraSub` (29 vs 23) | Subtitle |
 
-**Spot check B-5** (`docs/PLAN-1.1-RELEASE.md`): render the popup chooser and the options page at
-414 px in pt-BR and es. Status: `not_tested`.
+**Spot check B-5** (`docs/PLAN-1.1-RELEASE.md`), automated on 2026-12-04 with
+`test/browser/locale-layout.mjs`.
+- **Setup:** Firefox 161 desktop on Windows, all 8 languages, 21 views each:
+  - the popup (locked, list, scan chooser) at the desktop width and in the Android layout at 360 and 320 px;
+  - the options page with every tab at 1024, 414 and 360 px.
+- **Measured:** page overflow, clipped text, elements past the viewport.
+- **Result:** **no finding beyond the German baseline in any language.** German's own 13 findings are intended truncations:
+  - long account names and `previewName3`, which shorten with an ellipsis;
+  - `passwordLabel`, `colActions` and `scanPreferredMethod`, which are clipped at their fixed widths, as in the approved German UI.
+- **One defect fixed:** the short sample name `previewName1` was truncated in es, fr, it and pl. It is now shortened to at most the German length.
+- **Data:** [locale-layout-win32.json](locale-layout-win32.json).
+- **Limits:**
+  - The Android layout is emulated through `data-platform` in desktop Firefox. The real device (font scaling, S24 Ultra width) is still a manual check.
+  - Line wrapping that stays inside its box is not flagged, so a two-line chooser subtitle is accepted.
+
+## Security wording review (2026-12-04, independent read of all six drafts)
+
+| Check | Result |
+|---|---|
+| Password recovery or cloud/sync suggested | none |
+| Warning weakened or meaning inverted | none |
+| Unsupported claims added | none |
+
+**Fixed:**
+
+| Locale | Key | Before | After | Why |
+|---|---|---|---|---|
+| es | `exportConfirm` | "Repetir contraseña" | "Repetir contraseña de exportación" | which password was unclear |
+| es | `confirmPassword` | – | "Repetir nueva contraseña maestra" | "new" was missing |
+| fr | `openRecovery` | "Restaurer dans les paramètres" | "Ouvrir la restauration dans les paramètres" | it sounded like a restore action |
+| es | `previousTitle` | – | "Estado anterior de la bóveda" | consistent with the texts that refer to it |
 
 ## Points for native-speaker review (from the drafting notes)
 

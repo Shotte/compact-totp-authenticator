@@ -12,11 +12,11 @@ and Polish (1.1). It follows the browser's language unless you choose one in Set
 
 Requirements:
 - Firefox 140 or newer (desktop; current release or ESR);
-- 1.1: Firefox for Android (version in the release notes);
-- 1.1: Chrome or Edge 148 or newer.
+- 1.1: Firefox for Android 142 or newer (declared minimum; tested on 160 and 162 Beta);
+- 1.1: Chrome or Edge 148 or newer (declared minimum; tested on 158).
 
 Chrome and Edge install CTA from their store page once it is published. Firefox for Android
-installs it from addons.mozilla.org. The steps below are for Firefox desktop; the other
+installs it from addons.mozilla.org once the Android version is published there. The steps below are for Firefox desktop; the other
 browsers ask for the same permissions.
 
 1. Download the signed `.xpi` file from the release page named in the release notes. Only
@@ -56,7 +56,9 @@ The settings page has four tabs:
   accepted with a warning.
 
 - **Add an account from a QR code (1.1):** popup → "Scan QR code", or Settings → 2FA entries →
-  "Import QR code". Choose:
+  "Import QR code". On the desktop, the popup button starts the method chosen in Settings → QR
+  Scanner (default "Automatic": screen region first) and shows the choice only for "Always ask";
+  on Android the choice always comes first. The methods:
   - **Capture a screen region:** the current tab is frozen. Select the QR code with a little
     margin (one finger on Android; two fingers move and zoom).
   - **Choose an image** or **Take a photo:** on Android, Firefox first asks Camera or Files.
@@ -133,7 +135,8 @@ without one.
 ## 6. Security notes and limitations
 
 - Secrets are stored encrypted (AES-256-GCM). The key is derived from your master
-  password (PBKDF2-SHA-256, 600,000 iterations) and kept only while CTA is unlocked. CTA
+  password (PBKDF2-SHA-256, 600,000 iterations) and held by CTA only while it is unlocked (the browser may cache the derived key
+  until it quits; SECURITY.md §11.5). CTA
   needs no internet connection and sends no data anywhere.
 - While CTA is unlocked, anyone using your Firefox profile can see and copy codes. Lock it
   (button, shortcut, auto-lock) when you leave the computer. Locking the screen alone is

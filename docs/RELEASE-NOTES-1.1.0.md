@@ -7,11 +7,11 @@ listed in `docs/PLAN-1.1-RELEASE.md`.
 ## English
 
 **New platforms**
-- **Firefox for Android:**
+- **Firefox for Android** (142 or newer; tested on the emulator with 160 and 162 Beta):
   - a touch layout: larger rows, tap to copy, long press shows the full name;
   - a mobile-friendly settings page.
   - *Pending:* final device acceptance on the release candidate.
-- **Google Chrome and Microsoft Edge** (148 or newer), from the same codebase. Store publication is
+- **Google Chrome and Microsoft Edge** (148 or newer; tested on 158), from the same codebase. Store publication is
   a separate step.
 
 **QR import on every platform**
@@ -42,11 +42,11 @@ listed in `docs/PLAN-1.1-RELEASE.md`.
 ## Deutsch
 
 **Neue Plattformen**
-- **Firefox für Android:**
+- **Firefox für Android** (ab 142; im Emulator getestet mit 160 und 162 Beta):
   - Touch-Layout: größere Zeilen, Tippen kopiert, langes Drücken zeigt den vollen Namen;
   - mobile Einstellungsseite.
   - *Ausstehend:* Geräteabnahme des Release-Kandidaten.
-- **Google Chrome und Microsoft Edge** (ab 148), aus derselben Codebasis. Die Veröffentlichung in
+- **Google Chrome und Microsoft Edge** (ab 148; getestet mit 158), aus derselben Codebasis. Die Veröffentlichung in
   den Stores ist ein eigener Schritt.
 
 **QR-Import auf allen Plattformen**

@@ -1,6 +1,6 @@
 # Privacy policy – Compact TOTP Authenticator
 
-Status: **draft for review** (1.1-B2). It applies to the Firefox (desktop and Android), Chrome and Edge versions. It
+Status: **draft for review** (1.1-C, 2026-12-04). It applies to the Firefox (desktop and Android), Chrome and Edge versions. It
 becomes the published policy only after the owner approves it (1.1-C).
 
 ## Summary

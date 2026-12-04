@@ -12,15 +12,6 @@ export const LANGUAGE_NAMES = {
 };
 export const LANGUAGE_PREFS = ["auto", ...LOCALES];
 
-// A BCP 47 tag ("pt-BR", "de-AT", "fr") to a bundled locale, or null.
-export function matchLocale(tag) {
-  const t = String(tag ?? "").replace(/_/g, "-").toLowerCase();
-  const exact = LOCALES.find((l) => l.replace("_", "-").toLowerCase() === t);
-  if (exact) return exact;
-  const base = t.split("-")[0];
-  return LOCALES.find((l) => l.split("_")[0] === base) ?? null;
-}
-
 // One messages.json entry with substitutions, as browser.i18n.getMessage does it. "" if absent.
 export function format(entry, subs) {
   if (!entry || typeof entry.message !== "string") return "";

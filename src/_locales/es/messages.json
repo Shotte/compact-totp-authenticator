@@ -338,7 +338,7 @@
     "message": "Nueva contraseña maestra"
   },
   "confirmPassword": {
-    "message": "Repetir contraseña maestra"
+    "message": "Repetir nueva contraseña maestra"
   },
   "passwordRules": {
     "message": "Al menos 12 caracteres. Las frases de contraseña largas son bienvenidas; sin reglas de caracteres especiales."
@@ -431,7 +431,7 @@
     "message": "Contraseña de exportación"
   },
   "exportConfirm": {
-    "message": "Repetir contraseña"
+    "message": "Repetir contraseña de exportación"
   },
   "exportUseMaster": {
     "message": "Usar en su lugar mi contraseña maestra como contraseña de exportación (no recomendado)"
@@ -694,7 +694,7 @@
     }
   },
   "previousTitle": {
-    "message": "Estado anterior"
+    "message": "Estado anterior de la bóveda"
   },
   "previousRestore": {
     "message": "Restaurar bóveda anterior"
@@ -934,7 +934,7 @@
     "message": "Añadir cuenta manualmente"
   },
   "previewName1": {
-    "message": "Correo de ejemplo 01"
+    "message": "Correo demo 01"
   },
   "previewName2": {
     "message": "Nube demo 02"

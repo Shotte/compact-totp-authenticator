@@ -347,7 +347,7 @@
     "message": "Mot de passe principal créé. Le coffre est déverrouillé."
   },
   "openRecovery": {
-    "message": "Restaurer dans les paramètres"
+    "message": "Ouvrir la restauration dans les paramètres"
   },
   "recoverableTitle": {
     "message": "Restaurer depuis la sauvegarde"
@@ -934,7 +934,7 @@
     "message": "Ajouter un compte manuellement"
   },
   "previewName1": {
-    "message": "Messagerie Exemple 01"
+    "message": "Courriel démo 01"
   },
   "previewName2": {
     "message": "Cloud Démo 02"

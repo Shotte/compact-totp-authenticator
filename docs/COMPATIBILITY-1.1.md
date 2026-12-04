@@ -23,5 +23,5 @@ The release gates are in `docs/PLAN-1.1-RELEASE.md` §5.
 | Export, import, restore | Browser suite | Emulator: partial | Functional suite |
 | QR import (image, paste, screen) | QR-screen job | Emulator gate (Q-*, R-*, S-*) | QR-screen job |
 | Duplicate refusal | Unit plus browser | Emulator S-duplicate, device G-6i | Unit |
-| Language selection (R1.9) | Unit (`test/i18n.test.mjs`) | `not_tested` on a device | Unit |
-| Locales (8) | Static completeness plus `scripts/check-locale.mjs` | Overflow spot check pending (B-5) | Same |
+| Language selection (R1.9) | Unit (`test/i18n.test.mjs`), browser check L-1 | `not_tested` on a device | Unit, Chromium suite check L-1 (French, real popup) |
+| Locales (8) | Static completeness, `scripts/check-locale.mjs`, layout check `test/browser/locale-layout.mjs` (no finding beyond German) | Layout emulated in desktop Firefox; device check `not_tested` | Same static checks |

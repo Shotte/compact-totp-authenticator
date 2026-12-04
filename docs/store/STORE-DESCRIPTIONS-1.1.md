@@ -4,7 +4,9 @@ Status: **draft for owner review**, 2026-12-04 (R1.10). Used for AMO (Firefox de
 Edge Add-ons and, after a separate owner decision, the Chrome Web Store.
 - Nothing has been submitted.
 - The fr, es, it, pt-BR, nl and pl texts are machine-drafted and need a native-speaker review.
-- Claims are limited to implemented and tested behaviour (`docs/COMPATIBILITY-1.1.md`).
+- Claims describe the planned 1.1.0 release. The platform line may be used for a store only after
+  the release-candidate acceptance on that platform has passed (`docs/COMPATIBILITY-1.1.md`: Android,
+  Chrome and Edge are still candidates).
 
 Limits: AMO summary at most 250 characters; Chrome Web Store summary at most 132 characters. The
 summaries below stay under 132 characters, so both stores can use them.
@@ -18,7 +20,7 @@ summaries below stay under 132 characters, so both stores can use them.
 ```text
 Compact TOTP Authenticator shows your one-time codes (TOTP) in a very compact popup: one row per account, name on the left, code on the right. One click (or tap) copies the code.
 
-- Encrypted storage (AES-256-GCM) under your master password (PBKDF2-SHA-256, 600,000 iterations). The key is kept only while the vault is unlocked.
+- Encrypted storage (AES-256-GCM) under your master password (PBKDF2-SHA-256, 600,000 iterations).
 - Automatic lock after a configurable time and on browser restart.
 - Add accounts from a QR code: capture a region of the current tab, choose an image, take a photo or paste an otpauth:// link. Decoding happens on your device; you confirm a preview before anything is stored. Accounts that are already stored are not added twice.
 - No network access, no data collection, no telemetry.
@@ -40,7 +42,7 @@ Open source (MIT). Based on the interface concept of Rayquaza01/authenticator (M
 ```text
 Compact TOTP Authenticator zeigt deine Einmalcodes (TOTP) in einem sehr kompakten Popup: eine Zeile pro Konto, links der Name, rechts der Code. Ein Klick (oder Tippen) kopiert den Code.
 
-- Verschlüsselte Speicherung (AES-256-GCM) unter deinem Master-Passwort (PBKDF2-SHA-256, 600.000 Iterationen). Der Schlüssel existiert nur, solange der Tresor entsperrt ist.
+- Verschlüsselte Speicherung (AES-256-GCM) unter deinem Master-Passwort (PBKDF2-SHA-256, 600.000 Iterationen).
 - Automatische Sperre nach einstellbarer Zeit und beim Neustart des Browsers.
 - Konten per QR-Code hinzufügen: Ausschnitt des aktuellen Tabs aufnehmen, Bild wählen, Foto aufnehmen oder otpauth://-Link einfügen. Die Erkennung läuft auf deinem Gerät; du bestätigst eine Vorschau, bevor etwas gespeichert wird. Bereits gespeicherte Konten werden nicht doppelt angelegt.
 - Kein Netzwerkzugriff, keine Datenerhebung, keine Telemetrie.
@@ -62,7 +64,7 @@ Open Source (MIT). Basiert auf dem Bedienkonzept von Rayquaza01/authenticator (M
 ```text
 Compact TOTP Authenticator affiche vos codes à usage unique (TOTP) dans une fenêtre très compacte : une ligne par compte, le nom à gauche, le code à droite. Un clic (ou un appui) copie le code.
 
-- Stockage chiffré (AES-256-GCM) protégé par votre mot de passe principal (PBKDF2-SHA-256, 600 000 itérations). La clé n'est conservée que tant que le coffre est déverrouillé.
+- Stockage chiffré (AES-256-GCM) protégé par votre mot de passe principal (PBKDF2-SHA-256, 600 000 itérations).
 - Verrouillage automatique après un délai configurable et au redémarrage du navigateur.
 - Ajout de comptes à partir d'un code QR : capturez une zone de l'onglet actuel, choisissez une image, prenez une photo ou collez un lien otpauth://. Le décodage a lieu sur votre appareil ; vous confirmez un aperçu avant tout enregistrement. Les comptes déjà enregistrés ne sont pas ajoutés deux fois.
 - Aucun accès réseau, aucune collecte de données, aucune télémétrie.
@@ -84,7 +86,7 @@ Open source (MIT). Basé sur le concept d'interface de Rayquaza01/authenticator 
 ```text
 Compact TOTP Authenticator muestra sus códigos de un solo uso (TOTP) en una ventana emergente muy compacta: una fila por cuenta, el nombre a la izquierda y el código a la derecha. Un clic (o un toque) copia el código.
 
-- Almacenamiento cifrado (AES-256-GCM) protegido por su contraseña maestra (PBKDF2-SHA-256, 600.000 iteraciones). La clave solo se conserva mientras la bóveda está desbloqueada.
+- Almacenamiento cifrado (AES-256-GCM) protegido por su contraseña maestra (PBKDF2-SHA-256, 600.000 iteraciones).
 - Bloqueo automático tras un tiempo configurable y al reiniciar el navegador.
 - Añada cuentas desde un código QR: capture una zona de la pestaña actual, elija una imagen, haga una foto o pegue un enlace otpauth://. La descodificación se realiza en su dispositivo; usted confirma una vista previa antes de que se guarde nada. Las cuentas ya guardadas no se añaden dos veces.
 - Sin acceso a la red, sin recopilación de datos, sin telemetría.
@@ -106,7 +108,7 @@ Código abierto (MIT). Basado en el concepto de interfaz de Rayquaza01/authentic
 ```text
 Compact TOTP Authenticator mostra i codici monouso (TOTP) in un popup molto compatto: una riga per account, il nome a sinistra, il codice a destra. Un clic (o un tocco) copia il codice.
 
-- Archiviazione crittografata (AES-256-GCM) protetta dalla password principale (PBKDF2-SHA-256, 600.000 iterazioni). La chiave viene conservata solo finché la cassaforte è sbloccata.
+- Archiviazione crittografata (AES-256-GCM) protetta dalla password principale (PBKDF2-SHA-256, 600.000 iterazioni).
 - Blocco automatico dopo un tempo configurabile e al riavvio del browser.
 - Aggiunta di account da un codice QR: catturare un'area della scheda corrente, scegliere un'immagine, scattare una foto o incollare un link otpauth://. La decodifica avviene sul dispositivo; prima di salvare qualsiasi cosa si conferma un'anteprima. Gli account già salvati non vengono aggiunti due volte.
 - Nessun accesso alla rete, nessuna raccolta di dati, nessuna telemetria.
@@ -128,7 +130,7 @@ Open source (MIT). Basato sul concetto di interfaccia di Rayquaza01/authenticato
 ```text
 O Compact TOTP Authenticator mostra seus códigos de uso único (TOTP) em um pop-up muito compacto: uma linha por conta, o nome à esquerda e o código à direita. Um clique (ou toque) copia o código.
 
-- Armazenamento criptografado (AES-256-GCM) protegido pela sua senha mestra (PBKDF2-SHA-256, 600.000 iterações). A chave só é mantida enquanto o cofre estiver desbloqueado.
+- Armazenamento criptografado (AES-256-GCM) protegido pela sua senha mestra (PBKDF2-SHA-256, 600.000 iterações).
 - Bloqueio automático após um tempo configurável e ao reiniciar o navegador.
 - Adicione contas a partir de um código QR: capture uma área da aba atual, escolha uma imagem, tire uma foto ou cole um link otpauth://. A decodificação acontece no seu dispositivo; você confirma uma prévia antes que qualquer coisa seja salva. Contas já salvas não são adicionadas duas vezes.
 - Sem acesso à rede, sem coleta de dados, sem telemetria.
@@ -150,7 +152,7 @@ Código aberto (MIT). Baseado no conceito de interface de Rayquaza01/authenticat
 ```text
 Compact TOTP Authenticator toont je eenmalige codes (TOTP) in een zeer compacte pop-up: één regel per account, de naam links, de code rechts. Eén klik (of tik) kopieert de code.
 
-- Versleutelde opslag (AES-256-GCM) onder je hoofdwachtwoord (PBKDF2-SHA-256, 600.000 iteraties). De sleutel wordt alleen bewaard zolang de kluis ontgrendeld is.
+- Versleutelde opslag (AES-256-GCM) onder je hoofdwachtwoord (PBKDF2-SHA-256, 600.000 iteraties).
 - Automatisch vergrendelen na een instelbare tijd en bij het herstarten van de browser.
 - Accounts toevoegen via een QR-code: leg een gebied van het huidige tabblad vast, kies een afbeelding, maak een foto of plak een otpauth://-link. Het decoderen gebeurt op je apparaat; je bevestigt een voorbeeld voordat er iets wordt opgeslagen. Accounts die al zijn opgeslagen, worden niet dubbel toegevoegd.
 - Geen netwerktoegang, geen gegevensverzameling, geen telemetrie.
@@ -172,7 +174,7 @@ Open source (MIT). Gebaseerd op het interfaceconcept van Rayquaza01/authenticato
 ```text
 Compact TOTP Authenticator wyświetla Twoje kody jednorazowe (TOTP) w bardzo kompaktowym oknie: jeden wiersz na konto, nazwa po lewej, kod po prawej. Jedno kliknięcie (lub dotknięcie) kopiuje kod.
 
-- Zaszyfrowane przechowywanie (AES-256-GCM) chronione Twoim hasłem głównym (PBKDF2-SHA-256, 600 000 iteracji). Klucz jest przechowywany tylko wtedy, gdy sejf jest odblokowany.
+- Zaszyfrowane przechowywanie (AES-256-GCM) chronione Twoim hasłem głównym (PBKDF2-SHA-256, 600 000 iteracji).
 - Automatyczna blokada po ustawionym czasie i przy ponownym uruchomieniu przeglądarki.
 - Dodawanie kont z kodu QR: zaznacz obszar bieżącej karty, wybierz obraz, zrób zdjęcie lub wklej link otpauth://. Dekodowanie odbywa się na Twoim urządzeniu; przed zapisaniem czegokolwiek potwierdzasz podgląd. Konta już zapisane nie są dodawane drugi raz.
 - Brak dostępu do sieci, brak zbierania danych, brak telemetrii.
