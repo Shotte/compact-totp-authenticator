@@ -3,6 +3,10 @@
 Status: **proposal for the owner's review, 2026-11-29. Not posted to #24 and not
 implemented.** Synchronization stays in 1.2 (ROADMAP R2.1–R2.8).
 
+**Update 2026-12-04 (owner decision):** synchronization moves to **1.3.0**, WebDAV first is decided,
+and automatic synchronization is mandatory (ROADMAP R2.1–R2.14, `docs/PLAN-1.2-1.3.md` §3). The
+comment text below is the historical draft; the version actually posted to #24 refers to 1.3.0.
+
 ## Why a change is needed
 
 - #24 (opened before 1.0) puts **Firefox Sync (`storage.sync`) first**. It names WebDAV, a cloud

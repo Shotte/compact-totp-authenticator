@@ -1,8 +1,10 @@
-# Roadmap 1.1–1.4
+# Roadmap 1.1–1.3
 
 Status: **approved planning targets** (owner approval 2026-11-29). Version assignments are
 targets, not release promises. Each version still needs its own analysis, review and release
 approval (RELEASE.md). The published 1.0.0 (tag `v1.0.0`, AMO listed) stays unchanged.
+**Release structure after 1.1.0 consolidated on 2026-12-04** (owner decision): 1.2.0 usability and
+biometric unlocking, 1.3.0 encrypted backup and automatic synchronization; see below.
 
 Analysis and implementation packages for 1.1: [PLAN-1.1-CROSS-PLATFORM.md](PLAN-1.1-CROSS-PLATFORM.md).
 
@@ -59,54 +61,54 @@ Proposal: [ANDROID-MOBILE-UI-QR.md](ANDROID-MOBILE-UI-QR.md). Status as of 2026-
 
 No new permission, merge, signing, store submission or release without the owner's approval.
 
-## 1.2.0 — Secure synchronization
+## Release structure after 1.1.0 (owner decision 2026-12-04)
+
+The owner consolidated the releases after 1.1.0 into two. This **supersedes** the earlier
+four-release split: 1.2 synchronization, 1.3 user experience, 1.4 import, export and backups, plus
+biometrics as a separately planned item.
+
+| Release | Theme | Requirements |
+|---|---|---|
+| **1.2.0** | Usability and biometric unlocking | R3.1–R3.7, R5.1–R5.10 |
+| **1.3.0** | Encrypted backup and automatic cross-device synchronization | R2.1–R2.14, R4.4, R4.5 |
+
+**What the decision fixes:**
+- Biometric unlocking is a **core 1.2.0 requirement**, not an optional follow-up.
+- Automatic synchronization is **mandatory for 1.3.0**. Manual file export and import alone does
+  not meet it. The intended experience is a one-time setup, then automatic synchronization without
+  moving files between devices.
+- Each release is split into internally testable packages. Each is still published as **one**
+  release.
+
+Requirement IDs stay as they were for traceability; only their release changes.
+- **Acceptance criteria, packages and open architecture decisions:**
+  [PLAN-1.2-1.3.md](PLAN-1.2-1.3.md).
+- **Kept unchanged:** the 1.1.0 release plan ([PLAN-1.1-RELEASE.md](PLAN-1.1-RELEASE.md)). Its
+  mentions of "sync, 1.2" and "the 1.3 UX items" describe the earlier structure.
+
+## 1.2.0 — Usability and biometric unlocking
+
+### Usability
 
 | # | Requirement | Related |
 |---|---|---|
-| R2.1 | End-to-end encrypted vault synchronization | #24 (research: Firefox Sync first, provider-independent for Android) |
-| R2.2 | Nextcloud/WebDAV as the preferred initial backend | #24 lists WebDAV as a provider-independent option. **Changes #24's first priority** (Firefox Sync); #24 is to be updated after the 1.2 analysis |
-| R2.3 | Multiple devices | #24 |
-| R2.4 | Conflict detection and resolution | #24 (revision and conflict model) |
-| R2.5 | Previous-state recovery | builds on the 1.0 previous-vault copy (#25 V2) |
-| R2.6 | Device management and revocation | – |
-| R2.7 | Full offline operation | – |
-| R2.8 | No transmission of master passwords or plaintext secrets | #24 security requirements |
-| R2.9 | Routine background sync without repeated password entry | owner decision 2026-12-03; design: ciphertext-only transport with a per-device credential, merges at the next password session (`docs/PROPOSAL-BIOMETRIC-UNLOCK.md` §6) |
-| R2.10 | Explicit authorization when enrolling a new sync device | owner decision 2026-12-03; design: vault password on the new device plus approval on an enrolled device (§6) |
-
-Synchronization is the first feature that needs network access. It needs a separate
-permission, privacy and threat-model approval before implementation.
-
-## 1.3.0 — User experience
-
-| # | Requirement | Related |
-|---|---|---|
-| R3.1 | Configurable popup width and height | – |
+| R3.1 | Configurable popup width and height (compact UI and popup sizing) | – |
 | R3.2 | Investigate mouse-based resizing | – |
 | R3.3 | Arrow-key navigation | #46 |
-| R3.4 | Popup search | – |
-| R3.5 | Favorites | – |
-| R3.6 | Drag-and-drop ordering | – |
+| R3.4 | Popup search | #60 |
+| R3.5 | Favorites | #60 |
+| R3.6 | Drag-and-drop ordering | #60; not named in the 2026-12-04 decision, kept in 1.2.0 pending the owner's confirmation (PLAN-1.2-1.3 D-U3) |
 | R3.7 | Improved screen-reader and keyboard accessibility | #46; 1.0 limitation "screen-reader output not verified" |
 
-## 1.4.0 — Import, export and backups
+### Biometric access to TOTP codes
 
-| # | Requirement | Related |
-|---|---|---|
-| R4.1 | QR-code import | **Moved to 1.1 for every platform** (owner decision 2026-12-01; supersedes "desktop in 1.4"): unified scan entry, live camera, screen region of the current tab, camera photo, image, otpauth link; see R1.1-g to R1.1-n and docs/QR-SCAN-1.1.md. The historical 1.4 placement is kept here for traceability |
-| R4.2 | Additional authenticator import formats | – |
-| R4.3 | Additional export formats | – |
-| R4.4 | Backup reminders | – |
-| R4.5 | Improved recovery workflows | #17 (import an encrypted export into a non-empty vault) |
+Security concept, compatibility and incompatibilities: `docs/PROPOSAL-BIOMETRIC-UNLOCK.md`. The S0
+feasibility evidence stays as recorded (`docs/evidence/1.1-b3/S0-DEVICE-FINDINGS-1.md`).
+Development continues through the gates S1–S4 of the proposal (§8).
 
-## Planned — Biometric access to TOTP codes (high priority, owner requests 2026-12-03)
-
-Roadmap and architecture only; no implementation, no change to the production vault format or the
-Android test builds. **Not part of CTA 1.1.0.** Security concept, compatibility and incompatibilities:
-`docs/PROPOSAL-BIOMETRIC-UNLOCK.md`.
-
-**Owner decision 2026-12-03:** biometrics are only for everyday access to TOTP codes; vault
-management always requires the vault password, with no biometric bypass.
+**Owner decision 2026-12-03:**
+- Biometrics are only for everyday access to TOTP codes.
+- Vault management always requires the vault password; there is no biometric bypass.
 
 | ID | Requirement | Status |
 |---|---|---|
@@ -119,6 +121,39 @@ management always requires the vault password, with no biometric bypass.
 | R5.7 | Safe password-based recovery when biometrics are unavailable | design (§7) |
 | R5.8 | Evaluate feasibility, security boundaries and vault-format impact before implementation | done for planning: vault record v1 unchanged, three new storage records and two session levels (§5.4, §5.5) |
 | R5.9 | No unnecessary new permissions | **conflict:** Firefox allows WebAuthn from extension pages only with an RP ID in `host_permissions` (bug 1956484); needs an owner decision. **Device test PASS 2026-12-04 (S24 Ultra, Beta 162, Samsung Pass): `compact-totp-auth.github.io` is the preferred candidate RP ID** (`docs/evidence/1.1-b3/S0-DEVICE-FINDINGS-1.md` §9, §9.1; **phone reboot PASS 2026-12-04**; cancel, PIN fallback, other providers and Firefox Release open; technical feasibility, not production readiness; the first-attempt "no passkeys" incident with the old RP ID stays an open reliability observation). **Owner decision 2026-12-03:** candidate permanent RP ID `compact-totp-auth.github.io` (organization `compact-totp-auth`, static Pages site without scripts), host permission requested only when the user enables passkey unlock; device test package `docs/acceptance/S0-RPID-MIGRATION.md` (new test ID, not signed yet). **Free neutral RP ID proposed (2026-12-03):** a dedicated GitHub organization, RP ID `<org>.github.io` (a registrable domain under the public suffix `github.io`), no Pages site, no server; device check without a site first (`docs/PROPOSAL-WEBAUTHN-RP-ID.md`) |
+| R5.10 | **Core release requirement (owner decision 2026-12-04):** 1.2.0 ships biometric or screen-lock unlocking of the code view; it is not an optional follow-up | Primary target: Firefox for Android (S0 PASS on the S24 Ultra). The desktop Firefox, Chrome and Edge scope depends on the S1 matrix (PLAN-1.2-1.3 D-B8). Tracking: #61 |
+
+## 1.3.0 — Encrypted backup and automatic cross-device synchronization
+
+| # | Requirement | Related |
+|---|---|---|
+| R2.1 | End-to-end encrypted vault synchronization | #24 |
+| R2.2 | Nextcloud/WebDAV as the preferred initial backend | #24. **Decided** (owner decision 2026-12-04 confirms the roadmap): WebDAV first; Firefox Sync stays documented as a possible later backend (`docs/PROPOSAL-24-WEBDAV.md`) |
+| R2.3 | Multiple devices, across the supported desktop and Android browsers | #24 |
+| R2.4 | Conflict detection and resolution | #24 (revision and conflict model) |
+| R2.5 | Previous-state recovery | builds on the 1.0 previous-vault copy (#25 V2) |
+| R2.6 | Device management and revocation | #24 |
+| R2.7 | Full offline operation | #24 |
+| R2.8 | No transmission of master passwords or plaintext secrets | #24 security requirements |
+| R2.9 | Routine background sync without repeated password entry | owner decision 2026-12-03; design: ciphertext-only transport with a per-device credential, merges at the next password session (`docs/PROPOSAL-BIOMETRIC-UNLOCK.md` §6). Interaction with the 1.3.0 automatic-sync requirement: PLAN-1.2-1.3 D-S2 |
+| R2.10 | Explicit authorization when enrolling a new sync device | owner decision 2026-12-03; design: vault password on the new device plus approval on an enrolled device (§6) |
+| R2.11 | **Automatic synchronization is mandatory (owner decision 2026-12-04):** one-time setup per device, then synchronization without manual file transfer; eventual consistency after offline periods | #24 |
+| R2.12 | Deletion propagation: a deleted account stays deleted on every device and cannot be resurrected by an offline device or a rolled-back server | #24 |
+| R2.13 | Secure cross-device key provisioning and key management (enrolment keys, rotation after a revocation or password change) | #24; PLAN-1.2-1.3 D-S3, D-S5 |
+| R2.14 | Backend credentials (for example a WebDAV app password) protected as a new secret class; the server is untrusted (rollback, replay and fork detection) | #24; PLAN-1.2-1.3 D-S4, D-S6 |
+| R4.4 | Backup reminders (robust encrypted backup) | – |
+| R4.5 | Improved recovery workflows | #17 (import an encrypted export into a non-empty vault) |
+
+Synchronization is the first feature that needs network access. It needs a separate
+permission, privacy and threat-model approval before implementation.
+
+## Not scheduled after the consolidation
+
+| # | Requirement | Note |
+|---|---|---|
+| R4.1 | QR-code import | **Moved to 1.1 for every platform** (owner decision 2026-12-01; supersedes "desktop in 1.4"): unified scan entry, live camera, screen region of the current tab, camera photo, image, otpauth link; see R1.1-g to R1.1-n and docs/QR-SCAN-1.1.md. The historical 1.4 placement is kept here for traceability |
+| R4.2 | Additional authenticator import formats | Was 1.4. Not named in the 2026-12-04 decision; backlog until the owner places it (PLAN-1.2-1.3 D-S9) |
+| R4.3 | Additional export formats | Same as R4.2 |
 
 ## Fallback
 
@@ -126,7 +161,7 @@ management always requires the vault password, with no biometric bypass.
 |---|---|
 | RF.1 | Investigate a standalone Android application only if Firefox for Android proves inadequate (decision after the 1.1-B Android prototype) |
 
-## Status (updated 2026-11-30, evening)
+## Status (updated 2026-11-30, evening; post-1.1 rows 2026-12-04)
 
 Evidence lives in the linked PRs and in `docs/evidence/`. "Done" needs evidence; no requirement
 is closed without it.
@@ -144,22 +179,30 @@ is closed without it.
 | R1.9 Manual language selection | not started (1.1-C) | – | – | – |
 | R1.10 Localized store descriptions | draft en/de | – | #54 (draft) | docs/store/CHROMIUM-LISTING.md; translations in 1.1-C |
 | R1.11 Test matrix | **in progress** | #31 | #53 (merged), #54 (draft) | 10 required checks on `main` (Firefox ×5, Chrome, Edge, unit ×2, test) incl. the update test from `v1.0.0`; #31: 33/33 clean Windows runs, still open |
-| R2.1–R2.8 Synchronization | planned for 1.2, not started | #24 | – | WebDAV proposal (docs/PROPOSAL-24-WEBDAV.md), #24 unchanged until the owner decides |
-| R3.1–R3.7 User experience | planned for 1.3, not started | #46 (R3.3) | – | – |
-| R4.1–R4.5 Import, export, backups | planned for 1.4, not started | #17 (R4.5) | – | – |
+| R3.1–R3.7 Usability | planned for **1.2.0**, not started | #46 (R3.3, R3.7), #60 (R3.1, R3.2, R3.4–R3.6) | – | acceptance criteria PLAN-1.2-1.3 §2.1 |
+| R5.1–R5.10 Biometric unlocking | planned for **1.2.0**; S0 feasibility PASS (Android), S1–S4 not started | #61 | – | S0 evidence `docs/evidence/1.1-b3/S0-DEVICE-FINDINGS-1.md`; prerequisites `PROPOSAL-BIOMETRIC-UNLOCK.md` §10 |
+| R2.1–R2.14 Synchronization | planned for **1.3.0**, not started | #24 | – | WebDAV first decided; analysis and threat model are the first 1.3 package (PLAN-1.2-1.3 §3.2) |
+| R4.4–R4.5 Backup and recovery | planned for **1.3.0**, not started | #17 (R4.5) | – | – |
+| R4.2–R4.3 Further formats | not scheduled | – | – | owner decision D-S9 |
 | RF.1 Android app (fallback) | depends on the R1.1 result | – | – | – |
 
-## Existing issues, checked 2026-11-29
+## Existing issues, checked 2026-11-29; milestones updated 2026-12-04
 
 | Issue | Actual subject | Placement |
 |---|---|---|
-| #17 | Import an encrypted cta-export into a non-empty vault (preview, selective, no overwrite) | 1.4 (R4.5) |
+| #17 | Import an encrypted cta-export into a non-empty vault (preview, selective, no overwrite) | 1.3.0 (R4.5), milestone `1.3.0` |
 | #22 | Chromium support (Chrome, Edge): feasibility study, target 1.1.0 | 1.1 (R1.2–R1.5); the analysis in PLAN-1.1 answers its study questions |
-| #24 | Encrypted synchronization: evaluate Firefox Sync, keep Android provider-independent | 1.2 (R2.1–R2.8); its backend priority needs updating (R2.2) |
+| #24 | Encrypted synchronization: evaluate Firefox Sync, keep Android provider-independent | 1.3.0 (R2.1–R2.14), milestone `1.3.0`; WebDAV first (R2.2) |
 | #31 | Browser check C4-6: intermittent seeding conflict on Windows CI | 1.1 test matrix (R1.11); not a feature |
-| #46 | Arrow-key navigation in the TOTP popup | 1.3 (R3.3) |
+| #46 | Arrow-key navigation in the TOTP popup | 1.2.0 (R3.3, R3.7), milestone `1.2.0` |
+| #60 | 1.2.0 usability: search, favorites, ordering, popup sizing | 1.2.0 (R3.1, R3.2, R3.4–R3.6), milestone `1.2.0` |
+| #61 | 1.2.0 biometric (passkey PRF) unlocking of the code view | 1.2.0 (R5.1–R5.10), milestone `1.2.0` |
 
 ## Tracking
 
-All 32 requirements (R1.1–RF.1) stay tracked. The owner confirmed this on 2026-11-29; it
+All requirements (R1.1–RF.1) stay tracked. The owner confirmed this on 2026-11-29; it
 replaces the earlier reference to "24 previously discussed requirements".
+- Count: 32 at the 2026-11-29 approval.
+- Added since: R2.9 and R2.10 (2026-12-03), R5.1–R5.9 (2026-12-03), R5.10 and R2.11–R2.14
+  (2026-12-04).
+- Total now: **48**. None was removed.
