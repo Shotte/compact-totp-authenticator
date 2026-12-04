@@ -12,7 +12,7 @@ import { totp } from "../../src/lib/totp.js";
 import { decodeBase32 } from "../../src/lib/base32.js";
 import { syntheticSecret } from "../helpers/fixtures.mjs";
 import { rdpConnect } from "./rdp.mjs";
-import { mobileQrChecks, noSecretsIn, LONG_NAME } from "./mobile-qr.mjs";
+import { mobileQrChecks, scaleChecks, noSecretsIn, LONG_NAME } from "./mobile-qr.mjs";
 import { kdfProbe } from "./kdf-probe.mjs";
 import { liveCameraProbe } from "./live-camera-probe.mjs";
 import { startScanPage, screenScanCheck, SCAN_PAGE_URL } from "./screen-scan.mjs";
@@ -494,6 +494,9 @@ try {
   await ensureForeground("before L-gum-B");
   try { await liveCameraProbe({ call, evalIn, info, adb, sleep, uiNodes, tapNode, shot, ensureForeground, PKG, BASE, label: "B" }); }
   catch (e) { info("L-gum-B", "live camera probe B", { error: e.message }); }
+  await ensureForeground("before M-scale");
+  try { await scaleChecks({ call, evalIn, record, notTested, adb, sleep, OUT, BASE, ctx, results }); }
+  catch (e) { results.checks.push({ id: "M-scale", name: "settings page at the largest Android font and display size", verdict: "ERROR", details: { message: e.message } }); console.log("ERROR M-scale", e.message); }
   notTested("A-clipboard", "click-to-copy into the Android clipboard", "reading the Android clipboard needs adb/service access (phase 2)");
 } catch (e) {
   results.checks.push({ id: "ERR", name: "harness error", verdict: "ERROR", details: { message: e.message } });

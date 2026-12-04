@@ -312,7 +312,17 @@ export async function mobileQrChecks(h) {
   const dump = await evalIn(ctx, `Promise.all([browser.storage.local.get(null), browser.storage.session.get(null)]).then(([l, s]) => JSON.stringify([l, Object.keys(s)]))`);
   const leaks = [...secrets.qr, ...secrets.extra].filter((s) => dump.includes(s)).length + (dump.includes("otpauth") ? 1 : 0);
   record("Q-storage", "no plaintext secret, otpauth link or image in extension storage (vault stays encrypted)", leaks === 0, { leaks });
+}
 
+
+// M-scale and M-narrow (G-13). They change Android's font and display settings, so they run last
+// in the smoke test, after the camera and scan-route checks (runs 47411971374 and 47414908337:
+// R-cam stalled when they ran before it). Android's settings are restored afterwards.
+export async function scaleChecks(h) {
+  const { call, evalIn, record, notTested, adb, sleep, OUT, BASE, ctx, results } = h;
+  const screenshot = async (context, name) => {
+    try { const s = await call("browsingContext.captureScreenshot", { context }); writeFileSync(join(OUT, name), Buffer.from(s.data, "base64")); return true; } catch { return false; }
+  };
   // M-scale (G-13, device test 2026-12-04: settings clipped at the largest font and display
   // size). Android's own settings: font_scale 2.0 (the largest font size) and a display density
   // that leaves about 288 CSS px, as a phone at its largest display size. Every tab is measured
