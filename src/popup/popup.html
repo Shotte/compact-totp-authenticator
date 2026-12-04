@@ -2,10 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Compact TOTP Authenticator</title>
   <link rel="stylesheet" href="../theme.css">
   <link rel="stylesheet" href="../rows.css">
   <link rel="stylesheet" href="popup.css">
+  <link rel="stylesheet" href="mobile.css">
   <script type="module" src="popup.js"></script>
 </head>
 <body>
@@ -25,6 +27,9 @@
     <ul id="list" class="rows" tabindex="-1"></ul>
     <footer>
       <span id="ticker" data-i18n-attr="title:secondsLeft"></span>
+      <button id="scan" class="icon-btn" type="button" data-i18n-attr="title:scanQr;aria-label:scanQr">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5V2h3M11 2h3v3M14 11v3h-3M5 14H2v-3" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="5.5" y="5.5" width="5" height="5" fill="currentColor"/></svg>
+      </button>
       <button id="lock" class="icon-btn" type="button" data-i18n-attr="title:lock;aria-label:lock">
         <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7.5" rx="1.2" fill="currentColor"/><path d="M5.2 7V5.2a2.8 2.8 0 0 1 5.6 0V7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
       </button>
@@ -32,6 +37,25 @@
         <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M5.75 3.88L6.13 1.25L9.87 1.25L10.25 3.88L10.45 3.99L12.91 3.01L14.78 6.24L12.7 7.89L12.7 8.11L14.78 9.76L12.91 12.99L10.45 12.01L10.25 12.12L9.87 14.75L6.13 14.75L5.75 12.12L5.55 12.01L3.09 12.99L1.22 9.76L3.3 8.11L3.3 7.89L1.22 6.24L3.09 3.01L5.55 3.99Z M8 5.75a2.25 2.25 0 1 0 0 4.5a2.25 2.25 0 1 0 0-4.5Z"/></svg>
       </button>
     </footer>
+  </section>
+
+  <!-- 1.1: unified QR scan chooser (owner concept). Screen capture runs here because only the
+       popup gesture grants activeTab for the current tab. -->
+  <section id="scanChooser" hidden>
+    <p class="title" data-i18n="scanChooserTitle"></p>
+    <div class="scan-choices">
+      <button type="button" class="scan-choice" data-method="camera"><span class="scan-title" data-i18n="scanUseCamera"></span><span class="scan-sub" data-i18n="scanUseCameraSub"></span><span class="scan-state"></span></button>
+      <!-- Android: the camera app replaces the live camera, which Firefox blocks for extensions. -->
+      <button type="button" class="scan-choice" data-method="photo" hidden><span class="scan-title" data-i18n="scanUsePhoto"></span><span class="scan-sub" data-i18n="scanUsePhotoSub"></span><span class="scan-state"></span></button>
+      <button type="button" class="scan-choice" data-method="screen"><span class="scan-title" data-i18n="scanUseScreen"></span><span class="scan-sub" data-i18n="scanUseScreenSub"></span><span class="scan-state"></span></button>
+      <button type="button" class="scan-choice" data-method="image"><span class="scan-title" data-i18n="scanUseImage"></span><span class="scan-sub" data-i18n="scanUseImageSub"></span><span class="scan-state"></span></button>
+      <button type="button" class="scan-choice" data-method="link"><span class="scan-title" data-i18n="scanUseLink"></span><span class="scan-sub" data-i18n="scanUseLinkSub"></span><span class="scan-state"></span></button>
+    </div>
+    <p id="scanMsg" class="note" role="status" aria-live="polite"></p>
+    <!-- Android: a card opens the picker from this overlay, which keeps the file (device test 2026-12-01). -->
+    <input id="scanPhotoInput" type="file" accept="image/*" capture="environment" hidden>
+    <input id="scanImageInput" type="file" accept=".png,.jpg,.jpeg,.webp,.gif,.bmp" hidden>
+    <button id="scanBack" type="button" data-i18n="scanBack"></button>
   </section>
 
   <p id="announce" class="sr-only" aria-live="polite"></p>

@@ -9,3 +9,4 @@ totp.json
 browser-results/
 dist/
 test/chromium/results/
+test/android/results/

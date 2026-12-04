@@ -70,6 +70,31 @@ Supported platform: **Firefox for desktop only** (Windows, macOS, Linux; Firefox
 - No signing credentials exist in the repository or in CI. Mozilla signing is not
   automated yet (see [RELEASE.md](RELEASE.md)).
 
+## Localization (mandatory, from 1.1 on)
+
+Permanent development rule (owner decision 2026-12-01). It applies to Firefox desktop, Firefox
+for Android and the Chromium builds:
+
+- **No hardcoded user-facing strings.** Every label, message, error, tooltip, dialog text,
+  placeholder with words and accessibility announcement comes from `_locales` through
+  `data-i18n`, `data-i18n-attr`, `t()` or `__MSG_…__`.
+  - Technical tokens (algorithm names, digits, `example.com`, `otpauth://…`) are exempt.
+  - Synthetic sample data shown in the UI (e.g. the appearance preview) is localized as well.
+- **Every new feature ships English and German together.** German strings, help texts and
+  translations are never removed.
+- **All locales have identical keys.** The six planned languages (R1.7: French, Spanish, Italian,
+  Brazilian Portuguese, Dutch, Polish) remain part of 1.1. Once their directories exist, the same
+  checks cover them without a test change.
+- **Automated checks** in `test/static.test.mjs` fail on:
+  - missing keys and keys that differ between locales;
+  - empty messages and mismatched placeholders;
+  - referenced keys without a message;
+  - unused keys;
+  - hardcoded text in the HTML pages (text nodes, `title`, `aria-label`, `placeholder`, `alt`)
+    and in page scripts (`textContent`, `title`, `placeholder`, `setAttribute` for labels).
+- **Error reasons** are shown through `errorText()` as `reason_<code>`. A new `InputError` code
+  needs its `reason_…` message in every locale.
+
 ## Releases
 
 The operator owns releases: version bump, signed build via AMO (unlisted), GitHub Release

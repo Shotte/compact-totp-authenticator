@@ -1,0 +1,319 @@
+// Mobile UI and QR import checks for the Android smoke test (1.1-B3 prototype). Synthetic data
+// only. QR images are drawn in page memory from a module matrix and handed to the real file input
+// (DataTransfer), so no QR image is ever written to disk or to the CI artifacts; the system picker
+// and the camera app themselves are covered by the real-device acceptance. Secrets never go into
+// results; screenshots show the masked preview only.
+import { createRequire } from "node:module";
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { checkCode } from "./code-check.mjs";
+import { decodeBase32 } from "../../src/lib/base32.js";
+import { readFileSync } from "node:fs";
+
+// A long German account name (1.1-B3 refinement: full name on touch devices).
+export const LONG_NAME = "Synthetische Organisation mit sehr langem Kontonamen für die Abteilung Rechnungswesen"; // 85 of max. 100 characters
+// Two accounts of one service (device test 1.0.0.3: names were cut before the address).
+export const SAME_ISSUER = ["Example Mail (alice@example.test)", "Example Mail (bob@example.test)"];
+const DE = JSON.parse(readFileSync(new URL("../../src/_locales/de/messages.json", import.meta.url), "utf8"));
+
+const qrcode = createRequire(import.meta.url)("qrcode-generator");
+const matrix = (text) => {
+  const q = qrcode(0, "M"); q.addData(text); q.make();
+  const n = q.getModuleCount();
+  return Array.from({ length: n }, (_, y) => Array.from({ length: n }, (_, x) => (q.isDark(y, x) ? 1 : 0)));
+};
+
+export async function mobileQrChecks(h) {
+  const { call, evalIn, msg, record, notTested, adb, sleep, OUT, BASE, ctx, popCtx, secrets, results } = h;
+  const screenshot = async (context, name) => {
+    try { const s = await call("browsingContext.captureScreenshot", { context }); writeFileSync(join(OUT, name), Buffer.from(s.data, "base64")); return true; } catch { return false; }
+  };
+  const rotate = async (landscape, context) => {
+    adb("shell", "settings", "put", "system", "accelerometer_rotation", "0");
+    adb("shell", "settings", "put", "system", "user_rotation", landscape ? "1" : "0");
+    for (let i = 0; i < 40; i++) {
+      const v = await evalIn(context, `Promise.resolve({ w: innerWidth, h: innerHeight })`).catch(() => null);
+      if (v && (landscape ? v.w > v.h : v.h > v.w)) return v;
+      await sleep(250);
+    }
+    return null;
+  };
+
+  // More synthetic accounts for a realistic list (names only in screenshots; codes are synthetic).
+  let { result: { revision } } = await msg("listAccounts");
+  for (const [i, name] of ["Example Mail", "Synthetic Bank", "Git Host", LONG_NAME, ...SAME_ISSUER].entries()) {
+    const r = await msg("addAccount", { revision, account: { name, secret: secrets.extra[i] } });
+    if (!r.ok) throw new Error(`seeding "${name}" failed: ${r.error ?? "?"} ${r.reason ?? ""}`);
+    revision = r.result.revision;
+  }
+
+  // M-popup: touch layout of the popup document (Android platform attribute, 48 px targets,
+  // full width, no horizontal scrolling), portrait and landscape.
+  if (!popCtx) notTested("M-popup", "mobile popup layout", "popup document tab not available");
+  else {
+    await call("browsingContext.reload", { context: popCtx, wait: "complete" }).catch(() => {});
+    await sleep(1500);
+    const layout = `Promise.resolve((() => { const rows = [...document.querySelectorAll("#list .row")]; const btns = [...document.querySelectorAll(".icon-btn")];
+      const list = document.getElementById("list");
+      return { platform: document.documentElement.dataset.platform, width: innerWidth, height: innerHeight, rows: rows.length,
+        minRow: Math.min(...rows.map((r) => r.getBoundingClientRect().height)), minButton: Math.min(...btns.map((b) => Math.min(b.getBoundingClientRect().width, b.getBoundingClientRect().height))),
+        rowWidth: Math.round(rows[0]?.getBoundingClientRect().width ?? 0), overflowX: document.documentElement.scrollWidth > innerWidth,
+        columns: getComputedStyle(list).gridTemplateColumns.split(" ").filter(Boolean).length || 1 }; })())`;
+    const portrait = await evalIn(popCtx, layout);
+    await screenshot(popCtx, "mobile-popup-portrait.png");
+    record("M-popup", "popup on Android: touch layout (rows and buttons at least 48 CSS px, full width, no horizontal scrolling)",
+      portrait.platform === "android" && portrait.rows === 7 && portrait.minRow >= 48 && portrait.minButton >= 48 && !portrait.overflowX && portrait.rowWidth >= portrait.width * 0.9, portrait);
+    const turned = await rotate(true, popCtx);
+    await sleep(800);
+    const landscape = turned ? await evalIn(popCtx, layout) : null;
+    if (landscape) await screenshot(popCtx, "mobile-popup-landscape.png");
+    if (!landscape) notTested("M-landscape", "popup in landscape", "the emulator did not rotate");
+    else record("M-landscape", "popup in landscape: two columns from 600 CSS px, touch targets kept, no horizontal scrolling",
+      landscape.width > landscape.height && (landscape.width < 600 || landscape.columns === 2) && landscape.minRow >= 48 && !landscape.overflowX, landscape);
+    await rotate(false, popCtx);
+
+    // M-rows: two-line account rows (device test 1.0.0.3). Per row: the whole code is visible and
+    // ends before the copy icon, the name takes at most two lines, the row stays compact; the two
+    // accounts of one service show their full names. Again at 200 % text size (root font size,
+    // as Android's font scale enlarges rem-based text), then reset.
+    const rowsCheck = `Promise.resolve((() => { const out = [];
+      for (const r of document.querySelectorAll("#list .row")) { const n = r.querySelector(".name"), c = r.querySelector(".code"), i = r.querySelector(".icon");
+        const rb = r.getBoundingClientRect(), cb = c.getBoundingClientRect(), ib = i.getBoundingClientRect(), lh = parseFloat(getComputedStyle(n).lineHeight) || n.getBoundingClientRect().height;
+        out.push({ name: r.title, height: Math.round(rb.height), nameLines: Math.round(n.getBoundingClientRect().height / lh),
+          nameFull: n.scrollHeight <= n.clientHeight + 1 && n.scrollWidth <= n.clientWidth + 1, codeFull: c.scrollWidth <= c.clientWidth + 1 && cb.right <= ib.left + 1 && cb.right <= rb.right,
+          iconInside: ib.right <= rb.right && ib.width >= 20, codeLen: c.textContent.length }); }
+      return { width: innerWidth, fontSize: getComputedStyle(document.documentElement).fontSize, overflowX: document.documentElement.scrollWidth > innerWidth, rows: out }; })())`;
+    const rowsOk = (v, maxHeight) => !v.overflowX && v.rows.length === 7 && v.rows.every((r) => r.codeFull && r.iconInside && r.nameLines <= 2 && r.height <= maxHeight)
+      && SAME_ISSUER.every((n) => v.rows.find((r) => r.name === n)?.nameFull);
+    const normal = await evalIn(popCtx, rowsCheck);
+    await screenshot(popCtx, "mobile-popup-rows.png");
+    await evalIn(popCtx, `Promise.resolve(document.documentElement.style.fontSize = "200%")`);
+    await sleep(300);
+    const large = await evalIn(popCtx, rowsCheck);
+    await screenshot(popCtx, "mobile-popup-rows-200.png");
+    await evalIn(popCtx, `Promise.resolve(document.documentElement.style.fontSize = "")`);
+    record("M-rows", "account rows: full code beside the copy icon, name on up to two lines, two accounts of one service distinguishable, compact, also at 200 % text size",
+      rowsOk(normal, 110) && large.rows.every((r) => r.codeFull && r.iconInside && r.nameLines <= 2) && !large.overflowX, { normal, large });
+
+    // M-height: CTA adds no minimum height or blank space; the document ends with its content
+    // (the rest of the overlay belongs to Firefox).
+    const height = await evalIn(popCtx, `Promise.resolve((() => { const cs = (e) => getComputedStyle(e).minHeight;
+      const footer = document.querySelector("#unlocked footer");
+      return { documentHeight: document.documentElement.scrollHeight, contentBottom: Math.ceil(footer.getBoundingClientRect().bottom + scrollY),
+        viewport: innerHeight, minHeight: { html: cs(document.documentElement), body: cs(document.body), list: cs(document.getElementById("list")) } }; })())`);
+    const noMin = Object.values(height.minHeight).every((v) => v === "0px" || v === "auto");
+    record("M-height", "popup: no CTA minimum height; the document ends with its content (or fills only the viewport Firefox gives it)",
+      noMin && (height.documentHeight <= height.contentBottom + 1 || height.documentHeight <= height.viewport), height);
+
+    // M-longname: a long press on the long name expands the row, announces the name and does not copy.
+    const lp = await evalIn(popCtx, `(async () => {
+      const row = [...document.querySelectorAll("#list .row")].find((b) => b.title === ${JSON.stringify(LONG_NAME)});
+      const name = row.querySelector(".name");
+      const truncated = name.scrollWidth > name.clientWidth + 1 || name.scrollHeight > name.clientHeight + 1;
+      document.getElementById("announce").textContent = "";
+      const r = row.getBoundingClientRect(), opts = { bubbles: true, pointerId: 1, pointerType: "touch", clientX: r.left + 20, clientY: r.top + 20 };
+      row.dispatchEvent(new PointerEvent("pointerdown", opts));
+      await new Promise((res) => setTimeout(res, 800));
+      row.dispatchEvent(new PointerEvent("pointerup", opts));
+      row.click();
+      await new Promise((res) => setTimeout(res, 200));
+      // The list is redrawn when the codes refresh (every 30 s); read the row again (run 46771942662).
+      const now = [...document.querySelectorAll("#list .row")].find((b) => b.title === ${JSON.stringify(LONG_NAME)}), nowName = now.querySelector(".name");
+      return { truncatedBefore: truncated, expanded: now.dataset.expanded === "1", fullyVisible: nowName.scrollWidth <= nowName.clientWidth + 1 && nowName.scrollHeight <= nowName.clientHeight + 1,
+        announced: document.getElementById("announce").textContent, copied: now.dataset.copied ?? null };
+    })()`);
+    await screenshot(popCtx, "mobile-popup-long-name.png");
+    record("M-longname", "long press on a long account name: the row expands to the full name, the name is announced, nothing is copied",
+      lp.truncatedBefore && lp.expanded && lp.fullyVisible && lp.announced === LONG_NAME && lp.copied === null, lp);
+  }
+
+  // M-options: responsive options page and the QR section (Android only).
+  await call("browsingContext.reload", { context: ctx, wait: "complete" }).catch(() => {});
+  for (let i = 0; i < 40; i++) { if (await evalIn(ctx, `Promise.resolve(document.body.dataset.state ?? null)`).catch(() => null)) break; await sleep(250); }
+  const opt = await evalIn(ctx, `Promise.resolve((() => { const q = document.getElementById("qrImport");
+    const sizes = ["qrPhoto", "qrChoose", "qrRead", "qrUri"].map((id) => document.getElementById(id).getBoundingClientRect().height);
+    const tabs = [...document.querySelectorAll('[role="tab"]')].map((t) => t.getBoundingClientRect().height);
+    q.scrollIntoView({ block: "start" });
+    return { platform: document.documentElement.dataset.platform, qrVisible: !q.hidden && q.offsetParent !== null, minControl: Math.min(...sizes, ...tabs),
+      width: innerWidth, overflowX: document.documentElement.scrollWidth > innerWidth }; })())`);
+  await sleep(300);
+  await screenshot(ctx, "mobile-options-qr.png");
+  record("M-options", "options page on Android: QR section shown, controls at least 48 CSS px, no horizontal scrolling", opt.platform === "android" && opt.qrVisible && opt.minControl >= 48 && !opt.overflowX, opt);
+
+  // M-table: the long name in the account table keeps a readable column (no letter-by-letter wrap).
+  const table = await evalIn(ctx, `Promise.resolve((() => {
+    const cell = [...document.querySelectorAll("#accounts td.name")].find((td) => td.textContent.trim() === ${JSON.stringify(LONG_NAME)});
+    if (!cell) return { found: false };
+    cell.scrollIntoView({ block: "center" });
+    const words = Math.max(...${JSON.stringify(LONG_NAME)}.split(" ").map((w) => w.length));
+    const probe = document.createElement("span"); probe.textContent = "Rechnungswesen"; cell.append(probe);
+    const longestWordPx = probe.getBoundingClientRect().width; probe.remove();
+    const tops = [...cell.closest("tr").querySelectorAll("td.actions button")].map((x) => Math.round(x.getBoundingClientRect().top));
+    return { found: true, cellWidth: Math.round(cell.getBoundingClientRect().width), longestWordPx: Math.round(longestWordPx), longestWordChars: words,
+      buttonsOneLine: tops.length === 4 && Math.max(...tops) - Math.min(...tops) <= 2,
+      overflowX: document.documentElement.scrollWidth > innerWidth };
+  })())`);
+  await screenshot(ctx, "mobile-options-long-name.png");
+  record("M-table", "account table on Android: the long name wraps at words on full width, the four buttons stay in one line, no horizontal scrolling",
+    table.found && table.cellWidth >= table.longestWordPx && table.buttonsOneLine && !table.overflowX, table);
+
+  // Q-camera-blocked (owner decision 2026-12-01): on Firefox for Android the live camera is shown as
+  // blocked by the browser (not as the user's denial), no retry button, no denial flag, and the
+  // camera card offers the camera-app photo.
+  await evalIn(ctx, `Promise.resolve(document.getElementById("tab-scanner").click()).then(() => true)`);
+  let cam = null;
+  for (let i = 0; i < 30; i++) { cam = await evalIn(ctx, `Promise.resolve({ state: document.body.dataset.cameraCapability ?? null, text: document.getElementById("capCamera").textContent, retryHidden: document.getElementById("scanRetryCamera").hidden })`); if (cam.state) break; await sleep(200); }
+  await evalIn(ctx, `Promise.resolve(document.getElementById("tab-entries").click()).then(() => true)`);
+  const tapCam = await evalIn(ctx, `(async () => { document.getElementById("qrLive").click(); await new Promise((r) => setTimeout(r, 3000));
+    const { settings } = await browser.storage.local.get("settings");
+    return { dialogOpen: document.getElementById("liveDialog").open, status: document.getElementById("qrStatus").textContent, focus: document.activeElement?.id ?? null, deniedFlag: settings?.scanCameraDenied ?? false }; })()`);
+  record("Q-camera-blocked", "Firefox for Android: live camera shown as blocked by the browser (not a denial), no retry, no denial flag; the camera card offers the camera-app photo",
+    cam.state === "blocked" && cam.retryHidden && !tapCam.dialogOpen && tapCam.deniedFlag === false && tapCam.focus === "qrPhoto" && /does not allow extensions/.test(tapCam.status), { capability: cam, tap: tapCam });
+
+  // Q-cards (device test 2026-12-01): one card per working route on Android. "Take a photo" instead
+  // of the blocked live camera and the separate camera-app button; the screen card stays (device test
+  // 1.0.0.4: it captures the web page again, S-recapture); no method preference (the popup asks first).
+  const cards = await evalIn(ctx, `Promise.resolve((() => { const shown = (id) => { const e = document.getElementById(id); return !!e && !e.hidden && e.getClientRects().length > 0; };
+    return { photo: shown("qrPhoto"), image: shown("qrChoose"), link: shown("qrLinkChoice"), live: shown("qrLive"), screen: shown("qrScreen"), cameraAppButton: shown("qrScan"),
+      preference: !document.getElementById("scanMethodGroup").hidden, androidNote: !document.getElementById("scanMethodAndroid").hidden,
+      photoLabel: document.querySelector("#qrPhoto .scan-title").textContent }; })())`);
+  record("Q-cards", "options page on Android: cards Take a photo, Choose an image, Capture a screen region, Paste a link; no live-camera card, no separate camera-app button; no method preference (the popup asks first)",
+    cards.photo && cards.image && cards.link && !cards.live && cards.screen && !cards.cameraAppButton && !cards.preference && cards.androidNote, cards);
+
+  // Q-sections: "Import QR code" open and "Add account manually" closed by default; collapsing
+  // keeps typed form values; summaries are keyboard-focusable.
+  const groups = await evalIn(ctx, `(async () => {
+    const qr = document.getElementById("qrGroup"), manual = document.getElementById("manualGroup");
+    const start = { qrOpen: qr?.open ?? null, manualOpen: manual?.open ?? null };
+    manual.querySelector("summary").focus();
+    const focusable = document.activeElement === manual.querySelector("summary");
+    manual.open = true;
+    const name = document.querySelector('#accountForm input[name="name"]');
+    name.value = "Unsaved synthetic draft";
+    manual.open = false; await new Promise((r) => setTimeout(r, 100)); manual.open = true;
+    const kept = name.value === "Unsaved synthetic draft";
+    name.value = ""; manual.open = false;
+    return { ...start, focusable, draftKept: kept };
+  })()`);
+  await screenshot(ctx, "mobile-options-groups.png");
+  record("Q-sections", "entry groups: QR import open and manual entry closed by default; a typed draft survives collapsing; summaries take keyboard focus",
+    groups.qrOpen === true && groups.manualOpen === false && groups.draftKept && groups.focusable, groups);
+
+  // M-german-narrow: the German labels at the narrowest width Firefox for Android allows here.
+  const narrow = await call("browsingContext.setViewport", { context: ctx, viewport: { width: 320, height: 720 } }).then(() => true).catch((e) => e.message);
+  const german = await evalIn(ctx, `(async () => {
+    const de = ${JSON.stringify(DE)};
+    for (const el of document.querySelectorAll("[data-i18n]")) { const m = de[el.dataset.i18n]?.message; if (m) el.textContent = m; }
+    document.querySelector("#manualGroup summary h2").textContent = de.manualTitle.message;
+    document.getElementById("manualGroup").open = true;
+    await new Promise((r) => setTimeout(r, 200));
+    document.getElementById("qrGroup").scrollIntoView({ block: "start" });
+    return { width: innerWidth, overflowX: document.documentElement.scrollWidth > innerWidth,
+      clipped: [...document.querySelectorAll("#qrImport button, #manualGroup button, #qrImport summary, #manualGroup summary")].filter((b) => b.scrollWidth > b.clientWidth + 1).map((b) => b.textContent.trim()) };
+  })()`);
+  await screenshot(ctx, "mobile-options-german-narrow.png");
+  if (narrow !== true) results.narrowViewport = narrow;
+  record("M-german-narrow", "options page with the German labels (and 320 CSS px where the viewport can be set): no horizontal scrolling, no clipped button or section label",
+    !german.overflowX && german.clipped.length === 0, { ...german, viewportSet: narrow === true ? 320 : `not settable: ${narrow}` });
+  await call("browsingContext.setViewport", { context: ctx, viewport: null }).catch(() => {});
+  await call("browsingContext.reload", { context: ctx, wait: "complete" }).catch(() => {});
+  for (let i = 0; i < 40; i++) { if (await evalIn(ctx, `Promise.resolve(document.body.dataset.state ?? null)`).catch(() => null)) break; await sleep(250); }
+
+  // QR helpers in the page: draw a module matrix to a canvas, hand the PNG to the real file input.
+  const pickImage = (m, input = "qrImageInput") => evalIn(ctx, `(async () => {
+    const m = ${JSON.stringify(m)}, s = 8, q = 4, n = m.length, size = (n + 2 * q) * s;
+    const c = new OffscreenCanvas(size, size), g = c.getContext("2d");
+    g.fillStyle = "#fff"; g.fillRect(0, 0, size, size); g.fillStyle = "#000";
+    m.forEach((row, y) => row.forEach((d, x) => { if (d) g.fillRect((x + q) * s, (y + q) * s, s, s); }));
+    const blob = await c.convertToBlob({ type: "image/png" });
+    const dt = new DataTransfer(); dt.items.add(new File([blob], "qr.png", { type: "image/png" }));
+    const el = document.getElementById("${input}"); el.files = dt.files; el.dispatchEvent(new Event("change", { bubbles: true }));
+    return true; })()`);
+  const pickFile = (expr) => evalIn(ctx, `(async () => { const dt = new DataTransfer(); dt.items.add(${expr});
+    const el = document.getElementById("qrImageInput"); el.files = dt.files; el.dispatchEvent(new Event("change", { bubbles: true })); return true; })()`);
+  const view = () => evalIn(ctx, `Promise.resolve({ preview: !document.getElementById("qrPreview").hidden, name: document.getElementById("qrName").value,
+    issuer: document.getElementById("qrIssuerValue").textContent, algorithm: document.getElementById("qrAlgorithmValue").textContent,
+    digits: document.getElementById("qrDigitsValue").textContent, period: document.getElementById("qrPeriodValue").textContent,
+    secretShown: /[A-Z2-7]{4}/.test(document.getElementById("qrSecretValue").textContent), status: document.getElementById("qrStatus").textContent,
+    statusKind: document.getElementById("qrStatus").dataset.kind ?? null, inputs: ["qrUri", "qrImageInput", "qrCameraInput"].map((id) => document.getElementById(id).value).join("") })`);
+  const waitView = async (pred) => { let v; for (let i = 0; i < 60; i++) { v = await view(); if (pred(v)) return v; await sleep(250); } return v; };
+  const count = async () => (await msg("listAccounts")).result.accounts.length;
+  const click = (id) => evalIn(ctx, `Promise.resolve(document.getElementById("${id}").click()).then(() => true)`);
+
+  // Q-image: image route; preview with masked secret; nothing written before "Add account".
+  const s1 = secrets.qr[0];
+  const n0 = await count();
+  await pickImage(matrix(`otpauth://totp/Synthetic%20QR:alice%40example.test?secret=${s1}&issuer=Synthetic%20QR`));
+  const v1 = await waitView((v) => v.preview || v.statusKind === "error");
+  const before = await count();
+  await screenshot(ctx, "qr-preview-masked.png");
+  const survives = await evalIn(ctx, `(async () => { const g = document.getElementById("qrGroup"); g.open = false; await new Promise((r) => setTimeout(r, 100)); g.open = true;
+    return !document.getElementById("qrPreview").hidden && document.getElementById("qrName").value === "Synthetic QR (alice@example.test)"; })()`);
+  record("Q-preview-kept", "an active QR preview survives collapsing and expanding the QR section", survives, { survives });
+  record("Q-image", "QR from an image: decoded offline, preview shown with the secret masked, nothing written before confirmation",
+    v1.preview && v1.name === "Synthetic QR (alice@example.test)" && v1.issuer === "Synthetic QR" && v1.algorithm === "SHA-1" && v1.digits === "6" && !v1.secretShown && before === n0,
+    { preview: v1.preview, name: v1.name, secretShown: v1.secretShown, accountsBefore: n0, accountsAtPreview: before, status: v1.status });
+  await click("qrAdd");
+  await waitView((v) => !v.preview);
+  const acc = (await msg("listAccounts")).result.accounts.find((a) => a.name === "Synthetic QR (alice@example.test)");
+  const sentAt = Date.now();
+  const codes = (await msg("getCodes")).result.codes;
+  const code = await checkCode(codes.find((c) => c.id === acc?.id), decodeBase32(s1), { algorithm: "SHA-1", digits: 6, period: 30 }, sentAt, Date.now());
+  const after1 = await view();
+  record("Q-confirm", "\"Add account\" writes exactly the previewed account through the vault; the page forgets it",
+    (await count()) === n0 + 1 && !!acc && code.match && !after1.preview && after1.inputs === "",
+    { accounts: await count(), codeMatches: code.match, currentStep: code.currentStep, boundaryCrossed: code.boundaryCrossed, previewClosed: !after1.preview, inputsCleared: after1.inputs === "" });
+
+  // Q-cancel: a second QR is previewed and discarded; nothing is written.
+  await pickImage(matrix(`otpauth://totp/Discard%20Me?secret=${secrets.qr[1]}`));
+  await waitView((v) => v.preview);
+  const n1 = await count();
+  await click("qrCancel");
+  const vc = await waitView((v) => !v.preview);
+  record("Q-cancel", "cancel discards the decoded account; nothing is written", !vc.preview && (await count()) === n1 && vc.inputs === "", { accounts: await count(), status: vc.status });
+
+  // Q-uri: pasted otpauth link with SHA-256, 8 digits, 60 s.
+  await evalIn(ctx, `Promise.resolve(document.getElementById("qrUri").value = ${JSON.stringify(`otpauth://totp/Pasted:bob?secret=${secrets.qr[2]}&algorithm=SHA256&digits=8&period=60`)}).then(() => true)`);
+  await click("qrRead");
+  const vu = await waitView((v) => v.preview || v.statusKind === "error");
+  const uriOk = vu.preview && vu.algorithm === "SHA-256" && vu.digits === "8" && vu.period === "60" && vu.inputs === "";
+  await click("qrAdd");
+  await waitView((v) => !v.preview);
+  const pasted = (await msg("listAccounts")).result.accounts.find((a) => a.name === "Pasted (bob)");
+  record("Q-uri", "pasted otpauth:// link: parsed, previewed, added with SHA-256 / 8 digits / 60 s", uriOk && pasted?.algorithm === "SHA-256" && pasted?.digits === 8 && pasted?.period === 60,
+    { preview: uriOk, stored: pasted ? { algorithm: pasted.algorithm, digits: pasted.digits, period: pasted.period } : null });
+
+  // Q-reject: unsupported schemes, no QR, malformed and oversized files; nothing written.
+  const n2 = await count();
+  const outcomes = {};
+  for (const [label, text] of [["hotp", `otpauth://hotp/x?secret=${secrets.qr[3]}&counter=1`], ["https", "https://example.com/"], ["migration", "otpauth-migration://offline?data=AAAA"], ["no-secret", "otpauth://totp/x"]]) {
+    await evalIn(ctx, `Promise.resolve(document.getElementById("qrUri").value = ${JSON.stringify(text)}).then(() => true)`);
+    await click("qrRead");
+    const v = await waitView((x) => x.statusKind === "error" || x.preview);
+    outcomes[label] = { preview: v.preview, error: v.statusKind === "error" };
+  }
+  await pickImage(Array.from({ length: 21 }, () => Array(21).fill(0))); // blank image: no QR code
+  let v = await waitView((x) => x.statusKind === "error" || x.preview);
+  outcomes.blank = { preview: v.preview, error: v.statusKind === "error" };
+  await pickFile(`new File([crypto.getRandomValues(new Uint8Array(4096))], "broken.png", { type: "image/png" })`);
+  v = await waitView((x) => x.statusKind === "error" || x.preview);
+  outcomes.malformed = { preview: v.preview, error: v.statusKind === "error" };
+  await pickFile(`new File([new Uint8Array(10 * 1024 * 1024 + 1)], "huge.png", { type: "image/png" })`);
+  v = await waitView((x) => x.statusKind === "error" || x.preview);
+  outcomes.oversized = { preview: v.preview, error: v.statusKind === "error" };
+  await pickFile(`new File(["not an image"], "note.txt", { type: "text/plain" })`);
+  v = await waitView((x) => x.statusKind === "error" || x.preview);
+  outcomes.text = { preview: v.preview, error: v.statusKind === "error" };
+  record("Q-reject", "unsupported schemes (hotp, https, otpauth-migration), missing secret, image without QR, malformed, oversized and non-image files are refused; nothing written",
+    Object.values(outcomes).every((o) => o.error && !o.preview) && (await count()) === n2, { outcomes, accounts: await count() });
+
+  // Q-storage: no plaintext secret or otpauth link in extension storage after the imports.
+  const dump = await evalIn(ctx, `Promise.all([browser.storage.local.get(null), browser.storage.session.get(null)]).then(([l, s]) => JSON.stringify([l, Object.keys(s)]))`);
+  const leaks = [...secrets.qr, ...secrets.extra].filter((s) => dump.includes(s)).length + (dump.includes("otpauth") ? 1 : 0);
+  record("Q-storage", "no plaintext secret, otpauth link or image in extension storage (vault stays encrypted)", leaks === 0, { leaks });
+}
+
+// Q-nolog: none of the synthetic secrets in the logs or the results (run at the end).
+export function noSecretsIn(texts, secrets) {
+  return secrets.filter((s) => texts.some((t) => t.includes(s))).length;
+}

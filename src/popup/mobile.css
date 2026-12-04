@@ -1,0 +1,46 @@
+/* 1.1-B3: Firefox for Android shows the popup as a full-width overlay. Every rule is scoped to
+   :root[data-platform="android"] (set by popup.js), so the 270 px desktop popup is unchanged.
+   Touch targets at least 48 CSS px; one tap on a row copies its code (popup.js). */
+:root[data-platform="android"] body { width: auto; overflow: visible; font-family: system-ui, sans-serif; }
+:root[data-platform="android"] #list { max-height: none; padding: 4px 0 0; overflow: visible; }
+:root[data-platform="android"] .rows { font-size: 1.05rem; line-height: 1.3; }
+:root[data-platform="android"] .name { font-family: system-ui, sans-serif; }
+/* Two-line row (device test 1.0.0.3: the name was cut to "CTA Test A (ge…" beside the code): the
+   name gets the full width on up to two lines, the complete code sits below it, the copy icon
+   spans both lines. The stored name is shown as is (no issuer/account split is inferred). */
+:root[data-platform="android"] .row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name icon" "code icon";
+  height: auto; min-height: 64px; padding: 8px 16px; gap: 2px 12px;
+  border-bottom: 1px solid var(--line);
+}
+:root[data-platform="android"] .name {
+  grid-area: name; white-space: normal; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+}
+/* At large text sizes on narrow screens the code shrinks to fit: 8 digits are about 5.5 em wide,
+   72 px are the paddings, gap and icon. */
+:root[data-platform="android"] .code { grid-area: code; font: 600 min(1.6rem, calc((100vw - 72px) / 5.5))/1.2 monospace; letter-spacing: .08em; }
+:root[data-platform="android"] .icon { grid-area: icon; }
+:root[data-platform="android"] .icon, :root[data-platform="android"] .icon svg { width: 22px; height: 22px; }
+:root[data-platform="android"] .empty { height: auto; line-height: 1.4; padding: 16px; }
+:root[data-platform="android"] footer {
+  position: sticky; bottom: 0; height: 56px; padding: 0 8px 0 16px; gap: 8px;
+  background: var(--bg); font-size: 1rem;
+}
+:root[data-platform="android"] .icon-btn { width: 48px; height: 48px; border-radius: 8px; }
+:root[data-platform="android"] .icon-btn svg { width: 24px; height: 24px; }
+:root[data-platform="android"] #locked { padding: 24px 16px; font-size: 1rem; }
+:root[data-platform="android"] #locked .title { font-size: 1.3rem; margin-bottom: 16px; }
+:root[data-platform="android"] #locked button, :root[data-platform="android"] #locked input { height: 48px; font-size: 1rem; border-radius: 8px; }
+:root[data-platform="android"] #locked input { margin-bottom: 12px; padding: 0 12px; }
+/* Landscape and tablets: two columns from 600 CSS px. */
+@media (min-width: 600px) {
+  :root[data-platform="android"] #list { display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; padding: 4px 8px 0; }
+}
+/* Long press (popup.js): no text selection or callout on the rows; an expanded row shows the
+   whole name. */
+:root[data-platform="android"] .row { user-select: none; -webkit-touch-callout: none; }
+:root[data-platform="android"] .row[data-expanded] .name { display: block; -webkit-line-clamp: none; line-clamp: none; text-overflow: clip; }
+:root[data-platform="android"] #scanChooser { padding: 16px; font-size: 1rem; }
+:root[data-platform="android"] .scan-choice { min-height: 56px; padding: 12px 14px; }
+:root[data-platform="android"] #scanBack { height: 48px; }

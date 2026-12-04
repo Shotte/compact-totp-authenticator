@@ -1,0 +1,188 @@
+# 1.1-B3: Firefox for Android feasibility (informational, NOT a required check).
+# Android emulator on an isolated GitHub-hosted Ubuntu runner (KVM), real Firefox for Android
+# from Mozilla's archive (APK signature printed and checked against the pinned certificate
+# digest once known), geckodriver (pinned, SHA-256 checked) over ADB, WebDriver BiDi.
+# Synthetic data only. Security-critical checks fail the job (test/android/android-smoke.mjs).
+# Only GitHub-owned actions, pinned to commit SHAs; everything else is downloaded with checksums.
+name: Android (informational)
+
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      fenix_version:
+        description: "Firefox for Android version from archive.mozilla.org/pub/fenix/releases (e.g. 162.0b4 for Beta)"
+        required: false
+        default: ""
+      suite:
+        description: "smoke (default) or rcam-diag (R-cam stability diagnostics without CTA, test/android/rcam-diag.mjs)"
+        required: false
+        default: "smoke"
+      rcam_rounds:
+        description: "rcam-diag only: rounds (half without, half with Firefox's camera permission)"
+        required: false
+        default: "8"
+
+permissions:
+  contents: read
+
+# One group per workflow and pull request: a newer commit cancels only the obsolete run of the
+# same workflow (each workflow has its own group, so workflows never cancel each other). Pushes
+# to main and manual runs are never cancelled, so every main commit keeps complete results.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  API_LEVEL: "34"
+  SYSTEM_IMAGE: "system-images;android-34;google_apis;x86_64"
+  # Manual runs may pick another version (device test 2026-12-01 used Firefox Beta).
+  FENIX_VERSION: ${{ inputs.fenix_version || '160.0.1' }}
+  GECKODRIVER_VERSION: "0.37.1"
+  GECKODRIVER_SHA256: "e815130ea95983e162ae91843b48d3a3ce991735635fce83a647afde21e09f7e"
+
+jobs:
+  android:
+    name: android (emulator, firefox for android)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      RESULTS_DIR: android-results
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm
+      - name: Android SDK packages (preinstalled SDK, official sdkmanager)
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" --install "emulator" "platform-tools" "build-tools;34.0.0" "$SYSTEM_IMAGE" > /dev/null
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/build-tools/34.0.0" >> "$GITHUB_PATH"
+          "$ANDROID_HOME/emulator/emulator" -version | head -1
+      - name: Start the emulator
+        run: |
+          # Explicit AVD location for avdmanager and the emulator (first run failed: "Unknown AVD name").
+          export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
+          echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
+          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n cta -k "$SYSTEM_IMAGE" -d pixel_6 --force
+          "$ANDROID_HOME/emulator/emulator" -list-avds | tee avds.txt
+          grep -qx cta avds.txt || { echo "AVD cta was not created"; exit 1; }
+          # The wrapper records the emulator's exit code and time: R-cam diagnostics (run 47183243648)
+          # showed the emulator process ending abruptly without output; 139 = SIGSEGV, 137 = SIGKILL.
+          nohup bash -c '"$ANDROID_HOME/emulator/emulator" -avd cta -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back emulated; echo "emulator exited: code $? at $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> emulator-exit.txt' > emulator.log 2>&1 &
+          EMU=$!
+          # Every wait is bounded and fails fast if the emulator process has died.
+          timeout 300 adb wait-for-device || { echo "no device within 5 min"; tail -50 emulator.log; exit 1; }
+          for i in $(seq 1 120); do
+            kill -0 "$EMU" 2>/dev/null || { echo "emulator exited"; tail -50 emulator.log; exit 1; }
+            [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break
+            sleep 5
+          done
+          [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ] || { echo "boot not completed within 10 min"; tail -50 emulator.log; exit 1; }
+          adb shell settings put global window_animation_scale 0
+          adb shell settings put global transition_animation_scale 0
+          adb shell settings put global animator_duration_scale 0
+      - name: Install Firefox for Android (official Mozilla archive)
+        run: |
+          URL="https://archive.mozilla.org/pub/fenix/releases/${FENIX_VERSION}/android/fenix-${FENIX_VERSION}-android-x86_64/fenix-${FENIX_VERSION}.multi.android-x86_64.apk"
+          curl -fsSL -o fenix.apk "$URL"
+          sha256sum fenix.apk | tee fenix.sha256
+          apksigner verify --print-certs fenix.apk | tee fenix-signature.txt
+          # Signer DN of Mozilla's release builds: CN=Release Engineering, O=Mozilla Corporation (run 46466252138).
+          grep -q "certificate DN: .*O=Mozilla Corporation" fenix-signature.txt || { echo "unexpected APK signer"; exit 1; }
+          grep -m1 "certificate SHA-256 digest" fenix-signature.txt
+          adb install -r fenix.apk
+          # Release builds are org.mozilla.firefox, Beta builds org.mozilla.firefox_beta.
+          PKG=$(aapt2 dump packagename fenix.apk | tr -d '\r')
+          case "$PKG" in org.mozilla.firefox|org.mozilla.firefox_beta) ;; *) echo "unexpected package $PKG"; exit 1;; esac
+          echo "FENIX_PACKAGE=$PKG" >> "$GITHUB_ENV"
+          # GeckoView reads its automation config only for the selected debug app (geckodriver writes it).
+          adb shell am set-debug-app --persistent "$PKG"
+          adb shell dumpsys package "$PKG" | grep -m1 versionName
+      - name: geckodriver (pinned, checksum verified)
+        run: |
+          curl -fsSL -o gd.tgz "https://github.com/mozilla/geckodriver/releases/download/v${GECKODRIVER_VERSION}/geckodriver-v${GECKODRIVER_VERSION}-linux64.tar.gz"
+          echo "${GECKODRIVER_SHA256}  gd.tgz" | sha256sum -c -
+          tar -xzf gd.tgz && echo "GECKODRIVER=$PWD/geckodriver" >> "$GITHUB_ENV"
+      - name: Android smoke test
+        run: |
+          # geckodriver pushes its profile/config and changes file ownership on the device; the plain
+          # adb shell may not (run 46466771221: "adb error: fchown failed: Operation not permitted").
+          # The userdebug emulator image allows a root adb daemon; emulator only, never a real device.
+          adb root
+          timeout 120 adb wait-for-device
+          adb shell id
+          if [ "${{ inputs.suite }}" = "rcam-diag" ]; then
+            # Continuous logcat from here on, so evidence survives if adb stops answering later.
+            mkdir -p "$RESULTS_DIR"
+            nohup adb logcat -v threadtime > "$RESULTS_DIR/rcam-logcat.txt" 2>&1 &
+            RCAM_ROUNDS="${{ inputs.rcam_rounds }}" node test/android/rcam-diag.mjs
+          else
+            node test/android/rdp.mjs --self-test
+            node test/android/android-smoke.mjs
+          fi
+      - name: Collect diagnostics
+        if: always()
+        run: |
+          mkdir -p android-results
+          cp emulator.log avds.txt fenix.sha256 fenix-signature.txt emulator-exit.txt android-results/ 2>/dev/null || true
+          # Host kernel log (OOM killer, segfaults) and the emulator process state at the end.
+          sudo dmesg -T 2>/dev/null | tail -300 > android-results/host-dmesg.txt || true
+          { date -u; pgrep -fa qemu-system-x86_64 || echo "no emulator process"; adb devices -l; free -m; uptime; } > android-results/host-state.txt 2>&1 || true
+          adb exec-out screencap -p > android-results/screen-final.png 2>/dev/null || true
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-results
+          path: android-results/
+          retention-days: 14
+          if-no-files-found: warn
+
+  # PBKDF2 result-cache investigation on Firefox desktop (owner request 2026-11-30): the same
+  # non-secret instrumentation as the Android probe, with a permanent unsigned install in a
+  # throwaway ESR profile so that a real browser restart can be measured. Informational.
+  desktop-kdf:
+    name: desktop-kdf (ubuntu, firefox esr)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      RESULTS_DIR: kdf-desktop-results
+      MOZ_HEADLESS: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Install Firefox ESR (official Mozilla downloads)
+        run: |
+          curl -fsSL -o firefox-esr.tar.xz "https://download.mozilla.org/?product=firefox-esr-latest-ssl&os=linux64&lang=en-US"
+          mkdir -p "$RUNNER_TEMP/firefox-esr" && tar -xJf firefox-esr.tar.xz -C "$RUNNER_TEMP/firefox-esr"
+          echo "FIREFOX_BIN=$RUNNER_TEMP/firefox-esr/firefox/firefox" >> "$GITHUB_ENV"
+          "$RUNNER_TEMP/firefox-esr/firefox/firefox" --version
+      - name: PBKDF2 cache investigation
+        run: node test/browser/kdf-cache-desktop.mjs
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kdf-desktop-results
+          path: kdf-desktop-results/
+          retention-days: 14
+          if-no-files-found: warn

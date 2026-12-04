@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CTA S0 – WebAuthn PRF (Test)</title>
+  <link rel="stylesheet" href="spike.css">
+  <script type="module" src="spike.js"></script>
+</head>
+<body>
+  <h1>CTA S0 – Biometrie-Machbarkeit (nur Test)</h1>
+  <p class="note">Wegwerf-Testerweiterung mit eigener ID und eigenem Speicher. Nur synthetische Daten; kein Zugriff auf CTA. RP-ID: <code id="rpId"></code></p>
+  <div class="steps">
+    <button id="env" type="button">1 · Umgebung prüfen</button>
+    <button id="perm" type="button">2 · Host-Berechtigung anfragen</button>
+    <button id="scope" type="button">3 · Umfangstests (ohne Biometrie)</button>
+    <button id="enroll" type="button">4 · Registrieren (Fingerabdruck)</button>
+    <button id="unlock" type="button">5 · Entsperren (Fingerabdruck)</button>
+    <button id="other" type="button">6 · Entsperren mit anderem Salt</button>
+    <button id="report" type="button">7 · Bericht kopieren</button>
+    <button id="reset" type="button" class="danger">Testdaten löschen</button>
+  </div>
+  <p id="status" role="status" aria-live="polite"></p>
+  <h2>Protokoll (ohne Geheimnisse)</h2>
+  <ol id="log"></ol>
+  <textarea id="out" rows="8" readonly aria-label="Bericht"></textarea>
+</body>
+</html>

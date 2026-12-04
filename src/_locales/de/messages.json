@@ -670,9 +670,6 @@
   "replaceCancelled": {
     "message": "Abgebrochen. Es wurde nichts geändert."
   },
-  "replaceNeedConfirm": {
-    "message": "Bitte bestätige ausdrücklich, dass deine aktuellen 2FA-Einträge ersetzt werden sollen. Es wurde nichts geändert."
-  },
   "replaceFailed": {
     "message": "Das Ersetzen ist fehlgeschlagen. Dein Tresor ist unverändert; du kannst es erneut versuchen."
   },
@@ -860,5 +857,336 @@
   },
   "previousAgeNote": {
     "message": "Hinweis: Dein vorheriger Tresorstand ist älter als 30 Tage. Du kannst ihn weiterhin wiederherstellen oder löschen, wenn du ihn nicht mehr benötigst."
+  },
+  "qrTitle": {
+    "message": "QR-Code importieren"
+  },
+  "qrIntro": {
+    "message": "Scanne den QR-Code des Dienstes, wähle einen Screenshot oder füge einen otpauth://-Link ein. Das Bild wird auf diesem Gerät gelesen und nicht gespeichert."
+  },
+  "qrScan": {
+    "message": "Foto mit der Kamera-App aufnehmen"
+  },
+  "qrPasteLabel": {
+    "message": "otpauth://-Link"
+  },
+  "qrRead": {
+    "message": "Link lesen"
+  },
+  "qrReading": {
+    "message": "QR-Code wird gelesen …"
+  },
+  "qrPreviewTitle": {
+    "message": "Vor dem Hinzufügen prüfen"
+  },
+  "qrIssuer": {
+    "message": "Anbieter"
+  },
+  "qrAccount": {
+    "message": "Konto"
+  },
+  "qrShowSecret": {
+    "message": "Schlüssel zeigen"
+  },
+  "qrHideSecret": {
+    "message": "Schlüssel verbergen"
+  },
+  "qrAdd": {
+    "message": "Konto hinzufügen"
+  },
+  "qrDiscarded": {
+    "message": "Verworfen. Es wurde nichts gespeichert."
+  },
+  "reason_qr_file": {
+    "message": "keine Datei ausgewählt"
+  },
+  "reason_qr_too_large": {
+    "message": "das Bild ist größer als 10 MB"
+  },
+  "reason_qr_not_image": {
+    "message": "die Datei ist kein lesbares Bild"
+  },
+  "reason_qr_none": {
+    "message": "im Bild wurde kein QR-Code gefunden"
+  },
+  "reason_qr_timeout": {
+    "message": "die Erkennung hat zu lange gedauert; schneide das Bild auf den QR-Code zu und versuche es erneut"
+  },
+  "reason_otpauth_format": {
+    "message": "kein gültiger otpauth://-Link"
+  },
+  "reason_otpauth_scheme": {
+    "message": "der QR-Code oder Text ist kein otpauth://-Link"
+  },
+  "reason_otpauth_migration": {
+    "message": "Exporte aus anderen Authenticator-Apps (otpauth-migration) werden noch nicht unterstützt"
+  },
+  "reason_otpauth_hotp": {
+    "message": "zählerbasierte Codes (HOTP) werden nicht unterstützt"
+  },
+  "reason_otpauth_secret": {
+    "message": "der Link enthält keinen gültigen geheimen Schlüssel"
+  },
+  "reason_otpauth_size": {
+    "message": "der Link ist zu lang"
+  },
+  "manualTitle": {
+    "message": "Konto manuell hinzufügen"
+  },
+  "previewName1": {
+    "message": "Beispiel-Mail 01"
+  },
+  "previewName2": {
+    "message": "Demo-Cloud 02"
+  },
+  "previewName3": {
+    "message": "Platzhalter-Hosting mit langem Namen 03"
+  },
+  "tabScanner": {
+    "message": "QR-Scanner"
+  },
+  "scanQr": {
+    "message": "QR-Code scannen"
+  },
+  "scanChooserTitle": {
+    "message": "QR-Code scannen"
+  },
+  "scanBack": {
+    "message": "Zurück zu den Codes"
+  },
+  "scanPreferredMethod": {
+    "message": "Bevorzugte Scan-Methode"
+  },
+  "scanMethodAuto": {
+    "message": "Automatisch (empfohlen)"
+  },
+  "scanMethodCamera": {
+    "message": "Kamera"
+  },
+  "scanMethodScreen": {
+    "message": "Bildschirmausschnitt"
+  },
+  "scanMethodImage": {
+    "message": "Bilddatei"
+  },
+  "scanMethodAsk": {
+    "message": "Immer fragen"
+  },
+  "scanMethodNote": {
+    "message": "Automatisch nutzt zuerst den Bildschirmausschnitt der aktuellen Seite. Ist eine Methode nicht verfügbar oder abgelehnt, wird die nächste angeboten."
+  },
+  "scanCameraTitle": {
+    "message": "Kamera"
+  },
+  "scanCameraLabel": {
+    "message": "Bevorzugte Kamera"
+  },
+  "scanCameraDefault": {
+    "message": "Standard (Rückkamera)"
+  },
+  "scanCameraNumbered": {
+    "message": "Kamera $NUM$",
+    "placeholders": {
+      "num": {
+        "content": "$1"
+      }
+    }
+  },
+  "scanCameraNote": {
+    "message": "Die Liste zeigt die Kameras, die der Browser freigibt. Namen erscheinen, nachdem die Kamera einmal erlaubt wurde."
+  },
+  "scanCapabilitiesTitle": {
+    "message": "Verfügbare Methoden"
+  },
+  "scanCapCamera": {
+    "message": "Live-Kamera"
+  },
+  "scanCapScreen": {
+    "message": "Bildschirmausschnitt"
+  },
+  "scanCapImage": {
+    "message": "Bild oder Screenshot"
+  },
+  "scanCapLink": {
+    "message": "otpauth://-Link"
+  },
+  "scanCapAvailable": {
+    "message": "verfügbar"
+  },
+  "scanCapUnknown": {
+    "message": "verfügbar (der Browser fragt nach der Erlaubnis)"
+  },
+  "scanCapUnavailable": {
+    "message": "auf diesem Gerät oder Browser nicht verfügbar"
+  },
+  "scanCapDenied": {
+    "message": "Erlaubnis verweigert"
+  },
+  "scanCapRestricted": {
+    "message": "hier nicht möglich"
+  },
+  "scanCapFailed": {
+    "message": "konnte nicht geöffnet werden"
+  },
+  "scanCapScreenPopup": {
+    "message": "verfügbar über den CTA-Knopf auf der Seite mit dem QR-Code"
+  },
+  "scanRetryCamera": {
+    "message": "Kamera erneut versuchen"
+  },
+  "scanScreenNote": {
+    "message": "Der Bildschirmausschnitt erfasst nur den sichtbaren Teil des aktuellen Browser-Tabs, wenn du ihn im CTA-Popup wählst. Er zeichnet nie deinen Bildschirm oder andere Apps auf."
+  },
+  "scanBehaviorTitle": {
+    "message": "Verhalten"
+  },
+  "scanCloseCapture": {
+    "message": "Erfassungsansicht nach dem Import schließen"
+  },
+  "scanVibrate": {
+    "message": "Kurz vibrieren, wenn ein QR-Code erkannt wurde"
+  },
+  "scanUseCamera": {
+    "message": "Kamera verwenden"
+  },
+  "scanUseCameraSub": {
+    "message": "QR-Code direkt erkennen"
+  },
+  "scanUseScreen": {
+    "message": "Bildschirmausschnitt erfassen"
+  },
+  "scanUseScreenSub": {
+    "message": "QR-Code auf der aktuellen Webseite auswählen"
+  },
+  "scanUseImage": {
+    "message": "Bild auswählen"
+  },
+  "scanUseImageSub": {
+    "message": "Screenshot oder Bilddatei importieren"
+  },
+  "scanUseLink": {
+    "message": "Link einfügen"
+  },
+  "scanUseLinkSub": {
+    "message": "otpauth://-Adresse verwenden"
+  },
+  "scanCaptureHint": {
+    "message": "Ziehe einen Rahmen um den ganzen QR-Code, mit etwas Rand. Escape bricht ab."
+  },
+  "scanCaptureReset": {
+    "message": "Ansicht zurücksetzen"
+  },
+  "scanCaptureHintTouch": {
+    "message": "1 Finger: ganzen QR-Code mit etwas Rand umrahmen. 2 Finger: verschieben, zoomen. Nur der sichtbare Seitenbereich ist aufgenommen."
+  },
+  "scanCaptureScan": {
+    "message": "Auswahl scannen"
+  },
+  "scanCaptureWhole": {
+    "message": "Ganze Aufnahme scannen"
+  },
+  "scanCaptureAlt": {
+    "message": "Aufnahme der Webseite"
+  },
+  "scanCaptureCancelled": {
+    "message": "Bildschirmausschnitt abgebrochen. Es wurde nichts gespeichert."
+  },
+  "scanNoQrInSelection": {
+    "message": "In der Auswahl wurde kein QR-Code gefunden. Ziehe den Rahmen um den ganzen Code, mit etwas Rand, oder scanne die ganze Aufnahme."
+  },
+  "scanCameraStarting": {
+    "message": "Kamera wird geöffnet …"
+  },
+  "scanCameraLooking": {
+    "message": "Halte den QR-Code vor die Kamera."
+  },
+  "scanCameraCancelled": {
+    "message": "Kamera geschlossen. Es wurde nichts gespeichert."
+  },
+  "scanCameraDenied": {
+    "message": "Der Kamerazugriff wurde verweigert. Wähle stattdessen ein Bild oder füge einen Link ein, oder erlaube die Kamera und versuche es im Reiter „QR-Scanner“ erneut."
+  },
+  "scanCameraDeniedRetry": {
+    "message": "Der Kamerazugriff wurde früher verweigert. Nutze „Kamera erneut versuchen“ im Reiter „QR-Scanner“ oder wähle ein Bild."
+  },
+  "scanCameraUnavailable": {
+    "message": "Es wurde keine nutzbare Kamera gefunden. Wähle stattdessen ein Bild oder füge einen Link ein."
+  },
+  "scanCameraFailed": {
+    "message": "Die Kamera konnte nicht geöffnet werden. Wähle stattdessen ein Bild oder füge einen Link ein."
+  },
+  "scanUnlockFirst": {
+    "message": "Entsperre den Tresor, um den QR-Import abzuschließen."
+  },
+  "scanPickImage": {
+    "message": "Wähle das Bild mit dem QR-Code."
+  },
+  "scanScreenFromPopup": {
+    "message": "Öffne die Webseite mit dem QR-Code, klicke auf den CTA-Knopf und wähle „Bildschirmausschnitt erfassen“."
+  },
+  "reason_screen_unavailable": {
+    "message": "dieser Browser bietet keinen Bildschirmausschnitt an"
+  },
+  "reason_screen_restricted": {
+    "message": "diese Seite kann nicht erfasst werden (Browser- oder Store-Seiten oder keine Berechtigung für diesen Tab)"
+  },
+  "reason_scan_expired": {
+    "message": "das Scan-Ergebnis ist abgelaufen; starte den Scan erneut"
+  },
+  "reason_screen_expired": {
+    "message": "der Bildschirmausschnitt ist abgelaufen; starte den Scan erneut"
+  },
+  "scanCapBlocked": {
+    "message": "von diesem Browser für Erweiterungen gesperrt (Foto mit der Kamera-App verwenden)"
+  },
+  "scanCameraBlocked": {
+    "message": "Dieser Browser erlaubt Erweiterungen keine Live-Kamera. Nimm stattdessen ein Foto mit der Kamera-App auf."
+  },
+  "scanPhotoTap": {
+    "message": "Tippe auf „Foto aufnehmen“ und fotografiere den QR-Code."
+  },
+  "scanUsePhoto": {
+    "message": "Foto aufnehmen"
+  },
+  "scanUsePhotoSub": {
+    "message": "Öffnet die Kamera-App (Firefox fragt zuerst: Kamera oder Medien)"
+  },
+  "scanPickCancelled": {
+    "message": "Kein Bild ausgewählt. Wähle erneut eine Methode."
+  },
+  "scanMethodAndroidNote": {
+    "message": "Unter Android zeigt „QR-Code scannen“ immer zuerst die Auswahl. So öffnet sich kein Kamera- oder Dateiwähler, bevor du eine Methode gewählt hast."
+  },
+  "reason_duplicate": {
+    "message": "dieses Konto ist bereits gespeichert (gleicher Schlüssel, Algorithmus, Stellen und Intervall); es wurde kein neuer Eintrag angelegt"
+  },
+  "qrDuplicate": {
+    "message": "Dieses Konto ist bereits gespeichert als „$NAME$“ (gleicher Schlüssel und gleiche Einstellungen). Es wird kein zweiter Eintrag angelegt; das gespeicherte Konto bleibt unverändert.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "scanCaptureReading": {
+    "message": "Auswahl wird gelesen …"
+  },
+  "scanScreenCapturing": {
+    "message": "Die Webseite wird erneut erfasst …"
+  },
+  "scanScreenNoSource": {
+    "message": "Für einen Bildschirmausschnitt CTA auf der Webseite mit dem QR-Code öffnen: Menü (⋮) → Erweiterungen → CTA → „QR-Code scannen“ → „Bildschirmausschnitt erfassen“."
+  },
+  "scanScreenSourceLost": {
+    "message": "Die Webseite kann nicht erneut erfasst werden (sie wurde geändert oder geschlossen). Öffne CTA dort wieder über das Menü."
+  },
+  "scanBackToPage": {
+    "message": "Zur Webseite wechseln"
+  },
+  "scanCapScreenRecapture": {
+    "message": "erfasst erneut die Webseite, auf der du CTA geöffnet hast"
+  },
+  "qrDuplicateTitle": {
+    "message": "Bereits gespeichert."
   }
 }

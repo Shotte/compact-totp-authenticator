@@ -670,9 +670,6 @@
   "replaceCancelled": {
     "message": "Cancelled. Nothing was changed."
   },
-  "replaceNeedConfirm": {
-    "message": "Please confirm explicitly that your current 2FA entries should be replaced. Nothing was changed."
-  },
   "replaceFailed": {
     "message": "The replacement failed. Your vault is unchanged; you can try again."
   },
@@ -860,5 +857,336 @@
   },
   "previousAgeNote": {
     "message": "Note: Your previous vault state is more than 30 days old. You can still restore or delete it if you no longer need it."
+  },
+  "qrTitle": {
+    "message": "Import QR code"
+  },
+  "qrIntro": {
+    "message": "Scan the QR code a service shows, choose a screenshot, or paste an otpauth:// link. The image is decoded on this device and not stored."
+  },
+  "qrScan": {
+    "message": "Take a photo with the camera app"
+  },
+  "qrPasteLabel": {
+    "message": "otpauth:// link"
+  },
+  "qrRead": {
+    "message": "Read link"
+  },
+  "qrReading": {
+    "message": "Reading the QR code…"
+  },
+  "qrPreviewTitle": {
+    "message": "Check before adding"
+  },
+  "qrIssuer": {
+    "message": "Issuer"
+  },
+  "qrAccount": {
+    "message": "Account"
+  },
+  "qrShowSecret": {
+    "message": "Show key"
+  },
+  "qrHideSecret": {
+    "message": "Hide key"
+  },
+  "qrAdd": {
+    "message": "Add account"
+  },
+  "qrDiscarded": {
+    "message": "Discarded. Nothing was saved."
+  },
+  "reason_qr_file": {
+    "message": "no file selected"
+  },
+  "reason_qr_too_large": {
+    "message": "the image is larger than 10 MB"
+  },
+  "reason_qr_not_image": {
+    "message": "the file is not a readable image"
+  },
+  "reason_qr_none": {
+    "message": "no QR code found in the image"
+  },
+  "reason_qr_timeout": {
+    "message": "recognition took too long; crop the picture to the QR code and try again"
+  },
+  "reason_otpauth_format": {
+    "message": "not a valid otpauth:// link"
+  },
+  "reason_otpauth_scheme": {
+    "message": "the QR code or text is not an otpauth:// link"
+  },
+  "reason_otpauth_migration": {
+    "message": "exports from other authenticator apps (otpauth-migration) are not supported yet"
+  },
+  "reason_otpauth_hotp": {
+    "message": "counter-based codes (HOTP) are not supported"
+  },
+  "reason_otpauth_secret": {
+    "message": "the link has no valid secret key"
+  },
+  "reason_otpauth_size": {
+    "message": "the link is too long"
+  },
+  "manualTitle": {
+    "message": "Add account manually"
+  },
+  "previewName1": {
+    "message": "Example Mail 01"
+  },
+  "previewName2": {
+    "message": "Demo Cloud 02"
+  },
+  "previewName3": {
+    "message": "Placeholder Hosting with a long name 03"
+  },
+  "tabScanner": {
+    "message": "QR Scanner"
+  },
+  "scanQr": {
+    "message": "Scan QR code"
+  },
+  "scanChooserTitle": {
+    "message": "Scan QR code"
+  },
+  "scanBack": {
+    "message": "Back to the codes"
+  },
+  "scanPreferredMethod": {
+    "message": "Preferred scanning method"
+  },
+  "scanMethodAuto": {
+    "message": "Automatic (recommended)"
+  },
+  "scanMethodCamera": {
+    "message": "Camera"
+  },
+  "scanMethodScreen": {
+    "message": "Screen capture"
+  },
+  "scanMethodImage": {
+    "message": "Image file"
+  },
+  "scanMethodAsk": {
+    "message": "Always ask"
+  },
+  "scanMethodNote": {
+    "message": "Automatic uses the screen capture of the current page first. If a method is unavailable or refused, the next one is offered."
+  },
+  "scanCameraTitle": {
+    "message": "Camera"
+  },
+  "scanCameraLabel": {
+    "message": "Preferred camera"
+  },
+  "scanCameraDefault": {
+    "message": "Default (rear camera)"
+  },
+  "scanCameraNumbered": {
+    "message": "Camera $NUM$",
+    "placeholders": {
+      "num": {
+        "content": "$1"
+      }
+    }
+  },
+  "scanCameraNote": {
+    "message": "The list shows the cameras the browser allows. Names appear after the camera has been allowed once."
+  },
+  "scanCapabilitiesTitle": {
+    "message": "Available methods"
+  },
+  "scanCapCamera": {
+    "message": "Live camera"
+  },
+  "scanCapScreen": {
+    "message": "Screen capture"
+  },
+  "scanCapImage": {
+    "message": "Image or screenshot"
+  },
+  "scanCapLink": {
+    "message": "otpauth:// link"
+  },
+  "scanCapAvailable": {
+    "message": "available"
+  },
+  "scanCapUnknown": {
+    "message": "available (the browser asks for permission)"
+  },
+  "scanCapUnavailable": {
+    "message": "not available on this device or browser"
+  },
+  "scanCapDenied": {
+    "message": "permission refused"
+  },
+  "scanCapRestricted": {
+    "message": "not possible here"
+  },
+  "scanCapFailed": {
+    "message": "could not be opened"
+  },
+  "scanCapScreenPopup": {
+    "message": "available from the CTA button on the page with the QR code"
+  },
+  "scanRetryCamera": {
+    "message": "Try the camera again"
+  },
+  "scanScreenNote": {
+    "message": "Screen capture takes only the visible part of the current browser tab when you choose it in the CTA popup. It never records your screen or other apps."
+  },
+  "scanBehaviorTitle": {
+    "message": "Behaviour"
+  },
+  "scanCloseCapture": {
+    "message": "Close the capture view after the import"
+  },
+  "scanVibrate": {
+    "message": "Vibrate briefly when a QR code is recognised"
+  },
+  "scanUseCamera": {
+    "message": "Use the camera"
+  },
+  "scanUseCameraSub": {
+    "message": "Recognise the QR code directly"
+  },
+  "scanUseScreen": {
+    "message": "Capture a screen region"
+  },
+  "scanUseScreenSub": {
+    "message": "Select the QR code on the current web page"
+  },
+  "scanUseImage": {
+    "message": "Choose an image"
+  },
+  "scanUseImageSub": {
+    "message": "Import a screenshot or image file"
+  },
+  "scanUseLink": {
+    "message": "Paste a link"
+  },
+  "scanUseLinkSub": {
+    "message": "Use an otpauth:// address"
+  },
+  "scanCaptureHint": {
+    "message": "Draw a rectangle around the whole QR code, with a little margin. Escape cancels."
+  },
+  "scanCaptureReset": {
+    "message": "Reset view"
+  },
+  "scanCaptureHintTouch": {
+    "message": "1 finger: frame the whole QR code with some margin. 2 fingers: move, zoom. Only the visible part of the page is captured."
+  },
+  "scanCaptureScan": {
+    "message": "Scan selection"
+  },
+  "scanCaptureWhole": {
+    "message": "Scan whole capture"
+  },
+  "scanCaptureAlt": {
+    "message": "Capture of the web page"
+  },
+  "scanCaptureCancelled": {
+    "message": "Screen capture cancelled. Nothing was saved."
+  },
+  "scanNoQrInSelection": {
+    "message": "No QR code found in the selection. Frame the whole code with a little margin, or scan the whole capture."
+  },
+  "scanCameraStarting": {
+    "message": "Opening the camera…"
+  },
+  "scanCameraLooking": {
+    "message": "Hold the QR code in front of the camera."
+  },
+  "scanCameraCancelled": {
+    "message": "Camera closed. Nothing was saved."
+  },
+  "scanCameraDenied": {
+    "message": "Camera access was refused. Choose an image or paste a link instead, or allow the camera and try again in the QR Scanner tab."
+  },
+  "scanCameraDeniedRetry": {
+    "message": "Camera access was refused earlier. Use “Try the camera again” in the QR Scanner tab, or choose an image."
+  },
+  "scanCameraUnavailable": {
+    "message": "No usable camera was found. Choose an image or paste a link instead."
+  },
+  "scanCameraFailed": {
+    "message": "The camera could not be opened. Choose an image or paste a link instead."
+  },
+  "scanUnlockFirst": {
+    "message": "Unlock the vault to finish the QR import."
+  },
+  "scanPickImage": {
+    "message": "Choose the image with the QR code."
+  },
+  "scanScreenFromPopup": {
+    "message": "Open the web page with the QR code, click the CTA button and choose “Capture a screen region”."
+  },
+  "reason_screen_unavailable": {
+    "message": "this browser does not offer screen capture"
+  },
+  "reason_screen_restricted": {
+    "message": "this page cannot be captured (browser or store pages, or no permission for this tab)"
+  },
+  "reason_scan_expired": {
+    "message": "the scan result has expired; start the scan again"
+  },
+  "reason_screen_expired": {
+    "message": "the screen capture has expired; start the scan again"
+  },
+  "scanCapBlocked": {
+    "message": "blocked by this browser for extensions (use the camera app photo)"
+  },
+  "scanCameraBlocked": {
+    "message": "This browser does not allow extensions to use the live camera. Take a photo with the camera app instead."
+  },
+  "scanPhotoTap": {
+    "message": "Tap “Take a photo” and photograph the QR code."
+  },
+  "scanUsePhoto": {
+    "message": "Take a photo"
+  },
+  "scanUsePhotoSub": {
+    "message": "Opens the camera app (Firefox first asks: camera or media)"
+  },
+  "scanPickCancelled": {
+    "message": "No picture selected. Choose a method again."
+  },
+  "scanMethodAndroidNote": {
+    "message": "On Android, “Scan QR code” always shows the choice first, so no camera or file picker opens before you pick a method."
+  },
+  "reason_duplicate": {
+    "message": "this account is already stored (same key, algorithm, digits and period); no new entry was added"
+  },
+  "qrDuplicate": {
+    "message": "This account is already stored as “$NAME$” (same key and settings). No second entry will be added; the stored account stays unchanged.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "scanCaptureReading": {
+    "message": "Reading the selection…"
+  },
+  "scanScreenCapturing": {
+    "message": "Capturing the web page again…"
+  },
+  "scanScreenNoSource": {
+    "message": "For a screen region, open CTA on the web page with the QR code: menu (⋮) → Extensions → CTA → “Scan QR code” → “Capture a screen region”."
+  },
+  "scanScreenSourceLost": {
+    "message": "The web page cannot be captured again (it changed or was closed). Open CTA there again from the menu."
+  },
+  "scanBackToPage": {
+    "message": "Go to the web page"
+  },
+  "scanCapScreenRecapture": {
+    "message": "captures the web page you opened CTA on again"
+  },
+  "qrDuplicateTitle": {
+    "message": "Already stored."
   }
 }

@@ -3,6 +3,8 @@
 import { createService } from "./lib/service.js";
 import { loadSettings } from "./lib/settings.js";
 import { session } from "./platform/index.js";
+import { MAX_URI_LENGTH } from "./lib/otpauth.js";
+import { createScanSources } from "./lib/scan-source.js";
 
 const service = createService({
   session,
@@ -45,9 +47,60 @@ browser.permissions.onAdded.addListener((p) => {
   if (p.permissions?.includes("idle")) { watchIdle(); configureIdle(); }
 });
 
+// QR scan from the screen (1.1, docs/QR-SCAN-1.1.md): the popup asks for a capture of the
+// visible area of the current tab (activeTab grant of the user's popup gesture; no new
+// permission). The image stays only in this variable, expires after 60 s and is handed out
+// once to the options page, which shows the selection; nothing is stored or logged.
+let pendingCapture = null, captureTimer = null;
+const CAPTURE_TTL_MS = 60_000;
+function dropCapture() { pendingCapture = null; clearTimeout(captureTimer); captureTimer = null; }
+async function scanCapture() {
+  if (typeof browser.tabs?.captureVisibleTab !== "function") return { ok: false, error: "invalid", reason: "screen-unavailable" };
+  const [tab] = await browser.tabs.query({ active: true, lastFocusedWindow: true });
+  if (!tab) return { ok: false, error: "invalid", reason: "screen-restricted" };
+  let dataUrl;
+  try { dataUrl = await browser.tabs.captureVisibleTab(tab.windowId, { format: "png" }); }
+  catch { return { ok: false, error: "invalid", reason: "screen-restricted" }; } // browser pages, store pages, missing grant
+  if (typeof dataUrl !== "string" || !dataUrl.startsWith("data:image/png;base64,")) return { ok: false, error: "invalid", reason: "screen-restricted" };
+  dropCapture();
+  pendingCapture = dataUrl;
+  captureTimer = setTimeout(dropCapture, CAPTURE_TTL_MS);
+  const page = await browser.tabs.create({ url: browser.runtime.getURL("options/options.html#scan=screen"), index: tab.index + 1, windowId: tab.windowId });
+  await rememberSource(page, tab);
+  return { ok: true, result: { opened: true } };
+}
+// Android (device test 1.0.0.4): another screen region from the options page, only of the web page
+// the options page was opened from while it still shows the same address (lib/scan-source.js).
+const sources = createScanSources({ tabs: browser.tabs, store: browser.storage.session });
+const rememberSource = (page, tab) => sources.remember(page, tab);
+// Android: the popup picked and decoded an image itself (the overlay keeps the file, device test
+// 2026-12-01) and hands over only the otpauth link, under the same one-time 60 s rule; the options
+// page shows the masked preview and the explicit confirmation. Validated again there.
+async function scanHold(text) {
+  if (typeof text !== "string" || !text || text.length > MAX_URI_LENGTH) return { ok: false, error: "invalid", reason: "otpauth-format" };
+  const [tab] = await browser.tabs.query({ active: true, lastFocusedWindow: true });
+  dropCapture();
+  pendingCapture = { text };
+  captureTimer = setTimeout(dropCapture, CAPTURE_TTL_MS);
+  const page = await browser.tabs.create({ url: browser.runtime.getURL("options/options.html#scan=held"), ...(tab ? { index: tab.index + 1, windowId: tab.windowId } : {}) });
+  await rememberSource(page, tab);
+  return { ok: true, result: { opened: true } };
+}
+function scanTake(kind) {
+  const held = pendingCapture;
+  dropCapture(); // one-time
+  if (!held) return { ok: false, error: "invalid", reason: kind === "held" ? "scan-expired" : "screen-expired" };
+  return { ok: true, result: typeof held === "string" ? { image: held } : { text: held.text } };
+}
+
 const OWN_ORIGIN = browser.runtime.getURL("");
 browser.runtime.onMessage.addListener((msg, sender) => {
   // Only our own extension pages; no content scripts, no external senders.
   if (sender.id !== browser.runtime.id || !sender.url?.startsWith(OWN_ORIGIN)) return undefined;
+  if (msg?.cmd === "scanCapture") return scanCapture();
+  if (msg?.cmd === "scanTake") return Promise.resolve(scanTake(msg.kind));
+  if (msg?.cmd === "scanHold") return scanHold(msg.text);
+  if (msg?.cmd === "scanRecapture") return sender.tab?.id ? sources.recapture(sender.tab.id) : Promise.resolve({ ok: false, error: "invalid", reason: "screen-no-source" });
+  if (msg?.cmd === "scanShowSource") return sender.tab?.id ? sources.show(sender.tab.id) : Promise.resolve({ ok: false, error: "invalid", reason: "screen-no-source" });
   return service.handle(msg);
 });

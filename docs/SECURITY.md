@@ -381,7 +381,7 @@ exactly one working password and intact data.
 | PBKDF2 base key | Web Crypto, non-extractable | inside one `deriveKey` call |
 | Vault key (`CryptoKey`) | `storage.session` (memory), non-extractable | until lock, expiry, password change or browser exit; never in page realms (static test) |
 | Decrypted payload | background, per operation | transient JS objects |
-| PBKDF2 output cached by NSS | Firefox's crypto library, process memory | measured: byte-identical input returns in 0–1 ms after lock and expiry, so the material outlives the session until the browser process exits (11.7); never persisted; a browser restart clears it |
+| PBKDF2 output cached by NSS | Firefox's crypto library, process memory | measured: byte-identical input returns in 0–1 ms after lock and expiry, so the material outlives the session until the browser process exits (11.7); never persisted. Observed: after a browser restart the new process serves nothing from it (the first derivation costs the full time). This is a statement about cache invalidation, not about memory sanitization: whether the old process memory is overwritten is not known and not claimed |
 
 Nothing password-derived is persisted except the encrypted vault (verified by scanning
 `storage.local`/`storage.session` for passwords and synthetic secrets).
@@ -461,6 +461,21 @@ Firefox implements Web Crypto PBKDF2 on NSS softoken, which matches the measurem
   running browser process, which is out of scope (§2).
 - **No correction possible or needed in CTA.** Web Crypto offers no way to clear the NSS
   cache.
+
+**Re-check on Firefox for Android and Firefox ESR (1.1-B3, 2026-11-30/12-01):**
+
+`docs/evidence/1.1-b3/UNLOCK-TIMING.md` repeats the measurements with non-secret instrumentation. A wrapper on the background's `deriveKey`/`deriveBits` is attached over the remote debugging protocol, test only.
+
+- **Firefox for Android 160.0.1** (Android 14 emulator):
+  - one PBKDF2-SHA-256 with 600,000 iterations per attempt;
+  - a vault sealed outside the browser took 626 ms on its first unlock and 10 ms on the second;
+  - a direct repeat took 0 ms.
+- **Firefox ESR 153.8.0 with a real restart and a permanent install:**
+  - the same pattern;
+  - the first unlock after the restart took the full time;
+  - no entry was evicted after 32 other derivations or after 60 s.
+
+The assessment above is unchanged. Owner decision of 2026-12-01: document the behaviour and change nothing in the crypto, the salt handling or the vault format. The investigation is closed unless new evidence appears.
 
 ### 11.8 Storage atomicity (C2 review)
 

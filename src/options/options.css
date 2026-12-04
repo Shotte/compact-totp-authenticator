@@ -102,3 +102,88 @@ legend { padding: 0; margin-bottom: 6px; }
 [role="tab"][aria-selected="true"] { background: var(--bg); color: var(--fg); border-color: var(--line); border-bottom: 1px solid var(--bg); font-weight: 600; }
 [role="tab"]:focus-visible { outline: 2px solid var(--fg); outline-offset: -2px; }
 [role="tabpanel"]:focus-visible { outline: 2px solid var(--fg); outline-offset: 4px; border-radius: 4px; }
+
+/* 1.1-B3: Android touch layout. Scoped to :root[data-platform="android"] (set by options.js),
+   so the desktop page keeps its exact layout. Touch targets at least 48 CSS px (Material/Acorn). */
+:root[data-platform="android"] body { font-size: 16px; }
+:root[data-platform="android"] main { padding: 12px 16px 32px; }
+:root[data-platform="android"] :is(button, input:not([type="checkbox"], [type="radio"], [type="range"]), select, summary, [role="tab"]) {
+  min-height: 48px; box-sizing: border-box;
+}
+/* summary keeps display: list-item (its disclosure marker); padding gives the touch height. */
+:root[data-platform="android"] summary { padding: 12px 0; }
+:root[data-platform="android"] td.actions button { min-width: 48px; }
+:root[data-platform="android"] .actions { gap: 12px; }
+:root[data-platform="android"] .actions button { flex: 1 1 10em; }
+:root[data-platform="android"] [role="tablist"] { flex-wrap: nowrap; overflow-x: auto; }
+:root[data-platform="android"] [role="tab"] { flex: 1 0 auto; }
+:root[data-platform="android"] .check input, :root[data-platform="android"] .radios input { width: 24px; height: 24px; }
+
+/* QR import (Android only; the section is hidden on desktop). */
+.qr-uri { display: grid; gap: 4px; margin: 10px 0 0; }
+.qr-uri input { width: 100%; box-sizing: border-box; min-width: 0; }
+.qr-fields { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 12px 0; }
+.qr-fields dt { color: var(--muted); }
+.qr-fields dd { margin: 0; overflow-wrap: anywhere; }
+.mono { font-family: monospace; font-variant-numeric: tabular-nums; }
+
+/* Android entry groups (QR import open, manual entry collapsed): the heading is the summary. */
+.entry-group > summary { cursor: pointer; }
+.entry-group > summary h2 { display: inline; margin: 0; }
+.entry-group { margin: 16px 0; }
+:root[data-platform="android"] #manualGroup #formTitle:not([data-mode="edit"]) { display: none; }
+/* Android account table: each account is a block with the name (and website) on full width and
+   the four 48 px buttons in one line below, so long names wrap at words and rows stay compact.
+   The column headers stay available to screen readers. */
+:root[data-platform="android"] #accounts thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+:root[data-platform="android"] #accounts tr { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; padding: 8px 0; border-bottom: 1px solid var(--line); }
+:root[data-platform="android"] #accounts td { border: 0; padding: 0 6px; }
+:root[data-platform="android"] #accounts td.name { flex: 1 1 100%; overflow-wrap: break-word; }
+:root[data-platform="android"] #accounts td.site { flex: 1 1 100%; }
+:root[data-platform="android"] #accounts td.site:empty, :root[data-platform="android"] #accounts td.type { display: none; }
+:root[data-platform="android"] #accounts td.actions { flex: 1 1 100%; width: auto; text-align: left; white-space: nowrap; }
+:root[data-platform="android"] #accounts td.actions button:first-child { margin-left: 0; }
+
+/* 1.1: unified QR scan choices, live camera dialog and the screen-region overlay. */
+.scan-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 8px; margin: 10px 0; }
+.scan-choice { display: grid; grid-template-columns: 20px 1fr; column-gap: 10px; row-gap: 2px; align-items: start; text-align: left; padding: 10px 12px; border-radius: 8px; background: var(--bg); }
+.scan-choice[hidden], .actions[hidden] { display: none; }
+.scan-choice svg { grid-row: 1 / span 3; width: 18px; height: 18px; margin-top: 2px; }
+.scan-title { font-weight: 600; }
+.scan-sub, .scan-state { color: var(--muted); font-size: .9em; }
+.scan-state:empty { display: none; }
+#liveDialog { width: min(36rem, calc(100vw - 32px)); }
+#liveVideo { width: 100%; max-height: 60vh; background: #000; border-radius: 6px; }
+#captureOverlay { position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; background: rgb(0 0 0 / .85); }
+#captureOverlay[hidden] { display: none; }
+.capture-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; background: var(--bg); color: var(--fg); }
+#captureHint { flex: 1 1 16rem; }
+#captureStage { position: relative; flex: 1; overflow: auto; touch-action: none; } /* gestures move the capture, never the page */
+#captureView { position: relative; transform-origin: 0 0; }
+#captureImage { display: block; max-width: 100%; cursor: crosshair; user-select: none; touch-action: none; }
+#captureSelection { position: absolute; border: 2px solid #3fb950; background: rgb(63 185 80 / .15); pointer-events: none; }
+#captureHintTouch { display: none; }
+/* "Already stored" in the QR preview (owner 2026-12-03): a restrained amber information box with an
+   icon and a title, so the meaning never rests on color alone. Theme tokens only: --current is the
+   amber accent with at least 4.5:1 text contrast for --fg in every theme (lib/appearance.js). */
+#qrDuplicate:not([hidden]) { display: flex; gap: 10px; align-items: flex-start; margin: 8px 0 12px; padding: 10px 12px;
+  color: var(--fg); background: var(--current); border: 1px solid color-mix(in srgb, var(--fg) 30%, var(--current));
+  border-radius: 6px; line-height: 1.4; }
+#qrDuplicate svg { flex: none; width: 20px; height: 20px; margin-top: 1px; }
+#captureStatus { flex: 1 1 100%; margin: 0; font-weight: 600; }
+#captureStatus:empty { display: none; }
+#captureStatus[data-kind="error"] { color: var(--err); }
+/* Android (device test 1.0.0.3, G-6a): the capture was taller than the space below the toolbar and
+   a touch drag selects (touch-action: none), so its lower part could not be reached. Now the
+   capture starts fitted to the free area (scan-screen.js), below a compact toolbar; two fingers
+   pan and zoom it, one finger selects. */
+:root[data-platform="android"] #captureHint { display: none; }
+:root[data-platform="android"] #captureHintTouch { display: block; flex: 1 1 100%; font-size: .8rem; line-height: 1.25; }
+:root[data-platform="android"] .capture-bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 6px 8px; }
+:root[data-platform="android"] .capture-bar span { grid-column: 1 / -1; }
+:root[data-platform="android"] .capture-bar button { min-height: 44px; padding: 4px 6px; font-size: .875rem; line-height: 1.2; overflow-wrap: anywhere; }
+:root[data-platform="android"] #captureStage { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; min-height: 0; overflow: hidden; padding: 4px; }
+:root[data-platform="android"] #captureOverlay { touch-action: none; }
+#captureReset { position: absolute; top: 8px; right: 8px; z-index: 1; min-height: 44px; padding: 4px 12px; }
+#captureReset[hidden] { display: none; }
+:root[data-platform="android"] .scan-choice { min-height: 56px; }

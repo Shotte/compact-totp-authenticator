@@ -64,6 +64,21 @@ test("no chrome.* namespace in shared or platform code (browser.* from Chrome 14
   }
 });
 
+test("android-test target: own add-on ID and name, gecko_android, otherwise the Firefox package", async () => {
+  const { androidTestManifest, ANDROID_TEST_ID, ANDROID_MIN_VERSION, ANDROID_TEST_BUILD } = await import("../scripts/build-targets.mjs");
+  const src = JSON.parse(readFileSync(join(root, "src/manifest.json"), "utf8"));
+  const m = androidTestManifest(src);
+  assert.equal(m.browser_specific_settings.gecko.id, ANDROID_TEST_ID);
+  assert.notEqual(ANDROID_TEST_ID, src.browser_specific_settings.gecko.id, "never the production ID");
+  assert.equal(m.browser_specific_settings.gecko_android.strict_min_version, ANDROID_MIN_VERSION);
+  assert.match(m.name, /Android-Test/);
+  assert.equal(m.version, `${src.version}.${ANDROID_TEST_BUILD}`, "distinct test version");
+  assert.ok(ANDROID_TEST_BUILD >= 5, "1.0.0, 1.0.0.2, 1.0.0.3 and 1.0.0.4 are already signed for the test ID");
+  assert.equal(src.version, "1.0.0", "production version unchanged");
+  assert.deepEqual(m.permissions, src.permissions, "no extra permissions");
+  assert.equal(src.browser_specific_settings.gecko.id, "{f587432b-b553-483e-b08d-4feac6378113}", "src/ unchanged");
+});
+
 test("chromium package audit: the build passes; Firefox-only or unsafe changes fail", async () => {
   const { cpSync, writeFileSync } = await import("node:fs");
   const out = mkdtempSync(join(tmpdir(), "cta-audit-"));

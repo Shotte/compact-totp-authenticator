@@ -7,12 +7,13 @@ import { join } from "node:path";
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // profile: reuse an existing profile directory (restart tests); otherwise a fresh one.
-export async function launchFirefox({ firefox, prefs, port = 9334, profile }) {
+// args: extra command-line arguments (e.g. --start-debugger-server for an investigation script).
+export async function launchFirefox({ firefox, prefs, port = 9334, profile, args = [] }) {
   profile ??= mkdtempSync(join(tmpdir(), "cta-browser-"));
   writeFileSync(join(profile, "user.js"), Object.entries(prefs)
     .map(([k, v]) => `user_pref(${JSON.stringify(k)}, ${JSON.stringify(v)});`).join("\n"));
   const proc = spawn(firefox, ["-profile", profile, "-no-remote", "-new-instance",
-    `--remote-debugging-port=${port}`], { stdio: "ignore",
+    `--remote-debugging-port=${port}`, ...args], { stdio: "ignore",
     // Test harness only: allows BiDi to evaluate scripts in moz-extension:// pages of
     // this throwaway profile. It does not change extension privileges.
     env: { ...process.env, MOZ_REMOTE_ALLOW_SYSTEM_ACCESS: "1", MOZ_CRASHREPORTER_DISABLE: "1" } });

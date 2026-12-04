@@ -53,7 +53,7 @@ test("update keeps the secret unless a new one is given (write-only)", () => {
 
 test("delete and move", () => {
   let list = acc.addAccount(base, { name: "B", secret: S2 }, "b");
-  list = acc.addAccount(list, { name: "C", secret: S2 }, "c");
+  list = acc.addAccount(list, { name: "C", secret: syntheticSecret(3) }, "c"); // its own key: a duplicate is refused
   assert.deepEqual(acc.moveAccount(list, "c", 0).map((a) => a.id), ["c", "a", "b"]);
   assert.deepEqual(acc.moveAccount(list, "a", 2).map((a) => a.id), ["b", "c", "a"]);
   assert.deepEqual(acc.deleteAccount(list, "b").map((a) => a.id), ["a", "c"]);
@@ -81,4 +81,21 @@ test("site matching by hostname incl. subdomains", () => {
   assert.equal(t("", "https://example.com"), false);
   assert.equal(t("example.com", null), false);
   assert.equal(t("example.com", "about:blank"), false);
+});
+
+// Device test 1.0.0.4: the same code scanned and added twice became two entries.
+test("duplicates: the effective TOTP configuration decides, never the name; existing entries are untouched", () => {
+  const spaced = S1.toLowerCase().replace(/(.{4})/g, "$1 ").trim(); // the same key, typed differently
+  assert.throws(() => acc.addAccount(base, { name: "Alpha again", secret: spaced }, "b"), { reason: "duplicate" });
+  assert.throws(() => acc.addAccount(base, { name: "Other name", secret: S1, algorithm: "SHA-1", digits: 6, period: 30 }, "b"), { reason: "duplicate" }, "explicit defaults are the same configuration");
+  assert.equal(acc.findDuplicate(base, { secret: spaced })?.id, "a");
+  // Distinct configurations stay possible: other digits, period or algorithm, or another key with the same name.
+  for (const other of [{ digits: 8 }, { period: 60 }, { algorithm: "SHA-256" }]) assert.equal(acc.addAccount(base, { name: "Alpha", secret: S1, ...other }, "b").length, 2, JSON.stringify(other));
+  assert.equal(acc.addAccount(base, { name: "Alpha", secret: S2 }, "b").length, 2, "same provider name, other key");
+  assert.equal(acc.findDuplicate(base, { secret: "not base32 !" }), null);
+  assert.equal(acc.findDuplicate(base, null), null);
+  // Already stored duplicates (older versions) are neither merged nor removed.
+  const old = [...base, { ...base[0], id: "z", name: "Alpha copy" }];
+  assert.throws(() => acc.addAccount(old, { name: "Third", secret: S1 }, "c"), { reason: "duplicate" });
+  assert.equal(acc.updateAccount(old, "z", { name: "Renamed copy" }).length, 2);
 });

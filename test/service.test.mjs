@@ -322,3 +322,26 @@ test("shared secret policy at the message boundary: short secrets stored with a 
   assert.deepEqual(u.warnings, []);
   assert.deepEqual(ok(await env.call("addAccount", { revision: u.revision, account: { name: "Long", secret: SECRETS[4] } })).warnings, []);
 });
+
+// Device test 1.0.0.4: scanning the same account again added a second entry. The check runs at the
+// persistence boundary for every creation path; repeated and simultaneous submissions add one entry.
+test("addAccount refuses a duplicate configuration; findAccount names it without a secret; rapid clicks add one entry", async () => {
+  const env = await ready(1);
+  const again = await env.call("addAccount", { revision: env.revision, account: { name: "Same key, new name", secret: SECRETS[0].toLowerCase() } });
+  assert.equal(err(again), "invalid:duplicate");
+  assert.equal(ok(await env.call("listAccounts")).accounts.length, 1, "nothing written");
+  const found = ok(await env.call("findAccount", { account: { secret: SECRETS[0], algorithm: "SHA-1", digits: 6, period: 30 } }));
+  assert.deepEqual(found, { name: "Account 1" });
+  assert.deepEqual(leaks(found), []);
+  assert.deepEqual(ok(await env.call("findAccount", { account: { secret: SECRETS[0], digits: 8 } })), { name: null }, "another configuration");
+  assert.equal(err(await env.call("findAccount", { account: { secret: 5 } })), "invalid:secret-format");
+  // Two "Add account" clicks with the same revision at once: one is written, the other refused.
+  const account = { name: "Scanned", secret: SECRETS[1] };
+  const both = await Promise.all([env.call("addAccount", { revision: env.revision, account }), env.call("addAccount", { revision: env.revision, account })]);
+  assert.equal(both.filter((r) => r.ok).length, 1, JSON.stringify(both.map((r) => r.ok ? "ok" : r.reason ?? r.error)));
+  const list = ok(await env.call("listAccounts")).accounts;
+  assert.equal(list.filter((a) => a.name === "Scanned").length, 1);
+  // The second click later, with the new revision: still refused as a duplicate.
+  assert.equal(err(await env.call("addAccount", { revision: ok(await env.call("listAccounts")).revision, account })), "invalid:duplicate");
+  assert.deepEqual(leaks(both.filter((r) => !r.ok)), []);
+});

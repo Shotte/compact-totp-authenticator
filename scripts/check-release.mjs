@@ -6,6 +6,7 @@
 // checks (gecko ID, data_collection_permissions, SVG icons) are replaced by Chromium ones; the
 // permission, file, license and content checks are the same for both targets.
 import { readFileSync, readdirSync, statSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { join, relative, resolve, dirname, extname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -63,7 +64,17 @@ check("localized name and description", m.name === "__MSG_extName__" && m.descri
 
 // Files (Chromium does not accept SVG icons; its package carries PNGs instead)
 const allowed = new Set([".js", ".html", ".css", ".json", target === "firefox" ? ".svg" : ".png"]);
-const odd = files.filter((f) => f !== "LICENSE" && !allowed.has(extname(f)));
+// Vendored third-party files: exactly these, byte for byte (docs/THIRD-PARTY.md); both targets.
+const VENDOR = {
+  "vendor/zxing/zxing.min.js": "3ede94153fb0c5b67a12d7adff6decd827c2b22714fdc6faecf27a8f20937ea6",
+  "vendor/zxing/LICENSE": "849b3ff4527ff587eecc78736b5685bbba7a44b071f3b944da914e832292f6c0",
+  "vendor/zxing/LICENSE-ts-custom-error": "659b010fe62ce794cf25e1e36c2d739db17ea10a159f9a46ba2293e1f26d31c7",
+};
+const vendorFiles = files.filter((f) => f.startsWith("vendor/"));
+const sha256 = (f) => createHash("sha256").update(readFileSync(join(dir, f))).digest("hex");
+const vendorBad = vendorFiles.filter((f) => VENDOR[f] !== sha256(f));
+check("vendored files are exactly the pinned third-party files", vendorBad.length === 0, vendorBad.join(", "));
+const odd = files.filter((f) => f !== "LICENSE" && !(f in VENDOR) && !allowed.has(extname(f)));
 check(`only extension files (js, html, css, json, ${target === "firefox" ? "svg" : "png"}, LICENSE)`, odd.length === 0, odd.join(", "));
 const devPaths = files.filter((f) => /(^|\/)(test|tests|fixtures|spikes|helpers|node_modules)\/|\.test\.|\.map$|(^|\/)\./.test(f));
 check("no test, fixture, source-map or hidden files", devPaths.length === 0, devPaths.join(", "));
@@ -73,7 +84,12 @@ check("MIT license with both copyright notices", /MIT License/.test(text("LICENS
 // Content
 const code = files.filter((f) => /\.(js|html|css|json)$/.test(f)).map((f) => [f, text(f)]);
 const hits = (re) => code.filter(([, s]) => re.test(s)).map(([f]) => f);
-check("no console or debugger statements", hits(/\bconsole\.|\bdebugger\b/).length === 0, hits(/\bconsole\.|\bdebugger\b/).join(", "));
+// The pinned ZXing bundle logs only in classes CTA does not use (video reader, MultiFormatReader,
+// RSS reader, encoder); it is checked by hash and audited (THIRD-PARTY.md), so "no console"
+// applies to CTA's own code only. Every other
+// content check, "no debugger" included, applies to the vendored files as well.
+const ownHits = (re) => code.filter(([f, s]) => !(f in VENDOR) && re.test(s)).map(([f]) => f);
+check("no console or debugger statements", ownHits(/\bconsole\./).length === 0 && hits(/\bdebugger\b/).length === 0, [...ownHits(/\bconsole\./), ...hits(/\bdebugger\b/)].join(", "));
 check("no eval or new Function", hits(/\beval\(|new Function\(/).length === 0);
 // Remote loading or network calls (a URL used only for hostname matching is not one).
 const REMOTE = /(src|href)\s*=\s*["']https?:|url\(\s*["']?https?:|import\s[^;]*from\s*["']https?:|import\(\s*["']https?:|\bfetch\(|XMLHttpRequest|new WebSocket\(|sendBeacon\(/;

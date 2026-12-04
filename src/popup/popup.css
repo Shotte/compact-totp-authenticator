@@ -36,3 +36,23 @@ footer {
 #locked .note { margin: 10px 0 0; color: var(--muted); line-height: 1.35; }
 #locked .note:empty { display: none; }
 #openOptions { margin-top: 10px; }
+
+/* 1.1: unified QR scan chooser (owner concept: four cards with title and subline). */
+#scanChooser { padding: 10px 12px 12px; font-size: 13px; font-family: system-ui, sans-serif; }
+#scanChooser .title { margin: 0 0 8px; font-size: 15px; font-weight: 600; }
+.scan-choices { display: grid; gap: 6px; }
+.scan-choice {
+  display: grid; gap: 2px; text-align: left; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--bg); color: var(--fg); font: inherit; cursor: pointer;
+}
+.scan-choice[hidden] { display: none; }
+.scan-choice:disabled { opacity: .5; }
+.scan-choice:hover, .scan-choice:focus-visible { background: var(--hover); }
+.scan-choice:focus-visible { outline: 2px solid var(--fg); outline-offset: 1px; }
+.scan-title { font-weight: 600; }
+.scan-sub, .scan-state { color: var(--muted); font-size: 12px; }
+.scan-state:empty { display: none; }
+.scan-choice[data-skipped="denied"], .scan-choice[data-skipped="unavailable"], .scan-choice[data-skipped="restricted"] { opacity: .7; }
+#scanMsg:empty { display: none; }
+#scanMsg { margin: 8px 0 0; }
+#scanBack { margin-top: 10px; width: 100%; height: 28px; border: 1px solid var(--line); border-radius: 4px; background: var(--hover); color: var(--fg); font: inherit; cursor: pointer; }

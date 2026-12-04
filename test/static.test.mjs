@@ -32,7 +32,9 @@ test("manifest: MV3, approved ID, minimal permissions, no remote surface", () =>
 
 test("no logging, no dynamic code, no HTML injection, no remote URLs", () => {
   for (const [f, src] of stripped) {
-    assert.doesNotMatch(src, /\bconsole\./, `${f}: console`);
+    // The pinned ZXing bundle logs only in classes CTA does not use (video reader, MultiFormatReader,
+    // RSS reader, encoder); QRCodeReader does not log. Hash-pinned and audited (THIRD-PARTY.md).
+    if (f !== "vendor/zxing/zxing.min.js") assert.doesNotMatch(src, /\bconsole\./, `${f}: console`);
     assert.doesNotMatch(src, /\beval\(|new Function\(|innerHTML|outerHTML|insertAdjacentHTML|document\.write/, `${f}: dynamic code/HTML`);
     assert.doesNotMatch(src, /\bfetch\(|XMLHttpRequest|WebSocket|sendBeacon/, `${f}: network`);
     const urls = (src.match(/https?:\/\/[^\s"'`<>)]+/g) ?? [])
@@ -98,6 +100,42 @@ test("locales: identical keys, every referenced key exists", () => {
   }
   used.add("extName").add("extDescription");
   for (const k of used) assert.ok(k in en, `missing locale key ${k}`);
+});
+
+// Localization rule (DEVELOPMENT.md): every key in en is referenced somewhere in the shipped code.
+// Error reasons are built dynamically (errorText: reason_<code with - as _>), so a reason key
+// counts as used when its code appears as a string literal.
+test("locales: no unused keys", () => {
+  const en = json("_locales/en/messages.json");
+  const all = stripped.filter(([f]) => !f.startsWith("vendor/")).map(([, src]) => src).join("\n") + JSON.stringify(json("manifest.json"));
+  const lit = (x) => all.includes(`"${x}"`) || all.includes(`'${x}'`);
+  const used = (k) => k.startsWith("reason_") ? lit(k.slice(7).replace(/_/g, "-"))
+    : lit(k) || new RegExp(`[:;"]${k}[;"]`).test(all) || all.includes(`__MSG_${k}__`);
+  const unused = Object.keys(en).filter((k) => !used(k));
+  assert.deepEqual(unused, [], "unused locale keys (remove them or reference them)");
+});
+
+// Localization rule: no hardcoded user-facing text in the pages. Technical tokens (algorithm
+// names, digits, example placeholders, arrows) are allowed.
+test("locales: no hardcoded user-facing text in HTML or page scripts", () => {
+  const ALLOWED = new Set(["SHA-1", "SHA-256", "SHA-512", "6", "7", "8", "example.com", "otpauth://totp/…", "↑", "↓", "Compact TOTP Authenticator"]);
+  const offenders = [];
+  const fixed = (lit) => /[A-Za-z]{3,}/.test(lit.replace(/\$\{[^}]*\}/g, "")); // only the literal parts of a template count
+  for (const [f, src] of code.filter(([name]) => name.endsWith(".html"))) {
+    const html = src.replace(/<!--[\s\S]*?-->/g, "").replace(/<(script|style|svg|template)\b[\s\S]*?<\/(script|style|svg|template)>/g, "");
+    for (const m of html.matchAll(/>([^<>]+)</g)) {
+      const text = m[1].trim();
+      if (text && /[A-Za-zÄÖÜäöüß]/.test(text) && !ALLOWED.has(text)) offenders.push(`${f}: text "${text.slice(0, 40)}"`);
+    }
+    for (const m of html.matchAll(/\s(title|aria-label|placeholder|alt)="([^"]*)"/g)) {
+      if (/[A-Za-z]/.test(m[2]) && !ALLOWED.has(m[2])) offenders.push(`${f}: ${m[1]}="${m[2].slice(0, 40)}"`);
+    }
+  }
+  for (const [f, src] of stripped.filter(([name]) => /^(popup|options|scan)\/.*\.js$/.test(name))) {
+    for (const m of src.matchAll(/\.(textContent|title|placeholder)\s*=\s*(["'`])([^"'`]*[A-Za-z]{3,}[^"'`]*)\2/g)) if (fixed(m[3])) offenders.push(`${f}: .${m[1]} = "${m[3].slice(0, 40)}"`);
+    for (const m of src.matchAll(/setAttribute\("(aria-label|title|placeholder|alt)",\s*(["'`])([^"'`]*[A-Za-z]{3,}[^"'`]*)\2/g)) if (fixed(m[3])) offenders.push(`${f}: ${m[1]} "${m[3].slice(0, 40)}"`);
+  }
+  assert.deepEqual(offenders, [], "hardcoded user-facing text (use data-i18n / t())");
 });
 
 test("licensing: the package ships the root MIT LICENSE unchanged", () => {
