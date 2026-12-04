@@ -1,0 +1,650 @@
+{
+  "startedAt": "2026-11-30T16:55:47.460Z",
+  "environment": {
+    "kind": "test-vm",
+    "label": "test VM, dedicated non-admin account via SSH (session 0, no interactive desktop)",
+    "isolated": true,
+    "note": "dedicated non-administrative test account; no shared desktop; supplementary compatibility evidence, not a required CI gate"
+  },
+  "suite": "chromium-functional",
+  "checks": [
+    {
+      "id": "B6-1",
+      "name": "fresh install: not initialized, setup shown, sensitive commands rejected",
+      "verdict": "PASS",
+      "details": {
+        "status": {
+          "initialized": false,
+          "unlocked": false,
+          "startedAt": 1796057748943
+        },
+        "setupShown": true
+      }
+    },
+    {
+      "id": "C2-1",
+      "name": "setup via UI: vault created and unlocked, inputs cleared (Chromium: length rules are the shared code, unit-tested)",
+      "verdict": "PASS",
+      "details": {
+        "unlocked": true,
+        "cleared": true,
+        "status": {
+          "initialized": true,
+          "unlocked": true,
+          "startedAt": 1796057748943
+        }
+      }
+    },
+    {
+      "id": "B4-1",
+      "name": "accounts (partial): create via the options UI; edit and delete; a stale revision is rejected",
+      "verdict": "PASS",
+      "details": {
+        "created": true,
+        "stale": "conflict",
+        "remaining": 0
+      }
+    },
+    {
+      "id": "B3-real-1",
+      "name": "real toolbar popup: 25 accounts, 25 px rows, within the Chromium popup limit of 800 × 600",
+      "verdict": "PASS",
+      "details": {
+        "rows": 25,
+        "heights": [
+          25
+        ],
+        "width": 270,
+        "height": 591,
+        "inner": [
+          270,
+          591
+        ]
+      }
+    },
+    {
+      "id": "B3-real-3",
+      "name": "real popup: list scrolls to the last account; footer stays visible",
+      "verdict": "PASS",
+      "details": {
+        "lastVisible": true,
+        "footerVisible": true
+      }
+    },
+    {
+      "id": "B3-copy",
+      "name": "click copies (writeText resolved), indicator shown and reset",
+      "verdict": "PASS",
+      "details": {
+        "copied": true,
+        "announce": "Code kopiert",
+        "reset": true
+      }
+    },
+    {
+      "id": "B3-real-4",
+      "name": "real popup click-to-copy: trusted click (DevTools Input, browser-synthesized; not an OS mouse), the clipboard holds exactly the shown code",
+      "verdict": "PASS",
+      "details": {
+        "expected": "328416",
+        "clipboard": "328416"
+      }
+    },
+    {
+      "id": "B8-4",
+      "name": "keyboard only: first Tab lands on a row (list not a tab stop), Tab walks the rows, Enter copies the focused row, focus visible",
+      "verdict": "PASS",
+      "details": {
+        "first": {
+          "inRow": true,
+          "index": 0,
+          "listIsStop": false
+        },
+        "second": 1,
+        "copied": true,
+        "focusVisible": true
+      }
+    },
+    {
+      "id": "B7-light/dark",
+      "name": "appearance: explicit light and dark themes in the real popup",
+      "verdict": "PASS",
+      "details": {
+        "light": "rgb(255, 255, 255)",
+        "dark": "rgb(28, 27, 34)"
+      }
+    },
+    {
+      "id": "B7-auto",
+      "name": "theme auto follows live prefers-color-scheme changes",
+      "verdict": "PASS",
+      "details": {
+        "autoDark": "rgb(28, 27, 34)",
+        "autoLight": "rgb(255, 255, 255)"
+      }
+    },
+    {
+      "id": "B6-2",
+      "name": "no secrets in responses, DOM or storage; the session key exists only as a memory marker (Chromium adapter)",
+      "verdict": "PASS",
+      "details": {
+        "leaks": 0,
+        "sessionHasMarker": true
+      }
+    },
+    {
+      "id": "C2-2",
+      "name": "popup unlock: a wrong password is rejected, storage.local byte-identical; the correct password shows codes",
+      "verdict": "PASS",
+      "details": {
+        "refused": true,
+        "unchanged": true,
+        "shown": true
+      }
+    },
+    {
+      "id": "B6-3",
+      "name": "lock wipes the key; popup shows the locked view",
+      "verdict": "PASS",
+      "details": {
+        "lockedView": true,
+        "session": "{}",
+        "getCodes": "locked"
+      }
+    },
+    {
+      "id": "C4-1",
+      "name": "encrypted export via the options UI: file downloaded, decrypts outside the browser to identical accounts (all algorithms, digits, periods, Unicode, order); no secrets left in the page",
+      "verdict": "PASS",
+      "details": {
+        "file": "cta-export-2026-11-30.json",
+        "message": {
+          "text": "Verschlüsselter Export erstellt (18 2FA-Einträge) und an Firefox zum Speichern übergeben. Prüfe in den Firefox-Downloads, ob die Datei gespeichert wurde; wenn du den Speichern-Dialog abgebrochen hast, wurde keine Datei gespeichert.",
+          "kind": "ok",
+          "area": "exportStatus"
+        },
+        "accounts": 18,
+        "domLeaks": 0
+      }
+    },
+    {
+      "id": "C4-2",
+      "name": "export with a wrong master password fails with an error and creates no file",
+      "verdict": "PASS",
+      "details": {
+        "message": {
+          "text": "Ungültige Eingabe: das aktuelle Passwort ist falsch",
+          "kind": "error",
+          "area": "exportStatus"
+        },
+        "files": []
+      }
+    },
+    {
+      "id": "R-1",
+      "name": "replace a populated vault via the UI (#25 V2): check with both passwords, preview, confirm; the backup state is restored and the previous vault kept",
+      "verdict": "PASS",
+      "details": {
+        "preview": true,
+        "summary": "Aktuell 1 Einträge · Sicherung 18 Einträge · in beiden 0.",
+        "dialog": true,
+        "message": {
+          "text": "Tresor ersetzt: Er enthält jetzt die 18 2FA-Einträge der Sicherung. Dein bisheriger Stand mit 1 Einträgen ist verschlüsselt aufbewahrt und lässt sich unten unter „Vorheriger Tresorstand“ zurückholen.",
+          "kind": "ok",
+          "area": "restoreStatus"
+        },
+        "count": 18,
+        "previous": {
+          "exists": true,
+          "replacedAt": 1796057759456,
+          "count": 1
+        }
+      }
+    },
+    {
+      "id": "C5-1",
+      "name": "import via the options UI (legacy totp.json): preview, master password, apply appends the importable rows; nothing overwritten",
+      "verdict": "PASS",
+      "details": {
+        "previewed": true,
+        "message": {
+          "text": "6 2FA-Einträge importiert, 5 übersprungen (Gründe in der Liste darunter). Lösche die unverschlüsselte Datei jetzt: Sie enthält deine geheimen Schlüssel im Klartext.",
+          "kind": "ok",
+          "area": "importStatus"
+        },
+        "before": 18,
+        "after": 24
+      }
+    },
+    {
+      "id": "R-3",
+      "name": "pending replacement and a service-worker stop (Chromium): locked, the token no longer applies after a new unlock, nothing written, no pending state left",
+      "verdict": "PASS",
+      "details": {
+        "pendingBefore": true,
+        "apply": "locked",
+        "storageUnchanged": true,
+        "sessionAfterStop": "{}",
+        "reapplyAfterUnlock": "conflict"
+      }
+    },
+    {
+      "id": "C5-5",
+      "name": "pending import and a service-worker stop (Chromium): locked, nothing imported; after a new unlock the old preview is refused and a new preview works",
+      "verdict": "PASS",
+      "details": {
+        "apply": "locked",
+        "storageUnchanged": true,
+        "reapplyAfterUnlock": "conflict",
+        "countBefore": 24,
+        "countAfter": 24,
+        "newPreview": true
+      }
+    },
+    {
+      "id": "C4-5",
+      "name": "restore refused into a non-empty vault; a modified encrypted export fails authentication; nothing written; the intact file restores into the empty vault (messages)",
+      "verdict": "PASS",
+      "details": {
+        "intoNonEmpty": "vault-not-empty",
+        "tampered": "import-decrypt",
+        "unchanged": true,
+        "restored": true
+      }
+    },
+    {
+      "id": "C4-7",
+      "name": "plaintext export only after confirmation, complete and versioned (cta-plain v1); a lossy totp.json (SHA-256/512, 7-8 digits, other periods) is refused (messages; the file dialog is C4-8)",
+      "verdict": "PASS",
+      "details": {
+        "noConfirm": "confirmation",
+        "format": "cta-plain",
+        "version": 1,
+        "count": 18,
+        "lossy": "legacy-incompatible"
+      }
+    },
+    {
+      "id": "C5-2",
+      "name": "cancel after the preview: nothing written; the cancelled preview can no longer be applied (messages)",
+      "verdict": "PASS",
+      "details": {
+        "applyAfterCancel": "conflict"
+      }
+    },
+    {
+      "id": "C5-3",
+      "name": "vault changed between preview and apply: conflict, nothing imported, a new preview is required (messages)",
+      "verdict": "PASS",
+      "details": {
+        "apply": "conflict"
+      }
+    },
+    {
+      "id": "C5-4",
+      "name": "import needs the fresh master password (wrong password: error, nothing written; missing password: current-password); after a lock the cached preview is gone and cannot be applied (messages)",
+      "verdict": "PASS",
+      "details": {
+        "wrong": "invalid",
+        "unchanged": true,
+        "missing": "current-password",
+        "staleAfterLock": "conflict"
+      }
+    },
+    {
+      "id": "C2-4",
+      "name": "password change locks at once; the old password is dead; the new password unlocks; changing back works (messages)",
+      "verdict": "PASS",
+      "details": {
+        "change": true,
+        "lockedAfter": "locked",
+        "oldPassword": "invalid",
+        "newPassword": true
+      }
+    },
+    {
+      "id": "B3-real-4a",
+      "name": "real popup: script click without user activation is refused (error indicator)",
+      "verdict": "PLATFORM_DIFFERENCE",
+      "details": {
+        "why": "Chromium lets a focused extension popup write to the clipboard without user activation (observed with reset permissions); Firefox refuses. Only CTA's own popup code can trigger it"
+      }
+    },
+    {
+      "id": "B8-2",
+      "name": "keyboard focus shows a visible outline without layout shift",
+      "verdict": "PASS",
+      "details": {
+        "isRow": true,
+        "focusVisible": true,
+        "outline": "solid 2px",
+        "offset": "-2px",
+        "boxBefore": [
+          260,
+          25
+        ],
+        "boxAfter": [
+          260,
+          25
+        ]
+      }
+    },
+    {
+      "id": "B3-1",
+      "name": "popup layout with 1 account(s)",
+      "verdict": "PASS",
+      "details": {
+        "rows": 1,
+        "heights": [
+          25
+        ],
+        "overflowX": false,
+        "inner": [
+          270,
+          56
+        ]
+      }
+    },
+    {
+      "id": "B3-50",
+      "name": "popup layout with 50 account(s)",
+      "verdict": "PASS",
+      "details": {
+        "rows": 50,
+        "heights": [
+          25
+        ],
+        "overflowX": false,
+        "inner": [
+          270,
+          591
+        ]
+      }
+    },
+    {
+      "id": "B3-100",
+      "name": "popup layout with 100 account(s)",
+      "verdict": "PASS",
+      "details": {
+        "rows": 100,
+        "heights": [
+          25
+        ],
+        "overflowX": false,
+        "inner": [
+          270,
+          591
+        ]
+      }
+    },
+    {
+      "id": "T-1",
+      "name": "options tabs: opens on the entries tab; tablist/tab/tabpanel roles, aria-selected, aria-controls, aria-labelledby, roving tabindex; only the selected panel visible",
+      "verdict": "PASS",
+      "details": {
+        "list": "tablist",
+        "tabs": [
+          {
+            "id": "tab-entries",
+            "selected": "true",
+            "tabindex": 0,
+            "controls": "panel-entries",
+            "panelHidden": false,
+            "labelledby": "tab-entries"
+          },
+          {
+            "id": "tab-appearance",
+            "selected": "false",
+            "tabindex": -1,
+            "controls": "panel-appearance",
+            "panelHidden": true,
+            "labelledby": "tab-appearance"
+          },
+          {
+            "id": "tab-general",
+            "selected": "false",
+            "tabindex": -1,
+            "controls": "panel-general",
+            "panelHidden": true,
+            "labelledby": "tab-general"
+          }
+        ]
+      }
+    },
+    {
+      "id": "C6-2",
+      "name": "default shortcut Ctrl+Shift+2 registered for the popup (API level; Chromium reports it localized; real key press: owner manual check M-8)",
+      "verdict": "PASS",
+      "details": {
+        "action": {
+          "description": "",
+          "name": "_execute_action",
+          "shortcut": "STRG+UMSCHALTTASTE+2"
+        },
+        "normalized": "Ctrl+Shift+2"
+      }
+    },
+    {
+      "id": "C6-1",
+      "name": "toolbar button placed in the toolbar by default",
+      "verdict": "PLATFORM_DIFFERENCE",
+      "details": {
+        "why": "Chromium puts a new extension in the extensions (puzzle) menu; the user pins it. Firefox honours default_area navbar. Covered by the manual steps (pin once)"
+      }
+    },
+    {
+      "id": "B3-real-2",
+      "name": "active-site highlight after a real toolbar click (activeTab)",
+      "verdict": "NOT_TESTED",
+      "details": {
+        "why": "action.openPopup() does not grant activeTab, and the check needs a web page with a host; manual smoke test"
+      },
+      "cause": "infrastructure: not measurable (action.openPopup() does not grant activeTab, and the check needs a web page with a host; manual smoke test)"
+    },
+    {
+      "id": "C2-6",
+      "name": "after a hard kill and restart: locked, session storage empty, vault persists and unlocks",
+      "verdict": "PASS",
+      "details": {
+        "status": {
+          "initialized": true,
+          "unlocked": false,
+          "startedAt": 1796057777791
+        },
+        "session": "{}",
+        "unlocked": true,
+        "count": 100
+      }
+    },
+    {
+      "id": "C2-5",
+      "name": "damaged vault: recovery offered without writing; confirmation and the correct password required; previous revision restored (messages, same as the UI)",
+      "verdict": "PASS",
+      "details": {
+        "unlock": {
+          "ok": true,
+          "result": {
+            "unlocked": false,
+            "recoverable": true,
+            "damage": "decrypt",
+            "generationVerified": true
+          }
+        },
+        "noConfirm": "invalid",
+        "wrong": "invalid",
+        "restored": true,
+        "codes": true
+      }
+    },
+    {
+      "id": "C3-2",
+      "name": "auto-lock setting: shorter applies at once, longer does not extend without activity (session record in storage.session)",
+      "verdict": "PASS",
+      "details": {
+        "before": {
+          "timeoutMs": 900000
+        },
+        "shorter": {
+          "deadline": 60000
+        },
+        "longer": {
+          "timeoutMs": 60000
+        }
+      }
+    },
+    {
+      "id": "C3-3",
+      "name": "popup code refresh across a period boundary does not extend the session",
+      "verdict": "PASS",
+      "details": {
+        "attempt": 1,
+        "codesChanged": 3,
+        "deadlineUnchanged": true
+      }
+    },
+    {
+      "id": "C4-3",
+      "name": "lock during an export (session ends while PBKDF2 runs): nothing returned (messages; no file without a result)",
+      "verdict": "PASS",
+      "details": {
+        "races": [
+          {
+            "delay": 20,
+            "ok": false,
+            "error": "locked",
+            "hasResult": false,
+            "lockOk": true
+          },
+          {
+            "delay": 80,
+            "ok": false,
+            "error": "locked",
+            "hasResult": false,
+            "lockOk": true
+          },
+          {
+            "delay": 200,
+            "ok": false,
+            "error": "locked",
+            "hasResult": false,
+            "lockOk": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "C4-6",
+      "name": "empty vault and 1,000-account vault: export and restore round trip identical",
+      "verdict": "PASS",
+      "details": {
+        "emptyExport": 0,
+        "bigImported": 1000,
+        "bigImportMs": 472,
+        "bigFileBytes": 186322
+      }
+    },
+    {
+      "id": "C4-9",
+      "name": "restore (partial): needs the fresh master password; a locked session is refused; a file sealed outside the browser (Node) restores identically (messages; the lock race is C4-3)",
+      "verdict": "PASS",
+      "details": {
+        "missingMasterPassword": "current-password",
+        "locked": "locked"
+      }
+    },
+    {
+      "id": "C2-5b",
+      "name": "destroyed vault header: the right and a wrong password both report damage, no restore is possible, nothing written; restoring the original header unlocks again (messages)",
+      "verdict": "PASS",
+      "details": {
+        "right": "damaged",
+        "wrong": "damaged",
+        "restore": "restore",
+        "untouched": true
+      }
+    },
+    {
+      "id": "C2-7-400",
+      "name": "kill 400 ms into a write burst: vault opens (directly or via confirmed restore), data consistent",
+      "verdict": "PASS",
+      "details": {
+        "accountsBefore": 1000,
+        "accountsAfter": 1006,
+        "restoredFromBackup": false
+      }
+    },
+    {
+      "id": "C2-7-1200",
+      "name": "kill 1200 ms into a write burst: vault opens (directly or via confirmed restore), data consistent",
+      "verdict": "PASS",
+      "details": {
+        "accountsBefore": 1006,
+        "accountsAfter": 1022,
+        "restoredFromBackup": false
+      }
+    },
+    {
+      "id": "C2-8-350",
+      "name": "kill 350 ms into a password change: exactly one password opens the intact vault",
+      "verdict": "PASS",
+      "details": {
+        "oldPassword": true,
+        "newPassword": false,
+        "accounts": [
+          1022,
+          1022
+        ]
+      }
+    },
+    {
+      "id": "C6-3",
+      "name": "after all flows: no synthetic secret or password in storage.local or storage.session",
+      "verdict": "PASS",
+      "details": {
+        "found": 0
+      }
+    }
+  ],
+  "browser": "Edg/158.0.4370.45",
+  "finishedAt": "2026-11-30T16:56:52.193Z",
+  "gate": {
+    "pass": true,
+    "critical": [
+      "B6-1",
+      "B6-2",
+      "B6-3",
+      "C2-1",
+      "C2-2",
+      "C2-4",
+      "C2-5",
+      "C2-5b",
+      "C2-6",
+      "C2-7-400",
+      "C2-7-1200",
+      "C2-8-350",
+      "C3-2",
+      "C3-3",
+      "C4-1",
+      "C4-2",
+      "C4-3",
+      "C4-5",
+      "C4-6",
+      "C4-7",
+      "C4-9",
+      "R-1",
+      "R-3",
+      "C5-1",
+      "C5-2",
+      "C5-3",
+      "C5-4",
+      "C5-5",
+      "C6-3",
+      "B3-copy"
+    ],
+    "failures": [],
+    "errors": [],
+    "criticalNotTested": [],
+    "criticalMissing": [],
+    "rule": "FAIL, ERROR, or a critical check that is NOT_TESTED or missing fails the run"
+  }
+}

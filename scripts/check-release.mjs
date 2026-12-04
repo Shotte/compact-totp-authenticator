@@ -1,14 +1,21 @@
 // Release package audit (Phase D1). Checks an extension source directory (default: src/, or
 // the output of scripts/release-source.mjs) before building or signing. No network, no
 // dependencies. Exit code 1 on any failure; every check is printed.
-// Usage: node scripts/check-release.mjs [dir]
+// Usage: node scripts/check-release.mjs [dir] [--target firefox|chromium]
+// --target chromium (1.1-B2): the Chromium package from scripts/build-targets.mjs. Firefox-only
+// checks (gecko ID, data_collection_permissions, SVG icons) are replaced by Chromium ones; the
+// permission, file, license and content checks are the same for both targets.
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join, relative, resolve, dirname, extname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const dir = resolve(process.argv[2] ?? join(root, "src"));
+const args = process.argv.slice(2);
+const ti = args.indexOf("--target");
+const target = ti >= 0 ? args[ti + 1] : "firefox";
+if (!["firefox", "chromium"].includes(target)) { console.error(`unknown target ${target}`); process.exit(1); }
+const dir = resolve(args.find((a, i) => !a.startsWith("--") && args[i - 1] !== "--target") ?? join(root, "src"));
 export const EXT_ID = "{f587432b-b553-483e-b08d-4feac6378113}";
 const results = [];
 const check = (name, ok, detail = "") => { results.push({ name, ok }); console.log(`${ok ? "OK  " : "FAIL"}  ${name}${detail ? ` – ${detail}` : ""}`); };
@@ -26,11 +33,23 @@ const g = m.browser_specific_settings?.gecko ?? {};
 
 // Manifest
 check("manifest_version 3", m.manifest_version === 3);
-check("extension ID unchanged", g.id === EXT_ID, g.id);
 check("version is numeric major.minor.patch", /^\d+\.\d+\.\d+$/.test(m.version), m.version);
-check("strict_min_version 140.0 (data_collection_permissions needs 140)", g.strict_min_version === "140.0", g.strict_min_version);
-check("desktop only: no gecko_android (Android is not supported)", !("gecko_android" in (m.browser_specific_settings ?? {})));
-check("data_collection_permissions: required none", JSON.stringify(g.data_collection_permissions) === JSON.stringify({ required: ["none"] }));
+if (target === "firefox") {
+  check("extension ID unchanged", g.id === EXT_ID, g.id);
+  check("strict_min_version 140.0 (data_collection_permissions needs 140)", g.strict_min_version === "140.0", g.strict_min_version);
+  check("desktop only: no gecko_android (Android is not supported)", !("gecko_android" in (m.browser_specific_settings ?? {})));
+  check("data_collection_permissions: required none", JSON.stringify(g.data_collection_permissions) === JSON.stringify({ required: ["none"] }));
+} else {
+  const srcManifest = JSON.parse(readFileSync(join(root, "src/manifest.json"), "utf8"));
+  check("chromium: same version as src/manifest.json", m.version === srcManifest.version, `${m.version} / ${srcManifest.version}`);
+  check("chromium: minimum_chrome_version 148 (browser.* namespace)", m.minimum_chrome_version === "148", m.minimum_chrome_version);
+  check("chromium: no browser_specific_settings", !("browser_specific_settings" in m));
+  check("chromium: background is a module service worker", JSON.stringify(m.background) === JSON.stringify({ service_worker: "background.js", type: "module" }), JSON.stringify(m.background));
+  check("chromium: no update_url (store-managed updates)", !("update_url" in m));
+  const icons = [...Object.values(m.icons ?? {}), ...Object.values(m.action?.default_icon ?? {})];
+  check("chromium: every icon is an existing PNG", icons.length > 0 && icons.every((p) => p.endsWith(".png") && files.includes(p)), icons.join(", "));
+  check("chromium: no Firefox-only action keys", !("theme_icons" in (m.action ?? {})) && !("default_area" in (m.action ?? {})));
+}
 check("permissions exactly storage, alarms, activeTab", JSON.stringify(m.permissions) === JSON.stringify(["storage", "alarms", "activeTab"]), JSON.stringify(m.permissions));
 check("optional_permissions exactly idle", JSON.stringify(m.optional_permissions ?? []) === JSON.stringify(["idle"]));
 for (const k of ["host_permissions", "content_scripts", "web_accessible_resources", "externally_connectable", "content_security_policy"]) {
@@ -43,9 +62,9 @@ const major = Number(m.version.split(".")[0]);
 if (major >= 1) check("1.x: no update_url (AMO Listed, Mozilla-managed updates)", g.update_url === undefined, g.update_url ?? "absent");
 check("localized name and description", m.name === "__MSG_extName__" && m.description === "__MSG_extDescription__");
 
-// Files
-const allowed = new Set([".js", ".html", ".css", ".json", ".svg"]);
-// Vendored third-party files: exactly these, byte for byte (docs/THIRD-PARTY.md).
+// Files (Chromium does not accept SVG icons; its package carries PNGs instead)
+const allowed = new Set([".js", ".html", ".css", ".json", target === "firefox" ? ".svg" : ".png"]);
+// Vendored third-party files: exactly these, byte for byte (docs/THIRD-PARTY.md); both targets.
 const VENDOR = {
   "vendor/zxing/zxing.min.js": "3ede94153fb0c5b67a12d7adff6decd827c2b22714fdc6faecf27a8f20937ea6",
   "vendor/zxing/LICENSE": "849b3ff4527ff587eecc78736b5685bbba7a44b071f3b944da914e832292f6c0",
@@ -56,7 +75,7 @@ const sha256 = (f) => createHash("sha256").update(readFileSync(join(dir, f))).di
 const vendorBad = vendorFiles.filter((f) => VENDOR[f] !== sha256(f));
 check("vendored files are exactly the pinned third-party files", vendorBad.length === 0, vendorBad.join(", "));
 const odd = files.filter((f) => f !== "LICENSE" && !(f in VENDOR) && !allowed.has(extname(f)));
-check("only extension files (js, html, css, json, svg, LICENSE)", odd.length === 0, odd.join(", "));
+check(`only extension files (js, html, css, json, ${target === "firefox" ? "svg" : "png"}, LICENSE)`, odd.length === 0, odd.join(", "));
 const devPaths = files.filter((f) => /(^|\/)(test|tests|fixtures|spikes|helpers|node_modules)\/|\.test\.|\.map$|(^|\/)\./.test(f));
 check("no test, fixture, source-map or hidden files", devPaths.length === 0, devPaths.join(", "));
 check("LICENSE identical to the repository MIT license", files.includes("LICENSE") && text("LICENSE") === readFileSync(join(root, "LICENSE"), "utf8"));

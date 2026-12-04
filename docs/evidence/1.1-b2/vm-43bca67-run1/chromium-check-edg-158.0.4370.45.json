@@ -1,0 +1,204 @@
+{
+  "startedAt": "2026-11-30T16:35:43.962Z",
+  "environment": {
+    "kind": "test-vm",
+    "label": "test VM, dedicated non-admin account via SSH (session 0, no interactive desktop)",
+    "isolated": true,
+    "note": "dedicated non-administrative test account; no shared desktop; supplementary compatibility evidence, not a required CI gate"
+  },
+  "quick": false,
+  "transport": "pipe",
+  "checks": [
+    {
+      "id": "K0",
+      "name": "unlock in the real popup; storage.session holds only JSON metadata with a key marker",
+      "verdict": "PASS",
+      "details": {
+        "popup": "unlocked",
+        "session": "{\"session\":{\"deadline\":1796056846049,\"generation\":\"…\",\"id\":\"…\",\"key\":{\"$memKey\":\"d3da989b-539c-421e-a283-8cabba057bbd:2\"},\"lastActivity\":1796056546049,\"timeoutMs\":300000}}"
+      }
+    },
+    {
+      "id": "P1",
+      "name": "reopen after 20 s (auto-lock 5 min): still unlocked, no password",
+      "verdict": "PASS",
+      "details": {
+        "state": "unlocked"
+      }
+    },
+    {
+      "id": "P2",
+      "name": "reopen after 90 s idle (worker idle limit 30 s; keepalive): still unlocked",
+      "verdict": "PASS",
+      "details": {
+        "state": "unlocked",
+        "keepalive": {
+          "stats": {
+            "instance": "d3da989b-539c-421e-a283-8cabba057bbd",
+            "ticks": 5,
+            "starts": 2,
+            "stops": 1,
+            "lastTick": 1796056646054,
+            "running": true,
+            "deadline": 1796056957278,
+            "keysInMemory": 1
+          },
+          "jsHeapUsedMB": 1.3
+        }
+      }
+    },
+    {
+      "id": "P3",
+      "name": "manual lock in the popup: locked on reopen, keepalive stopped",
+      "verdict": "PASS",
+      "details": {
+        "state": "locked",
+        "keepalive": {
+          "stats": {
+            "instance": "d3da989b-539c-421e-a283-8cabba057bbd",
+            "ticks": 5,
+            "starts": 2,
+            "stops": 2,
+            "lastTick": 1796056646054,
+            "running": false,
+            "deadline": 0,
+            "keysInMemory": 0
+          },
+          "jsHeapUsedMB": 1.39
+        }
+      }
+    },
+    {
+      "id": "P4",
+      "name": "auto-lock 1 min: reopen after 70 s is locked; keepalive stopped at the deadline",
+      "verdict": "PASS",
+      "details": {
+        "state": "locked",
+        "keepalive": {
+          "stats": {
+            "instance": "d3da989b-539c-421e-a283-8cabba057bbd",
+            "ticks": 7,
+            "starts": 3,
+            "stops": 3,
+            "lastTick": 1796056699996,
+            "running": false,
+            "deadline": 0,
+            "keysInMemory": 0
+          },
+          "jsHeapUsedMB": 0.84
+        }
+      }
+    },
+    {
+      "id": "P5",
+      "name": "auto-lock 3 min: reopen at 150 s unlocked (keepalive), reopen 190 s after unlock locked",
+      "verdict": "PASS",
+      "details": {
+        "at150": "unlocked",
+        "at190": "locked",
+        "keepaliveAt150": {
+          "stats": {
+            "instance": "d3da989b-539c-421e-a283-8cabba057bbd",
+            "ticks": 14,
+            "starts": 4,
+            "stops": 3,
+            "lastTick": 1796056871693,
+            "running": true,
+            "deadline": 1796056911690,
+            "keysInMemory": 1
+          },
+          "jsHeapUsedMB": 0.96
+        }
+      }
+    },
+    {
+      "id": "P6",
+      "name": "forced worker termination: locked on reopen (stale metadata present before the restart)",
+      "verdict": "PASS",
+      "details": {
+        "state": "locked",
+        "staleMetadataBeforeRestart": true
+      }
+    },
+    {
+      "id": "P7",
+      "name": "stale/forged session metadata after a restart never unlocks",
+      "verdict": "PASS",
+      "details": {
+        "popup": "locked",
+        "getCodes": "locked"
+      }
+    },
+    {
+      "id": "P8",
+      "name": "unexpected worker shutdown (worker target closed): locked on reopen",
+      "verdict": "PASS",
+      "details": {
+        "closeTarget": true,
+        "state": "locked"
+      }
+    },
+    {
+      "id": "P10",
+      "name": "browser restart: locked, vault still initialized (unpacked extension loaded again)",
+      "verdict": "PASS",
+      "details": {
+        "state": "locked",
+        "status": {
+          "initialized": true,
+          "unlocked": false,
+          "startedAt": 1796057084006
+        }
+      }
+    },
+    {
+      "id": "P11",
+      "name": "after the restart: unlock in the popup works, codes shown",
+      "verdict": "PASS",
+      "details": {
+        "state": "unlocked"
+      }
+    },
+    {
+      "id": "K1",
+      "name": "cost of one keepalive call (runtime.getPlatformInfo, mean of 200, ms)",
+      "verdict": "INFO",
+      "details": {
+        "ms": 0.312,
+        "perHourAt20s": 180
+      }
+    },
+    {
+      "id": "P9",
+      "name": "extension reload: locked, vault still initialized",
+      "verdict": "NOT_TESTED",
+      "details": {
+        "why": "harness: the DevTools-loaded extension is blocked after reload (runtime.reload + Extensions.loadUnpacked (same path, same ID)); manual check"
+      },
+      "cause": "infrastructure: not measurable (harness: the DevTools-loaded extension is blocked after reload (runtime.reload + Extensions.loadUnpacked (same path, same ID)); manual check)"
+    }
+  ],
+  "browser": "Edg/158.0.4370.45",
+  "finishedAt": "2026-11-30T16:45:02.851Z",
+  "gate": {
+    "pass": true,
+    "critical": [
+      "K0",
+      "P1",
+      "P3",
+      "P6",
+      "P7",
+      "P8",
+      "P10",
+      "P11",
+      "P2",
+      "P4",
+      "P5"
+    ],
+    "failures": [],
+    "errors": [],
+    "criticalNotTested": [],
+    "criticalMissing": [],
+    "rule": "FAIL, ERROR, or a critical check that is NOT_TESTED or missing fails the run"
+  }
+}
