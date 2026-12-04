@@ -52,3 +52,135 @@ Wichtig: Wenn du das Master-Passwort vergisst, lassen sich deine Konten nur aus 
 
 Open Source (MIT). Basiert auf dem Bedienkonzept von Rayquaza01/authenticator (MIT); eigenständiges Projekt.
 ```
+
+## fr
+
+**Résumé :** Codes TOTP compacts et hors ligne : une ligne par compte, un clic pour copier. Chiffré, sans accès réseau, import QR.
+
+**Description :**
+
+```text
+Compact TOTP Authenticator affiche vos codes à usage unique (TOTP) dans une fenêtre très compacte : une ligne par compte, le nom à gauche, le code à droite. Un clic (ou un appui) copie le code.
+
+- Stockage chiffré (AES-256-GCM) protégé par votre mot de passe principal (PBKDF2-SHA-256, 600 000 itérations). La clé n'est conservée que tant que le coffre est déverrouillé.
+- Verrouillage automatique après un délai configurable et au redémarrage du navigateur.
+- Ajout de comptes à partir d'un code QR : capturez une zone de l'onglet actuel, choisissez une image, prenez une photo ou collez un lien otpauth://. Le décodage a lieu sur votre appareil ; vous confirmez un aperçu avant tout enregistrement. Les comptes déjà enregistrés ne sont pas ajoutés deux fois.
+- Aucun accès réseau, aucune collecte de données, aucune télémétrie.
+- SHA-1, SHA-256 et SHA-512, 6 à 8 chiffres, périodes personnalisées (RFC 6238).
+- Export chiffré et restauration avec aperçu ; l'état précédent est conservé sous forme de copie chiffrée.
+- Firefox (ordinateur et Android), Chrome et Edge. Huit langues, à choisir dans les paramètres.
+
+Important : si vous oubliez le mot de passe principal, vos comptes ne peuvent être restaurés qu'à partir d'un export effectué auparavant.
+
+Open source (MIT). Basé sur le concept d'interface de Rayquaza01/authenticator (MIT) ; projet indépendant.
+```
+
+## es
+
+**Resumen:** Códigos TOTP compactos y sin conexión: una fila por cuenta, clic para copiar. Cifrado, sin acceso a la red, importación QR.
+
+**Descripción:**
+
+```text
+Compact TOTP Authenticator muestra sus códigos de un solo uso (TOTP) en una ventana emergente muy compacta: una fila por cuenta, el nombre a la izquierda y el código a la derecha. Un clic (o un toque) copia el código.
+
+- Almacenamiento cifrado (AES-256-GCM) protegido por su contraseña maestra (PBKDF2-SHA-256, 600.000 iteraciones). La clave solo se conserva mientras la bóveda está desbloqueada.
+- Bloqueo automático tras un tiempo configurable y al reiniciar el navegador.
+- Añada cuentas desde un código QR: capture una zona de la pestaña actual, elija una imagen, haga una foto o pegue un enlace otpauth://. La descodificación se realiza en su dispositivo; usted confirma una vista previa antes de que se guarde nada. Las cuentas ya guardadas no se añaden dos veces.
+- Sin acceso a la red, sin recopilación de datos, sin telemetría.
+- SHA-1, SHA-256 y SHA-512, de 6 a 8 dígitos, intervalos personalizados (RFC 6238).
+- Exportación cifrada y restauración con vista previa; el estado anterior se conserva como copia cifrada.
+- Firefox (escritorio y Android), Chrome y Edge. Ocho idiomas, seleccionables en los ajustes.
+
+Importante: si olvida la contraseña maestra, sus cuentas solo podrán restaurarse a partir de una exportación hecha previamente.
+
+Código abierto (MIT). Basado en el concepto de interfaz de Rayquaza01/authenticator (MIT); proyecto independiente.
+```
+
+## it
+
+**Riepilogo:** Codici TOTP compatti e offline: una riga per account, clic per copiare. Crittografato, nessun accesso alla rete, import QR.
+
+**Descrizione:**
+
+```text
+Compact TOTP Authenticator mostra i codici monouso (TOTP) in un popup molto compatto: una riga per account, il nome a sinistra, il codice a destra. Un clic (o un tocco) copia il codice.
+
+- Archiviazione crittografata (AES-256-GCM) protetta dalla password principale (PBKDF2-SHA-256, 600.000 iterazioni). La chiave viene conservata solo finché la cassaforte è sbloccata.
+- Blocco automatico dopo un tempo configurabile e al riavvio del browser.
+- Aggiunta di account da un codice QR: catturare un'area della scheda corrente, scegliere un'immagine, scattare una foto o incollare un link otpauth://. La decodifica avviene sul dispositivo; prima di salvare qualsiasi cosa si conferma un'anteprima. Gli account già salvati non vengono aggiunti due volte.
+- Nessun accesso alla rete, nessuna raccolta di dati, nessuna telemetria.
+- SHA-1, SHA-256 e SHA-512, da 6 a 8 cifre, intervalli personalizzati (RFC 6238).
+- Esportazione crittografata e ripristino con anteprima; lo stato precedente resta disponibile come copia crittografata.
+- Firefox (desktop e Android), Chrome ed Edge. Otto lingue, selezionabili nelle impostazioni.
+
+Importante: se si dimentica la password principale, gli account possono essere ripristinati solo da un'esportazione creata in precedenza.
+
+Open source (MIT). Basato sul concetto di interfaccia di Rayquaza01/authenticator (MIT); progetto indipendente.
+```
+
+## pt-BR
+
+**Resumo:** Códigos TOTP compactos e offline: uma linha por conta, clique para copiar. Criptografado, sem acesso à rede, importação QR.
+
+**Descrição:**
+
+```text
+O Compact TOTP Authenticator mostra seus códigos de uso único (TOTP) em um pop-up muito compacto: uma linha por conta, o nome à esquerda e o código à direita. Um clique (ou toque) copia o código.
+
+- Armazenamento criptografado (AES-256-GCM) protegido pela sua senha mestra (PBKDF2-SHA-256, 600.000 iterações). A chave só é mantida enquanto o cofre estiver desbloqueado.
+- Bloqueio automático após um tempo configurável e ao reiniciar o navegador.
+- Adicione contas a partir de um código QR: capture uma área da aba atual, escolha uma imagem, tire uma foto ou cole um link otpauth://. A decodificação acontece no seu dispositivo; você confirma uma prévia antes que qualquer coisa seja salva. Contas já salvas não são adicionadas duas vezes.
+- Sem acesso à rede, sem coleta de dados, sem telemetria.
+- SHA-1, SHA-256 e SHA-512, 6 a 8 dígitos, períodos personalizados (RFC 6238).
+- Exportação criptografada e restauração com prévia; o estado anterior é mantido como cópia criptografada.
+- Firefox (desktop e Android), Chrome e Edge. Oito idiomas, selecionáveis nas configurações.
+
+Importante: se você esquecer a senha mestra, suas contas só poderão ser restauradas a partir de uma exportação feita anteriormente.
+
+Código aberto (MIT). Baseado no conceito de interface de Rayquaza01/authenticator (MIT); projeto independente.
+```
+
+## nl
+
+**Samenvatting:** Compacte offline TOTP-codes: één regel per account, klik om te kopiëren. Versleuteld, geen netwerktoegang, QR-import.
+
+**Beschrijving:**
+
+```text
+Compact TOTP Authenticator toont je eenmalige codes (TOTP) in een zeer compacte pop-up: één regel per account, de naam links, de code rechts. Eén klik (of tik) kopieert de code.
+
+- Versleutelde opslag (AES-256-GCM) onder je hoofdwachtwoord (PBKDF2-SHA-256, 600.000 iteraties). De sleutel wordt alleen bewaard zolang de kluis ontgrendeld is.
+- Automatisch vergrendelen na een instelbare tijd en bij het herstarten van de browser.
+- Accounts toevoegen via een QR-code: leg een gebied van het huidige tabblad vast, kies een afbeelding, maak een foto of plak een otpauth://-link. Het decoderen gebeurt op je apparaat; je bevestigt een voorbeeld voordat er iets wordt opgeslagen. Accounts die al zijn opgeslagen, worden niet dubbel toegevoegd.
+- Geen netwerktoegang, geen gegevensverzameling, geen telemetrie.
+- SHA-1, SHA-256 en SHA-512, 6–8 cijfers, eigen intervallen (RFC 6238).
+- Versleutelde export en herstel met voorbeeld; de vorige versie blijft bewaard als versleutelde kopie.
+- Firefox (desktop en Android), Chrome en Edge. Acht talen, te kiezen in de instellingen.
+
+Belangrijk: als je het hoofdwachtwoord vergeet, kunnen je accounts alleen worden hersteld uit een export die je eerder hebt gemaakt.
+
+Open source (MIT). Gebaseerd op het interfaceconcept van Rayquaza01/authenticator (MIT); onafhankelijk project.
+```
+
+## pl
+
+**Podsumowanie:** Kompaktowe kody TOTP offline: jeden wiersz na konto, kliknięcie kopiuje. Szyfrowanie, bez dostępu do sieci, import QR.
+
+**Opis:**
+
+```text
+Compact TOTP Authenticator wyświetla Twoje kody jednorazowe (TOTP) w bardzo kompaktowym oknie: jeden wiersz na konto, nazwa po lewej, kod po prawej. Jedno kliknięcie (lub dotknięcie) kopiuje kod.
+
+- Zaszyfrowane przechowywanie (AES-256-GCM) chronione Twoim hasłem głównym (PBKDF2-SHA-256, 600 000 iteracji). Klucz jest przechowywany tylko wtedy, gdy sejf jest odblokowany.
+- Automatyczna blokada po ustawionym czasie i przy ponownym uruchomieniu przeglądarki.
+- Dodawanie kont z kodu QR: zaznacz obszar bieżącej karty, wybierz obraz, zrób zdjęcie lub wklej link otpauth://. Dekodowanie odbywa się na Twoim urządzeniu; przed zapisaniem czegokolwiek potwierdzasz podgląd. Konta już zapisane nie są dodawane drugi raz.
+- Brak dostępu do sieci, brak zbierania danych, brak telemetrii.
+- SHA-1, SHA-256 i SHA-512, 6–8 cyfr, własne okresy (RFC 6238).
+- Zaszyfrowany eksport i przywracanie z podglądem; poprzedni stan zostaje zachowany jako zaszyfrowana kopia.
+- Firefox (komputer i Android), Chrome i Edge. Osiem języków do wyboru w ustawieniach.
+
+Ważne: jeśli zapomnisz hasła głównego, Twoje konta można przywrócić tylko z eksportu utworzonego wcześniej.
+
+Open source (MIT). Oparte na koncepcji interfejsu Rayquaza01/authenticator (MIT); niezależny projekt.
+```
