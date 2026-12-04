@@ -342,7 +342,13 @@ export async function mobileQrChecks(h) {
       const applied = first.fontPx >= 24; // Android layout body 16 px at font_scale 1
       const summary = Object.fromEntries(Object.entries(views).map(([k, v]) => [k, { ok: reflowOk(v), overflowX: v.overflowX, beyond: v.beyond.slice(0, 5), clipped: v.clipped.slice(0, 5), scrollers: v.scrollers }]));
       const details = { fontScaleBefore: font0, density, width: first.width, dpr: first.dpr, bodyFontPx: first.fontPx, views: summary };
-      if (!applied) notTested("M-scale", "settings page at the largest Android font size and display size: no horizontal scrolling, nothing clipped or past the screen, every tab visible", `font scale not applied by Firefox (body ${first.fontPx}px)`);
+      // The display size alone (narrower CSS viewport from the density) is measurable either way.
+      const narrowed = density && first.width < 360;
+      if (narrowed) record("M-narrow", "settings page at the largest Android display size (narrow viewport from the density): no horizontal scrolling, nothing clipped or past the screen, every tab visible",
+        Object.values(views).every(reflowOk), details);
+      else notTested("M-narrow", "settings page at the largest Android display size", `density not applied (width ${first.width} CSS px)`);
+      if (!applied) notTested("M-scale", "settings page at the largest Android font size and display size: no horizontal scrolling, nothing clipped or past the screen, every tab visible",
+        `font scale not applied by Firefox in the emulator (body ${first.fontPx}px, width ${first.width} CSS px, dpr ${first.dpr})`);
       else record("M-scale", "settings page at the largest Android font size and display size: no horizontal scrolling, nothing clipped or past the screen, every tab visible",
         Object.values(views).every(reflowOk), details);
     } finally {
