@@ -112,6 +112,11 @@ jobs:
           esac
           "$FF" --version
       - run: node test/browser/run-browser-tests.mjs
+      # G-13: settings page at 200 % text and 412-280 CSS px (Android layout gated); needs the
+      # privileged chrome scope for text-only zoom, so release builds only (about 2 min).
+      - name: Settings reflow at large text (G-13)
+        if: always() && matrix.firefox == 'release'
+        run: node test/browser/options-scale.mjs
       # C6.2 / 1.1: upgrade from the released 1.0.0 source (tag v1.0.0) to the current src/
       # through the AddonManager update path. Needs a Firefox that honours
       # xpinstall.signatures.required=false (ESR); not a signed-update test.

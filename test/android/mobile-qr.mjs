@@ -7,6 +7,7 @@ import { createRequire } from "node:module";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { checkCode } from "./code-check.mjs";
+import { REFLOW, reflowOk } from "../helpers/reflow.mjs";
 import { decodeBase32 } from "../../src/lib/base32.js";
 import { readFileSync } from "node:fs";
 
@@ -311,6 +312,46 @@ export async function mobileQrChecks(h) {
   const dump = await evalIn(ctx, `Promise.all([browser.storage.local.get(null), browser.storage.session.get(null)]).then(([l, s]) => JSON.stringify([l, Object.keys(s)]))`);
   const leaks = [...secrets.qr, ...secrets.extra].filter((s) => dump.includes(s)).length + (dump.includes("otpauth") ? 1 : 0);
   record("Q-storage", "no plaintext secret, otpauth link or image in extension storage (vault stays encrypted)", leaks === 0, { leaks });
+
+  // M-scale (G-13, device test 2026-12-04: settings clipped at the largest font and display
+  // size). Android's own settings: font_scale 2.0 (the largest font size) and a display density
+  // that leaves about 288 CSS px, as a phone at its largest display size. Every tab is measured
+  // with all sections open (test/helpers/reflow.mjs). If Firefox does not apply the font scale,
+  // the check is NOT_TESTED, never a pass. Android's settings are restored afterwards.
+  {
+    const font0 = adb("shell", "settings", "get", "system", "font_scale");
+    const physW = Number((/(\d+)x\d+/.exec(adb("shell", "wm", "size")) ?? [])[1]);
+    const density = physW ? Math.round((physW * 160) / 288) : null;
+    const reload = async () => {
+      await call("browsingContext.navigate", { context: ctx, url: BASE + "options/options.html", wait: "complete" }).catch(() => {});
+      for (let i = 0; i < 40; i++) { if (await evalIn(ctx, `Promise.resolve(document.body.dataset.state ?? null)`).catch(() => null)) break; await sleep(250); }
+    };
+    try {
+      adb("shell", "settings", "put", "system", "font_scale", "2.0");
+      if (density) adb("shell", "wm", "density", String(density));
+      await sleep(4000);
+      await reload();
+      const views = {};
+      for (const tab of ["tab-entries", "tab-appearance", "tab-scanner", "tab-general"]) {
+        await evalIn(ctx, `Promise.resolve((() => { document.getElementById(${JSON.stringify(tab)}).click(); document.querySelectorAll("details").forEach((d) => { d.open = true; }); return true; })())`);
+        await sleep(300);
+        views[tab.replace("tab-", "")] = await evalIn(ctx, `(${REFLOW})()`);
+      }
+      await screenshot(ctx, "mobile-options-scale.png");
+      const first = views.entries;
+      const applied = first.fontPx >= 24; // Android layout body 16 px at font_scale 1
+      const summary = Object.fromEntries(Object.entries(views).map(([k, v]) => [k, { ok: reflowOk(v), overflowX: v.overflowX, beyond: v.beyond.slice(0, 5), clipped: v.clipped.slice(0, 5), scrollers: v.scrollers }]));
+      const details = { fontScaleBefore: font0, density, width: first.width, dpr: first.dpr, bodyFontPx: first.fontPx, views: summary };
+      if (!applied) notTested("M-scale", "settings page at the largest Android font size and display size: no horizontal scrolling, nothing clipped or past the screen, every tab visible", `font scale not applied by Firefox (body ${first.fontPx}px)`);
+      else record("M-scale", "settings page at the largest Android font size and display size: no horizontal scrolling, nothing clipped or past the screen, every tab visible",
+        Object.values(views).every(reflowOk), details);
+    } finally {
+      adb("shell", "settings", "put", "system", "font_scale", /^\d/.test(font0) ? font0 : "1.0");
+      adb("shell", "wm", "density", "reset");
+      await sleep(3000);
+      await reload();
+    }
+  }
 }
 
 // Q-nolog: none of the synthetic secrets in the logs or the results (run at the end).
