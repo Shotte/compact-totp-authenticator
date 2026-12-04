@@ -9,6 +9,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { launchChromium, sleep } from "./cdp.mjs";
+import { environment, gate, diagnostics } from "./report.mjs";
 import { syntheticSecret } from "../helpers/fixtures.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -18,7 +19,13 @@ const QUICK = process.argv.includes("--quick");
 const EXT = join(root, "dist/targets/chromium");
 const OUT = process.env.RESULTS_DIR ? resolve(process.env.RESULTS_DIR) : join(root, "test/chromium/results");
 const PW = "Synthetic-Chromium-Master-2026";
-const results = { startedAt: new Date().toISOString(), quick: QUICK, transport: PORT ? "port" : "pipe", checks: [] };
+// Security-critical session-key checks: FAIL, NOT_TESTED or missing fails the run (report.mjs).
+// P9 (extension reload) is supplementary: Chrome blocks a DevTools-loaded extension after a
+// reload, so it is not reliably measurable here. The reload is covered by the owner's manual
+// check M-6 and by the lock after a worker restart (P6, P8). The long periods are not run
+// in --quick mode, so they are critical only in full runs.
+const CRITICAL = ["K0", "P1", "P3", "P6", "P7", "P8", "P10", "P11", ...(QUICK ? [] : ["P2", "P4", "P5"])];
+const results = { startedAt: new Date().toISOString(), environment: environment(), quick: QUICK, transport: PORT ? "port" : "pipe", checks: [] };
 const record = (id, name, verdict, details = {}) => {
   results.checks.push({ id, name, verdict, details });
   console.log(`${verdict.padEnd(10)} ${id} ${name} ${JSON.stringify(details)}`);
@@ -36,21 +43,31 @@ const setAutoLock = (min) => opt.ev(`browser.storage.local.get("settings").then(
 const sessionRaw = () => opt.ev(`browser.storage.session.get(null).then((o) => JSON.stringify(o))`);
 
 let popup = null;
+// action.openPopup() needs a focused, active browser window. Right after a restart or a
+// closed popup Chromium sometimes reports no active window or opens nothing; the harness then
+// refocuses and tries again (at most 3 attempts, each retry recorded in results.popupRetries).
 async function openPopup() {
-  const before = new Set((await br.targets()).map((t) => t.targetId));
-  // openPopup needs a focused, active browser window: bring the options tab's window forward.
-  await br.cdp("Target.activateTarget", { targetId: opt.targetId }).catch(() => {});
-  await opt.ev("browser.windows.getCurrent().then((w) => browser.windows.update(w.id, { focused: true }).then(() => browser.action.openPopup({ windowId: w.id }))).then(() => true)");
-  for (let i = 0; i < 50; i++) {
-    const t = (await br.targets()).find((x) => !before.has(x.targetId) && x.url.endsWith("/popup/popup.html"));
-    if (t) {
-      const sessionId = await br.attach(t.targetId);
-      popup = { targetId: t.targetId, ev: (e) => br.evaluate(sessionId, e) };
-      return popup;
+  let lastError = null;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    const before = new Set((await br.targets()).map((t) => t.targetId));
+    await br.cdp("Target.activateTarget", { targetId: opt.targetId }).catch(() => {});
+    try {
+      await opt.ev("browser.windows.getCurrent().then((w) => browser.windows.update(w.id, { focused: true }).then(() => browser.action.openPopup({ windowId: w.id }))).then(() => true)");
+    } catch (e) { lastError = e.message; }
+    for (let i = 0; i < 50; i++) {
+      const t = (await br.targets()).find((x) => !before.has(x.targetId) && x.url.endsWith("/popup/popup.html"));
+      if (t) {
+        const sessionId = await br.attach(t.targetId);
+        popup = { targetId: t.targetId, sessionId, ev: (e) => br.evaluate(sessionId, e) };
+        if (attempt > 1) (results.popupRetries ??= []).push({ attempt, lastError });
+        return popup;
+      }
+      await sleep(100);
     }
-    await sleep(100);
+    lastError ??= "no popup target";
+    await sleep(1000);
   }
-  throw new Error("toolbar popup did not open");
+  throw new Error(`toolbar popup did not open after 3 attempts (${lastError})`);
 }
 async function popupState(want) {
   for (let i = 0; i < 80; i++) {
@@ -96,6 +113,18 @@ async function newOptionsPage() {
   throw new Error("options page not available");
 }
 
+// Watchdog: the whole run must finish within 25 minutes; otherwise the results so far are
+// written with an ERROR and the process exits with 1 (never a silent hang).
+const watchdog = setTimeout(() => {
+  results.checks.push({ id: "ERR", name: "harness watchdog", verdict: "ERROR", details: { message: "run exceeded 25 minutes" } });
+  results.finishedAt = new Date().toISOString();
+  mkdirSync(OUT, { recursive: true });
+  writeFileSync(join(OUT, `chromium-check-watchdog-${Date.now()}.json`), JSON.stringify(results, null, 2) + "\n");
+  console.log("ERROR harness watchdog: run exceeded 25 minutes");
+  try { br?.proc?.kill(); } catch { /* gone */ }
+  process.exit(1);
+}, 25 * 60_000);
+watchdog.unref();
 try {
   await newOptionsPage();
   // Setup with three synthetic accounts; then lock so the popup starts locked.
@@ -233,11 +262,13 @@ try {
   record("ERR", "harness error", "ERROR", { message: e.message });
 } finally {
   results.finishedAt = new Date().toISOString();
+  results.gate = gate(results, CRITICAL);
+  if (!results.gate.pass) results.diagnostics = await diagnostics(br, OUT, `chromium-check-${Date.now()}`);
   mkdirSync(OUT, { recursive: true });
   const name = (results.browser ?? "unknown").replace(/[^A-Za-z0-9.]+/g, "-").toLowerCase();
   writeFileSync(join(OUT, `chromium-check-${name}${QUICK ? "-quick" : ""}.json`), JSON.stringify(results, null, 2) + "\n");
   await br.close();
-  const bad = results.checks.filter((c) => c.verdict === "FAIL" || c.verdict === "ERROR");
-  console.log(`\n${results.checks.filter((c) => c.verdict === "PASS").length} PASS, ${bad.length} FAIL/ERROR, ${results.checks.filter((c) => c.verdict === "NOT_TESTED").length} NOT_TESTED`);
-  process.exitCode = bad.length ? 1 : 0;
+  const count = (v) => results.checks.filter((c) => c.verdict === v).length;
+  console.log(`\n${count("PASS")} PASS, ${count("FAIL") + count("ERROR")} FAIL/ERROR, ${count("NOT_TESTED")} NOT_TESTED; gate ${results.gate.pass ? "PASS" : "FAIL"} (critical not tested: ${results.gate.criticalNotTested.join(", ") || "none"}, missing: ${results.gate.criticalMissing.join(", ") || "none"}); environment: ${results.environment.label}`);
+  process.exitCode = results.gate.pass ? 0 : 1;
 }

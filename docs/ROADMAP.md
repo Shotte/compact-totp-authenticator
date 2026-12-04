@@ -74,6 +74,29 @@ permission, privacy and threat-model approval before implementation.
 |---|---|
 | RF.1 | Investigate a standalone Android application only if Firefox for Android proves inadequate (decision after the 1.1-B Android prototype) |
 
+## Status (updated 2026-11-30, evening)
+
+Evidence lives in the linked PRs and in `docs/evidence/`. "Done" needs evidence; no requirement
+is closed without it.
+
+| # | Status | Issue | PR | Evidence / remaining |
+|---|---|---|---|---|
+| R1.1 Firefox for Android | in progress (B3, separate draft PR) | #56 | #55 (draft) | Emulator (Android 14, Firefox for Android 160.0.1): smoke test plus mobile UI and QR checks, gate PASS (e.g. run 46499053847, 18 PASS). QR import prototype: pinned jsQR, image and camera capture, otpauth link, masked preview and confirmation. Open: popup overlay, clipboard, launch-path count, live camera, real device |
+| R1.2 Chrome | **in progress** | #22 | #53 (merged), #54 (draft) | B1: session key A+, 12/12 real-popup checks, owner acceptance 8/8. B2: functional suite 43 PASS (42 Firefox IDs ported, 64 not yet, 37 of them the appearance matrix) |
+| R1.3 Edge | **in progress** | #22 | #53 (merged), #54 (draft) | required CI check since 2026-11-30 after 3 consecutive complete runs (12/12, 34 PASS on the previous suite version) |
+| R1.4 Brave, Vivaldi, Opera | in progress (compatibility-tested, not officially supported) | #22 | #54 (draft) | Opera: manual on the owner's PC. Vivaldi 8.3.4191.47 standalone on the test VM: install and extension load PASS; session and functional checks NOT_TESTED because Vivaldi needs an interactive desktop (VIVALDI-VM.md). The interactive run is postponed until after the Android UI review; the preferred route is a temporary RDP right set by the owner. Brave deferred. No CI jobs in 1.1 |
+| R1.5 Shared codebase | **implemented and tested** | #22 | #53 (merged) | platform adapter, `build-targets`, reproducible builds; unit, build and static tests |
+| R1.6 Touch optimization | prototype (dedicated Android layout, owner decision 2026-11-30) | #56 | #55 (draft) | Popup touch layout (portrait and landscape) and responsive options page; tested on the emulator (M-popup, M-landscape, M-options); desktop unchanged |
+| R1.7 Six languages | not started (1.1-C) | – | #53 (prerequisite) | locale completeness test covers every locale directory |
+| R1.8 Browser-language detection | unchanged since 1.0 (`browser.i18n`) | – | – | applies to the new languages in 1.1-C |
+| R1.9 Manual language selection | not started (1.1-C) | – | – | – |
+| R1.10 Localized store descriptions | draft en/de | – | #54 (draft) | docs/store/CHROMIUM-LISTING.md; translations in 1.1-C |
+| R1.11 Test matrix | **in progress** | #31 | #53 (merged), #54 (draft) | 10 required checks on `main` (Firefox ×5, Chrome, Edge, unit ×2, test) incl. the update test from `v1.0.0`; #31: 33/33 clean Windows runs, still open |
+| R2.1–R2.8 Synchronization | planned for 1.2, not started | #24 | – | WebDAV proposal (docs/PROPOSAL-24-WEBDAV.md), #24 unchanged until the owner decides |
+| R3.1–R3.7 User experience | planned for 1.3, not started | #46 (R3.3) | – | – |
+| R4.1–R4.5 Import, export, backups | planned for 1.4, not started | #17 (R4.5) | – | – |
+| RF.1 Android app (fallback) | depends on the R1.1 result | – | – | – |
+
 ## Existing issues, checked 2026-11-29
 
 | Issue | Actual subject | Placement |

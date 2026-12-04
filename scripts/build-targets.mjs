@@ -1,5 +1,5 @@
 // Reproducible per-target builds (1.1-B1). No network, no dependencies, no minification.
-//   node scripts/build-targets.mjs [firefox|chromium|all] [--out dir]   (default: all, dist/targets)
+//   node scripts/build-targets.mjs [firefox|chromium|all] [--out dir] [--zip]   (default: all, dist/targets)
 //
 // firefox:  a byte-identical copy of src/ (the 1.0 package layout; release:source still signs
 //           from src/). src/platform/index.js is the Firefox adapter.
@@ -16,6 +16,7 @@
 // every run. SHA256SUMS lists the files of each target.
 import { cpSync, mkdirSync, readFileSync, writeFileSync, rmSync, readdirSync, statSync, copyFileSync } from "node:fs";
 import { createHash } from "node:crypto";
+import { crc32 } from "node:zlib";
 import { join, dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -37,6 +38,38 @@ function sums(dir) {
   const list = files(dir).map((p) => `${createHash("sha256").update(readFileSync(p)).digest("hex")}  ${relative(dir, p).replace(/\\/g, "/")}`);
   writeFileSync(join(dir, "..", `${dir.split(/[\\/]/).pop()}.SHA256SUMS`), list.join("\n") + "\n");
   return list.length;
+}
+
+// Reproducible ZIP for local review (--zip): entries in sorted order, "stored" (no
+// compression, so no dependence on the zlib version), fixed DOS time 1980-01-01 00:00, no extra
+// fields. Not a signing artifact and never uploaded by this script.
+export function zipDir(dir) {
+  const local = [], central = [];
+  let offset = 0;
+  for (const p of files(dir)) {
+    const name = Buffer.from(relative(dir, p).replace(/\\/g, "/"), "utf8");
+    const data = readFileSync(p);
+    const crc = crc32(data);
+    const head = Buffer.alloc(30);
+    head.writeUInt32LE(0x04034b50, 0); head.writeUInt16LE(20, 4); head.writeUInt16LE(0x0800, 6); // UTF-8 names
+    head.writeUInt16LE(0, 8); head.writeUInt16LE(0, 10); head.writeUInt16LE(0x21, 12);          // stored, 1980-01-01
+    head.writeUInt32LE(crc, 14); head.writeUInt32LE(data.length, 18); head.writeUInt32LE(data.length, 22);
+    head.writeUInt16LE(name.length, 26); head.writeUInt16LE(0, 28);
+    const cen = Buffer.alloc(46);
+    cen.writeUInt32LE(0x02014b50, 0); cen.writeUInt16LE(20, 4); cen.writeUInt16LE(20, 6); cen.writeUInt16LE(0x0800, 8);
+    cen.writeUInt16LE(0, 10); cen.writeUInt16LE(0, 12); cen.writeUInt16LE(0x21, 14);
+    cen.writeUInt32LE(crc, 16); cen.writeUInt32LE(data.length, 20); cen.writeUInt32LE(data.length, 24);
+    cen.writeUInt16LE(name.length, 28); cen.writeUInt32LE(offset, 42);
+    local.push(head, name, data);
+    central.push(cen, name);
+    offset += head.length + name.length + data.length;
+  }
+  const cd = Buffer.concat(central);
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0);
+  end.writeUInt16LE(central.length / 2, 8); end.writeUInt16LE(central.length / 2, 10);
+  end.writeUInt32LE(cd.length, 12); end.writeUInt32LE(offset, 16);
+  return Buffer.concat([...local, cd, end]);
 }
 
 export function chromiumManifest(m) {
@@ -78,5 +111,10 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     if (which !== "all" && which !== t) continue;
     const dir = fn();
     console.log(`${t}: ${sums(dir)} files → ${relative(root, dir)}`);
+    if (argv.includes("--zip")) {
+      const zipPath = join(OUT, `${t}.zip`);
+      writeFileSync(zipPath, zipDir(dir));
+      console.log(`${t}: ${relative(root, zipPath)} sha256 ${createHash("sha256").update(readFileSync(zipPath)).digest("hex")}`);
+    }
   }
 }

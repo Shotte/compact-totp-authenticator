@@ -43,9 +43,13 @@ export async function launchChromium({ browser, extensionDir, profile, port = fa
     });
     sendRaw = (o) => toBrowser.write(JSON.stringify(o) + "\0");
   }
+  // Every call has a deadline, so a browser that stops answering fails the run instead of
+  // hanging it (seen once with Edge on CI: the job hit its 30-minute limit).
+  const CALL_TIMEOUT_MS = 90_000;
   const cdp = (method, params = {}, sessionId) => new Promise((res, rej) => {
     const id = ++nextId;
-    pending.set(id, { res, rej, method });
+    const timer = setTimeout(() => { pending.delete(id); rej(new Error(`${method}: no answer within ${CALL_TIMEOUT_MS / 1000} s`)); }, CALL_TIMEOUT_MS);
+    pending.set(id, { res: (v) => { clearTimeout(timer); res(v); }, rej: (e) => { clearTimeout(timer); rej(e); }, method });
     sendRaw({ id, method, params, ...(sessionId ? { sessionId } : {}) });
   });
 
