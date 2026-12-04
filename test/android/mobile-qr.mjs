@@ -326,6 +326,7 @@ export async function mobileQrChecks(h) {
       await call("browsingContext.navigate", { context: ctx, url: BASE + "options/options.html", wait: "complete" }).catch(() => {});
       for (let i = 0; i < 40; i++) { if (await evalIn(ctx, `Promise.resolve(document.body.dataset.state ?? null)`).catch(() => null)) break; await sleep(250); }
     };
+    const width0 = await evalIn(ctx, `Promise.resolve(innerWidth)`).catch(() => null);
     try {
       adb("shell", "settings", "put", "system", "font_scale", "2.0");
       if (density) adb("shell", "wm", "density", String(density));
@@ -354,7 +355,11 @@ export async function mobileQrChecks(h) {
     } finally {
       adb("shell", "settings", "put", "system", "font_scale", /^\d/.test(font0) ? font0 : "1.0");
       adb("shell", "wm", "density", "reset");
-      await sleep(3000);
+      // Wait until Firefox reports the original width again (the configuration change has
+      // settled) before the next checks run, instead of a fixed pause.
+      let restored = null;
+      for (let i = 0; i < 60 && restored !== width0; i++) { await sleep(500); restored = await evalIn(ctx, `Promise.resolve(innerWidth)`).catch(() => null); }
+      results.scaleRestore = { width0, restored };
       await reload();
     }
   }
