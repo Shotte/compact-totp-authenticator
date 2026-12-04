@@ -10,7 +10,8 @@ Ergebnis je Zeile: **OK / Fehler / nicht getestet**, bei Fehler ein Bildschirmfo
 
 | Block | Wann | Was du brauchst |
 |---|---|---|
-| A | sofort | Signiertes Android-Test 1.0.0.5 (ist installiert) |
+| A | **erledigt 2026-12-04:** G-21 PASS, G-13 Popup PASS, G-13 Einstellungen FEHLER | – |
+| A2 | mit einem Build, der den Fix aus PR #64 enthält | S24 Ultra |
 | B, C | sofort, mit dem Stand von #59 (später `main`) | Windows-PC mit Firefox, Chrome und Edge |
 | D | erst mit einem Android-Build, der die Sprachwahl enthält (siehe D.0) | S24 Ultra |
 | E, F | erst nach deiner Freigabe für WP-8 (Release-Kandidat) | – |
@@ -61,6 +62,33 @@ D. Deshalb genügt der vorhandene Build. Die Schritte stehen in `docs/acceptance
 |---|---|---|
 | A-1 (G-21) | Zwei Konten manuell anlegen: „Example Mail (alice@example.test)“ mit `JBSWY3DPEHPK3PXP` und „Example Mail (bob@example.test)“ mit `JBSWY3DPEHPK3PXQ`. Danach das Overlay öffnen | Je Zeile: Name höchstens zweizeilig, darunter der **vollständige** Code (8 Ziffern bei CTA Test B). alice und bob sind unterscheidbar. Tippen kopiert, langes Drücken zeigt den Namen |
 | A-2 (G-13) | Android → Display → Anzeigegröße und Schriftgröße auf Maximum. Overlay, CTA-Einstellungen und einmal den Bildschirmausschnitt öffnen | Keine waagerechte Scrollleiste, nichts abgeschnitten, jeder Code vollständig. Danach zurückstellen |
+
+### Ergebnis 2026-12-04 (Gerätetest, 1.0.0.5)
+
+| Prüfung | Ergebnis |
+|---|---|
+| G-21 | PASS |
+| G-13 Popup | PASS |
+| **G-13 Einstellungsseite** | **FEHLER**: Titel, Sperren-Knopf und Tabs ragen über den Bildschirm; nur nach Verkleinern per Hand bedienbar |
+
+**Ursache und Fix:** PR #64 (`docs/evidence/1.1-b3/G13-SETTINGS-REFLOW.md`).
+
+## A2. Wiederholung G-13 Einstellungsseite (nach #64, neuer signierter Build nötig)
+
+Vorbereitung:
+- Android → Einstellungen → Anzeige: „Bildschirmzoom“ bzw. „Anzeigegröße“ auf Maximum, „Schriftgröße“ auf Maximum.
+- CTA-Einstellungen öffnen und **nicht** von Hand zoomen.
+
+| ID | Schritt | Erwartung |
+|---|---|---|
+| A2-1 | Seite öffnen | Titel vollständig lesbar (darf umbrechen). „Sperren“ neben oder unter dem Titel, ganz auf dem Bildschirm |
+| A2-2 | Tabs | Alle vier sichtbar, ohne seitliches Wischen (dürfen in zwei Reihen stehen); jeder öffnet mit einem Tippen |
+| A2-3 | 2FA-Einträge: QR-Karten, „Konto manuell hinzufügen“ öffnen, Kontoliste | Bearbeiten, Löschen, ↑ und ↓ ganz sichtbar und tippbar; lange Namen brechen um |
+| A2-4 | Darstellung, QR Scanner, Allgemein | Jede Überschrift, Auswahl, Liste und jeder Knopf ganz sichtbar, nirgends seitliches Scrollen |
+| A2-5 | Zwei-Finger-Zoom | Möglich, aber nie nötig |
+| A2-6 | Popup (wie G-13) | weiterhin PASS |
+
+Danach Anzeige- und Schriftgröße zurückstellen. Jede Zeile OK / Fehler mit Bildschirmfoto.
 
 ## B. Desktop: QR per Bildschirmausschnitt in Firefox, Chrome und Edge
 
