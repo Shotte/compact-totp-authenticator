@@ -1,0 +1,735 @@
+{
+  "startedAt": "2026-12-04T18:47:33.830Z",
+  "firefox": "C:/Program Files/Mozilla Firefox/firefox.exe",
+  "platform": "win32",
+  "writes": 150,
+  "phases": {
+    "unguarded": {
+      "ms": 10671,
+      "forcedSuspensions": 307,
+      "deliveryErrors": 127,
+      "errors": [
+        {
+          "i": 0,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 1,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 2,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 3,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 4,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 6,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "not stored"
+        },
+        {
+          "i": 7,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "not stored"
+        },
+        {
+          "i": 9,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "not stored"
+        },
+        {
+          "i": 11,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 12,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "not stored"
+        },
+        {
+          "i": 13,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "not stored"
+        },
+        {
+          "i": 14,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "stored despite the error"
+        },
+        {
+          "i": 15,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 17,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "not stored"
+        },
+        {
+          "i": 18,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 19,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 20,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "not stored"
+        },
+        {
+          "i": 23,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "not stored"
+        },
+        {
+          "i": 24,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "not stored"
+        },
+        {
+          "i": 25,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 26,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 27,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "not stored"
+        },
+        {
+          "i": 29,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "not stored"
+        },
+        {
+          "i": 30,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "not stored"
+        },
+        {
+          "i": 32,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "not stored"
+        },
+        {
+          "i": 33,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 34,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "not stored"
+        },
+        {
+          "i": 35,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "stored despite the error"
+        },
+        {
+          "i": 36,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 37,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "not stored"
+        },
+        {
+          "i": 38,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 39,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "not stored"
+        },
+        {
+          "i": 40,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 41,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "stored despite the error"
+        },
+        {
+          "i": 42,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "stored despite the error"
+        },
+        {
+          "i": 43,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 44,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 45,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "not stored"
+        },
+        {
+          "i": 47,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "not stored"
+        },
+        {
+          "i": 48,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 49,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "not stored"
+        },
+        {
+          "i": 50,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 51,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "stored despite the error"
+        },
+        {
+          "i": 52,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 54,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "not stored"
+        },
+        {
+          "i": 55,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "not stored"
+        },
+        {
+          "i": 56,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "stored despite the error"
+        },
+        {
+          "i": 59,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "stored despite the error"
+        },
+        {
+          "i": 60,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 61,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "not stored"
+        },
+        {
+          "i": 62,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "stored despite the error"
+        },
+        {
+          "i": 63,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 64,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "not stored"
+        },
+        {
+          "i": 67,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "not stored"
+        },
+        {
+          "i": 68,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "not stored"
+        },
+        {
+          "i": 69,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "not stored"
+        },
+        {
+          "i": 70,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "not stored"
+        },
+        {
+          "i": 71,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "not stored"
+        },
+        {
+          "i": 72,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "not stored"
+        },
+        {
+          "i": 73,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "stored despite the error"
+        },
+        {
+          "i": 74,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "not stored"
+        },
+        {
+          "i": 76,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "not stored"
+        },
+        {
+          "i": 77,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 78,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "not stored"
+        },
+        {
+          "i": 79,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "not stored"
+        },
+        {
+          "i": 80,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "not stored"
+        },
+        {
+          "i": 81,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 82,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 84,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "not stored"
+        },
+        {
+          "i": 85,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "not stored"
+        },
+        {
+          "i": 86,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "not stored"
+        },
+        {
+          "i": 87,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 88,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 90,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 91,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "stored despite the error"
+        },
+        {
+          "i": 92,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "not stored"
+        },
+        {
+          "i": 93,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "stored despite the error"
+        },
+        {
+          "i": 94,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 95,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "not stored"
+        },
+        {
+          "i": 96,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 97,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 98,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "not stored"
+        },
+        {
+          "i": 100,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "not stored"
+        },
+        {
+          "i": 101,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "not stored"
+        },
+        {
+          "i": 103,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 104,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 105,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 106,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 107,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "stored despite the error"
+        },
+        {
+          "i": 108,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "not stored"
+        },
+        {
+          "i": 109,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 111,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "stored despite the error"
+        },
+        {
+          "i": 112,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "not stored"
+        },
+        {
+          "i": 113,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 114,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 115,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 116,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "stored despite the error"
+        },
+        {
+          "i": 117,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 118,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "stored despite the error"
+        },
+        {
+          "i": 119,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "stored despite the error"
+        },
+        {
+          "i": 120,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "stored despite the error"
+        },
+        {
+          "i": 121,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 122,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "not stored"
+        },
+        {
+          "i": 123,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "not stored"
+        },
+        {
+          "i": 124,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 126,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 127,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 128,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "stored despite the error"
+        },
+        {
+          "i": 129,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "not stored"
+        },
+        {
+          "i": 130,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "not stored"
+        },
+        {
+          "i": 131,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 132,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 133,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 134,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 135,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 136,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 137,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "stored despite the error"
+        },
+        {
+          "i": 138,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 139,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 140,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 141,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 142,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "not stored"
+        },
+        {
+          "i": 144,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 145,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "not stored"
+        },
+        {
+          "i": 146,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        },
+        {
+          "i": 147,
+          "cmd": "addAccount",
+          "error": "delivery",
+          "outcome": "not stored"
+        },
+        {
+          "i": 148,
+          "cmd": "listAccounts",
+          "error": "delivery"
+        }
+      ],
+      "stored": 42,
+      "cancelledWhileInFlight": 0,
+      "guardInflightAfter": 0
+    },
+    "guarded": {
+      "ms": 7432,
+      "forcedSuspensions": 119,
+      "deliveryErrors": 0,
+      "errors": [],
+      "stored": 150,
+      "cancelledWhileInFlight": 202,
+      "guardInflightAfter": 0
+    }
+  },
+  "browserVersion": "161.0.1",
+  "verdict": "PASS",
+  "mechanismReproduced": true
+}
