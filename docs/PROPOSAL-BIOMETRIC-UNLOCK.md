@@ -15,6 +15,7 @@ Status: **roadmap and architecture only.**
 |---|---|
 | 2026-12-03 | Biometric unlock as a high-priority roadmap item. Primary target: Firefox for Android on the Samsung Galaxy S24 Ultra; desktop evaluated separately. |
 | 2026-12-03 | **Biometric authentication is only for everyday access to TOTP codes. Vault management always requires the vault password; biometrics never bypass it.** |
+| 2026-12-04 | **Roadmap consolidation:** biometric unlocking of the code view is a core requirement of **CTA 1.2.0** (together with usability), not an optional follow-up. Synchronization moves to 1.3.0. Acceptance criteria and open decisions: `docs/PLAN-1.2-1.3.md` §2, §4.1. |
 
 **Requirements of the second decision:**
 1. OS-managed biometrics only. CTA never collects or stores fingerprints. *Clarified
@@ -301,7 +302,7 @@ Android).
    under K_pw or K_bio.
 8. **Desktop Windows Hello PRF** is unconfirmed; security keys and macOS are supported.
 
-## 6. Synchronization (roadmap 1.2.0) under this decision
+## 6. Synchronization (roadmap 1.3.0 since 2026-12-04) under this decision
 
 **Routine background sync without a password (requirement 7):**
 - The server and the transport only see **ciphertext**: vault record, code-view store and wrapped
@@ -467,4 +468,4 @@ Biometric access stays **outside CTA 1.1.0**. The owner decision of §1 stands:
    (S3) only after these.
 
 The first-attempt Samsung Pass failure stays an **open reliability risk**. Biometric access stays
-outside CTA 1.1.0.
+outside CTA 1.1.0; target release 1.2.0 (owner decision 2026-12-04).
