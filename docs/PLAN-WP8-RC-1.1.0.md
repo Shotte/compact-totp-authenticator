@@ -38,6 +38,7 @@ Only gates with evidence are marked done. "open" means not run; nothing here is 
 | G-D | Android language selection (owner) | **open**: signed XPI ready (RC1.md §8) | Checklist D |
 | G-L10N | Native-speaker review of fr, es, it, pt-BR, nl and pl; store texts | **open** | TRANSLATION-REVIEW.md |
 | G-CWS | Chrome Web Store account checks and site-highlighting disclosure | **open**: registration done; email, 2-Step Verification, trader status and publisher name not confirmed; disclosure wording approved 2026-12-06, store texts in PR #68 and UI hint in a separate PR, neither merged | PR #68 |
+| G-DISC | Site-highlighting UI hint (PR #72) vs. the approved candidate | **decision open**: #72 changes `src/`, so it is not in 1.0.90. Recommended: release 1.1.0 without it and merge #72 after the 1.1.0 release build (1.1.1, first Chrome/Edge submission). The alternative is RC2 `1.0.91` with signing, verification and acceptance again. Never merge #72 before the release PR without RC2 | CHROMIUM-LISTING.md §5 (PR #68) |
 | G-REL | Release PR, final 1.1.0 packages, `compare-release` | **open**: after WP-9 | PLAN §7–8 |
 
 ## 1. Owner decisions (approved 2026-12-05)
