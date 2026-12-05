@@ -1,4 +1,4 @@
-# CTA 1.1.0 – Abnahme-Checkliste für den Eigentümer (Entwurf, 2026-12-04)
+# CTA 1.1.0 – Abnahme-Checkliste für den Eigentümer (Stand 2026-12-05, Kandidat 1.0.90)
 
 Diese Liste fasst die **manuellen** Prüfungen zusammen, die vor dem Release noch fehlen. Alles
 Automatische läuft in der CI. Nur synthetische Daten verwenden:
@@ -11,10 +11,14 @@ Ergebnis je Zeile: **OK / Fehler / nicht getestet**, bei Fehler ein Bildschirmfo
 | Block | Wann | Was du brauchst |
 |---|---|---|
 | A | **erledigt 2026-12-04:** G-21 PASS, G-13 Popup PASS, G-13 Einstellungen FEHLER | – |
-| A2 | mit einem Build, der den Fix aus PR #64 enthält | S24 Ultra |
-| B, C | sofort, mit dem Stand von #59 (später `main`) | Windows-PC mit Firefox, Chrome und Edge |
-| D | erst mit einem Android-Build, der die Sprachwahl enthält (siehe D.0) | S24 Ultra |
-| E, F | erst nach deiner Freigabe für WP-8 (Release-Kandidat) | – |
+| A2 | mit dem signierten Kandidaten 1.0.90 | S24 Ultra |
+| B, C | sofort, mit dem Stand von `main` | Windows-PC mit Firefox, Chrome und Edge |
+| D | mit dem signierten Kandidaten 1.0.90 (D.0 entschieden: Weg 1) | S24 Ultra |
+| E, F | nach dem Signieren des Kandidaten 1.0.90 (eigene Freigabe) | Windows-PC, Wegwerfprofil |
+
+**Kandidat:** Version `1.0.90`, unlisted signiert auf der Produktions-ID, an niemanden verteilt
+(D-1). Er kommt **nie** in dein tägliches Firefox-Profil, weder am PC noch auf Android. Stand und
+Hashes: `docs/evidence/1.1-rc/RC1.md`; Ablauf: `docs/PLAN-WP8-RC-1.1.0.md`.
 
 ## 0. Prüfstand vorbereiten (für B und C)
 
@@ -22,7 +26,7 @@ PowerShell, ein frischer Worktree, der dein Arbeitsverzeichnis nicht berührt:
 
 ```powershell
 $Repo = "C:\Workspace\compact-totp-authenticator"
-$Ref  = "origin/dev/1.1-c-i18n"   # nach dem Merge von #59: "origin/main"
+$Ref  = "origin/main"
 $Wt   = "C:\Workspace\_cta-rc-check"
 git -C $Repo fetch origin
 git -C $Repo worktree add --detach $Wt $Ref
@@ -73,9 +77,11 @@ D. Deshalb genügt der vorhandene Build. Die Schritte stehen in `docs/acceptance
 
 **Ursache und Fix:** PR #64 (`docs/evidence/1.1-b3/G13-SETTINGS-REFLOW.md`).
 
-## A2. Wiederholung G-13 Einstellungsseite (nach #64, neuer signierter Build nötig)
+## A2. Wiederholung G-13 Einstellungsseite (mit dem signierten Kandidaten 1.0.90)
 
 Vorbereitung:
+- Den signierten Kandidaten `dist\signing\1.0.90\signed\*.xpi` aus der Datei installieren, wie bei den Test-Builds (`docs/acceptance/ANDROID-GERAETETEST.md`). Und zwar in der Firefox-App, in der bisher Android-Test 1.0.0.5 läuft, **nicht** in deinem täglichen Firefox. Ist diese App dein täglicher Browser, nimm Firefox Nightly. Android-Test 1.0.0.5 bleibt installiert; es hat eine andere ID und einen eigenen Speicher.
+- Mit erfundenem Testpasswort einrichten und die zwei Konten aus A-1 anlegen.
 - Android → Einstellungen → Anzeige: „Bildschirmzoom“ bzw. „Anzeigegröße“ auf Maximum, „Schriftgröße“ auf Maximum.
 - CTA-Einstellungen öffnen und **nicht** von Hand zoomen.
 
@@ -133,11 +139,8 @@ es um das Aussehen. Profile aus B weiterverwenden.
 
 ## D. Android: Sprachwahl und Layout
 
-**D.0 – Entscheidung nötig.** 1.0.0.5 enthält die Sprachwahl nicht. Zwei Wege:
-1. **Empfohlen:** D als Teil der Geräteabnahme des Release-Kandidaten (WP-9), ohne
-   Zwischen-Build.
-2. Ein Android-Test-Build 1.0.0.6, nur für diese Prüfung. Das widerspräche deiner Entscheidung
-   „kein 1.0.0.6 ohne konkreten Bedarf“, solange D nicht vorgezogen werden muss.
+**D.0 – entschieden (2026-12-05):** D läuft mit dem signierten Kandidaten 1.0.90, in derselben
+Sitzung und App wie A2. Es gibt kein 1.0.0.6.
 
 | ID | Schritt | Erwartung |
 |---|---|---|
@@ -146,53 +149,60 @@ es um das Aussehen. Profile aus B weiterverwenden.
 | D-3 | D-1 und D-2 mit „Italiano“, dann mit maximaler Schriftgröße (wie G-13) | Keine waagerechte Scrollleiste, Codes vollständig |
 | D-4 | Zurück auf „Automatisch“ | Wieder die Gerätesprache |
 
-## E. Update 1.0.0 → 1.1.0 mit bestehendem Tresor (nach dem Signieren des Kandidaten)
+## E. Update 1.0.0 → Kandidat 1.0.90 mit bestehendem Tresor (nach dem Signieren)
 
-Automatisch prüft das `test/browser/update-test.mjs` in der CI (ESR, unsignierter Update-Pfad).
-Laut RELEASE.md §5 ist die **signierte** Prüfung Release-blockierend.
+**Automatisch:**
+- Die CI prüft auf jedem `main`-Push den Code-Weg `v1.0.0` → aktueller Stand (ESR, unsigniert).
+- Nach dem Signieren läuft der **signierte** Update-Test 1.0.0 → 1.0.90 mit
+  `update-test.mjs --via-file`: Wegwerfprofil, synthetischer Tresor, Signaturprüfung an
+  (`docs/PLAN-WP8-RC-1.1.0.md` §5). Er ist laut RELEASE.md §5 Release-blockierend; erwartet wird
+  U-signed PASS.
+
+**Von Hand zusätzlich** (der Weg, den ein Nutzer sieht), in einem eigenen Wegwerfprofil:
+
+```powershell
+New-Item -ItemType Directory -Force "$env:TEMP\cta-rc-update" | Out-Null
+& "C:\Program Files\Mozilla Firefox\firefox.exe" -no-remote -profile "$env:TEMP\cta-rc-update" "about:addons"
+```
 
 | ID | Schritt | Erwartung |
 |---|---|---|
-| E-1 | Testprofil mit dem gelisteten CTA 1.0.0 von AMO. Tresor mit 5 synthetischen Konten anlegen, eigene Reihenfolge und ein Design einstellen | – |
-| E-2 | Den signierten 1.1.0-Kandidaten aus der Datei installieren (`about:addons` → Zahnrad → „Add-on aus Datei installieren“) | Update ohne neue Berechtigungsabfrage, gleiche Erweiterungs-ID |
+| E-1 | Zahnrad → „Add-on aus Datei installieren“ → `C:\Workspace\compact-totp-authenticator\dist\signing\1.0.0\signed\b6d63835a4834f55a37a-1.0.0.xpi`. Das ist die AMO-Datei von 1.0.0 (SHA-256 `9e966e68…5178`). Tresor mit 5 synthetischen Konten anlegen, eigene Reihenfolge und ein Design einstellen | 1.0.0 installiert |
+| E-2 | Zahnrad → „Add-on aus Datei installieren“ → die signierte Datei in `C:\Workspace\_cta-rc\dist\signing\1.0.90\signed\` | Update ohne neue Berechtigungsabfrage. Gleiche Erweiterung, Version 1.0.90 |
 | E-3 | Entsperren | Alle 5 Konten, gleiche Reihenfolge, Codes stimmen. Einstellungen erhalten, die Sprache steht auf „Automatisch“ |
-| E-4 | Firefox neu starten, erneut entsperren | wie E-3 |
+| E-4 | Firefox neu starten (gleicher Befehl wie oben), erneut entsperren | wie E-3 |
+| E-5 | Firefox schließen, dann `Remove-Item -Recurse -Force "$env:TEMP\cta-rc-update"` | Profil gelöscht |
 
-## F. Paket und Integrität des Release-Kandidaten (WP-8, erst nach deiner Freigabe)
+**Android:** Ein Update gibt es dort im echten Betrieb nicht. AMO bietet 1.0.0 nur für Firefox
+Desktop an (AMO-API: Anwendung `firefox`), also hat niemand 1.0.0 von AMO auf Android. Für
+Android ist 1.1.0 eine Erstinstallation, und die prüfen A2 und D.
 
-**Vorher zu entscheiden (Plan A-3):** Das Firefox-Paket bekommt für Firefox für Android
-`gecko_android` (Minimum 142). Heute verlangt `check-release` „desktop only“. Diese Prüfung wird
-mit der Freigabe umgestellt.
+Optional und nur informativ, **vor** A2 in der Test-App:
+- 1.0.0 aus der Datei installieren;
+- einen Tresor mit 2 synthetischen Konten anlegen;
+- den Kandidaten 1.0.90 aus der Datei darüber installieren;
+- E-3 prüfen und dann mit A2 und D auf dieser Installation weitermachen.
 
-```powershell
-Set-Location C:\Workspace\_cta-rc-check
-git -C . log -1 --oneline                  # muss der freigegebene main-Commit sein
-npm ci --ignore-scripts
-npm test
-npm run release:source -- --version 1.1.0 --no-update-url
-node scripts/check-release.mjs dist/signing/1.1.0/source
-node scripts/build-targets.mjs chromium --zip
-node scripts/check-release.mjs dist/targets/chromium --target chromium
-$h1 = (Get-FileHash dist\targets\chromium.zip -Algorithm SHA256).Hash
-node scripts/build-targets.mjs chromium --zip
-$h2 = (Get-FileHash dist\targets\chromium.zip -Algorithm SHA256).Hash
-"reproduzierbar: $($h1 -eq $h2)  $h1"
-```
+1.0.0 war nie für Android freigegeben. Ein Fehler **vor** dem Update ist deshalb kein Befund gegen 1.1.0.
 
-Signieren und veröffentlichen sind **eigene Schritte mit eigener Freigabe**: `docs/SIGNING.md`;
-Chrome Web Store und Edge Add-ons sind getrennte Entscheidungen. Den signierten Kandidaten prüfst
-du danach so:
+## F. Paket und Integrität des Kandidaten 1.0.90
 
-```powershell
-node scripts/verify-signed.mjs "C:\Pfad\zum\signierten-1.1.0.xpi" dist/signing/1.1.0
-```
+Gebaut und geprüft hat Claude den Kandidaten am 2026-12-05 (`docs/evidence/1.1-rc/RC1.md`):
+- Quelle `7ddd3b8`, `src/`-Tree `8a30e4d`;
+- `SHA256SUMS` `0e3e86cb…4af5`;
+- Chromium-ZIP `1bed53fa…4813`;
+- alle Pakete zweimal gebaut, mit gleichen Hashes.
 
-| ID | Prüfung | Erwartung |
+Signieren ist ein **eigener Schritt mit eigener Freigabe**. Die vollständigen Befehle stehen in
+`docs/PLAN-WP8-RC-1.1.0.md`: §4 Signieren, §5 Prüfen.
+
+| ID | Prüfung (PLAN §4/§5) | Erwartung |
 |---|---|---|
-| F-1 | `release:source` und `check-release` | alle Checks OK, `SHA256SUMS` notiert |
-| F-2 | Chromium-ZIP zweimal gebaut | gleicher SHA-256 |
-| F-3 | `verify-signed` | PASS, gleiche ID und Version 1.1.0 |
-| F-4 | Danach E-1 bis E-4 mit genau diesem XPI | OK |
+| F-1 | `src/`-Tree des gemergten `main` = `sourceTree` des Kandidaten | gleich, sonst STOPP |
+| F-2 | `node scripts/amo-versions.mjs 1.0.90` (liest nur) | „OK 1.0.90 is not registered on AMO“ |
+| F-3 | `npm run verify:signed` | alle Checks OK, ID `{f587432b-…}`, Version 1.0.90, keine `update_url` |
+| F-4 | Signierter Update-Test `--via-file` | U-1…U-8 und U-signed PASS |
+| F-5 | Danach E-1 bis E-5 mit genau diesem XPI | OK |
 
 ## Bereits automatisch abgedeckt (kein Handlungsbedarf)
 

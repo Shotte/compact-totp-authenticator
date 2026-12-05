@@ -1,7 +1,7 @@
 # WP-8: release candidate CTA 1.1.0 (execution-ready procedure, 2026-12-05)
 
-**Status: prepared, not started.** WP-8 starts only on the owner's approval. Nothing here signs or
-publishes by itself.
+**Status: candidate RC1 (`1.0.90`) built and checked; not signed.** Evidence:
+[evidence/1.1-rc/RC1.md](evidence/1.1-rc/RC1.md). Nothing here signs or publishes by itself:
 - Signing (step 4) is a separate owner approval.
 - Each store submission (step 9) is a separate owner approval.
 
@@ -12,34 +12,46 @@ Plan context: `PLAN-1.1-RELEASE.md` (A-2, A-3, WP-8, WP-9). Owner checks:
 
 | # | Precondition | State 2026-12-05 |
 |---|---|---|
-| P-1 | #54, #55, #62, #63 and #64 merged; `main` CI green | #63 merged (`fe6c0e3`); #64 being merged in this step |
-| P-2 | #59 (languages, docs, this plan) merged | MERGE READY report pending; owner approval needed |
-| P-3 | Owner decisions D-1 to D-4 below | open |
-| P-4 | AMO API credentials available to the owner only (SIGNING.md §3) | owner |
+| P-1 | #54, #55, #62, #63 and #64 merged; `main` CI green | done (#63 `fe6c0e3`, #64 `e0c5b2f`) |
+| P-2 | #59 (languages, docs, this plan) merged | done: `d1c2380`, `main` CI 13/13 green (run 47538682575) |
+| P-3 | Owner decisions D-1 to D-4 | approved by the release coordinator, 2026-12-05 |
+| P-4 | The A-3 PR (step 2) merged | open: needs the owner's merge approval |
+| P-5 | AMO API credentials available to the owner only (SIGNING.md §3) | owner |
 
-## 1. Owner decisions before WP-8
+## 1. Owner decisions (approved 2026-12-05)
 
-| ID | Decision | Recommendation | Why |
-|---|---|---|---|
-| D-1 | **Version number of the signed candidate** | `1.0.90` for RC1, `1.0.91` for RC2 and so on. Signed **unlisted** on the production ID; distributed to nobody | AMO signs each version number only once, forever. Signing "1.1.0" unlisted would burn the number for the listed release. Same pattern as 0.9.0/0.9.1 before 1.0.0. The number is above 1.0.0 (the update test works) and below 1.1.0 |
-| D-2 | **Firefox for Android in the production package (A-3)** | Add `gecko_android: { strict_min_version: "142.0" }` to `src/manifest.json`. `check-release` then requires it instead of refusing it, and `lint` no longer accepts the desktop-only warning | AMO serves one XPI to desktop and Android. 142 is the minimum for `data_collection_permissions` on Android |
-| D-3 | **When the source version becomes 1.1.0** | In the release PR after RC acceptance (step 7). The candidate is built from the unbumped source with `--version 1.0.90` | `release:source` refuses a version below `src/manifest.json`. The final package then differs from the accepted candidate **only** in the manifest version (checked in step 8) |
-| D-4 | **Store order** | AMO listed (Firefox desktop and Android) first. Then Edge Add-ons. The Chrome Web Store is a separate owner decision (2026-12-04) | – |
+| ID | Decision | Why |
+|---|---|---|
+| D-1 | **Candidate version `1.0.90`** (RC2 `1.0.91` and so on), signed **unlisted** on the production ID, distributed to nobody | AMO signs each version number only once, forever. Signing "1.1.0" unlisted would burn the number for the listed release. The number is above 1.0.0 (the update test works) and below 1.1.0 |
+| D-2 | **Firefox for Android in the production package**: `gecko_android: { strict_min_version: "142.0" }`, subject to the compatibility check below | AMO serves one XPI to desktop and Android. 142 is the minimum for `data_collection_permissions` on Android |
+| D-3 | **`1.1.0` is reserved for the final approved release.** The source version becomes 1.1.0 in the release PR after RC acceptance (step 7) | `release:source --version 1.0.90` builds the candidate from the unbumped source; `compare-release` proves the final package differs only in the version (step 8) |
+| D-4 | **Store order:** AMO listed (Firefox desktop and Android) first, Edge Add-ons second, Chrome Web Store separately | – |
 
-## 2. Branch `rc/1.1.0` with the A-3 changes (Claude, after approval)
+**D-2 compatibility check (done, RC1.md §3):**
+- Mozilla Extension Workshop ("Firefox built-in consent", 2026-12-02): built-in data consent works on desktop 140+ and Android 142+; set `strict_min_version` to 140 (`gecko`) and 142 (`gecko_android`).
+- MDN BCD 8.1.4 (bundled with web-ext's linter): `data_collection_permissions` Android 142; `gecko_android` Android 113. Every API CTA calls is on Android at 120 or lower.
+- `commands` (the popup shortcut) does not exist on Android. Firefox ignores the key; the shortcut stays desktop-only, as documented in PLAN-1.1-CROSS-PLATFORM.md.
+- `web-ext lint` with `gecko_android`: 0 errors, 0 warnings. Without it, the linter warns `KEY_FIREFOX_ANDROID_UNSUPPORTED_BY_MIN_VERSION`, and lint now fails on that warning.
+- AMO today lists 1.0.0 for the `firefox` application only. No user got 1.0.0 on Android from AMO, so 1.1.0 is a first install there, not an update.
 
-Only these changes, in one PR to `main`:
-- `src/manifest.json`: `gecko_android.strict_min_version "142.0"` (D-2);
-- `scripts/check-release.mjs`: "desktop only" becomes "Android: gecko_android with strict_min_version 142.0";
-- `scripts/lint.mjs`: no accepted warning once `gecko_android` is present;
-- tests: `test/build-targets.test.mjs` and the audit mutations, adjusted for the new rule. The `android` and `android-test` targets keep working;
-- `docs/RELEASE.md` §5: the 1.1.0 checklist.
+## 2. A-3 PR, branch `rc/1.1.0` (done, awaiting merge approval)
 
-Gate: full CI including Android 160 and 162, then the owner's merge approval.
+- `src/manifest.json`: `gecko_android.strict_min_version "142.0"` (D-2), the only change in `src/`.
+- `scripts/check-release.mjs`: the old "desktop only" check is now "Android: gecko_android strict_min_version 142.0".
+- `scripts/lint.mjs`: the desktop-only exception is gone; every warning fails.
+- `scripts/release-source.mjs`: `--channel unlisted|listed` is required for builds without `update_url`. Before, it printed the **listed** command (public submission) for the unlisted candidate too. `release-source.json` records the channel and the `src/` tree hash.
+- `test/browser/update-test.mjs --via-file`: the new signed package is installed from the file over the old one, as about:addons does. This is for builds without `update_url` (the AMO-listed 1.0.0 and the candidate). It was checked with real AMO signatures: 0.9.6 → 1.0.0, U-1…U-8 and U-signed PASS.
+- `scripts/compare-release.mjs`: compares the candidate with the final package (step 8).
+- `scripts/amo-versions.mjs`: read-only owner check that a version number is free on AMO (step 4).
+- Tests: `test/static.test.mjs`, `test/release-scripts.test.mjs`, `test/compare-release.test.mjs`.
 
-## 3. Build the candidate (Claude; no credentials, no network)
+Gate: full CI including Android 160 and 162, then the owner's merge approval. The `src/` tree is
+identical before and after a merge commit when `main` has not moved. Step 4 checks this with the
+recorded tree hash.
 
-From the merged `main`, in a clean worktree:
+## 3. Build the candidate (Claude; no credentials, no network) – done for RC1
+
+From the A-3 commit, in a clean worktree. After the merge, the same `src/` tree from `origin/main`:
 
 ```powershell
 $Repo = "C:\Workspace\compact-totp-authenticator"
@@ -50,68 +62,91 @@ Set-Location $Wt
 git log -1 --oneline
 npm ci --ignore-scripts
 npm test
-npm run release:source -- --version 1.0.90 --no-update-url
-node scripts/check-release.mjs dist/signing/1.0.90/source
-node scripts/build-targets.mjs chromium --zip
-node scripts/check-release.mjs dist/targets/chromium --target chromium
-$h1 = (Get-FileHash dist\targets\chromium.zip -Algorithm SHA256).Hash
-node scripts/build-targets.mjs chromium --zip
-$h2 = (Get-FileHash dist\targets\chromium.zip -Algorithm SHA256).Hash
-"chromium.zip reproducible: $($h1 -eq $h2)  $h1"
+node scripts/lint.mjs src
+npm run release:source -- --version 1.0.90 --no-update-url --channel unlisted
 Get-FileHash dist\signing\1.0.90\SHA256SUMS -Algorithm SHA256
+node scripts/build-targets.mjs all --zip
+node scripts/check-release.mjs dist/targets/chromium --target chromium
+node scripts/compare-release.mjs dist/targets/firefox dist/signing/1.0.90/source --version 1.0.90
+New-Item -ItemType Directory -Force dist\candidate | Out-Null
+Copy-Item -Recurse -Force dist\targets\chromium dist\candidate\1.0.90-chromium
+Copy-Item -Force dist\targets\chromium.zip dist\candidate\1.0.90-chromium.zip
+Get-FileHash dist\candidate\1.0.90-chromium.zip -Algorithm SHA256
 ```
 
-Note: `release:source` prints a `--channel listed` command for builds without `update_url`.
-**For the candidate, use the unlisted command from step 4, not the printed one.**
-
-Record in `docs/evidence/1.1-rc/RC1.md`:
-- the commit;
-- the `SHA256SUMS` hash;
-- the Chromium ZIP hash;
-- the audit results.
+Reproducibility: run `release:source` and `build-targets all --zip` twice. The `SHA256SUMS` and
+every ZIP hash must be equal (RC1: equal).
 
 ## 4. Sign the candidate unlisted (owner, separate approval)
 
-In a new PowerShell window that is closed afterwards:
+In a new PowerShell window that you close afterwards. The first block checks without
+credentials. The AMO check only reads; `web-ext sign` is the only step that uploads.
 
 ```powershell
 Set-Location C:\Workspace\_cta-rc
+git fetch origin
+# 1. The candidate source is exactly the src/ of the merged main:
+$tree = (Get-Content dist\signing\1.0.90\release-source.json | ConvertFrom-Json).sourceTree
+"main src tree: $(git rev-parse origin/main:src)   candidate: $tree"
+if ((git rev-parse origin/main:src) -ne $tree) { throw "candidate is not the src/ of origin/main: STOP" }
+(Get-FileHash dist\signing\1.0.90\SHA256SUMS -Algorithm SHA256).Hash   # RC1: 0E3E86CB...4AF5
+# 2. Credentials only in this window:
 $env:WEB_EXT_API_KEY    = Read-Host "AMO JWT issuer"
 $env:WEB_EXT_API_SECRET = Read-Host "AMO JWT secret" -MaskInput
-npx web-ext sign --channel unlisted --source-dir dist/signing/1.0.90/source --artifacts-dir dist/signing/1.0.90/signed
+# 3. Read-only: 1.0.90 must still be free on AMO (listed and unlisted)
+node scripts/amo-versions.mjs 1.0.90
+# 4. Unlisted signing (upload to AMO, not public):
+if ($LASTEXITCODE -eq 0) { npx web-ext sign --channel unlisted --source-dir dist/signing/1.0.90/source --artifacts-dir dist/signing/1.0.90/signed }
 Remove-Item Env:WEB_EXT_API_KEY, Env:WEB_EXT_API_SECRET
 ```
 
-## 5. Verify the signed candidate (Claude or owner)
+**Never** use `--channel listed` here; that is a public submission (step 9).
+
+## 5. Verify the signed candidate (Claude or owner, no credentials)
 
 ```powershell
 Set-Location C:\Workspace\_cta-rc
-npm run verify:signed -- (Get-Item dist/signing/1.0.90/signed/*.xpi) dist/signing/1.0.90
-Get-FileHash (Get-Item dist/signing/1.0.90/signed/*.xpi) -Algorithm SHA256
+$rc  = (Get-Item dist\signing\1.0.90\signed\*.xpi).FullName
+npm run verify:signed -- $rc dist/signing/1.0.90
+Get-FileHash $rc -Algorithm SHA256
+# Signed update 1.0.0 (AMO listed) -> 1.0.90, throwaway profile, synthetic vault, signature checks on:
+$old = "C:\Workspace\compact-totp-authenticator\dist\signing\1.0.0\signed\b6d63835a4834f55a37a-1.0.0.xpi"
+(Get-FileHash $old -Algorithm SHA256).Hash   # must be 9E966E68...5178 = the AMO file of 1.0.0
+$env:RESULTS_DIR = "C:\Workspace\compact-totp-authenticator\docs\evidence\1.1-rc"
+node test/browser/update-test.mjs --via-file --old $old --new $rc
+Remove-Item Env:RESULTS_DIR
 ```
 
-Expected: all checks OK, ID `{f587432b-b553-483e-b08d-4feac6378113}`, version 1.0.90, no
-`update_url`.
+Expected:
+- `verify:signed`: all checks OK, ID `{f587432b-b553-483e-b08d-4feac6378113}`, version 1.0.90, no `update_url`.
+- Update test: U-1…U-8 PASS and **U-signed PASS**. This is the release-blocking signed update test (RELEASE.md §5). Evidence file: `update-results-1.0.0-1.0.90-via-file.json`.
+- The update test opens a visible Firefox with a throwaway profile, about 2 minutes. U-S2 sends real key presses.
+
+The vault stays compatible across the update: U-4 storage byte-identical, U-5 unlock and order, U-6 RFC 6238 codes, U-7 restart, U-8 backup restore. `main` CI also checks the code path from `v1.0.0` on every push: `update-test.mjs --old-ref v1.0.0` on ESR.
 
 ## 6. Acceptance on the candidate (owner, WP-9)
 
-`acceptance/RC-1.1.0-ABNAHME.md` with the signed `1.0.90` XPI and `dist/targets/chromium`:
+`acceptance/RC-1.1.0-ABNAHME.md` with the signed `1.0.90` XPI and `dist/candidate/1.0.90-chromium`:
 
 | Section | Platform | What |
 |---|---|---|
 | A2 | S24 Ultra | G-13 settings retest |
 | D | S24 Ultra | Language selection on Android |
-| E | Firefox desktop | Update from the listed 1.0.0 to the signed candidate (install from file) |
+| E | Firefox desktop, throwaway profile | Update from the listed 1.0.0 to the candidate (by hand, in addition to step 5) |
 | B, C | Firefox, Chrome, Edge | Screen-region QR capture and language selection |
 
-On Android, install the signed XPI from file, as with the test builds (`acceptance/ANDROID-GERAETETEST.md`).
+The production-ID candidate is never installed into your everyday Firefox profile, on desktop or
+Android. Android: install it from file in the test Firefox app, where Android-Test 1.0.0.5 lives
+(`acceptance/ANDROID-GERAETETEST.md`). 1.0.0.5 has another ID and stays as it is.
 
 **A failure means:** fix it in a PR, then RC2 (`1.0.91`), from step 3.
 
 ## 7. Release PR (Claude, after WP-9 PASS)
 
-- `src/manifest.json` version `1.1.0` (D-3);
+- `src/manifest.json` version `1.1.0` (D-3), and nothing else in `src/`;
 - the date in `RELEASE-NOTES-1.1.0.md`;
+- README: "Android is not supported" becomes the 1.1 platform list;
+- the AMO listing texts for 1.1, which today say "Firefox for Android is not supported";
 - the roadmap status of R1.x;
 - the `RELEASE.md` checklist ticked with evidence.
 
@@ -121,27 +156,34 @@ Gate: full CI, then the owner's merge approval.
 
 ```powershell
 Set-Location C:\Workspace\_cta-rc
-git -C . fetch origin
-git -C . checkout --detach origin/main
+git fetch origin
+git checkout --detach origin/main
 git log -1 --oneline
 npm ci --ignore-scripts
 npm test
-npm run release:source -- --version 1.1.0 --no-update-url
-node scripts/check-release.mjs dist/signing/1.1.0/source
-Compare-Object (Get-Content dist/signing/1.0.90/SHA256SUMS) (Get-Content dist/signing/1.1.0/SHA256SUMS)
-node scripts/build-targets.mjs chromium --zip
+npm run release:source -- --version 1.1.0 --no-update-url --channel listed
+node scripts/compare-release.mjs dist/signing/1.0.90/source dist/signing/1.1.0/source --version 1.1.0
+node scripts/build-targets.mjs all --zip
 node scripts/check-release.mjs dist/targets/chromium --target chromium
-Get-FileHash dist\targets\chromium.zip -Algorithm SHA256
+node scripts/compare-release.mjs dist/candidate/1.0.90-chromium dist/targets/chromium --version 1.1.0
+Get-FileHash dist\signing\1.1.0\SHA256SUMS, dist\targets\chromium.zip -Algorithm SHA256
 ```
 
-Expected from `Compare-Object`: **only** the two `manifest.json` lines differ (version). Any other
-difference means stop: the release does not match the accepted candidate.
+Both `compare-release` runs must print `EQUIVALENT`. Every file is byte-identical to the accepted
+candidate, and the manifest differs only in `version`. Anything else means stop: the release does
+not match the accepted candidate.
+
+ZIP and XPI bytes are **not** compared; they differ with the version. Instead, the final packages
+get their own complete checks:
+- `release:source` runs lint and `check-release`;
+- `check-release` audits the Chromium package;
+- after AMO signing, `verify:signed` checks the listed 1.1.0 XPI against `dist/signing/1.1.0/SHA256SUMS`.
 
 ## 9. Publication (owner; each line its own approval)
 
 | Store | Command / place |
 |---|---|
-| AMO listed (Firefox desktop and Android) | `npx web-ext sign --channel listed --source-dir dist/signing/1.1.0/source --artifacts-dir dist/signing/1.1.0/signed`, with the credentials as in step 4. This **submits for publication** |
-| Edge Add-ons | Partner Center, upload `dist/targets/chromium.zip`, texts from `store/STORE-DESCRIPTIONS-1.1.md` |
+| AMO listed (Firefox desktop and Android) | `node scripts/amo-versions.mjs 1.1.0`, then `npx web-ext sign --channel listed --source-dir dist/signing/1.1.0/source --artifacts-dir dist/signing/1.1.0/signed`, credentials as in step 4. This **submits for publication**. After approval: `npm run verify:signed -- <AMO-XPI> dist/signing/1.1.0` |
+| Edge Add-ons | Partner Center, upload `dist/targets/chromium.zip` (1.1.0), texts from `store/STORE-DESCRIPTIONS-1.1.md` |
 | Chrome Web Store | Separate decision (D-4) |
 | GitHub | Tag `v1.1.0` and release, with the signed XPI and the hashes |

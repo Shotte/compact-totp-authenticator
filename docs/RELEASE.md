@@ -103,6 +103,12 @@ is required.
 
 ## 5. Release checklist (Phase D)
 
+**1.1.0:** the release follows [PLAN-WP8-RC-1.1.0.md](PLAN-WP8-RC-1.1.0.md), with the owner checks in
+[acceptance/RC-1.1.0-ABNAHME.md](acceptance/RC-1.1.0-ABNAHME.md):
+- The real update test below runs as AMO-listed 1.0.0 → signed candidate 1.0.90 (`update-test.mjs --via-file`).
+- `scripts/compare-release.mjs` ties the final 1.1.0 package to the accepted candidate.
+- Since 1.1 the manifest declares `gecko_android` 142.0 (desktop and Android).
+
 - [ ] `npm test` green, `web-ext lint` clean, `npm run check:release` OK (package audit, also in CI)
 - [ ] Signing source prepared with `npm run release:source` from merged `main` (no uncommitted
       `src/` changes); `SHA256SUMS` recorded

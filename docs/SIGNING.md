@@ -196,8 +196,9 @@ Then:
 
 1. Remove the development notice; `check:release` requires this for 1.x.
 2. Set the version to 1.0.0 in `src/manifest.json` through a reviewed pull request.
-3. `npm run release:source -- --version 1.0.0 --no-update-url`. This yields no
-   `update_url` and prints `--channel listed`.
+3. `npm run release:source -- --version 1.0.0 --no-update-url --channel listed`. This yields no
+   `update_url` and prints `--channel listed`. (Since 1.1, `--channel` is required for builds
+   without `update_url`; a release candidate uses `--channel unlisted`, see PLAN-WP8-RC-1.1.0.md.)
 4. Prepare the listing in German and English from [AMO-LISTING.md](AMO-LISTING.md):
    - MIT license;
    - attribution to Rayquaza01/authenticator;
