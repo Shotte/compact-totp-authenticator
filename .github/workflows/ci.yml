@@ -112,6 +112,11 @@ jobs:
           esac
           "$FF" --version
       - run: node test/browser/run-browser-tests.mjs
+      # #31: writes during forced event page suspensions; the harness delivery guard must lose
+      # none (needs the privileged chrome scope, so release builds only; about 1 min).
+      - name: Delivery probe (#31)
+        if: always() && matrix.firefox == 'release'
+        run: node test/browser/delivery-probe.mjs 100
       # C6.2 / 1.1: upgrade from the released 1.0.0 source (tag v1.0.0) to the current src/
       # through the AddonManager update path. Needs a Firefox that honours
       # xpinstall.signatures.required=false (ESR); not a signed-update test.
