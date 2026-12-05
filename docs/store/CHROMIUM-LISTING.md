@@ -23,7 +23,7 @@ Requirements were checked against developer.chrome.com/docs/webstore on 2026-12-
 | A-7 | Verified publisher / official URL (optional) | not set | Optional. It needs a site verified in Google Search Console (§3) |
 | B-1 | Package `chromium.zip` 1.1.0 | the RC build exists (`1bed53fa…`, version 1.0.0); final after WP-8 step 8 | – |
 | B-2 | Store texts (summary ≤ 132 characters, description) in 8 languages | drafts in `STORE-DESCRIPTIONS-1.1.md`. fr, es, it, pt-BR, nl and pl are machine-drafted and need a native-speaker review | review |
-| B-3 | Single purpose, permission justifications, data-use disclosure | prepared (§4, §5) | review |
+| B-3 | Single purpose, permission justifications, data-use disclosure | prepared (§4, §5). Finding: site highlighting must be described in the listing (§5) | decide §5 items 1–2 |
 | B-4 | Privacy policy URL | `docs/PRIVACY.md` on `main`. It still says "draft, 2026-12-04" and must be final before submission | release PR (WP-8 step 7) |
 | B-5 | Store icon 128×128 PNG | exists: `platforms/chromium/icons/icon-128.png` (also in the package) | – |
 | B-6 | Screenshots, 1–5, 1280×800 (preferred) or 640×400 | **missing**. The AMO images show Firefox and must not be used | Claude: generate from the Chromium 1.1.0 build with synthetic accounts |
@@ -81,7 +81,15 @@ permission. It is still disclosed in §5 and in PRIVACY.md.
 
 ## 5. Privacy tab: data usage
 
-- **Data types:** "Authentication information": TOTP secrets and the master password, processed only on the device. "Website content": the visible-tab image during a screen-region QR scan, and camera or file images during a QR scan. All of these are decoded locally and discarded.
+- **Disclosure applies to local processing too.** Chrome's User Data FAQ (checked 2026-12-05): extensions must disclose how they handle user data, "even when data is processed or stored locally on a user's device and is not transmitted". So every type below is ticked, with the local-only processing explained.
+- **Data types to tick:**
+
+| Data type | What CTA handles | Where | Kept? |
+|---|---|---|---|
+| Authentication information | TOTP secrets, the master password | on the device | secrets encrypted in `storage.local`; the password never |
+| Website content | the visible-tab image during a screen-region QR scan; camera or file images during a QR scan | on the device | no: decoded, then discarded |
+| Web history | the current tab's address, read when the popup opens, to highlight the matching account | on the device | no: compared in memory, never stored |
+
 - **Collected or transmitted off the device:** none. The extension makes no network requests.
 - **Certifications** (all three are true and stated in PRIVACY.md):
   - no sale or transfer to third parties;
@@ -89,10 +97,20 @@ permission. It is still disclosed in §5 and in PRIVACY.md.
   - no use for creditworthiness or lending.
 - **Limited Use:** PRIVACY.md contains the Chrome Web Store User Data Policy statement.
 
-Open question for the owner: whether data that is only processed locally and never collected
-must be ticked as a data type. Chrome's form asks what the extension "collects". The safe choice
-is to tick both data types and explain local-only processing; that matches the AMO declaration
-`required: ["none"]` only in substance, not in wording.
+AMO's `required: ["none"]` declares that nothing is **collected** (transmitted). Chrome's form
+also asks about local **handling**. Both answers describe the same behaviour and do not
+contradict each other.
+
+**Finding (review of 2026-12-05): site highlighting must be described in the listing.**
+- Chrome's Limited Use policy allows web browsing activity only "to the extent required for a user-facing feature described prominently in the Product's Chrome Web Store page and in the Product's user interface".
+- CTA reads the current tab's address to highlight the matching account. That feature is documented in PRIVACY.md and USER-GUIDE.md, but it is **missing from the store descriptions** (STORE-DESCRIPTIONS-1.1.md, all 8 languages).
+- The UI shows only the field label "Website (optional)", without saying what it is for.
+
+Recommendation, an owner decision before the Chrome submission:
+1. Add one line to the Chrome and Edge descriptions in every language, for example (en): "- Highlights the account for the site you are on (the site address you saved; the tab address is compared on your device and never stored)."
+2. Add a short hint below the "Website (optional)" field (a new en/de string plus the 6 other locales). This is a UI change for 1.1.0 or 1.1.1, with its own PR and tests.
+
+Without item 1, a reviewer can rightly ask why the extension reads the tab address.
 
 ## 6. Note for reviewers (Chrome and Edge)
 
