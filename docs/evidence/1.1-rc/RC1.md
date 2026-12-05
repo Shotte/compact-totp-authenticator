@@ -63,3 +63,51 @@
 | Browser suites Firefox ×5, Chrome, Edge, Android 160/162 | on the A-3 PR CI | PR run |
 | **Signed update 1.0.0 → 1.0.90** | `not_tested`: needs the signed candidate (PLAN §5) | – |
 | Physical device (A2 G-13, D language) | `not_tested`: needs the signed candidate | RC-1.1.0-ABNAHME.md |
+
+## 5. Re-verification after merging #65 (2026-12-05)
+
+| Check | Result |
+|---|---|
+| `main` after the merge | `200fc2c03d532ecf00236c85b4a679a202eb654b` (parents `d1c2380` + `cf94d1a`) |
+| `origin/main:src` | `8a30e4def050a3814ff262a134d3a277e8cd64d7` = the candidate's `sourceTree` |
+| Changes to `src/`, `scripts/`, `test/`, `package*.json` between the build commit `7ddd3b8` and `200fc2c` | none (only docs), so no rebuild is needed |
+| 49 candidate files recomputed | identical to [candidate-1.0.90.SHA256SUMS](candidate-1.0.90.SHA256SUMS); the `SHA256SUMS` file itself unchanged |
+| Candidate vs `git archive origin/main src` | `compare-release`: EQUIVALENT, only the version differs (1.0.0 → 1.0.90) |
+| Candidate manifest | version 1.0.90, ID `{f587432b-b553-483e-b08d-4feac6378113}`, `gecko_android` 142.0, no `update_url`; `release-source.json` channel `unlisted` |
+| Signed artifacts | none (`dist/signing/1.0.90/signed` does not exist) |
+| Chromium candidate directory | 53/53 files identical to [chromium.SHA256SUMS](chromium.SHA256SUMS); ZIP `1bed53fa…4813` unchanged |
+| Chromium rebuilt from `200fc2c` | ZIP byte-identical (`1bed53fa…4813`); `check-release` 32/32 |
+
+**Hash types.** `0e3e86cb…4af5` is the SHA-256 of the **`SHA256SUMS` text file**, the list of
+the 49 file hashes. It is not the hash of a ZIP or XPI. The Firefox candidate exists only as a
+source directory until AMO signs it. The signed XPI gets its own SHA-256 in step 5. `1bed53fa…4813`
+is the SHA-256 of the Chromium **ZIP** itself.
+
+## 6. Signing procedure control flow (no signing)
+
+`test/sign-candidate-flow.ps1` against a throwaway copy of the candidate (git worktree of
+`200fc2c` with `dist/signing/1.0.90` copied in, removed afterwards). Windows PowerShell
+5.1.22621.6133:
+- `Read-Host` is scripted.
+- `node` is simulated in cases B–H, so no request goes to AMO.
+- Case A sends one read-only request with synthetic, invalid credentials.
+
+| Case | Expected | Result |
+|---|---|---|
+| A `CheckAmo`, real AMO request with invalid credentials | AMO HTTP 401 → "inconclusive" → STOP, exit 1 | PASS |
+| B `Sign`, version already used | STOP before web-ext | PASS |
+| C `Sign`, AMO inconclusive | STOP before web-ext | PASS |
+| D `Sign`, empty secret | STOP before the AMO check | PASS |
+| E `Sign`, wrong confirmation text | STOP before web-ext | PASS |
+| F `CheckAmo`, version free | passes, web-ext not called | PASS |
+| G `Sign` confirmed, web-ext fails | STOP, exit 1 | PASS |
+| H `Sign` confirmed (web-ext simulated) | exactly one call `sign --channel unlisted --source-dir …\dist\signing\1.0.90\source --artifacts-dir …\signed` | PASS |
+
+In every case the credentials were gone from the environment afterwards (checked in the calling session).
+
+Further checks:
+- `-Channel listed` is refused by parameter validation; `-Version 1.1.0` is refused as a reserved number.
+- A wrong `SHA256SUMS` hash, a changed file, an extra file and an existing `signed` directory each STOP the preflight.
+- Preflight on the real candidate passes under Windows PowerShell 5.1 and under PowerShell 7.7.0.
+
+**Version availability on AMO:** `pending`. Only the owner's credentials can show it (`-Mode CheckAmo`).

@@ -1,6 +1,6 @@
 # WP-8: release candidate CTA 1.1.0 (execution-ready procedure, 2026-12-05)
 
-**Status: candidate RC1 (`1.0.90`) built and checked; not signed.** Evidence:
+**Status: candidate RC1 (`1.0.90`) built and re-verified against `main` `200fc2c`; not signed.** Evidence:
 [evidence/1.1-rc/RC1.md](evidence/1.1-rc/RC1.md). Nothing here signs or publishes by itself:
 - Signing (step 4) is a separate owner approval.
 - Each store submission (step 9) is a separate owner approval.
@@ -15,7 +15,8 @@ Plan context: `PLAN-1.1-RELEASE.md` (A-2, A-3, WP-8, WP-9). Owner checks:
 | P-1 | #54, #55, #62, #63 and #64 merged; `main` CI green | done (#63 `fe6c0e3`, #64 `e0c5b2f`) |
 | P-2 | #59 (languages, docs, this plan) merged | done: `d1c2380`, `main` CI 13/13 green (run 47538682575) |
 | P-3 | Owner decisions D-1 to D-4 | approved by the release coordinator, 2026-12-05 |
-| P-4 | The A-3 PR (step 2) merged | open: needs the owner's merge approval |
+| P-4 | The A-3 PR (step 2) merged | done: #65 → `200fc2c`; `origin/main:src` = candidate tree `8a30e4d` |
+| P-6 | Signing script `scripts/sign-candidate.ps1` (PowerShell 5.1) on `main` | PR #66 |
 | P-5 | AMO API credentials available to the owner only (SIGNING.md §3) | owner |
 
 ## 1. Owner decisions (approved 2026-12-05)
@@ -34,7 +35,7 @@ Plan context: `PLAN-1.1-RELEASE.md` (A-2, A-3, WP-8, WP-9). Owner checks:
 - `web-ext lint` with `gecko_android`: 0 errors, 0 warnings. Without it, the linter warns `KEY_FIREFOX_ANDROID_UNSUPPORTED_BY_MIN_VERSION`, and lint now fails on that warning.
 - AMO today lists 1.0.0 for the `firefox` application only. No user got 1.0.0 on Android from AMO, so 1.1.0 is a first install there, not an update.
 
-## 2. A-3 PR, branch `rc/1.1.0` (done, awaiting merge approval)
+## 2. A-3 PR, branch `rc/1.1.0` (merged: #65, `200fc2c`)
 
 - `src/manifest.json`: `gecko_android.strict_min_version "142.0"` (D-2), the only change in `src/`.
 - `scripts/check-release.mjs`: the old "desktop only" check is now "Android: gecko_android strict_min_version 142.0".
@@ -79,28 +80,39 @@ every ZIP hash must be equal (RC1: equal).
 
 ## 4. Sign the candidate unlisted (owner, separate approval)
 
-In a new PowerShell window that you close afterwards. The first block checks without
-credentials. The AMO check only reads; `web-ext sign` is the only step that uploads.
+`scripts/sign-candidate.ps1`, for Windows PowerShell 5.1 and PowerShell 7. It runs in a normal
+PowerShell window, from the candidate worktree, with that worktree on a `main` that contains the
+script.
+
+| Mode | Does | Credentials | Sends to AMO |
+|---|---|---|---|
+| `Preflight` (default) | Recorded `SHA256SUMS` hash; all 49 files against it (none extra or missing); `release-source.json` (unlisted, no `update_url`); manifest version, ID, no `update_url`; `origin/main:src` = candidate tree; `check-release`; no `signed` directory yet; version above 1.0.0 and below the reserved 1.1.0 | none | nothing |
+| `CheckAmo` | Preflight, then `amo-versions.mjs` (read-only GET) | asked for | one read request |
+| `Sign` | Preflight, AMO check, the typed confirmation `SIGN 1.0.90 UNLISTED`, then `web-ext sign --channel unlisted` | asked for | the upload for unlisted signing |
+
+Guarantees:
+- `-Channel` accepts only `unlisted`, and there is no listed path.
+- Credentials are read with `Read-Host -AsSecureString`: no echo, not in the command history, not in any file. They live only in this process's environment, and a `finally` block removes them, also on failure.
+- Every failed or inconclusive check stops before the next step. `amo-versions` returns 0 when the version is free, 1 when it is used, and 2 when the check is inconclusive (network, HTTP 401/403, unexpected answer, empty list). Only 0 continues.
+- Signing and verifying stay separate: step 5 is its own command.
+- Control-flow test: `test/sign-candidate-flow.ps1` (8 cases, Windows PowerShell 5.1: 8/8; evidence/1.1-rc/RC1.md §5).
 
 ```powershell
 Set-Location C:\Workspace\_cta-rc
 git fetch origin
-# 1. The candidate source is exactly the src/ of the merged main:
-$tree = (Get-Content dist\signing\1.0.90\release-source.json | ConvertFrom-Json).sourceTree
-"main src tree: $(git rev-parse origin/main:src)   candidate: $tree"
-if ((git rev-parse origin/main:src) -ne $tree) { throw "candidate is not the src/ of origin/main: STOP" }
-(Get-FileHash dist\signing\1.0.90\SHA256SUMS -Algorithm SHA256).Hash   # RC1: 0E3E86CB...4AF5
-# 2. Credentials only in this window:
-$env:WEB_EXT_API_KEY    = Read-Host "AMO JWT issuer"
-$env:WEB_EXT_API_SECRET = Read-Host "AMO JWT secret" -MaskInput
-# 3. Read-only: 1.0.90 must still be free on AMO (listed and unlisted)
-node scripts/amo-versions.mjs 1.0.90
-# 4. Unlisted signing (upload to AMO, not public):
-if ($LASTEXITCODE -eq 0) { npx web-ext sign --channel unlisted --source-dir dist/signing/1.0.90/source --artifacts-dir dist/signing/1.0.90/signed }
-Remove-Item Env:WEB_EXT_API_KEY, Env:WEB_EXT_API_SECRET
+git checkout --detach origin/main
+$S = "C:\Workspace\_cta-rc\scripts\sign-candidate.ps1"
+$H = "0e3e86cba544def3538ad02b53c50912359a8b52ae50f08151177d7769ad4af5"   # SHA-256 of the SHA256SUMS file (RC1)
+# a) local checks only:
+powershell -NoProfile -ExecutionPolicy Bypass -File $S -Version 1.0.90 -Channel unlisted -ExpectedSumsSha256 $H -Mode Preflight
+# b) read-only AMO check (asks for issuer and secret, shows nothing):
+powershell -NoProfile -ExecutionPolicy Bypass -File $S -Version 1.0.90 -Channel unlisted -ExpectedSumsSha256 $H -Mode CheckAmo
+# c) ONLY with the signing approval: unlisted signing (asks again and wants the typed confirmation):
+powershell -NoProfile -ExecutionPolicy Bypass -File $S -Version 1.0.90 -Channel unlisted -ExpectedSumsSha256 $H -Mode Sign
 ```
 
-**Never** use `--channel listed` here; that is a public submission (step 9).
+`git checkout` in `_cta-rc` touches no files under `dist/` (ignored), so the candidate stays as it is.
+**Never** sign with `--channel listed`: that is a public submission (step 9).
 
 ## 5. Verify the signed candidate (Claude or owner, no credentials)
 

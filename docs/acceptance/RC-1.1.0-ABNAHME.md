@@ -193,13 +193,13 @@ Gebaut und geprüft hat Claude den Kandidaten am 2026-12-05 (`docs/evidence/1.1-
 - Chromium-ZIP `1bed53fa…4813`;
 - alle Pakete zweimal gebaut, mit gleichen Hashes.
 
-Signieren ist ein **eigener Schritt mit eigener Freigabe**. Die vollständigen Befehle stehen in
+Signieren ist ein **eigener Schritt mit eigener Freigabe** (`sign-candidate.ps1 -Mode Sign`, Windows PowerShell 5.1). Die vollständigen Befehle stehen in
 `docs/PLAN-WP8-RC-1.1.0.md`: §4 Signieren, §5 Prüfen.
 
 | ID | Prüfung (PLAN §4/§5) | Erwartung |
 |---|---|---|
-| F-1 | `src/`-Tree des gemergten `main` = `sourceTree` des Kandidaten | gleich, sonst STOPP |
-| F-2 | `node scripts/amo-versions.mjs 1.0.90` (liest nur) | „OK 1.0.90 is not registered on AMO“ |
+| F-1 | `sign-candidate.ps1 -Mode Preflight` (ohne Zugangsdaten): Hash der `SHA256SUMS`, 49 Dateien, Manifest, `src`-Tree = `origin/main`, `check-release` | „PREFLIGHT PASSED“, sonst STOPP |
+| F-2 | `sign-candidate.ps1 -Mode CheckAmo` (fragt Zugangsdaten verdeckt ab, liest nur) | „AMO CHECK PASSED“. Bei „used“ oder „inconclusive“: STOPP |
 | F-3 | `npm run verify:signed` | alle Checks OK, ID `{f587432b-…}`, Version 1.0.90, keine `update_url` |
 | F-4 | Signierter Update-Test `--via-file` | U-1…U-8 und U-signed PASS |
 | F-5 | Danach E-1 bis E-5 mit genau diesem XPI | OK |
