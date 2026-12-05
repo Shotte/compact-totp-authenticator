@@ -10,7 +10,8 @@
 // Gate (Android layout, 320 CSS px and wider): no horizontal scrolling, nothing past the
 // viewport, no clipped control, no hidden horizontal scroller. The desktop layout and 280 px are
 // reported only (the desktop page is not a narrow-screen target; its zoom checks are T-5).
-//   node test/browser/options-scale.mjs [firefox]
+//   node test/browser/options-scale.mjs [firefox] [--lang de|en|es|fr|it|nl|pl|pt_BR]
+// --lang applies the manual language setting (R1.9) before measuring (default: browser language).
 // Synthetic data only; throwaway profile. Writes $RESULTS_DIR/options-scale.json.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
@@ -21,7 +22,10 @@ import { syntheticSecret } from "../helpers/fixtures.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const OUT = process.env.RESULTS_DIR ? resolve(process.env.RESULTS_DIR) : join(root, "test/browser/results");
-const FIREFOX = process.argv[2] ?? process.env.FIREFOX_BIN ??
+const argv = process.argv.slice(2);
+const li = argv.indexOf("--lang");
+const LANG = li >= 0 ? argv[li + 1] : null;
+const FIREFOX = argv.find((a, i) => !a.startsWith("--") && argv[i - 1] !== "--lang") ?? process.env.FIREFOX_BIN ??
   { win32: "C:/Program Files/Mozilla Firefox/firefox.exe", darwin: "/Applications/Firefox.app/Contents/MacOS/firefox", linux: "firefox" }[process.platform];
 const EXT_ID = "{f587432b-b553-483e-b08d-4feac6378113}", UUID = "6f1c2a7e-0b5d-4c3e-9a8f-1d2e3f4a5b6c";
 const BASE = `moz-extension://${UUID}/`, PW = "options scale master password";
@@ -56,6 +60,9 @@ try {
     if (!r.ok) throw new Error(`addAccount: ${JSON.stringify(r)}`);
     rev = r.result.revision;
   }
+  if (LANG) await ev(ctx, `async () => { const { settings = {} } = await browser.storage.local.get("settings");
+    await browser.storage.local.set({ settings: { ...settings, language: ${JSON.stringify(LANG)} } }); }`);
+  result.language = LANG ?? "auto";
   for (const scale of SCALES) {
     const zoom = `async () => { for (const w of ${SVC}.wm.getEnumerator("navigator:browser")) for (const b of w.gBrowser.browsers) b.browsingContext.textZoom = ${scale / 100}; }`;
     for (const width of WIDTHS) for (const layout of ["android", "desktop"]) {
@@ -89,6 +96,6 @@ try {
 }
 result.verdict = result.runs.length && result.runs.filter((x) => x.gated).every((x) => x.ok) ? "PASS" : "FAIL";
 mkdirSync(OUT, { recursive: true });
-writeFileSync(join(OUT, "options-scale.json"), JSON.stringify(result, null, 2) + "\n");
+writeFileSync(join(OUT, LANG ? `options-scale-${LANG}.json` : "options-scale.json"), JSON.stringify(result, null, 2) + "\n");
 console.log(`verdict: ${result.verdict}`);
 process.exitCode = result.verdict === "PASS" ? 0 : 1;

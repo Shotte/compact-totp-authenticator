@@ -45,6 +45,23 @@ approved, device-tested benchmark.
   - The Android layout is emulated through `data-platform` in desktop Firefox. The real device (font scaling, S24 Ultra width) is still a manual check.
   - Line wrapping that stays inside its box is not flagged, so a two-line chooser subtitle is accepted.
 
+## Large text in every language (G-13, 2026-12-05)
+
+**Setup:** `test/browser/options-scale.mjs --lang <locale>` for all 8 languages.
+- Text-only zoom at 100 % and 200 %;
+- 412, 360, 320 and 280 CSS px;
+- Android and desktop layout of the settings page.
+
+Data: [reflow/](reflow/).
+
+**Result:**
+- **Every language passes the gate** (Android layout, 320 px and wider).
+- 127 of 128 combinations are fully clean.
+
+**One informational finding:** nl, desktop layout, 280 px at 200 % text. The table buttons
+("Bewerken", "Verwijderen") reach past the page. It is outside the gate: the desktop page is not a
+narrow-screen target, and Android shows the account table differently.
+
 ## Security wording review (2026-12-04, independent read of all six drafts)
 
 | Check | Result |
