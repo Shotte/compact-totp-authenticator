@@ -19,7 +19,7 @@ Plan context: `PLAN-1.1-RELEASE.md` (A-2, A-3, WP-8, WP-9). Owner checks:
 | P-5 | AMO API credentials available to the owner only (SIGNING.md §3) | owner |
 | P-6 | Signing script `scripts/sign-candidate.ps1` (PowerShell 5.1) on `main` | done: #66 `73e71e0`, `-WorkTree` default fix #67 `f426dff` |
 
-## 0a. Release gate register (2026-12-05)
+## 0a. Release gate register (2026-12-06)
 
 Only gates with evidence are marked done. "open" means not run; nothing here is assumed.
 
@@ -28,16 +28,17 @@ Only gates with evidence are marked done. "open" means not run; nothing here is 
 | G-CI | `main` CI green | done: `afcc07e` (#67 + #69) 13/13, run 47550904525; `f426dff` 13/13, run 47550897884 | GitHub Actions |
 | G-SRC | Candidate source = `origin/main:src` (`8a30e4d`), 49 files = `SHA256SUMS` (`0e3e86cb…4af5`) | done | RC1.md §5; preflight before signing |
 | G-UPLOAD | AMO received exactly the approved source | done: the upload ZIP `ef2f245c…2a4a` holds the 49 files byte-identical (`verify-signed` 5/6, the only miss is the absent signature) | RC1.md §7 |
-| G-AMO | AMO review of 1.0.90 (version 6814026, unlisted) | **open: Awaiting Review**. Validation 0 errors, 0 warnings. Do not resubmit | owner watches the version page |
-| G-SIGNED | Signed XPI: `verify-signed` 6/6, SHA-256 recorded | **open**: needs the XPI from AMO | PLAN §5a |
-| G-UPDATE | Signed update AMO 1.0.0 → 1.0.90: U-1…U-8 and U-signed | **open** (release-blocking) | PLAN §5a; the `--via-file` mode is validated on 0.9.6 → 1.0.0 |
+| G-AMO | AMO review of 1.0.90 (version 6814026, unlisted) | done: approved (AMO email, automated screening passed). Do not resubmit | RC1.md §8 |
+| G-SIGNED | Signed XPI: `verify-signed` 6/6, SHA-256 recorded | done: 6/6, `7b7f569d…6b61`, 300,947 bytes | RC1.md §8 |
+| G-UPDATE | Signed update AMO 1.0.0 → 1.0.90: U-1…U-8 and U-signed | done: U-1…U-8 and U-signed PASS (Firefox 161.0.1, Windows); U-S3 NOT_TESTED (same shortcut) | RC1.md §8, `update-results-1.0.0-1.0.90-via-file.json` |
 | G-B | Desktop QR screen-region capture in Firefox, Chrome and Edge (owner) | **open** | Checklist B, unsigned builds from `main` in throwaway profiles |
 | G-C | Language selection by hand and automatic detection in Chrome and Edge (owner) | **open** | Checklist C |
-| G-E | Desktop update by hand, 1.0.0 → 1.0.90 (owner) | **open**: needs the signed XPI | Checklist E |
-| G-A2 | S24 Ultra G-13 settings retest (owner) | **open**: needs the signed XPI | Checklist A2 |
-| G-D | Android language selection (owner) | **open**: needs the signed XPI | Checklist D |
+| G-E | Desktop update by hand, 1.0.0 → 1.0.90 (owner) | **open**: signed XPI ready (RC1.md §8) | Checklist E |
+| G-A2 | S24 Ultra G-13 settings retest (owner) | **open**: signed XPI ready (RC1.md §8) | Checklist A2 |
+| G-D | Android language selection (owner) | **open**: signed XPI ready (RC1.md §8) | Checklist D |
 | G-L10N | Native-speaker review of fr, es, it, pt-BR, nl and pl; store texts | **open** | TRANSLATION-REVIEW.md |
-| G-CWS | Chrome Web Store account checks and listing finding (site highlighting in the description) | **open**: registration done; email, 2-Step Verification, trader status and publisher name not confirmed | PR #68 (not merged) |
+| G-CWS | Chrome Web Store account checks and site-highlighting disclosure | **open**: registration done; email, 2-Step Verification, trader status and publisher name not confirmed; disclosure wording approved 2026-12-06, store texts in PR #68 and UI hint in a separate PR, neither merged | PR #68 |
+| G-DISC | Site-highlighting UI hint (PR #72) vs. the approved candidate | **decision open**: #72 changes `src/`, so it is not in 1.0.90. Recommended: release 1.1.0 without it and merge #72 after the 1.1.0 release build (1.1.1, first Chrome/Edge submission). The alternative is RC2 `1.0.91` with signing, verification and acceptance again. Never merge #72 before the release PR without RC2 | CHROMIUM-LISTING.md §5 (PR #68) |
 | G-REL | Release PR, final 1.1.0 packages, `compare-release` | **open**: after WP-9 | PLAN §7–8 |
 
 ## 1. Owner decisions (approved 2026-12-05)
