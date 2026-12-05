@@ -93,9 +93,9 @@ function buildFirefox() {
   return dir;
 }
 
-// Firefox for Android (1.1-B3, development only): the Firefox package plus gecko_android with
-// strict_min_version 142.0 (data_collection_permissions needs Android 142, MDN BCD). The desktop
-// package (src/, signed 1.0 line) stays without gecko_android until a release decision.
+// Firefox for Android: gecko_android with strict_min_version 142.0 (data_collection_permissions
+// needs Android 142, MDN BCD). Since 1.1 (A-3, D-2) src/manifest.json declares it itself, so the
+// android target equals the Firefox package; it stays as the base of android-test.
 export const ANDROID_MIN_VERSION = "142.0";
 export function androidManifest(m) {
   const out = structuredClone(m);

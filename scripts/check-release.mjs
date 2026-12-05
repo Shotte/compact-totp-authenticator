@@ -37,7 +37,7 @@ check("version is numeric major.minor.patch", /^\d+\.\d+\.\d+$/.test(m.version),
 if (target === "firefox") {
   check("extension ID unchanged", g.id === EXT_ID, g.id);
   check("strict_min_version 140.0 (data_collection_permissions needs 140)", g.strict_min_version === "140.0", g.strict_min_version);
-  check("desktop only: no gecko_android (Android is not supported)", !("gecko_android" in (m.browser_specific_settings ?? {})));
+  check("Android: gecko_android strict_min_version 142.0 (data_collection_permissions needs Android 142)", JSON.stringify(m.browser_specific_settings?.gecko_android) === JSON.stringify({ strict_min_version: "142.0" }), JSON.stringify(m.browser_specific_settings?.gecko_android));
   check("data_collection_permissions: required none", JSON.stringify(g.data_collection_permissions) === JSON.stringify({ required: ["none"] }));
 } else {
   const srcManifest = JSON.parse(readFileSync(join(root, "src/manifest.json"), "utf8"));
