@@ -1,7 +1,9 @@
 body { margin: 0; font: 14px/1.45 system-ui, sans-serif; }
 main { max-width: 760px; margin: 0 auto; padding: 16px; container-type: inline-size; }
-header { display: flex; align-items: center; gap: 12px; }
-h1 { flex: 1; font-size: 20px; margin: 8px 0; }
+/* G-13: title and Lock share a line while they fit; with large text or a narrow screen the
+   button moves below the title and long words break, instead of reaching past the screen. */
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
+h1 { flex: 1 1 auto; min-width: 0; overflow-wrap: break-word; font-size: 20px; margin: 8px 0; }
 h2 { font-size: 16px; margin: 24px 0 8px; }
 .note { color: var(--muted); margin: 4px 0 8px; }
 .generated { color: var(--muted); font-size: 0.9em; }
@@ -52,7 +54,7 @@ td.actions button.move { min-width: 2.2em; padding: 4px 6px; }
 td.site { color: var(--muted); }
 
 #accountForm label, #settingsForm section > label, .colors label, .auth label:not(.check) {
-  display: grid; grid-template-columns: 12em 1fr; align-items: center; gap: 8px; margin: 6px 0;
+  display: grid; grid-template-columns: 12em minmax(0, 1fr); align-items: center; gap: 8px; margin: 6px 0;
 }
 form small { grid-column: 2; margin: 0; }
 details { margin: 6px 0; }
@@ -60,14 +62,22 @@ details { margin: 6px 0; }
 .status-invalid { color: var(--err); }
 .status-duplicate, .status-name-conflict { color: var(--muted); }
 
-@media (max-width: 520px) {
-  #accountForm label, #settingsForm section > label, .colors label, .auth label:not(.check) { grid-template-columns: 1fr; gap: 2px; }
+/* One column when the label column would crowd the field. G-13: measured in em of the content
+   (main is the container), so large text switches as early as a narrow screen; at the default
+   size 35em is about the former 520 px window width. */
+@container (max-width: 35em) {
+  #accountForm label, #settingsForm section > label, .colors label, .auth label:not(.check) { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   form small { grid-column: 1; }
 }
+/* G-13: no field is wider than its column; long words break instead of leaving the screen. */
+input:not([type="checkbox"], [type="radio"], [type="range"]), select { max-width: 100%; box-sizing: border-box; }
+:is(label, legend, dt, dd, h2, h3, summary, th, [role="tab"], .note) { overflow-wrap: anywhere; }
 /* By the real width of the content (zoom included): the type column gives way first, so the
    actions keep one line; only a very narrow page lets them wrap (F3-1). */
-@container (max-width: 560px) { #accounts th:nth-child(3), #accounts td.type { display: none; } }
-@container (max-width: 380px) { td.actions { white-space: normal; } }
+/* In em (G-13): large text reaches these steps as early as a narrow page; 40em and 27em are the
+   former 560 and 380 px at the default size. */
+@container (max-width: 40em) { #accounts th:nth-child(3), #accounts td.type { display: none; } }
+@container (max-width: 27em) { td.actions { white-space: normal; } }
 
 /* Appearance section (layout proposed by the operator) */
 .caption { margin: 0 0 6px; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
@@ -78,7 +88,7 @@ details { margin: 6px 0; }
 }
 fieldset { border: 0; margin: 14px 0; padding: 0; min-width: 0; }
 legend { padding: 0; margin-bottom: 6px; }
-.segmented { display: grid; grid-template-columns: repeat(3, 1fr); padding: 3px; border-radius: 8px; background: var(--hover); }
+.segmented { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(5.5em, 100%), 1fr)); padding: 3px; border-radius: 8px; background: var(--hover); }
 .segmented label { position: relative; text-align: center; padding: 6px 4px; border-radius: 6px; cursor: pointer; color: var(--muted); }
 .segmented input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
 .segmented label:has(input:checked) { background: var(--bg); color: var(--fg); box-shadow: 0 0 0 1px var(--line); }
@@ -112,17 +122,18 @@ legend { padding: 0; margin-bottom: 6px; }
 }
 /* summary keeps display: list-item (its disclosure marker); padding gives the touch height. */
 :root[data-platform="android"] summary { padding: 12px 0; }
-:root[data-platform="android"] td.actions button { min-width: 48px; }
+:root[data-platform="android"] td.actions button { min-width: 48px; overflow-wrap: anywhere; hyphens: auto; } /* G-13: a long label may break */
 :root[data-platform="android"] .actions { gap: 12px; }
 :root[data-platform="android"] .actions button { flex: 1 1 10em; }
-:root[data-platform="android"] [role="tablist"] { flex-wrap: nowrap; overflow-x: auto; }
-:root[data-platform="android"] [role="tab"] { flex: 1 0 auto; }
+/* G-13: the tabs wrap into rows instead of scrolling sideways, so every tab stays visible at
+   any font size; long labels break inside the tab. */
+:root[data-platform="android"] [role="tab"] { flex: 1 1 auto; min-width: 0; overflow-wrap: break-word; }
 :root[data-platform="android"] .check input, :root[data-platform="android"] .radios input { width: 24px; height: 24px; }
 
 /* QR import (Android only; the section is hidden on desktop). */
 .qr-uri { display: grid; gap: 4px; margin: 10px 0 0; }
 .qr-uri input { width: 100%; box-sizing: border-box; min-width: 0; }
-.qr-fields { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 12px 0; }
+.qr-fields { display: grid; grid-template-columns: fit-content(45%) minmax(0, 1fr); gap: 4px 12px; margin: 12px 0; }
 .qr-fields dt { color: var(--muted); }
 .qr-fields dd { margin: 0; overflow-wrap: anywhere; }
 .mono { font-family: monospace; font-variant-numeric: tabular-nums; }
@@ -138,19 +149,20 @@ legend { padding: 0; margin-bottom: 6px; }
 :root[data-platform="android"] #accounts thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 :root[data-platform="android"] #accounts tr { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; padding: 8px 0; border-bottom: 1px solid var(--line); }
 :root[data-platform="android"] #accounts td { border: 0; padding: 0 6px; }
-:root[data-platform="android"] #accounts td.name { flex: 1 1 100%; overflow-wrap: break-word; }
+:root[data-platform="android"] #accounts td.name { flex: 1 1 100%; overflow-wrap: anywhere; hyphens: auto; } /* full row width: a word breaks only if it alone is wider (G-13) */
 :root[data-platform="android"] #accounts td.site { flex: 1 1 100%; }
 :root[data-platform="android"] #accounts td.site:empty, :root[data-platform="android"] #accounts td.type { display: none; }
-:root[data-platform="android"] #accounts td.actions { flex: 1 1 100%; width: auto; text-align: left; white-space: nowrap; }
+:root[data-platform="android"] #accounts td.actions { flex: 1 1 100%; width: auto; text-align: left; white-space: normal; }
 :root[data-platform="android"] #accounts td.actions button:first-child { margin-left: 0; }
 
 /* 1.1: unified QR scan choices, live camera dialog and the screen-region overlay. */
-.scan-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 8px; margin: 10px 0; }
-.scan-choice { display: grid; grid-template-columns: 20px 1fr; column-gap: 10px; row-gap: 2px; align-items: start; text-align: left; padding: 10px 12px; border-radius: 8px; background: var(--bg); }
+.scan-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); gap: 8px; margin: 10px 0; }
+.scan-choice { display: grid; grid-template-columns: 20px minmax(0, 1fr); column-gap: 10px; row-gap: 2px; align-items: start; text-align: left; padding: 10px 12px; border-radius: 8px; background: var(--bg); }
 .scan-choice[hidden], .actions[hidden] { display: none; }
 .scan-choice svg { grid-row: 1 / span 3; width: 18px; height: 18px; margin-top: 2px; }
 .scan-title { font-weight: 600; }
 .scan-sub, .scan-state { color: var(--muted); font-size: .9em; }
+.scan-choice > span { min-width: 0; overflow-wrap: anywhere; } /* G-13: long words break at large text */
 .scan-state:empty { display: none; }
 #liveDialog { width: min(36rem, calc(100vw - 32px)); }
 #liveVideo { width: 100%; max-height: 60vh; background: #000; border-radius: 6px; }

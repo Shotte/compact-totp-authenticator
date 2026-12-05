@@ -724,6 +724,11 @@ whether to try again. A second attempt carries the reloaded revision, so it can 
 a change twice. Automatic retries of mutations with operation identifiers are not
 implemented; the reload makes them unnecessary for C4.
 
+**Confirmed (#31, 2026-12-04):** Firefox sends a message that arrives while the event page is
+suspending to the context being unloaded. In a forced-suspension probe, 19 of 70 writes that
+reported "Receiving end does not exist" had been stored. The "unknown" outcome above is
+therefore required, not just cautious. See `docs/evidence/ci-31/README.md`.
+
 ### 13.4 Restore (C4.4, revised after the C4 review)
 
 `importExport({ text, password, masterPassword })` restores a `cta-export` into an **empty**
