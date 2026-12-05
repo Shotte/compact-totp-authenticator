@@ -129,7 +129,9 @@ test("release:source refuses unsafe parameters and never signs", () => {
     [["--version", "0.9.0"], /choose exactly one/],
     [["--version", "1.0.0", "--update-url", "https://127.0.0.1:47811/updates.json"], /choose exactly one/],
     [["--version", "1.0.0", "--test-update"], /below 1\.0\.0/],
-    [["--version", "0.0.1", "--no-update-url"], /lower than src/],
+    [["--version", "0.0.1", "--no-update-url", "--channel", "unlisted"], /lower than src/],
+    [["--version", "9.9.98", "--no-update-url"], /needs --channel unlisted/],
+    [["--version", "0.9.98", "--test-update", "--channel", "listed"], /unlisted only/],
   ]) {
     const r = run(...args);
     assert.equal(r.status, 1, args.join(" "));
@@ -140,7 +142,7 @@ test("release:source refuses unsafe parameters and never signs", () => {
   mkdirSync(signedDir, { recursive: true });
   writeFileSync(join(signedDir, "keep.xpi"), "signed");
   try {
-    const r = run("--version", "9.9.99", "--no-update-url");
+    const r = run("--version", "9.9.99", "--no-update-url", "--channel", "unlisted");
     assert.equal(r.status, 1);
     assert.match(r.stderr, /signed artifacts are kept/);
     assert.equal(readFileSync(join(signedDir, "keep.xpi"), "utf8"), "signed");
