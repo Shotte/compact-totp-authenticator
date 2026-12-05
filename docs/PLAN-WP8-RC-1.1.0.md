@@ -104,11 +104,11 @@ git checkout --detach origin/main
 $S = "C:\Workspace\_cta-rc\scripts\sign-candidate.ps1"
 $H = "0e3e86cba544def3538ad02b53c50912359a8b52ae50f08151177d7769ad4af5"   # SHA-256 of the SHA256SUMS file (RC1)
 # a) local checks only:
-powershell -NoProfile -ExecutionPolicy Bypass -File $S -Version 1.0.90 -Channel unlisted -ExpectedSumsSha256 $H -WorkTree C:Workspace_cta-rc -Mode Preflight
+powershell -NoProfile -ExecutionPolicy Bypass -File $S -Version 1.0.90 -Channel unlisted -ExpectedSumsSha256 $H -WorkTree C:\Workspace\_cta-rc -Mode Preflight
 # b) read-only AMO check (asks for issuer and secret, shows nothing):
-powershell -NoProfile -ExecutionPolicy Bypass -File $S -Version 1.0.90 -Channel unlisted -ExpectedSumsSha256 $H -WorkTree C:Workspace_cta-rc -Mode CheckAmo
+powershell -NoProfile -ExecutionPolicy Bypass -File $S -Version 1.0.90 -Channel unlisted -ExpectedSumsSha256 $H -WorkTree C:\Workspace\_cta-rc -Mode CheckAmo
 # c) ONLY with the signing approval: unlisted signing (asks again and wants the typed confirmation):
-powershell -NoProfile -ExecutionPolicy Bypass -File $S -Version 1.0.90 -Channel unlisted -ExpectedSumsSha256 $H -WorkTree C:Workspace_cta-rc -Mode Sign
+powershell -NoProfile -ExecutionPolicy Bypass -File $S -Version 1.0.90 -Channel unlisted -ExpectedSumsSha256 $H -WorkTree C:\Workspace\_cta-rc -Mode Sign
 ```
 
 `git checkout` in `_cta-rc` touches no files under `dist/` (ignored), so the candidate stays as it is.
