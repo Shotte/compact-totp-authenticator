@@ -1,0 +1,5117 @@
+{
+  "startedAt": "2026-12-04T19:07:57.287Z",
+  "firefox": "C:/Program Files/Mozilla Firefox/firefox.exe",
+  "platform": "win32",
+  "runs": [
+    {
+      "scale": 100,
+      "width": 412,
+      "layout": "android",
+      "ok": false,
+      "gated": true,
+      "views": {
+        "locked": {
+          "width": 395,
+          "dpr": 1,
+          "fontPx": 16,
+          "overflowX": false,
+          "beyond": [
+            {
+              "el": "#tab-general[tabGeneral]",
+              "text": "Allgemein",
+              "left": 382,
+              "right": 487
+            }
+          ],
+          "clipped": [],
+          "scrollers": [
+            {
+              "el": "#tabs",
+              "text": "2FA-Einträge\n      Darstellung\n      QR-",
+              "scrollWidth": 471,
+              "clientWidth": 346
+            }
+          ]
+        },
+        "entries": {
+          "width": 395,
+          "dpr": 1,
+          "fontPx": 16,
+          "overflowX": false,
+          "beyond": [
+            {
+              "el": "#tab-general[tabGeneral]",
+              "text": "Allgemein",
+              "left": 382,
+              "right": 487
+            }
+          ],
+          "clipped": [],
+          "scrollers": [
+            {
+              "el": "#tabs",
+              "text": "2FA-Einträge\n      Darstellung\n      QR-",
+              "scrollWidth": 471,
+              "clientWidth": 346
+            }
+          ]
+        },
+        "appearance": {
+          "width": 395,
+          "dpr": 1,
+          "fontPx": 16,
+          "overflowX": false,
+          "beyond": [
+            {
+              "el": "#tab-general[tabGeneral]",
+              "text": "Allgemein",
+              "left": 382,
+              "right": 487
+            }
+          ],
+          "clipped": [],
+          "scrollers": [
+            {
+              "el": "#tabs",
+              "text": "2FA-Einträge\n      Darstellung\n      QR-",
+              "scrollWidth": 471,
+              "clientWidth": 346
+            }
+          ]
+        },
+        "scanner": {
+          "width": 395,
+          "dpr": 1,
+          "fontPx": 16,
+          "overflowX": false,
+          "beyond": [
+            {
+              "el": "#tab-general[tabGeneral]",
+              "text": "Allgemein",
+              "left": 381,
+              "right": 486
+            }
+          ],
+          "clipped": [
+            {
+              "el": "[scanPreferredMethod]",
+              "text": "Bevorzugte Scan-Methode",
+              "scrollWidth": 188,
+              "clientWidth": 1
+            }
+          ],
+          "scrollers": [
+            {
+              "el": "#tabs",
+              "text": "2FA-Einträge\n      Darstellung\n      QR-",
+              "scrollWidth": 470,
+              "clientWidth": 346
+            }
+          ]
+        },
+        "general": {
+          "width": 395,
+          "dpr": 1,
+          "fontPx": 16,
+          "overflowX": false,
+          "beyond": [
+            {
+              "el": "#tab-general[tabGeneral]",
+              "text": "Allgemein",
+              "left": 379,
+              "right": 486
+            }
+          ],
+          "clipped": [],
+          "scrollers": [
+            {
+              "el": "#tabs",
+              "text": "2FA-Einträge\n      Darstellung\n      QR-",
+              "scrollWidth": 470,
+              "clientWidth": 346
+            }
+          ]
+        }
+      }
+    },
+    {
+      "scale": 100,
+      "width": 412,
+      "layout": "desktop",
+      "ok": false,
+      "gated": true,
+      "views": {
+        "locked": {
+          "width": 395,
+          "dpr": 1,
+          "fontPx": 14,
+          "overflowX": false,
+          "beyond": [],
+          "clipped": [],
+          "scrollers": []
+        },
+        "entries": {
+          "width": 395,
+          "dpr": 1,
+          "fontPx": 14,
+          "overflowX": false,
+          "beyond": [],
+          "clipped": [],
+          "scrollers": []
+        },
+        "appearance": {
+          "width": 395,
+          "dpr": 1,
+          "fontPx": 14,
+          "overflowX": false,
+          "beyond": [],
+          "clipped": [],
+          "scrollers": []
+        },
+        "scanner": {
+          "width": 395,
+          "dpr": 1,
+          "fontPx": 14,
+          "overflowX": false,
+          "beyond": [],
+          "clipped": [
+            {
+              "el": "[scanPreferredMethod]",
+              "text": "Bevorzugte Scan-Methode",
+              "scrollWidth": 164,
+              "clientWidth": 1
+            }
+          ],
+          "scrollers": []
+        },
+        "general": {
+          "width": 395,
+          "dpr": 1,
+          "fontPx": 14,
+          "overflowX": false,
+          "beyond": [],
+          "clipped": [],
+          "scrollers": []
+        }
+      }
+    },
+    {
+      "scale": 100,
+      "width": 360,
+      "layout": "android",
+      "ok": false,
+      "gated": true,
+      "views": {
+        "locked": {
+          "width": 343,
+          "dpr": 1,
+          "fontPx": 16,
+          "overflowX": false,
+          "beyond": [
+            {
+              "el": "#tab-scanner[tabScanner]",
+              "text": "QR-Scanner",
+              "left": 262,
+              "right": 380
+            },
+            {
+              "el": "#tab-general[tabGeneral]",
+              "text": "Allgemein",
+              "left": 382,
+              "right": 487
+            }
+          ],
+          "clipped": [],
+          "scrollers": [
+            {
+              "el": "#tabs",
+              "text": "2FA-Einträge\n      Darstellung\n      QR-",
+              "scrollWidth": 471,
+              "clientWidth": 294
+            }
+          ]
+        },
+        "entries": {
+          "width": 343,
+          "dpr": 1,
+          "fontPx": 16,
+          "overflowX": false,
+          "beyond": [
+            {
+              "el": "#tab-scanner[tabScanner]",
+              "text": "QR-Scanner",
+              "left": 262,
+              "right": 380
+            },
+            {
+              "el": "#tab-general[tabGeneral]",
+              "text": "Allgemein",
+              "left": 382,
+              "right": 487
+            }
+          ],
+          "clipped": [],
+          "scrollers": [
+            {
+              "el": "#tabs",
+              "text": "2FA-Einträge\n      Darstellung\n      QR-",
+              "scrollWidth": 471,
+              "clientWidth": 294
+            }
+          ]
+        },
+        "appearance": {
+          "width": 343,
+          "dpr": 1,
+          "fontPx": 16,
+          "overflowX": false,
+          "beyond": [
+            {
+              "el": "#tab-scanner[tabScanner]",
+              "text": "QR-Scanner",
+              "left": 262,
+              "right": 380
+            },
+            {
+              "el": "#tab-general[tabGeneral]",
+              "text": "Allgemein",
+              "left": 382,
+              "right": 487
+            }
+          ],
+          "clipped": [],
+          "scrollers": [
+            {
+              "el": "#tabs",
+              "text": "2FA-Einträge\n      Darstellung\n      QR-",
+              "scrollWidth": 471,
+              "clientWidth": 294
+            }
+          ]
+        },
+        "scanner": {
+          "width": 343,
+          "dpr": 1,
+          "fontPx": 16,
+          "overflowX": false,
+          "beyond": [
+            {
+              "el": "#tab-scanner[tabScanner]",
+              "text": "QR-Scanner",
+              "left": 259,
+              "right": 379
+            },
+            {
+              "el": "#tab-general[tabGeneral]",
+              "text": "Allgemein",
+              "left": 381,
+              "right": 486
+            }
+          ],
+          "clipped": [
+            {
+              "el": "[scanPreferredMethod]",
+              "text": "Bevorzugte Scan-Methode",
+              "scrollWidth": 188,
+              "clientWidth": 1
+            }
+          ],
+          "scrollers": [
+            {
+              "el": "#tabs",
+              "text": "2FA-Einträge\n      Darstellung\n      QR-",
+              "scrollWidth": 470,
+              "clientWidth": 294
+            }
+          ]
+        },
+        "general": {
+          "width": 343,
+          "dpr": 1,
+          "fontPx": 16,
+          "overflowX": false,
+          "beyond": [
+            {
+              "el": "#tab-scanner[tabScanner]",
+              "text": "QR-Scanner",
+              "left": 259,
+              "right": 377
+            },
+            {
+              "el": "#tab-general[tabGeneral]",
+              "text": "Allgemein",
+              "left": 379,
+              "right": 486
+            }
+          ],
+          "clipped": [],
+          "scrollers": [
+            {
+              "el": "#tabs",
+              "text": "2FA-Einträge\n      Darstellung\n      QR-",
+              "scrollWidth": 470,
+              "clientWidth": 294
+            }
+          ]
+        }
+      }
+    },
+    {
+      "scale": 100,
+      "width": 360,
+      "layout": "desktop",
+      "ok": false,
+      "gated": true,
+      "views": {
+        "locked": {
+          "width": 343,
+          "dpr": 1,
+          "fontPx": 14,
+          "overflowX": false,
+          "beyond": [],
+          "clipped": [],
+          "scrollers": []
+        },
+        "entries": {
+          "width": 343,
+          "dpr": 1,
+          "fontPx": 14,
+          "overflowX": false,
+          "beyond": [],
+          "clipped": [],
+          "scrollers": []
+        },
+        "appearance": {
+          "width": 343,
+          "dpr": 1,
+          "fontPx": 14,
+          "overflowX": false,
+          "beyond": [],
+          "clipped": [],
+          "scrollers": []
+        },
+        "scanner": {
+          "width": 343,
+          "dpr": 1,
+          "fontPx": 14,
+          "overflowX": false,
+          "beyond": [],
+          "clipped": [
+            {
+              "el": "[scanPreferredMethod]",
+              "text": "Bevorzugte Scan-Methode",
+              "scrollWidth": 164,
+              "clientWidth": 1
+            }
+          ],
+          "scrollers": []
+        },
+        "general": {
+          "width": 343,
+          "dpr": 1,
+          "fontPx": 14,
+          "overflowX": false,
+          "beyond": [],
+          "clipped": [],
+          "scrollers": []
+        }
+      }
+    },
+    {
+      "scale": 100,
+      "width": 320,
+      "layout": "android",
+      "ok": false,
+      "gated": true,
+      "views": {
+        "locked": {
+          "width": 303,
+          "dpr": 1,
+          "fontPx": 16,
+          "overflowX": true,
+          "beyond": [
+            {
+              "el": "#tab-scanner[tabScanner]",
+              "text": "QR-Scanner",
+              "left": 262,
+              "right": 380
+            },
+            {
+              "el": "#tab-general[tabGeneral]",
+              "text": "Allgemein",
+              "left": 382,
+              "right": 487
+            },
+            {
+              "el": "td",
+              "text": "Example Mail",
+              "left": 16,
+              "right": 305
+            },
+            {
+              "el": "td",
+              "text": "accounts.example.org",
+              "left": 16,
+              "right": 305
+            },
+            {
+              "el": "td",
+              "text": "Ein sehr langer Kontoname für Rechnungsw",
+              "left": 16,
+              "right": 305
+            },
+            {
+              "el": "td",
+              "text": "accounts.example.org",
+              "left": 16,
+              "right": 305
+            },
+            {
+              "el": "td",
+              "text": "Git Host",
+              "left": 16,
+              "right": 305
+            },
+            {
+              "el": "td",
+              "text": "accounts.example.org",
+              "left": 16,
+              "right": 305
+            }
+          ],
+          "clipped": [],
+          "scrollers": [
+            {
+              "el": "#tabs",
+              "text": "2FA-Einträge\n      Darstellung\n      QR-",
+              "scrollWidth": 471,
+              "clientWidth": 254
+            }
+          ]
+        },
+        "entries": {
+          "width": 303,
+          "dpr": 1,
+          "fontPx": 16,
+          "overflowX": true,
+          "beyond": [
+            {
+              "el": "#tab-scanner[tabScanner]",
+              "text": "QR-Scanner",
+              "left": 262,
+              "right": 380
+            },
+            {
+              "el": "#tab-general[tabGeneral]",
+              "text": "Allgemein",
+              "left": 382,
+              "right": 487
+            },
+            {
+              "el": "td",
+              "text": "Example Mail",
+              "left": 16,
+              "right": 305
+            },
+            {
+              "el": "td",
+              "text": "accounts.example.org",
+              "left": 16,
+              "right": 305
+            },
+            {
+              "el": "td",
+              "text": "Ein sehr langer Kontoname für Rechnungsw",
+              "left": 16,
+              "right": 305
+            },
+            {
+              "el": "td",
+              "text": "accounts.example.org",
+              "left": 16,
+              "right": 305
+            },
+            {
+              "el": "td",
+              "text": "Git Host",
+              "left": 16,
+              "right": 305
+            },
+            {
+              "el": "td",
+              "text": "accounts.example.org",
+              "left": 16,
+              "right": 305
+            }
+          ],
+          "clipped": [],
+          "scrollers": [
+            {
+              "el": "#tabs",
+              "text": "2FA-Einträge\n      Darstellung\n      QR-",
+              "scrollWidth": 471,
+              "clientWidth": 254
+            }
+          ]
+        },
+        "appearance": {
+          "width": 303,
+          "dpr": 1,
+          "fontPx": 16,
+          "overflowX": false,
+          "beyond": [
+            {
+              "el": "#tab-scanner[tabScanner]",
+              "text": "QR-Scanner",
+              "left": 262,
+              "right": 380
+            },
+            {
+              "el": "#tab-general[tabGeneral]",
+              "text": "Allgemein",
+              "left": 382,
+              "right": 487
+            }
+          ],
+          "clipped": [],
+          "scrollers": [
+            {
+              "el": "#tabs",
+              "text": "2FA-Einträge\n      Darstellung\n      QR-",
+              "scrollWidth": 471,
+              "clientWidth": 254
+            }
+          ]
+        },
+        "scanner": {
+          "width": 303,
+          "dpr": 1,
+          "fontPx": 16,
+          "overflowX": false,
+          "beyond": [
+            {
+              "el": "#tab-scanner[tabScanner]",
+              "text": "QR-Scanner",
+              "left": 259,
+              "right": 379
+            },
+            {
+              "el": "#tab-general[tabGeneral]",
+              "text": "Allgemein",
+              "left": 381,
+              "right": 486
+            }
+          ],
+          "clipped": [
+            {
+              "el": "[scanPreferredMethod]",
+              "text": "Bevorzugte Scan-Methode",
+              "scrollWidth": 188,
+              "clientWidth": 1
+            }
+          ],
+          "scrollers": [
+            {
+              "el": "#tabs",
+              "text": "2FA-Einträge\n      Darstellung\n      QR-",
+              "scrollWidth": 470,
+              "clientWidth": 254
+            }
+          ]
+        },
+        "general": {
+          "width": 303,
+          "dpr": 1,
+          "fontPx": 16,
+          "overflowX": false,
+          "beyond": [
+            {
+              "el": "#tab-scanner[tabScanner]",
+              "text": "QR-Scanner",
+              "left": 259,
+              "right": 377
+            },
+            {
+              "el": "#tab-general[tabGeneral]",
+              "text": "Allgemein",
+              "left": 379,
+              "right": 486
+            }
+          ],
+          "clipped": [],
+          "scrollers": [
+            {
+              "el": "#tabs",
+              "text": "2FA-Einträge\n      Darstellung\n      QR-",
+              "scrollWidth": 470,
+              "clientWidth": 254
+            }
+          ]
+        }
+      }
+    },
+    {
+      "scale": 100,
+      "width": 320,
+      "layout": "desktop",
+      "ok": false,
+      "gated": true,
+      "views": {
+        "locked": {
+          "width": 303,
+          "dpr": 1,
+          "fontPx": 14,
+          "overflowX": false,
+          "beyond": [],
+          "clipped": [],
+          "scrollers": []
+        },
+        "entries": {
+          "width": 303,
+          "dpr": 1,
+          "fontPx": 14,
+          "overflowX": false,
+          "beyond": [],
+          "clipped": [],
+          "scrollers": []
+        },
+        "appearance": {
+          "width": 303,
+          "dpr": 1,
+          "fontPx": 14,
+          "overflowX": false,
+          "beyond": [],
+          "clipped": [],
+          "scrollers": []
+        },
+        "scanner": {
+          "width": 303,
+          "dpr": 1,
+          "fontPx": 14,
+          "overflowX": false,
+          "beyond": [],
+          "clipped": [
+            {
+              "el": "[scanPreferredMethod]",
+              "text": "Bevorzugte Scan-Methode",
+              "scrollWidth": 164,
+              "clientWidth": 1
+            }
+          ],
+          "scrollers": []
+        },
+        "general": {
+          "width": 303,
+          "dpr": 1,
+          "fontPx": 14,
+          "overflowX": false,
+          "beyond": [],
+          "clipped": [],
+          "scrollers": []
+        }
+      }
+    },
+    {
+      "scale": 100,
+      "width": 280,
+      "layout": "android",
+      "ok": false,
+      "gated": false,
+      "views": {
+        "locked": {
+          "width": 263,
+          "dpr": 1,
+          "fontPx": 16,
+          "overflowX": true,
+          "beyond": [
+            {
+              "el": "#tab-scanner[tabScanner]",
+              "text": "QR-Scanner",
+              "left": 262,
+              "right": 380
+            },
+            {
+              "el": "#tab-general[tabGeneral]",
+              "text": "Allgemein",
+              "left": 382,
+              "right": 487
+            },
+            {
+              "el": "td",
+              "text": "Example Mail",
+              "left": 16,
+              "right": 305
+            },
+            {
+              "el": "td",
+              "text": "accounts.example.org",
+              "left": 16,
+              "right": 305
+            },
+            {
+              "el": "button",
+              "text": "Löschen",
+              "left": 224,
+              "right": 299
+            },
+            {
+              "el": "td",
+              "text": "Ein sehr langer Kontoname für Rechnungsw",
+              "left": 16,
+              "right": 305
+            },
+            {
+              "el": "td",
+              "text": "accounts.example.org",
+              "left": 16,
+              "right": 305
+            },
+            {
+              "el": "button",
+              "text": "Löschen",
+              "left": 224,
+              "right": 299
+            },
+            {
+              "el": "td",
+              "text": "Git Host",
+              "left": 16,
+              "right": 305
+            },
+            {
+              "el": "td",
+              "text": "accounts.example.org",
+              "left": 16,
+              "right": 305
+            },
+            {
+              "el": "button",
+              "text": "Löschen",
+              "left": 224,
+              "right": 299
+            }
+          ],
+          "clipped": [],
+          "scrollers": [
+            {
+              "el": "#tabs",
+              "text": "2FA-Einträge\n      Darstellung\n      QR-",
+              "scrollWidth": 471,
+              "clientWidth": 214
+            }
+          ]
+        },
+        "entries": {
+          "width": 263,
+          "dpr": 1,
+          "fontPx": 16,
+          "overflowX": true,
+          "beyond": [
+            {
+              "el": "#tab-scanner[tabScanner]",
+              "text": "QR-Scanner",
+              "left": 262,
+              "right": 380
+            },
+            {
+              "el": "#tab-general[tabGeneral]",
+              "text": "Allgemein",
+              "left": 382,
+              "right": 487
+            },
+            {
+              "el": "td",
+              "text": "Example Mail",
+              "left": 16,
+              "right": 305
+            },
+            {
+              "el": "td",
+              "text": "accounts.example.org",
+              "left": 16,
+              "right": 305
+            },
+            {
+              "el": "button",
+              "text": "Löschen",
+              "left": 224,
+              "right": 299
+            },
+            {
+              "el": "td",
+              "text": "Ein sehr langer Kontoname für Rechnungsw",
+              "left": 16,
+              "right": 305
+            },
+            {
+              "el": "td",
+              "text": "accounts.example.org",
+              "left": 16,
+              "right": 305
+            },
+            {
+              "el": "button",
+              "text": "Löschen",
+              "left": 224,
+              "right": 299
+            },
+            {
+              "el": "td",
+              "text": "Git Host",
+              "left": 16,
+              "right": 305
+            },
+            {
+              "el": "td",
+              "text": "accounts.example.org",
+              "left": 16,
+              "right": 305
+            },
+            {
+              "el": "button",
+              "text": "Löschen",
+              "left": 224,
+              "right": 299
+            }
+          ],
+          "clipped": [],
+          "scrollers": [
+            {
+              "el": "#tabs",
+              "text": "2FA-Einträge\n      Darstellung\n      QR-",
+              "scrollWidth": 471,
+              "clientWidth": 214
+            }
+          ]
+        },
+        "appearance": {
+          "width": 263,
+          "dpr": 1,
+          "fontPx": 16,
+          "overflowX": false,
+          "beyond": [
+            {
+              "el": "#tab-scanner[tabScanner]",
+              "text": "QR-Scanner",
+              "left": 262,
+              "right": 380
+            },
+            {
+              "el": "#tab-general[tabGeneral]",
+              "text": "Allgemein",
+              "left": 382,
+              "right": 487
+            }
+          ],
+          "clipped": [],
+          "scrollers": [
+            {
+              "el": "#tabs",
+              "text": "2FA-Einträge\n      Darstellung\n      QR-",
+              "scrollWidth": 471,
+              "clientWidth": 214
+            }
+          ]
+        },
+        "scanner": {
+          "width": 263,
+          "dpr": 1,
+          "fontPx": 16,
+          "overflowX": false,
+          "beyond": [
+            {
+              "el": "#tab-scanner[tabScanner]",
+              "text": "QR-Scanner",
+              "left": 259,
+              "right": 379
+            },
+            {
+              "el": "#tab-general[tabGeneral]",
+              "text": "Allgemein",
+              "left": 381,
+              "right": 486
+            }
+          ],
+          "clipped": [
+            {
+              "el": "[scanPreferredMethod]",
+              "text": "Bevorzugte Scan-Methode",
+              "scrollWidth": 188,
+              "clientWidth": 1
+            }
+          ],
+          "scrollers": [
+            {
+              "el": "#tabs",
+              "text": "2FA-Einträge\n      Darstellung\n      QR-",
+              "scrollWidth": 470,
+              "clientWidth": 214
+            }
+          ]
+        },
+        "general": {
+          "width": 263,
+          "dpr": 1,
+          "fontPx": 16,
+          "overflowX": false,
+          "beyond": [
+            {
+              "el": "#tab-scanner[tabScanner]",
+              "text": "QR-Scanner",
+              "left": 259,
+              "right": 377
+            },
+            {
+              "el": "#tab-general[tabGeneral]",
+              "text": "Allgemein",
+              "left": 379,
+              "right": 486
+            }
+          ],
+          "clipped": [],
+          "scrollers": [
+            {
+              "el": "#tabs",
+              "text": "2FA-Einträge\n      Darstellung\n      QR-",
+              "scrollWidth": 470,
+              "clientWidth": 214
+            }
+          ]
+        }
+      }
+    },
+    {
+      "scale": 100,
+      "width": 280,
+      "layout": "desktop",
+      "ok": false,
+      "gated": false,
+      "views": {
+        "locked": {
+          "width": 263,
+          "dpr": 1,
+          "fontPx": 14,
+          "overflowX": false,
+          "beyond": [],
+          "clipped": [],
+          "scrollers": []
+        },
+        "entries": {
+          "width": 263,
+          "dpr": 1,
+          "fontPx": 14,
+          "overflowX": false,
+          "beyond": [],
+          "clipped": [],
+          "scrollers": []
+        },
+        "appearance": {
+          "width": 263,
+          "dpr": 1,
+          "fontPx": 14,
+          "overflowX": false,
+          "beyond": [],
+          "clipped": [],
+          "scrollers": []
+        },
+        "scanner": {
+          "width": 263,
+          "dpr": 1,
+          "fontPx": 14,
+          "overflowX": false,
+          "beyond": [],
+          "clipped": [
+            {
+              "el": "[scanPreferredMethod]",
+              "text": "Bevorzugte Scan-Methode",
+              "scrollWidth": 164,
+              "clientWidth": 1
+            }
+          ],
+          "scrollers": []
+        },
+        "general": {
+          "width": 263,
+          "dpr": 1,
+          "fontPx": 14,
+          "overflowX": false,
+          "beyond": [],
+          "clipped": [],
+          "scrollers": []
+        }
+      }
+    },
+    {
+      "scale": 200,
+      "width": 412,
+      "layout": "android",
+      "ok": false,
+      "gated": true,
+      "views": {
+        "locked": {
+          "width": 395,
+          "dpr": 1,
+          "fontPx": 32,
+          "overflowX": true,
+          "beyond": [
+            {
+              "el": "#lockBtn[lock]",
+              "text": "Sperren",
+              "left": 289,
+              "right": 425
+            },
+            {
+              "el": "#tab-appearance[tabAppearance]",
+              "text": "Darstellung",
+              "left": 238,
+              "right": 434
+            },
+            {
+              "el": "#tab-scanner[tabScanner]",
+              "text": "QR-Scanner",
+              "left": 436,
+              "right": 638
+            },
+            {
+              "el": "#tab-general[tabGeneral]",
+              "text": "Allgemein",
+              "left": 640,
+              "right": 816
+            },
+            {
+              "el": "td",
+              "text": "Example Mail",
+              "left": 16,
+              "right": 439
+            },
+            {
+              "el": "td",
+              "text": "accounts.example.org",
+              "left": 16,
+              "right": 439
+            },
+            {
+              "el": "button",
+              "text": "Löschen",
+              "left": 300,
+              "right": 433
+            },
+            {
+              "el": "td",
+              "text": "Ein sehr langer Kontoname für Rechnungsw",
+              "left": 16,
+              "right": 439
+            },
+            {
+              "el": "td",
+              "text": "accounts.example.org",
+              "left": 16,
+              "right": 439
+            },
+            {
+              "el": "button",
+              "text": "Löschen",
+              "left": 300,
+              "right": 433
+            },
+            {
+              "el": "td",
+              "text": "Git Host",
+              "left": 16,
+              "right": 439
+            },
+            {
+              "el": "td",
+              "text": "accounts.example.org",
+              "left": 16,
+              "right": 439
+            },
+            {
+              "el": "button",
+              "text": "Löschen",
+              "left": 300,
+              "right": 433
+            },
+            {
+              "el": "#qrLive",
+              "text": "Kamera verwendenQR-Code direkt erkennen",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseCamera]",
+              "text": "Kamera verwenden",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseCameraSub]",
+              "text": "QR-Code direkt erkennen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrScreen",
+              "text": "Bildschirmausschnitt erfassenQR-Code auf",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseScreen]",
+              "text": "Bildschirmausschnitt erfassen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseScreenSub]",
+              "text": "QR-Code auf der aktuellen Webseite auswä",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrScreenState",
+              "text": "verfügbar über den CTA-Knopf auf der Sei",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrChoose",
+              "text": "Bild auswählenScreenshot oder Bilddatei ",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseImage]",
+              "text": "Bild auswählen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseImageSub]",
+              "text": "Screenshot oder Bilddatei importieren",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrLinkChoice",
+              "text": "Link einfügenotpauth://-Adresse verwende",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseLink]",
+              "text": "Link einfügen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseLinkSub]",
+              "text": "otpauth://-Adresse verwenden",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[fieldName]",
+              "text": "Name",
+              "left": 16,
+              "right": 418
+            },
+            {
+              "el": "[fieldSecret]",
+              "text": "Geheimer Schlüssel",
+              "left": 16,
+              "right": 418
+            },
+            {
+              "el": "[fieldUrl]",
+              "text": "Website (optional)",
+              "left": 16,
+              "right": 418
+            }
+          ],
+          "clipped": [],
+          "scrollers": [
+            {
+              "el": "#tabs",
+              "text": "2FA-Einträge\n      Darstellung\n      QR-",
+              "scrollWidth": 800,
+              "clientWidth": 346
+            }
+          ]
+        },
+        "entries": {
+          "width": 395,
+          "dpr": 1,
+          "fontPx": 32,
+          "overflowX": true,
+          "beyond": [
+            {
+              "el": "#lockBtn[lock]",
+              "text": "Sperren",
+              "left": 289,
+              "right": 425
+            },
+            {
+              "el": "#tab-appearance[tabAppearance]",
+              "text": "Darstellung",
+              "left": 238,
+              "right": 434
+            },
+            {
+              "el": "#tab-scanner[tabScanner]",
+              "text": "QR-Scanner",
+              "left": 436,
+              "right": 638
+            },
+            {
+              "el": "#tab-general[tabGeneral]",
+              "text": "Allgemein",
+              "left": 640,
+              "right": 816
+            },
+            {
+              "el": "td",
+              "text": "Example Mail",
+              "left": 16,
+              "right": 439
+            },
+            {
+              "el": "td",
+              "text": "accounts.example.org",
+              "left": 16,
+              "right": 439
+            },
+            {
+              "el": "button",
+              "text": "Löschen",
+              "left": 300,
+              "right": 433
+            },
+            {
+              "el": "td",
+              "text": "Ein sehr langer Kontoname für Rechnungsw",
+              "left": 16,
+              "right": 439
+            },
+            {
+              "el": "td",
+              "text": "accounts.example.org",
+              "left": 16,
+              "right": 439
+            },
+            {
+              "el": "button",
+              "text": "Löschen",
+              "left": 300,
+              "right": 433
+            },
+            {
+              "el": "td",
+              "text": "Git Host",
+              "left": 16,
+              "right": 439
+            },
+            {
+              "el": "td",
+              "text": "accounts.example.org",
+              "left": 16,
+              "right": 439
+            },
+            {
+              "el": "button",
+              "text": "Löschen",
+              "left": 300,
+              "right": 433
+            },
+            {
+              "el": "#qrLive",
+              "text": "Kamera verwendenQR-Code direkt erkennen",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseCamera]",
+              "text": "Kamera verwenden",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseCameraSub]",
+              "text": "QR-Code direkt erkennen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrScreen",
+              "text": "Bildschirmausschnitt erfassenQR-Code auf",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseScreen]",
+              "text": "Bildschirmausschnitt erfassen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseScreenSub]",
+              "text": "QR-Code auf der aktuellen Webseite auswä",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrScreenState",
+              "text": "verfügbar über den CTA-Knopf auf der Sei",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrChoose",
+              "text": "Bild auswählenScreenshot oder Bilddatei ",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseImage]",
+              "text": "Bild auswählen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseImageSub]",
+              "text": "Screenshot oder Bilddatei importieren",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrLinkChoice",
+              "text": "Link einfügenotpauth://-Adresse verwende",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseLink]",
+              "text": "Link einfügen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseLinkSub]",
+              "text": "otpauth://-Adresse verwenden",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[fieldName]",
+              "text": "Name",
+              "left": 16,
+              "right": 418
+            },
+            {
+              "el": "[fieldSecret]",
+              "text": "Geheimer Schlüssel",
+              "left": 16,
+              "right": 418
+            },
+            {
+              "el": "[fieldUrl]",
+              "text": "Website (optional)",
+              "left": 16,
+              "right": 418
+            }
+          ],
+          "clipped": [],
+          "scrollers": [
+            {
+              "el": "#tabs",
+              "text": "2FA-Einträge\n      Darstellung\n      QR-",
+              "scrollWidth": 800,
+              "clientWidth": 346
+            }
+          ]
+        },
+        "appearance": {
+          "width": 395,
+          "dpr": 1,
+          "fontPx": 32,
+          "overflowX": true,
+          "beyond": [
+            {
+              "el": "#lockBtn[lock]",
+              "text": "Sperren",
+              "left": 289,
+              "right": 425
+            },
+            {
+              "el": "#tab-appearance[tabAppearance]",
+              "text": "Darstellung",
+              "left": 232,
+              "right": 434
+            },
+            {
+              "el": "#tab-scanner[tabScanner]",
+              "text": "QR-Scanner",
+              "left": 436,
+              "right": 638
+            },
+            {
+              "el": "#tab-general[tabGeneral]",
+              "text": "Allgemein",
+              "left": 640,
+              "right": 816
+            }
+          ],
+          "clipped": [],
+          "scrollers": [
+            {
+              "el": "#tabs",
+              "text": "2FA-Einträge\n      Darstellung\n      QR-",
+              "scrollWidth": 800,
+              "clientWidth": 346
+            }
+          ]
+        },
+        "scanner": {
+          "width": 395,
+          "dpr": 1,
+          "fontPx": 32,
+          "overflowX": true,
+          "beyond": [
+            {
+              "el": "#lockBtn[lock]",
+              "text": "Sperren",
+              "left": 289,
+              "right": 425
+            },
+            {
+              "el": "#tab-appearance[tabAppearance]",
+              "text": "Darstellung",
+              "left": 232,
+              "right": 428
+            },
+            {
+              "el": "#tab-scanner[tabScanner]",
+              "text": "QR-Scanner",
+              "left": 430,
+              "right": 636
+            },
+            {
+              "el": "#tab-general[tabGeneral]",
+              "text": "Allgemein",
+              "left": 638,
+              "right": 814
+            }
+          ],
+          "clipped": [
+            {
+              "el": "[scanPreferredMethod]",
+              "text": "Bevorzugte Scan-Methode",
+              "scrollWidth": 376,
+              "clientWidth": 1
+            }
+          ],
+          "scrollers": [
+            {
+              "el": "#tabs",
+              "text": "2FA-Einträge\n      Darstellung\n      QR-",
+              "scrollWidth": 798,
+              "clientWidth": 346
+            }
+          ]
+        },
+        "general": {
+          "width": 395,
+          "dpr": 1,
+          "fontPx": 32,
+          "overflowX": true,
+          "beyond": [
+            {
+              "el": "#lockBtn[lock]",
+              "text": "Sperren",
+              "left": 289,
+              "right": 425
+            },
+            {
+              "el": "#tab-appearance[tabAppearance]",
+              "text": "Darstellung",
+              "left": 232,
+              "right": 428
+            },
+            {
+              "el": "#tab-scanner[tabScanner]",
+              "text": "QR-Scanner",
+              "left": 430,
+              "right": 632
+            },
+            {
+              "el": "#tab-general[tabGeneral]",
+              "text": "Allgemein",
+              "left": 634,
+              "right": 815
+            }
+          ],
+          "clipped": [],
+          "scrollers": [
+            {
+              "el": "#tabs",
+              "text": "2FA-Einträge\n      Darstellung\n      QR-",
+              "scrollWidth": 799,
+              "clientWidth": 346
+            }
+          ]
+        }
+      }
+    },
+    {
+      "scale": 200,
+      "width": 412,
+      "layout": "desktop",
+      "ok": false,
+      "gated": true,
+      "views": {
+        "locked": {
+          "width": 395,
+          "dpr": 1,
+          "fontPx": 28,
+          "overflowX": true,
+          "beyond": [
+            {
+              "el": "#lockBtn[lock]",
+              "text": "Sperren",
+              "left": 289,
+              "right": 411
+            },
+            {
+              "el": "#qrLive",
+              "text": "Kamera verwendenQR-Code direkt erkennen",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseCamera]",
+              "text": "Kamera verwenden",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseCameraSub]",
+              "text": "QR-Code direkt erkennen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrScreen",
+              "text": "Bildschirmausschnitt erfassenQR-Code auf",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseScreen]",
+              "text": "Bildschirmausschnitt erfassen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseScreenSub]",
+              "text": "QR-Code auf der aktuellen Webseite auswä",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrScreenState",
+              "text": "verfügbar über den CTA-Knopf auf der Sei",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrChoose",
+              "text": "Bild auswählenScreenshot oder Bilddatei ",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseImage]",
+              "text": "Bild auswählen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseImageSub]",
+              "text": "Screenshot oder Bilddatei importieren",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrLinkChoice",
+              "text": "Link einfügenotpauth://-Adresse verwende",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseLink]",
+              "text": "Link einfügen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseLinkSub]",
+              "text": "otpauth://-Adresse verwenden",
+              "left": 59,
+              "right": 451
+            }
+          ],
+          "clipped": [],
+          "scrollers": []
+        },
+        "entries": {
+          "width": 395,
+          "dpr": 1,
+          "fontPx": 28,
+          "overflowX": true,
+          "beyond": [
+            {
+              "el": "#lockBtn[lock]",
+              "text": "Sperren",
+              "left": 289,
+              "right": 411
+            },
+            {
+              "el": "#qrLive",
+              "text": "Kamera verwendenQR-Code direkt erkennen",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseCamera]",
+              "text": "Kamera verwenden",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseCameraSub]",
+              "text": "QR-Code direkt erkennen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrScreen",
+              "text": "Bildschirmausschnitt erfassenQR-Code auf",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseScreen]",
+              "text": "Bildschirmausschnitt erfassen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseScreenSub]",
+              "text": "QR-Code auf der aktuellen Webseite auswä",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrScreenState",
+              "text": "verfügbar über den CTA-Knopf auf der Sei",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrChoose",
+              "text": "Bild auswählenScreenshot oder Bilddatei ",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseImage]",
+              "text": "Bild auswählen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseImageSub]",
+              "text": "Screenshot oder Bilddatei importieren",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrLinkChoice",
+              "text": "Link einfügenotpauth://-Adresse verwende",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseLink]",
+              "text": "Link einfügen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseLinkSub]",
+              "text": "otpauth://-Adresse verwenden",
+              "left": 59,
+              "right": 451
+            }
+          ],
+          "clipped": [],
+          "scrollers": []
+        },
+        "appearance": {
+          "width": 395,
+          "dpr": 1,
+          "fontPx": 28,
+          "overflowX": true,
+          "beyond": [
+            {
+              "el": "#lockBtn[lock]",
+              "text": "Sperren",
+              "left": 289,
+              "right": 411
+            }
+          ],
+          "clipped": [],
+          "scrollers": []
+        },
+        "scanner": {
+          "width": 395,
+          "dpr": 1,
+          "fontPx": 28,
+          "overflowX": true,
+          "beyond": [
+            {
+              "el": "#lockBtn[lock]",
+              "text": "Sperren",
+              "left": 289,
+              "right": 411
+            }
+          ],
+          "clipped": [
+            {
+              "el": "[scanPreferredMethod]",
+              "text": "Bevorzugte Scan-Methode",
+              "scrollWidth": 329,
+              "clientWidth": 1
+            }
+          ],
+          "scrollers": []
+        },
+        "general": {
+          "width": 395,
+          "dpr": 1,
+          "fontPx": 28,
+          "overflowX": true,
+          "beyond": [
+            {
+              "el": "#lockBtn[lock]",
+              "text": "Sperren",
+              "left": 289,
+              "right": 411
+            }
+          ],
+          "clipped": [],
+          "scrollers": []
+        }
+      }
+    },
+    {
+      "scale": 200,
+      "width": 360,
+      "layout": "android",
+      "ok": false,
+      "gated": true,
+      "views": {
+        "locked": {
+          "width": 343,
+          "dpr": 1,
+          "fontPx": 32,
+          "overflowX": true,
+          "beyond": [
+            {
+              "el": "#lockBtn[lock]",
+              "text": "Sperren",
+              "left": 289,
+              "right": 425
+            },
+            {
+              "el": "#tab-appearance[tabAppearance]",
+              "text": "Darstellung",
+              "left": 238,
+              "right": 434
+            },
+            {
+              "el": "#tab-scanner[tabScanner]",
+              "text": "QR-Scanner",
+              "left": 436,
+              "right": 638
+            },
+            {
+              "el": "#tab-general[tabGeneral]",
+              "text": "Allgemein",
+              "left": 640,
+              "right": 816
+            },
+            {
+              "el": "td",
+              "text": "Example Mail",
+              "left": 16,
+              "right": 439
+            },
+            {
+              "el": "td",
+              "text": "accounts.example.org",
+              "left": 16,
+              "right": 439
+            },
+            {
+              "el": "button",
+              "text": "Löschen",
+              "left": 300,
+              "right": 433
+            },
+            {
+              "el": "td",
+              "text": "Ein sehr langer Kontoname für Rechnungsw",
+              "left": 16,
+              "right": 439
+            },
+            {
+              "el": "td",
+              "text": "accounts.example.org",
+              "left": 16,
+              "right": 439
+            },
+            {
+              "el": "button",
+              "text": "Löschen",
+              "left": 300,
+              "right": 433
+            },
+            {
+              "el": "td",
+              "text": "Git Host",
+              "left": 16,
+              "right": 439
+            },
+            {
+              "el": "td",
+              "text": "accounts.example.org",
+              "left": 16,
+              "right": 439
+            },
+            {
+              "el": "button",
+              "text": "Löschen",
+              "left": 300,
+              "right": 433
+            },
+            {
+              "el": "#qrLive",
+              "text": "Kamera verwendenQR-Code direkt erkennen",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseCamera]",
+              "text": "Kamera verwenden",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseCameraSub]",
+              "text": "QR-Code direkt erkennen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrScreen",
+              "text": "Bildschirmausschnitt erfassenQR-Code auf",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseScreen]",
+              "text": "Bildschirmausschnitt erfassen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseScreenSub]",
+              "text": "QR-Code auf der aktuellen Webseite auswä",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrScreenState",
+              "text": "verfügbar über den CTA-Knopf auf der Sei",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrChoose",
+              "text": "Bild auswählenScreenshot oder Bilddatei ",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseImage]",
+              "text": "Bild auswählen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseImageSub]",
+              "text": "Screenshot oder Bilddatei importieren",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrLinkChoice",
+              "text": "Link einfügenotpauth://-Adresse verwende",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseLink]",
+              "text": "Link einfügen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseLinkSub]",
+              "text": "otpauth://-Adresse verwenden",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[fieldName]",
+              "text": "Name",
+              "left": 16,
+              "right": 418
+            },
+            {
+              "el": "[fieldSecret]",
+              "text": "Geheimer Schlüssel",
+              "left": 16,
+              "right": 418
+            },
+            {
+              "el": "[fieldUrl]",
+              "text": "Website (optional)",
+              "left": 16,
+              "right": 418
+            }
+          ],
+          "clipped": [],
+          "scrollers": [
+            {
+              "el": "#tabs",
+              "text": "2FA-Einträge\n      Darstellung\n      QR-",
+              "scrollWidth": 800,
+              "clientWidth": 294
+            }
+          ]
+        },
+        "entries": {
+          "width": 343,
+          "dpr": 1,
+          "fontPx": 32,
+          "overflowX": true,
+          "beyond": [
+            {
+              "el": "#lockBtn[lock]",
+              "text": "Sperren",
+              "left": 289,
+              "right": 425
+            },
+            {
+              "el": "#tab-appearance[tabAppearance]",
+              "text": "Darstellung",
+              "left": 238,
+              "right": 434
+            },
+            {
+              "el": "#tab-scanner[tabScanner]",
+              "text": "QR-Scanner",
+              "left": 436,
+              "right": 638
+            },
+            {
+              "el": "#tab-general[tabGeneral]",
+              "text": "Allgemein",
+              "left": 640,
+              "right": 816
+            },
+            {
+              "el": "td",
+              "text": "Example Mail",
+              "left": 16,
+              "right": 439
+            },
+            {
+              "el": "td",
+              "text": "accounts.example.org",
+              "left": 16,
+              "right": 439
+            },
+            {
+              "el": "button",
+              "text": "Löschen",
+              "left": 300,
+              "right": 433
+            },
+            {
+              "el": "td",
+              "text": "Ein sehr langer Kontoname für Rechnungsw",
+              "left": 16,
+              "right": 439
+            },
+            {
+              "el": "td",
+              "text": "accounts.example.org",
+              "left": 16,
+              "right": 439
+            },
+            {
+              "el": "button",
+              "text": "Löschen",
+              "left": 300,
+              "right": 433
+            },
+            {
+              "el": "td",
+              "text": "Git Host",
+              "left": 16,
+              "right": 439
+            },
+            {
+              "el": "td",
+              "text": "accounts.example.org",
+              "left": 16,
+              "right": 439
+            },
+            {
+              "el": "button",
+              "text": "Löschen",
+              "left": 300,
+              "right": 433
+            },
+            {
+              "el": "#qrLive",
+              "text": "Kamera verwendenQR-Code direkt erkennen",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseCamera]",
+              "text": "Kamera verwenden",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseCameraSub]",
+              "text": "QR-Code direkt erkennen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrScreen",
+              "text": "Bildschirmausschnitt erfassenQR-Code auf",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseScreen]",
+              "text": "Bildschirmausschnitt erfassen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseScreenSub]",
+              "text": "QR-Code auf der aktuellen Webseite auswä",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrScreenState",
+              "text": "verfügbar über den CTA-Knopf auf der Sei",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrChoose",
+              "text": "Bild auswählenScreenshot oder Bilddatei ",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseImage]",
+              "text": "Bild auswählen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseImageSub]",
+              "text": "Screenshot oder Bilddatei importieren",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrLinkChoice",
+              "text": "Link einfügenotpauth://-Adresse verwende",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseLink]",
+              "text": "Link einfügen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseLinkSub]",
+              "text": "otpauth://-Adresse verwenden",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[fieldName]",
+              "text": "Name",
+              "left": 16,
+              "right": 418
+            },
+            {
+              "el": "[fieldSecret]",
+              "text": "Geheimer Schlüssel",
+              "left": 16,
+              "right": 418
+            },
+            {
+              "el": "[fieldUrl]",
+              "text": "Website (optional)",
+              "left": 16,
+              "right": 418
+            }
+          ],
+          "clipped": [],
+          "scrollers": [
+            {
+              "el": "#tabs",
+              "text": "2FA-Einträge\n      Darstellung\n      QR-",
+              "scrollWidth": 800,
+              "clientWidth": 294
+            }
+          ]
+        },
+        "appearance": {
+          "width": 343,
+          "dpr": 1,
+          "fontPx": 32,
+          "overflowX": true,
+          "beyond": [
+            {
+              "el": "#lockBtn[lock]",
+              "text": "Sperren",
+              "left": 289,
+              "right": 425
+            },
+            {
+              "el": "#tab-appearance[tabAppearance]",
+              "text": "Darstellung",
+              "left": 232,
+              "right": 434
+            },
+            {
+              "el": "#tab-scanner[tabScanner]",
+              "text": "QR-Scanner",
+              "left": 436,
+              "right": 638
+            },
+            {
+              "el": "#tab-general[tabGeneral]",
+              "text": "Allgemein",
+              "left": 640,
+              "right": 816
+            },
+            {
+              "el": "label",
+              "text": "Dunkel",
+              "left": 267,
+              "right": 374
+            },
+            {
+              "el": "[themeDark]",
+              "text": "Dunkel",
+              "left": 271,
+              "right": 370
+            }
+          ],
+          "clipped": [],
+          "scrollers": [
+            {
+              "el": "#tabs",
+              "text": "2FA-Einträge\n      Darstellung\n      QR-",
+              "scrollWidth": 800,
+              "clientWidth": 294
+            }
+          ]
+        },
+        "scanner": {
+          "width": 343,
+          "dpr": 1,
+          "fontPx": 32,
+          "overflowX": true,
+          "beyond": [
+            {
+              "el": "#lockBtn[lock]",
+              "text": "Sperren",
+              "left": 289,
+              "right": 425
+            },
+            {
+              "el": "#tab-appearance[tabAppearance]",
+              "text": "Darstellung",
+              "left": 232,
+              "right": 428
+            },
+            {
+              "el": "#tab-scanner[tabScanner]",
+              "text": "QR-Scanner",
+              "left": 430,
+              "right": 636
+            },
+            {
+              "el": "#tab-general[tabGeneral]",
+              "text": "Allgemein",
+              "left": 638,
+              "right": 814
+            },
+            {
+              "el": "label",
+              "text": "Bevorzugte Kamera\n          \n           ",
+              "left": 16,
+              "right": 386
+            },
+            {
+              "el": "#scanCameraSelect",
+              "text": "Standard (Rückkamera)\n          Kamera 1",
+              "left": 16,
+              "right": 386
+            },
+            {
+              "el": "#capCamera",
+              "text": "verfügbar (der Browser fragt nach der Er",
+              "left": 320,
+              "right": 347
+            },
+            {
+              "el": "#capScreen",
+              "text": "verfügbar über den CTA-Knopf auf der Sei",
+              "left": 320,
+              "right": 347
+            },
+            {
+              "el": "#capImage",
+              "text": "verfügbar",
+              "left": 320,
+              "right": 347
+            },
+            {
+              "el": "#capLink",
+              "text": "verfügbar",
+              "left": 320,
+              "right": 347
+            }
+          ],
+          "clipped": [
+            {
+              "el": "[scanPreferredMethod]",
+              "text": "Bevorzugte Scan-Methode",
+              "scrollWidth": 376,
+              "clientWidth": 1
+            }
+          ],
+          "scrollers": [
+            {
+              "el": "#tabs",
+              "text": "2FA-Einträge\n      Darstellung\n      QR-",
+              "scrollWidth": 798,
+              "clientWidth": 294
+            }
+          ]
+        },
+        "general": {
+          "width": 343,
+          "dpr": 1,
+          "fontPx": 32,
+          "overflowX": true,
+          "beyond": [
+            {
+              "el": "#lockBtn[lock]",
+              "text": "Sperren",
+              "left": 289,
+              "right": 425
+            },
+            {
+              "el": "#tab-appearance[tabAppearance]",
+              "text": "Darstellung",
+              "left": 232,
+              "right": 428
+            },
+            {
+              "el": "#tab-scanner[tabScanner]",
+              "text": "QR-Scanner",
+              "left": 430,
+              "right": 632
+            },
+            {
+              "el": "#tab-general[tabGeneral]",
+              "text": "Allgemein",
+              "left": 634,
+              "right": 815
+            }
+          ],
+          "clipped": [],
+          "scrollers": [
+            {
+              "el": "#tabs",
+              "text": "2FA-Einträge\n      Darstellung\n      QR-",
+              "scrollWidth": 799,
+              "clientWidth": 294
+            }
+          ]
+        }
+      }
+    },
+    {
+      "scale": 200,
+      "width": 360,
+      "layout": "desktop",
+      "ok": false,
+      "gated": true,
+      "views": {
+        "locked": {
+          "width": 343,
+          "dpr": 1,
+          "fontPx": 28,
+          "overflowX": true,
+          "beyond": [
+            {
+              "el": "#lockBtn[lock]",
+              "text": "Sperren",
+              "left": 289,
+              "right": 411
+            },
+            {
+              "el": "button",
+              "text": "↓",
+              "left": 323,
+              "right": 385
+            },
+            {
+              "el": "button",
+              "text": "Bearbeiten",
+              "left": 234,
+              "right": 385
+            },
+            {
+              "el": "button",
+              "text": "Löschen",
+              "left": 266,
+              "right": 385
+            },
+            {
+              "el": "button",
+              "text": "↓",
+              "left": 323,
+              "right": 385
+            },
+            {
+              "el": "button",
+              "text": "Bearbeiten",
+              "left": 234,
+              "right": 385
+            },
+            {
+              "el": "button",
+              "text": "Löschen",
+              "left": 266,
+              "right": 385
+            },
+            {
+              "el": "button",
+              "text": "↓",
+              "left": 323,
+              "right": 385
+            },
+            {
+              "el": "button",
+              "text": "Bearbeiten",
+              "left": 234,
+              "right": 385
+            },
+            {
+              "el": "button",
+              "text": "Löschen",
+              "left": 266,
+              "right": 385
+            },
+            {
+              "el": "#qrLive",
+              "text": "Kamera verwendenQR-Code direkt erkennen",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseCamera]",
+              "text": "Kamera verwenden",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseCameraSub]",
+              "text": "QR-Code direkt erkennen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrScreen",
+              "text": "Bildschirmausschnitt erfassenQR-Code auf",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseScreen]",
+              "text": "Bildschirmausschnitt erfassen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseScreenSub]",
+              "text": "QR-Code auf der aktuellen Webseite auswä",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrScreenState",
+              "text": "verfügbar über den CTA-Knopf auf der Sei",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrChoose",
+              "text": "Bild auswählenScreenshot oder Bilddatei ",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseImage]",
+              "text": "Bild auswählen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseImageSub]",
+              "text": "Screenshot oder Bilddatei importieren",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrLinkChoice",
+              "text": "Link einfügenotpauth://-Adresse verwende",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseLink]",
+              "text": "Link einfügen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseLinkSub]",
+              "text": "otpauth://-Adresse verwenden",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[fieldName]",
+              "text": "Name",
+              "left": 16,
+              "right": 370
+            },
+            {
+              "el": "[fieldSecret]",
+              "text": "Geheimer Schlüssel",
+              "left": 16,
+              "right": 370
+            },
+            {
+              "el": "[fieldUrl]",
+              "text": "Website (optional)",
+              "left": 16,
+              "right": 370
+            }
+          ],
+          "clipped": [],
+          "scrollers": []
+        },
+        "entries": {
+          "width": 343,
+          "dpr": 1,
+          "fontPx": 28,
+          "overflowX": true,
+          "beyond": [
+            {
+              "el": "#lockBtn[lock]",
+              "text": "Sperren",
+              "left": 289,
+              "right": 411
+            },
+            {
+              "el": "button",
+              "text": "↓",
+              "left": 323,
+              "right": 385
+            },
+            {
+              "el": "button",
+              "text": "Bearbeiten",
+              "left": 234,
+              "right": 385
+            },
+            {
+              "el": "button",
+              "text": "Löschen",
+              "left": 266,
+              "right": 385
+            },
+            {
+              "el": "button",
+              "text": "↓",
+              "left": 323,
+              "right": 385
+            },
+            {
+              "el": "button",
+              "text": "Bearbeiten",
+              "left": 234,
+              "right": 385
+            },
+            {
+              "el": "button",
+              "text": "Löschen",
+              "left": 266,
+              "right": 385
+            },
+            {
+              "el": "button",
+              "text": "↓",
+              "left": 323,
+              "right": 385
+            },
+            {
+              "el": "button",
+              "text": "Bearbeiten",
+              "left": 234,
+              "right": 385
+            },
+            {
+              "el": "button",
+              "text": "Löschen",
+              "left": 266,
+              "right": 385
+            },
+            {
+              "el": "#qrLive",
+              "text": "Kamera verwendenQR-Code direkt erkennen",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseCamera]",
+              "text": "Kamera verwenden",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseCameraSub]",
+              "text": "QR-Code direkt erkennen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrScreen",
+              "text": "Bildschirmausschnitt erfassenQR-Code auf",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseScreen]",
+              "text": "Bildschirmausschnitt erfassen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseScreenSub]",
+              "text": "QR-Code auf der aktuellen Webseite auswä",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrScreenState",
+              "text": "verfügbar über den CTA-Knopf auf der Sei",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrChoose",
+              "text": "Bild auswählenScreenshot oder Bilddatei ",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseImage]",
+              "text": "Bild auswählen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseImageSub]",
+              "text": "Screenshot oder Bilddatei importieren",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrLinkChoice",
+              "text": "Link einfügenotpauth://-Adresse verwende",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseLink]",
+              "text": "Link einfügen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseLinkSub]",
+              "text": "otpauth://-Adresse verwenden",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[fieldName]",
+              "text": "Name",
+              "left": 16,
+              "right": 370
+            },
+            {
+              "el": "[fieldSecret]",
+              "text": "Geheimer Schlüssel",
+              "left": 16,
+              "right": 370
+            },
+            {
+              "el": "[fieldUrl]",
+              "text": "Website (optional)",
+              "left": 16,
+              "right": 370
+            }
+          ],
+          "clipped": [],
+          "scrollers": []
+        },
+        "appearance": {
+          "width": 343,
+          "dpr": 1,
+          "fontPx": 28,
+          "overflowX": true,
+          "beyond": [
+            {
+              "el": "#lockBtn[lock]",
+              "text": "Sperren",
+              "left": 289,
+              "right": 411
+            }
+          ],
+          "clipped": [],
+          "scrollers": []
+        },
+        "scanner": {
+          "width": 343,
+          "dpr": 1,
+          "fontPx": 28,
+          "overflowX": true,
+          "beyond": [
+            {
+              "el": "#lockBtn[lock]",
+              "text": "Sperren",
+              "left": 289,
+              "right": 411
+            },
+            {
+              "el": "label",
+              "text": "Bevorzugte Kamera\n          \n           ",
+              "left": 16,
+              "right": 345
+            },
+            {
+              "el": "#scanCameraSelect",
+              "text": "Standard (Rückkamera)\n          Kamera 1",
+              "left": 16,
+              "right": 345
+            }
+          ],
+          "clipped": [
+            {
+              "el": "[scanPreferredMethod]",
+              "text": "Bevorzugte Scan-Methode",
+              "scrollWidth": 329,
+              "clientWidth": 1
+            }
+          ],
+          "scrollers": []
+        },
+        "general": {
+          "width": 343,
+          "dpr": 1,
+          "fontPx": 28,
+          "overflowX": true,
+          "beyond": [
+            {
+              "el": "#lockBtn[lock]",
+              "text": "Sperren",
+              "left": 289,
+              "right": 411
+            }
+          ],
+          "clipped": [],
+          "scrollers": []
+        }
+      }
+    },
+    {
+      "scale": 200,
+      "width": 320,
+      "layout": "android",
+      "ok": false,
+      "gated": true,
+      "views": {
+        "locked": {
+          "width": 303,
+          "dpr": 1,
+          "fontPx": 32,
+          "overflowX": true,
+          "beyond": [
+            {
+              "el": "#lockBtn[lock]",
+              "text": "Sperren",
+              "left": 289,
+              "right": 425
+            },
+            {
+              "el": "#tab-appearance[tabAppearance]",
+              "text": "Darstellung",
+              "left": 238,
+              "right": 434
+            },
+            {
+              "el": "#tab-scanner[tabScanner]",
+              "text": "QR-Scanner",
+              "left": 436,
+              "right": 638
+            },
+            {
+              "el": "#tab-general[tabGeneral]",
+              "text": "Allgemein",
+              "left": 640,
+              "right": 816
+            },
+            {
+              "el": "td",
+              "text": "Example Mail",
+              "left": 16,
+              "right": 439
+            },
+            {
+              "el": "td",
+              "text": "accounts.example.org",
+              "left": 16,
+              "right": 439
+            },
+            {
+              "el": "button",
+              "text": "Löschen",
+              "left": 300,
+              "right": 433
+            },
+            {
+              "el": "td",
+              "text": "Ein sehr langer Kontoname für Rechnungsw",
+              "left": 16,
+              "right": 439
+            },
+            {
+              "el": "td",
+              "text": "accounts.example.org",
+              "left": 16,
+              "right": 439
+            },
+            {
+              "el": "button",
+              "text": "Löschen",
+              "left": 300,
+              "right": 433
+            },
+            {
+              "el": "td",
+              "text": "Git Host",
+              "left": 16,
+              "right": 439
+            },
+            {
+              "el": "td",
+              "text": "accounts.example.org",
+              "left": 16,
+              "right": 439
+            },
+            {
+              "el": "button",
+              "text": "Löschen",
+              "left": 300,
+              "right": 433
+            },
+            {
+              "el": "#qrLive",
+              "text": "Kamera verwendenQR-Code direkt erkennen",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseCamera]",
+              "text": "Kamera verwenden",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseCameraSub]",
+              "text": "QR-Code direkt erkennen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrScreen",
+              "text": "Bildschirmausschnitt erfassenQR-Code auf",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseScreen]",
+              "text": "Bildschirmausschnitt erfassen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseScreenSub]",
+              "text": "QR-Code auf der aktuellen Webseite auswä",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrScreenState",
+              "text": "verfügbar über den CTA-Knopf auf der Sei",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrChoose",
+              "text": "Bild auswählenScreenshot oder Bilddatei ",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseImage]",
+              "text": "Bild auswählen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseImageSub]",
+              "text": "Screenshot oder Bilddatei importieren",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrLinkChoice",
+              "text": "Link einfügenotpauth://-Adresse verwende",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseLink]",
+              "text": "Link einfügen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseLinkSub]",
+              "text": "otpauth://-Adresse verwenden",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[fieldName]",
+              "text": "Name",
+              "left": 16,
+              "right": 418
+            },
+            {
+              "el": "[fieldSecret]",
+              "text": "Geheimer Schlüssel",
+              "left": 16,
+              "right": 418
+            },
+            {
+              "el": "[fieldUrl]",
+              "text": "Website (optional)",
+              "left": 16,
+              "right": 418
+            }
+          ],
+          "clipped": [],
+          "scrollers": [
+            {
+              "el": "#tabs",
+              "text": "2FA-Einträge\n      Darstellung\n      QR-",
+              "scrollWidth": 800,
+              "clientWidth": 254
+            }
+          ]
+        },
+        "entries": {
+          "width": 303,
+          "dpr": 1,
+          "fontPx": 32,
+          "overflowX": true,
+          "beyond": [
+            {
+              "el": "#lockBtn[lock]",
+              "text": "Sperren",
+              "left": 289,
+              "right": 425
+            },
+            {
+              "el": "#tab-appearance[tabAppearance]",
+              "text": "Darstellung",
+              "left": 238,
+              "right": 434
+            },
+            {
+              "el": "#tab-scanner[tabScanner]",
+              "text": "QR-Scanner",
+              "left": 436,
+              "right": 638
+            },
+            {
+              "el": "#tab-general[tabGeneral]",
+              "text": "Allgemein",
+              "left": 640,
+              "right": 816
+            },
+            {
+              "el": "td",
+              "text": "Example Mail",
+              "left": 16,
+              "right": 439
+            },
+            {
+              "el": "td",
+              "text": "accounts.example.org",
+              "left": 16,
+              "right": 439
+            },
+            {
+              "el": "button",
+              "text": "Löschen",
+              "left": 300,
+              "right": 433
+            },
+            {
+              "el": "td",
+              "text": "Ein sehr langer Kontoname für Rechnungsw",
+              "left": 16,
+              "right": 439
+            },
+            {
+              "el": "td",
+              "text": "accounts.example.org",
+              "left": 16,
+              "right": 439
+            },
+            {
+              "el": "button",
+              "text": "Löschen",
+              "left": 300,
+              "right": 433
+            },
+            {
+              "el": "td",
+              "text": "Git Host",
+              "left": 16,
+              "right": 439
+            },
+            {
+              "el": "td",
+              "text": "accounts.example.org",
+              "left": 16,
+              "right": 439
+            },
+            {
+              "el": "button",
+              "text": "Löschen",
+              "left": 300,
+              "right": 433
+            },
+            {
+              "el": "#qrLive",
+              "text": "Kamera verwendenQR-Code direkt erkennen",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseCamera]",
+              "text": "Kamera verwenden",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseCameraSub]",
+              "text": "QR-Code direkt erkennen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrScreen",
+              "text": "Bildschirmausschnitt erfassenQR-Code auf",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseScreen]",
+              "text": "Bildschirmausschnitt erfassen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseScreenSub]",
+              "text": "QR-Code auf der aktuellen Webseite auswä",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrScreenState",
+              "text": "verfügbar über den CTA-Knopf auf der Sei",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrChoose",
+              "text": "Bild auswählenScreenshot oder Bilddatei ",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseImage]",
+              "text": "Bild auswählen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseImageSub]",
+              "text": "Screenshot oder Bilddatei importieren",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrLinkChoice",
+              "text": "Link einfügenotpauth://-Adresse verwende",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseLink]",
+              "text": "Link einfügen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseLinkSub]",
+              "text": "otpauth://-Adresse verwenden",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[fieldName]",
+              "text": "Name",
+              "left": 16,
+              "right": 418
+            },
+            {
+              "el": "[fieldSecret]",
+              "text": "Geheimer Schlüssel",
+              "left": 16,
+              "right": 418
+            },
+            {
+              "el": "[fieldUrl]",
+              "text": "Website (optional)",
+              "left": 16,
+              "right": 418
+            }
+          ],
+          "clipped": [],
+          "scrollers": [
+            {
+              "el": "#tabs",
+              "text": "2FA-Einträge\n      Darstellung\n      QR-",
+              "scrollWidth": 800,
+              "clientWidth": 254
+            }
+          ]
+        },
+        "appearance": {
+          "width": 303,
+          "dpr": 1,
+          "fontPx": 32,
+          "overflowX": true,
+          "beyond": [
+            {
+              "el": "#lockBtn[lock]",
+              "text": "Sperren",
+              "left": 289,
+              "right": 425
+            },
+            {
+              "el": "#tab-appearance[tabAppearance]",
+              "text": "Darstellung",
+              "left": 232,
+              "right": 434
+            },
+            {
+              "el": "#tab-scanner[tabScanner]",
+              "text": "QR-Scanner",
+              "left": 436,
+              "right": 638
+            },
+            {
+              "el": "#tab-general[tabGeneral]",
+              "text": "Allgemein",
+              "left": 640,
+              "right": 816
+            },
+            {
+              "el": "label",
+              "text": "Dunkel",
+              "left": 267,
+              "right": 374
+            },
+            {
+              "el": "[themeDark]",
+              "text": "Dunkel",
+              "left": 271,
+              "right": 370
+            }
+          ],
+          "clipped": [],
+          "scrollers": [
+            {
+              "el": "#tabs",
+              "text": "2FA-Einträge\n      Darstellung\n      QR-",
+              "scrollWidth": 800,
+              "clientWidth": 254
+            }
+          ]
+        },
+        "scanner": {
+          "width": 303,
+          "dpr": 1,
+          "fontPx": 32,
+          "overflowX": true,
+          "beyond": [
+            {
+              "el": "#lockBtn[lock]",
+              "text": "Sperren",
+              "left": 289,
+              "right": 425
+            },
+            {
+              "el": "#tab-appearance[tabAppearance]",
+              "text": "Darstellung",
+              "left": 232,
+              "right": 428
+            },
+            {
+              "el": "#tab-scanner[tabScanner]",
+              "text": "QR-Scanner",
+              "left": 430,
+              "right": 636
+            },
+            {
+              "el": "#tab-general[tabGeneral]",
+              "text": "Allgemein",
+              "left": 638,
+              "right": 814
+            },
+            {
+              "el": "[scanMethodScreen]",
+              "text": "Bildschirmausschnitt",
+              "left": 40,
+              "right": 328
+            },
+            {
+              "el": "label",
+              "text": "Bevorzugte Kamera\n          \n           ",
+              "left": 16,
+              "right": 386
+            },
+            {
+              "el": "#scanCameraSelect",
+              "text": "Standard (Rückkamera)\n          Kamera 1",
+              "left": 16,
+              "right": 386
+            },
+            {
+              "el": "[scanCapCamera]",
+              "text": "Live-Kamera",
+              "left": 16,
+              "right": 308
+            },
+            {
+              "el": "#capCamera",
+              "text": "verfügbar (der Browser fragt nach der Er",
+              "left": 320,
+              "right": 347
+            },
+            {
+              "el": "[scanCapScreen]",
+              "text": "Bildschirmausschnitt",
+              "left": 16,
+              "right": 308
+            },
+            {
+              "el": "#capScreen",
+              "text": "verfügbar über den CTA-Knopf auf der Sei",
+              "left": 320,
+              "right": 347
+            },
+            {
+              "el": "[scanCapImage]",
+              "text": "Bild oder Screenshot",
+              "left": 16,
+              "right": 308
+            },
+            {
+              "el": "#capImage",
+              "text": "verfügbar",
+              "left": 320,
+              "right": 347
+            },
+            {
+              "el": "[scanCapLink]",
+              "text": "otpauth://-Link",
+              "left": 16,
+              "right": 308
+            },
+            {
+              "el": "#capLink",
+              "text": "verfügbar",
+              "left": 320,
+              "right": 347
+            }
+          ],
+          "clipped": [
+            {
+              "el": "[scanPreferredMethod]",
+              "text": "Bevorzugte Scan-Methode",
+              "scrollWidth": 376,
+              "clientWidth": 1
+            }
+          ],
+          "scrollers": [
+            {
+              "el": "#tabs",
+              "text": "2FA-Einträge\n      Darstellung\n      QR-",
+              "scrollWidth": 798,
+              "clientWidth": 254
+            }
+          ]
+        },
+        "general": {
+          "width": 303,
+          "dpr": 1,
+          "fontPx": 32,
+          "overflowX": true,
+          "beyond": [
+            {
+              "el": "#lockBtn[lock]",
+              "text": "Sperren",
+              "left": 289,
+              "right": 425
+            },
+            {
+              "el": "#tab-appearance[tabAppearance]",
+              "text": "Darstellung",
+              "left": 232,
+              "right": 428
+            },
+            {
+              "el": "#tab-scanner[tabScanner]",
+              "text": "QR-Scanner",
+              "left": 430,
+              "right": 632
+            },
+            {
+              "el": "#tab-general[tabGeneral]",
+              "text": "Allgemein",
+              "left": 634,
+              "right": 815
+            }
+          ],
+          "clipped": [],
+          "scrollers": [
+            {
+              "el": "#tabs",
+              "text": "2FA-Einträge\n      Darstellung\n      QR-",
+              "scrollWidth": 799,
+              "clientWidth": 254
+            }
+          ]
+        }
+      }
+    },
+    {
+      "scale": 200,
+      "width": 320,
+      "layout": "desktop",
+      "ok": false,
+      "gated": true,
+      "views": {
+        "locked": {
+          "width": 303,
+          "dpr": 1,
+          "fontPx": 28,
+          "overflowX": true,
+          "beyond": [
+            {
+              "el": "#lockBtn[lock]",
+              "text": "Sperren",
+              "left": 289,
+              "right": 411
+            },
+            {
+              "el": "button",
+              "text": "↑",
+              "left": 257,
+              "right": 319
+            },
+            {
+              "el": "button",
+              "text": "↓",
+              "left": 323,
+              "right": 385
+            },
+            {
+              "el": "button",
+              "text": "Bearbeiten",
+              "left": 234,
+              "right": 385
+            },
+            {
+              "el": "button",
+              "text": "Löschen",
+              "left": 266,
+              "right": 385
+            },
+            {
+              "el": "button",
+              "text": "↑",
+              "left": 257,
+              "right": 319
+            },
+            {
+              "el": "button",
+              "text": "↓",
+              "left": 323,
+              "right": 385
+            },
+            {
+              "el": "button",
+              "text": "Bearbeiten",
+              "left": 234,
+              "right": 385
+            },
+            {
+              "el": "button",
+              "text": "Löschen",
+              "left": 266,
+              "right": 385
+            },
+            {
+              "el": "button",
+              "text": "↑",
+              "left": 257,
+              "right": 319
+            },
+            {
+              "el": "button",
+              "text": "↓",
+              "left": 323,
+              "right": 385
+            },
+            {
+              "el": "button",
+              "text": "Bearbeiten",
+              "left": 234,
+              "right": 385
+            },
+            {
+              "el": "button",
+              "text": "Löschen",
+              "left": 266,
+              "right": 385
+            },
+            {
+              "el": "#qrLive",
+              "text": "Kamera verwendenQR-Code direkt erkennen",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseCamera]",
+              "text": "Kamera verwenden",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseCameraSub]",
+              "text": "QR-Code direkt erkennen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrScreen",
+              "text": "Bildschirmausschnitt erfassenQR-Code auf",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseScreen]",
+              "text": "Bildschirmausschnitt erfassen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseScreenSub]",
+              "text": "QR-Code auf der aktuellen Webseite auswä",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrScreenState",
+              "text": "verfügbar über den CTA-Knopf auf der Sei",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrChoose",
+              "text": "Bild auswählenScreenshot oder Bilddatei ",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseImage]",
+              "text": "Bild auswählen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseImageSub]",
+              "text": "Screenshot oder Bilddatei importieren",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrLinkChoice",
+              "text": "Link einfügenotpauth://-Adresse verwende",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseLink]",
+              "text": "Link einfügen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseLinkSub]",
+              "text": "otpauth://-Adresse verwenden",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[fieldName]",
+              "text": "Name",
+              "left": 16,
+              "right": 370
+            },
+            {
+              "el": "[fieldSecret]",
+              "text": "Geheimer Schlüssel",
+              "left": 16,
+              "right": 370
+            },
+            {
+              "el": "[fieldUrl]",
+              "text": "Website (optional)",
+              "left": 16,
+              "right": 370
+            }
+          ],
+          "clipped": [],
+          "scrollers": []
+        },
+        "entries": {
+          "width": 303,
+          "dpr": 1,
+          "fontPx": 28,
+          "overflowX": true,
+          "beyond": [
+            {
+              "el": "#lockBtn[lock]",
+              "text": "Sperren",
+              "left": 289,
+              "right": 411
+            },
+            {
+              "el": "button",
+              "text": "↑",
+              "left": 257,
+              "right": 319
+            },
+            {
+              "el": "button",
+              "text": "↓",
+              "left": 323,
+              "right": 385
+            },
+            {
+              "el": "button",
+              "text": "Bearbeiten",
+              "left": 234,
+              "right": 385
+            },
+            {
+              "el": "button",
+              "text": "Löschen",
+              "left": 266,
+              "right": 385
+            },
+            {
+              "el": "button",
+              "text": "↑",
+              "left": 257,
+              "right": 319
+            },
+            {
+              "el": "button",
+              "text": "↓",
+              "left": 323,
+              "right": 385
+            },
+            {
+              "el": "button",
+              "text": "Bearbeiten",
+              "left": 234,
+              "right": 385
+            },
+            {
+              "el": "button",
+              "text": "Löschen",
+              "left": 266,
+              "right": 385
+            },
+            {
+              "el": "button",
+              "text": "↑",
+              "left": 257,
+              "right": 319
+            },
+            {
+              "el": "button",
+              "text": "↓",
+              "left": 323,
+              "right": 385
+            },
+            {
+              "el": "button",
+              "text": "Bearbeiten",
+              "left": 234,
+              "right": 385
+            },
+            {
+              "el": "button",
+              "text": "Löschen",
+              "left": 266,
+              "right": 385
+            },
+            {
+              "el": "#qrLive",
+              "text": "Kamera verwendenQR-Code direkt erkennen",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseCamera]",
+              "text": "Kamera verwenden",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseCameraSub]",
+              "text": "QR-Code direkt erkennen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrScreen",
+              "text": "Bildschirmausschnitt erfassenQR-Code auf",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseScreen]",
+              "text": "Bildschirmausschnitt erfassen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseScreenSub]",
+              "text": "QR-Code auf der aktuellen Webseite auswä",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrScreenState",
+              "text": "verfügbar über den CTA-Knopf auf der Sei",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrChoose",
+              "text": "Bild auswählenScreenshot oder Bilddatei ",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseImage]",
+              "text": "Bild auswählen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseImageSub]",
+              "text": "Screenshot oder Bilddatei importieren",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrLinkChoice",
+              "text": "Link einfügenotpauth://-Adresse verwende",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseLink]",
+              "text": "Link einfügen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseLinkSub]",
+              "text": "otpauth://-Adresse verwenden",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[fieldName]",
+              "text": "Name",
+              "left": 16,
+              "right": 370
+            },
+            {
+              "el": "[fieldSecret]",
+              "text": "Geheimer Schlüssel",
+              "left": 16,
+              "right": 370
+            },
+            {
+              "el": "[fieldUrl]",
+              "text": "Website (optional)",
+              "left": 16,
+              "right": 370
+            }
+          ],
+          "clipped": [],
+          "scrollers": []
+        },
+        "appearance": {
+          "width": 303,
+          "dpr": 1,
+          "fontPx": 28,
+          "overflowX": true,
+          "beyond": [
+            {
+              "el": "#lockBtn[lock]",
+              "text": "Sperren",
+              "left": 289,
+              "right": 411
+            },
+            {
+              "el": "label",
+              "text": "Dunkel",
+              "left": 238,
+              "right": 333
+            },
+            {
+              "el": "[themeDark]",
+              "text": "Dunkel",
+              "left": 242,
+              "right": 329
+            }
+          ],
+          "clipped": [],
+          "scrollers": []
+        },
+        "scanner": {
+          "width": 303,
+          "dpr": 1,
+          "fontPx": 28,
+          "overflowX": true,
+          "beyond": [
+            {
+              "el": "#lockBtn[lock]",
+              "text": "Sperren",
+              "left": 289,
+              "right": 411
+            },
+            {
+              "el": "label",
+              "text": "Bevorzugte Kamera\n          \n           ",
+              "left": 16,
+              "right": 345
+            },
+            {
+              "el": "#scanCameraSelect",
+              "text": "Standard (Rückkamera)\n          Kamera 1",
+              "left": 16,
+              "right": 345
+            },
+            {
+              "el": "#capCamera",
+              "text": "verfügbar (der Browser fragt nach der Er",
+              "left": 283,
+              "right": 307
+            },
+            {
+              "el": "#capScreen",
+              "text": "verfügbar über den CTA-Knopf auf der Sei",
+              "left": 283,
+              "right": 307
+            },
+            {
+              "el": "#capImage",
+              "text": "verfügbar",
+              "left": 283,
+              "right": 307
+            },
+            {
+              "el": "#capLink",
+              "text": "verfügbar",
+              "left": 283,
+              "right": 307
+            }
+          ],
+          "clipped": [
+            {
+              "el": "[scanPreferredMethod]",
+              "text": "Bevorzugte Scan-Methode",
+              "scrollWidth": 329,
+              "clientWidth": 1
+            }
+          ],
+          "scrollers": []
+        },
+        "general": {
+          "width": 303,
+          "dpr": 1,
+          "fontPx": 28,
+          "overflowX": true,
+          "beyond": [
+            {
+              "el": "#lockBtn[lock]",
+              "text": "Sperren",
+              "left": 289,
+              "right": 411
+            }
+          ],
+          "clipped": [],
+          "scrollers": []
+        }
+      }
+    },
+    {
+      "scale": 200,
+      "width": 280,
+      "layout": "android",
+      "ok": false,
+      "gated": false,
+      "views": {
+        "locked": {
+          "width": 263,
+          "dpr": 1,
+          "fontPx": 32,
+          "overflowX": true,
+          "beyond": [
+            {
+              "el": "[optionsTitle]",
+              "text": "Compact TOTP Authenticator – Einstellung",
+              "left": 16,
+              "right": 277
+            },
+            {
+              "el": "#lockBtn[lock]",
+              "text": "Sperren",
+              "left": 289,
+              "right": 425
+            },
+            {
+              "el": "#tab-appearance[tabAppearance]",
+              "text": "Darstellung",
+              "left": 238,
+              "right": 434
+            },
+            {
+              "el": "#tab-scanner[tabScanner]",
+              "text": "QR-Scanner",
+              "left": 436,
+              "right": 638
+            },
+            {
+              "el": "#tab-general[tabGeneral]",
+              "text": "Allgemein",
+              "left": 640,
+              "right": 816
+            },
+            {
+              "el": "td",
+              "text": "Example Mail",
+              "left": 16,
+              "right": 439
+            },
+            {
+              "el": "td",
+              "text": "accounts.example.org",
+              "left": 16,
+              "right": 439
+            },
+            {
+              "el": "button",
+              "text": "Bearbeiten",
+              "left": 126,
+              "right": 296
+            },
+            {
+              "el": "button",
+              "text": "Löschen",
+              "left": 300,
+              "right": 433
+            },
+            {
+              "el": "td",
+              "text": "Ein sehr langer Kontoname für Rechnungsw",
+              "left": 16,
+              "right": 439
+            },
+            {
+              "el": "td",
+              "text": "accounts.example.org",
+              "left": 16,
+              "right": 439
+            },
+            {
+              "el": "button",
+              "text": "Bearbeiten",
+              "left": 126,
+              "right": 296
+            },
+            {
+              "el": "button",
+              "text": "Löschen",
+              "left": 300,
+              "right": 433
+            },
+            {
+              "el": "td",
+              "text": "Git Host",
+              "left": 16,
+              "right": 439
+            },
+            {
+              "el": "td",
+              "text": "accounts.example.org",
+              "left": 16,
+              "right": 439
+            },
+            {
+              "el": "button",
+              "text": "Bearbeiten",
+              "left": 126,
+              "right": 296
+            },
+            {
+              "el": "button",
+              "text": "Löschen",
+              "left": 300,
+              "right": 433
+            },
+            {
+              "el": "#qrLive",
+              "text": "Kamera verwendenQR-Code direkt erkennen",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseCamera]",
+              "text": "Kamera verwenden",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseCameraSub]",
+              "text": "QR-Code direkt erkennen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrScreen",
+              "text": "Bildschirmausschnitt erfassenQR-Code auf",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseScreen]",
+              "text": "Bildschirmausschnitt erfassen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseScreenSub]",
+              "text": "QR-Code auf der aktuellen Webseite auswä",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrScreenState",
+              "text": "verfügbar über den CTA-Knopf auf der Sei",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrChoose",
+              "text": "Bild auswählenScreenshot oder Bilddatei ",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseImage]",
+              "text": "Bild auswählen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseImageSub]",
+              "text": "Screenshot oder Bilddatei importieren",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrLinkChoice",
+              "text": "Link einfügenotpauth://-Adresse verwende",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseLink]",
+              "text": "Link einfügen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseLinkSub]",
+              "text": "otpauth://-Adresse verwenden",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[fieldName]",
+              "text": "Name",
+              "left": 16,
+              "right": 418
+            },
+            {
+              "el": "[fieldSecret]",
+              "text": "Geheimer Schlüssel",
+              "left": 16,
+              "right": 418
+            },
+            {
+              "el": "[fieldUrl]",
+              "text": "Website (optional)",
+              "left": 16,
+              "right": 418
+            }
+          ],
+          "clipped": [],
+          "scrollers": [
+            {
+              "el": "#tabs",
+              "text": "2FA-Einträge\n      Darstellung\n      QR-",
+              "scrollWidth": 800,
+              "clientWidth": 214
+            }
+          ]
+        },
+        "entries": {
+          "width": 263,
+          "dpr": 1,
+          "fontPx": 32,
+          "overflowX": true,
+          "beyond": [
+            {
+              "el": "[optionsTitle]",
+              "text": "Compact TOTP Authenticator – Einstellung",
+              "left": 16,
+              "right": 277
+            },
+            {
+              "el": "#lockBtn[lock]",
+              "text": "Sperren",
+              "left": 289,
+              "right": 425
+            },
+            {
+              "el": "#tab-appearance[tabAppearance]",
+              "text": "Darstellung",
+              "left": 238,
+              "right": 434
+            },
+            {
+              "el": "#tab-scanner[tabScanner]",
+              "text": "QR-Scanner",
+              "left": 436,
+              "right": 638
+            },
+            {
+              "el": "#tab-general[tabGeneral]",
+              "text": "Allgemein",
+              "left": 640,
+              "right": 816
+            },
+            {
+              "el": "td",
+              "text": "Example Mail",
+              "left": 16,
+              "right": 439
+            },
+            {
+              "el": "td",
+              "text": "accounts.example.org",
+              "left": 16,
+              "right": 439
+            },
+            {
+              "el": "button",
+              "text": "Bearbeiten",
+              "left": 126,
+              "right": 296
+            },
+            {
+              "el": "button",
+              "text": "Löschen",
+              "left": 300,
+              "right": 433
+            },
+            {
+              "el": "td",
+              "text": "Ein sehr langer Kontoname für Rechnungsw",
+              "left": 16,
+              "right": 439
+            },
+            {
+              "el": "td",
+              "text": "accounts.example.org",
+              "left": 16,
+              "right": 439
+            },
+            {
+              "el": "button",
+              "text": "Bearbeiten",
+              "left": 126,
+              "right": 296
+            },
+            {
+              "el": "button",
+              "text": "Löschen",
+              "left": 300,
+              "right": 433
+            },
+            {
+              "el": "td",
+              "text": "Git Host",
+              "left": 16,
+              "right": 439
+            },
+            {
+              "el": "td",
+              "text": "accounts.example.org",
+              "left": 16,
+              "right": 439
+            },
+            {
+              "el": "button",
+              "text": "Bearbeiten",
+              "left": 126,
+              "right": 296
+            },
+            {
+              "el": "button",
+              "text": "Löschen",
+              "left": 300,
+              "right": 433
+            },
+            {
+              "el": "#qrLive",
+              "text": "Kamera verwendenQR-Code direkt erkennen",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseCamera]",
+              "text": "Kamera verwenden",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseCameraSub]",
+              "text": "QR-Code direkt erkennen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrScreen",
+              "text": "Bildschirmausschnitt erfassenQR-Code auf",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseScreen]",
+              "text": "Bildschirmausschnitt erfassen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseScreenSub]",
+              "text": "QR-Code auf der aktuellen Webseite auswä",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrScreenState",
+              "text": "verfügbar über den CTA-Knopf auf der Sei",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrChoose",
+              "text": "Bild auswählenScreenshot oder Bilddatei ",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseImage]",
+              "text": "Bild auswählen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseImageSub]",
+              "text": "Screenshot oder Bilddatei importieren",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrLinkChoice",
+              "text": "Link einfügenotpauth://-Adresse verwende",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseLink]",
+              "text": "Link einfügen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseLinkSub]",
+              "text": "otpauth://-Adresse verwenden",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[fieldName]",
+              "text": "Name",
+              "left": 16,
+              "right": 418
+            },
+            {
+              "el": "[fieldSecret]",
+              "text": "Geheimer Schlüssel",
+              "left": 16,
+              "right": 418
+            },
+            {
+              "el": "[fieldUrl]",
+              "text": "Website (optional)",
+              "left": 16,
+              "right": 418
+            }
+          ],
+          "clipped": [],
+          "scrollers": [
+            {
+              "el": "#tabs",
+              "text": "2FA-Einträge\n      Darstellung\n      QR-",
+              "scrollWidth": 800,
+              "clientWidth": 214
+            }
+          ]
+        },
+        "appearance": {
+          "width": 263,
+          "dpr": 1,
+          "fontPx": 32,
+          "overflowX": true,
+          "beyond": [
+            {
+              "el": "[optionsTitle]",
+              "text": "Compact TOTP Authenticator – Einstellung",
+              "left": 16,
+              "right": 277
+            },
+            {
+              "el": "#lockBtn[lock]",
+              "text": "Sperren",
+              "left": 289,
+              "right": 425
+            },
+            {
+              "el": "#tab-appearance[tabAppearance]",
+              "text": "Darstellung",
+              "left": 232,
+              "right": 434
+            },
+            {
+              "el": "#tab-scanner[tabScanner]",
+              "text": "QR-Scanner",
+              "left": 436,
+              "right": 638
+            },
+            {
+              "el": "#tab-general[tabGeneral]",
+              "text": "Allgemein",
+              "left": 640,
+              "right": 816
+            },
+            {
+              "el": "label",
+              "text": "Hell",
+              "left": 204,
+              "right": 267
+            },
+            {
+              "el": "label",
+              "text": "Dunkel",
+              "left": 267,
+              "right": 374
+            },
+            {
+              "el": "[themeDark]",
+              "text": "Dunkel",
+              "left": 271,
+              "right": 370
+            },
+            {
+              "el": "[colorBg]",
+              "text": "Hintergrundfarbe",
+              "left": 42,
+              "right": 287
+            },
+            {
+              "el": "span",
+              "text": "(25 px)",
+              "left": 227,
+              "right": 271
+            },
+            {
+              "el": "span",
+              "text": "(30 px)",
+              "left": 224,
+              "right": 269
+            }
+          ],
+          "clipped": [],
+          "scrollers": [
+            {
+              "el": "#tabs",
+              "text": "2FA-Einträge\n      Darstellung\n      QR-",
+              "scrollWidth": 800,
+              "clientWidth": 214
+            }
+          ]
+        },
+        "scanner": {
+          "width": 263,
+          "dpr": 1,
+          "fontPx": 32,
+          "overflowX": true,
+          "beyond": [
+            {
+              "el": "[optionsTitle]",
+              "text": "Compact TOTP Authenticator – Einstellung",
+              "left": 16,
+              "right": 277
+            },
+            {
+              "el": "#lockBtn[lock]",
+              "text": "Sperren",
+              "left": 289,
+              "right": 425
+            },
+            {
+              "el": "#tab-appearance[tabAppearance]",
+              "text": "Darstellung",
+              "left": 232,
+              "right": 428
+            },
+            {
+              "el": "#tab-scanner[tabScanner]",
+              "text": "QR-Scanner",
+              "left": 430,
+              "right": 636
+            },
+            {
+              "el": "#tab-general[tabGeneral]",
+              "text": "Allgemein",
+              "left": 638,
+              "right": 814
+            },
+            {
+              "el": "[scanMethodScreen]",
+              "text": "Bildschirmausschnitt",
+              "left": 40,
+              "right": 328
+            },
+            {
+              "el": "label",
+              "text": "Bevorzugte Kamera\n          \n           ",
+              "left": 16,
+              "right": 386
+            },
+            {
+              "el": "#scanCameraSelect",
+              "text": "Standard (Rückkamera)\n          Kamera 1",
+              "left": 16,
+              "right": 386
+            },
+            {
+              "el": "[scanCapCamera]",
+              "text": "Live-Kamera",
+              "left": 16,
+              "right": 308
+            },
+            {
+              "el": "#capCamera",
+              "text": "verfügbar (der Browser fragt nach der Er",
+              "left": 320,
+              "right": 347
+            },
+            {
+              "el": "[scanCapScreen]",
+              "text": "Bildschirmausschnitt",
+              "left": 16,
+              "right": 308
+            },
+            {
+              "el": "#capScreen",
+              "text": "verfügbar über den CTA-Knopf auf der Sei",
+              "left": 320,
+              "right": 347
+            },
+            {
+              "el": "[scanCapImage]",
+              "text": "Bild oder Screenshot",
+              "left": 16,
+              "right": 308
+            },
+            {
+              "el": "#capImage",
+              "text": "verfügbar",
+              "left": 320,
+              "right": 347
+            },
+            {
+              "el": "[scanCapLink]",
+              "text": "otpauth://-Link",
+              "left": 16,
+              "right": 308
+            },
+            {
+              "el": "#capLink",
+              "text": "verfügbar",
+              "left": 320,
+              "right": 347
+            },
+            {
+              "el": "[scanCloseCapture]",
+              "text": "Erfassungsansicht nach dem Import schlie",
+              "left": 45,
+              "right": 294
+            }
+          ],
+          "clipped": [
+            {
+              "el": "[scanPreferredMethod]",
+              "text": "Bevorzugte Scan-Methode",
+              "scrollWidth": 376,
+              "clientWidth": 1
+            }
+          ],
+          "scrollers": [
+            {
+              "el": "#tabs",
+              "text": "2FA-Einträge\n      Darstellung\n      QR-",
+              "scrollWidth": 798,
+              "clientWidth": 214
+            }
+          ]
+        },
+        "general": {
+          "width": 263,
+          "dpr": 1,
+          "fontPx": 32,
+          "overflowX": true,
+          "beyond": [
+            {
+              "el": "[optionsTitle]",
+              "text": "Compact TOTP Authenticator – Einstellung",
+              "left": 16,
+              "right": 277
+            },
+            {
+              "el": "#lockBtn[lock]",
+              "text": "Sperren",
+              "left": 289,
+              "right": 425
+            },
+            {
+              "el": "#tab-appearance[tabAppearance]",
+              "text": "Darstellung",
+              "left": 232,
+              "right": 428
+            },
+            {
+              "el": "#tab-scanner[tabScanner]",
+              "text": "QR-Scanner",
+              "left": 430,
+              "right": 632
+            },
+            {
+              "el": "#tab-general[tabGeneral]",
+              "text": "Allgemein",
+              "left": 634,
+              "right": 815
+            },
+            {
+              "el": "[exportLegacy]",
+              "text": "Unverschlüsselte totp.json für die Origi",
+              "left": 16,
+              "right": 297
+            }
+          ],
+          "clipped": [],
+          "scrollers": [
+            {
+              "el": "#tabs",
+              "text": "2FA-Einträge\n      Darstellung\n      QR-",
+              "scrollWidth": 799,
+              "clientWidth": 214
+            }
+          ]
+        }
+      }
+    },
+    {
+      "scale": 200,
+      "width": 280,
+      "layout": "desktop",
+      "ok": false,
+      "gated": false,
+      "views": {
+        "locked": {
+          "width": 263,
+          "dpr": 1,
+          "fontPx": 28,
+          "overflowX": true,
+          "beyond": [
+            {
+              "el": "[optionsTitle]",
+              "text": "Compact TOTP Authenticator – Einstellung",
+              "left": 16,
+              "right": 277
+            },
+            {
+              "el": "#lockBtn[lock]",
+              "text": "Sperren",
+              "left": 289,
+              "right": 411
+            },
+            {
+              "el": "button",
+              "text": "↑",
+              "left": 257,
+              "right": 319
+            },
+            {
+              "el": "button",
+              "text": "↓",
+              "left": 323,
+              "right": 385
+            },
+            {
+              "el": "button",
+              "text": "Bearbeiten",
+              "left": 234,
+              "right": 385
+            },
+            {
+              "el": "button",
+              "text": "Löschen",
+              "left": 266,
+              "right": 385
+            },
+            {
+              "el": "button",
+              "text": "↑",
+              "left": 257,
+              "right": 319
+            },
+            {
+              "el": "button",
+              "text": "↓",
+              "left": 323,
+              "right": 385
+            },
+            {
+              "el": "button",
+              "text": "Bearbeiten",
+              "left": 234,
+              "right": 385
+            },
+            {
+              "el": "button",
+              "text": "Löschen",
+              "left": 266,
+              "right": 385
+            },
+            {
+              "el": "button",
+              "text": "↑",
+              "left": 257,
+              "right": 319
+            },
+            {
+              "el": "button",
+              "text": "↓",
+              "left": 323,
+              "right": 385
+            },
+            {
+              "el": "button",
+              "text": "Bearbeiten",
+              "left": 234,
+              "right": 385
+            },
+            {
+              "el": "button",
+              "text": "Löschen",
+              "left": 266,
+              "right": 385
+            },
+            {
+              "el": "#qrLive",
+              "text": "Kamera verwendenQR-Code direkt erkennen",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseCamera]",
+              "text": "Kamera verwenden",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseCameraSub]",
+              "text": "QR-Code direkt erkennen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrScreen",
+              "text": "Bildschirmausschnitt erfassenQR-Code auf",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseScreen]",
+              "text": "Bildschirmausschnitt erfassen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseScreenSub]",
+              "text": "QR-Code auf der aktuellen Webseite auswä",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrScreenState",
+              "text": "verfügbar über den CTA-Knopf auf der Sei",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrChoose",
+              "text": "Bild auswählenScreenshot oder Bilddatei ",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseImage]",
+              "text": "Bild auswählen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseImageSub]",
+              "text": "Screenshot oder Bilddatei importieren",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrLinkChoice",
+              "text": "Link einfügenotpauth://-Adresse verwende",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseLink]",
+              "text": "Link einfügen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseLinkSub]",
+              "text": "otpauth://-Adresse verwenden",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[fieldName]",
+              "text": "Name",
+              "left": 16,
+              "right": 370
+            },
+            {
+              "el": "[fieldSecret]",
+              "text": "Geheimer Schlüssel",
+              "left": 16,
+              "right": 370
+            },
+            {
+              "el": "[fieldUrl]",
+              "text": "Website (optional)",
+              "left": 16,
+              "right": 370
+            }
+          ],
+          "clipped": [],
+          "scrollers": []
+        },
+        "entries": {
+          "width": 263,
+          "dpr": 1,
+          "fontPx": 28,
+          "overflowX": true,
+          "beyond": [
+            {
+              "el": "[optionsTitle]",
+              "text": "Compact TOTP Authenticator – Einstellung",
+              "left": 16,
+              "right": 277
+            },
+            {
+              "el": "#lockBtn[lock]",
+              "text": "Sperren",
+              "left": 289,
+              "right": 411
+            },
+            {
+              "el": "button",
+              "text": "↑",
+              "left": 257,
+              "right": 319
+            },
+            {
+              "el": "button",
+              "text": "↓",
+              "left": 323,
+              "right": 385
+            },
+            {
+              "el": "button",
+              "text": "Bearbeiten",
+              "left": 234,
+              "right": 385
+            },
+            {
+              "el": "button",
+              "text": "Löschen",
+              "left": 266,
+              "right": 385
+            },
+            {
+              "el": "button",
+              "text": "↑",
+              "left": 257,
+              "right": 319
+            },
+            {
+              "el": "button",
+              "text": "↓",
+              "left": 323,
+              "right": 385
+            },
+            {
+              "el": "button",
+              "text": "Bearbeiten",
+              "left": 234,
+              "right": 385
+            },
+            {
+              "el": "button",
+              "text": "Löschen",
+              "left": 266,
+              "right": 385
+            },
+            {
+              "el": "button",
+              "text": "↑",
+              "left": 257,
+              "right": 319
+            },
+            {
+              "el": "button",
+              "text": "↓",
+              "left": 323,
+              "right": 385
+            },
+            {
+              "el": "button",
+              "text": "Bearbeiten",
+              "left": 234,
+              "right": 385
+            },
+            {
+              "el": "button",
+              "text": "Löschen",
+              "left": 266,
+              "right": 385
+            },
+            {
+              "el": "#qrLive",
+              "text": "Kamera verwendenQR-Code direkt erkennen",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseCamera]",
+              "text": "Kamera verwenden",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseCameraSub]",
+              "text": "QR-Code direkt erkennen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrScreen",
+              "text": "Bildschirmausschnitt erfassenQR-Code auf",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseScreen]",
+              "text": "Bildschirmausschnitt erfassen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseScreenSub]",
+              "text": "QR-Code auf der aktuellen Webseite auswä",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrScreenState",
+              "text": "verfügbar über den CTA-Knopf auf der Sei",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrChoose",
+              "text": "Bild auswählenScreenshot oder Bilddatei ",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseImage]",
+              "text": "Bild auswählen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseImageSub]",
+              "text": "Screenshot oder Bilddatei importieren",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "#qrLinkChoice",
+              "text": "Link einfügenotpauth://-Adresse verwende",
+              "left": 16,
+              "right": 464
+            },
+            {
+              "el": "[scanUseLink]",
+              "text": "Link einfügen",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[scanUseLinkSub]",
+              "text": "otpauth://-Adresse verwenden",
+              "left": 59,
+              "right": 451
+            },
+            {
+              "el": "[fieldName]",
+              "text": "Name",
+              "left": 16,
+              "right": 370
+            },
+            {
+              "el": "[fieldSecret]",
+              "text": "Geheimer Schlüssel",
+              "left": 16,
+              "right": 370
+            },
+            {
+              "el": "[fieldUrl]",
+              "text": "Website (optional)",
+              "left": 16,
+              "right": 370
+            }
+          ],
+          "clipped": [],
+          "scrollers": []
+        },
+        "appearance": {
+          "width": 263,
+          "dpr": 1,
+          "fontPx": 28,
+          "overflowX": true,
+          "beyond": [
+            {
+              "el": "[optionsTitle]",
+              "text": "Compact TOTP Authenticator – Einstellung",
+              "left": 16,
+              "right": 277
+            },
+            {
+              "el": "#lockBtn[lock]",
+              "text": "Sperren",
+              "left": 289,
+              "right": 411
+            },
+            {
+              "el": "label",
+              "text": "Dunkel",
+              "left": 238,
+              "right": 333
+            },
+            {
+              "el": "[themeDark]",
+              "text": "Dunkel",
+              "left": 242,
+              "right": 329
+            }
+          ],
+          "clipped": [],
+          "scrollers": []
+        },
+        "scanner": {
+          "width": 263,
+          "dpr": 1,
+          "fontPx": 28,
+          "overflowX": true,
+          "beyond": [
+            {
+              "el": "[optionsTitle]",
+              "text": "Compact TOTP Authenticator – Einstellung",
+              "left": 16,
+              "right": 277
+            },
+            {
+              "el": "#lockBtn[lock]",
+              "text": "Sperren",
+              "left": 289,
+              "right": 411
+            },
+            {
+              "el": "[scanMethodScreen]",
+              "text": "Bildschirmausschnitt",
+              "left": 40,
+              "right": 292
+            },
+            {
+              "el": "label",
+              "text": "Bevorzugte Kamera\n          \n           ",
+              "left": 16,
+              "right": 345
+            },
+            {
+              "el": "#scanCameraSelect",
+              "text": "Standard (Rückkamera)\n          Kamera 1",
+              "left": 16,
+              "right": 345
+            },
+            {
+              "el": "[scanCapCamera]",
+              "text": "Live-Kamera",
+              "left": 16,
+              "right": 271
+            },
+            {
+              "el": "#capCamera",
+              "text": "verfügbar (der Browser fragt nach der Er",
+              "left": 283,
+              "right": 307
+            },
+            {
+              "el": "[scanCapScreen]",
+              "text": "Bildschirmausschnitt",
+              "left": 16,
+              "right": 271
+            },
+            {
+              "el": "#capScreen",
+              "text": "verfügbar über den CTA-Knopf auf der Sei",
+              "left": 283,
+              "right": 307
+            },
+            {
+              "el": "[scanCapImage]",
+              "text": "Bild oder Screenshot",
+              "left": 16,
+              "right": 271
+            },
+            {
+              "el": "#capImage",
+              "text": "verfügbar",
+              "left": 283,
+              "right": 307
+            },
+            {
+              "el": "[scanCapLink]",
+              "text": "otpauth://-Link",
+              "left": 16,
+              "right": 271
+            },
+            {
+              "el": "#capLink",
+              "text": "verfügbar",
+              "left": 283,
+              "right": 307
+            }
+          ],
+          "clipped": [
+            {
+              "el": "[scanPreferredMethod]",
+              "text": "Bevorzugte Scan-Methode",
+              "scrollWidth": 329,
+              "clientWidth": 1
+            }
+          ],
+          "scrollers": []
+        },
+        "general": {
+          "width": 263,
+          "dpr": 1,
+          "fontPx": 28,
+          "overflowX": true,
+          "beyond": [
+            {
+              "el": "[optionsTitle]",
+              "text": "Compact TOTP Authenticator – Einstellung",
+              "left": 16,
+              "right": 277
+            },
+            {
+              "el": "#lockBtn[lock]",
+              "text": "Sperren",
+              "left": 289,
+              "right": 411
+            }
+          ],
+          "clipped": [],
+          "scrollers": []
+        }
+      }
+    }
+  ],
+  "browserVersion": "161.0.1",
+  "verdict": "FAIL"
+}
