@@ -99,6 +99,9 @@
   "fieldUrl": {
     "message": "Site web (facultatif)"
   },
+  "fieldUrlHint": {
+    "message": "Sert à mettre en évidence les comptes correspondants lorsque vous visitez ce site web."
+  },
   "advanced": {
     "message": "Avancé"
   },

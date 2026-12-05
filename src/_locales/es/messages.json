@@ -99,6 +99,9 @@
   "fieldUrl": {
     "message": "Sitio web (opcional)"
   },
+  "fieldUrlHint": {
+    "message": "Se usa para resaltar las cuentas correspondientes al visitar este sitio web."
+  },
   "advanced": {
     "message": "Avanzado"
   },

@@ -99,6 +99,9 @@
   "fieldUrl": {
     "message": "Website (optioneel)"
   },
+  "fieldUrlHint": {
+    "message": "Wordt gebruikt om overeenkomende accounts te markeren wanneer je deze website bezoekt."
+  },
   "advanced": {
     "message": "Geavanceerd"
   },
