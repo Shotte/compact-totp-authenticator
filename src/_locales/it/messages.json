@@ -1,0 +1,1204 @@
+{
+  "extName": {
+    "message": "Compact TOTP Authenticator"
+  },
+  "extDescription": {
+    "message": "Codici TOTP compatti e offline: una riga per account, clic per copiare."
+  },
+  "lockedTitle": {
+    "message": "Bloccato"
+  },
+  "secondsLeft": {
+    "message": "Secondi al prossimo codice da 30 secondi"
+  },
+  "lock": {
+    "message": "Blocca"
+  },
+  "settings": {
+    "message": "Impostazioni"
+  },
+  "noAccounts": {
+    "message": "Nessuna voce 2FA"
+  },
+  "copyCode": {
+    "message": "Copia il codice per $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "copied": {
+    "message": "Codice copiato"
+  },
+  "copyFailed": {
+    "message": "Copia non riuscita"
+  },
+  "optionsTitle": {
+    "message": "Compact TOTP Authenticator – Impostazioni"
+  },
+  "accounts": {
+    "message": "Voci 2FA"
+  },
+  "colName": {
+    "message": "Nome"
+  },
+  "colSite": {
+    "message": "Sito web"
+  },
+  "colType": {
+    "message": "Tipo"
+  },
+  "colActions": {
+    "message": "Azioni"
+  },
+  "colStatus": {
+    "message": "Stato"
+  },
+  "moveUp": {
+    "message": "Su"
+  },
+  "moveDown": {
+    "message": "Giù"
+  },
+  "edit": {
+    "message": "Modifica"
+  },
+  "delete": {
+    "message": "Elimina"
+  },
+  "confirmDelete": {
+    "message": "Eliminare «$NAME$»?",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "deleted": {
+    "message": "Eliminato"
+  },
+  "saved": {
+    "message": "Salvato"
+  },
+  "addAccount": {
+    "message": "Aggiungi voce 2FA"
+  },
+  "editAccount": {
+    "message": "Modifica voce 2FA"
+  },
+  "fieldName": {
+    "message": "Nome"
+  },
+  "fieldSecret": {
+    "message": "Chiave segreta"
+  },
+  "fieldSecretKeep": {
+    "message": "Lasciare vuoto per mantenere la chiave attuale."
+  },
+  "fieldUrl": {
+    "message": "Sito web (facoltativo)"
+  },
+  "advanced": {
+    "message": "Avanzate"
+  },
+  "fieldAlgorithm": {
+    "message": "Algoritmo"
+  },
+  "fieldDigits": {
+    "message": "Cifre"
+  },
+  "fieldPeriod": {
+    "message": "Intervallo (secondi)"
+  },
+  "save": {
+    "message": "Salva"
+  },
+  "cancel": {
+    "message": "Annulla"
+  },
+  "sortOrder": {
+    "message": "Ordinamento"
+  },
+  "sortManual": {
+    "message": "Manuale"
+  },
+  "sortAlpha": {
+    "message": "A–Z"
+  },
+  "sortRevalpha": {
+    "message": "Z–A"
+  },
+  "themeDark": {
+    "message": "Scuro"
+  },
+  "themeLight": {
+    "message": "Chiaro"
+  },
+  "colorFg": {
+    "message": "Colore del testo"
+  },
+  "colorBg": {
+    "message": "Colore di sfondo"
+  },
+  "autoLock": {
+    "message": "Blocco automatico dopo (minuti)"
+  },
+  "idleLock": {
+    "message": "Blocca anche quando il computer è inattivo"
+  },
+  "idleLockMinutes": {
+    "message": "Tempo di inattività prima del blocco (minuti)"
+  },
+  "idleLockNote": {
+    "message": "Usa il rilevamento dell'inattività di sistema di Firefox e richiede l'autorizzazione facoltativa «idle». Uno schermo bloccato da solo non viene rilevato; il tempo di blocco automatico indicato sopra vale sempre."
+  },
+  "idlePermissionDenied": {
+    "message": "Autorizzazione non concessa; il blocco per inattività resta disattivato."
+  },
+  "importTitle": {
+    "message": "Importazione: aggiungere voci (totp.json dell'estensione originale o esportazione CTA non crittografata)"
+  },
+  "importPreviewNote": {
+    "message": "Scegliere un file per vedere un'anteprima. Nulla viene salvato prima della conferma con la password principale. Le voci 2FA esistenti non vengono mai modificate; i duplicati vengono saltati; le voci con lo stesso nome vengono mantenute."
+  },
+  "importApply": {
+    "message": "Importa"
+  },
+  "importCounts": {
+    "message": "$NEW$ nuove, $DUP$ duplicati, $CONFLICT$ conflitti di nome, $NONAME$ senza nome, $INVALID$ non valide",
+    "placeholders": {
+      "new": {
+        "content": "$1"
+      },
+      "dup": {
+        "content": "$2"
+      },
+      "conflict": {
+        "content": "$3"
+      },
+      "noname": {
+        "content": "$4"
+      },
+      "invalid": {
+        "content": "$5"
+      }
+    }
+  },
+  "statusNew": {
+    "message": "Nuova"
+  },
+  "statusDuplicate": {
+    "message": "Duplicato (saltato)"
+  },
+  "statusNameConflict": {
+    "message": "Nome già presente con un'altra chiave"
+  },
+  "statusInvalid": {
+    "message": "Non valida"
+  },
+  "warnShort": {
+    "message": "chiave corta"
+  },
+  "errLocked": {
+    "message": "Bloccato. Sbloccare per continuare."
+  },
+  "errConflict": {
+    "message": "I dati sono stati modificati nel frattempo; l'elenco è stato ricaricato. Riprovare."
+  },
+  "errInvalid": {
+    "message": "Input non valido: $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "errMalformed": {
+    "message": "Il file non è valido o non è supportato."
+  },
+  "errUnknown": {
+    "message": "Non è noto se la modifica sia stata salvata. L'elenco attuale è stato ricaricato; controllarlo prima di riprovare."
+  },
+  "savedLocked": {
+    "message": "La modifica è stata salvata. Nel frattempo la sessione è stata bloccata; sbloccare di nuovo."
+  },
+  "errInternal": {
+    "message": "Errore imprevisto."
+  },
+  "reason_name": {
+    "message": "nome mancante o troppo lungo"
+  },
+  "reason_url": {
+    "message": "sito web troppo lungo"
+  },
+  "reason_secret_format": {
+    "message": "la chiave segreta non è un Base32 valido"
+  },
+  "reason_algorithm": {
+    "message": "algoritmo non supportato"
+  },
+  "reason_digits": {
+    "message": "le cifre devono essere 6, 7 o 8"
+  },
+  "reason_period": {
+    "message": "l'intervallo deve essere di 10–300 secondi"
+  },
+  "reason_unknown_account": {
+    "message": "la voce 2FA non esiste più"
+  },
+  "appearance": {
+    "message": "Aspetto"
+  },
+  "previewLabel": {
+    "message": "Anteprima"
+  },
+  "colorScheme": {
+    "message": "Schema colori"
+  },
+  "themeAuto": {
+    "message": "Automatico"
+  },
+  "customColors": {
+    "message": "Usa colori personalizzati"
+  },
+  "fontSize": {
+    "message": "Dimensione testo"
+  },
+  "rowHeight": {
+    "message": "Altezza riga"
+  },
+  "rowAuto": {
+    "message": "Automatica, in base alla dimensione del testo"
+  },
+  "row22": {
+    "message": "Extra compatta – 22 px"
+  },
+  "row25": {
+    "message": "Classica – 25 px"
+  },
+  "row30": {
+    "message": "Comoda – 30 px"
+  },
+  "rowRaised": {
+    "message": "Con questa dimensione del testo le righe sono alte $PX$ px, così nessun testo viene tagliato.",
+    "placeholders": {
+      "px": {
+        "content": "$1"
+      }
+    }
+  },
+  "rowEffective": {
+    "message": "$PX$ px",
+    "placeholders": {
+      "px": {
+        "content": "$1"
+      }
+    }
+  },
+  "rowEffectiveNote": {
+    "message": "Altezza effettiva delle righe nel popup: $PX$ px.",
+    "placeholders": {
+      "px": {
+        "content": "$1"
+      }
+    }
+  },
+  "resetAppearance": {
+    "message": "Ripristina l'aspetto predefinito"
+  },
+  "behavior": {
+    "message": "Comportamento"
+  },
+  "passwordLabel": {
+    "message": "Password principale"
+  },
+  "unlockButton": {
+    "message": "Sblocca"
+  },
+  "unlocking": {
+    "message": "Verifica password…"
+  },
+  "unlockFailed": {
+    "message": "Sblocco non riuscito. Controllare la password."
+  },
+  "notInitialized": {
+    "message": "Non ancora configurato. Creare una password principale nelle impostazioni."
+  },
+  "setupButton": {
+    "message": "Configura"
+  },
+  "setupTitle": {
+    "message": "Crea password principale"
+  },
+  "setupWarning": {
+    "message": "Le voci 2FA vengono crittografate con questa password. Non esiste alcun modo per recuperarla: se viene dimenticata, le voci 2FA sono perse. Conservarla in un luogo sicuro, ad es. in un gestore di password."
+  },
+  "newPassword": {
+    "message": "Nuova password principale"
+  },
+  "confirmPassword": {
+    "message": "Ripeti la nuova password principale"
+  },
+  "passwordRules": {
+    "message": "Almeno 12 caratteri. Le frasi lunghe sono benvenute; nessuna regola sui caratteri speciali."
+  },
+  "setupDone": {
+    "message": "Password principale creata. La cassaforte è sbloccata."
+  },
+  "openRecovery": {
+    "message": "Apri il ripristino nelle impostazioni"
+  },
+  "recoverableTitle": {
+    "message": "Ripristina da backup"
+  },
+  "recoverableText": {
+    "message": "La cassaforte attuale è danneggiata, ma è disponibile un backup verificato della stessa generazione di password. Il ripristino può far perdere l'ultima modifica."
+  },
+  "vaultDamaged": {
+    "message": "I dati salvati sono danneggiati e non possono essere ripristinati in modo sicuro. Riprovare la password non serve. Ripristinare le voci 2FA da un'esportazione crittografata: rimuovere CTA, reinstallarlo, impostare una password principale e scegliere «Ripristina da un backup crittografato»."
+  },
+  "vaultDamagedShort": {
+    "message": "I dati salvati sono danneggiati. Aprire le impostazioni per vedere come ripristinare le voci 2FA da un'esportazione crittografata."
+  },
+  "restoreConfirm": {
+    "message": "Sono consapevole che l'ultima modifica può andare persa."
+  },
+  "restoreButton": {
+    "message": "Ripristina backup"
+  },
+  "restoreDone": {
+    "message": "Backup ripristinato. La cassaforte è sbloccata."
+  },
+  "changePasswordTitle": {
+    "message": "Cambia password principale"
+  },
+  "currentPassword": {
+    "message": "Password principale attuale"
+  },
+  "changePasswordButton": {
+    "message": "Cambia password"
+  },
+  "changePasswordNote": {
+    "message": "Dopo la modifica la cassaforte viene bloccata; sbloccarla con la nuova password."
+  },
+  "passwordChanged": {
+    "message": "Password principale cambiata. Sbloccare con la nuova password."
+  },
+  "reason_password": {
+    "message": "password mancante o troppo lunga"
+  },
+  "reason_password_short": {
+    "message": "la password deve avere almeno 12 caratteri"
+  },
+  "reason_password_long": {
+    "message": "la password è troppo lunga (max. 1024 caratteri)"
+  },
+  "reason_password_mismatch": {
+    "message": "le password non corrispondono"
+  },
+  "reason_current_password": {
+    "message": "la password attuale è errata"
+  },
+  "reason_exists": {
+    "message": "esiste già una cassaforte"
+  },
+  "reason_no_vault": {
+    "message": "cassaforte non trovata"
+  },
+  "reason_confirmation": {
+    "message": "confermare il ripristino"
+  },
+  "exportTitle": {
+    "message": "Esportazione e backup"
+  },
+  "exportKind": {
+    "message": "Formato"
+  },
+  "exportEncrypted": {
+    "message": "Backup CTA crittografato (consigliato)"
+  },
+  "exportPlain": {
+    "message": "File CTA non crittografato (tutti i parametri)"
+  },
+  "exportLegacy": {
+    "message": "totp.json non crittografato per l'estensione originale"
+  },
+  "exportEncryptedNote": {
+    "message": "Il file è protetto da una propria password di esportazione. Senza questa password non può essere aperto: conservare la password in modo sicuro e separato dal file."
+  },
+  "exportPassword": {
+    "message": "Password di esportazione"
+  },
+  "exportConfirm": {
+    "message": "Ripeti password di esportazione"
+  },
+  "exportUseMaster": {
+    "message": "Usa invece la password principale come password di esportazione (sconsigliato)"
+  },
+  "exportPlainWarning": {
+    "message": "Attenzione: questo file contiene tutte le chiavi segrete non crittografate. Chiunque lo ottenga può generare i codici. Crearlo solo se necessario, conservarlo offline ed eliminarlo subito dopo."
+  },
+  "exportPlainConfirm": {
+    "message": "Sono consapevole che questo file non è crittografato"
+  },
+  "legacyCompatible": {
+    "message": "Tutte le $COUNT$ voci 2FA possono essere scritte in totp.json senza perdita di informazioni.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "legacyIncompatible": {
+    "message": "Non possibile senza perdita di informazioni: l'estensione originale supporta solo SHA-1, 6 cifre e 30 secondi. Usare invece il file CTA non crittografato. Voci 2FA interessate:"
+  },
+  "exportButton": {
+    "message": "Esporta"
+  },
+  "exporting": {
+    "message": "Creazione esportazione…"
+  },
+  "exportDone": {
+    "message": "Esportazione crittografata creata ($COUNT$ voci 2FA) e passata a Firefox per il salvataggio. Controllare i download di Firefox per verificare che il file sia stato salvato; se la finestra di salvataggio è stata annullata, nessun file è stato salvato.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "exportPlainDone": {
+    "message": "File non crittografato creato ($COUNT$ voci 2FA) e passato a Firefox per il salvataggio. Controllare i download di Firefox per verificare che sia stato salvato ed eliminare il file appena non serve più.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "restoreExportTitle": {
+    "message": "Ripristino: sostituire la cassaforte con un backup crittografato"
+  },
+  "restoreExportNote": {
+    "message": "A differenza dell'importazione, questa operazione non aggiunge nulla: le voci 2FA attuali vengono sostituite completamente dal backup. La password di esportazione e la password principale vanno inserite una volta; CTA verifica il backup e mostra cosa cambierebbe. Lo stato attuale viene conservato come copia crittografata e la password principale resta invariata."
+  },
+  "exportFile": {
+    "message": "File di backup"
+  },
+  "restoreExportButton": {
+    "message": "Ripristina"
+  },
+  "restoreExportDone": {
+    "message": "$COUNT$ voci 2FA ripristinate.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reason_export_password_same": {
+    "message": "la password di esportazione deve essere diversa dalla password principale (oppure scegliere l'opzione della password principale)"
+  },
+  "reason_kind": {
+    "message": "formato esportazione sconosciuto"
+  },
+  "reason_legacy_incompatible": {
+    "message": "alcune voci 2FA non possono essere rappresentate in totp.json"
+  },
+  "reason_export_verify": {
+    "message": "non è stato possibile verificare l'esportazione; nessun file è stato creato"
+  },
+  "reason_vault_not_empty": {
+    "message": "il ripristino funziona solo in una cassaforte vuota; le voci 2FA esistenti restano invariate"
+  },
+  "reason_import_decrypt": {
+    "message": "password di esportazione errata o file danneggiato"
+  },
+  "reason_text": {
+    "message": "il file è troppo grande o illeggibile"
+  },
+  "secretWeak": {
+    "message": "Chiave corta (meno di 16 caratteri): funziona, ma è più debole del solito. Verificare di aver copiato l'intera chiave."
+  },
+  "savedWeak": {
+    "message": "Salvato. Nota: la chiave è più corta di 16 caratteri (debole ma utilizzabile)."
+  },
+  "statusNeedsName": {
+    "message": "Senza nome: inserirne uno"
+  },
+  "importNameLabel": {
+    "message": "Nome per la voce senza nome"
+  },
+  "importUnnamed": {
+    "message": "Senza nome $N$",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "importCancel": {
+    "message": "Annulla"
+  },
+  "importDone": {
+    "message": "$COUNT$ voci 2FA importate. Eliminare ora il file non crittografato: contiene le chiavi segrete in chiaro.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "importDoneSkipped": {
+    "message": "$IMPORTED$ voci 2FA importate, $SKIPPED$ saltate (motivi nell'elenco sotto). Eliminare ora il file non crittografato: contiene le chiavi segrete in chiaro.",
+    "placeholders": {
+      "imported": {
+        "content": "$1"
+      },
+      "skipped": {
+        "content": "$2"
+      }
+    }
+  },
+  "importSkippedSummary": {
+    "message": "Mostra $COUNT$ voci saltate e i motivi",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "importCancelled": {
+    "message": "Importazione annullata. Non è stato salvato nulla."
+  },
+  "reason_import_name": {
+    "message": "ogni voce senza nome deve ricevere un nome"
+  },
+  "reason_import_nothing": {
+    "message": "niente da importare (solo duplicati o voci non valide)"
+  },
+  "reason_import_too_many": {
+    "message": "più di 1.000 voci 2FA in totale"
+  },
+  "reason_parameters": {
+    "message": "algoritmo, cifre o intervallo mancanti"
+  },
+  "reason_file_hash": {
+    "message": "verifica file non riuscita"
+  },
+  "importing": {
+    "message": "Importazione…"
+  },
+  "importReread": {
+    "message": "Non è stato possibile rileggere il file. Selezionarlo di nuovo per una nuova anteprima."
+  },
+  "importGeneratedName": {
+    "message": "nome generato, modificabile"
+  },
+  "contrastAdjustedDetail": {
+    "message": "Il colore del testo scelto $CHOSEN$ ha un contrasto troppo basso con lo sfondo ($RATIO$ : 1, è necessario almeno $MIN$ : 1). Per mantenere il testo leggibile, il popup usa $USED$. La scelta resta salvata; scegliere un colore più chiaro o più scuro oppure un altro sfondo.",
+    "placeholders": {
+      "chosen": {
+        "content": "$1"
+      },
+      "used": {
+        "content": "$2"
+      },
+      "ratio": {
+        "content": "$3"
+      },
+      "min": {
+        "content": "$4"
+      }
+    }
+  },
+  "decimalSep": {
+    "message": ","
+  },
+  "lockedDuringAction": {
+    "message": "La sessione è scaduta o è stata bloccata (blocco automatico). L'operazione non è stata eseguita e non è stato modificato nulla. Sbloccare CTA e riprovare."
+  },
+  "restoreWrongMaster": {
+    "message": "La password principale di questa cassaforte è errata. Non è stato ripristinato nulla."
+  },
+  "restoreDecryptFailed": {
+    "message": "Non è stato possibile decrittografare il backup: la password di esportazione è errata o il file è danneggiato. Non è stato ripristinato nulla."
+  },
+  "sortNote": {
+    "message": "L'ordinamento vale per la visualizzazione nel popup. La tabella delle voci 2FA qui mantiene l'ordine manuale."
+  },
+  "replaceCheck": {
+    "message": "Verifica backup"
+  },
+  "replaceChecking": {
+    "message": "Verifica del backup…"
+  },
+  "replaceLoseIntro": {
+    "message": "Queste $COUNT$ voci esistono solo nella cassaforte attuale; dopo la sostituzione si troveranno solo nella copia conservata:",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "replaceLoseNone": {
+    "message": "Ogni voce della cassaforte attuale è presente anche nel backup."
+  },
+  "replaceMore": {
+    "message": "… e altre $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "replaceKeepsCopy": {
+    "message": "Prima della sostituzione, lo stato attuale viene salvato e verificato come copia crittografata. In seguito è possibile recuperarlo in «Cassaforte precedente» finché la copia non viene scartata, non si esegue un'altra sostituzione o non si cambia la password principale."
+  },
+  "replacing": {
+    "message": "In corso…"
+  },
+  "replaceDone": {
+    "message": "Cassaforte sostituita: ora contiene le $NEW$ voci 2FA del backup. Lo stato precedente con $OLD$ voci è conservato in forma crittografata e può essere recuperato più sotto in «Cassaforte precedente».",
+    "placeholders": {
+      "new": {
+        "content": "$1"
+      },
+      "old": {
+        "content": "$2"
+      }
+    }
+  },
+  "replaceCancelled": {
+    "message": "Annullato. Non è stato modificato nulla."
+  },
+  "replaceFailed": {
+    "message": "La sostituzione non è riuscita. La cassaforte è invariata; è possibile riprovare."
+  },
+  "replaceConflict": {
+    "message": "La cassaforte è stata modificata dopo la verifica. Non è stato sostituito nulla. Verificare di nuovo il backup."
+  },
+  "replaceTooMany": {
+    "message": "Il backup contiene più di 1.000 voci 2FA. Non è stato modificato nulla."
+  },
+  "replaceInvalidFile": {
+    "message": "Il file non è un backup CTA crittografato valido. Non è stato modificato nulla."
+  },
+  "previousText": {
+    "message": "Stato precedente della cassaforte del $WHEN$ con $COUNT$ voci 2FA – conservato in forma crittografata, apribile con la password principale.",
+    "placeholders": {
+      "when": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "previousTitle": {
+    "message": "Cassaforte precedente"
+  },
+  "previousRestore": {
+    "message": "Ripristina cassaforte precedente"
+  },
+  "previousDiscard": {
+    "message": "Elimina cassaforte precedente"
+  },
+  "previousRestored": {
+    "message": "Cassaforte precedente ripristinata: $COUNT$ voci 2FA. Lo stato sostituito è ora lo stato precedente della cassaforte.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "previousDiscarded": {
+    "message": "Lo stato precedente della cassaforte è stato eliminato."
+  },
+  "previousGone": {
+    "message": "Non esiste più uno stato precedente della cassaforte. Non è stato modificato nulla."
+  },
+  "replaceOverwritesCopy": {
+    "message": "Viene sempre conservato esattamente uno stato precedente della cassaforte. Quello conservato del $WHEN$ verrà sostituito dallo stato attuale.",
+    "placeholders": {
+      "when": {
+        "content": "$1"
+      }
+    }
+  },
+  "changePreviousText": {
+    "message": "Rilevante solo se si cambia la password principale: lo stato precedente della cassaforte del $WHEN$ è crittografato con la password principale attuale e verrebbe eliminato dalla modifica. Se serve ancora, ripristinarlo prima con «Ripristina» oppure esportare le voci.",
+    "placeholders": {
+      "when": {
+        "content": "$1"
+      }
+    }
+  },
+  "changePreviousConfirm": {
+    "message": "Sono consapevole che lo stato precedente della cassaforte viene eliminato quando cambio la password."
+  },
+  "changePreviousNeeded": {
+    "message": "Confermare prima che lo stato precedente della cassaforte possa essere eliminato. La password non è stata cambiata."
+  },
+  "tabsLabel": {
+    "message": "Sezioni delle impostazioni"
+  },
+  "tabEntries": {
+    "message": "Voci 2FA"
+  },
+  "tabAppearance": {
+    "message": "Aspetto"
+  },
+  "tabGeneral": {
+    "message": "Generale"
+  },
+  "lockedHint": {
+    "message": "La cassaforte è bloccata o non ancora configurata. Sbloccarla qui sopra con la password principale oppure impostarne una."
+  },
+  "replaceCheckNote": {
+    "message": "La verifica non modifica ancora nulla."
+  },
+  "replacePreviewTitle": {
+    "message": "Anteprima"
+  },
+  "replaceCounts": {
+    "message": "Attuale $CURRENT$ voci · backup $BACKUP$ voci · in entrambi $BOTH$.",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "backup": {
+        "content": "$2"
+      },
+      "both": {
+        "content": "$3"
+      }
+    }
+  },
+  "restorePreviewEmpty": {
+    "message": "La cassaforte è vuota. Il backup contiene $COUNT$ voci 2FA.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "replaceGainIntro": {
+    "message": "Solo nel backup ($COUNT$):",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "replaceNow": {
+    "message": "Sostituisci cassaforte"
+  },
+  "replaceDialogTitle": {
+    "message": "Sostituire ora la cassaforte?"
+  },
+  "replaceDialogText": {
+    "message": "Le $CURRENT$ voci 2FA attuali saranno sostituite dalle $BACKUP$ voci del backup. Lo stato attuale viene conservato come copia crittografata e può essere recuperato in «Cassaforte precedente».",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "backup": {
+        "content": "$2"
+      }
+    }
+  },
+  "replaceDialogConfirm": {
+    "message": "Sostituisci"
+  },
+  "replaceExpired": {
+    "message": "La verifica non è più valida (dopo 3 minuti, un blocco o una modifica). Non è stato modificato nulla. Inserire le password e verificare di nuovo il backup; il file resta selezionato."
+  },
+  "replaceTooLarge": {
+    "message": "Il backup è troppo grande per essere ripristinato. Non è stato modificato nulla."
+  },
+  "previousRestoreTitle": {
+    "message": "Recuperare la cassaforte precedente?"
+  },
+  "previousRestoreText": {
+    "message": "Lo stato attuale ($CURRENT$ voci) e lo stato precedente della cassaforte del $WHEN$ ($COUNT$ voci) vengono scambiati. Non si perde nulla: lo stato attuale viene poi conservato come stato precedente della cassaforte.",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "when": {
+        "content": "$2"
+      },
+      "count": {
+        "content": "$3"
+      }
+    }
+  },
+  "previousRestoreConfirm": {
+    "message": "Scambia"
+  },
+  "previousDiscardTitle": {
+    "message": "Eliminare definitivamente lo stato precedente della cassaforte?"
+  },
+  "previousDiscardText": {
+    "message": "La copia crittografata del $WHEN$ con $COUNT$ voci verrà eliminata. L'operazione non può essere annullata. Le voci attuali restano invariate.",
+    "placeholders": {
+      "when": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "previousDiscardConfirm": {
+    "message": "Elimina definitivamente"
+  },
+  "replaceVerified": {
+    "message": "Backup verificato correttamente. La cassaforte non è stata modificata."
+  },
+  "previousAgeNote": {
+    "message": "Nota: lo stato precedente della cassaforte ha più di 30 giorni. È ancora possibile ripristinarlo oppure eliminarlo se non serve più."
+  },
+  "qrTitle": {
+    "message": "Importa codice QR"
+  },
+  "qrIntro": {
+    "message": "Scansionare il codice QR mostrato dal servizio, scegliere uno screenshot o incollare un link otpauth://. L'immagine viene decodificata su questo dispositivo e non viene salvata."
+  },
+  "qrScan": {
+    "message": "Scatta una foto con l'app fotocamera"
+  },
+  "qrPasteLabel": {
+    "message": "Link otpauth://"
+  },
+  "qrRead": {
+    "message": "Leggi link"
+  },
+  "qrReading": {
+    "message": "Lettura del codice QR…"
+  },
+  "qrPreviewTitle": {
+    "message": "Verifica prima di aggiungere"
+  },
+  "qrIssuer": {
+    "message": "Emittente"
+  },
+  "qrAccount": {
+    "message": "Account"
+  },
+  "qrShowSecret": {
+    "message": "Mostra chiave"
+  },
+  "qrHideSecret": {
+    "message": "Nascondi chiave"
+  },
+  "qrAdd": {
+    "message": "Aggiungi account"
+  },
+  "qrDiscarded": {
+    "message": "Scartato. Non è stato salvato nulla."
+  },
+  "reason_qr_file": {
+    "message": "nessun file selezionato"
+  },
+  "reason_qr_too_large": {
+    "message": "l'immagine supera i 10 MB"
+  },
+  "reason_qr_not_image": {
+    "message": "il file non è un'immagine leggibile"
+  },
+  "reason_qr_none": {
+    "message": "nessun codice QR trovato nell'immagine"
+  },
+  "reason_qr_timeout": {
+    "message": "il riconoscimento ha richiesto troppo tempo; ritagliare l'immagine sul codice QR e riprovare"
+  },
+  "reason_otpauth_format": {
+    "message": "link otpauth:// non valido"
+  },
+  "reason_otpauth_scheme": {
+    "message": "il codice QR o il testo non è un link otpauth://"
+  },
+  "reason_otpauth_migration": {
+    "message": "le esportazioni da altre app di autenticazione (otpauth-migration) non sono ancora supportate"
+  },
+  "reason_otpauth_hotp": {
+    "message": "i codici basati su contatore (HOTP) non sono supportati"
+  },
+  "reason_otpauth_secret": {
+    "message": "il link non contiene una chiave segreta valida"
+  },
+  "reason_otpauth_size": {
+    "message": "il link è troppo lungo"
+  },
+  "manualTitle": {
+    "message": "Aggiungi account manualmente"
+  },
+  "previewName1": {
+    "message": "Posta demo 01"
+  },
+  "previewName2": {
+    "message": "Cloud demo 02"
+  },
+  "previewName3": {
+    "message": "Hosting segnaposto con un nome lungo 03"
+  },
+  "tabScanner": {
+    "message": "Scanner QR"
+  },
+  "scanQr": {
+    "message": "Scansiona QR"
+  },
+  "scanChooserTitle": {
+    "message": "Scansione codice QR"
+  },
+  "scanBack": {
+    "message": "Torna ai codici"
+  },
+  "scanPreferredMethod": {
+    "message": "Metodo di scansione preferito"
+  },
+  "scanMethodAuto": {
+    "message": "Automatico (consigliato)"
+  },
+  "scanMethodCamera": {
+    "message": "Fotocamera"
+  },
+  "scanMethodScreen": {
+    "message": "Cattura schermo"
+  },
+  "scanMethodImage": {
+    "message": "File immagine"
+  },
+  "scanMethodAsk": {
+    "message": "Chiedi sempre"
+  },
+  "scanMethodNote": {
+    "message": "In modalità automatica si usa prima la cattura schermo della pagina attuale. Se un metodo non è disponibile o viene rifiutato, viene proposto il successivo."
+  },
+  "scanCameraTitle": {
+    "message": "Fotocamera"
+  },
+  "scanCameraLabel": {
+    "message": "Fotocamera preferita"
+  },
+  "scanCameraDefault": {
+    "message": "Predefinita (posteriore)"
+  },
+  "scanCameraNumbered": {
+    "message": "Fotocamera $NUM$",
+    "placeholders": {
+      "num": {
+        "content": "$1"
+      }
+    }
+  },
+  "scanCameraNote": {
+    "message": "L'elenco mostra le fotocamere consentite dal browser. I nomi compaiono dopo che la fotocamera è stata consentita una volta."
+  },
+  "scanCapabilitiesTitle": {
+    "message": "Metodi disponibili"
+  },
+  "scanCapCamera": {
+    "message": "Fotocamera live"
+  },
+  "scanCapScreen": {
+    "message": "Cattura schermo"
+  },
+  "scanCapImage": {
+    "message": "Immagine o screenshot"
+  },
+  "scanCapLink": {
+    "message": "Link otpauth://"
+  },
+  "scanCapAvailable": {
+    "message": "disponibile"
+  },
+  "scanCapUnknown": {
+    "message": "disponibile (il browser chiede l'autorizzazione)"
+  },
+  "scanCapUnavailable": {
+    "message": "non disponibile su questo dispositivo o browser"
+  },
+  "scanCapDenied": {
+    "message": "autorizzazione negata"
+  },
+  "scanCapRestricted": {
+    "message": "non possibile qui"
+  },
+  "scanCapFailed": {
+    "message": "impossibile aprire"
+  },
+  "scanCapScreenPopup": {
+    "message": "disponibile dal pulsante CTA sulla pagina con il codice QR"
+  },
+  "scanRetryCamera": {
+    "message": "Riprova la fotocamera"
+  },
+  "scanScreenNote": {
+    "message": "La cattura schermo acquisisce solo la parte visibile della scheda attuale del browser, quando viene scelta nel popup di CTA. Non registra mai lo schermo né altre app."
+  },
+  "scanBehaviorTitle": {
+    "message": "Comportamento"
+  },
+  "scanCloseCapture": {
+    "message": "Chiudi la vista di cattura dopo l'importazione"
+  },
+  "scanVibrate": {
+    "message": "Vibra brevemente quando viene riconosciuto un codice QR"
+  },
+  "scanUseCamera": {
+    "message": "Usa la fotocamera"
+  },
+  "scanUseCameraSub": {
+    "message": "Riconosci direttamente il codice QR"
+  },
+  "scanUseScreen": {
+    "message": "Cattura un'area dello schermo"
+  },
+  "scanUseScreenSub": {
+    "message": "Seleziona il codice QR nella pagina web attuale"
+  },
+  "scanUseImage": {
+    "message": "Scegli un'immagine"
+  },
+  "scanUseImageSub": {
+    "message": "Importa uno screenshot o un file immagine"
+  },
+  "scanUseLink": {
+    "message": "Incolla un link"
+  },
+  "scanUseLinkSub": {
+    "message": "Usa un indirizzo otpauth://"
+  },
+  "scanCaptureHint": {
+    "message": "Tracciare un rettangolo attorno all'intero codice QR, con un po' di margine. Escape annulla."
+  },
+  "scanCaptureReset": {
+    "message": "Ripristina vista"
+  },
+  "scanCaptureHintTouch": {
+    "message": "1 dito: inquadrare l'intero codice QR con un po' di margine. 2 dita: spostare, zoomare. Viene acquisita solo la parte visibile della pagina."
+  },
+  "scanCaptureScan": {
+    "message": "Scansiona selezione"
+  },
+  "scanCaptureWhole": {
+    "message": "Scansiona tutta la cattura"
+  },
+  "scanCaptureAlt": {
+    "message": "Cattura della pagina web"
+  },
+  "scanCaptureCancelled": {
+    "message": "Cattura schermo annullata. Non è stato salvato nulla."
+  },
+  "scanNoQrInSelection": {
+    "message": "Nessun codice QR trovato nella selezione. Inquadrare l'intero codice con un po' di margine, oppure scansionare tutta la cattura."
+  },
+  "scanCameraStarting": {
+    "message": "Apertura fotocamera…"
+  },
+  "scanCameraLooking": {
+    "message": "Tenere il codice QR davanti alla fotocamera."
+  },
+  "scanCameraCancelled": {
+    "message": "Fotocamera chiusa. Non è stato salvato nulla."
+  },
+  "scanCameraDenied": {
+    "message": "L'accesso alla fotocamera è stato negato. Scegliere invece un'immagine o incollare un link, oppure consentire la fotocamera e riprovare nella scheda «Scanner QR»."
+  },
+  "scanCameraDeniedRetry": {
+    "message": "L'accesso alla fotocamera è stato negato in precedenza. Usare «Riprova la fotocamera» nella scheda «Scanner QR» oppure scegliere un'immagine."
+  },
+  "scanCameraUnavailable": {
+    "message": "Nessuna fotocamera utilizzabile trovata. Scegliere invece un'immagine o incollare un link."
+  },
+  "scanCameraFailed": {
+    "message": "Impossibile aprire la fotocamera. Scegliere invece un'immagine o incollare un link."
+  },
+  "scanUnlockFirst": {
+    "message": "Sbloccare la cassaforte per completare l'importazione QR."
+  },
+  "scanPickImage": {
+    "message": "Scegliere l'immagine con il codice QR."
+  },
+  "scanScreenFromPopup": {
+    "message": "Aprire la pagina web con il codice QR, fare clic sul pulsante CTA e scegliere «Cattura un'area dello schermo»."
+  },
+  "reason_screen_unavailable": {
+    "message": "questo browser non offre la cattura schermo"
+  },
+  "reason_screen_restricted": {
+    "message": "questa pagina non può essere catturata (pagine del browser o dello store, oppure nessuna autorizzazione per questa scheda)"
+  },
+  "reason_scan_expired": {
+    "message": "il risultato della scansione è scaduto; avviare di nuovo la scansione"
+  },
+  "reason_screen_expired": {
+    "message": "la cattura schermo è scaduta; avviare di nuovo la scansione"
+  },
+  "scanCapBlocked": {
+    "message": "bloccato da questo browser per le estensioni (usare la foto con l'app fotocamera)"
+  },
+  "scanCameraBlocked": {
+    "message": "Questo browser non consente alle estensioni di usare la fotocamera live. Scattare invece una foto con l'app fotocamera."
+  },
+  "scanPhotoTap": {
+    "message": "Toccare «Scatta una foto» e fotografare il codice QR."
+  },
+  "scanUsePhoto": {
+    "message": "Scatta una foto"
+  },
+  "scanUsePhotoSub": {
+    "message": "Apre l'app fotocamera (Firefox chiede prima: fotocamera o file multimediali)"
+  },
+  "scanPickCancelled": {
+    "message": "Nessuna immagine selezionata. Scegliere di nuovo un metodo."
+  },
+  "scanMethodAndroidNote": {
+    "message": "Su Android, «Scansiona QR» mostra sempre prima la scelta, così non si apre alcuna fotocamera né selettore di file prima di aver scelto un metodo."
+  },
+  "reason_duplicate": {
+    "message": "questo account è già salvato (stessa chiave, algoritmo, cifre e intervallo); non è stata aggiunta alcuna nuova voce"
+  },
+  "qrDuplicate": {
+    "message": "Questo account è già salvato come «$NAME$» (stessa chiave e stesse impostazioni). Non verrà aggiunta una seconda voce; l'account salvato resta invariato.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "scanCaptureReading": {
+    "message": "Lettura della selezione…"
+  },
+  "scanScreenCapturing": {
+    "message": "Nuova cattura della pagina web…"
+  },
+  "scanScreenNoSource": {
+    "message": "Per catturare un'area dello schermo, aprire CTA nella pagina web con il codice QR: menu (⋮) → Estensioni → CTA → «Scansiona QR» → «Cattura un'area dello schermo»."
+  },
+  "scanScreenSourceLost": {
+    "message": "La pagina web non può essere catturata di nuovo (è stata modificata o chiusa). Riaprire CTA su quella pagina dal menu."
+  },
+  "scanBackToPage": {
+    "message": "Vai alla pagina web"
+  },
+  "scanCapScreenRecapture": {
+    "message": "cattura di nuovo la pagina web su cui è stato aperto CTA"
+  },
+  "qrDuplicateTitle": {
+    "message": "Già salvato."
+  },
+  "languageTitle": {
+    "message": "Lingua"
+  },
+  "languageLabel": {
+    "message": "Lingua di visualizzazione"
+  },
+  "languageAuto": {
+    "message": "Automatica (lingua del browser)"
+  },
+  "languageNote": {
+    "message": "«Automatica» segue la lingua del browser, altrimenti l'inglese. Il nome dell'estensione nei menu del browser segue sempre la lingua del browser."
+  }
+}

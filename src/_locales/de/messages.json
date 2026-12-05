@@ -1188,5 +1188,17 @@
   },
   "qrDuplicateTitle": {
     "message": "Bereits gespeichert."
+  },
+  "languageTitle": {
+    "message": "Sprache"
+  },
+  "languageLabel": {
+    "message": "Anzeigesprache"
+  },
+  "languageAuto": {
+    "message": "Automatisch (Browsersprache)"
+  },
+  "languageNote": {
+    "message": "„Automatisch“ folgt der Sprache des Browsers, sonst Englisch. Der Name der Erweiterung in den Browsermenüs folgt immer der Sprache des Browsers."
   }
 }

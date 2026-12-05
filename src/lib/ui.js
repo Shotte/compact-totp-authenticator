@@ -1,5 +1,7 @@
 // Page helpers shared by popup and options: messaging, i18n, appearance. No secrets here.
 import { themeTokens, rowHeightPx, lineHeightPx } from "./appearance.js";
+import { createI18n } from "./i18n.js";
+import { loadSettings } from "./settings.js";
 
 // Commands that change nothing: safe to send again (C4 review, decision 3).
 const REPEATABLE = new Set(["status", "getCodes", "listAccounts", "importPreview", "lock"]);
@@ -27,7 +29,27 @@ export async function call(cmd, args = {}) {
   return r.result;
 }
 
-export const t = (key, subs) => browser.i18n.getMessage(key, subs) || key;
+// Page language (R1.8/R1.9): "auto" follows the browser; a manual choice reads the bundled
+// _locales file. loadLanguage() runs before localize() on every page.
+// JSON modules from the package itself (no network); literal paths, one per bundled locale.
+const json = { with: { type: "json" } };
+const LOCALE_FILES = {
+  de: () => import("../_locales/de/messages.json", json), en: () => import("../_locales/en/messages.json", json),
+  es: () => import("../_locales/es/messages.json", json), fr: () => import("../_locales/fr/messages.json", json),
+  it: () => import("../_locales/it/messages.json", json), nl: () => import("../_locales/nl/messages.json", json),
+  pl: () => import("../_locales/pl/messages.json", json), pt_BR: () => import("../_locales/pt_BR/messages.json", json),
+};
+const i18n = createI18n({
+  getMessage: (key, subs) => browser.i18n.getMessage(key, subs),
+  getUILanguage: () => browser.i18n.getUILanguage(),
+  fetchJson: async (locale) => (await LOCALE_FILES[locale]()).default,
+});
+export async function loadLanguage(area = browser.storage.local) {
+  return i18n.load((await loadSettings(area).catch(() => ({ language: "auto" }))).language);
+}
+export const uiLanguage = () => i18n.lang();
+export const msg = (key, subs) => i18n.msg(key, subs); // "" when the key is missing
+export const t = (key, subs) => i18n.t(key, subs);
 
 // data-i18n="key" sets textContent; data-i18n-attr="title:key;aria-label:key2" sets attributes.
 export function localize(root = document) {
@@ -38,7 +60,7 @@ export function localize(root = document) {
       el.setAttribute(attr, t(key));
     }
   }
-  document.documentElement.lang = browser.i18n.getUILanguage();
+  document.documentElement.lang = uiLanguage();
 }
 
 const darkQuery = matchMedia("(prefers-color-scheme: dark)");
@@ -67,7 +89,7 @@ export function followSystemScheme(getSettings) {
 export function errorText(e) {
   if (e.code === "invalid" && e.reason) {
     const key = `reason_${e.reason.replace(/-/g, "_")}`;
-    const reason = browser.i18n.getMessage(key) || e.reason;
+    const reason = msg(key) || e.reason;
     return t("errInvalid", [reason]);
   }
   const key = { locked: "errLocked", conflict: "errConflict", malformed: "errMalformed", unknown: "errUnknown" }[e.code];

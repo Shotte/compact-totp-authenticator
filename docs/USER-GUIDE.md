@@ -1,12 +1,23 @@
 # User guide
 
-Applies to Compact TOTP Authenticator (CTA) from the first signed release on. Until then
-CTA is a development build (0.x) and not meant for real accounts. The UI is available in
-German and English and follows Firefox's language.
+Applies to Compact TOTP Authenticator (CTA) 1.x. **Draft for 1.1** (Firefox for Android, Chrome,
+Edge, QR import, eight languages): sections marked 1.1 describe the release candidate and change
+until 1.1.0 is released.
+
+The UI is available in German, English, French, Spanish, Italian, Brazilian Portuguese, Dutch
+and Polish (1.1). It follows the browser's language unless you choose one in Settings → General
+→ Language.
 
 ## 1. Installation
 
-Requirements: Firefox 140 or newer (desktop; current release or ESR).
+Requirements:
+- Firefox 140 or newer (desktop; current release or ESR);
+- 1.1: Firefox for Android 142 or newer (declared minimum; tested on 160 and 162 Beta);
+- 1.1: Chrome or Edge 148 or newer (declared minimum; tested on 158).
+
+Chrome and Edge install CTA from their store page once it is published. Firefox for Android
+installs it from addons.mozilla.org once the Android version is published there. The steps below are for Firefox desktop; the other
+browsers ask for the same permissions.
 
 1. Download the signed `.xpi` file from the release page named in the release notes. Only
    use files from that page.
@@ -25,10 +36,12 @@ Requirements: Firefox 140 or newer (desktop; current release or ESR).
    least 12 characters, entered twice. **Remember it:** without it, your accounts cannot
    be recovered (see §5).
 
-The settings page has three tabs: **2FA entries** (the list, add, edit, delete, reorder),
-**Appearance** (preview, theme, colors, font size, row height) and **General** (behaviour:
-popup sorting, automatic lock and idle lock; master password; import, export, restore and
-previous vault state). While the vault is locked, the setup or unlock form appears above the tabs.
+The settings page has four tabs:
+- **2FA entries**: the list, add, edit, delete, reorder, and QR import;
+- **Appearance**: preview, theme, colors, font size, row height;
+- **QR Scanner** (1.1): preferred scan method, camera, capabilities;
+- **General**: language, popup sorting, automatic lock and idle lock, master password, import,
+  export, restore and previous vault state. While the vault is locked, the setup or unlock form appears above the tabs.
 
 ## 2. Daily use
 
@@ -41,6 +54,27 @@ previous vault state). While the vault is locked, the setup or unlock form appea
 - **Manage accounts:** add, edit, delete and reorder accounts in the settings tab "2FA entries". The
   secret key is never shown again after saving. Short keys (under 16 characters) are
   accepted with a warning.
+
+- **Add an account from a QR code (1.1):** popup → "Scan QR code", or Settings → 2FA entries →
+  "Import QR code". On the desktop, the popup button starts the method chosen in Settings → QR
+  Scanner (default "Automatic": screen region first) and shows the choice only for "Always ask";
+  on Android the choice always comes first. The methods:
+  - **Capture a screen region:** the current tab is frozen. Select the QR code with a little
+    margin (one finger on Android; two fingers move and zoom).
+  - **Choose an image** or **Take a photo:** on Android, Firefox first asks Camera or Files.
+  - **Paste a link:** an `otpauth://` link.
+  - **Live camera:** where the browser allows it.
+
+  Decoding happens on your device. CTA shows a preview with the secret masked and adds the
+  account only when you click "Add account".
+- **Duplicates (1.1):** an account with the same secret, algorithm, digits and period as a stored
+  one is refused. CTA names the stored entry in an "Already stored" notice. Different names do
+  not make it a new account.
+- **Language (1.1):** Settings → General → Language. "Automatic" follows the browser. The page
+  reloads in the chosen language, and the popup uses it the next time it opens. The extension's
+  name in browser menus always follows the browser's language.
+- **Firefox for Android (1.1):** open CTA from the browser menu → Extensions. Rows are larger for
+  touch; tap a row to copy, and long-press it to see a long name.
 
 ## 3. Backup (export)
 
@@ -101,7 +135,8 @@ without one.
 ## 6. Security notes and limitations
 
 - Secrets are stored encrypted (AES-256-GCM). The key is derived from your master
-  password (PBKDF2-SHA-256, 600,000 iterations) and kept only while CTA is unlocked. CTA
+  password (PBKDF2-SHA-256, 600,000 iterations) and held by CTA only while it is unlocked (the browser may cache the derived key
+  until it quits; SECURITY.md §11.5). CTA
   needs no internet connection and sends no data anywhere.
 - While CTA is unlocked, anyone using your Firefox profile can see and copy codes. Lock it
   (button, shortcut, auto-lock) when you leave the computer. Locking the screen alone is

@@ -1023,3 +1023,74 @@ Implementation: `planImport` in [`legacy.js`](../src/lib/legacy.js) and `importP
 - **Not in C5:** merging an encrypted `cta-export` into a non-empty vault (approved in
   principle, issue #17; restore stays "empty vault only", §13.4); importing the legacy
   colour settings.
+
+## 15. Additions in 1.1 (QR import, screen capture, duplicates, platforms, language)
+
+The vault format (§6), key handling (§4, §11) and write protocol (§7) are unchanged in 1.1.
+Firefox for Android and Chromium use the same vault record and the same PBKDF2 parameters.
+
+### 15.1 QR import
+
+- **Offline decoding** with the vendored, hash-pinned ZXing 0.23.0 (`docs/THIRD-PARTY.md`). The
+  package makes no network calls; `check-release` and the static tests enforce this.
+- **Input limits before decoding** (`src/lib/qr.js`):
+  - picked files at most 10 MB;
+  - at most 50 megapixels;
+  - at most 1600 px on the long edge per attempt.
+- **Preview before any write.**
+  - A decoded `otpauth://` URI is parsed and validated (`src/lib/otpauth.js`).
+  - The secret is shown masked.
+  - Only "Add account" writes, through the same `addAccount` validation as manual entry.
+- **Nothing persisted or logged.** Decoded text, images and secrets are not persisted, logged or
+  sent. The page clears its inputs after adding or cancelling. Android checks `Q-storage`,
+  `Q-nolog` and `Q-confirm` cover this.
+- **Camera:**
+  - The live camera (`getUserMedia`) is used only after the user starts it, and only where the
+    browser allows it in an extension page.
+  - On Firefox for Android, CTA offers the system camera through a file input. Firefox shows its
+    own Camera/Files chooser there.
+  - No camera permission is declared in the manifest.
+
+### 15.2 Screen-region capture and recapture
+
+- **Capture** uses `tabs.captureVisibleTab` under the existing `activeTab` grant. That grant
+  exists only after the user opens CTA from the browser UI on that tab. No `<all_urls>`, no
+  `tabs` and no scripting permission is used.
+- **The capture stays in the page's memory.** The selected region is decoded and then
+  discarded.
+- **Recapture (Android):** CTA records the source tab as a **tab id plus the SHA-256 fingerprint
+  of its address** in `storage.session` (`src/lib/scan-source.js`). Before switching tabs, before
+  the capture and after it, the current address must still match the fingerprint.
+  - A navigated or closed source tab is refused with an explanation.
+  - CTA never captures an unrelated tab.
+  - Device check G-6j A/B passed on 1.0.0.5.
+- **Plain addresses are never stored.** The record holds no page content and is memory-only
+  (§4 rule 5).
+
+### 15.3 Duplicate accounts
+
+- The identity of an account is its **effective TOTP configuration**: normalized secret,
+  algorithm, digits and period. It is never the name.
+- `addAccount` refuses a duplicate with `InputError("duplicate")` **for every creation path**:
+  manual entry, QR, pasted link and import. The check sits at the persistence boundary.
+- `findAccount` answers only the stored name, never the secret.
+
+### 15.4 Platforms
+
+- **Chromium (Chrome, Edge):** the session key lives in the service worker
+  (`docs/PLATFORMS.md`). Same vault, same commands.
+- **Firefox for Android:**
+  - The same code and vault.
+  - The browser-side PBKDF2 result cache and the unlock timing are described in §11.5 and §11.7.
+  - The Android package declares `gecko_android` and no extra permission.
+
+### 15.5 Language setting (R1.9)
+
+- `settings.language` is a plaintext UI preference in `storage.local`: `auto` or one of the 8
+  bundled locales. It is validated by `validateSettings`, and anything else becomes `auto`.
+- A manual choice loads the locale's `messages.json` **from the package** as a JSON module with
+  a literal path per locale. There is no network access, no dynamic code and no HTML injection;
+  messages are set as text.
+- The setting never touches the vault, keys or accounts.
+- The extension name in browser menus always follows the browser language. This is a WebExtension
+  limit.

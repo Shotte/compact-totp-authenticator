@@ -1,6 +1,6 @@
 # Privacy policy – Compact TOTP Authenticator
 
-Status: **draft for review** (1.1-B2). It applies to the Firefox, Chrome and Edge versions. It
+Status: **draft for review** (1.1-C, 2026-12-04). It applies to the Firefox (desktop and Android), Chrome and Edge versions. It
 becomes the published policy only after the owner approves it (1.1-C).
 
 ## Summary
@@ -22,6 +22,14 @@ access, no analytics and no telemetry.
 - **The current tab's address**, only when you open the popup, to highlight the matching
   account. It is not stored or sent anywhere.
 - **The clipboard**, only when you copy a code.
+- **QR codes (1.1):**
+  - An image you pick, a photo you take, a region of the current tab you capture, or the live
+    camera picture when you start it.
+  - All of these are decoded on your device and then discarded.
+  - Only the account you confirm is stored, encrypted like any other account.
+  - Recapturing a page keeps, for the browser session only, the tab number and a one-way
+    fingerprint (SHA-256) of the page address, never the address itself or the page content.
+- **Your language choice**, as a setting on your device.
 
 ## Exports
 
@@ -45,4 +53,4 @@ Policy, including the Limited Use requirements.
 
 Questions: the project's issue tracker, https://github.com/Shotte/compact-totp-authenticator/issues
 
-Last updated: draft, 2026-11-30.
+Last updated: draft, 2026-12-04 (QR import, screen capture, Android, language setting).

@@ -1,4 +1,4 @@
-import { call, t, localize, applyAppearance, followSystemScheme, errorText } from "../lib/ui.js";
+import { call, t, localize, loadLanguage, applyAppearance, followSystemScheme, errorText } from "../lib/ui.js";
 import { loadSettings } from "../lib/settings.js";
 import { sortForView, matchesSite } from "../lib/accounts.js";
 import { methodOrder } from "../lib/scan.js";
@@ -261,6 +261,7 @@ async function startScan() {
 
 async function init() {
   await platformReady;
+  await loadLanguage();
   localize();
   settings = await loadSettings(browser.storage.local);
   applyAppearance(settings);

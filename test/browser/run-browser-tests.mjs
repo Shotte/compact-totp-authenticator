@@ -2286,6 +2286,34 @@ try {
       same(afterReload, ["general"]) && same(afterSave, ["general"]) && save.stored === 9 && save.kind === "ok" && !!save.text &&
       same(afterError, ["general"]) && err3.area === "importStatus" && err3.visible, { afterReload, save, afterSave, error: err3, afterError });
 
+    // L-1 (R1.9): manual language selection in the General tab. German reloads the page in German
+    // (the bundled messages.json loaded as a JSON module), a newly opened popup page follows, and
+    // "auto" returns to the browser language. The setting is stored validated.
+    {
+      const pick = (v) => evalJson(opt, `async () => { const s = document.querySelector('select[name="language"]'); s.value = ${JSON.stringify(v)}; s.dispatchEvent(new Event("change", { bubbles: true })); }`);
+      const state = (ctx) => evalJson(ctx, `async () => ({ lang: document.documentElement.lang, general: document.getElementById("tab-general")?.textContent ?? null,
+        lock: document.getElementById("lock")?.getAttribute("aria-label") ?? document.getElementById("lock")?.textContent ?? null,
+        choices: document.querySelectorAll('select[name="language"] option').length, stored: (await browser.storage.local.get("settings")).settings?.language ?? null })`);
+      const base = await state(opt);
+      await clickAt(opt, "#tab-general");
+      await pick("de");
+      await sleep(800);
+      await waitFor(opt, "document.readyState === 'complete' && document.documentElement.lang === 'de' && document.getElementById('tab-general').textContent !== ''", 10000);
+      const de = await state(opt);
+      const pop = (await call("browsingContext.create", { type: "tab" })).context;
+      await open(pop, "popup/popup.html");
+      await waitFor(pop, "document.documentElement.lang === 'de'", 8000);
+      const popDe = await state(pop);
+      await call("browsingContext.close", { context: pop }).catch(() => {});
+      await pick("auto");
+      await sleep(800);
+      await waitFor(opt, "document.readyState === 'complete' && document.documentElement.lang !== 'de' && document.getElementById('tab-general').textContent !== ''", 10000);
+      const back = await state(opt);
+      record("L-1", "language selection: 9 choices (automatic + 8); German applies to the options page after the reload and to a newly opened popup; automatic returns to the browser language; stored validated",
+        base.choices === 9 && de.stored === "de" && de.lang === "de" && de.general === "Allgemein" && popDe.lang === "de" &&
+        back.stored === "auto" && back.general === base.general && back.lang === base.lang, { base, de, popDe, back });
+    }
+
     // QS: QR Scanner tab (1.1). Preference persistence, capability states, a remembered camera
     // refusal with explicit retry, and screen capture without the activeTab grant of a popup
     // gesture (must fail visibly; no capture tab opens).
