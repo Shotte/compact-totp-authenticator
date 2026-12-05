@@ -99,6 +99,9 @@
   "fieldUrl": {
     "message": "Website (optional)"
   },
+  "fieldUrlHint": {
+    "message": "Used to highlight matching accounts when visiting this website."
+  },
   "advanced": {
     "message": "Advanced"
   },

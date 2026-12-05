@@ -148,7 +148,9 @@
               <small id="secretHint" class="note" data-i18n="fieldSecretKeep" hidden></small>
               <small id="secretWeak" class="note" data-i18n="secretWeak" hidden></small>
             </label>
-            <label><span data-i18n="fieldUrl"></span><input name="url" maxlength="200" placeholder="example.com"></label>
+            <label><span data-i18n="fieldUrl"></span><input name="url" maxlength="200" placeholder="example.com" aria-describedby="urlHint">
+              <small id="urlHint" class="note" data-i18n="fieldUrlHint"></small>
+            </label>
             <details>
               <summary data-i18n="advanced"></summary>
               <label><span data-i18n="fieldAlgorithm"></span>
