@@ -31,16 +31,19 @@ test("release audit passes on src/", () => {
 
 const lint = (dir) => spawnSync(process.execPath, [join(root, "scripts/lint.mjs"), dir], { encoding: "utf8" });
 
-test("lint accepts only the desktop-only Android note", () => {
+test("lint: src is clean; any warning fails (also the old desktop-only Android warning)", () => {
   const ok = lint(join(root, "src"));
   assert.equal(ok.status, 0, ok.stdout);
-  assert.match(ok.stdout, /accepted: 1/);
-  const other = copy((d) => append(d, "lib/ui.js", "\neval(\"1\");\n"));
-  try {
-    const r = lint(other);
-    assert.equal(r.status, 1, r.stdout);
-    assert.match(r.stdout, /FAIL DANGEROUS_EVAL/);
-  } finally { rmSync(other, { recursive: true, force: true }); }
+  assert.match(ok.stdout, /errors 0, warnings 0/);
+  for (const [mutate, code] of [[(d) => append(d, "lib/ui.js", "\neval(\"1\");\n"), "DANGEROUS_EVAL"],
+    [(d) => manifest(d, (m) => { delete m.browser_specific_settings.gecko_android; }), "KEY_FIREFOX_ANDROID_UNSUPPORTED_BY_MIN_VERSION"]]) {
+    const other = copy(mutate);
+    try {
+      const r = lint(other);
+      assert.equal(r.status, 1, r.stdout);
+      assert.match(r.stdout, new RegExp(`FAIL ${code}`));
+    } finally { rmSync(other, { recursive: true, force: true }); }
+  }
 });
 
 const CASES = [
@@ -49,7 +52,8 @@ const CASES = [
   ["host permissions", (d) => manifest(d, (m) => { m.host_permissions = ["<all_urls>"]; }), /FAIL\s+no host_permissions/],
   ["plain-http update_url", (d) => manifest(d, (m) => { m.browser_specific_settings.gecko.update_url = "http://example.org/u.json"; }), /FAIL\s+update_url/],
   ["lower strict_min_version", (d) => manifest(d, (m) => { m.browser_specific_settings.gecko.strict_min_version = "128.0"; }), /FAIL\s+strict_min_version/],
-  ["Android declaration", (d) => manifest(d, (m) => { m.browser_specific_settings.gecko_android = {}; }), /FAIL\s+desktop only/],
+  ["no Android declaration", (d) => manifest(d, (m) => { delete m.browser_specific_settings.gecko_android; }), /FAIL\s+Android: gecko_android/],
+  ["lower Android min version", (d) => manifest(d, (m) => { m.browser_specific_settings.gecko_android.strict_min_version = "120.0"; }), /FAIL\s+Android: gecko_android/],
   ["console call", (d) => append(d, "lib/ui.js", "\nconsole.log(1);\n"), /FAIL\s+no console/],
   ["remote fetch", (d) => append(d, "lib/ui.js", "\nfetch(\"https://example.org\");\n"), /FAIL\s+no remote resources/],
   ["Base32 secret in code", (d) => append(d, "lib/ui.js", `\nconst s = "${"MZXW6YTB".repeat(3)}";\n`), /FAIL\s+no Base32/],

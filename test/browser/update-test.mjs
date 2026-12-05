@@ -21,6 +21,11 @@
 //   update_url https://127.0.0.1:47811/updates.json (`npm run release:source -- --test-update`,
 //   see docs/SIGNING.md).
 //
+// --via-file (WP-8, 1.1): the new package is installed over the old one from the file
+//   (AddonManager.getInstallForFile, what about:addons → "Install Add-on From File" does)
+//   instead of through update_url. For builds without update_url: the AMO-listed 1.0.0 and the
+//   unlisted release candidate (docs/PLAN-WP8-RC-1.1.0.md §5).
+//
 // The update server is HTTPS on 127.0.0.1:UPDATE_PORT (default 47811) with a certificate made
 // for this run (openssl); it is trusted only inside the throwaway profile.
 // Synthetic accounts and passwords only. Writes $RESULTS_DIR/update-results.json.
@@ -55,6 +60,7 @@ const SIGNED_OLD = arg("--old"), SIGNED_NEW = arg("--new");
 const SIGNED = !!(SIGNED_OLD && SIGNED_NEW);
 const CUSTOM = arg("--custom-shortcut");
 const OLD_REF = arg("--old-ref");
+const VIA_FILE = argv.includes("--via-file");
 const NATIVE = process.platform === "win32" && process.env.MOZ_HEADLESS !== "1";
 const FIREFOX = arg("--firefox") ?? process.env.FIREFOX_BIN
   ?? { win32: "C:/Program Files/Mozilla Firefox/firefox.exe", darwin: "/Applications/Firefox.app/Contents/MacOS/firefox", linux: "firefox" }[process.platform];
@@ -202,7 +208,7 @@ async function codesMatch() {
   return { ok: bad.length === 0 && r.result.codes.length === ACCOUNTS.length, count: r.result.codes.length, mismatches: bad };
 }
 
-const evidence = { startedAt: new Date().toISOString(), kind: SIGNED ? "signed update via the AddonManager update path (signature checks on)" : "local unsigned upgrade via the AddonManager update path (not a signed update)",
+const evidence = { startedAt: new Date().toISOString(), kind: `${SIGNED ? "signed update (signature checks on)" : "local unsigned upgrade (not a signed update)"} via ${VIA_FILE ? "install from file over the old version" : "the AddonManager update path"}`,
   ...(OLD_REF ? { oldSource: `src/ of git ref ${OLD_REF}`, newSource: "current src/" } : {}) };
 try {
   const s = await call("session.new", { capabilities: {} });
@@ -259,8 +265,14 @@ try {
   const storeBefore = await storageLocal();
   const plainBefore = await plain();
 
-  // 4. The update itself: AddonManager.findUpdates → updates.json → download → install.
-  const upd = await evalIn(top, `async () => { const AM = ${AM}; const a = await AM.getAddonByID(${JSON.stringify(EXT_ID)});
+  // 4. The update itself: AddonManager.findUpdates → updates.json → download → install, or
+  //    (--via-file) the new package installed from the file over the old one.
+  const upd = VIA_FILE ? await evalIn(top, `async () => { const f = Cc["@mozilla.org/file/local;1"].createInstance(Ci.nsIFile);
+    f.initWithPath(${JSON.stringify(NEW)});
+    try { const i = await ${AM}.getInstallForFile(f); if (i.error) return { found: true, error: i.error };
+      const n = await i.install(); return { found: true, version: n?.version, state: i.state }; }
+    catch (e) { return { found: true, error: String(e?.message ?? e) }; } }`)
+  : await evalIn(top, `async () => { const AM = ${AM}; const a = await AM.getAddonByID(${JSON.stringify(EXT_ID)});
     const install = await new Promise((res) => a.findUpdates({
       onUpdateAvailable: (_a, i) => res(i), onNoUpdateAvailable: () => res(null) }, AM.UPDATE_WHEN_USER_REQUESTED));
     if (!install) return { found: false };
@@ -268,8 +280,9 @@ try {
     catch (e) { return { found: true, error: String(e?.message ?? e), state: install.state }; } }`);
   let after = null;
   for (let i = 0; i < 40; i++) { after = await addonInfo(top); if (after?.version === NEW_VERSION && after.isActive) break; await sleep(250); }
-  record("U-2", "update found through update_url and installed by AddonManager (updates.json fetched, XPI downloaded, hash checked)",
-    upd.found === true && after?.version === NEW_VERSION && after.isActive && updateRequests > 0 && xpiRequests > 0 && (!SIGNED || after.signedState >= SIGNED_MIN),
+  record("U-2", VIA_FILE ? "update installed from the file over the old version by AddonManager (as about:addons → Install Add-on From File)"
+    : "update found through update_url and installed by AddonManager (updates.json fetched, XPI downloaded, hash checked)",
+    upd.found === true && after?.version === NEW_VERSION && after.isActive && (VIA_FILE || (updateRequests > 0 && xpiRequests > 0)) && (!SIGNED || after.signedState >= SIGNED_MIN),
     { update: upd, addon: after, updateRequests, xpiRequests });
   record("U-3", "extension ID and moz-extension UUID unchanged; still a permanent install",
     after?.id === before.id && after.uuid === before.uuid && after.temporary === false, { before, after });
@@ -394,7 +407,8 @@ try {
 evidence.results = results;
 mkdirSync(OUT, { recursive: true });
 evidence.customShortcut = CUSTOM ?? null;
-writeFileSync(join(OUT, CUSTOM ? "update-results-custom-shortcut.json" : OLD_REF ? "update-results-from-release.json" : "update-results.json"), JSON.stringify(evidence, null, 2));
+evidence.viaFile = VIA_FILE;
+writeFileSync(join(OUT, CUSTOM ? "update-results-custom-shortcut.json" : OLD_REF ? "update-results-from-release.json" : VIA_FILE ? `update-results-${OLD_VERSION}-${NEW_VERSION}-via-file.json` : "update-results.json"), JSON.stringify(evidence, null, 2));
 const n = (v) => results.filter((r) => r.verdict === v).length;
 console.log(`${n("PASS")}/${results.length} passed, ${n("NOT_TESTED")} not tested, ${n("FAIL")} failed`);
 process.exitCode = n("FAIL") ? 1 : 0;
