@@ -8,6 +8,7 @@ import { createServer } from "node:http";
 import { resolve, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { launchFirefox, sleep } from "./bidi.mjs";
+import { createMsg, guardSources } from "./delivery.mjs";
 import { startOsInput } from "./os-input.mjs";
 import { readBindings, conflicts, pressNative, LAYOUTS, opensPopupOnly } from "./shortcuts.mjs";
 import { syntheticAccounts, syntheticSecret, exportRoundTripAccounts } from "../helpers/fixtures.mjs";
@@ -88,23 +89,25 @@ async function evalJson(ctx, fnSource) {
   if (r.type === "exception") throw new Error(`eval: ${r.exceptionDetails.text}`);
   return JSON.parse(r.result.value);
 }
-// A message sent while Firefox restarts the event page (idle timeout IDLE_MS = 3 s in this
-// profile) can fail with "Receiving end does not exist" (seen on Windows CI during a
-// 1,000-message loop). Whether it was processed is not known to the sender.
-// Like the product (lib/ui.js call()): only read-only commands are repeated after a delivery
-// error. A write may have been delivered although the sender saw "Receiving end does not
-// exist" (event page restarting); repeating it blindly would turn into a false conflict.
-const REPEATABLE = new Set(["status", "getCodes", "listAccounts", "previousStatus", "importPreview", "lock", "unlock"]);
-async function msg(ctx, cmd, args = {}) {
-  for (let attempt = 1; ; attempt++) {
-    try { return await evalJson(ctx, `async () => browser.runtime.sendMessage(${JSON.stringify({ cmd, ...args })})`); }
-    catch (e) {
-      if (!/Receiving end does not exist/.test(e.message)) throw e;
-      if (!REPEATABLE.has(cmd) || attempt >= 3) return { ok: false, error: "delivery", reason: e.message.slice(0, 80) };
-      await sleep(300);
-    }
-  }
+// Messages to the background (#31): see delivery.mjs. While a message is in flight, an event
+// page suspension is cancelled; this needs the privileged chrome scope. Without it (Firefox
+// ESR 140), delivery stays unguarded, as before. Writes are never repeated after a delivery
+// error. Every delivery error is recorded in evidence.delivery.
+let guardTop = null; // chrome-scope context; set after start and after every restart
+const GUARD = guardSources(EXT_ID);
+const deliveryLog = [];
+const guardRuns = []; // guard statistics per browser instance (collected before every restart and at the end)
+async function collectGuard() {
+  if (!guardTop) return;
+  try { guardRuns.push(await evalJson(guardTop, GUARD.stats)); } catch { /* browser already gone */ }
+  guardTop = null; // re-armed after the restart
 }
+const msg = createMsg({
+  send: (ctx, m) => evalJson(ctx, `async () => browser.runtime.sendMessage(${JSON.stringify(m)})`),
+  guard: { enter: () => guardTop ? evalJson(guardTop, GUARD.enter) : "unguarded",
+    exit: () => guardTop ? evalJson(guardTop, GUARD.exit) : true,
+    state: () => guardTop ? evalJson(guardTop, GUARD.state) : "unguarded" },
+  sleep, log: deliveryLog });
 async function waitFor(ctx, cond, timeout = 5000) {
   const end = Date.now() + timeout;
   while (Date.now() < end) {
@@ -150,6 +153,7 @@ try {
   const CHROME_OK = chromeTop ? await evalJson(chromeTop, `async () => typeof Services !== "undefined" || typeof ChromeUtils !== "undefined"`).catch(() => false) : false;
   const NO_CHROME = "harness: privileged chrome scope unavailable in this Firefox version";
   evidence.chromeScopePrivileged = CHROME_OK;
+  guardTop = CHROME_OK ? chromeTop : null;
   await open(opt, "options/options.html");
 
   // Harness helpers (C2): real master-password vaults instead of the removed demo unlock.
@@ -170,7 +174,8 @@ try {
         // of the original and the resend, at most one can be stored at revision + 1. So: let a
         // delayed delivery settle, read storage, resend only with the same revision, and let
         // storage decide every outcome; anything unexpected stops with the diagnostics.
-        const stored = async () => (await msg(opt, "listAccounts")).result;
+        let lastRead = null; // kept for the diagnostics (#31: a failed read was reported as "stored: null")
+        const stored = async () => { lastRead = await msg(opt, "listAccounts"); return lastRead.result; };
         const isThis = (now) => now && now.revision === revision + 1 && now.accounts.at(-1)?.name === a.name;
         await sleep(2000);
         let now = await stored();
@@ -182,7 +187,7 @@ try {
           await sleep(2000);
           now = await stored(); // a conflict here means the delayed original landed first
         }
-        if (!isThis(now)) throw new Error("addAccount failed: " + JSON.stringify({ res, expectedRevision: revision, stored: now ? { revision: now.revision, count: now.accounts.length, last: now.accounts.at(-1)?.name } : null }));
+        if (!isThis(now)) throw new Error("addAccount failed: " + JSON.stringify({ res, expectedRevision: revision, stored: now ? { revision: now.revision, count: now.accounts.length, last: now.accounts.at(-1)?.name } : null, read: lastRead?.ok ? undefined : lastRead }));
         revision = now.revision;
         continue;
       }
@@ -194,6 +199,7 @@ try {
   // reinstall the extension.
   async function restart({ graceful = false, pid: knownPid } = {}) {
     const pid = knownPid ?? (CHROME_OK ? await evalJson(chromeTop, `async () => ${SVC}.appinfo.processID`).catch(() => ff.pid) : ff.pid);
+    await collectGuard();
     const profile = ff.profile;
     if (graceful) await ff.close({ keepProfile: true }); else await ff.kill(pid);
     ff = await launchFirefox({ firefox: FIREFOX, prefs: PREFS, profile });
@@ -203,7 +209,28 @@ try {
     pop = (await call("browsingContext.create", { type: "tab" })).context;
     await call("browsingContext.setViewport", { context: pop, viewport: { width: 270, height: 600 } });
     chromeTop = (await call("browsingContext.getTree", { "moz:scope": "chrome" })).contexts[0]?.context;
+    guardTop = CHROME_OK ? chromeTop : null;
     await open(opt, "options/options.html");
+  }
+
+  // H-1 (#31): the harness delivery guard. While a message is in flight, an event page
+  // suspension is cancelled. Without one in flight, the suspension goes ahead, and the next
+  // message wakes the page (startup path).
+  if (!guardTop) notTested("H-1", "harness delivery guard: suspension cancelled while a message is in flight, normal suspension and wake-up otherwise", NO_CHROME);
+  else {
+    const terminate = `async () => { const e = WebExtensionPolicy.getByID(${JSON.stringify(EXT_ID)}).extension;
+      await e.terminateBackground({ disableResetIdleForTest: true }); return e.backgroundState; }`;
+    const a = (await msg(opt, "status")).result?.startedAt;
+    await evalJson(guardTop, GUARD.enter); // a message is in flight
+    const held = await evalJson(guardTop, terminate);
+    const during = await evalJson(opt, `async () => browser.runtime.sendMessage({ cmd: "status" })`);
+    if (!(await evalJson(guardTop, GUARD.exit))) throw new Error("H-1: unbalanced guard");
+    const released = await evalJson(guardTop, terminate);
+    const b = await msg(opt, "status");
+    const stats = await evalJson(guardTop, GUARD.stats);
+    record("H-1", "harness delivery guard: suspension cancelled while a message is in flight, normal suspension and wake-up otherwise",
+      held === "running" && during?.result?.startedAt === a && released === "stopped" && b.ok && b.result.startedAt !== a && stats.inflight === 0,
+      { stateWhileHeld: held, sameInstanceWhileHeld: during?.result?.startedAt === a, stateAfterRelease: released, wokeNewInstance: b.result?.startedAt !== a, cancels: stats.cancels.length });
   }
 
   // B6: locked by default, every sensitive command fails closed
@@ -2453,6 +2480,9 @@ try {
   evidence.fatal = e.stack;
   console.log(e.stack);
 } finally {
+  await collectGuard();
+  evidence.delivery = { guarded: guardRuns.length > 0, errors: deliveryLog, suspensionsCancelled: guardRuns.flatMap((r) => r.cancels) };
+  console.log(`delivery (#31): ${deliveryLog.length} delivery error(s); ${evidence.delivery.suspensionsCancelled.length} event page suspension(s) cancelled while a message was in flight${evidence.delivery.guarded ? "" : " (guard unavailable)"}`);
   evidence.finishedAt = new Date().toISOString();
   try { await ff.close(); } catch { /* browser already gone */ }
   rmSync(DL, { recursive: true, force: true });
