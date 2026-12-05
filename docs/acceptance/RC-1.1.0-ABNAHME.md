@@ -101,41 +101,79 @@ Danach Anzeige- und Schriftgröße zurückstellen. Jede Zeile OK / Fehler mit Bi
 Das ist der Release-Blocker aus ROADMAP R1.1-n: der echte Ablauf über `activeTab`, ohne die
 Host-Berechtigung, die nur der Test-Build hat.
 
-**Profile starten** (je ein leeres Testprofil):
+**Was du testest:** unsignierte Entwicklungs-Builds aus `main`, nicht den reservierten Kandidaten
+1.0.90:
+- Firefox: `src/` als temporäres Add-on;
+- Chrome und Edge: `dist\targets\chromium`.
+
+Der Inhalt ist derselbe wie beim Kandidaten. Die Chromium-ZIP aus §0 hat denselben SHA-256
+`1bed53fa…4813`. Jeder Browser läuft mit einem **eigenen, leeren Wegwerfprofil**: Dein normales
+Profil und dein echter Tresor bleiben unberührt. Nur das Testpasswort und die Testkarte verwenden.
+
+**Vorher:** §0 ausführen (Prüfstand und QR-Testseite). Das Fenster mit der QR-Testseite bleibt
+offen.
+
+**Profile starten** (in einem zweiten PowerShell-Fenster):
 
 ```powershell
-$Wt = "C:\Workspace\_cta-rc-check"
-New-Item -ItemType Directory -Force "$env:TEMP\cta-rc-ff","$env:TEMP\cta-rc-chrome","$env:TEMP\cta-rc-edge" | Out-Null
-& "C:\Program Files\Mozilla Firefox\firefox.exe" -no-remote -profile "$env:TEMP\cta-rc-ff" "about:debugging#/runtime/this-firefox"
-& "C:\Program Files\Google\Chrome\Application\chrome.exe" --user-data-dir="$env:TEMP\cta-rc-chrome" --no-first-run "chrome://extensions"
-& "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --user-data-dir="$env:TEMP\cta-rc-edge" --no-first-run "edge://extensions"
+$P = "$env:TEMP\cta-rc-desktop"
+New-Item -ItemType Directory -Force "$P\ff","$P\chrome","$P\edge" | Out-Null
+& "C:\Program Files\Mozilla Firefox\firefox.exe" -no-remote -profile "$P\ff" "about:debugging#/runtime/this-firefox"
+& "C:\Program Files\Google\Chrome\Application\chrome.exe" --user-data-dir="$P\chrome" --no-first-run --no-default-browser-check "chrome://extensions"
+& "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --user-data-dir="$P\edge" --no-first-run --no-default-browser-check "edge://extensions"
 ```
 
 **Erweiterung laden:**
-- **Firefox:** „Temporäres Add-on laden“ → `C:\Workspace\_cta-rc-check\src\manifest.json`.
-- **Chrome und Edge:** Entwicklermodus einschalten → „Entpackte Erweiterung laden“ → `C:\Workspace\_cta-rc-check\dist\targets\chromium`. Danach das CTA-Symbol anheften.
+- **Firefox:** „Temporäres Add-on laden…“ → `C:\Workspace\_cta-rc-check\src\manifest.json`. Danach im Menü „Erweiterungen“ (Puzzle-Symbol) CTA an die Symbolleiste anheften.
+- **Chrome:** oben rechts „Entwicklermodus“ einschalten → „Entpackte Erweiterung laden“ → Ordner `C:\Workspace\_cta-rc-check\dist\targets\chromium`. Danach Puzzle-Symbol → CTA anheften.
+- **Edge:** links „Entwicklermodus“ einschalten → „Entpackt laden“ → derselbe Ordner. Danach CTA in der Symbolleiste anzeigen.
 
 | ID | Schritt (in jedem der drei Browser) | Erwartung |
 |---|---|---|
-| B-1 | Tresor mit Testpasswort einrichten. Die Seite `http://127.0.0.1:8765/` öffnen | – |
-| B-2 | Auf dieser Seite: CTA-Symbol → „QR-Code scannen“ (Einstellung „Automatisch“) | Die Seite wird eingefroren angezeigt, **ohne** Berechtigungsabfrage |
-| B-3 | Code A mit etwas Rand auswählen | Vorschau mit maskiertem Schlüssel; „Konto hinzufügen“ legt es an |
-| B-4 | Dasselbe mit Code B wiederholen. Danach Code A noch einmal | Code B wird angelegt. Code A: Hinweis „Bereits gespeichert“, kein Duplikat |
-| B-5 | Escape während der Auswahl | Abbruch, nichts gespeichert |
-| B-6 | Firefox `about:addons` bzw. die Details der Erweiterung in Chrome/Edge: Berechtigungen ansehen | Nur Speicher, Alarme, aktiver Tab (optional: Leerlauf). **Kein** Zugriff auf Websites |
+| B-1 | CTA-Einstellungen öffnen sich nach dem Laden (sonst: CTA-Symbol). Tresor mit einem Testpasswort einrichten. Dann einen neuen Tab mit `http://127.0.0.1:8765/` öffnen | Testkarte mit zwei QR-Codes sichtbar |
+| B-2 | Auf dieser Seite: CTA-Symbol → „QR-Code scannen“ (Scan-Methode „Automatisch“) | Die Seite erscheint eingefroren zur Auswahl, **ohne** Berechtigungsabfrage |
+| B-3 | Code A mit etwas Rand auswählen | Vorschau mit maskiertem Schlüssel; „Konto hinzufügen“ legt das Konto an; im Popup erscheint ein Code |
+| B-4 | Dasselbe mit Code B. Danach Code A noch einmal | Code B wird angelegt. Bei Code A: Hinweis „Bereits gespeichert“, kein Duplikat |
+| B-5 | Erneut scannen und während der Auswahl Escape drücken | Abbruch, nichts gespeichert |
+| B-6 | Berechtigungen ansehen: Firefox `about:addons` → CTA → „Berechtigungen“; Chrome/Edge: Erweiterungen → CTA → „Details“ | Nur Speicher, Alarme, aktiver Tab (optional: Leerlauf). **Kein** Zugriff auf Websites |
+| B-7 | Popup auf einer Seite öffnen, deren Adresse zu einem Konto passt: Konto bearbeiten, Website `127.0.0.1` eintragen, Popup auf der Testseite öffnen | Das passende Konto ist hervorgehoben. Das ist die Funktion hinter dem Lesen der Tab-Adresse (Store-Angaben, CHROMIUM-LISTING §5) |
 
-## C. Sprachwahl in Chrome und Edge (Sichtprüfung)
+## C. Sprachwahl und automatische Spracherkennung in Chrome und Edge
 
 Funktional prüft das der Check L-1 in der CI: Französisch, Optionen und echtes Popup. Hier geht
-es um das Aussehen. Profile aus B weiterverwenden.
+es um das Aussehen, um die Bedienung von Hand und um die automatische Erkennung.
+
+**C-a Sprache von Hand** (Profile aus B weiterverwenden):
 
 | ID | Schritt | Erwartung |
 |---|---|---|
 | C-1 | Einstellungen → Allgemein → Sprache → „Português (Brasil)“ | Die Seite lädt neu, alles ist portugiesisch, die Tabs sind nicht abgeschnitten |
-| C-2 | Popup öffnen. Einstellungen → QR Scanner → Methode „Immer fragen“, dann im Popup „QR-Code scannen“ | Popup und Scan-Auswahl auf Portugiesisch. Die Untertitel dürfen umbrechen, nichts ist abgeschnitten |
+| C-2 | Einstellungen → QR Scanner → Methode „Immer fragen“, dann Popup öffnen → „QR-Code scannen“ | Popup und Scan-Auswahl auf Portugiesisch. Untertitel dürfen umbrechen, nichts ist abgeschnitten |
 | C-3 | Dasselbe mit „Italiano“ und „Polski“ | wie C-1 und C-2 |
-| C-4 | Sprache zurück auf „Automatisch“ | Wieder die Browsersprache. Der Erweiterungsname in den Browsermenüs folgt immer der Browsersprache |
-| C-5 | Firefox: C-1 bis C-4 einmal mit Französisch | wie oben |
+| C-4 | Sprache zurück auf „Automatisch“ | Wieder die Browsersprache (hier Deutsch); die Auswahl heißt „Automatisch (Browsersprache)“. Der Erweiterungsname in den Browsermenüs folgt immer der Browsersprache, nicht der CTA-Einstellung |
+| C-5 | Firefox: C-1 bis C-4 einmal mit „Français“ | wie oben |
+
+**C-b Automatische Erkennung** (je ein **neues** Wegwerfprofil, Browser auf Französisch gestartet):
+
+```powershell
+$P = "$env:TEMP\cta-rc-desktop"
+& "C:\Program Files\Google\Chrome\Application\chrome.exe" --user-data-dir="$P\chrome-fr" --lang=fr --no-first-run --no-default-browser-check "chrome://extensions"
+& "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --user-data-dir="$P\edge-fr" --lang=fr --no-first-run --no-default-browser-check "edge://extensions"
+```
+
+| ID | Schritt (Chrome und Edge) | Erwartung |
+|---|---|---|
+| C-6 | Browsermenüs sind französisch. CTA wie in B laden, Tresor einrichten | Einstellungsseite und Popup französisch. Die Sprache steht auf „Automatique (langue du navigateur)“ |
+| C-7 | Sprache → „Deutsch“, dann zurück auf „Automatique (langue du navigateur)“ | erst Deutsch, dann wieder Französisch |
+
+**Aufräumen** (erst alle Testbrowser schließen):
+
+```powershell
+Remove-Item -Recurse -Force "$env:TEMP\cta-rc-desktop"
+```
+
+Danach den Prüfstand wie in §0 beschrieben entfernen. Ergebnis je Zeile: OK / Fehler mit
+Bildschirmfoto / nicht getestet.
 
 ## D. Android: Sprachwahl und Layout
 
