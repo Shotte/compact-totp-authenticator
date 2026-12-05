@@ -21,10 +21,11 @@ param(
   # SHA-256 of dist\signing\<version>\SHA256SUMS (the file list), as recorded in the RC evidence
   [Parameter(Mandatory = $true)][ValidatePattern('^[0-9a-fA-F]{64}$')][string]$ExpectedSumsSha256,
   [ValidateSet('Preflight', 'CheckAmo', 'Sign')][string]$Mode = 'Preflight',
-  [string]$WorkTree = (Split-Path -Parent $PSScriptRoot)
+  [string]$WorkTree = ''  # default: the checkout that holds this script (set below; $PSScriptRoot is empty here in PS 5.1)
 )
 Set-StrictMode -Version 2.0
 $ErrorActionPreference = 'Stop'
+if (-not $WorkTree) { $WorkTree = Split-Path -Parent $PSScriptRoot }
 $ExtId = '{f587432b-b553-483e-b08d-4feac6378113}'
 $Tools = Split-Path -Parent $PSScriptRoot  # node scripts and web-ext come from this checkout
 $Reserved = [version]'1.1.0'  # the final release number (D-3); never signed as a candidate
