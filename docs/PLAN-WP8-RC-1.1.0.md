@@ -114,6 +114,45 @@ powershell -NoProfile -ExecutionPolicy Bypass -File $S -Version 1.0.90 -Channel 
 `git checkout` in `_cta-rc` touches no files under `dist/` (ignored), so the candidate stays as it is.
 **Never** sign with `--channel listed`: that is a public submission (step 9).
 
+## 5a. RC1 status and a manually downloaded XPI (2026-12-05)
+
+RC1 was uploaded to AMO as version **6814026**. web-ext then stopped with
+`Approval: timeout exceeded`; that is a polling timeout, not a rejection. The Developer Hub shows:
+- 1.0.90, Self / unlisted;
+- validation: 0 errors, 0 warnings;
+- **Awaiting Review**.
+
+Evidence: evidence/1.1-rc/RC1.md §7.
+
+- **Do not** run `sign-candidate.ps1 -Mode Sign` again for 1.0.90. AMO already holds the number, and the existing `signed` directory makes the preflight stop on purpose.
+- `signed\compact_totp_authenticator-1.0.90.zip` is web-ext's **unsigned upload package** (49 entries, no `META-INF`). It is not a signed extension and must not be used as the candidate.
+
+1. **Owner (browser):**
+   - Open `https://addons.mozilla.org/en-US/developers/addon/compact-totp-authenticator/versions/6814026`.
+   - When the status changes from "Awaiting Review" to approved or signed, download the file into the normal Downloads folder.
+   - If AMO rejects it, change nothing and send the exact reason first.
+2. **Claude or owner (Windows PowerShell 5.1; files are only read or copied, nothing is overwritten):**
+
+```powershell
+Set-Location C:\Workspace\_cta-rc
+$dl = Get-ChildItem "$env:USERPROFILE\Downloads" -Filter "*1.0.90*.xpi" | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+if (-not $dl) { throw "no downloaded 1.0.90 XPI found" }
+$rc = Join-Path "C:\Workspace\_cta-rc\dist\signing\1.0.90\signed" $dl.Name
+if (Test-Path -LiteralPath $rc) { throw "$rc exists already: compare it instead of overwriting" }
+Copy-Item -LiteralPath $dl.FullName -Destination $rc
+(Get-FileHash -LiteralPath $rc -Algorithm SHA256).Hash
+node scripts/verify-signed.mjs $rc dist/signing/1.0.90
+$old = "C:\Workspace\compact-totp-authenticator\dist\signing\1.0.0\signed\b6d63835a4834f55a37a-1.0.0.xpi"
+if ((Get-FileHash -LiteralPath $old -Algorithm SHA256).Hash -ne "9E966E681BB0B5DF58A4C901DE89D1B5343DA44A3D5DBA72FEF08443A21F5178") { throw "1.0.0 base is not the AMO file" }
+$env:RESULTS_DIR = "C:\Workspace\compact-totp-authenticator\docs\evidence\1.1-rc"
+try { node test/browser/update-test.mjs --via-file --old $old --new $rc } finally { Remove-Item Env:RESULTS_DIR -ErrorAction SilentlyContinue }
+```
+
+Expected:
+- **`verify-signed` 6/6:** all 49 approved files are byte-identical (the manifest is compared as JSON, because signing drops its trailing newline); there are no other files besides the `META-INF` signature files, and those are present; ID `{f587432b-b553-483e-b08d-4feac6378113}`; version 1.0.90; no `update_url`.
+- **Update test:** U-1 through U-8 PASS, and U-signed PASS. Firefox confirms the signature itself: `signedState` ≥ 2 for 1.0.0 and 1.0.90, with signature checks on. Evidence: `docs/evidence/1.1-rc/update-results-1.0.0-1.0.90-via-file.json`.
+- The update test opens a visible Firefox with a throwaway profile for about 2 minutes, never your normal profile.
+
 ## 5. Verify the signed candidate (Claude or owner, no credentials)
 
 ```powershell

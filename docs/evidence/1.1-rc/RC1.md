@@ -111,3 +111,44 @@ Further checks:
 - Preflight on the real candidate passes under Windows PowerShell 5.1 and under PowerShell 7.7.0.
 
 **Version availability on AMO:** `pending`. Only the owner's credentials can show it (`-Mode CheckAmo`).
+
+## 7. AMO submission of 1.0.90 (2026-12-05)
+
+The owner ran `sign-candidate.ps1 -Mode Sign`, PowerShell 5.1, with an explicit `-WorkTree`.
+
+| Step | Result (owner's console output) |
+|---|---|
+| Preflight | passed |
+| AMO version check | passed (1.0.90 free; otherwise the script stops before uploading) |
+| Upload | accepted: "Waiting for validation...", then "Waiting for approval..." |
+| AMO version | **6814026**: `https://addons.mozilla.org/en-US/developers/addon/compact-totp-authenticator/versions/6814026` |
+| Outcome | `WebExtError: Approval: timeout exceeded`. web-ext stopped waiting; the script reported `STOP: web-ext sign failed (exit 1)` |
+| Credentials | `credentials removed from the environment: True` |
+
+**Assessment:**
+- Exit 1 is web-ext's polling timeout. It is **not** an AMO rejection.
+- AMO created version 6814026. Whether the signing or approval has finished is **not confirmed**.
+- 1.0.90 is now used on AMO. It must not be submitted again; this is unlisted channel only, nothing public.
+
+**Uploaded package** (written by web-ext, kept unchanged):
+- File: `dist/signing/1.0.90/signed/compact_totp_authenticator-1.0.90.zip`, 278,055 bytes, SHA-256 `ef2f245ce7e9ccc67b74bb9bae8db5ad6d24643491b35a0c740c6178a7ce2a4a`.
+- `verify-signed` against the candidate: 5/6. The 49 prepared files are byte-identical, there are no extra files, ID `{f587432b-…}`, version 1.0.90, no `update_url`. The only FAIL is the missing AMO signature files, which is expected for the unsigned upload.
+- This shows that AMO received exactly the approved source.
+
+**AMO status in the Developer Hub (owner, 2026-12-05):**
+
+| Field | Value |
+|---|---|
+| Version | 1.0.90 |
+| Distribution | Self / unlisted |
+| Validation | 0 errors, 0 warnings |
+| Approval | **Awaiting Review** |
+| Listed 1.0.0 | Approved, unchanged |
+
+**Inventory of `dist/signing/1.0.90/signed/`** (read-only):
+- It holds exactly one file: `compact_totp_authenticator-1.0.90.zip`.
+- ZIP archive, 278,055 bytes, written at 18:36:50 by web-ext.
+- 49 entries, no `META-INF/` entries.
+- Classification: **the unsigned upload package**. It is not a signed XPI.
+
+**Signed XPI:** pending, until AMO finishes the review. The owner then downloads it from the version page (PLAN §5a).
