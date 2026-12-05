@@ -23,7 +23,7 @@ Requirements were checked against developer.chrome.com/docs/webstore on 2026-12-
 | A-7 | Verified publisher / official URL (optional) | not set | Optional. It needs a site verified in Google Search Console (§3) |
 | B-1 | Package `chromium.zip` 1.1.0 | the RC build exists (`1bed53fa…`, version 1.0.0); final after WP-8 step 8 | – |
 | B-2 | Store texts (summary ≤ 132 characters, description) in 8 languages | drafts in `STORE-DESCRIPTIONS-1.1.md`. fr, es, it, pt-BR, nl and pl are machine-drafted and need a native-speaker review | review |
-| B-3 | Single purpose, permission justifications, data-use disclosure | prepared (§4, §5). Finding: site highlighting must be described in the listing (§5) | decide §5 items 1–2 |
+| B-3 | Single purpose, permission justifications, data-use disclosure | prepared (§4, §5). Site-highlighting disclosure: wording approved 2026-12-06; store line added in all 8 languages, UI hint in PR #72 (not merged) | approve PR #72 and decide its release (§5) |
 | B-4 | Privacy policy URL | `docs/PRIVACY.md` on `main`. It still says "draft, 2026-12-04" and must be final before submission | release PR (WP-8 step 7) |
 | B-5 | Store icon 128×128 PNG | exists: `platforms/chromium/icons/icon-128.png` (also in the package) | – |
 | B-6 | Screenshots, 1–5, 1280×800 (preferred) or 640×400 | **missing**. The AMO images show Firefox and must not be used | Claude: generate from the Chromium 1.1.0 build with synthetic accounts |
@@ -88,7 +88,7 @@ permission. It is still disclosed in §5 and in PRIVACY.md.
 |---|---|---|---|
 | Authentication information | TOTP secrets, the master password | on the device | secrets encrypted in `storage.local`; the password never |
 | Website content | the visible-tab image during a screen-region QR scan; camera or file images during a QR scan | on the device | no: decoded, then discarded |
-| Web history | the current tab's address, read when the popup opens, to highlight the matching account | on the device | no: compared in memory, never stored |
+| Web history | only the active tab's address, read when the user opens the popup, to highlight matching accounts. No list of visited pages, no titles, no visit times | on the device | no: the host is compared in memory and dropped when the popup closes. Separately, a screen-region QR recapture keeps a SHA-256 fingerprint of the address (not the address) in `storage.session` for the browser session (PRIVACY.md) |
 
 - **Collected or transmitted off the device:** none. The extension makes no network requests.
 - **Certifications** (all three are true and stated in PRIVACY.md):
@@ -101,16 +101,29 @@ AMO's `required: ["none"]` declares that nothing is **collected** (transmitted).
 also asks about local **handling**. Both answers describe the same behaviour and do not
 contradict each other.
 
-**Finding (review of 2026-12-05): site highlighting must be described in the listing.**
-- Chrome's Limited Use policy allows web browsing activity only "to the extent required for a user-facing feature described prominently in the Product's Chrome Web Store page and in the Product's user interface".
-- CTA reads the current tab's address to highlight the matching account. That feature is documented in PRIVACY.md and USER-GUIDE.md, but it is **missing from the store descriptions** (STORE-DESCRIPTIONS-1.1.md, all 8 languages).
-- The UI shows only the field label "Website (optional)", without saying what it is for.
+**Site highlighting: disclosure (finding 2026-12-05, owner decision 2026-12-06).**
 
-Recommendation, an owner decision before the Chrome submission:
-1. Add one line to the Chrome and Edge descriptions in every language, for example (en): "- Highlights the account for the site you are on (the site address you saved; the tab address is compared on your device and never stored)."
-2. Add a short hint below the "Website (optional)" field (a new en/de string plus the 6 other locales). This is a UI change for 1.1.0 or 1.1.1, with its own PR and tests.
+Policy text (checked 2026-12-06 on developer.chrome.com):
+- Limited Use policy: "Collection and use of web browsing activity is prohibited, except to the extent required for a user-facing feature described prominently in the Product's Chrome Web Store page and in the Product's user interface."
+- User Data FAQ: web browsing activity is "any information about the websites or other web resources a user requests or interacts with, including the domains or URLs the browser interacts with". Disclosure is required "even when data is processed or stored locally".
+- Neither page mentions `activeTab` or the current tab's URL specifically. The dashboard checkbox labels ("Web history", "Website content", …) and their tooltip texts are not published on these pages; the mapping above follows the FAQ terms. **manual_review:** the owner reads the tooltips in the dashboard's Privacy tab before ticking.
 
-Without item 1, a reviewer can rightly ask why the extension reads the tab address.
+What the code does (verified 2026-12-06, `main` `b44c493`):
+- `popup/popup.js` `init()`: `tabs.query({active, currentWindow})[0].url` once when the popup opens. Without the activeTab grant the URL is absent and nothing is highlighted.
+- `lib/accounts.js` `matchesSite()`: compares the hostname with each account's saved website (exact host or subdomain). The URL stays in a popup variable; it is not written to storage, not logged and not sent (the extension makes no network requests).
+- `lib/scan-source.js`: only for a screen-region QR recapture, a SHA-256 fingerprint of the source tab's address, in `storage.session`.
+- Permissions: `activeTab` only; no `tabs`, no `history`, no host permissions.
+
+Disclosure, owner-approved wording:
+1. Store descriptions, all 8 languages (STORE-DESCRIPTIONS-1.1.md), en: "CTA can highlight matching accounts using the address of the active browser tab. Processing takes place locally in your browser."
+2. UI, below "Website (optional)": "Used to highlight matching accounts when visiting this website." PR #72, not merged.
+
+The wording describes reading the active tab's address on demand, not collecting browsing history. The "Web history" row above says the same.
+
+**Release impact of item 2.** The UI hint changes `src/` (`options.html`, 8 `messages.json`). The approved candidate 1.0.90 does not contain it. D-3 and `compare-release` require the final 1.1.0 to be the 1.0.90 source with only the version changed. So:
+- **(a) recommended:** 1.1.0 (AMO listed, Firefox) is built from the approved 1.0.90 source without the hint. PR #72 is merged only after the 1.1.0 release build, and ships in 1.1.1, the first Chrome and Edge submission. AMO has no such rule, so Firefox needs no hint.
+- **(b)** the hint goes into 1.1.0. Then a new candidate RC2 `1.0.91` is needed: a separate signing approval, AMO upload, `verify-signed`, the signed update test and the owner acceptances that touch the options page again.
+- **Not allowed:** merging #72 before the release PR, without RC2, because `compare-release` would then fail.
 
 ## 6. Note for reviewers (Chrome and Edge)
 
