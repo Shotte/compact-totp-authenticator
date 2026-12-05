@@ -16,8 +16,29 @@ Plan context: `PLAN-1.1-RELEASE.md` (A-2, A-3, WP-8, WP-9). Owner checks:
 | P-2 | #59 (languages, docs, this plan) merged | done: `d1c2380`, `main` CI 13/13 green (run 47538682575) |
 | P-3 | Owner decisions D-1 to D-4 | approved by the release coordinator, 2026-12-05 |
 | P-4 | The A-3 PR (step 2) merged | done: #65 → `200fc2c`; `origin/main:src` = candidate tree `8a30e4d` |
-| P-6 | Signing script `scripts/sign-candidate.ps1` (PowerShell 5.1) on `main` | PR #66 |
 | P-5 | AMO API credentials available to the owner only (SIGNING.md §3) | owner |
+| P-6 | Signing script `scripts/sign-candidate.ps1` (PowerShell 5.1) on `main` | done: #66 `73e71e0`, `-WorkTree` default fix #67 `f426dff` |
+
+## 0a. Release gate register (2026-12-05)
+
+Only gates with evidence are marked done. "open" means not run; nothing here is assumed.
+
+| Gate | What | State | Evidence / next step |
+|---|---|---|---|
+| G-CI | `main` CI green | done: `afcc07e` (#67 + #69) 13/13, run 47550904525; `f426dff` 13/13, run 47550897884 | GitHub Actions |
+| G-SRC | Candidate source = `origin/main:src` (`8a30e4d`), 49 files = `SHA256SUMS` (`0e3e86cb…4af5`) | done | RC1.md §5; preflight before signing |
+| G-UPLOAD | AMO received exactly the approved source | done: the upload ZIP `ef2f245c…2a4a` holds the 49 files byte-identical (`verify-signed` 5/6, the only miss is the absent signature) | RC1.md §7 |
+| G-AMO | AMO review of 1.0.90 (version 6814026, unlisted) | **open: Awaiting Review**. Validation 0 errors, 0 warnings. Do not resubmit | owner watches the version page |
+| G-SIGNED | Signed XPI: `verify-signed` 6/6, SHA-256 recorded | **open**: needs the XPI from AMO | PLAN §5a |
+| G-UPDATE | Signed update AMO 1.0.0 → 1.0.90: U-1…U-8 and U-signed | **open** (release-blocking) | PLAN §5a; the `--via-file` mode is validated on 0.9.6 → 1.0.0 |
+| G-B | Desktop QR screen-region capture in Firefox, Chrome and Edge (owner) | **open** | Checklist B, unsigned builds from `main` in throwaway profiles |
+| G-C | Language selection by hand and automatic detection in Chrome and Edge (owner) | **open** | Checklist C |
+| G-E | Desktop update by hand, 1.0.0 → 1.0.90 (owner) | **open**: needs the signed XPI | Checklist E |
+| G-A2 | S24 Ultra G-13 settings retest (owner) | **open**: needs the signed XPI | Checklist A2 |
+| G-D | Android language selection (owner) | **open**: needs the signed XPI | Checklist D |
+| G-L10N | Native-speaker review of fr, es, it, pt-BR, nl and pl; store texts | **open** | TRANSLATION-REVIEW.md |
+| G-CWS | Chrome Web Store account checks and listing finding (site highlighting in the description) | **open**: registration done; email, 2-Step Verification, trader status and publisher name not confirmed | PR #68 (not merged) |
+| G-REL | Release PR, final 1.1.0 packages, `compare-release` | **open**: after WP-9 | PLAN §7–8 |
 
 ## 1. Owner decisions (approved 2026-12-05)
 
