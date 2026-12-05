@@ -128,4 +128,4 @@ combined set.
 | D-3 | **Translation source and review** for the six languages: drafts by Claude plus owner or native review, or external translators. Wording changes after review are expected |
 | D-4 | **R1.9 manual language selection**: keep it in 1.1.0 (WP-5, an own message lookup) or move it to a later version. R1.8 (automatic) works without it |
 | D-5 | R1.4 Brave, Opera and Vivaldi: is the standalone smoke enough for "where compatible", or are the interactive runs required? |
-| D-6 | Chrome Web Store: the developer registration has a one-time fee. Edge Add-ons and AMO are free. Publish to Chrome in 1.1.0 or later? |
+| D-6 | Chrome Web Store: the developer registration has a one-time fee. Edge Add-ons and AMO are free. Publish to Chrome in 1.1.0 or later? **2026-12-05: the owner completed the registration (fee paid, dashboard 0 items, limit 0/2). Publication stays pending the 1.1.0 acceptance and a separate approval (D-4); account checks: `store/CHROMIUM-LISTING.md` §1** |
