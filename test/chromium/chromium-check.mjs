@@ -8,7 +8,7 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { launchChromium, launchWithPretestRecovery, sleep } from "./cdp.mjs";
+import { launchChromium, sleep } from "./cdp.mjs";
 import { environment, gate, diagnostics } from "./report.mjs";
 import { syntheticSecret } from "../helpers/fixtures.mjs";
 
@@ -35,8 +35,7 @@ const notTested = (id, name, why) => record(id, name, "NOT_TESTED", { why });
 const b = spawnSync(process.execPath, [join(root, "scripts/build-targets.mjs"), "chromium"], { encoding: "utf8" });
 if (b.status !== 0) throw new Error(`build failed: ${b.stderr}`);
 
-let br = await launchWithPretestRecovery({ browser: BROWSER, extensionDir: EXT, port: PORT });
-results.pretestRecovery = br.recovery ?? null;
+let br = await launchChromium({ browser: BROWSER, extensionDir: EXT, port: PORT });
 results.browser = br.version;
 let opt;
 const msg = (cmd, args = {}) => opt.ev(`browser.runtime.sendMessage(${JSON.stringify({ cmd, ...args })})`);
@@ -270,6 +269,6 @@ try {
   writeFileSync(join(OUT, `chromium-check-${name}${QUICK ? "-quick" : ""}.json`), JSON.stringify(results, null, 2) + "\n");
   await br.close();
   const count = (v) => results.checks.filter((c) => c.verdict === v).length;
-  console.log(`\n${count("PASS")} PASS, ${count("FAIL") + count("ERROR")} FAIL/ERROR, ${count("NOT_TESTED")} NOT_TESTED; gate ${results.gate.pass ? "PASS" : "FAIL"} (critical not tested: ${results.gate.criticalNotTested.join(", ") || "none"}, missing: ${results.gate.criticalMissing.join(", ") || "none"}); environment: ${results.environment.label}; pretest recovery: ${results.pretestRecovery ? `1 restart after ${results.pretestRecovery.firstError.phase}: ${results.pretestRecovery.firstError.message}` : "none"}`);
+  console.log(`\n${count("PASS")} PASS, ${count("FAIL") + count("ERROR")} FAIL/ERROR, ${count("NOT_TESTED")} NOT_TESTED; gate ${results.gate.pass ? "PASS" : "FAIL"} (critical not tested: ${results.gate.criticalNotTested.join(", ") || "none"}, missing: ${results.gate.criticalMissing.join(", ") || "none"}); environment: ${results.environment.label}`);
   process.exitCode = results.gate.pass ? 0 : 1;
 }

@@ -13,7 +13,7 @@ import { tmpdir } from "node:os";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual as same } from "node:util";
-import { launchChromium, launchWithPretestRecovery, sleep } from "./cdp.mjs";
+import { launchChromium, sleep } from "./cdp.mjs";
 import { environment, gate, diagnostics, pageState, dirListing } from "./report.mjs";
 import { syntheticAccounts, syntheticSecret, exportRoundTripAccounts } from "../helpers/fixtures.mjs";
 import { parseExport, openExport } from "../../src/lib/export.js";
@@ -35,6 +35,8 @@ const results = { startedAt: new Date().toISOString(), environment: environment(
 // #75: a popup the browser closed and the harness reopened during a check is named in that check,
 // because state read afterwards (for example visibility and focus) belongs to the new popup.
 let reopensSeen = 0;
+// Diagnostics only: read the current popup session directly, never through the reopening wrapper.
+const popupState = () => (pop ? pageState({ ev: (e) => br.evaluate(pop.sessionId, e) }) : { error: "no popup" });
 const reopensDuringCheck = () => { const n = (results.popupReopens?.length ?? 0) - reopensSeen; reopensSeen += n; return n; };
 const record = (id, name, pass, details = {}) => { const verdict = pass ? "PASS" : "FAIL"; const reopened = reopensDuringCheck(); if (reopened) details = { ...details, popupReopenedDuringCheck: reopened }; results.checks.push({ id, name, verdict, details }); console.log(`${verdict.padEnd(10)} ${id} ${name}`); if (!pass) console.log("           ", JSON.stringify(details).slice(0, 400)); };
 const notTested = (id, name, why) => { const reopened = reopensDuringCheck(); results.checks.push({ id, name, verdict: "NOT_TESTED", details: { why, ...(reopened ? { popupReopenedDuringCheck: reopened } : {}) } }); console.log(`NOT_TESTED ${id} ${name} (${why})`); };
@@ -165,8 +167,7 @@ const watchdog = setTimeout(() => {
 }, 15 * 60_000);
 watchdog.unref();
 try {
-  br = await launchWithPretestRecovery({ browser: BROWSER, extensionDir: EXT, port: PORT });
-  results.pretestRecovery = br.recovery ?? null;
+  br = await launchChromium({ browser: BROWSER, extensionDir: EXT, port: PORT });
   results.browser = br.version;
   await br.cdp("Browser.setDownloadBehavior", { behavior: "allow", downloadPath: DL, eventsEnabled: true });
   await optionsPage();
@@ -230,7 +231,7 @@ try {
     const announce = await pop.ev(`document.getElementById("announce").textContent`);
     const reset = await waitFor(pop, `!document.querySelector("#list .row").dataset.copied`, 3000);
     // #75: the 1 s reset is a timer; elapsed time, visibility and focus tell throttling from a real delay.
-    record("B3-copy", "click copies (writeText resolved), indicator shown and reset", copied && reset && !!announce, { copied, announce, reset, elapsedMs: Date.now() - t0, page: await pageState(pop),
+    record("B3-copy", "click copies (writeText resolved), indicator shown and reset", copied && reset && !!announce, { copied, announce, reset, elapsedMs: Date.now() - t0, page: await popupState(),
       ...(reset ? {} : { popupEvents: br.events().filter((e) => /popup\.html/.test(e.url ?? "") || e.method === "Target.targetDestroyed" || e.method === "Target.detachedFromTarget").slice(-8) }) });
     // Reading the clipboard back needs a focused document; refocus the popup, at most 3 tries.
     let clip = null, readError = null;
@@ -273,7 +274,7 @@ try {
     await br.cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "light" }] }, pop.sessionId); await sleep(300);
     const autoLight = await bg();
     record("B7-light/dark", "appearance: explicit light and dark themes in the real popup", lum(light) > 200 && lum(dark) < 60, { light, dark });
-    record("B7-auto", "theme auto follows live prefers-color-scheme changes", lum(autoDark) < 60 && lum(autoLight) > 200, { autoDark, autoLight, page: await pageState(pop) });
+    record("B7-auto", "theme auto follows live prefers-color-scheme changes", lum(autoDark) < 60 && lum(autoLight) > 200, { autoDark, autoLight, page: await popupState() });
   }
 
   // B6-2: no secrets in responses, DOM or storage; key never in storage
@@ -766,7 +767,7 @@ try {
     record("C6-3", "after all flows: no synthetic secret or password in storage.local or storage.session", found.length === 0, { found: found.length });
   }
 } catch (e) {
-  results.checks.push({ id: "ERR", name: "harness error", verdict: "ERROR", details: { message: e.message, phase: e.phase ?? null, failedAfterMs: Date.now() - Date.parse(results.startedAt), lastCheck: results.checks.at(-1)?.id ?? null, recovery: e.recovery ?? null } });
+  results.checks.push({ id: "ERR", name: "harness error", verdict: "ERROR", details: { message: e.message, phase: e.phase ?? null, failedAfterMs: Date.now() - Date.parse(results.startedAt), lastCheck: results.checks.at(-1)?.id ?? null } });
   console.log("ERROR", e.message);
 } finally {
   results.finishedAt = new Date().toISOString();
@@ -778,6 +779,6 @@ try {
   await br?.close();
   rmSync(DL, { recursive: true, force: true });
   const count = (v) => results.checks.filter((c) => c.verdict === v).length;
-  console.log(`\n${count("PASS")} PASS, ${count("FAIL") + count("ERROR")} FAIL/ERROR, ${count("NOT_TESTED")} NOT_TESTED, ${count("PLATFORM_DIFFERENCE")} PLATFORM_DIFFERENCE; gate ${results.gate.pass ? "PASS" : "FAIL"} (critical not tested: ${results.gate.criticalNotTested.join(", ") || "none"}, missing: ${results.gate.criticalMissing.join(", ") || "none"}); environment: ${results.environment.label}; pretest recovery: ${results.pretestRecovery ? `1 restart after ${results.pretestRecovery.firstError.phase}: ${results.pretestRecovery.firstError.message}` : "none"}`);
+  console.log(`\n${count("PASS")} PASS, ${count("FAIL") + count("ERROR")} FAIL/ERROR, ${count("NOT_TESTED")} NOT_TESTED, ${count("PLATFORM_DIFFERENCE")} PLATFORM_DIFFERENCE; gate ${results.gate.pass ? "PASS" : "FAIL"} (critical not tested: ${results.gate.criticalNotTested.join(", ") || "none"}, missing: ${results.gate.criticalMissing.join(", ") || "none"}); environment: ${results.environment.label}`);
   process.exitCode = results.gate.pass ? 0 : 1;
 }

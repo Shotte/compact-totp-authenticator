@@ -120,30 +120,3 @@ export async function launchChromium({ browser, extensionDir, profile, port = fa
   }
 }
 
-// Pretest recovery (#75): the FIRST launch of a run, with a fresh profile, may be restarted once
-// when it fails inside launchChromium (browser start, DevTools connection, extension loading).
-// Nothing else is retried: not a relaunch during the tests (same profile), not a check. The
-// original failure is kept in br.recovery and must be reported by the caller.
-export const RECOVERABLE_PHASES = ["spawn", "connect", "load-extension", "ready"];
-export function isPretestLaunchFailure(e, opts) {
-  return !opts.profile && RECOVERABLE_PHASES.includes(e?.phase);
-}
-export async function launchWithPretestRecovery(opts, { launch = launchChromium, wait = sleep, log = console.log } = {}) {
-  try {
-    return await launch(opts);
-  } catch (e) {
-    if (!isPretestLaunchFailure(e, opts)) throw e;
-    const firstError = { message: e.message, phase: e.phase, elapsedMs: e.elapsedMs };
-    log(`RECOVERY   pretest browser start failed (${e.phase}, ${e.elapsedMs} ms): ${e.message}; one restart with a fresh profile`);
-    await wait(3000);
-    try {
-      const br = await launch({ ...opts, profile: undefined });
-      br.recovery = { restarts: 1, firstError };
-      return br;
-    } catch (e2) {
-      e2.message = `${e2.message} (after one pretest restart; first failure: ${firstError.phase}: ${firstError.message})`;
-      e2.recovery = { restarts: 1, firstError, recovered: false };
-      throw e2;
-    }
-  }
-}

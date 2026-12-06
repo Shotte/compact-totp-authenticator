@@ -74,7 +74,6 @@ export async function diagnostics(br, outDir, prefix, { startedAt, downloadDir }
   if (downloadDir) out.downloads = dirListing(downloadDir);
   if (!br) return out;
   out.launch = br.launch ?? null;
-  out.recovery = br.recovery ?? null;
   out.events = (br.events?.() ?? []).map((e) => ({ ...e, url: relative(br, e.url) }));
   let targets = [];
   try { targets = await within(br.targets()); } catch (e) { out.browser = `not answering: ${e.message}`; return out; }
