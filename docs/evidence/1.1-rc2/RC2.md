@@ -126,3 +126,36 @@ Signed update-test matrix after signing (PLAN §5):
 | Signed, `--via-file`, Firefox release (Windows), signature checks on | AMO 1.0.0 `9e966e68…5178` | signed 1.0.91 | U-1…U-8 and U-signed PASS, `signedState` 2 for both |
 | Code path, CI on every `main` push (ESR, unsigned) | `v1.0.0` source | current `src/` | U-1…U-8 PASS (U-signed NOT_TESTED by design) |
 | By hand (owner, checklist E) | AMO 1.0.0 | signed 1.0.91 | E-1…E-5 OK |
+
+## 7. AMO submission of 1.0.91 (2026-12-06)
+
+Signing was approved by the release coordinator on 2026-12-06 (unlisted only). The owner ran
+`sign-candidate.ps1 -Mode Sign -Version 1.0.91` from `C:\Workspace\_cta-rc2`.
+
+| Item | Value (owner report) |
+|---|---|
+| Upload | submitted to AMO, unlisted |
+| AMO version ID | `6815350` |
+| Version page | <https://addons.mozilla.org/en-US/developers/addon/compact-totp-authenticator/versions/6815350> |
+| Outcome | `WebExtError: Approval: timeout exceeded`, exit 1 |
+| Credentials | removed from the environment (`True`) |
+
+**Assessment:**
+- The timeout means web-ext stopped polling. It is **not** a confirmed rejection; RC1 had the same outcome and was approved later.
+- 1.0.91 is now used on AMO. **It must not be uploaded or signed again.** The `signed` directory now exists, so the preflight stops on purpose.
+
+**Local state after the upload** (read-only check, 2026-12-06, nothing deleted or overwritten):
+
+| Path | State |
+|---|---|
+| `dist/signing/1.0.91/SHA256SUMS` | `4117bcb4…ae43`, unchanged |
+| `dist/signing/1.0.91/source/` | 49/49 files match `SHA256SUMS`. web-ext added `.amo-upload-uuid` (02:28), as for RC1; not in `SHA256SUMS` |
+| `dist/signing/1.0.91/signed/` | **empty**. Unlike RC1, web-ext left no unsigned upload ZIP here. So the upload content cannot be compared before AMO approves. `verify-signed` on the signed XPI proves it afterwards: all 49 files byte-identical, no other files |
+| `dist/candidate/1.0.91-chromium.zip` | `8f6cf84f…4cb4a`, unchanged |
+
+**Signed XPI:** pending until AMO approves. Then (PLAN §5b):
+1. The owner downloads the file from the version page into the normal Downloads folder. If AMO
+   rejects the version, change nothing and send the exact reason first.
+2. Claude copies it into `signed\` without overwriting, records the SHA-256, runs
+   `verify-signed` (6/6 required) and the signed update test 1.0.0 → 1.0.91 (U-1…U-8 and
+   U-signed required).
