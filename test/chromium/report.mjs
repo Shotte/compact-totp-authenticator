@@ -46,7 +46,7 @@ export function gate(results, critical) {
 // types and extension-relative URLs, window state, page visibility and focus, browser events
 // (download names and URLs, target lifecycle) and file metadata of the download folder.
 const within = (p, ms = 5000) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(`no answer within ${ms} ms`)), ms))]);
-const relative = (br, url) => (typeof url === "string" ? url.replace(/^chrome-extension:\/\/[^/]+/, "chrome-extension://<cta>") : url);
+const relative = (br, url) => (typeof url === "string" ? url.replace(/chrome-extension:\/\/[^/]+/g, "chrome-extension://<cta>") : url); // also inside blob: URLs
 
 // Visibility and focus of a page, for timing-dependent checks (timers of hidden pages are throttled).
 export async function pageState(page) {
