@@ -259,11 +259,11 @@ try {
 
 
 } catch (e) {
-  record("ERR", "harness error", "ERROR", { message: e.message });
+  record("ERR", "harness error", "ERROR", { message: e.message, phase: e.phase ?? null, failedAfterMs: Date.now() - Date.parse(results.startedAt), lastCheck: results.checks.at(-1)?.id ?? null });
 } finally {
   results.finishedAt = new Date().toISOString();
   results.gate = gate(results, CRITICAL);
-  if (!results.gate.pass) results.diagnostics = await diagnostics(br, OUT, `chromium-check-${Date.now()}`);
+  if (!results.gate.pass) results.diagnostics = await diagnostics(br, OUT, `chromium-check-${Date.now()}`, { startedAt: results.startedAt });
   mkdirSync(OUT, { recursive: true });
   const name = (results.browser ?? "unknown").replace(/[^A-Za-z0-9.]+/g, "-").toLowerCase();
   writeFileSync(join(OUT, `chromium-check-${name}${QUICK ? "-quick" : ""}.json`), JSON.stringify(results, null, 2) + "\n");

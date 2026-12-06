@@ -14,7 +14,7 @@ import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual as same } from "node:util";
 import { launchChromium, sleep } from "./cdp.mjs";
-import { environment, gate, diagnostics } from "./report.mjs";
+import { environment, gate, diagnostics, pageState, dirListing } from "./report.mjs";
 import { syntheticAccounts, syntheticSecret, exportRoundTripAccounts } from "../helpers/fixtures.mjs";
 import { parseExport, openExport } from "../../src/lib/export.js";
 import { deriveKey } from "../../src/lib/kdf.js";
@@ -32,8 +32,14 @@ const PW = "Synthetic-Chromium-Suite-2026", WRONG = "Wrong-Synthetic-Pass-2026",
 const CRITICAL = ["B6-1", "B6-2", "B6-3", "C2-1", "C2-2", "C2-4", "C2-5", "C2-5b", "C2-6", "C2-7-400", "C2-7-1200", "C2-8-350",
   "C3-2", "C3-3", "C4-1", "C4-2", "C4-3", "C4-5", "C4-6", "C4-7", "C4-9", "R-1", "R-3", "C5-1", "C5-2", "C5-3", "C5-4", "C5-5", "C6-3", "B3-copy"];
 const results = { startedAt: new Date().toISOString(), environment: environment(), suite: "chromium-functional", checks: [] };
-const record = (id, name, pass, details = {}) => { const verdict = pass ? "PASS" : "FAIL"; results.checks.push({ id, name, verdict, details }); console.log(`${verdict.padEnd(10)} ${id} ${name}`); if (!pass) console.log("           ", JSON.stringify(details).slice(0, 400)); };
-const notTested = (id, name, why) => { results.checks.push({ id, name, verdict: "NOT_TESTED", details: { why } }); console.log(`NOT_TESTED ${id} ${name} (${why})`); };
+// #75: a popup the browser closed and the harness reopened during a check is named in that check,
+// because state read afterwards (for example visibility and focus) belongs to the new popup.
+let reopensSeen = 0;
+// Diagnostics only: read the current popup session directly, never through the reopening wrapper.
+const popupState = () => (pop ? pageState({ ev: (e) => br.evaluate(pop.sessionId, e) }) : { error: "no popup" });
+const reopensDuringCheck = () => { const n = (results.popupReopens?.length ?? 0) - reopensSeen; reopensSeen += n; return n; };
+const record = (id, name, pass, details = {}) => { const verdict = pass ? "PASS" : "FAIL"; const reopened = reopensDuringCheck(); if (reopened) details = { ...details, popupReopenedDuringCheck: reopened }; results.checks.push({ id, name, verdict, details }); console.log(`${verdict.padEnd(10)} ${id} ${name}`); if (!pass) console.log("           ", JSON.stringify(details).slice(0, 400)); };
+const notTested = (id, name, why) => { const reopened = reopensDuringCheck(); results.checks.push({ id, name, verdict: "NOT_TESTED", details: { why, ...(reopened ? { popupReopenedDuringCheck: reopened } : {}) } }); console.log(`NOT_TESTED ${id} ${name} (${why})`); };
 const platformDiff = (id, name, why) => { results.checks.push({ id, name, verdict: "PLATFORM_DIFFERENCE", details: { why } }); console.log(`PLATFORM   ${id} ${name} (${why})`); };
 
 if (spawnSync(process.execPath, [join(root, "scripts/build-targets.mjs"), "chromium"]).status !== 0) throw new Error("build failed");
@@ -219,11 +225,14 @@ try {
   {
     await pop.ev(`document.querySelector("#list li:first-child").scrollIntoView(), true`);
     const expectedCode = await pop.ev(`document.querySelector("#list li:first-child .code")?.textContent?.replace(/\\s/g, "") ?? null`);
+    const t0 = Date.now();
     await click(pop, "#list li:first-child .row");
     const copied = await waitFor(pop, `document.querySelector("#list .row").dataset.copied === "ok"`, 3000);
     const announce = await pop.ev(`document.getElementById("announce").textContent`);
     const reset = await waitFor(pop, `!document.querySelector("#list .row").dataset.copied`, 3000);
-    record("B3-copy", "click copies (writeText resolved), indicator shown and reset", copied && reset && !!announce, { copied, announce, reset });
+    // #75: the 1 s reset is a timer; elapsed time, visibility and focus tell throttling from a real delay.
+    record("B3-copy", "click copies (writeText resolved), indicator shown and reset", copied && reset && !!announce, { copied, announce, reset, elapsedMs: Date.now() - t0, page: await popupState(),
+      ...(reset ? {} : { popupEvents: br.events().filter((e) => /popup\.html/.test(e.url ?? "") || e.method === "Target.targetDestroyed" || e.method === "Target.detachedFromTarget" || (e.method === "Target.targetCreated" && e.type === "page")).slice(-10) }) });
     // Reading the clipboard back needs a focused document; refocus the popup, at most 3 tries.
     let clip = null, readError = null;
     await br.cdp("Browser.grantPermissions", { origin: `chrome-extension://${br.extensionId}`, permissions: ["clipboardReadWrite"] }).catch(() => {});
@@ -265,7 +274,7 @@ try {
     await br.cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "light" }] }, pop.sessionId); await sleep(300);
     const autoLight = await bg();
     record("B7-light/dark", "appearance: explicit light and dark themes in the real popup", lum(light) > 200 && lum(dark) < 60, { light, dark });
-    record("B7-auto", "theme auto follows live prefers-color-scheme changes", lum(autoDark) < 60 && lum(autoLight) > 200, { autoDark, autoLight });
+    record("B7-auto", "theme auto follows live prefers-color-scheme changes", lum(autoDark) < 60 && lum(autoLight) > 200, { autoDark, autoLight, page: await popupState() });
   }
 
   // B6-2: no secrets in responses, DOM or storage; key never in storage
@@ -338,7 +347,8 @@ try {
     await click(opt, "#exportButton");
     const m2 = await settle(opt);
     await sleep(800);
-    record("C4-2", "export with a wrong master password fails with an error and creates no file", m2?.kind === "error" && downloads().length === 0, { message: m2, files: downloads() });
+    record("C4-2", "export with a wrong master password fails with an error and creates no file", m2?.kind === "error" && downloads().length === 0,
+      { message: m2, files: downloads(), ...(downloads().length ? { fileDetails: dirListing(DL), downloadEvents: br.events().filter((e) => e.method.startsWith("Browser.download")) } : {}) });
   }
 
   // R-1: replace a populated vault from the encrypted backup through the UI (#25 V2)
@@ -757,12 +767,12 @@ try {
     record("C6-3", "after all flows: no synthetic secret or password in storage.local or storage.session", found.length === 0, { found: found.length });
   }
 } catch (e) {
-  results.checks.push({ id: "ERR", name: "harness error", verdict: "ERROR", details: { message: e.message } });
+  results.checks.push({ id: "ERR", name: "harness error", verdict: "ERROR", details: { message: e.message, phase: e.phase ?? null, failedAfterMs: Date.now() - Date.parse(results.startedAt), lastCheck: results.checks.at(-1)?.id ?? null } });
   console.log("ERROR", e.message);
 } finally {
   results.finishedAt = new Date().toISOString();
   results.gate = gate(results, CRITICAL);
-  if (!results.gate.pass) results.diagnostics = await diagnostics(br, OUT, `chromium-suite-${Date.now()}`);
+  if (!results.gate.pass) results.diagnostics = await diagnostics(br, OUT, `chromium-suite-${Date.now()}`, { startedAt: results.startedAt, downloadDir: DL });
   mkdirSync(OUT, { recursive: true });
   const name = (results.browser ?? "unknown").replace(/[^A-Za-z0-9.]+/g, "-").toLowerCase();
   writeFileSync(join(OUT, `chromium-suite-${name}.json`), JSON.stringify(results, null, 2) + "\n");

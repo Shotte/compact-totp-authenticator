@@ -8,15 +8,44 @@ import { join } from "node:path";
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// Browser events kept for failure diagnostics (#75): downloads (to find the source of foreign
+// files such as downloads.htm), target and worker lifecycle. Bounded ring buffer, no payloads.
+const KEPT_EVENTS = new Set(["Browser.downloadWillBegin", "Browser.downloadProgress", "Target.targetCreated", "Target.targetDestroyed",
+  "Target.targetCrashed", "Target.detachedFromTarget", "Inspector.detached", "Inspector.targetCrashed"]);
+function keepEvent(log, t0, { method, params = {} }) {
+  if (!KEPT_EVENTS.has(method)) return;
+  if (method === "Browser.downloadProgress" && params.state === "inProgress") return;
+  const info = params.targetInfo ?? {};
+  log.push({ ms: Date.now() - t0, method, url: params.url ?? info.url, type: info.type, targetId: params.targetId ?? info.targetId,
+    file: params.suggestedFilename, state: params.state, reason: params.reason ?? params.status });
+  if (log.length > 300) log.splice(0, log.length - 300);
+}
+
+// A failed launch says in which phase it failed and after how long (#75), and leaves nothing
+// behind: the browser process is killed and a profile created here is removed.
 export async function launchChromium({ browser, extensionDir, profile, port = false, debugPort = 9361 }) {
+  const t0 = Date.now(), ownProfile = !profile;
   profile ??= mkdtempSync(join(tmpdir(), "cta-chromium-"));
   const args = [`--user-data-dir=${profile}`, "--no-first-run", "--no-default-browser-check",
     ...(port ? [`--remote-debugging-port=${debugPort}`, `--load-extension=${extensionDir}`] : ["--remote-debugging-pipe", "--enable-unsafe-extension-debugging"]),
     "about:blank"];
-  const proc = spawn(browser, args, { stdio: port ? "ignore" : ["ignore", "ignore", "ignore", "pipe", "pipe"] });
+  let phase = "spawn", proc;
+  try {
+    return await start();
+  } catch (e) {
+    e.phase ??= phase;
+    e.elapsedMs ??= Date.now() - t0;
+    try { proc?.kill(); } catch { /* gone */ }
+    if (ownProfile) { await sleep(1000); try { rmSync(profile, { recursive: true, force: true }); } catch { /* lock */ } }
+    throw e;
+  }
+  async function start() {
+  proc = spawn(browser, args, { stdio: port ? "ignore" : ["ignore", "ignore", "ignore", "pipe", "pipe"] });
+  phase = "connect";
   let nextId = 0, buf = "", sendRaw;
-  const pending = new Map();
+  const pending = new Map(), events = [];
   const onMessage = (msg) => {
+    if (msg.id === undefined && msg.method) return keepEvent(events, t0, msg);
     const p = pending.get(msg.id);
     if (!p) return;
     pending.delete(msg.id);
@@ -54,6 +83,7 @@ export async function launchChromium({ browser, extensionDir, profile, port = fa
   });
 
   let extensionId;
+  phase = "load-extension";
   if (port) {
     for (let i = 0; i < 40 && !extensionId; i++) {
       const t = (await cdp("Target.getTargets")).targetInfos.find((x) => x.type === "service_worker" && x.url.startsWith("chrome-extension://"));
@@ -63,7 +93,10 @@ export async function launchChromium({ browser, extensionDir, profile, port = fa
   } else {
     extensionId = (await cdp("Extensions.loadUnpacked", { path: extensionDir })).id;
   }
+  phase = "ready";
   const version = (await cdp("Browser.getVersion")).product;
+  await cdp("Target.setDiscoverTargets", { discover: true }).catch(() => {});
+  const launch = { transport: port ? "port" : "pipe", readyMs: Date.now() - t0 };
 
   async function attach(targetId) { return (await cdp("Target.attachToTarget", { targetId, flatten: true })).sessionId; }
   async function evaluate(sessionId, expression) {
@@ -83,5 +116,7 @@ export async function launchChromium({ browser, extensionDir, profile, port = fa
     await sleep(2000);
     if (!keepProfile) { try { rmSync(profile, { recursive: true, force: true }); } catch { /* lock */ } }
   }
-  return { cdp, extensionId, version, profile, attach, evaluate, openTab, targets, close, proc };
+  return { cdp, extensionId, version, profile, attach, evaluate, openTab, targets, close, proc, launch, events: () => [...events] };
+  }
 }
+

@@ -2,7 +2,10 @@
 // passes; critical NOT_TESTED or missing results fail the run; causes are labelled.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { gate, environment } from "./chromium/report.mjs";
+import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { gate, environment, dirListing, pageState } from "./chromium/report.mjs";
 
 const run = (checks) => ({ checks: checks.map(([id, verdict, details = {}]) => ({ id, verdict, details })) });
 
@@ -31,4 +34,18 @@ test("the execution environment is always labelled", () => {
   const e = environment();
   assert.ok(e.label && (e.kind === "ci" || e.kind === "local"));
   if (e.kind === "local") assert.equal(e.isolated, false);
+});
+
+test("failure diagnostics: download folder metadata without content; page state never throws", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "cta-diag-"));
+  try {
+    writeFileSync(join(dir, "downloads.htm"), "<html>synthetic</html>");
+    const [entry] = dirListing(dir);
+    assert.equal(entry.name, "downloads.htm");
+    assert.equal(entry.size, 22);
+    assert.match(entry.sha256, /^[0-9a-f]{64}$/);
+    assert.ok(!JSON.stringify(entry).includes("synthetic"), "no file content in the report");
+    assert.deepEqual(dirListing(join(dir, "missing"))[0].error, "ENOENT");
+    assert.deepEqual(await pageState({ ev: async () => { throw new Error("target closed"); } }), { error: "target closed" });
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });
