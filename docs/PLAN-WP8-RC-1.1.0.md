@@ -1,7 +1,7 @@
 # WP-8: release candidate CTA 1.1.0 (execution-ready procedure, 2026-12-05)
 
-**Status: candidate RC1 (`1.0.90`) built and re-verified against `main` `200fc2c`; not signed.** Evidence:
-[evidence/1.1-rc/RC1.md](evidence/1.1-rc/RC1.md). Nothing here signs or publishes by itself:
+**Status (2026-12-06): RC1 (`1.0.90`) signed, verified, kept as history. RC2 (`1.0.91`, `main` `bca974b`) built; not signed.** Evidence:
+[RC1.md](evidence/1.1-rc/RC1.md), [RC2.md](evidence/1.1-rc2/RC2.md). Nothing here signs or publishes by itself:
 - Signing (step 4) is a separate owner approval.
 - Each store submission (step 9) is a separate owner approval.
 
@@ -19,27 +19,33 @@ Plan context: `PLAN-1.1-RELEASE.md` (A-2, A-3, WP-8, WP-9). Owner checks:
 | P-5 | AMO API credentials available to the owner only (SIGNING.md §3) | owner |
 | P-6 | Signing script `scripts/sign-candidate.ps1` (PowerShell 5.1) on `main` | done: #66 `73e71e0`, `-WorkTree` default fix #67 `f426dff` |
 
-## 0a. Release gate register (2026-12-06)
+## 0a. Release gate register (2026-12-06, RC2)
 
 Only gates with evidence are marked done. "open" means not run; nothing here is assumed.
 
+**Candidates.** RC1 `1.0.90` is signed, verified and kept unchanged as historical evidence
+(RC1.md). On 2026-12-06 the release coordinator decided that the site-highlighting UI hint (#72)
+is part of 1.1.0. RC1 does not contain it, so **RC2 `1.0.91` is the candidate for 1.1.0**
+(evidence/1.1-rc2/RC2.md).
+
 | Gate | What | State | Evidence / next step |
 |---|---|---|---|
-| G-CI | `main` CI green | done: `afcc07e` (#67 + #69) 13/13, run 47550904525; `f426dff` 13/13, run 47550897884 | GitHub Actions |
-| G-SRC | Candidate source = `origin/main:src` (`8a30e4d`), 49 files = `SHA256SUMS` (`0e3e86cb…4af5`) | done | RC1.md §5; preflight before signing |
-| G-UPLOAD | AMO received exactly the approved source | done: the upload ZIP `ef2f245c…2a4a` holds the 49 files byte-identical (`verify-signed` 5/6, the only miss is the absent signature) | RC1.md §7 |
-| G-AMO | AMO review of 1.0.90 (version 6814026, unlisted) | done: approved (AMO email, automated screening passed). Do not resubmit | RC1.md §8 |
-| G-SIGNED | Signed XPI: `verify-signed` 6/6, SHA-256 recorded | done: 6/6, `7b7f569d…6b61`, 300,947 bytes | RC1.md §8 |
-| G-UPDATE | Signed update AMO 1.0.0 → 1.0.90: U-1…U-8 and U-signed | done: U-1…U-8 and U-signed PASS (Firefox 161.0.1, Windows); U-S3 NOT_TESTED (same shortcut) | RC1.md §8, `update-results-1.0.0-1.0.90-via-file.json` |
-| G-B | Desktop QR screen-region capture in Firefox, Chrome and Edge (owner) | **open** | Checklist B, unsigned builds from `main` in throwaway profiles |
+| G-RC1 | RC1 1.0.90: AMO approved, `verify-signed` 6/6, signed update 1.0.0 → 1.0.90 U-1…U-8 and U-signed PASS | done (historical; not the release reference) | RC1.md §8 |
+| G-DISC | Site-highlighting disclosure in 1.1.0 | done: #72 merged (`bca974b`), store line in 8 languages (#68) | CHROMIUM-LISTING.md §5 |
+| G-CI | `main` CI green on the RC2 source | see RC2.md §4 | GitHub Actions |
+| G-SRC2 | RC2 source = `origin/main:src` (`0c451f8`), 49 files = `SHA256SUMS` (`4117bcb4…ae43`), built twice with equal hashes | done | RC2.md §1–3 |
+| G-SIGN2 | Approval to sign 1.0.91 unlisted | **open** (owner) | §4 |
+| G-AMO2 | AMO version check and unlisted signing of 1.0.91 | **open**: after G-SIGN2 | §4 |
+| G-SIGNED2 | Signed XPI 1.0.91: `verify-signed` 6/6, SHA-256 recorded | **open** | §5 |
+| G-UPDATE2 | Signed update AMO 1.0.0 → 1.0.91: U-1…U-8 and U-signed (release-blocking) | **open** | §5 |
+| G-B | Desktop QR screen-region capture in Firefox, Chrome and Edge (owner) | **open** | Checklist B, unsigned RC2 builds in throwaway profiles |
 | G-C | Language selection by hand and automatic detection in Chrome and Edge (owner) | **open** | Checklist C |
-| G-E | Desktop update by hand, 1.0.0 → 1.0.90 (owner) | **open**: signed XPI ready (RC1.md §8) | Checklist E |
-| G-A2 | S24 Ultra G-13 settings retest (owner) | **open**: signed XPI ready (RC1.md §8) | Checklist A2 |
-| G-D | Android language selection (owner) | **open**: signed XPI ready (RC1.md §8) | Checklist D |
-| G-L10N | Native-speaker review of fr, es, it, pt-BR, nl and pl; store texts | **open** | TRANSLATION-REVIEW.md |
-| G-CWS | Chrome Web Store account checks and site-highlighting disclosure | **open**: registration done; email, 2-Step Verification, trader status and publisher name not confirmed; disclosure wording approved 2026-12-06, store texts in PR #68 and UI hint in a separate PR, neither merged | PR #68 |
-| G-DISC | Site-highlighting UI hint (PR #72) vs. the approved candidate | **decision open**: #72 changes `src/`, so it is not in 1.0.90. Recommended: release 1.1.0 without it and merge #72 after the 1.1.0 release build (1.1.1, first Chrome/Edge submission). The alternative is RC2 `1.0.91` with signing, verification and acceptance again. Never merge #72 before the release PR without RC2 | CHROMIUM-LISTING.md §5 (PR #68) |
-| G-REL | Release PR, final 1.1.0 packages, `compare-release` | **open**: after WP-9 | PLAN §7–8 |
+| G-E | Desktop update by hand, 1.0.0 → 1.0.91 (owner) | **open**: needs the signed 1.0.91 | Checklist E |
+| G-A2 | S24 Ultra G-13 settings retest, including the new hint (owner) | **open**: needs the signed 1.0.91 | Checklist A2 |
+| G-D | Android language selection (owner) | **open**: needs the signed 1.0.91 | Checklist D |
+| G-L10N | Native-speaker review of fr, es, it, pt-BR, nl and pl; store texts; the new hint | **open** | TRANSLATION-REVIEW.md |
+| G-CWS | Chrome Web Store account checks; privacy selections | **open**: email, 2-Step Verification, trader status, publisher name not confirmed; dashboard selections are a proposal (manual_review) | CHROMIUM-LISTING.md |
+| G-REL | Release PR, final 1.1.0 packages, `compare-release` against RC2 | **open**: after WP-9 | §7–8 |
 
 ## 1. Owner decisions (approved 2026-12-05)
 
@@ -72,13 +78,13 @@ Gate: full CI including Android 160 and 162, then the owner's merge approval. Th
 identical before and after a merge commit when `main` has not moved. Step 4 checks this with the
 recorded tree hash.
 
-## 3. Build the candidate (Claude; no credentials, no network) – done for RC1
+## 3. Build the candidate (Claude; no credentials, no network) – done for RC1 (1.0.90, `_cta-rc`) and RC2 (1.0.91, `_cta-rc2`)
 
 From the A-3 commit, in a clean worktree. After the merge, the same `src/` tree from `origin/main`:
 
 ```powershell
 $Repo = "C:\Workspace\compact-totp-authenticator"
-$Wt   = "C:\Workspace\_cta-rc"
+$Wt   = "C:\Workspace\_cta-rc2"
 git -C $Repo fetch origin
 git -C $Repo worktree add --detach $Wt origin/main
 Set-Location $Wt
@@ -86,19 +92,19 @@ git log -1 --oneline
 npm ci --ignore-scripts
 npm test
 node scripts/lint.mjs src
-npm run release:source -- --version 1.0.90 --no-update-url --channel unlisted
-Get-FileHash dist\signing\1.0.90\SHA256SUMS -Algorithm SHA256
+npm run release:source -- --version 1.0.91 --no-update-url --channel unlisted
+Get-FileHash dist\signing\1.0.91\SHA256SUMS -Algorithm SHA256
 node scripts/build-targets.mjs all --zip
 node scripts/check-release.mjs dist/targets/chromium --target chromium
-node scripts/compare-release.mjs dist/targets/firefox dist/signing/1.0.90/source --version 1.0.90
+node scripts/compare-release.mjs dist/targets/firefox dist/signing/1.0.91/source --version 1.0.91
 New-Item -ItemType Directory -Force dist\candidate | Out-Null
-Copy-Item -Recurse -Force dist\targets\chromium dist\candidate\1.0.90-chromium
-Copy-Item -Force dist\targets\chromium.zip dist\candidate\1.0.90-chromium.zip
-Get-FileHash dist\candidate\1.0.90-chromium.zip -Algorithm SHA256
+Copy-Item -Recurse -Force dist\targets\chromium dist\candidate\1.0.91-chromium
+Copy-Item -Force dist\targets\chromium.zip dist\candidate\1.0.91-chromium.zip
+Get-FileHash dist\candidate\1.0.91-chromium.zip -Algorithm SHA256
 ```
 
 Reproducibility: run `release:source` and `build-targets all --zip` twice. The `SHA256SUMS` and
-every ZIP hash must be equal (RC1: equal).
+every ZIP hash must be equal (RC1 and RC2: equal).
 
 ## 4. Sign the candidate unlisted (owner, separate approval)
 
@@ -110,7 +116,7 @@ script.
 |---|---|---|---|
 | `Preflight` (default) | Recorded `SHA256SUMS` hash; all 49 files against it (none extra or missing); `release-source.json` (unlisted, no `update_url`); manifest version, ID, no `update_url`; `origin/main:src` = candidate tree; `check-release`; no `signed` directory yet; version above 1.0.0 and below the reserved 1.1.0 | none | nothing |
 | `CheckAmo` | Preflight, then `amo-versions.mjs` (read-only GET) | asked for | one read request |
-| `Sign` | Preflight, AMO check, the typed confirmation `SIGN 1.0.90 UNLISTED`, then `web-ext sign --channel unlisted` | asked for | the upload for unlisted signing |
+| `Sign` | Preflight, AMO check, the typed confirmation `SIGN 1.0.91 UNLISTED`, then `web-ext sign --channel unlisted` | asked for | the upload for unlisted signing |
 
 Guarantees:
 - `-Channel` accepts only `unlisted`, and there is no listed path.
@@ -120,21 +126,25 @@ Guarantees:
 - Control-flow test: `test/sign-candidate-flow.ps1` (8 cases, Windows PowerShell 5.1: 8/8; evidence/1.1-rc/RC1.md §5).
 
 ```powershell
-Set-Location C:\Workspace\_cta-rc
+Set-Location C:\Workspace\_cta-rc2
 git fetch origin
 git checkout --detach origin/main
-$S = "C:\Workspace\_cta-rc\scripts\sign-candidate.ps1"
-$H = "0e3e86cba544def3538ad02b53c50912359a8b52ae50f08151177d7769ad4af5"   # SHA-256 of the SHA256SUMS file (RC1)
+$S = "C:\Workspace\_cta-rc2\scripts\sign-candidate.ps1"
+$H = "4117bcb475f1cf5556efa7fbc1c56b922dc0a2e1eb5bc7a2ecf9b5724ce7ae43"   # SHA-256 of the SHA256SUMS file (RC2)
 # a) local checks only:
-powershell -NoProfile -ExecutionPolicy Bypass -File $S -Version 1.0.90 -Channel unlisted -ExpectedSumsSha256 $H -WorkTree C:\Workspace\_cta-rc -Mode Preflight
+powershell -NoProfile -ExecutionPolicy Bypass -File $S -Version 1.0.91 -Channel unlisted -ExpectedSumsSha256 $H -WorkTree C:\Workspace\_cta-rc2 -Mode Preflight
 # b) read-only AMO check (asks for issuer and secret, shows nothing):
-powershell -NoProfile -ExecutionPolicy Bypass -File $S -Version 1.0.90 -Channel unlisted -ExpectedSumsSha256 $H -WorkTree C:\Workspace\_cta-rc -Mode CheckAmo
+powershell -NoProfile -ExecutionPolicy Bypass -File $S -Version 1.0.91 -Channel unlisted -ExpectedSumsSha256 $H -WorkTree C:\Workspace\_cta-rc2 -Mode CheckAmo
 # c) ONLY with the signing approval: unlisted signing (asks again and wants the typed confirmation):
-powershell -NoProfile -ExecutionPolicy Bypass -File $S -Version 1.0.90 -Channel unlisted -ExpectedSumsSha256 $H -WorkTree C:\Workspace\_cta-rc -Mode Sign
+powershell -NoProfile -ExecutionPolicy Bypass -File $S -Version 1.0.91 -Channel unlisted -ExpectedSumsSha256 $H -WorkTree C:\Workspace\_cta-rc2 -Mode Sign
 ```
 
-`git checkout` in `_cta-rc` touches no files under `dist/` (ignored), so the candidate stays as it is.
+`git checkout` in `_cta-rc2` touches no files under `dist/` (ignored), so the candidate stays as it is.
 **Never** sign with `--channel listed`: that is a public submission (step 9).
+RC2 runs in its own worktree `C:\Workspace\_cta-rc2`; `C:\Workspace\_cta-rc` keeps RC1 and is not
+touched. The RC1 commands with 1.0.90 are in RC1.md and §5a. AMO's check must answer "free" for
+1.0.91; 1.0.90 is used.
+
 
 ## 5a. RC1 status and a manually downloaded XPI (2026-12-05)
 
@@ -178,28 +188,28 @@ Expected:
 ## 5. Verify the signed candidate (Claude or owner, no credentials)
 
 ```powershell
-Set-Location C:\Workspace\_cta-rc
-$rc  = (Get-Item dist\signing\1.0.90\signed\*.xpi).FullName
-npm run verify:signed -- $rc dist/signing/1.0.90
+Set-Location C:\Workspace\_cta-rc2
+$rc  = (Get-Item dist\signing\1.0.91\signed\*.xpi).FullName
+npm run verify:signed -- $rc dist/signing/1.0.91
 Get-FileHash $rc -Algorithm SHA256
-# Signed update 1.0.0 (AMO listed) -> 1.0.90, throwaway profile, synthetic vault, signature checks on:
+# Signed update 1.0.0 (AMO listed) -> 1.0.91, throwaway profile, synthetic vault, signature checks on:
 $old = "C:\Workspace\compact-totp-authenticator\dist\signing\1.0.0\signed\b6d63835a4834f55a37a-1.0.0.xpi"
 (Get-FileHash $old -Algorithm SHA256).Hash   # must be 9E966E68...5178 = the AMO file of 1.0.0
-$env:RESULTS_DIR = "C:\Workspace\compact-totp-authenticator\docs\evidence\1.1-rc"
+$env:RESULTS_DIR = "C:\Workspace\compact-totp-authenticator\docs\evidence\1.1-rc2"
 node test/browser/update-test.mjs --via-file --old $old --new $rc
 Remove-Item Env:RESULTS_DIR
 ```
 
 Expected:
-- `verify:signed`: all checks OK, ID `{f587432b-b553-483e-b08d-4feac6378113}`, version 1.0.90, no `update_url`.
-- Update test: U-1…U-8 PASS and **U-signed PASS**. This is the release-blocking signed update test (RELEASE.md §5). Evidence file: `update-results-1.0.0-1.0.90-via-file.json`.
+- `verify:signed`: all checks OK, ID `{f587432b-b553-483e-b08d-4feac6378113}`, version 1.0.91, no `update_url`.
+- Update test: U-1…U-8 PASS and **U-signed PASS**. This is the release-blocking signed update test (RELEASE.md §5). Evidence file: `update-results-1.0.0-1.0.91-via-file.json`.
 - The update test opens a visible Firefox with a throwaway profile, about 2 minutes. U-S2 sends real key presses.
 
 The vault stays compatible across the update: U-4 storage byte-identical, U-5 unlock and order, U-6 RFC 6238 codes, U-7 restart, U-8 backup restore. `main` CI also checks the code path from `v1.0.0` on every push: `update-test.mjs --old-ref v1.0.0` on ESR.
 
 ## 6. Acceptance on the candidate (owner, WP-9)
 
-`acceptance/RC-1.1.0-ABNAHME.md` with the signed `1.0.90` XPI and `dist/candidate/1.0.90-chromium`:
+`acceptance/RC-1.1.0-ABNAHME.md` with the signed `1.0.91` XPI and `dist/candidate/1.0.91-chromium`:
 
 | Section | Platform | What |
 |---|---|---|
@@ -212,7 +222,7 @@ The production-ID candidate is never installed into your everyday Firefox profil
 Android. Android: install it from file in the test Firefox app, where Android-Test 1.0.0.5 lives
 (`acceptance/ANDROID-GERAETETEST.md`). 1.0.0.5 has another ID and stays as it is.
 
-**A failure means:** fix it in a PR, then RC2 (`1.0.91`), from step 3.
+**A failure means:** fix it in a PR, then RC3 (`1.0.92`), from step 3.
 
 ## 7. Release PR (Claude, after WP-9 PASS)
 
@@ -228,17 +238,17 @@ Gate: full CI, then the owner's merge approval.
 ## 8. Final packages (Claude) and the check against the candidate
 
 ```powershell
-Set-Location C:\Workspace\_cta-rc
+Set-Location C:\Workspace\_cta-rc2
 git fetch origin
 git checkout --detach origin/main
 git log -1 --oneline
 npm ci --ignore-scripts
 npm test
 npm run release:source -- --version 1.1.0 --no-update-url --channel listed
-node scripts/compare-release.mjs dist/signing/1.0.90/source dist/signing/1.1.0/source --version 1.1.0
+node scripts/compare-release.mjs dist/signing/1.0.91/source dist/signing/1.1.0/source --version 1.1.0
 node scripts/build-targets.mjs all --zip
 node scripts/check-release.mjs dist/targets/chromium --target chromium
-node scripts/compare-release.mjs dist/candidate/1.0.90-chromium dist/targets/chromium --version 1.1.0
+node scripts/compare-release.mjs dist/candidate/1.0.91-chromium dist/targets/chromium --version 1.1.0
 Get-FileHash dist\signing\1.1.0\SHA256SUMS, dist\targets\chromium.zip -Algorithm SHA256
 ```
 
