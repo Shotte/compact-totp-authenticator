@@ -99,6 +99,9 @@
   "fieldUrl": {
     "message": "Website (optional)"
   },
+  "fieldUrlHint": {
+    "message": "Wird verwendet, um passende Konten hervorzuheben, wenn du diese Website besuchst."
+  },
   "advanced": {
     "message": "Erweitert"
   },

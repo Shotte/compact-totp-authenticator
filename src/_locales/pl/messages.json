@@ -99,6 +99,9 @@
   "fieldUrl": {
     "message": "Witryna (opcjonalnie)"
   },
+  "fieldUrlHint": {
+    "message": "Służy do wyróżniania pasujących kont podczas odwiedzania tej witryny."
+  },
   "advanced": {
     "message": "Zaawansowane"
   },

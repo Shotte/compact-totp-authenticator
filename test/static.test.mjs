@@ -179,3 +179,14 @@ test("popup settings button: gear icon, keeps its label, tooltip and button sema
   assert.match(btn[1], /fill-rule="evenodd"/, "gear with a hole");
   assert.equal((btn[1].match(/L/g) ?? []).length, 23, "six teeth: 24 outline points");
 });
+
+test("website field: visible hint on site highlighting, linked to the input, in every locale (Chrome Web Store Limited Use)", () => {
+  const html = readFileSync(join(SRC, "options/options.html"), "utf8");
+  assert.match(html, /<input name="url"[^>]*aria-describedby="urlHint"/);
+  assert.match(html, /<small id="urlHint" class="note" data-i18n="fieldUrlHint"><\/small>/);
+  assert.doesNotMatch(html.match(/<small id="urlHint"[^>]*>/)[0], /hidden/, "always visible");
+  for (const l of readdirSync(join(SRC, "_locales"))) {
+    const m = JSON.parse(readFileSync(join(SRC, "_locales", l, "messages.json"), "utf8")).fieldUrlHint?.message ?? "";
+    assert.ok(m.length > 20 && m.length <= 100, `${l}: fieldUrlHint present and short`);
+  }
+});
