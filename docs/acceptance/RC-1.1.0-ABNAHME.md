@@ -1,4 +1,4 @@
-# CTA 1.1.0 – Abnahme-Checkliste für den Eigentümer (Stand 2026-12-05, Kandidat 1.0.90)
+# CTA 1.1.0 – Abnahme-Checkliste für den Eigentümer (Stand 2026-12-06, Kandidat RC2 1.0.91)
 
 Diese Liste fasst die **manuellen** Prüfungen zusammen, die vor dem Release noch fehlen. Alles
 Automatische läuft in der CI. Nur synthetische Daten verwenden:
@@ -11,50 +11,36 @@ Ergebnis je Zeile: **OK / Fehler / nicht getestet**, bei Fehler ein Bildschirmfo
 | Block | Wann | Was du brauchst |
 |---|---|---|
 | A | **erledigt 2026-12-04:** G-21 PASS, G-13 Popup PASS, G-13 Einstellungen FEHLER | – |
-| A2 | mit dem signierten Kandidaten 1.0.90 | S24 Ultra |
+| A2 | mit dem signierten Kandidaten 1.0.91 | S24 Ultra |
 | B, C | sofort, mit dem Stand von `main` | Windows-PC mit Firefox, Chrome und Edge |
-| D | mit dem signierten Kandidaten 1.0.90 (D.0 entschieden: Weg 1) | S24 Ultra |
-| E, F | nach dem Signieren des Kandidaten 1.0.90 (eigene Freigabe) | Windows-PC, Wegwerfprofil |
+| D | mit dem signierten Kandidaten 1.0.91 (D.0 entschieden: Weg 1) | S24 Ultra |
+| E, F | nach dem Signieren des Kandidaten 1.0.91 (eigene Freigabe) | Windows-PC, Wegwerfprofil |
 
-**Kandidat:** Version `1.0.90`, unlisted signiert auf der Produktions-ID, an niemanden verteilt
+**Kandidat:** RC2, Version `1.0.91`, unlisted auf der Produktions-ID zu signieren (noch nicht signiert), an niemanden verteilt
 (D-1). Er kommt **nie** in dein tägliches Firefox-Profil, weder am PC noch auf Android. Stand und
-Hashes: `docs/evidence/1.1-rc/RC1.md`; Ablauf: `docs/PLAN-WP8-RC-1.1.0.md`.
+Hashes: `docs/evidence/1.1-rc2/RC2.md`. RC1 `1.0.90` ist signiert und geprüft, aber ohne den Hinweis unter „Website (optional)“; er bleibt nur als Nachweis (`docs/evidence/1.1-rc/RC1.md`); Ablauf: `docs/PLAN-WP8-RC-1.1.0.md`.
 
-## 0. Prüfstand vorbereiten (für B und C)
+## 0. Prüfstand (für B und C)
 
-PowerShell, ein frischer Worktree, der dein Arbeitsverzeichnis nicht berührt:
+Der Prüfstand ist der RC2-Worktree `C:\Workspace\_cta-rc2`. Claude hat ihn am 2026-12-06 aus
+`main` `bca974b` gebaut und geprüft (`docs/evidence/1.1-rc2/RC2.md`): `npm test` 346/346,
+die Audits 29/29 und 32/32, Chromium-ZIP `8f6cf84f…4cb4a`. Du musst nichts bauen. Kontrolle,
+falls du willst:
 
 ```powershell
-$Repo = "C:\Workspace\compact-totp-authenticator"
-$Ref  = "origin/main"
-$Wt   = "C:\Workspace\_cta-rc-check"
-git -C $Repo fetch origin
-git -C $Repo worktree add --detach $Wt $Ref
-Set-Location $Wt
-npm ci --ignore-scripts
-npm test
-node scripts/build-targets.mjs all --zip
-node scripts/check-release.mjs
-node scripts/check-release.mjs dist/targets/chromium --target chromium
-Get-FileHash dist\targets\chromium.zip -Algorithm SHA256
+Set-Location C:\Workspace\_cta-rc2
+git log -1 --oneline                                   # bca974b Merge pull request #72 ...
+(Get-FileHash dist\targets\chromium.zip -Algorithm SHA256).Hash   # 8F6CF84F1913B5C8D79CFC781682855015845BC5EA1FEAE893DDCD5ADA04CB4A
 ```
-
-Erwartung:
-- `npm test` ohne Fehler;
-- die Audits melden „29/29 checks OK“ und „32/32 checks OK“.
 
 **QR-Testseite für B.** Lass das folgende Fenster offen und öffne im Browser `http://127.0.0.1:8765/`:
 
 ```powershell
-Set-Location C:\Workspace\_cta-rc-check
+Set-Location C:\Workspace\_cta-rc2
 node -e "require('http').createServer((q,s)=>{s.setHeader('content-type','text/html');s.end('<img src=data:image/png;base64,'+require('fs').readFileSync('docs/acceptance/android-qr-testkarte.png').toString('base64')+' style=width:420px>')}).listen(8765,'127.0.0.1')"
 ```
 
-**Aufräumen am Ende:**
-
-```powershell
-git -C C:\Workspace\compact-totp-authenticator worktree remove --force C:\Workspace\_cta-rc-check
-```
+Den Worktree `_cta-rc2` **nicht** löschen: Er enthält den Kandidaten RC2 für das Signieren.
 
 ## A. Android G-21 und G-13 (signiertes Android-Test 1.0.0.5)
 
@@ -77,10 +63,11 @@ D. Deshalb genügt der vorhandene Build. Die Schritte stehen in `docs/acceptance
 
 **Ursache und Fix:** PR #64 (`docs/evidence/1.1-b3/G13-SETTINGS-REFLOW.md`).
 
-## A2. Wiederholung G-13 Einstellungsseite (mit dem signierten Kandidaten 1.0.90)
+## A2. Wiederholung G-13 Einstellungsseite (mit dem signierten Kandidaten 1.0.91)
 
 Vorbereitung:
-- Den signierten Kandidaten `dist\signing\1.0.90\signed\*.xpi` aus der Datei installieren, wie bei den Test-Builds (`docs/acceptance/ANDROID-GERAETETEST.md`). Und zwar in der Firefox-App, in der bisher Android-Test 1.0.0.5 läuft, **nicht** in deinem täglichen Firefox. Ist diese App dein täglicher Browser, nimm Firefox Nightly. Android-Test 1.0.0.5 bleibt installiert; es hat eine andere ID und einen eigenen Speicher.
+- Den signierten Kandidaten aufs Gerät bringen, **per normaler USB-Dateiübertragung** (kein USB-Debugging nötig): S24 Ultra per USB-Kabel anschließen, am Handy „Dateien übertragen“ wählen, im Windows-Explorer die Datei `C:\Workspace\_cta-rc2\dist\signing\1.0.91\signed\*.xpi` in den Ordner `Galaxy S24 Ultra\Interner Speicher\Download` kopieren und dort in `cta-rc-1.0.91.xpi` umbenennen.
+- In der Firefox-App, in der bisher Android-Test 1.0.0.5 läuft (Beta oder Nightly), **nicht** in deinem täglichen Firefox: Einstellungen → „Erweiterung aus Datei installieren“ → `Download/cta-rc-1.0.91.xpi` → Hinzufügen. Fehlt der Eintrag: Einstellungen → „Über Firefox …“ → fünfmal auf das Logo tippen. Android-Test 1.0.0.5 bleibt installiert; es hat eine andere ID und einen eigenen Speicher. Kontrolle: Menü → Erweiterungen zeigt „Compact TOTP Authenticator“ 1.0.91 und daneben unverändert „(Android-Test)“ 1.0.0.5.
 - Mit erfundenem Testpasswort einrichten und die zwei Konten aus A-1 anlegen.
 - Android → Einstellungen → Anzeige: „Bildschirmzoom“ bzw. „Anzeigegröße“ auf Maximum, „Schriftgröße“ auf Maximum.
 - CTA-Einstellungen öffnen und **nicht** von Hand zoomen.
@@ -93,8 +80,9 @@ Vorbereitung:
 | A2-4 | Darstellung, QR Scanner, Allgemein | Jede Überschrift, Auswahl, Liste und jeder Knopf ganz sichtbar, nirgends seitliches Scrollen |
 | A2-5 | Zwei-Finger-Zoom | Möglich, aber nie nötig |
 | A2-6 | Popup (wie G-13) | weiterhin PASS |
+| A2-7 | 2FA-Einträge → „Konto manuell hinzufügen“ öffnen | Unter „Website (optional)“ steht der Hinweis „Wird verwendet, um passende Konten hervorzuheben …“ vollständig (darf umbrechen), nichts abgeschnitten |
 
-Danach Anzeige- und Schriftgröße zurückstellen. Jede Zeile OK / Fehler mit Bildschirmfoto.
+Danach Anzeige- und Schriftgröße zurückstellen. Nach A2 und D: nur „Compact TOTP Authenticator“ 1.0.91 entfernen (**nicht** „(Android-Test)“) und `Download/cta-rc-1.0.91.xpi` in „Eigene Dateien“ löschen. Jede Zeile OK / Fehler mit Bildschirmfoto.
 
 ## B. Desktop: QR per Bildschirmausschnitt in Firefox, Chrome und Edge
 
@@ -102,12 +90,12 @@ Das ist der Release-Blocker aus ROADMAP R1.1-n: der echte Ablauf über `activeTa
 Host-Berechtigung, die nur der Test-Build hat.
 
 **Was du testest:** unsignierte Entwicklungs-Builds aus `main`, nicht den reservierten Kandidaten
-1.0.90:
+1.0.91:
 - Firefox: `src/` als temporäres Add-on;
 - Chrome und Edge: `dist\targets\chromium`.
 
 Der Inhalt ist derselbe wie beim Kandidaten. Die Chromium-ZIP aus §0 hat denselben SHA-256
-`1bed53fa…4813`. Jeder Browser läuft mit einem **eigenen, leeren Wegwerfprofil**: Dein normales
+`8f6cf84f…4cb4a`. Jeder Browser läuft mit einem **eigenen, leeren Wegwerfprofil**: Dein normales
 Profil und dein echter Tresor bleiben unberührt. Nur das Testpasswort und die Testkarte verwenden.
 
 **Vorher:** §0 ausführen (Prüfstand und QR-Testseite). Das Fenster mit der QR-Testseite bleibt
@@ -124,8 +112,8 @@ New-Item -ItemType Directory -Force "$P\ff","$P\chrome","$P\edge" | Out-Null
 ```
 
 **Erweiterung laden:**
-- **Firefox:** „Temporäres Add-on laden…“ → `C:\Workspace\_cta-rc-check\src\manifest.json`. Danach im Menü „Erweiterungen“ (Puzzle-Symbol) CTA an die Symbolleiste anheften.
-- **Chrome:** oben rechts „Entwicklermodus“ einschalten → „Entpackte Erweiterung laden“ → Ordner `C:\Workspace\_cta-rc-check\dist\targets\chromium`. Danach Puzzle-Symbol → CTA anheften.
+- **Firefox:** „Temporäres Add-on laden…“ → `C:\Workspace\_cta-rc2\src\manifest.json`. Danach im Menü „Erweiterungen“ (Puzzle-Symbol) CTA an die Symbolleiste anheften.
+- **Chrome:** oben rechts „Entwicklermodus“ einschalten → „Entpackte Erweiterung laden“ → Ordner `C:\Workspace\_cta-rc2\dist\targets\chromium`. Danach Puzzle-Symbol → CTA anheften.
 - **Edge:** links „Entwicklermodus“ einschalten → „Entpackt laden“ → derselbe Ordner. Danach CTA in der Symbolleiste anzeigen.
 
 | ID | Schritt (in jedem der drei Browser) | Erwartung |
@@ -137,6 +125,7 @@ New-Item -ItemType Directory -Force "$P\ff","$P\chrome","$P\edge" | Out-Null
 | B-5 | Erneut scannen und während der Auswahl Escape drücken | Abbruch, nichts gespeichert |
 | B-6 | Berechtigungen ansehen: Firefox `about:addons` → CTA → „Berechtigungen“; Chrome/Edge: Erweiterungen → CTA → „Details“ | Nur Speicher, Alarme, aktiver Tab (optional: Leerlauf). **Kein** Zugriff auf Websites |
 | B-7 | Popup auf einer Seite öffnen, deren Adresse zu einem Konto passt: Konto bearbeiten, Website `127.0.0.1` eintragen, Popup auf der Testseite öffnen | Das passende Konto ist hervorgehoben. Das ist die Funktion hinter dem Lesen der Tab-Adresse (Store-Angaben, CHROMIUM-LISTING §5) |
+| B-8 | Einstellungen → 2FA-Einträge → „Konto manuell hinzufügen“ öffnen (und einmal ein Konto bearbeiten) | Unter „Website (optional)“ steht in einer kleinen Zeile „Wird verwendet, um passende Konten hervorzuheben, wenn du diese Website besuchst.“ Das Formular bleibt kompakt; nichts überlappt |
 
 ## C. Sprachwahl und automatische Spracherkennung in Chrome und Edge
 
@@ -177,7 +166,7 @@ Bildschirmfoto / nicht getestet.
 
 ## D. Android: Sprachwahl und Layout
 
-**D.0 – entschieden (2026-12-05):** D läuft mit dem signierten Kandidaten 1.0.90, in derselben
+**D.0 – entschieden (2026-12-05):** D läuft mit dem signierten Kandidaten 1.0.91, in derselben
 Sitzung und App wie A2. Es gibt kein 1.0.0.6.
 
 | ID | Schritt | Erwartung |
@@ -187,11 +176,11 @@ Sitzung und App wie A2. Es gibt kein 1.0.0.6.
 | D-3 | D-1 und D-2 mit „Italiano“, dann mit maximaler Schriftgröße (wie G-13) | Keine waagerechte Scrollleiste, Codes vollständig |
 | D-4 | Zurück auf „Automatisch“ | Wieder die Gerätesprache |
 
-## E. Update 1.0.0 → Kandidat 1.0.90 mit bestehendem Tresor (nach dem Signieren)
+## E. Update 1.0.0 → Kandidat 1.0.91 mit bestehendem Tresor (nach dem Signieren)
 
 **Automatisch:**
 - Die CI prüft auf jedem `main`-Push den Code-Weg `v1.0.0` → aktueller Stand (ESR, unsigniert).
-- Nach dem Signieren läuft der **signierte** Update-Test 1.0.0 → 1.0.90 mit
+- Nach dem Signieren läuft der **signierte** Update-Test 1.0.0 → 1.0.91 mit
   `update-test.mjs --via-file`: Wegwerfprofil, synthetischer Tresor, Signaturprüfung an
   (`docs/PLAN-WP8-RC-1.1.0.md` §5). Er ist laut RELEASE.md §5 Release-blockierend; erwartet wird
   U-signed PASS.
@@ -206,7 +195,7 @@ New-Item -ItemType Directory -Force "$env:TEMP\cta-rc-update" | Out-Null
 | ID | Schritt | Erwartung |
 |---|---|---|
 | E-1 | Zahnrad → „Add-on aus Datei installieren“ → `C:\Workspace\compact-totp-authenticator\dist\signing\1.0.0\signed\b6d63835a4834f55a37a-1.0.0.xpi`. Das ist die AMO-Datei von 1.0.0 (SHA-256 `9e966e68…5178`). Tresor mit 5 synthetischen Konten anlegen, eigene Reihenfolge und ein Design einstellen | 1.0.0 installiert |
-| E-2 | Zahnrad → „Add-on aus Datei installieren“ → die signierte Datei in `C:\Workspace\_cta-rc\dist\signing\1.0.90\signed\` | Update ohne neue Berechtigungsabfrage. Gleiche Erweiterung, Version 1.0.90 |
+| E-2 | Zahnrad → „Add-on aus Datei installieren“ → die signierte Datei in `C:\Workspace\_cta-rc2\dist\signing\1.0.91\signed\` | Update ohne neue Berechtigungsabfrage. Gleiche Erweiterung, Version 1.0.91 |
 | E-3 | Entsperren | Alle 5 Konten, gleiche Reihenfolge, Codes stimmen. Einstellungen erhalten, die Sprache steht auf „Automatisch“ |
 | E-4 | Firefox neu starten (gleicher Befehl wie oben), erneut entsperren | wie E-3 |
 | E-5 | Firefox schließen, dann `Remove-Item -Recurse -Force "$env:TEMP\cta-rc-update"` | Profil gelöscht |
@@ -218,17 +207,17 @@ Android ist 1.1.0 eine Erstinstallation, und die prüfen A2 und D.
 Optional und nur informativ, **vor** A2 in der Test-App:
 - 1.0.0 aus der Datei installieren;
 - einen Tresor mit 2 synthetischen Konten anlegen;
-- den Kandidaten 1.0.90 aus der Datei darüber installieren;
+- den Kandidaten 1.0.91 aus der Datei darüber installieren;
 - E-3 prüfen und dann mit A2 und D auf dieser Installation weitermachen.
 
 1.0.0 war nie für Android freigegeben. Ein Fehler **vor** dem Update ist deshalb kein Befund gegen 1.1.0.
 
-## F. Paket und Integrität des Kandidaten 1.0.90
+## F. Paket und Integrität des Kandidaten 1.0.91
 
-Gebaut und geprüft hat Claude den Kandidaten am 2026-12-05 (`docs/evidence/1.1-rc/RC1.md`):
-- Quelle `7ddd3b8`, `src/`-Tree `8a30e4d`;
-- `SHA256SUMS` `0e3e86cb…4af5`;
-- Chromium-ZIP `1bed53fa…4813`;
+Gebaut und geprüft hat Claude den Kandidaten am 2026-12-06 (`docs/evidence/1.1-rc2/RC2.md`):
+- Quelle `bca974b`, `src/`-Tree `0c451f8`;
+- `SHA256SUMS` `4117bcb4…ae43`;
+- Chromium-ZIP `8f6cf84f…4cb4a`;
 - alle Pakete zweimal gebaut, mit gleichen Hashes.
 
 Signieren ist ein **eigener Schritt mit eigener Freigabe** (`sign-candidate.ps1 -Mode Sign`, Windows PowerShell 5.1). Die vollständigen Befehle stehen in
@@ -238,7 +227,7 @@ Signieren ist ein **eigener Schritt mit eigener Freigabe** (`sign-candidate.ps1 
 |---|---|---|
 | F-1 | `sign-candidate.ps1 -Mode Preflight` (ohne Zugangsdaten): Hash der `SHA256SUMS`, 49 Dateien, Manifest, `src`-Tree = `origin/main`, `check-release` | „PREFLIGHT PASSED“, sonst STOPP |
 | F-2 | `sign-candidate.ps1 -Mode CheckAmo` (fragt Zugangsdaten verdeckt ab, liest nur) | „AMO CHECK PASSED“. Bei „used“ oder „inconclusive“: STOPP |
-| F-3 | `npm run verify:signed` | alle Checks OK, ID `{f587432b-…}`, Version 1.0.90, keine `update_url` |
+| F-3 | `npm run verify:signed` | alle Checks OK, ID `{f587432b-…}`, Version 1.0.91, keine `update_url` |
 | F-4 | Signierter Update-Test `--via-file` | U-1…U-8 und U-signed PASS |
 | F-5 | Danach E-1 bis E-5 mit genau diesem XPI | OK |
 
