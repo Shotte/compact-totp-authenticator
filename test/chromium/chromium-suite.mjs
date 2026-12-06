@@ -232,7 +232,7 @@ try {
     const reset = await waitFor(pop, `!document.querySelector("#list .row").dataset.copied`, 3000);
     // #75: the 1 s reset is a timer; elapsed time, visibility and focus tell throttling from a real delay.
     record("B3-copy", "click copies (writeText resolved), indicator shown and reset", copied && reset && !!announce, { copied, announce, reset, elapsedMs: Date.now() - t0, page: await popupState(),
-      ...(reset ? {} : { popupEvents: br.events().filter((e) => /popup\.html/.test(e.url ?? "") || e.method === "Target.targetDestroyed" || e.method === "Target.detachedFromTarget").slice(-8) }) });
+      ...(reset ? {} : { popupEvents: br.events().filter((e) => /popup\.html/.test(e.url ?? "") || e.method === "Target.targetDestroyed" || e.method === "Target.detachedFromTarget" || (e.method === "Target.targetCreated" && e.type === "page")).slice(-10) }) });
     // Reading the clipboard back needs a focused document; refocus the popup, at most 3 tries.
     let clip = null, readError = null;
     await br.cdp("Browser.grantPermissions", { origin: `chrome-extension://${br.extensionId}`, permissions: ["clipboardReadWrite"] }).catch(() => {});
