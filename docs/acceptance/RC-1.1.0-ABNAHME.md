@@ -12,11 +12,24 @@ Ergebnis je Zeile: **OK / Fehler / nicht getestet**, bei Fehler ein Bildschirmfo
 |---|---|---|
 | A | **erledigt 2026-12-04:** G-21 PASS, G-13 Popup PASS, G-13 Einstellungen FEHLER | – |
 | A2 | mit dem signierten Kandidaten 1.0.91 | S24 Ultra |
-| B, C | sofort, mit dem Stand von `main` | Windows-PC mit Firefox, Chrome und Edge |
+| B, C | sofort, mit den unsignierten RC2-Builds in `C:\Workspace\_cta-rc2` | Windows-PC mit Firefox, Chrome und Edge |
 | D | mit dem signierten Kandidaten 1.0.91 (D.0 entschieden: Weg 1) | S24 Ultra |
-| E, F | nach dem Signieren des Kandidaten 1.0.91 (eigene Freigabe) | Windows-PC, Wegwerfprofil |
+| E, F | nach der AMO-Freigabe von 1.0.91 (Signieren freigegeben und hochgeladen 2026-12-06) | Windows-PC, Wegwerfprofil |
 
-**Kandidat:** RC2, Version `1.0.91`, unlisted auf der Produktions-ID zu signieren (noch nicht signiert), an niemanden verteilt
+**Reihenfolge (ein Durchgang):**
+
+| Schritt | Block | Wann | Dauer (ca.) |
+|---|---|---|---|
+| 1 | §0 QR-Testseite starten, dann **B** (B-1…B-8) in Firefox, Chrome und Edge | sofort | 30 min |
+| 2 | **C-a** (C-1…C-5) in denselben Profilen, dann **C-b** (C-6, C-7) mit `--lang=fr`; danach die Desktop-Profile löschen | sofort | 20 min |
+| 3 | Claude meldet: signiertes 1.0.91 geprüft (`verify-signed` 6/6, Update-Test U-1…U-8 und U-signed PASS) | nach der AMO-Freigabe | – |
+| 4 | **E** (E-1…E-5): Update 1.0.0 → 1.0.91 von Hand im Wegwerfprofil | nach Schritt 3 | 15 min |
+| 5 | XPI per USB-Dateiübertragung aufs S24 Ultra, Installation in der Test-App (A2, Vorbereitung) | nach Schritt 3 | 10 min |
+| 6 | **A2** (A2-1…A2-7) bei maximaler Anzeige- und Schriftgröße, dann **D** (D-1…D-4: Portugiesisch, Italienisch, zurück auf Automatisch); danach aufräumen | nach Schritt 5 | 30 min |
+
+Ergebnisse je Zeile an Claude melden. Lokalisierung (G-L10N) und die Gerätetests bleiben offen, bis du sie ausdrücklich abnimmst.
+
+**Kandidat:** RC2, Version `1.0.91`, unlisted auf der Produktions-ID hochgeladen (AMO-Version 6815350, Prüfung läuft), an niemanden verteilt
 (D-1). Er kommt **nie** in dein tägliches Firefox-Profil, weder am PC noch auf Android. Stand und
 Hashes: `docs/evidence/1.1-rc2/RC2.md`. RC1 `1.0.90` ist signiert und geprüft, aber ohne den Hinweis unter „Website (optional)“; er bleibt nur als Nachweis (`docs/evidence/1.1-rc/RC1.md`); Ablauf: `docs/PLAN-WP8-RC-1.1.0.md`.
 

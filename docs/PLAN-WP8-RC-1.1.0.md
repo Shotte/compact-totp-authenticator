@@ -32,11 +32,11 @@ is part of 1.1.0. RC1 does not contain it, so **RC2 `1.0.91` is the candidate fo
 |---|---|---|---|
 | G-RC1 | RC1 1.0.90: AMO approved, `verify-signed` 6/6, signed update 1.0.0 → 1.0.90 U-1…U-8 and U-signed PASS | done (historical; not the release reference) | RC1.md §8 |
 | G-DISC | Site-highlighting disclosure in 1.1.0 | done: #72 merged (`bca974b`), store line in 8 languages (#68) | CHROMIUM-LISTING.md §5 |
-| G-CI | `main` CI green on the RC2 source | see RC2.md §4 | GitHub Actions |
+| G-CI | `main` CI green on the RC2 source | done: `bca974b` 13/13 (run 47586747413); `9a10949` 13/13 after one rerun (run 47587836507) | RC2.md §4 |
 | G-SRC2 | RC2 source = `origin/main:src` (`0c451f8`), 49 files = `SHA256SUMS` (`4117bcb4…ae43`), built twice with equal hashes | done | RC2.md §1–3 |
-| G-SIGN2 | Approval to sign 1.0.91 unlisted | **open** (owner) | §4 |
-| G-AMO2 | AMO version check and unlisted signing of 1.0.91 | **open**: after G-SIGN2 | §4 |
-| G-SIGNED2 | Signed XPI 1.0.91: `verify-signed` 6/6, SHA-256 recorded | **open** | §5 |
+| G-SIGN2 | Approval to sign 1.0.91 unlisted | done: release coordinator, 2026-12-06 (unlisted only) | – |
+| G-AMO2 | AMO review of 1.0.91 (version 6815350, unlisted) | **open**: uploaded; web-ext approval polling timed out (not a rejection). Do not upload again | RC2.md §7; owner watches the version page |
+| G-SIGNED2 | Signed XPI 1.0.91: `verify-signed` 6/6, SHA-256 recorded | **open**: needs the XPI from AMO | §5b |
 | G-UPDATE2 | Signed update AMO 1.0.0 → 1.0.91: U-1…U-8 and U-signed (release-blocking) | **open** | §5 |
 | G-B | Desktop QR screen-region capture in Firefox, Chrome and Edge (owner) | **open** | Checklist B, unsigned RC2 builds in throwaway profiles |
 | G-C | Language selection by hand and automatic detection in Chrome and Edge (owner) | **open** | Checklist C |
@@ -45,7 +45,7 @@ is part of 1.1.0. RC1 does not contain it, so **RC2 `1.0.91` is the candidate fo
 | G-D | Android language selection (owner) | **open**: needs the signed 1.0.91 | Checklist D |
 | G-L10N | Native-speaker review of fr, es, it, pt-BR, nl and pl; store texts; the new hint | **open** | TRANSLATION-REVIEW.md |
 | G-CWS | Chrome Web Store account checks; privacy selections | **open**: email, 2-Step Verification, trader status, publisher name not confirmed; dashboard selections are a proposal (manual_review) | CHROMIUM-LISTING.md |
-| G-REL | Release PR, final 1.1.0 packages, `compare-release` against RC2 | **open**: after WP-9 | §7–8 |
+| G-REL | Release PR, final 1.1.0 packages, `compare-release` against RC2 | **blocked**: until G-SIGNED2, G-UPDATE2 and the owner acceptances pass. No 1.1.0 build, tag, listed submission or publication before that | §7–9 |
 
 ## 1. Owner decisions (approved 2026-12-05)
 
@@ -184,6 +184,39 @@ Expected:
 - **`verify-signed` 6/6:** all 49 approved files are byte-identical (the manifest is compared as JSON, because signing drops its trailing newline); there are no other files besides the `META-INF` signature files, and those are present; ID `{f587432b-b553-483e-b08d-4feac6378113}`; version 1.0.90; no `update_url`.
 - **Update test:** U-1 through U-8 PASS, and U-signed PASS. Firefox confirms the signature itself: `signedState` ≥ 2 for 1.0.0 and 1.0.90, with signature checks on. Evidence: `docs/evidence/1.1-rc/update-results-1.0.0-1.0.90-via-file.json`.
 - The update test opens a visible Firefox with a throwaway profile for about 2 minutes, never your normal profile.
+
+## 5b. RC2 status and a manually downloaded XPI (2026-12-06)
+
+RC2 was uploaded to AMO as version **6815350**. web-ext stopped with `Approval: timeout exceeded`,
+a polling timeout, not a rejection (RC2.md §7).
+
+- **Do not** run `sign-candidate.ps1 -Mode Sign` again for 1.0.91. The number is used on AMO.
+- `signed\` is empty: web-ext kept no upload ZIP this time.
+
+1. **Owner (browser):** open
+   `https://addons.mozilla.org/en-US/developers/addon/compact-totp-authenticator/versions/6815350`.
+   Once approved, download the file into the normal Downloads folder. If AMO rejects it, change
+   nothing and send the exact reason.
+2. **Claude or owner (Windows PowerShell 5.1; files are only read or copied, nothing is overwritten):**
+
+```powershell
+Set-Location C:\Workspace\_cta-rc2
+$dl = Get-ChildItem "$env:USERPROFILE\Downloads" -Filter "*1.0.91*.xpi" | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+if (-not $dl) { throw "no downloaded 1.0.91 XPI found" }
+$rc = Join-Path "C:\Workspace\_cta-rc2\dist\signing\1.0.91\signed" $dl.Name
+if (Test-Path -LiteralPath $rc) { throw "$rc exists already: compare it instead of overwriting" }
+Copy-Item -LiteralPath $dl.FullName -Destination $rc
+(Get-FileHash -LiteralPath $rc -Algorithm SHA256).Hash
+node scripts/verify-signed.mjs $rc dist/signing/1.0.91
+$old = "C:\Workspace\compact-totp-authenticator\dist\signing\1.0.0\signed\b6d63835a4834f55a37a-1.0.0.xpi"
+if ((Get-FileHash -LiteralPath $old -Algorithm SHA256).Hash -ne "9E966E681BB0B5DF58A4C901DE89D1B5343DA44A3D5DBA72FEF08443A21F5178") { throw "1.0.0 base is not the AMO file" }
+$env:RESULTS_DIR = "C:\Workspace\compact-totp-authenticator\docs\evidence\1.1-rc2"
+try { node test/browser/update-test.mjs --via-file --old $old --new $rc } finally { Remove-Item Env:RESULTS_DIR -ErrorAction SilentlyContinue }
+```
+
+Expected: `verify-signed` 6/6 (49 files byte-identical, only `META-INF` signature files added, ID
+unchanged, version 1.0.91, no `update_url`); update test U-1…U-8 and U-signed PASS with
+`signedState` ≥ 2 for both versions. Evidence: `docs/evidence/1.1-rc2/update-results-1.0.0-1.0.91-via-file.json`.
 
 ## 5. Verify the signed candidate (Claude or owner, no credentials)
 
