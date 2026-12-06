@@ -2506,7 +2506,10 @@ try {
   evidence.layouts = layouts;
 } catch (e) {
   evidence.fatal = e.stack;
+  // #75: when and after which check the run stopped (delivery errors are in evidence.delivery, #31).
+  evidence.fatalContext = { failedAfterMs: Date.now() - Date.parse(evidence.startedAt), lastCheck: results.at(-1)?.id ?? null, results: results.length };
   console.log(e.stack);
+  console.log(`fatal after ${evidence.fatalContext.failedAfterMs} ms, last check ${evidence.fatalContext.lastCheck}`);
 } finally {
   await collectGuard();
   evidence.delivery = { guarded: guardRuns.length > 0, errors: deliveryLog, suspensionsCancelled: guardRuns.flatMap((r) => r.cancels) };

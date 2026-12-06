@@ -7,7 +7,8 @@
 //   critical check fails the run (exit 1), so a required CI job cannot pass on them;
 // - on any gating problem, screenshots of the open extension pages and the target list are kept
 //   next to the results as diagnostic evidence.
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync, readdirSync, statSync, readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { join } from "node:path";
 
 export function environment() {
@@ -40,20 +41,61 @@ export function gate(results, critical) {
     rule: "FAIL, ERROR, or a critical check that is NOT_TESTED or missing fails the run" };
 }
 
-export async function diagnostics(br, outDir, prefix) {
+// Failure diagnostics (#75). Every probe has a short deadline, so a browser that no longer
+// answers cannot stall the report. Nothing from page content or storage is copied: only target
+// types and extension-relative URLs, window state, page visibility and focus, browser events
+// (download names and URLs, target lifecycle) and file metadata of the download folder.
+const within = (p, ms = 5000) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(`no answer within ${ms} ms`)), ms))]);
+const relative = (br, url) => (typeof url === "string" ? url.replace(/^chrome-extension:\/\/[^/]+/, "chrome-extension://<cta>") : url);
+
+// Visibility and focus of a page, for timing-dependent checks (timers of hidden pages are throttled).
+export async function pageState(page) {
+  try { return await within(page.ev(`({ visibilityState: document.visibilityState, hasFocus: document.hasFocus() })`), 3000); }
+  catch (e) { return { error: e.message }; }
+}
+
+// Name, size, mtime and SHA-256 of every file in a folder (never the content).
+export function dirListing(dir) {
+  try {
+    return readdirSync(dir).map((name) => {
+      try {
+        const s = statSync(join(dir, name));
+        let sha256 = null;
+        try { sha256 = createHash("sha256").update(readFileSync(join(dir, name))).digest("hex"); } catch (e) { sha256 = `unreadable: ${e.code ?? e.message}`; }
+        return { name, size: s.size, mtime: s.mtime.toISOString(), sha256 };
+      } catch (e) { return { name, error: e.code ?? e.message }; }
+    });
+  } catch (e) { return [{ error: e.code ?? e.message }]; }
+}
+
+export async function diagnostics(br, outDir, prefix, { startedAt, downloadDir } = {}) {
   const saved = [];
-  if (!br) return { saved, targets: [] };
+  const out = { saved, targets: [], elapsedMs: startedAt ? Date.now() - Date.parse(startedAt) : null };
+  if (downloadDir) out.downloads = dirListing(downloadDir);
+  if (!br) return out;
+  out.launch = br.launch ?? null;
+  out.recovery = br.recovery ?? null;
+  out.events = (br.events?.() ?? []).map((e) => ({ ...e, url: relative(br, e.url) }));
   let targets = [];
-  try { targets = await br.targets(); } catch { return { saved, targets: [] }; }
+  try { targets = await within(br.targets()); } catch (e) { out.browser = `not answering: ${e.message}`; return out; }
+  out.browser = "answering";
   mkdirSync(outDir, { recursive: true });
   for (const t of targets.filter((x) => x.type === "page" && x.url.startsWith(`chrome-extension://${br.extensionId}/`))) {
     try {
-      const sid = await br.attach(t.targetId);
-      const shot = await br.cdp("Page.captureScreenshot", { format: "png" }, sid);
+      const sid = await within(br.attach(t.targetId));
+      const shot = await within(br.cdp("Page.captureScreenshot", { format: "png" }, sid));
       const file = `${prefix}-diag-${saved.length + 1}.png`;
       writeFileSync(join(outDir, file), Buffer.from(shot.data, "base64"));
-      saved.push({ file, url: t.url.replace(/^chrome-extension:\/\/[^/]+/, "") });
+      saved.push({ file, url: relative(br, t.url) });
     } catch { /* page gone */ }
   }
-  return { saved, targets: targets.map((t) => ({ type: t.type, url: t.url.replace(/^chrome-extension:\/\/[^/]+/, "") })) };
+  out.targets = await Promise.all(targets.map(async (t) => {
+    const entry = { type: t.type, url: relative(br, t.url), attached: t.attached };
+    if (t.type === "page") {
+      try { entry.window = (await within(br.cdp("Browser.getWindowForTarget", { targetId: t.targetId }), 3000)).bounds?.windowState; } catch (e) { entry.window = `unknown: ${e.message}`; }
+    }
+    return entry;
+  }));
+  out.extensionWorker = targets.some((t) => t.type === "service_worker" && t.url.startsWith(`chrome-extension://${br.extensionId}/`));
+  return out;
 }

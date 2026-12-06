@@ -13,8 +13,8 @@ import { tmpdir } from "node:os";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual as same } from "node:util";
-import { launchChromium, sleep } from "./cdp.mjs";
-import { environment, gate, diagnostics } from "./report.mjs";
+import { launchChromium, launchWithPretestRecovery, sleep } from "./cdp.mjs";
+import { environment, gate, diagnostics, pageState, dirListing } from "./report.mjs";
 import { syntheticAccounts, syntheticSecret, exportRoundTripAccounts } from "../helpers/fixtures.mjs";
 import { parseExport, openExport } from "../../src/lib/export.js";
 import { deriveKey } from "../../src/lib/kdf.js";
@@ -161,7 +161,8 @@ const watchdog = setTimeout(() => {
 }, 15 * 60_000);
 watchdog.unref();
 try {
-  br = await launchChromium({ browser: BROWSER, extensionDir: EXT, port: PORT });
+  br = await launchWithPretestRecovery({ browser: BROWSER, extensionDir: EXT, port: PORT });
+  results.pretestRecovery = br.recovery ?? null;
   results.browser = br.version;
   await br.cdp("Browser.setDownloadBehavior", { behavior: "allow", downloadPath: DL, eventsEnabled: true });
   await optionsPage();
@@ -219,11 +220,13 @@ try {
   {
     await pop.ev(`document.querySelector("#list li:first-child").scrollIntoView(), true`);
     const expectedCode = await pop.ev(`document.querySelector("#list li:first-child .code")?.textContent?.replace(/\\s/g, "") ?? null`);
+    const t0 = Date.now();
     await click(pop, "#list li:first-child .row");
     const copied = await waitFor(pop, `document.querySelector("#list .row").dataset.copied === "ok"`, 3000);
     const announce = await pop.ev(`document.getElementById("announce").textContent`);
     const reset = await waitFor(pop, `!document.querySelector("#list .row").dataset.copied`, 3000);
-    record("B3-copy", "click copies (writeText resolved), indicator shown and reset", copied && reset && !!announce, { copied, announce, reset });
+    // #75: the 1 s reset is a timer; elapsed time, visibility and focus tell throttling from a real delay.
+    record("B3-copy", "click copies (writeText resolved), indicator shown and reset", copied && reset && !!announce, { copied, announce, reset, elapsedMs: Date.now() - t0, page: await pageState(pop) });
     // Reading the clipboard back needs a focused document; refocus the popup, at most 3 tries.
     let clip = null, readError = null;
     await br.cdp("Browser.grantPermissions", { origin: `chrome-extension://${br.extensionId}`, permissions: ["clipboardReadWrite"] }).catch(() => {});
@@ -265,7 +268,7 @@ try {
     await br.cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "light" }] }, pop.sessionId); await sleep(300);
     const autoLight = await bg();
     record("B7-light/dark", "appearance: explicit light and dark themes in the real popup", lum(light) > 200 && lum(dark) < 60, { light, dark });
-    record("B7-auto", "theme auto follows live prefers-color-scheme changes", lum(autoDark) < 60 && lum(autoLight) > 200, { autoDark, autoLight });
+    record("B7-auto", "theme auto follows live prefers-color-scheme changes", lum(autoDark) < 60 && lum(autoLight) > 200, { autoDark, autoLight, page: await pageState(pop) });
   }
 
   // B6-2: no secrets in responses, DOM or storage; key never in storage
@@ -338,7 +341,8 @@ try {
     await click(opt, "#exportButton");
     const m2 = await settle(opt);
     await sleep(800);
-    record("C4-2", "export with a wrong master password fails with an error and creates no file", m2?.kind === "error" && downloads().length === 0, { message: m2, files: downloads() });
+    record("C4-2", "export with a wrong master password fails with an error and creates no file", m2?.kind === "error" && downloads().length === 0,
+      { message: m2, files: downloads(), ...(downloads().length ? { fileDetails: dirListing(DL), downloadEvents: br.events().filter((e) => e.method.startsWith("Browser.download")) } : {}) });
   }
 
   // R-1: replace a populated vault from the encrypted backup through the UI (#25 V2)
@@ -757,18 +761,18 @@ try {
     record("C6-3", "after all flows: no synthetic secret or password in storage.local or storage.session", found.length === 0, { found: found.length });
   }
 } catch (e) {
-  results.checks.push({ id: "ERR", name: "harness error", verdict: "ERROR", details: { message: e.message } });
+  results.checks.push({ id: "ERR", name: "harness error", verdict: "ERROR", details: { message: e.message, phase: e.phase ?? null, failedAfterMs: Date.now() - Date.parse(results.startedAt), lastCheck: results.checks.at(-1)?.id ?? null } });
   console.log("ERROR", e.message);
 } finally {
   results.finishedAt = new Date().toISOString();
   results.gate = gate(results, CRITICAL);
-  if (!results.gate.pass) results.diagnostics = await diagnostics(br, OUT, `chromium-suite-${Date.now()}`);
+  if (!results.gate.pass) results.diagnostics = await diagnostics(br, OUT, `chromium-suite-${Date.now()}`, { startedAt: results.startedAt, downloadDir: DL });
   mkdirSync(OUT, { recursive: true });
   const name = (results.browser ?? "unknown").replace(/[^A-Za-z0-9.]+/g, "-").toLowerCase();
   writeFileSync(join(OUT, `chromium-suite-${name}.json`), JSON.stringify(results, null, 2) + "\n");
   await br?.close();
   rmSync(DL, { recursive: true, force: true });
   const count = (v) => results.checks.filter((c) => c.verdict === v).length;
-  console.log(`\n${count("PASS")} PASS, ${count("FAIL") + count("ERROR")} FAIL/ERROR, ${count("NOT_TESTED")} NOT_TESTED, ${count("PLATFORM_DIFFERENCE")} PLATFORM_DIFFERENCE; gate ${results.gate.pass ? "PASS" : "FAIL"} (critical not tested: ${results.gate.criticalNotTested.join(", ") || "none"}, missing: ${results.gate.criticalMissing.join(", ") || "none"}); environment: ${results.environment.label}`);
+  console.log(`\n${count("PASS")} PASS, ${count("FAIL") + count("ERROR")} FAIL/ERROR, ${count("NOT_TESTED")} NOT_TESTED, ${count("PLATFORM_DIFFERENCE")} PLATFORM_DIFFERENCE; gate ${results.gate.pass ? "PASS" : "FAIL"} (critical not tested: ${results.gate.criticalNotTested.join(", ") || "none"}, missing: ${results.gate.criticalMissing.join(", ") || "none"}); environment: ${results.environment.label}; pretest recovery: ${results.pretestRecovery ? `1 restart after ${results.pretestRecovery.firstError.phase}: ${results.pretestRecovery.firstError.message}` : "none"}`);
   process.exitCode = results.gate.pass ? 0 : 1;
 }
