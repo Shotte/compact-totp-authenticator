@@ -152,3 +152,66 @@ The owner ran `sign-candidate.ps1 -Mode Sign`, PowerShell 5.1, with an explicit 
 - Classification: **the unsigned upload package**. It is not a signed XPI.
 
 **Signed XPI:** pending, until AMO finishes the review. The owner then downloads it from the version page (PLAN §5a).
+
+## 8. Signed XPI and signed update test (2026-12-06)
+
+**AMO result** (owner, official AMO email and Developer Hub): version 1.0.90, AMO version ID
+6814026, Self / unlisted, automated screening passed, approved. The owner downloaded the signed
+XPI from the version page into `dist/signing/1.0.90/signed/` (PLAN §5a). Nothing was uploaded or
+signed again.
+
+**Inventory of `dist/signing/1.0.90/signed/`:**
+
+| File | Bytes | SHA-256 | Entries | Classification |
+|---|---|---|---|---|
+| `compact_totp_authenticator-1.0.90.xpi` | 300,947 | `7b7f569d7e0b316e536aa5fb2b9e2d2303f979adc02b492d04a3a708e9836b61` | 54: the 49 prepared files + `META-INF/cose.manifest`, `cose.sig`, `manifest.mf`, `mozilla.sf`, `mozilla.rsa` | **signed XPI** (new, the only one) |
+| `compact_totp_authenticator-1.0.90.zip` | 278,055 | `ef2f245ce7e9ccc67b74bb9bae8db5ad6d24643491b35a0c740c6178a7ce2a4a` | 49, no `META-INF/` | unsigned upload package (§7), unchanged |
+
+**Source list:** `source/` checked against `SHA256SUMS` (`sha256sum -c`): 49/49 OK; the list
+itself is still `0e3e86cb…4af5`.
+
+**`node scripts/verify-signed.mjs <xpi> dist/signing/1.0.90`** (from `C:\Workspace\_cta-rc`), exit 0:
+
+```text
+OK    every prepared file present and byte-identical
+OK    no extra files besides the AMO signature
+OK    AMO signature files present (META-INF/mozilla.rsa, META-INF/cose.sig)
+OK    extension ID unchanged – {f587432b-b553-483e-b08d-4feac6378113}
+OK    version 1.0.90 – 1.0.90
+OK    update_url as prepared – absent
+
+6/6 checks OK
+SHA-256 7b7f569d7e0b316e536aa5fb2b9e2d2303f979adc02b492d04a3a708e9836b61
+source commit 7ddd3b889a4960ea2a7873da5a8f3658812f9513, purpose: release candidate (AMO unlisted, distributed to nobody)
+```
+
+**Signed update test AMO 1.0.0 → 1.0.90**
+
+Command (from `main` at `b44c493`, visible Firefox release 161.0.1 on Windows, throwaway profile,
+synthetic accounts, signature checks on):
+
+```text
+RESULTS_DIR=docs/evidence/1.1-rc node test/browser/update-test.mjs --via-file \
+  --old dist/signing/1.0.0/signed/b6d63835a4834f55a37a-1.0.0.xpi \
+  --new C:/Workspace/_cta-rc/dist/signing/1.0.90/signed/compact_totp_authenticator-1.0.90.xpi
+```
+
+Base: the AMO-signed 1.0.0, SHA-256 `9e966e68…5178` (checked before the run). Evidence:
+[update-results-1.0.0-1.0.90-via-file.json](update-results-1.0.0-1.0.90-via-file.json). Firefox
+reports `signedState` 2 (signed) for both versions.
+
+| ID | Result |
+|---|---|
+| U-1 | PASS: 1.0.0 installed permanently, signed, active |
+| U-2 | PASS: 1.0.90 installed from the file over 1.0.0 by AddonManager |
+| U-3 | PASS: extension ID and moz-extension UUID unchanged, still permanent |
+| U-4 | PASS: `storage.local` byte-identical (encrypted vault, backup, settings) |
+| U-5 | PASS: wrong password refused, master password unlocks; accounts, order and revision unchanged |
+| U-6 | PASS: TOTP codes equal RFC 6238 codes computed outside Firefox |
+| U-7 | PASS: after a browser restart still installed and active, locked, no key in `storage.session`, unlock works |
+| U-8 | PASS: replace from an encrypted backup on the updated install, previous vault kept and restorable |
+| U-signed | PASS: signed update with signature checks on, U-1…U-7 all PASS |
+| U-S1 / U-S2 | PASS: Ctrl+Shift+2 kept across update and restart; real key event opens the popup |
+| U-S3 | NOT_TESTED: old and new default shortcut are the same in this run (expected) |
+
+Summary: 11/12 passed, 1 not tested, 0 failed.
