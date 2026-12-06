@@ -23,7 +23,7 @@ Requirements were checked against developer.chrome.com/docs/webstore on 2026-12-
 | A-7 | Verified publisher / official URL (optional) | not set | Optional. It needs a site verified in Google Search Console (§3) |
 | B-1 | Package `chromium.zip` 1.1.0 | the RC build exists (`1bed53fa…`, version 1.0.0); final after WP-8 step 8 | – |
 | B-2 | Store texts (summary ≤ 132 characters, description) in 8 languages | drafts in `STORE-DESCRIPTIONS-1.1.md`. fr, es, it, pt-BR, nl and pl are machine-drafted and need a native-speaker review | review |
-| B-3 | Single purpose, permission justifications, data-use disclosure | prepared (§4, §5). Site-highlighting disclosure: wording approved 2026-12-06; store line added in all 8 languages, UI hint in PR #72 (not merged) | approve PR #72 and decide its release (§5) |
+| B-3 | Single purpose, permission justifications, data-use disclosure | prepared (§4, §5). Site-highlighting disclosure: wording approved 2026-12-06; store line added in all 8 languages, UI hint in PR #72 (not merged) | UI hint in 1.1.0 via RC2 (decision 2026-12-06); verify the dashboard selections (§5, manual_review) |
 | B-4 | Privacy policy URL | `docs/PRIVACY.md` on `main`. It still says "draft, 2026-12-04" and must be final before submission | release PR (WP-8 step 7) |
 | B-5 | Store icon 128×128 PNG | exists: `platforms/chromium/icons/icon-128.png` (also in the package) | – |
 | B-6 | Screenshots, 1–5, 1280×800 (preferred) or 640×400 | **missing**. The AMO images show Firefox and must not be used | Claude: generate from the Chromium 1.1.0 build with synthetic accounts |
@@ -81,25 +81,37 @@ permission. It is still disclosed in §5 and in PRIVACY.md.
 
 ## 5. Privacy tab: data usage
 
-- **Disclosure applies to local processing too.** Chrome's User Data FAQ (checked 2026-12-05): extensions must disclose how they handle user data, "even when data is processed or stored locally on a user's device and is not transmitted". So every type below is ticked, with the local-only processing explained.
-- **Data types to tick:**
+**Status: proposal. The final selections in the dashboard are pending the owner's verification**
+against the dashboard's own field texts, which Google does not publish on the policy pages.
 
-| Data type | What CTA handles | Where | Kept? |
-|---|---|---|---|
-| Authentication information | TOTP secrets, the master password | on the device | secrets encrypted in `storage.local`; the password never |
-| Website content | the visible-tab image during a screen-region QR scan; camera or file images during a QR scan | on the device | no: decoded, then discarded |
-| Web history | only the active tab's address, read when the user opens the popup, to highlight matching accounts. No list of visited pages, no titles, no visit times | on the device | no: the host is compared in memory and dropped when the popup closes. Separately, a screen-region QR recapture keeps a SHA-256 fingerprint of the address (not the address) in `storage.session` for the browser session (PRIVACY.md) |
+Terms, kept apart below:
+- **local processing**: data used inside the extension on the device;
+- **collection**: data taken off the device by the developer;
+- **transmission**: data sent over a network to anyone;
+- **sharing**: data passed to third parties.
 
-- **Collected or transmitted off the device:** none. The extension makes no network requests.
-- **Certifications** (all three are true and stated in PRIVACY.md):
-  - no sale or transfer to third parties;
-  - no use for purposes unrelated to the single purpose;
-  - no use for creditworthiness or lending.
-- **Limited Use:** PRIVACY.md contains the Chrome Web Store User Data Policy statement.
+The User Data FAQ (checked 2026-12-06) calls all of these "handling" ("collecting, transmitting,
+using, or sharing user data"). It requires disclosure "even when data is processed or stored
+locally on a user's device and is not transmitted to external servers or third parties".
 
-AMO's `required: ["none"]` declares that nothing is **collected** (transmitted). Chrome's form
-also asks about local **handling**. Both answers describe the same behaviour and do not
-contradict each other.
+| Data (FAQ term) | What CTA does with it | Local processing | Collection | Transmission | Sharing |
+|---|---|---|---|---|---|
+| Authentication information | TOTP secrets: stored encrypted in `storage.local`. Master password: used to derive the key, never stored | yes | no | no | no |
+| Website content and resources | the visible-tab image during a screen-region QR scan; camera or file images during a QR scan: decoded, then discarded | yes | no | no | no |
+| Web browsing activity | only the active tab's address, read when the user opens the popup, to highlight matching accounts. The host is compared in memory and dropped when the popup closes. No list of visited pages, no titles, no visit times. A screen-region QR recapture keeps a SHA-256 fingerprint of the source tab's address (not the address) in `storage.session` until the browser closes | yes | no | no | no |
+
+Proposed dashboard answers (**manual_review**: the owner checks each label and tooltip before ticking):
+- Data types: "Authentication information", "Website content", "Web history". The mapping of the
+  FAQ terms to these labels is an assumption until checked. "Web history" must not be read as
+  collecting the browsing history; the description says what is used.
+- Certifications (true, and stated in PRIVACY.md): no sale or transfer to third parties; no use
+  for purposes unrelated to the single purpose; no use for creditworthiness or lending.
+- Limited Use: PRIVACY.md contains the Chrome Web Store User Data Policy statement.
+
+Facts that do not depend on the dashboard: the extension makes no network requests (no host
+permissions, no remote code; `check-release` audits this). AMO's `required: ["none"]` declares
+that nothing is collected or transmitted. Chrome's form also asks about local handling. Both
+describe the same behaviour.
 
 **Site highlighting: disclosure (finding 2026-12-05, owner decision 2026-12-06).**
 
@@ -120,10 +132,9 @@ Disclosure, owner-approved wording:
 
 The wording describes reading the active tab's address on demand, not collecting browsing history. The "Web history" row above says the same.
 
-**Release impact of item 2.** The UI hint changes `src/` (`options.html`, 8 `messages.json`). The approved candidate 1.0.90 does not contain it. D-3 and `compare-release` require the final 1.1.0 to be the 1.0.90 source with only the version changed. So:
-- **(a) recommended:** 1.1.0 (AMO listed, Firefox) is built from the approved 1.0.90 source without the hint. PR #72 is merged only after the 1.1.0 release build, and ships in 1.1.1, the first Chrome and Edge submission. AMO has no such rule, so Firefox needs no hint.
-- **(b)** the hint goes into 1.1.0. Then a new candidate RC2 `1.0.91` is needed: a separate signing approval, AMO upload, `verify-signed`, the signed update test and the owner acceptances that touch the options page again.
-- **Not allowed:** merging #72 before the release PR, without RC2, because `compare-release` would then fail.
+**Release decision (release coordinator, 2026-12-06):** the UI hint (PR #72) is part of 1.1.0, for
+all browsers. The approved candidate 1.0.90 (RC1) does not contain it, so 1.1.0 is built from a
+new candidate, RC2 `1.0.91` (PLAN-WP8-RC-1.1.0.md). RC1 stays as verified historical evidence.
 
 ## 6. Note for reviewers (Chrome and Edge)
 
