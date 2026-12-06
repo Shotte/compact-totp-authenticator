@@ -32,8 +32,12 @@ const PW = "Synthetic-Chromium-Suite-2026", WRONG = "Wrong-Synthetic-Pass-2026",
 const CRITICAL = ["B6-1", "B6-2", "B6-3", "C2-1", "C2-2", "C2-4", "C2-5", "C2-5b", "C2-6", "C2-7-400", "C2-7-1200", "C2-8-350",
   "C3-2", "C3-3", "C4-1", "C4-2", "C4-3", "C4-5", "C4-6", "C4-7", "C4-9", "R-1", "R-3", "C5-1", "C5-2", "C5-3", "C5-4", "C5-5", "C6-3", "B3-copy"];
 const results = { startedAt: new Date().toISOString(), environment: environment(), suite: "chromium-functional", checks: [] };
-const record = (id, name, pass, details = {}) => { const verdict = pass ? "PASS" : "FAIL"; results.checks.push({ id, name, verdict, details }); console.log(`${verdict.padEnd(10)} ${id} ${name}`); if (!pass) console.log("           ", JSON.stringify(details).slice(0, 400)); };
-const notTested = (id, name, why) => { results.checks.push({ id, name, verdict: "NOT_TESTED", details: { why } }); console.log(`NOT_TESTED ${id} ${name} (${why})`); };
+// #75: a popup the browser closed and the harness reopened during a check is named in that check,
+// because state read afterwards (for example visibility and focus) belongs to the new popup.
+let reopensSeen = 0;
+const reopensDuringCheck = () => { const n = (results.popupReopens?.length ?? 0) - reopensSeen; reopensSeen += n; return n; };
+const record = (id, name, pass, details = {}) => { const verdict = pass ? "PASS" : "FAIL"; const reopened = reopensDuringCheck(); if (reopened) details = { ...details, popupReopenedDuringCheck: reopened }; results.checks.push({ id, name, verdict, details }); console.log(`${verdict.padEnd(10)} ${id} ${name}`); if (!pass) console.log("           ", JSON.stringify(details).slice(0, 400)); };
+const notTested = (id, name, why) => { const reopened = reopensDuringCheck(); results.checks.push({ id, name, verdict: "NOT_TESTED", details: { why, ...(reopened ? { popupReopenedDuringCheck: reopened } : {}) } }); console.log(`NOT_TESTED ${id} ${name} (${why})`); };
 const platformDiff = (id, name, why) => { results.checks.push({ id, name, verdict: "PLATFORM_DIFFERENCE", details: { why } }); console.log(`PLATFORM   ${id} ${name} (${why})`); };
 
 if (spawnSync(process.execPath, [join(root, "scripts/build-targets.mjs"), "chromium"]).status !== 0) throw new Error("build failed");
