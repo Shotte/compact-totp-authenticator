@@ -761,7 +761,7 @@ try {
     record("C6-3", "after all flows: no synthetic secret or password in storage.local or storage.session", found.length === 0, { found: found.length });
   }
 } catch (e) {
-  results.checks.push({ id: "ERR", name: "harness error", verdict: "ERROR", details: { message: e.message, phase: e.phase ?? null, failedAfterMs: Date.now() - Date.parse(results.startedAt), lastCheck: results.checks.at(-1)?.id ?? null } });
+  results.checks.push({ id: "ERR", name: "harness error", verdict: "ERROR", details: { message: e.message, phase: e.phase ?? null, failedAfterMs: Date.now() - Date.parse(results.startedAt), lastCheck: results.checks.at(-1)?.id ?? null, recovery: e.recovery ?? null } });
   console.log("ERROR", e.message);
 } finally {
   results.finishedAt = new Date().toISOString();
