@@ -87,7 +87,8 @@ machine-translated, see G-L10N):
 | `test/sign-candidate-flow.ps1 -Version 1.0.91` (PowerShell 5.1.22621) | 8/8; case A: AMO answers HTTP 401 to synthetic credentials (inconclusive → STOP); no `signed` directory was created | local |
 | Locale layout, 8 languages × 21 views (Firefox 161.0.1, Windows), same `src/` content as PR #72 | 0 findings beyond German; the set of findings is identical to the committed baseline (272 = 272) | PR #72 |
 | Full CI matrix on PR #72 (same `src/` tree), including Firefox for Android (emulator) | all green | PR #72 checks |
-| `main` CI on `bca974b` and after #68 | see the report of 2026-12-06 | GitHub Actions |
+| `main` CI on `bca974b` (RC2 source commit) | 13/13 green | run 47586747413 |
+| `main` CI on `9a10949` (merge of #68, documentation only, same `src` tree) | 13/13 green after one rerun: the first attempt of `chromium (windows-latest, chrome)` failed C4-2 because a foreign `downloads.htm` appeared in the test download folder. CTA refused the export with the expected error, and no `cta-export-*.json` file was written. Rerun green | run 47587836507 |
 
 Not yet run (needs the signed 1.0.91): `verify-signed`, the signed update test 1.0.0 → 1.0.91, the
 owner acceptances A2, D and E. Also open: B and C (unsigned builds, can run now).
