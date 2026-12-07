@@ -1,6 +1,6 @@
 # RC2: release candidate 1.0.91 for CTA 1.1.0 (2026-12-06)
 
-**State: built and checked; NOT signed, NOT uploaded, NOT published.** Procedure:
+**State (2026-12-07): signed by AMO (unlisted), `verify-signed` 6/6, signed update test passed; NOT published.** Procedure:
 [PLAN-WP8-RC-1.1.0.md](../../PLAN-WP8-RC-1.1.0.md) §3–§8.
 
 **Why RC2.** RC1 `1.0.90` passed all checks (signed, `verify-signed` 6/6, signed update test;
@@ -159,3 +159,56 @@ Signing was approved by the release coordinator on 2026-12-06 (unlisted only). T
 2. Claude copies it into `signed\` without overwriting, records the SHA-256, runs
    `verify-signed` (6/6 required) and the signed update test 1.0.0 → 1.0.91 (U-1…U-8 and
    U-signed required).
+
+## 8. Signed XPI and signed update test (2026-12-07)
+
+**AMO result** (owner, official AMO email): version 1.0.91, AMO version ID 6815350, Self / unlisted,
+automatic validation passed, tentatively approved. Public 1.0.0 unchanged. The owner downloaded
+the signed file and placed it in `dist/signing/1.0.91/signed/` (the folder was empty before; nothing
+was overwritten). Nothing was uploaded or signed again.
+
+| File | Bytes | SHA-256 | Entries |
+|---|---|---|---|
+| `compact_totp_authenticator-1.0.91.xpi` | 301,314 | `1e139461fccc68322a7bb878c630e36d4d680dffcd081aad9c5a17b33b946b85` | 54: the 49 prepared files + `META-INF/cose.manifest`, `cose.sig`, `manifest.mf`, `mozilla.sf`, `mozilla.rsa` |
+
+Source list: `source/` against `SHA256SUMS` (`4117bcb4…ae43`): 49/49 OK. `origin/main:src` is still `0c451f8`.
+
+**`node scripts/verify-signed.mjs <xpi> dist/signing/1.0.91`** (from `C:\Workspace\_cta-rc2`), exit 0:
+
+```text
+OK    every prepared file present and byte-identical
+OK    no extra files besides the AMO signature
+OK    AMO signature files present (META-INF/mozilla.rsa, META-INF/cose.sig)
+OK    extension ID unchanged – {f587432b-b553-483e-b08d-4feac6378113}
+OK    version 1.0.91 – 1.0.91
+OK    update_url as prepared – absent
+
+6/6 checks OK
+SHA-256 1e139461fccc68322a7bb878c630e36d4d680dffcd081aad9c5a17b33b946b85
+source commit bca974b32ffda660e49f54b42e99b30489b7fdab, purpose: release candidate (AMO unlisted, distributed to nobody)
+```
+
+This also proves the upload content: AMO signed exactly the 49 approved files (§7 noted that no
+local upload ZIP was kept).
+
+**Signed update test AMO 1.0.0 → 1.0.91** (`main` `67789b5`, Git Bash, visible Firefox release
+161.0.1 on Windows, throwaway profile, synthetic accounts, signature checks on). Base: AMO 1.0.0,
+SHA-256 `9e966e68…5178`, checked before the run. Evidence:
+[update-results-1.0.0-1.0.91-via-file.json](update-results-1.0.0-1.0.91-via-file.json). Firefox reports
+`signedState` 2 (signed) for both versions.
+
+| ID | Result |
+|---|---|
+| U-1 | PASS: 1.0.0 installed permanently, signed, active |
+| U-2 | PASS: 1.0.91 installed from the file over 1.0.0 by AddonManager |
+| U-3 | PASS: extension ID and moz-extension UUID unchanged, still permanent |
+| U-4 | PASS: `storage.local` byte-identical (encrypted vault, backup, settings) |
+| U-5 | PASS: wrong password refused, master password unlocks; accounts, order and revision unchanged |
+| U-6 | PASS: TOTP codes equal RFC 6238 codes computed outside Firefox |
+| U-7 | PASS: after a browser restart still installed and active, locked, no key in `storage.session`, unlock works |
+| U-8 | PASS: replace from an encrypted backup on the updated install, previous vault kept and restorable |
+| U-signed | PASS: signed update with signature checks on, U-1…U-7 all PASS |
+| U-S1 / U-S2 | PASS: Ctrl+Shift+2 kept across update and restart; real key event opens the popup |
+| U-S3 | NOT_TESTED: old and new default shortcut are the same (expected) |
+
+Summary: 11/12 passed, 1 not tested, 0 failed.

@@ -1,6 +1,6 @@
 # WP-8: release candidate CTA 1.1.0 (execution-ready procedure, 2026-12-05)
 
-**Status (2026-12-06): RC1 (`1.0.90`) signed, verified, kept as history. RC2 (`1.0.91`, `main` `bca974b`) built; not signed.** Evidence:
+**Status (2026-12-07): RC1 (`1.0.90`) signed, verified, kept as history. RC2 (`1.0.91`, `main` `bca974b`) signed by AMO, `verify-signed` 6/6, signed update test passed; owner acceptances open.** Evidence:
 [RC1.md](evidence/1.1-rc/RC1.md), [RC2.md](evidence/1.1-rc2/RC2.md). Nothing here signs or publishes by itself:
 - Signing (step 4) is a separate owner approval.
 - Each store submission (step 9) is a separate owner approval.
@@ -19,7 +19,7 @@ Plan context: `PLAN-1.1-RELEASE.md` (A-2, A-3, WP-8, WP-9). Owner checks:
 | P-5 | AMO API credentials available to the owner only (SIGNING.md §3) | owner |
 | P-6 | Signing script `scripts/sign-candidate.ps1` (PowerShell 5.1) on `main` | done: #66 `73e71e0`, `-WorkTree` default fix #67 `f426dff` |
 
-## 0a. Release gate register (2026-12-06, RC2)
+## 0a. Release gate register (2026-12-07, RC2)
 
 Only gates with evidence are marked done. "open" means not run; nothing here is assumed.
 
@@ -35,17 +35,17 @@ is part of 1.1.0. RC1 does not contain it, so **RC2 `1.0.91` is the candidate fo
 | G-CI | `main` CI green on the RC2 source | done: `bca974b` 13/13 (run 47586747413); `9a10949` 13/13 after one rerun (run 47587836507) | RC2.md §4 |
 | G-SRC2 | RC2 source = `origin/main:src` (`0c451f8`), 49 files = `SHA256SUMS` (`4117bcb4…ae43`), built twice with equal hashes | done | RC2.md §1–3 |
 | G-SIGN2 | Approval to sign 1.0.91 unlisted | done: release coordinator, 2026-12-06 (unlisted only) | – |
-| G-AMO2 | AMO review of 1.0.91 (version 6815350, unlisted) | **open**: uploaded; web-ext approval polling timed out (not a rejection). Do not upload again | RC2.md §7; owner watches the version page |
-| G-SIGNED2 | Signed XPI 1.0.91: `verify-signed` 6/6, SHA-256 recorded | **open**: needs the XPI from AMO | §5b |
-| G-UPDATE2 | Signed update AMO 1.0.0 → 1.0.91: U-1…U-8 and U-signed (release-blocking) | **open** | §5 |
+| G-AMO2 | AMO review of 1.0.91 (version 6815350, unlisted) | done: approved (AMO email 2026-12-07, automatic validation passed). Do not upload again | RC2.md §7–8 |
+| G-SIGNED2 | Signed XPI 1.0.91: `verify-signed` 6/6, SHA-256 recorded | done: 6/6, `1e139461…6b85`, 301,314 bytes | RC2.md §8 |
+| G-UPDATE2 | Signed update AMO 1.0.0 → 1.0.91: U-1…U-8 and U-signed (release-blocking) | done: U-1…U-8 and U-signed PASS (Firefox 161.0.1, Windows); U-S3 NOT_TESTED (same shortcut) | RC2.md §8, `update-results-1.0.0-1.0.91-via-file.json` |
 | G-B | Desktop QR screen-region capture in Firefox, Chrome and Edge (owner) | **open** | Checklist B, unsigned RC2 builds in throwaway profiles |
 | G-C | Language selection by hand and automatic detection in Chrome and Edge (owner) | **open** | Checklist C |
-| G-E | Desktop update by hand, 1.0.0 → 1.0.91 (owner) | **open**: needs the signed 1.0.91 | Checklist E |
-| G-A2 | S24 Ultra G-13 settings retest, including the new hint (owner) | **open**: needs the signed 1.0.91 | Checklist A2 |
-| G-D | Android language selection (owner) | **open**: needs the signed 1.0.91 | Checklist D |
+| G-E | Desktop update by hand, 1.0.0 → 1.0.91 (owner) | **open**: signed XPI ready | Checklist E |
+| G-A2 | S24 Ultra G-13 settings retest, including the new hint (owner) | **open**: signed XPI ready | Checklist A2 |
+| G-D | Android language selection (owner) | **open**: signed XPI ready | Checklist D |
 | G-L10N | Native-speaker review of fr, es, it, pt-BR, nl and pl; store texts; the new hint | **open** | TRANSLATION-REVIEW.md |
 | G-CWS | Chrome Web Store account checks; privacy selections | **open**: email, 2-Step Verification, trader status, publisher name not confirmed; dashboard selections are a proposal (manual_review) | CHROMIUM-LISTING.md |
-| G-REL | Release PR, final 1.1.0 packages, `compare-release` against RC2 | **blocked**: until G-SIGNED2, G-UPDATE2 and the owner acceptances pass. No 1.1.0 build, tag, listed submission or publication before that | §7–9 |
+| G-REL | Release PR, final 1.1.0 packages, `compare-release` against RC2 | **blocked**: until the owner acceptances B, C, E, A2 and D and the native-speaker review pass. No 1.1.0 build, tag, listed submission or publication before that | §7–9 |
 
 ## 1. Owner decisions (approved 2026-12-05)
 
