@@ -2,11 +2,32 @@
 // Pipe transport (default) loads the extension with Extensions.loadUnpacked; the port transport
 // (--port) uses --load-extension, for launchers that drop the pipe (seen with Edge on Windows).
 import { spawn } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// #75 B2: shutdown is synchronised with the real process exit instead of a fixed pause, so a
+// relaunch with the same profile never meets the previous instance. Both waits are bounded.
+export function waitForExit(proc, timeoutMs) {
+  if (proc.exitCode !== null || proc.signalCode !== null) return Promise.resolve(true);
+  return new Promise((res) => {
+    const timer = setTimeout(() => { proc.off("exit", done); res(false); }, timeoutMs);
+    function done() { clearTimeout(timer); res(true); }
+    proc.once("exit", done);
+  });
+}
+// Chromium holds `lockfile` in the user-data directory on Windows while a browser uses the profile.
+export async function waitForLockRelease(profile, timeoutMs, file = "lockfile") {
+  const t = Date.now(), path = join(profile, file);
+  const seen = existsSync(path);
+  while (existsSync(path)) {
+    if (Date.now() - t >= timeoutMs) return { released: false, seen, ms: Date.now() - t };
+    await sleep(100);
+  }
+  return { released: true, seen, ms: Date.now() - t };
+}
 
 // Browser events kept for failure diagnostics (#75): downloads (to find the source of foreign
 // files such as downloads.htm), target and worker lifecycle. Bounded ring buffer, no payloads.
@@ -17,7 +38,7 @@ function keepEvent(log, t0, { method, params = {} }) {
   if (method === "Browser.downloadProgress" && params.state === "inProgress") return;
   const info = params.targetInfo ?? {};
   log.push({ ms: Date.now() - t0, method, url: params.url ?? info.url, type: info.type, targetId: params.targetId ?? info.targetId,
-    file: params.suggestedFilename, state: params.state, reason: params.reason ?? params.status });
+    file: params.suggestedFilename, state: params.state, guid: params.guid, reason: params.reason ?? params.status });
   if (log.length > 300) log.splice(0, log.length - 300);
 }
 
@@ -111,12 +132,24 @@ export async function launchChromium({ browser, extensionDir, profile, port = fa
     return { targetId, sessionId, ev: (e) => evaluate(sessionId, e) };
   }
   const targets = async () => (await cdp("Target.getTargets")).targetInfos;
-  async function close({ keepProfile = false } = {}) {
-    try { await cdp("Browser.close"); } catch { proc.kill(); }
-    await sleep(2000);
+  // Returns the shutdown record. With keepProfile (a relaunch follows), an instance that does not
+  // exit or a profile lock that is not released is an explicit error (phase "close").
+  async function close({ keepProfile = false, exitTimeoutMs = 20_000, lockTimeoutMs = 5_000 } = {}) {
+    const t = Date.now();
+    let how = "Browser.close";
+    try { await cdp("Browser.close"); } catch (e) { how = `kill (Browser.close failed: ${e.message})`; proc.kill(); }
+    let exited = await waitForExit(proc, exitTimeoutMs);
+    if (!exited) { how += `; killed after ${exitTimeoutMs} ms`; proc.kill(); exited = await waitForExit(proc, 5_000); }
+    const exitMs = Date.now() - t;
+    const lock = exited ? await waitForLockRelease(profile, lockTimeoutMs) : { released: false, seen: null, ms: 0 };
+    const record = { how, exited, exitMs, lockSeen: lock.seen, lockReleased: lock.released, lockMs: lock.ms };
+    if (keepProfile && (!exited || !lock.released)) {
+      throw Object.assign(new Error(`browser shutdown incomplete: ${JSON.stringify(record)}`), { phase: "close", shutdown: record });
+    }
     if (!keepProfile) { try { rmSync(profile, { recursive: true, force: true }); } catch { /* lock */ } }
+    return record;
   }
-  return { cdp, extensionId, version, profile, attach, evaluate, openTab, targets, close, proc, launch, events: () => [...events] };
+  return { cdp, extensionId, version, profile, attach, evaluate, openTab, targets, close, proc, launch, events: () => [...events], elapsed: () => Date.now() - t0 };
   }
 }
 

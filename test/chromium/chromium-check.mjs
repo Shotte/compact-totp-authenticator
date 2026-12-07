@@ -217,12 +217,15 @@ try {
   // P10: browser restart with the same profile.
   await unlockInPopup();
   const profile = br.profile;
-  await br.close({ keepProfile: true });
+  // #75 B2: the relaunch starts only after the old browser process has exited and released the
+  // profile lock (bounded; an incomplete shutdown is an explicit harness error, phase "close").
+  const shutdown = await br.close({ keepProfile: true });
   br = await launchChromium({ browser: BROWSER, extensionDir: EXT, profile, port: PORT });
   await newOptionsPage();
   const sRestart = await reopenState();
   const stRestart = (await msg("status")).result;
-  record("P10", "browser restart: locked, vault still initialized (unpacked extension loaded again)", sRestart === "locked" && stRestart.initialized && !stRestart.unlocked ? "PASS" : "FAIL", { state: sRestart, status: stRestart });
+  record("P10", "browser restart: locked, vault still initialized (unpacked extension loaded again)", sRestart === "locked" && stRestart.initialized && !stRestart.unlocked ? "PASS" : "FAIL",
+    { state: sRestart, status: stRestart, shutdown, relaunchReadyMs: br.launch.readyMs });
   const sAfter = await unlockInPopup();
   record("P11", "after the restart: unlock in the popup works, codes shown", sAfter === "unlocked" ? "PASS" : "FAIL", { state: sAfter });
   // K1: cost of one keepalive ping (the worker is attached only for this measurement).
