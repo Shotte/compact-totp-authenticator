@@ -1,6 +1,6 @@
 # RC3: release candidate 1.0.92 for CTA 1.1.0 (2026-12-08)
 
-**State (2026-12-08): prepared, unsigned, NOT uploaded, NOT published. The product change (PR #79) is
+**State (2026-12-08): signed unlisted and verified (§8), NOT published. The product change (PR #79) is
 merged (`5eac7af`).** Unlisted signing of 1.0.92 was approved on 2026-12-08, conditional on the
 merge and on the C4-3 investigation (§4.1). Procedure:
 [PLAN-WP8-RC-1.1.0.md](../../PLAN-WP8-RC-1.1.0.md) §3–§8.
@@ -183,3 +183,70 @@ powershell -NoProfile -ExecutionPolicy Bypass -File $S -Version 1.0.92 -Channel 
 # ONLY with the signing approval:
 powershell -NoProfile -ExecutionPolicy Bypass -File $S -Version 1.0.92 -Channel unlisted -ExpectedSumsSha256 $H -WorkTree C:\Workspace\_cta-rc3 -Mode Sign
 ```
+
+## 8. Signed XPI and signed update test (2026-12-08)
+
+**Signing** (owner, approved unlisted process): `sign-candidate.ps1 -Mode Sign`. web-ext reported
+`SIGNED 1.0.92 (unlisted)`. The credentials were removed from the environment afterwards. The
+signed file is in `dist/signing/1.0.92/signed/`; nothing was uploaded or signed again. After
+signing, `-Mode Preflight` stops with "`signed` exists: 1.0.92 was already signed or attempted",
+as designed (no second upload).
+
+| File | Bytes | SHA-256 | Entries |
+|---|---|---|---|
+| `compact_totp_authenticator-1.0.92.xpi` | 301,406 | `b92566e0e508fe70a7ec741886812f94668fcef6dc506e0fe4dfca62cd02f2a1` | 54: the 49 prepared files + `META-INF/cose.manifest`, `cose.sig`, `manifest.mf`, `mozilla.sf`, `mozilla.rsa` |
+
+Source list after signing: `source/` against `SHA256SUMS` (`2fd411d2…de63`): 49/49 OK.
+`origin/main:src` is `0a7c7b2`.
+
+**`node scripts/verify-signed.mjs <xpi> dist/signing/1.0.92`** (from `C:\Workspace\_cta-rc3`), exit 0:
+
+```text
+OK    every prepared file present and byte-identical
+OK    no extra files besides the AMO signature
+OK    AMO signature files present (META-INF/mozilla.rsa, META-INF/cose.sig)
+OK    extension ID unchanged – {f587432b-b553-483e-b08d-4feac6378113}
+OK    version 1.0.92 – 1.0.92
+OK    update_url as prepared – absent
+
+6/6 checks OK
+SHA-256 b92566e0e508fe70a7ec741886812f94668fcef6dc506e0fe4dfca62cd02f2a1
+source commit bf236292c75794da7952ddd68f5102b97fac06db, purpose: release candidate (AMO unlisted, distributed to nobody)
+```
+
+An independent extraction confirms the result:
+
+- 48 files are byte-identical.
+- `manifest.json` is 1,379 instead of 1,380 bytes, because signing strips its trailing newline.
+  RC1 and RC2 show the same, and `verify-signed` therefore compares the manifest as parsed JSON.
+- The signed manifest has ID `{f587432b-b553-483e-b08d-4feac6378113}`, version `1.0.92`,
+  permissions `storage`, `alarms`, `activeTab`, optional `idle`, and no `update_url`. This equals
+  RC2 apart from the version.
+
+The package therefore differs from the approved source only by the Mozilla signature files.
+
+**Signed update test AMO 1.0.0 → 1.0.92.**
+
+| Setting | Value |
+|---|---|
+| Command | `test/browser/update-test.mjs --via-file`, run from `_cta-rc3` at `5eac7af` in Git Bash |
+| Browser | visible Firefox release 161.0.1 on Windows |
+| Profile and data | throwaway profile, synthetic accounts, signature checks on |
+| Base | AMO 1.0.0, SHA-256 `9e966e68…5178`, checked before the run |
+| Evidence | [update-results-1.0.0-1.0.92-via-file.json](update-results-1.0.0-1.0.92-via-file.json) |
+
+Firefox reports `signedState` 2 (signed) for both versions.
+
+| ID | Result |
+|---|---|
+| U-1 | PASS: 1.0.0 installed permanently, signed, active |
+| U-2 | PASS: 1.0.92 installed from the file over 1.0.0 by AddonManager |
+| U-3 | PASS: extension ID and moz-extension UUID unchanged, still permanent |
+| U-4 | PASS: `storage.local` byte-identical (encrypted vault, backup, settings) |
+| U-5 | PASS: wrong password refused, master password unlocks; accounts, order and revision unchanged |
+| U-6 | PASS: TOTP codes equal RFC 6238 codes computed outside Firefox |
+| U-7 | PASS: after a browser restart still installed and active, locked, no key in `storage.session`, unlock works |
+| U-8 | PASS: replace from an encrypted backup on the updated install, previous vault kept and restorable |
+| U-signed | PASS: signed update with signature checks on, U-1…U-7 all PASS |
+| U-S1 / U-S2 | PASS: Ctrl+Shift+2 kept across update and restart; real key event opens the popup |
+| U-S3 | NOT_TESTED: old and new default shortcut are the same (expected) |
