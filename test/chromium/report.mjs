@@ -45,7 +45,7 @@ export function gate(results, critical) {
 // answers cannot stall the report. Nothing from page content or storage is copied: only target
 // types and extension-relative URLs, window state, page visibility and focus, browser events
 // (download names and URLs, target lifecycle) and file metadata of the download folder.
-const within = (p, ms = 5000) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(`no answer within ${ms} ms`)), ms))]);
+export const within = (p, ms = 5000) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(`no answer within ${ms} ms`)), ms))]);
 const relative = (br, url) => (typeof url === "string" ? url.replace(/chrome-extension:\/\/[^/]+/g, "chrome-extension://<cta>") : url); // also inside blob: URLs
 
 // Visibility and focus of a page, for timing-dependent checks (timers of hidden pages are throttled).
@@ -97,4 +97,12 @@ export async function diagnostics(br, outDir, prefix, { startedAt, downloadDir }
   }));
   out.extensionWorker = targets.some((t) => t.type === "service_worker" && t.url.startsWith(`chrome-extension://${br.extensionId}/`));
   return out;
+}
+
+// #75 B1: verdict of a popup check. A browser-closed popup that ended the measurement is
+// NOT_TESTED (no valid measurement; a critical check then still fails the gate). A complete
+// observation counts as it is, and an incomplete one in a popup that stayed open is a product FAIL.
+export function popupCheckVerdict({ passed, closedByBrowser }) {
+  if (passed) return "PASS";
+  return closedByBrowser ? "NOT_TESTED" : "FAIL";
 }
