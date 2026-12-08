@@ -7,7 +7,7 @@ import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { downloadsSince, checkExport, checkNoExport } from "./chromium/downloads.mjs";
-import { popupCheckVerdict, gate } from "./chromium/report.mjs";
+import { popupCheckVerdict, gate, lockRaceProblems } from "./chromium/report.mjs";
 import { waitForExit, waitForLockRelease } from "./chromium/cdp.mjs";
 
 const EXT = "abcdefghijklmnopabcdefghijklmnop";
@@ -83,4 +83,22 @@ test("B2: waitForLockRelease reports whether the lock was seen and released with
     writeFileSync(join(dir, "lockfile"), "");
     assert.equal((await waitForLockRelease(dir, 200)).released, false, "a lock that stays is reported, not ignored");
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("#75 C4-3: a coordinated lock race passes only in the order held, lock sent, lock confirmed, released, export reply, with 'locked' and no result", () => {
+  const good = (condition, stage, t = 1000) => ({ condition, stage, held: t, lockSent: t + 5, lockConfirmed: t + 6, released: t + 7, exportReply: t + 400,
+    lockOk: true, sessionAfterLock: false, exportReplyBeforeRelease: false, ok: false, error: "locked", hasResult: false });
+  const all = ["front", "backgroundTab", "minimized"].flatMap((c) => ["authorize", "seal", "selfCheck"].map((s) => good(c, s)));
+  assert.deepEqual(lockRaceProblems(all, 9), []);
+  const one = (patch) => lockRaceProblems([{ ...good("backgroundTab", "seal"), ...patch }], 1);
+  // product failures
+  assert.match(one({ ok: true, error: null, hasResult: true })[0], /returned .* after a confirmed lock/, "an export result after a confirmed lock fails");
+  assert.match(one({ sessionAfterLock: true })[0], /still in storage/, "a lock that left the session fails");
+  assert.match(one({ exportReplyBeforeRelease: true })[0], /answered while it was held/);
+  // the throttled-timer case of the old check (lock sent only after the export answered) is never a pass
+  assert.match(one({ lockSent: 1500, lockConfirmed: 1501, released: 1502, exportReply: 1400 })[0], /exportReply not after released/);
+  assert.match(one({ lockConfirmed: 1008, released: 1007 })[0], /released not after lockConfirmed/);
+  assert.match(one({ held: null })[0], /never reached the held derivation/, "a hook that never held the export is no measurement");
+  assert.match(one({ exportReply: null })[0], /exportReply not after released/, "an export that never answered fails");
+  assert.match(lockRaceProblems(all.slice(1), 9)[0], /8 of 9 races ran/);
 });

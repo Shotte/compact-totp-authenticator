@@ -14,7 +14,7 @@ import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual as same } from "node:util";
 import { launchChromium, sleep } from "./cdp.mjs";
-import { environment, gate, diagnostics, pageState, dirListing, within, popupCheckVerdict } from "./report.mjs";
+import { environment, gate, diagnostics, pageState, dirListing, within, popupCheckVerdict, lockRaceProblems } from "./report.mjs";
 import { downloadsSince, checkExport, checkNoExport } from "./downloads.mjs";
 import { syntheticAccounts, syntheticSecret, exportRoundTripAccounts } from "../helpers/fixtures.mjs";
 import { parseExport, openExport } from "../../src/lib/export.js";
@@ -719,22 +719,62 @@ try {
     await closePopup();
   }
   {
-    // C4-3: lock while the export derives keys: nothing returned
-    const races = [];
-    for (const delay of [20, 80, 200]) {
-      const r = await opt.ev(`(async () => {
-        const p = browser.runtime.sendMessage({ cmd: "exportVault", password: ${JSON.stringify(PW)}, kind: "encrypted", exportPassword: ${JSON.stringify(EXP)}, confirm: ${JSON.stringify(EXP)} });
-        await new Promise((r) => setTimeout(r, ${delay}));
-        const l = await browser.runtime.sendMessage({ cmd: "lock" });
-        const e = await p;
-        return { delay: ${delay}, ok: e.ok, error: e.error ?? null, hasResult: !!e.result, lockOk: l.ok };
-      })()`);
-      races.push(r);
-      okr(await msg("unlock", { password: PW }), "unlock");
+    // C4-3: lock while the export derives keys: nothing returned. #75: no page timer (Chromium
+    // throttles timers of a hidden or unfocused page, so a timed lock could arrive after the
+    // export). A test hook in the service worker holds the export inside its k-th PBKDF2
+    // derivation (0 authorization, 1 seal, 2 self-check); the lock is sent and confirmed in
+    // storage.session while it is held, then the export is released and must answer "locked".
+    // Runs with the options tab in front, in the background and with the window minimized.
+    const sw = (await br.targets()).find((t) => t.type === "service_worker" && t.url.startsWith(`chrome-extension://${br.extensionId}/`));
+    const swSession = await br.attach(sw.targetId);
+    const swEv = (e) => br.evaluate(swSession, e);
+    await swEv(`(() => {
+      if (globalThis.__c43) return true;
+      const h = globalThis.__c43 = { armAt: -1, calls: 0, held: null, released: null, release: null };
+      const derive = crypto.subtle.deriveKey.bind(crypto.subtle);
+      crypto.subtle.deriveKey = async (...a) => {
+        if (h.armAt >= 0 && h.calls++ === h.armAt) { h.held = Date.now(); await new Promise((r) => { h.release = () => { h.released = Date.now(); r(); }; }); }
+        return derive(...a);
+      };
+      return true;
+    })()`);
+    const { windowId } = await br.cdp("Browser.getWindowForTarget", { targetId: opt.targetId });
+    const conditions = {
+      front: async () => { await br.cdp("Target.activateTarget", { targetId: opt.targetId }); return {}; },
+      backgroundTab: async () => { const t = await br.openTab("options/options.html"); await br.cdp("Target.activateTarget", { targetId: t.targetId }); await sleep(1000); return { undo: () => br.cdp("Target.closeTarget", { targetId: t.targetId }), mustBeHidden: true }; },
+      minimized: async () => { await br.cdp("Browser.setWindowBounds", { windowId, bounds: { windowState: "minimized" } }); await sleep(1000); return { undo: () => br.cdp("Browser.setWindowBounds", { windowId, bounds: { windowState: "normal" } }) }; },
+    };
+    const STAGES = ["authorize", "seal", "selfCheck"];
+    const races = [], notHidden = [];
+    for (const [condition, prepare] of Object.entries(conditions)) {
+      for (const [stage, name] of STAGES.entries()) {
+        const prep = await prepare();
+        await swEv(`(Object.assign(globalThis.__c43, { armAt: ${stage}, calls: 0, held: null, released: null, release: null }), true)`);
+        await opt.ev(`(window.__c43 = null, browser.runtime.sendMessage({ cmd: "exportVault", password: ${JSON.stringify(PW)}, kind: "encrypted", exportPassword: ${JSON.stringify(EXP)}, confirm: ${JSON.stringify(EXP)} })
+          .then((e) => { window.__c43 = { at: Date.now(), ok: e.ok, error: e.error ?? null, hasResult: !!e.result }; }), true)`);
+        const r = { condition, stage: name, held: null };
+        for (let i = 0; i < 200 && r.held == null; i++) { r.held = await swEv("globalThis.__c43.held"); if (r.held == null) await sleep(50); }
+        if (r.held != null) {
+          Object.assign(r, await opt.ev(`(async () => { const lockSent = Date.now(); const l = await browser.runtime.sendMessage({ cmd: "lock" });
+            return { lockSent, lockOk: l.ok, visibility: document.visibilityState }; })()`));
+          const c = await swEv(`chrome.storage.session.get("session").then((s) => ({ at: Date.now(), present: !!s.session }))`);
+          r.lockConfirmed = c.at; r.sessionAfterLock = c.present;
+          r.exportReplyBeforeRelease = await opt.ev("window.__c43 !== null");
+          r.released = await swEv("(globalThis.__c43.release(), globalThis.__c43.released)");
+          if (!(await waitFor(opt, "window.__c43 !== null", 20000))) r.exportReply = null;
+          else { const e = await opt.ev("window.__c43"); Object.assign(r, { exportReply: e.at, ok: e.ok, error: e.error, hasResult: e.hasResult }); }
+          if (prep.mustBeHidden && r.visibility !== "hidden") notHidden.push(`${condition}/${name}`);
+        }
+        await swEv("(globalThis.__c43.armAt = -1, globalThis.__c43.release?.(), true)");
+        await prep.undo?.();
+        races.push(r);
+        okr(await msg("unlock", { password: PW }), "unlock");
+      }
     }
-    const inside = races.filter((r) => r.ok === false);
-    record("C4-3", "lock during an export (session ends while PBKDF2 runs): nothing returned (messages; no file without a result)",
-      inside.length > 0 && inside.every((r) => r.error === "locked" && !r.hasResult) && races.every((r) => r.lockOk), { races });
+    await br.cdp("Target.activateTarget", { targetId: opt.targetId });
+    const problems = [...lockRaceProblems(races, 3 * STAGES.length), ...notHidden.map((x) => `${x}: the options page was not hidden in the background condition`)];
+    record("C4-3", "lock during an export (session ends while PBKDF2 runs): nothing returned (messages; no file without a result); coordinated, also with the page in the background or minimized",
+      problems.length === 0, { problems, races });
   }
   {
     // C4-6 / C4-9: empty and 1,000-account vaults round trip; a file sealed outside the browser (Node) restores identically
