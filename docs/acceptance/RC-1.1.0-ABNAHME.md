@@ -22,14 +22,14 @@ Ergebnis je Zeile: **OK / Fehler / nicht getestet**, bei Fehler ein Bildschirmfo
 |---|---|---|---|
 | 1 | §0 QR-Testseite starten, dann **B** (B-1…B-8) in Firefox, Chrome und Edge | sofort | 30 min |
 | 2 | **C-a** (C-1…C-5) in denselben Profilen, dann **C-b** (C-6, C-7) mit `--lang=fr`; danach die Desktop-Profile löschen | sofort | 20 min |
-| 3 | Claude meldet: signiertes 1.0.91 geprüft (`verify-signed` 6/6, Update-Test U-1…U-8 und U-signed PASS) | nach der AMO-Freigabe | – |
+| 3 | **erledigt 2026-12-07:** signiertes 1.0.91 geprüft (`verify-signed` 6/6, Update-Test U-1…U-8 und U-signed PASS; RC2.md §8) | – | – |
 | 4 | **E** (E-1…E-5): Update 1.0.0 → 1.0.91 von Hand im Wegwerfprofil | nach Schritt 3 | 15 min |
 | 5 | XPI per USB-Dateiübertragung aufs S24 Ultra, Installation in der Test-App (A2, Vorbereitung) | nach Schritt 3 | 10 min |
 | 6 | **A2** (A2-1…A2-7) bei maximaler Anzeige- und Schriftgröße, dann **D** (D-1…D-4: Portugiesisch, Italienisch, zurück auf Automatisch); danach aufräumen | nach Schritt 5 | 30 min |
 
 Ergebnisse je Zeile an Claude melden. Lokalisierung (G-L10N) und die Gerätetests bleiben offen, bis du sie ausdrücklich abnimmst.
 
-**Kandidat:** RC2, Version `1.0.91`, unlisted auf der Produktions-ID hochgeladen (AMO-Version 6815350, Prüfung läuft), an niemanden verteilt
+**Kandidat:** RC2, Version `1.0.91`, unlisted auf der Produktions-ID von AMO signiert (Version 6815350, 2026-12-07; `verify-signed` 6/6, signierter Update-Test bestanden, SHA-256 `1e139461…6b85`), an niemanden verteilt
 (D-1). Er kommt **nie** in dein tägliches Firefox-Profil, weder am PC noch auf Android. Stand und
 Hashes: `docs/evidence/1.1-rc2/RC2.md`. RC1 `1.0.90` ist signiert und geprüft, aber ohne den Hinweis unter „Website (optional)“; er bleibt nur als Nachweis (`docs/evidence/1.1-rc/RC1.md`); Ablauf: `docs/PLAN-WP8-RC-1.1.0.md`.
 
