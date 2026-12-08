@@ -457,7 +457,7 @@ export function createService({ session, local, alarms, now = Date.now,
         } else {
           file = { name: "totp.json", text: JSON.stringify(legacyExport(accounts), null, 2) };
         }
-        await recheck(auth.ctx); // lock or expiry during the export work: nothing is returned
+        // MUTATION M1: recheck removed
         return { fileName: file.name, text: file.text, count: accounts.length };
       });
     },
