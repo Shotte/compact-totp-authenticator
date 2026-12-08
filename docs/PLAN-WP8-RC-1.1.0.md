@@ -1,6 +1,6 @@
 # WP-8: release candidate CTA 1.1.0 (execution-ready procedure, 2026-12-05)
 
-**Status (2026-12-08): RC1 (`1.0.90`) and RC2 (`1.0.91`) signed, verified, kept as history. RC3 (`1.0.92`, wording only, PR #79 merged as `5eac7af`) prepared, unsigned; owner acceptances run on RC3.** Evidence:
+**Status (2026-12-08): RC1 (`1.0.90`) and RC2 (`1.0.91`) signed, verified, kept as history. RC3 (`1.0.92`, wording only, PR #79 merged as `5eac7af`) signed unlisted 2026-12-08 and verified (`verify-signed` 6/6, signed update test PASS); owner acceptances run on RC3.** Evidence:
 [RC1.md](evidence/1.1-rc/RC1.md), [RC2.md](evidence/1.1-rc2/RC2.md), [RC3.md](evidence/1.1-rc3/RC3.md). Nothing here signs or publishes by itself:
 - Signing (step 4) is a separate owner approval.
 - Each store submission (step 9) is a separate owner approval.
@@ -46,13 +46,13 @@ approved, the G-…3 gates and the owner acceptances run on 1.0.92 (RC3.md §6).
 | G-SRC3 | RC3 source tree `0a7c7b2` (PR #79 head `bf23629`), 49 files = `SHA256SUMS` (`2fd411d2…de63`), built twice with equal hashes; RC2 → RC3 = 8 locale files + version | done: `origin/main:src` = `0a7c7b2` since `5eac7af` (no rebuild needed) | RC3.md §1–3 |
 | G-PR3 | PR #79 (wording + test) merge | done: approved and merged 2026-12-08, merge commit `5eac7af` | PR #79, RC3.md §1 |
 | G-C43 | Edge C4-3 FAIL in the RC3 smoke run 1 explained before signing | done: harness timing, not a product defect (event order recorded, 120 races) | RC3.md §4.1 |
-| G-SIGN3 | Approval to sign 1.0.92 unlisted | approved 2026-12-08, conditional on G-PR3 and G-C43; signing itself open | RC3.md §7 |
-| G-SIGNED3 / G-UPDATE3 | `verify-signed` 6/6 and signed update 1.0.0 → 1.0.92 (U-1…U-8, U-signed) | **open**: needs the signed 1.0.92 | RC3.md §6 |
+| G-SIGN3 | Approval to sign 1.0.92 unlisted | done: approved 2026-12-08 (conditions G-PR3 and G-C43 met); signed by the owner 2026-12-08, `SIGNED 1.0.92 (unlisted)` | RC3.md §7–8 |
+| G-SIGNED3 / G-UPDATE3 | `verify-signed` 6/6 and signed update 1.0.0 → 1.0.92 (U-1…U-8, U-signed) | done: 6/6, `b92566e0…f2a1`, 301,406 bytes; U-1…U-8 and U-signed PASS (Firefox 161.0.1, Windows); U-S3 NOT_TESTED (same shortcut) | RC3.md §8, `update-results-1.0.0-1.0.92-via-file.json` |
 | G-B | Desktop QR screen-region capture in Firefox, Chrome and Edge (owner) | **open** | Checklist B, unsigned RC3 builds (`_cta-rc3`) in throwaway profiles |
 | G-C | Language selection by hand and automatic detection in Chrome and Edge (owner); covers the RC3 texts | **open** | Checklist C, unsigned RC3 builds |
-| G-E | Desktop update by hand, 1.0.0 → 1.0.92 (owner) | **open**: needs the signed 1.0.92 | Checklist E |
-| G-A2 | S24 Ultra G-13 settings retest, including the new hint (owner) | **open**: needs the signed 1.0.92 | Checklist A2 |
-| G-D | Android language selection (owner) | **open**: needs the signed 1.0.92 | Checklist D |
+| G-E | Desktop update by hand, 1.0.0 → 1.0.92 (owner) | **open**: signed 1.0.92 available | Checklist E |
+| G-A2 | S24 Ultra G-13 settings retest, including the new hint (owner) | **open**: signed 1.0.92 available | Checklist A2 |
+| G-D | Android language selection (owner) | **open**: signed 1.0.92 available | Checklist D |
 | G-L10N | Native-speaker review of fr, es, it, pt-BR, nl and pl; store texts; the new hint; the three RC3 messages (`exportDone`, `exportPlainDone`, `idleLockNote`) | **open** | TRANSLATION-REVIEW.md |
 | G-CWS | Chrome Web Store account checks; privacy selections | **open**: email, 2-Step Verification, trader status, publisher name not confirmed; dashboard selections are a proposal (manual_review) | CHROMIUM-LISTING.md |
 | G-REL | Release PR, final 1.1.0 packages, `compare-release` against the final candidate (RC3 if approved) | **blocked**: until the owner acceptances B, C, E, A2 and D and the native-speaker review pass. No 1.1.0 build, tag, listed submission or publication before that | §7–9 |
