@@ -1,7 +1,8 @@
 # RC3: release candidate 1.0.92 for CTA 1.1.0 (2026-12-08)
 
 **State (2026-12-08): prepared, unsigned, NOT uploaded, NOT published. The product change (PR #79) is
-not merged.** Signing 1.0.92 needs a separate approval. Procedure:
+merged (`5eac7af`).** Unlisted signing of 1.0.92 was approved on 2026-12-08, conditional on the
+merge and on the C4-3 investigation (§4.1). Procedure:
 [PLAN-WP8-RC-1.1.0.md](../../PLAN-WP8-RC-1.1.0.md) §3–§8.
 
 **Why RC3.** RC2 `1.0.91` is signed and verified ([RC2.md](../1.1-rc2/RC2.md) §8). The Chromium
@@ -14,7 +15,8 @@ evidence.
 
 | Item | Value |
 |---|---|
-| Commit | `bf236292c75794da7952ddd68f5102b97fac06db` (head of PR #79, not merged) on top of `main` `1051a83` |
+| Commit | `bf236292c75794da7952ddd68f5102b97fac06db` (head of PR #79) on top of `main` `1051a83`; PR #79 merged into `main` as `5eac7af2abeac082dce96ed9ee2c386df762986a` (merge commit) |
+| `origin/main:src` after the merge | `0a7c7b21de24263b6890c78a527353636cb20a68` = this candidate; no rebuild |
 | `src/` tree | `0a7c7b21de24263b6890c78a527353636cb20a68` |
 | Worktree | `C:\Workspace\_cta-rc3`, detached, clean (`srcHasUncommittedChanges: false`) |
 | Version | `1.0.92`, unlisted channel, no `update_url`, production ID `{f587432b-b553-483e-b08d-4feac6378113}` |
@@ -94,11 +96,52 @@ locale names Firefox.
 | Same, run 2 | gate PASS: 44 PASS, 0 FAIL; C4-3 PASS (all three races `locked`) | local, `_cta-rc3/dist/rc3-smoke/edge-run2` |
 | CI matrix on PR #79 (`bf23629`), including Windows Firefox/Chrome/Edge and Firefox for Android (emulator) | 15/15 green | CI run 48027323611 (13/13), Android run 48027323430 |
 
-C4-3 run 1: not reproduced. Export and lock code are byte-identical to RC2 and `main`. Every
-earlier Edge run (six, including 158.0.4370.61 on 2026-12-07) passed C4-3. Directly before C4-3,
-Edge had closed the toolbar popup during C3-3. An unproven explanation is timer throttling of the
-options page after that, so the lock arrived only after the export. Recorded as an open harness
-observation (#75), not as a product result.
+### 4.1 C4-3 investigation (2026-12-08, before signing)
+
+**Result: harness timing, not a product defect.** The lock always took effect within 1–2 ms of
+being sent. An export returned a file only when the lock was sent after the export had already
+finished.
+
+How the product handles the race (`src/lib/service.js`). `lock` does not queue behind the export
+(`exclusive`). `wipe()` increments `epoch` before its first `await`. The export ends with
+`recheck()`, which throws `locked` if the epoch changed. An export can therefore return a file
+only if its final `recheck()` ran before the lock handler.
+
+The suite times the lock with `setTimeout(delay)` in the options page. Run 1 recorded only the
+outcome. The diagnostic [c43-diag.mjs](c43-diag.mjs) repeats the race with timestamps on one
+clock:
+
+- page: export sent, timer fired = lock sent, lock reply, export reply;
+- service worker: `storage.session` removal of the session = lock in effect.
+
+It ran on the RC3 `src` tree (`_cta-c43` at `5eac7af`), Edge 158.0.4370.61, in a visible window
+with a throwaway profile and 3 synthetic accounts. There were 4 conditions × 10 rounds × 3 delays
+(20/80/200 ms) = 120 races. Raw data: [c43-diag-edge.json](c43-diag-edge.json).
+
+| Condition | Locked inside the export | Export returned | of those: lock sent before the export reply | Timer late by up to |
+|---|---|---|---|---|
+| options tab as opened by the harness | 0 | 30 | 0 | 874 ms |
+| after a toolbar popup opened and closed | 0 | 30 | 0 | 744 ms |
+| options tab in the background | 19 | 11 | 0 | 998 ms |
+| window minimized | 6 | 24 | 0 | 368 ms |
+
+- An export alone takes about 340 ms.
+- In all 120 races the session was removed 0–2 ms after the page sent `lock`.
+- In each of the 74 returned exports the page sent the lock after the export reply.
+- In each of the 46 races where the lock was sent before the reply, the export answered `locked`
+  without a result.
+- The page reported `visibilityState: hidden` and/or no focus. Its 20 ms timer fired 170–1200 ms
+  late: Chromium throttles timers in pages that are not in front.
+
+When the options page is not in front, the 20/80/200 ms delay is therefore not the delay that
+actually happens. The suite's C4-3 then has no valid race. It fails correctly, because no race
+locked inside an export, and it does not pass silently.
+
+Not changed: the assertion and the timeouts.
+
+Open in #75: a harness change so that the race is valid regardless of timer throttling. For
+example, record the timestamps, and do not count a race whose lock was sent after the export reply
+as a measurement.
 
 Not run: the Firefox desktop suite locally (CI ran it on #79), signed checks (need the signed
 1.0.92).
@@ -126,7 +169,7 @@ The RC2 signed results do not carry over to a new version number.
 
 ## 7. Next: signing authorization boundary
 
-After #79 is merged and with a separate signing approval, in a normal Windows PowerShell 5.1
+With #79 merged and the signing approval of 2026-12-08, in a normal Windows PowerShell 5.1
 window:
 
 ```powershell

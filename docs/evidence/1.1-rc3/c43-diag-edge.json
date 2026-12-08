@@ -1,0 +1,2518 @@
+{
+  "browser": "Edg/158.0.4370.61",
+  "startedAt": "2026-12-08T11:31:09.633Z",
+  "rounds": 10,
+  "conditions": {
+    "foreground": {
+      "races": 30,
+      "lockedInside": 0,
+      "exportReturned": 30,
+      "exportReturnedWithLockSentBeforeReply": 0,
+      "maxTimerLateMs": 874,
+      "raceDetails": [
+        {
+          "round": 0,
+          "delay": 20,
+          "t0": 1796729471029,
+          "exportReply": 384,
+          "timerFired": 667,
+          "lockSent": 667,
+          "lockReply": 669,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "swSessionRemoved": [
+            668
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 0,
+          "delay": 80,
+          "t0": 1796729471847,
+          "exportReply": 425,
+          "timerFired": 839,
+          "lockSent": 839,
+          "lockReply": 840,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            840
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 0,
+          "delay": 200,
+          "t0": 1796729472841,
+          "exportReply": 455,
+          "timerFired": 846,
+          "lockSent": 846,
+          "lockReply": 862,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            861
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 1,
+          "delay": 20,
+          "t0": 1796729473850,
+          "exportReply": 423,
+          "timerFired": 840,
+          "lockSent": 840,
+          "lockReply": 844,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            844
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 1,
+          "delay": 80,
+          "t0": 1796729474839,
+          "exportReply": 426,
+          "timerFired": 842,
+          "lockSent": 842,
+          "lockReply": 843,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            843
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 1,
+          "delay": 200,
+          "t0": 1796729475825,
+          "exportReply": 421,
+          "timerFired": 867,
+          "lockSent": 867,
+          "lockReply": 868,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            868
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 2,
+          "delay": 20,
+          "t0": 1796729476807,
+          "exportReply": 331,
+          "timerFired": 884,
+          "lockSent": 884,
+          "lockReply": 886,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            885
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 2,
+          "delay": 80,
+          "t0": 1796729477807,
+          "exportReply": 331,
+          "timerFired": 885,
+          "lockSent": 885,
+          "lockReply": 886,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            886
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 2,
+          "delay": 200,
+          "t0": 1796729478815,
+          "exportReply": 333,
+          "timerFired": 866,
+          "lockSent": 866,
+          "lockReply": 868,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            867
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 3,
+          "delay": 20,
+          "t0": 1796729479825,
+          "exportReply": 421,
+          "timerFired": 866,
+          "lockSent": 866,
+          "lockReply": 867,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            867
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 3,
+          "delay": 80,
+          "t0": 1796729480835,
+          "exportReply": 421,
+          "timerFired": 846,
+          "lockSent": 846,
+          "lockReply": 848,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            847
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 3,
+          "delay": 200,
+          "t0": 1796729481827,
+          "exportReply": 422,
+          "timerFired": 860,
+          "lockSent": 860,
+          "lockReply": 861,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            861
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 4,
+          "delay": 20,
+          "t0": 1796729482833,
+          "exportReply": 422,
+          "timerFired": 863,
+          "lockSent": 863,
+          "lockReply": 864,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            863
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 4,
+          "delay": 80,
+          "t0": 1796729483840,
+          "exportReply": 421,
+          "timerFired": 846,
+          "lockSent": 846,
+          "lockReply": 856,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            856
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 4,
+          "delay": 200,
+          "t0": 1796729484811,
+          "exportReply": 331,
+          "timerFired": 875,
+          "lockSent": 875,
+          "lockReply": 876,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            875
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 5,
+          "delay": 20,
+          "t0": 1796729485802,
+          "exportReply": 331,
+          "timerFired": 880,
+          "lockSent": 880,
+          "lockReply": 882,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            881
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 5,
+          "delay": 80,
+          "t0": 1796729486797,
+          "exportReply": 331,
+          "timerFired": 888,
+          "lockSent": 888,
+          "lockReply": 889,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            889
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 5,
+          "delay": 200,
+          "t0": 1796729487800,
+          "exportReply": 334,
+          "timerFired": 889,
+          "lockSent": 889,
+          "lockReply": 890,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            890
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 6,
+          "delay": 20,
+          "t0": 1796729488804,
+          "exportReply": 330,
+          "timerFired": 876,
+          "lockSent": 876,
+          "lockReply": 878,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            877
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 6,
+          "delay": 80,
+          "t0": 1796729489795,
+          "exportReply": 331,
+          "timerFired": 889,
+          "lockSent": 889,
+          "lockReply": 890,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            890
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 6,
+          "delay": 200,
+          "t0": 1796729490798,
+          "exportReply": 332,
+          "timerFired": 889,
+          "lockSent": 889,
+          "lockReply": 891,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            890
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 7,
+          "delay": 20,
+          "t0": 1796729491802,
+          "exportReply": 331,
+          "timerFired": 894,
+          "lockSent": 894,
+          "lockReply": 895,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            895
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 7,
+          "delay": 80,
+          "t0": 1796729492812,
+          "exportReply": 336,
+          "timerFired": 874,
+          "lockSent": 874,
+          "lockReply": 875,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            875
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 7,
+          "delay": 200,
+          "t0": 1796729493803,
+          "exportReply": 332,
+          "timerFired": 878,
+          "lockSent": 878,
+          "lockReply": 879,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            878
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 8,
+          "delay": 20,
+          "t0": 1796729494805,
+          "exportReply": 421,
+          "timerFired": 882,
+          "lockSent": 882,
+          "lockReply": 884,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            883
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 8,
+          "delay": 80,
+          "t0": 1796729495832,
+          "exportReply": 421,
+          "timerFired": 851,
+          "lockSent": 851,
+          "lockReply": 853,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            852
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 8,
+          "delay": 200,
+          "t0": 1796729496815,
+          "exportReply": 330,
+          "timerFired": 874,
+          "lockSent": 874,
+          "lockReply": 875,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            875
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 9,
+          "delay": 20,
+          "t0": 1796729497804,
+          "exportReply": 331,
+          "timerFired": 880,
+          "lockSent": 880,
+          "lockReply": 881,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            880
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 9,
+          "delay": 80,
+          "t0": 1796729498798,
+          "exportReply": 332,
+          "timerFired": 892,
+          "lockSent": 892,
+          "lockReply": 893,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            893
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 9,
+          "delay": 200,
+          "t0": 1796729499805,
+          "exportReply": 332,
+          "timerFired": 888,
+          "lockSent": 888,
+          "lockReply": 890,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            889
+          ],
+          "lockSentAfterExportReply": true
+        }
+      ]
+    },
+    "afterPopupClosed": {
+      "races": 30,
+      "lockedInside": 0,
+      "exportReturned": 30,
+      "exportReturnedWithLockSentBeforeReply": 0,
+      "maxTimerLateMs": 744,
+      "raceDetails": [
+        {
+          "round": 0,
+          "delay": 20,
+          "t0": 1796729502941,
+          "exportReply": 424,
+          "timerFired": 743,
+          "lockSent": 743,
+          "lockReply": 744,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "popupOpened": true
+          },
+          "swSessionRemoved": [
+            743
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 0,
+          "delay": 80,
+          "t0": 1796729505951,
+          "exportReply": 423,
+          "timerFired": 739,
+          "lockSent": 739,
+          "lockReply": 740,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "popupOpened": true
+          },
+          "swSessionRemoved": [
+            740
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 0,
+          "delay": 200,
+          "t0": 1796729508960,
+          "exportReply": 332,
+          "timerFired": 722,
+          "lockSent": 722,
+          "lockReply": 723,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "popupOpened": true
+          },
+          "swSessionRemoved": [
+            723
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 1,
+          "delay": 20,
+          "t0": 1796729511916,
+          "exportReply": 334,
+          "timerFired": 764,
+          "lockSent": 764,
+          "lockReply": 766,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "popupOpened": true
+          },
+          "swSessionRemoved": [
+            765
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 1,
+          "delay": 80,
+          "t0": 1796729514914,
+          "exportReply": 332,
+          "timerFired": 780,
+          "lockSent": 780,
+          "lockReply": 781,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "popupOpened": true
+          },
+          "swSessionRemoved": [
+            781
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 1,
+          "delay": 200,
+          "t0": 1796729517928,
+          "exportReply": 331,
+          "timerFired": 763,
+          "lockSent": 763,
+          "lockReply": 765,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "popupOpened": true
+          },
+          "swSessionRemoved": [
+            764
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 2,
+          "delay": 20,
+          "t0": 1796729520937,
+          "exportReply": 336,
+          "timerFired": 746,
+          "lockSent": 746,
+          "lockReply": 747,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "popupOpened": true
+          },
+          "swSessionRemoved": [
+            747
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 2,
+          "delay": 80,
+          "t0": 1796729523924,
+          "exportReply": 331,
+          "timerFired": 767,
+          "lockSent": 767,
+          "lockReply": 768,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "popupOpened": true
+          },
+          "swSessionRemoved": [
+            768
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 2,
+          "delay": 200,
+          "t0": 1796729526935,
+          "exportReply": 331,
+          "timerFired": 747,
+          "lockSent": 747,
+          "lockReply": 749,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "popupOpened": true
+          },
+          "swSessionRemoved": [
+            748
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 3,
+          "delay": 20,
+          "t0": 1796729529931,
+          "exportReply": 339,
+          "timerFired": 760,
+          "lockSent": 760,
+          "lockReply": 761,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "popupOpened": true
+          },
+          "swSessionRemoved": [
+            761
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 3,
+          "delay": 80,
+          "t0": 1796729532914,
+          "exportReply": 426,
+          "timerFired": 770,
+          "lockSent": 770,
+          "lockReply": 771,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "popupOpened": true
+          },
+          "swSessionRemoved": [
+            771
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 3,
+          "delay": 200,
+          "t0": 1796729535948,
+          "exportReply": 337,
+          "timerFired": 747,
+          "lockSent": 747,
+          "lockReply": 748,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "popupOpened": true
+          },
+          "swSessionRemoved": [
+            748
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 4,
+          "delay": 20,
+          "t0": 1796729538938,
+          "exportReply": 361,
+          "timerFired": 750,
+          "lockSent": 750,
+          "lockReply": 751,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "popupOpened": true
+          },
+          "swSessionRemoved": [
+            751
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 4,
+          "delay": 80,
+          "t0": 1796729541932,
+          "exportReply": 377,
+          "timerFired": 759,
+          "lockSent": 759,
+          "lockReply": 760,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "popupOpened": true
+          },
+          "swSessionRemoved": [
+            760
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 4,
+          "delay": 200,
+          "t0": 1796729544938,
+          "exportReply": 421,
+          "timerFired": 751,
+          "lockSent": 751,
+          "lockReply": 752,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "popupOpened": true
+          },
+          "swSessionRemoved": [
+            752
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 5,
+          "delay": 20,
+          "t0": 1796729547957,
+          "exportReply": 423,
+          "timerFired": 732,
+          "lockSent": 732,
+          "lockReply": 733,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "popupOpened": true
+          },
+          "swSessionRemoved": [
+            732
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 5,
+          "delay": 80,
+          "t0": 1796729550965,
+          "exportReply": 421,
+          "timerFired": 721,
+          "lockSent": 721,
+          "lockReply": 723,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "popupOpened": true
+          },
+          "swSessionRemoved": [
+            722
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 5,
+          "delay": 200,
+          "t0": 1796729553963,
+          "exportReply": 425,
+          "timerFired": 730,
+          "lockSent": 730,
+          "lockReply": 731,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "popupOpened": true
+          },
+          "swSessionRemoved": [
+            731
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 6,
+          "delay": 20,
+          "t0": 1796729556978,
+          "exportReply": 422,
+          "timerFired": 719,
+          "lockSent": 719,
+          "lockReply": 720,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "popupOpened": true
+          },
+          "swSessionRemoved": [
+            720
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 6,
+          "delay": 80,
+          "t0": 1796729559951,
+          "exportReply": 400,
+          "timerFired": 740,
+          "lockSent": 740,
+          "lockReply": 741,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "popupOpened": true
+          },
+          "swSessionRemoved": [
+            740
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 6,
+          "delay": 200,
+          "t0": 1796729562940,
+          "exportReply": 336,
+          "timerFired": 757,
+          "lockSent": 757,
+          "lockReply": 758,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "popupOpened": true
+          },
+          "swSessionRemoved": [
+            758
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 7,
+          "delay": 20,
+          "t0": 1796729565952,
+          "exportReply": 422,
+          "timerFired": 733,
+          "lockSent": 733,
+          "lockReply": 735,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "popupOpened": true
+          },
+          "swSessionRemoved": [
+            734
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 7,
+          "delay": 80,
+          "t0": 1796729568954,
+          "exportReply": 333,
+          "timerFired": 732,
+          "lockSent": 732,
+          "lockReply": 733,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "popupOpened": true
+          },
+          "swSessionRemoved": [
+            733
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 7,
+          "delay": 200,
+          "t0": 1796729571926,
+          "exportReply": 335,
+          "timerFired": 766,
+          "lockSent": 766,
+          "lockReply": 767,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "popupOpened": true
+          },
+          "swSessionRemoved": [
+            767
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 8,
+          "delay": 20,
+          "t0": 1796729574936,
+          "exportReply": 421,
+          "timerFired": 748,
+          "lockSent": 748,
+          "lockReply": 750,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "popupOpened": true
+          },
+          "swSessionRemoved": [
+            749
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 8,
+          "delay": 80,
+          "t0": 1796729577933,
+          "exportReply": 333,
+          "timerFired": 751,
+          "lockSent": 751,
+          "lockReply": 752,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "popupOpened": true
+          },
+          "swSessionRemoved": [
+            752
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 8,
+          "delay": 200,
+          "t0": 1796729580956,
+          "exportReply": 333,
+          "timerFired": 731,
+          "lockSent": 731,
+          "lockReply": 732,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "popupOpened": true
+          },
+          "swSessionRemoved": [
+            732
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 9,
+          "delay": 20,
+          "t0": 1796729583945,
+          "exportReply": 335,
+          "timerFired": 748,
+          "lockSent": 748,
+          "lockReply": 749,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "popupOpened": true
+          },
+          "swSessionRemoved": [
+            748
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 9,
+          "delay": 80,
+          "t0": 1796729586936,
+          "exportReply": 348,
+          "timerFired": 750,
+          "lockSent": 750,
+          "lockReply": 751,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "popupOpened": true
+          },
+          "swSessionRemoved": [
+            751
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 9,
+          "delay": 200,
+          "t0": 1796729589954,
+          "exportReply": 424,
+          "timerFired": 736,
+          "lockSent": 736,
+          "lockReply": 737,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "popupOpened": true
+          },
+          "swSessionRemoved": [
+            736
+          ],
+          "lockSentAfterExportReply": true
+        }
+      ]
+    },
+    "backgroundTab": {
+      "races": 30,
+      "lockedInside": 19,
+      "exportReturned": 11,
+      "exportReturnedWithLockSentBeforeReply": 0,
+      "maxTimerLateMs": 998,
+      "raceDetails": [
+        {
+          "round": 0,
+          "delay": 20,
+          "t0": 1796729592373,
+          "timerFired": 314,
+          "lockSent": 314,
+          "lockReply": 316,
+          "exportReply": 426,
+          "ok": false,
+          "error": "locked",
+          "hasResult": false,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "otherTab": "4822531EFF566BF27AD22142DE3B1A6B"
+          },
+          "swSessionRemoved": [
+            315
+          ],
+          "lockSentAfterExportReply": false
+        },
+        {
+          "round": 0,
+          "delay": 80,
+          "t0": 1796729594499,
+          "timerFired": 187,
+          "lockSent": 187,
+          "lockReply": 189,
+          "exportReply": 345,
+          "ok": false,
+          "error": "locked",
+          "hasResult": false,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "otherTab": "5E88E07ED2A22F0C3CA4638FAC71A277"
+          },
+          "swSessionRemoved": [
+            188
+          ],
+          "lockSentAfterExportReply": false
+        },
+        {
+          "round": 0,
+          "delay": 200,
+          "t0": 1796729596500,
+          "exportReply": 335,
+          "timerFired": 1198,
+          "lockSent": 1198,
+          "lockReply": 1200,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "otherTab": "F7D8FADEA654106F0B7D94B6E2330F94"
+          },
+          "swSessionRemoved": [
+            1199
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 1,
+          "delay": 20,
+          "t0": 1796729599400,
+          "timerFired": 298,
+          "lockSent": 298,
+          "lockReply": 299,
+          "exportReply": 342,
+          "ok": false,
+          "error": "locked",
+          "hasResult": false,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "otherTab": "3DC48F56FB0317BC9D6521D1CECC3567"
+          },
+          "swSessionRemoved": [
+            299
+          ],
+          "lockSentAfterExportReply": false
+        },
+        {
+          "round": 1,
+          "delay": 80,
+          "t0": 1796729601398,
+          "timerFired": 299,
+          "lockSent": 299,
+          "lockReply": 300,
+          "exportReply": 372,
+          "ok": false,
+          "error": "locked",
+          "hasResult": false,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "otherTab": "EE41151092E962448E0625B46FB7BB4A"
+          },
+          "swSessionRemoved": [
+            300
+          ],
+          "lockSentAfterExportReply": false
+        },
+        {
+          "round": 1,
+          "delay": 200,
+          "t0": 1796729603458,
+          "timerFired": 236,
+          "lockSent": 236,
+          "lockReply": 237,
+          "exportReply": 334,
+          "ok": false,
+          "error": "locked",
+          "hasResult": false,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "otherTab": "86A9AF04222AB7483CD3F34556A3C58F"
+          },
+          "swSessionRemoved": [
+            237
+          ],
+          "lockSentAfterExportReply": false
+        },
+        {
+          "round": 2,
+          "delay": 20,
+          "t0": 1796729605453,
+          "timerFired": 233,
+          "lockSent": 233,
+          "lockReply": 235,
+          "exportReply": 376,
+          "ok": false,
+          "error": "locked",
+          "hasResult": false,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "otherTab": "CFA89662AB3F4827A655536C86133FFA"
+          },
+          "swSessionRemoved": [
+            234
+          ],
+          "lockSentAfterExportReply": false
+        },
+        {
+          "round": 2,
+          "delay": 80,
+          "t0": 1796729607518,
+          "timerFired": 174,
+          "lockSent": 174,
+          "lockReply": 176,
+          "exportReply": 336,
+          "ok": false,
+          "error": "locked",
+          "hasResult": false,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "otherTab": "D14831DA8ABF5BEE4C3B7E09585F756C"
+          },
+          "swSessionRemoved": [
+            175
+          ],
+          "lockSentAfterExportReply": false
+        },
+        {
+          "round": 2,
+          "delay": 200,
+          "t0": 1796729609515,
+          "exportReply": 333,
+          "timerFired": 1172,
+          "lockSent": 1172,
+          "lockReply": 1173,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "otherTab": "1ED5426061D5EE537D7290AFC5B64BED"
+          },
+          "swSessionRemoved": [
+            1173
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 3,
+          "delay": 20,
+          "t0": 1796729612341,
+          "exportReply": 332,
+          "timerFired": 344,
+          "lockSent": 344,
+          "lockReply": 345,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "otherTab": "1F383769A5DB98D82AB18998256AF900"
+          },
+          "swSessionRemoved": [
+            345
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 3,
+          "delay": 80,
+          "t0": 1796729614339,
+          "exportReply": 333,
+          "timerFired": 358,
+          "lockSent": 358,
+          "lockReply": 359,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "otherTab": "940AF1FB79E1968CF9233C53B91C64F5"
+          },
+          "swSessionRemoved": [
+            358
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 3,
+          "delay": 200,
+          "t0": 1796729616356,
+          "timerFired": 331,
+          "lockSent": 331,
+          "lockReply": 332,
+          "exportReply": 333,
+          "ok": false,
+          "error": "locked",
+          "hasResult": false,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "otherTab": "444B05059763B98DC434A4C6D5B1DC3B"
+          },
+          "swSessionRemoved": [
+            332
+          ],
+          "lockSentAfterExportReply": false
+        },
+        {
+          "round": 4,
+          "delay": 20,
+          "t0": 1796729618338,
+          "exportReply": 339,
+          "timerFired": 358,
+          "lockSent": 358,
+          "lockReply": 359,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "otherTab": "A63C022BE4B281EFAE404E3C30357420"
+          },
+          "swSessionRemoved": [
+            359
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 4,
+          "delay": 80,
+          "t0": 1796729620355,
+          "exportReply": 337,
+          "timerFired": 337,
+          "lockSent": 337,
+          "lockReply": 338,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "otherTab": "0F595156654E8F5ECC85C838FC78E1E7"
+          },
+          "swSessionRemoved": [
+            338
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 4,
+          "delay": 200,
+          "t0": 1796729622351,
+          "exportReply": 335,
+          "timerFired": 335,
+          "lockSent": 335,
+          "lockReply": 336,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "otherTab": "EFC603D62CE739A6653453EE1ADA3A83"
+          },
+          "swSessionRemoved": [
+            336
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 5,
+          "delay": 20,
+          "t0": 1796729624343,
+          "exportReply": 332,
+          "timerFired": 344,
+          "lockSent": 344,
+          "lockReply": 345,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "otherTab": "40D1A87A14B247D7EB7296E784A57A35"
+          },
+          "swSessionRemoved": [
+            345
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 5,
+          "delay": 80,
+          "t0": 1796729626354,
+          "exportReply": 330,
+          "timerFired": 330,
+          "lockSent": 330,
+          "lockReply": 331,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "otherTab": "7A1F295628D6338F62EF9EF08EFF1C47"
+          },
+          "swSessionRemoved": [
+            331
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 5,
+          "delay": 200,
+          "t0": 1796729628344,
+          "exportReply": 334,
+          "timerFired": 352,
+          "lockSent": 352,
+          "lockReply": 353,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "otherTab": "0EC7C17DC21503B4FC2E530354A33B24"
+          },
+          "swSessionRemoved": [
+            353
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 6,
+          "delay": 20,
+          "t0": 1796729630349,
+          "timerFired": 344,
+          "lockSent": 344,
+          "lockReply": 346,
+          "exportReply": 421,
+          "ok": false,
+          "error": "locked",
+          "hasResult": false,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "otherTab": "3B431511C55E2C2EE48C07D81B57E0C3"
+          },
+          "swSessionRemoved": [
+            345
+          ],
+          "lockSentAfterExportReply": false
+        },
+        {
+          "round": 6,
+          "delay": 80,
+          "t0": 1796729632441,
+          "timerFired": 249,
+          "lockSent": 249,
+          "lockReply": 250,
+          "exportReply": 332,
+          "ok": false,
+          "error": "locked",
+          "hasResult": false,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "otherTab": "B56ADF7D2DEDEAB1F4C5EC40E57C7875"
+          },
+          "swSessionRemoved": [
+            250
+          ],
+          "lockSentAfterExportReply": false
+        },
+        {
+          "round": 6,
+          "delay": 200,
+          "t0": 1796729634438,
+          "timerFired": 248,
+          "lockSent": 248,
+          "lockReply": 249,
+          "exportReply": 341,
+          "ok": false,
+          "error": "locked",
+          "hasResult": false,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "otherTab": "3E55054BBCD42B1AEB1F55C85AE1580D"
+          },
+          "swSessionRemoved": [
+            249
+          ],
+          "lockSentAfterExportReply": false
+        },
+        {
+          "round": 7,
+          "delay": 20,
+          "t0": 1796729636441,
+          "timerFired": 252,
+          "lockSent": 252,
+          "lockReply": 254,
+          "exportReply": 423,
+          "ok": false,
+          "error": "locked",
+          "hasResult": false,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "otherTab": "F5FE3F116C85DD26950A48B57DE098EF"
+          },
+          "swSessionRemoved": [
+            254
+          ],
+          "lockSentAfterExportReply": false
+        },
+        {
+          "round": 7,
+          "delay": 80,
+          "t0": 1796729638564,
+          "timerFired": 125,
+          "lockSent": 125,
+          "lockReply": 126,
+          "exportReply": 335,
+          "ok": false,
+          "error": "locked",
+          "hasResult": false,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "otherTab": "E414FEA480E6928942E9B79316D25AE8"
+          },
+          "swSessionRemoved": [
+            126
+          ],
+          "lockSentAfterExportReply": false
+        },
+        {
+          "round": 7,
+          "delay": 200,
+          "t0": 1796729640561,
+          "exportReply": 334,
+          "timerFired": 1123,
+          "lockSent": 1123,
+          "lockReply": 1124,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "otherTab": "DC5A78B648DE6829CEBDDA7096C22947"
+          },
+          "swSessionRemoved": [
+            1124
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 8,
+          "delay": 20,
+          "t0": 1796729643338,
+          "timerFired": 347,
+          "lockSent": 347,
+          "lockReply": 348,
+          "exportReply": 420,
+          "ok": false,
+          "error": "locked",
+          "hasResult": false,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "otherTab": "3941092B6EDCBB055A0C0AABAD3165E3"
+          },
+          "swSessionRemoved": [
+            348
+          ],
+          "lockSentAfterExportReply": false
+        },
+        {
+          "round": 8,
+          "delay": 80,
+          "t0": 1796729645452,
+          "timerFired": 234,
+          "lockSent": 234,
+          "lockReply": 235,
+          "exportReply": 333,
+          "ok": false,
+          "error": "locked",
+          "hasResult": false,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "otherTab": "7040002A879A041B7307795BA4806C74"
+          },
+          "swSessionRemoved": [
+            235
+          ],
+          "lockSentAfterExportReply": false
+        },
+        {
+          "round": 8,
+          "delay": 200,
+          "t0": 1796729647435,
+          "timerFired": 253,
+          "lockSent": 253,
+          "lockReply": 255,
+          "exportReply": 334,
+          "ok": false,
+          "error": "locked",
+          "hasResult": false,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "otherTab": "3B142F6B0A3C28486FEC138F6D4F6ACC"
+          },
+          "swSessionRemoved": [
+            254
+          ],
+          "lockSentAfterExportReply": false
+        },
+        {
+          "round": 9,
+          "delay": 20,
+          "t0": 1796729649423,
+          "timerFired": 264,
+          "lockSent": 264,
+          "lockReply": 266,
+          "exportReply": 334,
+          "ok": false,
+          "error": "locked",
+          "hasResult": false,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "otherTab": "573450EE9107A1201D2946D45E0835B4"
+          },
+          "swSessionRemoved": [
+            265
+          ],
+          "lockSentAfterExportReply": false
+        },
+        {
+          "round": 9,
+          "delay": 80,
+          "t0": 1796729651418,
+          "timerFired": 282,
+          "lockSent": 282,
+          "lockReply": 284,
+          "exportReply": 333,
+          "ok": false,
+          "error": "locked",
+          "hasResult": false,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "otherTab": "9A96ECFD862A5AFDE4B03E36292934A2"
+          },
+          "swSessionRemoved": [
+            284
+          ],
+          "lockSentAfterExportReply": false
+        },
+        {
+          "round": 9,
+          "delay": 200,
+          "t0": 1796729653409,
+          "timerFired": 282,
+          "lockSent": 282,
+          "lockReply": 283,
+          "exportReply": 422,
+          "ok": false,
+          "error": "locked",
+          "hasResult": false,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": false,
+          "prep": {
+            "otherTab": "3404393E36FA7544852BBC54C5380616"
+          },
+          "swSessionRemoved": [
+            283
+          ],
+          "lockSentAfterExportReply": false
+        }
+      ]
+    },
+    "minimized": {
+      "races": 30,
+      "lockedInside": 6,
+      "exportReturned": 24,
+      "exportReturnedWithLockSentBeforeReply": 0,
+      "maxTimerLateMs": 368,
+      "raceDetails": [
+        {
+          "round": 0,
+          "delay": 20,
+          "t0": 1796729655501,
+          "timerFired": 187,
+          "lockSent": 187,
+          "lockReply": 189,
+          "exportReply": 331,
+          "ok": false,
+          "error": "locked",
+          "hasResult": false,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            188
+          ],
+          "lockSentAfterExportReply": false
+        },
+        {
+          "round": 0,
+          "delay": 80,
+          "t0": 1796729657463,
+          "timerFired": 234,
+          "lockSent": 234,
+          "lockReply": 235,
+          "exportReply": 332,
+          "ok": false,
+          "error": "locked",
+          "hasResult": false,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            235
+          ],
+          "lockSentAfterExportReply": false
+        },
+        {
+          "round": 0,
+          "delay": 200,
+          "t0": 1796729659419,
+          "timerFired": 267,
+          "lockSent": 267,
+          "lockReply": 268,
+          "exportReply": 332,
+          "ok": false,
+          "error": "locked",
+          "hasResult": false,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            267
+          ],
+          "lockSentAfterExportReply": false
+        },
+        {
+          "round": 1,
+          "delay": 20,
+          "t0": 1796729661373,
+          "timerFired": 313,
+          "lockSent": 313,
+          "lockReply": 314,
+          "exportReply": 331,
+          "ok": false,
+          "error": "locked",
+          "hasResult": false,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            314
+          ],
+          "lockSentAfterExportReply": false
+        },
+        {
+          "round": 1,
+          "delay": 80,
+          "t0": 1796729663319,
+          "exportReply": 330,
+          "timerFired": 375,
+          "lockSent": 375,
+          "lockReply": 376,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            375
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 1,
+          "delay": 200,
+          "t0": 1796729665318,
+          "exportReply": 332,
+          "timerFired": 376,
+          "lockSent": 376,
+          "lockReply": 377,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            377
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 2,
+          "delay": 20,
+          "t0": 1796729667318,
+          "exportReply": 331,
+          "timerFired": 375,
+          "lockSent": 375,
+          "lockReply": 376,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            376
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 2,
+          "delay": 80,
+          "t0": 1796729669312,
+          "exportReply": 331,
+          "timerFired": 377,
+          "lockSent": 377,
+          "lockReply": 379,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            378
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 2,
+          "delay": 200,
+          "t0": 1796729671310,
+          "exportReply": 331,
+          "timerFired": 378,
+          "lockSent": 378,
+          "lockReply": 379,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            379
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 3,
+          "delay": 20,
+          "t0": 1796729673310,
+          "exportReply": 332,
+          "timerFired": 376,
+          "lockSent": 376,
+          "lockReply": 378,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            377
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 3,
+          "delay": 80,
+          "t0": 1796729675314,
+          "exportReply": 332,
+          "timerFired": 378,
+          "lockSent": 378,
+          "lockReply": 379,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            379
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 3,
+          "delay": 200,
+          "t0": 1796729677308,
+          "exportReply": 331,
+          "timerFired": 390,
+          "lockSent": 390,
+          "lockReply": 391,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            391
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 4,
+          "delay": 20,
+          "t0": 1796729679318,
+          "exportReply": 330,
+          "timerFired": 379,
+          "lockSent": 379,
+          "lockReply": 380,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            379
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 4,
+          "delay": 80,
+          "t0": 1796729681314,
+          "exportReply": 330,
+          "timerFired": 377,
+          "lockSent": 377,
+          "lockReply": 378,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            378
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 4,
+          "delay": 200,
+          "t0": 1796729683314,
+          "exportReply": 330,
+          "timerFired": 375,
+          "lockSent": 375,
+          "lockReply": 376,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            376
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 5,
+          "delay": 20,
+          "t0": 1796729685310,
+          "timerFired": 382,
+          "lockSent": 382,
+          "lockReply": 383,
+          "exportReply": 421,
+          "ok": false,
+          "error": "locked",
+          "hasResult": false,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            382
+          ],
+          "lockSentAfterExportReply": false
+        },
+        {
+          "round": 5,
+          "delay": 80,
+          "t0": 1796729687379,
+          "timerFired": 315,
+          "lockSent": 315,
+          "lockReply": 316,
+          "exportReply": 332,
+          "ok": false,
+          "error": "locked",
+          "hasResult": false,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            316
+          ],
+          "lockSentAfterExportReply": false
+        },
+        {
+          "round": 5,
+          "delay": 200,
+          "t0": 1796729689331,
+          "exportReply": 330,
+          "timerFired": 356,
+          "lockSent": 356,
+          "lockReply": 357,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            357
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 6,
+          "delay": 20,
+          "t0": 1796729691303,
+          "exportReply": 331,
+          "timerFired": 388,
+          "lockSent": 388,
+          "lockReply": 389,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            389
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 6,
+          "delay": 80,
+          "t0": 1796729693314,
+          "exportReply": 330,
+          "timerFired": 374,
+          "lockSent": 374,
+          "lockReply": 375,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            375
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 6,
+          "delay": 200,
+          "t0": 1796729695310,
+          "exportReply": 330,
+          "timerFired": 389,
+          "lockSent": 389,
+          "lockReply": 390,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            390
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 7,
+          "delay": 20,
+          "t0": 1796729697318,
+          "exportReply": 331,
+          "timerFired": 376,
+          "lockSent": 376,
+          "lockReply": 377,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            377
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 7,
+          "delay": 80,
+          "t0": 1796729699316,
+          "exportReply": 333,
+          "timerFired": 373,
+          "lockSent": 373,
+          "lockReply": 375,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            374
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 7,
+          "delay": 200,
+          "t0": 1796729701315,
+          "exportReply": 331,
+          "timerFired": 379,
+          "lockSent": 379,
+          "lockReply": 380,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            380
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 8,
+          "delay": 20,
+          "t0": 1796729703314,
+          "exportReply": 332,
+          "timerFired": 375,
+          "lockSent": 375,
+          "lockReply": 376,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            375
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 8,
+          "delay": 80,
+          "t0": 1796729705311,
+          "exportReply": 331,
+          "timerFired": 379,
+          "lockSent": 379,
+          "lockReply": 380,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            380
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 8,
+          "delay": 200,
+          "t0": 1796729707317,
+          "exportReply": 331,
+          "timerFired": 375,
+          "lockSent": 375,
+          "lockReply": 377,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            376
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 9,
+          "delay": 20,
+          "t0": 1796729709316,
+          "exportReply": 331,
+          "timerFired": 377,
+          "lockSent": 377,
+          "lockReply": 378,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            378
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 9,
+          "delay": 80,
+          "t0": 1796729711310,
+          "exportReply": 332,
+          "timerFired": 378,
+          "lockSent": 378,
+          "lockReply": 379,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            379
+          ],
+          "lockSentAfterExportReply": true
+        },
+        {
+          "round": 9,
+          "delay": 200,
+          "t0": 1796729713305,
+          "exportReply": 334,
+          "timerFired": 391,
+          "lockSent": 391,
+          "lockReply": 392,
+          "ok": true,
+          "error": null,
+          "hasResult": true,
+          "lockOk": true,
+          "visibility": "hidden",
+          "focus": true,
+          "swSessionRemoved": [
+            392
+          ],
+          "lockSentAfterExportReply": true
+        }
+      ]
+    }
+  },
+  "exportAloneMs": [
+    {
+      "ok": true,
+      "ms": 356
+    },
+    {
+      "ok": true,
+      "ms": 344
+    },
+    {
+      "ok": true,
+      "ms": 344
+    }
+  ],
+  "finishedAt": "2026-12-08T11:35:13.810Z"
+}

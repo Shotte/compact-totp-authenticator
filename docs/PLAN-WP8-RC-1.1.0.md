@@ -1,6 +1,6 @@
 # WP-8: release candidate CTA 1.1.0 (execution-ready procedure, 2026-12-05)
 
-**Status (2026-12-08): RC1 (`1.0.90`) and RC2 (`1.0.91`) signed, verified, kept as history. RC3 (`1.0.92`, wording only, PR #79 not merged) prepared, unsigned; owner acceptances run on RC3.** Evidence:
+**Status (2026-12-08): RC1 (`1.0.90`) and RC2 (`1.0.91`) signed, verified, kept as history. RC3 (`1.0.92`, wording only, PR #79 merged as `5eac7af`) prepared, unsigned; owner acceptances run on RC3.** Evidence:
 [RC1.md](evidence/1.1-rc/RC1.md), [RC2.md](evidence/1.1-rc2/RC2.md), [RC3.md](evidence/1.1-rc3/RC3.md). Nothing here signs or publishes by itself:
 - Signing (step 4) is a separate owner approval.
 - Each store submission (step 9) is a separate owner approval.
@@ -29,7 +29,7 @@ is part of 1.1.0. RC1 does not contain it, so **RC2 `1.0.91` is the candidate fo
 (evidence/1.1-rc2/RC2.md).
 
 **RC3 (2026-12-08).** The Chromium package showed three messages that name Firefox. The release
-coordinator approved RC3 `1.0.92` for this wording only (PR #79, not merged). RC2 is signed and
+coordinator approved RC3 `1.0.92` for this wording only (PR #79, merged 2026-12-08 as `5eac7af`). RC2 is signed and
 verified and stays as historical evidence; its signed results do not count for RC3. If RC3 is
 approved, the G-…3 gates and the owner acceptances run on 1.0.92 (RC3.md §6).
 
@@ -43,9 +43,10 @@ approved, the G-…3 gates and the owner acceptances run on 1.0.92 (RC3.md §6).
 | G-AMO2 | AMO review of 1.0.91 (version 6815350, unlisted) | done: approved (AMO email 2026-12-07, automatic validation passed). Do not upload again | RC2.md §7–8 |
 | G-SIGNED2 | Signed XPI 1.0.91: `verify-signed` 6/6, SHA-256 recorded | done: 6/6, `1e139461…6b85`, 301,314 bytes | RC2.md §8 |
 | G-UPDATE2 | Signed update AMO 1.0.0 → 1.0.91: U-1…U-8 and U-signed (release-blocking) | done: U-1…U-8 and U-signed PASS (Firefox 161.0.1, Windows); U-S3 NOT_TESTED (same shortcut) | RC2.md §8, `update-results-1.0.0-1.0.91-via-file.json` |
-| G-SRC3 | RC3 source tree `0a7c7b2` (PR #79 head `bf23629`), 49 files = `SHA256SUMS` (`2fd411d2…de63`), built twice with equal hashes; RC2 → RC3 = 8 locale files + version | done (prepared); becomes `origin/main:src` only when #79 is merged | RC3.md §1–3 |
-| G-PR3 | PR #79 (wording + test) merge | **open**: needs separate approval | PR #79 |
-| G-SIGN3 | Approval to sign 1.0.92 unlisted | **open**: not approved | RC3.md §7 |
+| G-SRC3 | RC3 source tree `0a7c7b2` (PR #79 head `bf23629`), 49 files = `SHA256SUMS` (`2fd411d2…de63`), built twice with equal hashes; RC2 → RC3 = 8 locale files + version | done: `origin/main:src` = `0a7c7b2` since `5eac7af` (no rebuild needed) | RC3.md §1–3 |
+| G-PR3 | PR #79 (wording + test) merge | done: approved and merged 2026-12-08, merge commit `5eac7af` | PR #79, RC3.md §1 |
+| G-C43 | Edge C4-3 FAIL in the RC3 smoke run 1 explained before signing | done: harness timing, not a product defect (event order recorded, 120 races) | RC3.md §4.1 |
+| G-SIGN3 | Approval to sign 1.0.92 unlisted | approved 2026-12-08, conditional on G-PR3 and G-C43; signing itself open | RC3.md §7 |
 | G-SIGNED3 / G-UPDATE3 | `verify-signed` 6/6 and signed update 1.0.0 → 1.0.92 (U-1…U-8, U-signed) | **open**: needs the signed 1.0.92 | RC3.md §6 |
 | G-B | Desktop QR screen-region capture in Firefox, Chrome and Edge (owner) | **open** | Checklist B, unsigned RC3 builds (`_cta-rc3`) in throwaway profiles |
 | G-C | Language selection by hand and automatic detection in Chrome and Edge (owner); covers the RC3 texts | **open** | Checklist C, unsigned RC3 builds |
