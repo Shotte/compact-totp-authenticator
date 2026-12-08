@@ -49,15 +49,15 @@ Hashes: `docs/evidence/1.1-rc2/RC2.md`. RC1 `1.0.90` ist signiert und geprüft, 
 
 ## 0. Prüfstand (für B und C)
 
-Der Prüfstand ist der RC2-Worktree `C:\Workspace\_cta-rc3`. Claude hat ihn am 2026-12-06 aus
-`main` `bca974b` gebaut und geprüft (`docs/evidence/1.1-rc2/RC2.md`): `npm test` 346/346,
-die Audits 29/29 und 32/32, Chromium-ZIP `8f6cf84f…4cb4a`. Du musst nichts bauen. Kontrolle,
+Der Prüfstand ist der RC3-Worktree `C:\Workspace\_cta-rc3`. Claude hat ihn am 2026-12-08 gebaut
+und geprüft (`docs/evidence/1.1-rc3/RC3.md`): `npm test` 354/354, die Audits 29/29 und 32/32,
+Chromium-ZIP `0eacf3a2…5c01f`. Er steht auf `main` `5eac7af` (`src`-Tree `0a7c7b2`, gleich RC3). Du musst nichts bauen. Kontrolle,
 falls du willst:
 
 ```powershell
 Set-Location C:\Workspace\_cta-rc3
-git log -1 --oneline                                   # bca974b Merge pull request #72 ...
-(Get-FileHash dist\targets\chromium.zip -Algorithm SHA256).Hash   # 8F6CF84F1913B5C8D79CFC781682855015845BC5EA1FEAE893DDCD5ADA04CB4A
+git log -1 --oneline                                   # 5eac7af Merge pull request #79 ...
+(Get-FileHash dist\targets\chromium.zip -Algorithm SHA256).Hash   # 0EACF3A297B74FFB59F89D4EAC59C103E5E270B73B6825AF78AA4F0907B5C01F
 ```
 
 **QR-Testseite für B.** Lass das folgende Fenster offen und öffne im Browser `http://127.0.0.1:8765/`:
@@ -67,7 +67,7 @@ Set-Location C:\Workspace\_cta-rc3
 node -e "require('http').createServer((q,s)=>{s.setHeader('content-type','text/html');s.end('<img src=data:image/png;base64,'+require('fs').readFileSync('docs/acceptance/android-qr-testkarte.png').toString('base64')+' style=width:420px>')}).listen(8765,'127.0.0.1')"
 ```
 
-Den Worktree `_cta-rc3` **nicht** löschen: Er enthält den Kandidaten RC2 für das Signieren.
+Den Worktree `_cta-rc3` **nicht** löschen: Er enthält den signierten Kandidaten RC3 und seine Nachweise.
 
 ## A. Android G-21 und G-13 (signiertes Android-Test 1.0.0.5)
 
@@ -122,7 +122,7 @@ Host-Berechtigung, die nur der Test-Build hat.
 - Chrome und Edge: `dist\targets\chromium`.
 
 Der Inhalt ist derselbe wie beim Kandidaten. Die Chromium-ZIP aus §0 hat denselben SHA-256
-`8f6cf84f…4cb4a`. Jeder Browser läuft mit einem **eigenen, leeren Wegwerfprofil**: Dein normales
+`0eacf3a2…5c01f`. Jeder Browser läuft mit einem **eigenen, leeren Wegwerfprofil**: Dein normales
 Profil und dein echter Tresor bleiben unberührt. Nur das Testpasswort und die Testkarte verwenden.
 
 **Vorher:** §0 ausführen (Prüfstand und QR-Testseite). Das Fenster mit der QR-Testseite bleibt
@@ -241,21 +241,22 @@ Optional und nur informativ, **vor** A2 in der Test-App:
 
 ## F. Paket und Integrität des Kandidaten 1.0.92
 
-Gebaut und geprüft hat Claude den Kandidaten am 2026-12-06 (`docs/evidence/1.1-rc2/RC2.md`):
-- Quelle `bca974b`, `src/`-Tree `0c451f8`;
-- `SHA256SUMS` `4117bcb4…ae43`;
-- Chromium-ZIP `8f6cf84f…4cb4a`;
+Gebaut und geprüft hat Claude den Kandidaten am 2026-12-08 (`docs/evidence/1.1-rc3/RC3.md`):
+- Quelle `bf23629` (in `main` als `5eac7af`), `src/`-Tree `0a7c7b2`;
+- `SHA256SUMS` `2fd411d2…de63`;
+- Chromium-ZIP `0eacf3a2…5c01f`;
 - alle Pakete zweimal gebaut, mit gleichen Hashes.
 
-Signieren ist ein **eigener Schritt mit eigener Freigabe** (`sign-candidate.ps1 -Mode Sign`, Windows PowerShell 5.1). Die vollständigen Befehle stehen in
-`docs/PLAN-WP8-RC-1.1.0.md`: §4 Signieren, §5 Prüfen.
+Signiert hast du 1.0.92 am 2026-12-08 (unlisted). Signiertes XPI: SHA-256 `b92566e0…f2a1`.
+F-1 bis F-4 sind erledigt (RC3.md §8); für dich bleibt F-5. Ein zweites Signieren gibt es nicht:
+Der Preflight lehnt 1.0.92 jetzt ab, weil `signed\` existiert.
 
 | ID | Prüfung (PLAN §4/§5) | Erwartung |
 |---|---|---|
-| F-1 | `sign-candidate.ps1 -Mode Preflight` (ohne Zugangsdaten): Hash der `SHA256SUMS`, 49 Dateien, Manifest, `src`-Tree = `origin/main`, `check-release` | „PREFLIGHT PASSED“, sonst STOPP |
-| F-2 | `sign-candidate.ps1 -Mode CheckAmo` (fragt Zugangsdaten verdeckt ab, liest nur) | „AMO CHECK PASSED“. Bei „used“ oder „inconclusive“: STOPP |
-| F-3 | `npm run verify:signed` | alle Checks OK, ID `{f587432b-…}`, Version 1.0.92, keine `update_url` |
-| F-4 | Signierter Update-Test `--via-file` | U-1…U-8 und U-signed PASS |
+| F-1 | `sign-candidate.ps1 -Mode Preflight` (ohne Zugangsdaten): Hash der `SHA256SUMS`, 49 Dateien, Manifest, `src`-Tree = `origin/main`, `check-release` | erledigt 2026-12-08 vor dem Signieren: PASSED |
+| F-2 | `sign-candidate.ps1 -Mode CheckAmo` (fragt Zugangsdaten verdeckt ab, liest nur) | erledigt 2026-12-08 (du, vor dem Signieren) |
+| F-3 | `npm run verify:signed` | erledigt 2026-12-08: 6/6 OK, ID `{f587432b-…}`, Version 1.0.92, keine `update_url` |
+| F-4 | Signierter Update-Test `--via-file` | erledigt 2026-12-08: U-1…U-8 und U-signed PASS (Firefox 161.0.1) |
 | F-5 | Danach E-1 bis E-5 mit genau diesem XPI | OK |
 
 ## Bereits automatisch abgedeckt (kein Handlungsbedarf)
