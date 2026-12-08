@@ -14,7 +14,8 @@ import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual as same } from "node:util";
 import { launchChromium, sleep } from "./cdp.mjs";
-import { environment, gate, diagnostics, pageState, dirListing } from "./report.mjs";
+import { environment, gate, diagnostics, pageState, dirListing, within, popupCheckVerdict } from "./report.mjs";
+import { downloadsSince, checkExport, checkNoExport } from "./downloads.mjs";
 import { syntheticAccounts, syntheticSecret, exportRoundTripAccounts } from "../helpers/fixtures.mjs";
 import { parseExport, openExport } from "../../src/lib/export.js";
 import { deriveKey } from "../../src/lib/kdf.js";
@@ -139,18 +140,26 @@ async function clearAccounts() {
   for (const a of accounts) revision = okr(await msg("deleteAccount", { id: a.id, revision }), "delete").revision;
 }
 const downloads = () => readdirSync(DL).filter((f) => !f.endsWith(".crdownload") && !f.endsWith(".tmp"));
-// A finished download: the final name exists and holds complete JSON (Chrome renames the
-// partial file only when done, but the bytes may still be flushing).
-async function awaitDownload(timeout = 15000) {
+// A finished download (#75 B3): the file the browser reported with Browser.downloadWillBegin
+// since `sinceMs`, completed, on disk and holding complete JSON (bytes may still be flushing).
+// Never "the first file in the folder": Chrome writes its own downloads.htm there.
+async function awaitDownload(sinceMs, timeout = 15000) {
   const end = Date.now() + timeout;
   while (Date.now() < end) {
-    const f = downloads()[0];
-    if (f) { try { JSON.parse(readFileSync(join(DL, f), "utf8")); return f; } catch { /* still writing */ } }
+    const d = downloadsSince(br.events(), sinceMs).find((x) => x.state === "completed");
+    if (d?.file) { try { JSON.parse(readFileSync(join(DL, d.file), "utf8")); return d.file; } catch { /* still writing */ } }
     await sleep(150);
   }
   return null;
 }
-const clearDownloads = () => { for (const f of readdirSync(DL)) rmSync(join(DL, f), { force: true }); };
+// A file the browser itself holds open (Chrome's downloads.htm) is recorded, not fatal; a CTA
+// export that cannot be removed still stops the run.
+const clearDownloads = () => {
+  for (const f of readdirSync(DL)) {
+    try { rmSync(join(DL, f), { force: true }); }
+    catch (e) { if (/^cta-export-/.test(f)) throw e; (results.foreignDownloadFiles ??= []).push({ name: f, error: e.code ?? e.message, at: new Date().toISOString() }); }
+  }
+};
 const SECRETS = () => [...syntheticAccounts(25), ...exportRoundTripAccounts()].map((a) => a.secret);
 const leaks = (text) => SECRETS().filter((s) => text.includes(s));
 
@@ -223,16 +232,56 @@ try {
 
   // B3-copy / B3-real-4: click-to-copy with trusted input; clipboard read back afterwards
   {
-    await pop.ev(`document.querySelector("#list li:first-child").scrollIntoView(), true`);
-    const expectedCode = await pop.ev(`document.querySelector("#list li:first-child .code")?.textContent?.replace(/\\s/g, "") ?? null`);
+    // #75 B1. Local probe 2026-12-06 (Edge 158, 15 + 5 + 4 rounds): Edge closed the toolbar popup at
+    // a fixed point about 5.3 s after the browser start, whatever the popup was doing; later popups
+    // stayed open and the indicator reset after about 1.03 s. So the check starts no earlier than
+    // POPUP_SETTLE_MS after the launch (usually already over; the wait is recorded), the popup must be
+    // open, visible and focused right before the click, and the whole check reads the ORIGINAL popup
+    // session only: a popup reopened by the harness would show "reset" without any copy.
+    const POPUP_SETTLE_MS = 8000;
+    const settleWaitMs = Math.max(0, POPUP_SETTLE_MS - br.elapsed());
+    if (settleWaitMs) await sleep(settleWaitMs);
+    let before = await popupState();
+    let preparedByReopen = false;
+    if (before.visibilityState !== "visible" || before.hasFocus !== true) {
+      // Before the click no assertion has started: opening the popup again is preparation.
+      await openPopup();
+      await waitFor(pop, `document.body.dataset.rendered === "25"`);
+      preparedByReopen = true;
+      before = await popupState();
+    }
+    const target = pop.targetId, mark = br.elapsed();
+    const sid = pop.sessionId;
+    const orig = { sessionId: sid, ev: (e) => within(br.evaluate(sid, e), 3000) };
+    let expectedCode = null, clickError = null;
     const t0 = Date.now();
-    await click(pop, "#list li:first-child .row");
-    const copied = await waitFor(pop, `document.querySelector("#list .row").dataset.copied === "ok"`, 3000);
-    const announce = await pop.ev(`document.getElementById("announce").textContent`);
-    const reset = await waitFor(pop, `!document.querySelector("#list .row").dataset.copied`, 3000);
-    // #75: the 1 s reset is a timer; elapsed time, visibility and focus tell throttling from a real delay.
-    record("B3-copy", "click copies (writeText resolved), indicator shown and reset", copied && reset && !!announce, { copied, announce, reset, elapsedMs: Date.now() - t0, page: await popupState(),
-      ...(reset ? {} : { popupEvents: br.events().filter((e) => /popup\.html/.test(e.url ?? "") || e.method === "Target.targetDestroyed" || e.method === "Target.detachedFromTarget" || (e.method === "Target.targetCreated" && e.type === "page")).slice(-10) }) });
+    try {
+      await orig.ev(`document.querySelector("#list li:first-child").scrollIntoView(), true`);
+      expectedCode = await orig.ev(`document.querySelector("#list li:first-child .code")?.textContent?.replace(/\\s/g, "") ?? null`);
+      await click(orig, "#list li:first-child .row");
+    } catch (e) {
+      clickError = e.message;
+      await sleep(500); // let the browser's target event arrive before deciding the cause
+      if (!br.events().some((x) => x.ms >= mark && x.method === "Target.targetDestroyed" && x.targetId === target)) throw e;
+    }
+    const copied = clickError ? false : await waitFor(orig, `document.querySelector("#list .row").dataset.copied === "ok"`, 3000);
+    const announce = clickError ? null : await orig.ev(`document.getElementById("announce").textContent`).catch(() => null);
+    const reset = clickError ? false : await waitFor(orig, `!document.querySelector("#list .row").dataset.copied`, 3000);
+    const elapsedMs = Date.now() - t0;
+    const after = await pageState(orig);
+    const closedByBrowser = br.events().some((e) => e.ms >= mark && e.method === "Target.targetDestroyed" && e.targetId === target);
+    const popupEvents = br.events().filter((e) => e.ms >= mark - 2000 && (/popup\.html/.test(e.url ?? "") || e.targetId === target || (e.method === "Target.targetCreated" && e.type === "page"))).slice(-10);
+    const evidence = { copied, announce, reset, elapsedMs, settleWaitMs, sinceLaunchMs: mark, preparedByReopen, before, after, closedByBrowser, clickError, ...(reset && !closedByBrowser ? {} : { popupEvents }) };
+    const copyName = "click copies (writeText resolved), indicator shown and reset";
+    if (popupCheckVerdict({ passed: copied && reset && !!announce, closedByBrowser }) === "NOT_TESTED") {
+      // The browser, not CTA, ended the measurement. B3-copy is critical, so the gate still fails.
+      const reopened = reopensDuringCheck();
+      results.checks.push({ id: "B3-copy", name: copyName, verdict: "NOT_TESTED", details: { why: "the browser closed the toolbar popup during the check (Target.targetDestroyed); no valid measurement", ...evidence, ...(reopened ? { popupReopenedDuringCheck: reopened } : {}) } });
+      console.log(`NOT_TESTED B3-copy ${copyName} (the browser closed the popup during the check)`);
+      console.log("           ", JSON.stringify(evidence).slice(0, 400));
+    } else {
+      record("B3-copy", copyName, copied && reset && !!announce, evidence);
+    }
     // Reading the clipboard back needs a focused document; refocus the popup, at most 3 tries.
     let clip = null, readError = null;
     await br.cdp("Browser.grantPermissions", { origin: `chrome-extension://${br.extensionId}`, permissions: ["clipboardReadWrite"] }).catch(() => {});
@@ -330,25 +379,31 @@ try {
       return true; })()`);
     clearDownloads();
     await fillExport(PW);
+    const mark1 = br.elapsed();
     await click(opt, "#exportButton");
     const m1 = await settle(opt);
-    exportFile = await awaitDownload();
+    exportFile = await awaitDownload(mark1);
+    const exportCheck = checkExport({ begun: downloadsSince(br.events(), mark1), files: downloads(), extensionId: br.extensionId });
     let accounts = null;
     if (exportFile) { const f = parseExport(readFileSync(join(DL, exportFile), "utf8")); accounts = (await openExport(await deriveKey(EXP, f.kdf), f)).accounts; }
     const strip = (list) => list?.map(({ name, url, secret, algorithm, digits, period }) => ({ name, url: url ?? "", secret, algorithm, digits, period }));
     const domLeaks = leaks(await opt.ev(`document.documentElement.outerHTML`)).length + await opt.ev(`document.querySelectorAll("a[download], a[href^='blob:']").length`);
     record("C4-1", "encrypted export via the options UI: file downloaded, decrypts outside the browser to identical accounts (all algorithms, digits, periods, Unicode, order); no secrets left in the page",
-      m1?.kind === "ok" && /^cta-export-\d{4}-\d{2}-\d{2}\.json$/.test(exportFile ?? "") && same(strip(accounts), strip(expected)) && domLeaks === 0,
-      { file: exportFile, message: m1, accounts: accounts?.length, domLeaks });
+      m1?.kind === "ok" && exportCheck.ok && exportFile === exportCheck.file && same(strip(accounts), strip(expected)) && domLeaks === 0,
+      { file: exportFile, message: m1, accounts: accounts?.length, domLeaks, download: exportCheck });
     if (exportFile) exportFile = join(DL, exportFile);
     if (exportFile) { const keep = join(tmpdir(), `cta-chromium-export-${Date.now()}.json`); writeFileSync(keep, readFileSync(exportFile)); exportFile = keep; }
     clearDownloads();
     await fillExport(WRONG);
+    const mark2 = br.elapsed();
     await click(opt, "#exportButton");
     const m2 = await settle(opt);
     await sleep(800);
-    record("C4-2", "export with a wrong master password fails with an error and creates no file", m2?.kind === "error" && downloads().length === 0,
-      { message: m2, files: downloads(), ...(downloads().length ? { fileDetails: dirListing(DL), downloadEvents: br.events().filter((e) => e.method.startsWith("Browser.download")) } : {}) });
+    // #75 B3: no download may begin and no export file may exist; files the browser wrote without
+    // a download event (Chrome's downloads.htm) are listed as foreign, not counted.
+    const refused = checkNoExport({ begun: downloadsSince(br.events(), mark2), files: downloads() });
+    record("C4-2", "export with a wrong master password fails with an error, starts no download and creates no export file", m2?.kind === "error" && refused.ok,
+      { message: m2, files: downloads(), download: refused, ...(refused.foreign.length || !refused.ok ? { fileDetails: dirListing(DL), downloadEvents: br.events().filter((e) => e.method.startsWith("Browser.download") && e.ms >= mark2) } : {}) });
   }
 
   // R-1: replace a populated vault from the encrypted backup through the UI (#25 V2)
