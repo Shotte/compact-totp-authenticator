@@ -106,3 +106,26 @@ export function popupCheckVerdict({ passed, closedByBrowser }) {
   if (passed) return "PASS";
   return closedByBrowser ? "NOT_TESTED" : "FAIL";
 }
+
+// #75 C4-3: problems of the coordinated "lock during an export" races; the check passes only
+// with none. Each race holds the export inside one of its PBKDF2 derivations (service-worker
+// hook), locks, confirms the lock in storage.session and only then releases the export. Times
+// are Date.now() of page and service worker (one clock). An export result after a confirmed
+// lock is a product failure; a race whose order cannot be shown is never counted as a pass.
+export function lockRaceProblems(races, expectedStages) {
+  const problems = [];
+  if (races.length !== expectedStages) problems.push(`${races.length} of ${expectedStages} races ran`);
+  for (const r of races) {
+    const at = `${r.condition}/${r.stage}`;
+    if (r.held == null) { problems.push(`${at}: the export never reached the held derivation`); continue; }
+    const order = [["held", r.held], ["lockSent", r.lockSent], ["lockConfirmed", r.lockConfirmed], ["released", r.released], ["exportReply", r.exportReply]];
+    for (let i = 1; i < order.length; i++) {
+      if (!(Number.isFinite(order[i][1]) && order[i][1] >= order[i - 1][1])) { problems.push(`${at}: ${order[i][0]} not after ${order[i - 1][0]}`); break; }
+    }
+    if (r.exportReplyBeforeRelease) problems.push(`${at}: the export answered while it was held`);
+    if (!r.lockOk) problems.push(`${at}: the lock command failed`);
+    if (r.sessionAfterLock) problems.push(`${at}: the session was still in storage after the lock`);
+    if (r.ok !== false || r.error !== "locked" || r.hasResult) problems.push(`${at}: the export returned ${JSON.stringify({ ok: r.ok, error: r.error, hasResult: r.hasResult })} after a confirmed lock`);
+  }
+  return problems;
+}
