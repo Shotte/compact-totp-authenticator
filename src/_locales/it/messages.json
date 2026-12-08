@@ -154,7 +154,7 @@
     "message": "Tempo di inattività prima del blocco (minuti)"
   },
   "idleLockNote": {
-    "message": "Usa il rilevamento dell'inattività di sistema di Firefox e richiede l'autorizzazione facoltativa «idle». Uno schermo bloccato da solo non viene rilevato; il tempo di blocco automatico indicato sopra vale sempre."
+    "message": "Usa il rilevamento dell'inattività di sistema del browser e richiede l'autorizzazione facoltativa «idle». Il rilevamento di uno schermo bloccato da solo dipende dal browser e dal sistema; il tempo di blocco automatico indicato sopra vale sempre."
   },
   "idlePermissionDenied": {
     "message": "Autorizzazione non concessa; il blocco per inattività resta disattivato."
@@ -463,7 +463,7 @@
     "message": "Creazione esportazione…"
   },
   "exportDone": {
-    "message": "Esportazione crittografata creata ($COUNT$ voci 2FA) e passata a Firefox per il salvataggio. Controllare i download di Firefox per verificare che il file sia stato salvato; se la finestra di salvataggio è stata annullata, nessun file è stato salvato.",
+    "message": "Esportazione crittografata creata ($COUNT$ voci 2FA) e passata al browser per il salvataggio. Controllare i download del browser per verificare che il file sia stato salvato; se la finestra di salvataggio è stata annullata, nessun file è stato salvato.",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -471,7 +471,7 @@
     }
   },
   "exportPlainDone": {
-    "message": "File non crittografato creato ($COUNT$ voci 2FA) e passato a Firefox per il salvataggio. Controllare i download di Firefox per verificare che sia stato salvato ed eliminare il file appena non serve più.",
+    "message": "File non crittografato creato ($COUNT$ voci 2FA) e passato al browser per il salvataggio. Controllare i download del browser per verificare che sia stato salvato ed eliminare il file appena non serve più.",
     "placeholders": {
       "count": {
         "content": "$1"

@@ -154,7 +154,7 @@
     "message": "Leerlaufzeit bis zur Sperre (Minuten)"
   },
   "idleLockNote": {
-    "message": "Nutzt die Leerlauferkennung von Firefox und braucht die optionale Berechtigung „idle“. Ein gesperrter Bildschirm allein wird nicht erkannt; die automatische Sperrzeit oben gilt immer."
+    "message": "Nutzt die Leerlauferkennung des Browsers und braucht die optionale Berechtigung „idle“. Ob ein gesperrter Bildschirm allein erkannt wird, hängt von Browser und System ab; die automatische Sperrzeit oben gilt immer."
   },
   "idlePermissionDenied": {
     "message": "Berechtigung nicht erteilt; die Leerlaufsperre bleibt aus."
@@ -463,7 +463,7 @@
     "message": "Export wird erstellt…"
   },
   "exportDone": {
-    "message": "Verschlüsselter Export erstellt ($COUNT$ 2FA-Einträge) und an Firefox zum Speichern übergeben. Prüfe in den Firefox-Downloads, ob die Datei gespeichert wurde; wenn du den Speichern-Dialog abgebrochen hast, wurde keine Datei gespeichert.",
+    "message": "Verschlüsselter Export erstellt ($COUNT$ 2FA-Einträge) und an den Browser zum Speichern übergeben. Prüfe in den Downloads des Browsers, ob die Datei gespeichert wurde; wenn du den Speichern-Dialog abgebrochen hast, wurde keine Datei gespeichert.",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -471,7 +471,7 @@
     }
   },
   "exportPlainDone": {
-    "message": "Unverschlüsselte Datei erstellt ($COUNT$ 2FA-Einträge) und an Firefox zum Speichern übergeben. Prüfe in den Firefox-Downloads, ob sie gespeichert wurde, und lösche die Datei, sobald du sie nicht mehr brauchst.",
+    "message": "Unverschlüsselte Datei erstellt ($COUNT$ 2FA-Einträge) und an den Browser zum Speichern übergeben. Prüfe in den Downloads des Browsers, ob sie gespeichert wurde, und lösche die Datei, sobald du sie nicht mehr brauchst.",
     "placeholders": {
       "count": {
         "content": "$1"

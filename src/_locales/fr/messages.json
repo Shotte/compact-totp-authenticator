@@ -154,7 +154,7 @@
     "message": "Durée d'inactivité avant verrouillage (minutes)"
   },
   "idleLockNote": {
-    "message": "Utilise la détection d'inactivité du système de Firefox et nécessite l'autorisation facultative « idle ». Un écran verrouillé seul n'est pas détecté ; le délai de verrouillage automatique ci-dessus s'applique toujours."
+    "message": "Utilise la détection d'inactivité du système du navigateur et nécessite l'autorisation facultative « idle ». La détection d'un écran verrouillé seul dépend du navigateur et du système ; le délai de verrouillage automatique ci-dessus s'applique toujours."
   },
   "idlePermissionDenied": {
     "message": "Autorisation non accordée ; le verrouillage en cas d'inactivité reste désactivé."
@@ -463,7 +463,7 @@
     "message": "Création de l'export…"
   },
   "exportDone": {
-    "message": "Export chiffré créé ($COUNT$ entrées 2FA) et transmis à Firefox pour l'enregistrement. Vérifiez les téléchargements de Firefox pour confirmer que le fichier a été enregistré ; si vous avez annulé la boîte de dialogue d'enregistrement, aucun fichier n'a été enregistré.",
+    "message": "Export chiffré créé ($COUNT$ entrées 2FA) et transmis au navigateur pour l'enregistrement. Vérifiez les téléchargements du navigateur pour confirmer que le fichier a été enregistré ; si vous avez annulé la boîte de dialogue d'enregistrement, aucun fichier n'a été enregistré.",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -471,7 +471,7 @@
     }
   },
   "exportPlainDone": {
-    "message": "Fichier non chiffré créé ($COUNT$ entrées 2FA) et transmis à Firefox pour l'enregistrement. Vérifiez les téléchargements de Firefox pour confirmer qu'il a été enregistré, et supprimez le fichier dès que vous n'en avez plus besoin.",
+    "message": "Fichier non chiffré créé ($COUNT$ entrées 2FA) et transmis au navigateur pour l'enregistrement. Vérifiez les téléchargements du navigateur pour confirmer qu'il a été enregistré, et supprimez le fichier dès que vous n'en avez plus besoin.",
     "placeholders": {
       "count": {
         "content": "$1"

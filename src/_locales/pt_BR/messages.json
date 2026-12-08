@@ -154,7 +154,7 @@
     "message": "Inatividade até bloquear (minutos)"
   },
   "idleLockNote": {
-    "message": "Usa a detecção de inatividade do sistema no Firefox e requer a permissão opcional “idle”. Uma tela bloqueada por si só não é detectada; o tempo de bloqueio automático acima sempre se aplica."
+    "message": "Usa a detecção de inatividade do sistema no navegador e requer a permissão opcional “idle”. A detecção de uma tela bloqueada por si só depende do navegador e do sistema; o tempo de bloqueio automático acima sempre se aplica."
   },
   "idlePermissionDenied": {
     "message": "Permissão não concedida; o bloqueio por inatividade continua desativado."
@@ -463,7 +463,7 @@
     "message": "Criando exportação…"
   },
   "exportDone": {
-    "message": "Exportação criptografada criada ($COUNT$ entradas 2FA) e entregue ao Firefox para salvar. Confira os downloads do Firefox para confirmar que o arquivo foi salvo; se você cancelou a janela de salvar, nenhum arquivo foi salvo.",
+    "message": "Exportação criptografada criada ($COUNT$ entradas 2FA) e entregue ao navegador para salvar. Confira os downloads do navegador para confirmar que o arquivo foi salvo; se você cancelou a janela de salvar, nenhum arquivo foi salvo.",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -471,7 +471,7 @@
     }
   },
   "exportPlainDone": {
-    "message": "Arquivo não criptografado criado ($COUNT$ entradas 2FA) e entregue ao Firefox para salvar. Confira os downloads do Firefox para confirmar que ele foi salvo e exclua o arquivo assim que não precisar mais dele.",
+    "message": "Arquivo não criptografado criado ($COUNT$ entradas 2FA) e entregue ao navegador para salvar. Confira os downloads do navegador para confirmar que ele foi salvo e exclua o arquivo assim que não precisar mais dele.",
     "placeholders": {
       "count": {
         "content": "$1"
