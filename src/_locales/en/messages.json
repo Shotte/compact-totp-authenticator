@@ -154,7 +154,7 @@
     "message": "Idle time before locking (minutes)"
   },
   "idleLockNote": {
-    "message": "Uses Firefox's system idle detection and needs the optional “idle” permission. A locked screen alone is not detected; the auto-lock time above always applies."
+    "message": "Uses the browser's system idle detection and needs the optional “idle” permission. Whether a locked screen alone is detected depends on the browser and system; the auto-lock time above always applies."
   },
   "idlePermissionDenied": {
     "message": "Permission not granted; the idle lock stays off."
@@ -463,7 +463,7 @@
     "message": "Creating export…"
   },
   "exportDone": {
-    "message": "Encrypted export created ($COUNT$ 2FA entries) and handed to Firefox for saving. Check Firefox's downloads to confirm the file was saved; if you cancelled the save dialog, no file was saved.",
+    "message": "Encrypted export created ($COUNT$ 2FA entries) and handed to the browser for saving. Check the browser's downloads to confirm the file was saved; if you cancelled the save dialog, no file was saved.",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -471,7 +471,7 @@
     }
   },
   "exportPlainDone": {
-    "message": "Unencrypted file created ($COUNT$ 2FA entries) and handed to Firefox for saving. Check Firefox's downloads to confirm it was saved, and delete the file as soon as you no longer need it.",
+    "message": "Unencrypted file created ($COUNT$ 2FA entries) and handed to the browser for saving. Check the browser's downloads to confirm it was saved, and delete the file as soon as you no longer need it.",
     "placeholders": {
       "count": {
         "content": "$1"

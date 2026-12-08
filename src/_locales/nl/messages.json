@@ -154,7 +154,7 @@
     "message": "Inactieve tijd tot vergrendeling (minuten)"
   },
   "idleLockNote": {
-    "message": "Gebruikt de inactiviteitsdetectie van Firefox en vereist de optionele toestemming “idle”. Een vergrendeld scherm alleen wordt niet herkend; de tijd voor automatisch vergrendelen hierboven geldt altijd."
+    "message": "Gebruikt de inactiviteitsdetectie van de browser en vereist de optionele toestemming “idle”. Of een vergrendeld scherm alleen wordt herkend, hangt af van de browser en het systeem; de tijd voor automatisch vergrendelen hierboven geldt altijd."
   },
   "idlePermissionDenied": {
     "message": "Toestemming niet verleend; vergrendelen bij inactiviteit blijft uit."
@@ -463,7 +463,7 @@
     "message": "Export wordt gemaakt…"
   },
   "exportDone": {
-    "message": "Versleutelde export gemaakt ($COUNT$ 2FA-items) en aan Firefox doorgegeven om op te slaan. Controleer in de downloads van Firefox of het bestand is opgeslagen; als je het opslagvenster hebt geannuleerd, is er geen bestand opgeslagen.",
+    "message": "Versleutelde export gemaakt ($COUNT$ 2FA-items) en aan de browser doorgegeven om op te slaan. Controleer in de downloads van de browser of het bestand is opgeslagen; als je het opslagvenster hebt geannuleerd, is er geen bestand opgeslagen.",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -471,7 +471,7 @@
     }
   },
   "exportPlainDone": {
-    "message": "Onversleuteld bestand gemaakt ($COUNT$ 2FA-items) en aan Firefox doorgegeven om op te slaan. Controleer in de downloads van Firefox of het is opgeslagen, en verwijder het bestand zodra je het niet meer nodig hebt.",
+    "message": "Onversleuteld bestand gemaakt ($COUNT$ 2FA-items) en aan de browser doorgegeven om op te slaan. Controleer in de downloads van de browser of het is opgeslagen, en verwijder het bestand zodra je het niet meer nodig hebt.",
     "placeholders": {
       "count": {
         "content": "$1"

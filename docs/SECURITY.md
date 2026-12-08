@@ -918,7 +918,7 @@ panel; the native Open dialog selects the saved file for restore.
 The extension page cannot observe any of this without the `downloads` permission: an
 `<a download>` click gives no completion, cancellation or failure signal. The UI therefore
 never claims that a file was saved. After an export it says that the file was created and
-handed to Firefox for saving, and asks the user to check Firefox's downloads; a cancelled
+handed to the browser for saving, and asks the user to check the browser's downloads; a cancelled
 dialog means no file. Adding the optional `downloads` permission would allow a real
 status; the C4 review decided against it (decision 2): the permission model stays
 minimal. Native dialogs and download failures on Linux and macOS remain manual release
