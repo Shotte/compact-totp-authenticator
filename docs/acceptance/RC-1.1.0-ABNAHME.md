@@ -1,4 +1,17 @@
-# CTA 1.1.0 – Abnahme-Checkliste für den Eigentümer (Stand 2026-12-06, Kandidat RC2 1.0.91)
+# CTA 1.1.0 – Abnahme-Checkliste für den Eigentümer (Stand 2026-12-08: RC3 1.0.92 vorbereitet, RC2 1.0.91 historisch)
+
+> **Kandidatenwechsel RC2 → RC3 (2026-12-08).** RC3 `1.0.92` korrigiert nur Texte: Chrome und
+> Edge zeigten bei Export und Leerlauf-Sperre „Firefox“ (PR #79, nicht gemergt;
+> `docs/evidence/1.1-rc3/RC3.md`). Damit gilt:
+> - **RC2 1.0.91 ist historisch.** Seine signierten Ergebnisse (`verify-signed` 6/6, Update-Test,
+>   SHA-256 `1e139461…6b85`) bleiben Nachweis, sie zählen nicht für RC3.
+> - **Die finale Abnahme läuft auf RC3.** Überall unten statt `1.0.91` die Version `1.0.92` und
+>   statt `C:\Workspace\_cta-rc2` den Worktree `C:\Workspace\_cta-rc3` lesen (XPI-Name auf dem
+>   Handy: `cta-rc-1.0.92.xpi`). Chromium-ZIP RC3: `0eacf3a2…5c01f`.
+> - **B und C** können auf den unsignierten RC3-Builds laufen, sobald #79 freigegeben ist.
+>   **E, A2 und D** brauchen das signierte 1.0.92 (eigene Signierfreigabe). Ergebnisse, die schon
+>   auf RC2 erfasst wurden, bitte auf RC3 wiederholen.
+> - Wird RC3 nicht freigegeben, bleibt RC2 der Kandidat und diese Liste gilt unverändert für 1.0.91.
 
 Diese Liste fasst die **manuellen** Prüfungen zusammen, die vor dem Release noch fehlen. Alles
 Automatische läuft in der CI. Nur synthetische Daten verwenden:
