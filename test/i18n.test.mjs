@@ -97,3 +97,31 @@ test("bundled locales: every selectable language has its messages.json, and ever
   assert.deepEqual(dirs, [...LOCALES].sort());
   for (const l of LOCALES) assert.ok(LANGUAGE_NAMES[l], l);
 });
+
+// RC3: the Chrome/Edge package ships the same _locales, so no message may name Firefox unless it is
+// shown only on Firefox for Android. The single exception is the camera-app hint on the "Take a
+// photo" card, which is hidden by default and offered only on Android (lib/scan.js).
+test("platform wording: no message names Firefox except the Android-only camera-app hint", async () => {
+  const ANDROID_ONLY = ["scanUsePhotoSub"];
+  for (const l of LOCALES) {
+    for (const [k, v] of Object.entries(locale(l))) {
+      if (!ANDROID_ONLY.includes(k)) assert.doesNotMatch(v.message, /firefox/i, `${l}/${k}`);
+    }
+  }
+  for (const f of ["options/options.html", "popup/popup.html"]) {
+    const html = readFileSync(join(SRC, f), "utf8");
+    const buttons = [...html.matchAll(/<button\b[^>]*>[\s\S]*?<\/button>/g)].map((m) => m[0]);
+    for (const k of ANDROID_ONLY) {
+      const uses = buttons.filter((b) => b.includes(`data-i18n="${k}"`));
+      assert.ok(uses.length > 0, `${f}: ${k} is used`);
+      for (const b of uses) assert.match(b.slice(0, b.indexOf(">")), /data-method="photo"[^>]*\bhidden\b/, `${f}: ${k} only on the hidden photo card`);
+    }
+    for (const k of ANDROID_ONLY) assert.equal(html.split(`data-i18n="${k}"`).length - 1, buttons.filter((b) => b.includes(`data-i18n="${k}"`)).length, `${f}: ${k} only inside buttons`);
+  }
+  const { methodOrder } = await import("../src/lib/scan.js");
+  for (const context of ["popup", "page"]) {
+    const desktop = methodOrder({ platform: "desktop", context });
+    assert.ok(!desktop.order.includes("photo"), `desktop ${context}: no camera-app card`);
+  }
+  assert.ok(methodOrder({ platform: "android", context: "popup" }).order.includes("photo"), "Android offers the camera app");
+});

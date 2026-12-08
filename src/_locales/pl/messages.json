@@ -154,7 +154,7 @@
     "message": "Czas bezczynności do blokady (minuty)"
   },
   "idleLockNote": {
-    "message": "Korzysta z systemowego wykrywania bezczynności w przeglądarce Firefox i wymaga opcjonalnego uprawnienia „idle”. Sam zablokowany ekran nie jest wykrywany; powyższy czas automatycznej blokady obowiązuje zawsze."
+    "message": "Korzysta z systemowego wykrywania bezczynności w przeglądarce i wymaga opcjonalnego uprawnienia „idle”. To, czy sam zablokowany ekran zostanie wykryty, zależy od przeglądarki i systemu; powyższy czas automatycznej blokady obowiązuje zawsze."
   },
   "idlePermissionDenied": {
     "message": "Nie udzielono uprawnienia; blokada przy bezczynności pozostaje wyłączona."
@@ -463,7 +463,7 @@
     "message": "Tworzenie eksportu…"
   },
   "exportDone": {
-    "message": "Utworzono zaszyfrowany eksport (wpisy 2FA: $COUNT$) i przekazano go do zapisania przeglądarce Firefox. Sprawdź pobrane pliki w przeglądarce Firefox, aby upewnić się, że plik został zapisany; jeśli anulowano okno zapisu, żaden plik nie został zapisany.",
+    "message": "Utworzono zaszyfrowany eksport (wpisy 2FA: $COUNT$) i przekazano go do zapisania przeglądarce. Sprawdź pobrane pliki w przeglądarce, aby upewnić się, że plik został zapisany; jeśli anulowano okno zapisu, żaden plik nie został zapisany.",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -471,7 +471,7 @@
     }
   },
   "exportPlainDone": {
-    "message": "Utworzono nieszyfrowany plik (wpisy 2FA: $COUNT$) i przekazano go do zapisania przeglądarce Firefox. Sprawdź pobrane pliki w przeglądarce Firefox, aby upewnić się, że został zapisany, i usuń plik, gdy tylko przestanie być potrzebny.",
+    "message": "Utworzono nieszyfrowany plik (wpisy 2FA: $COUNT$) i przekazano go do zapisania przeglądarce. Sprawdź pobrane pliki w przeglądarce, aby upewnić się, że został zapisany, i usuń plik, gdy tylko przestanie być potrzebny.",
     "placeholders": {
       "count": {
         "content": "$1"

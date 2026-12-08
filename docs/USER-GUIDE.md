@@ -48,7 +48,7 @@ The settings page has four tabs:
 - **Unlock:** enter the master password in the popup. CTA locks again after 15 minutes
   without activity (adjustable), when you click the lock button, and when Firefox
   restarts. Optionally it also locks when the computer is idle: settings → General → "Also lock when
-  the computer is idle". This asks for Firefox's optional "idle" permission.
+  the computer is idle". This asks for the browser's optional "idle" permission.
 - **Copy a code:** click a row, or select it with Tab and press Enter or Space. A green
   check mark confirms the copy.
 - **Manage accounts:** add, edit, delete and reorder accounts in the settings tab "2FA entries". The
@@ -85,7 +85,7 @@ without one.
   (recommended)". Choose an export
   password (at least 12 characters, different from the master password unless you tick
   the option) and confirm it with your master password. The file `cta-export-<date>.json`
-  is handed to Firefox for saving. Check Firefox's downloads panel that it was saved.
+  is handed to the browser for saving. Check the browser's downloads that it was saved.
   Store the file and the export password in different places.
 - **Unencrypted export** (complete CTA format) and **`totp.json`** (for the original
   extension, only when no information would be lost) are available after a warning and
@@ -138,11 +138,11 @@ without one.
   password (PBKDF2-SHA-256, 600,000 iterations) and held by CTA only while it is unlocked (the browser may cache the derived key
   until it quits; SECURITY.md §11.5). CTA
   needs no internet connection and sends no data anywhere.
-- While CTA is unlocked, anyone using your Firefox profile can see and copy codes. Lock it
+- While CTA is unlocked, anyone using your browser profile can see and copy codes. Lock it
   (button, shortcut, auto-lock) when you leave the computer. Locking the screen alone is
-  not detected; use the idle option if you want that.
+  not detected by Firefox; use the idle option if you want that.
 - Codes copied to the clipboard stay there until something else is copied.
 - CTA protects your keys on disk and against websites. It cannot protect against malware
   on your computer or against someone who knows your master password.
-- Download success is shown only in Firefox's downloads panel; CTA does not see it.
+- Download success is shown only in the browser's downloads; CTA does not see it.
 - Technical details and known limitations: [SECURITY.md](SECURITY.md).

@@ -154,7 +154,7 @@
     "message": "Inactividad antes de bloquear (minutos)"
   },
   "idleLockNote": {
-    "message": "Usa la detección de inactividad del sistema de Firefox y requiere el permiso opcional «idle». Una pantalla bloqueada por sí sola no se detecta; el tiempo de bloqueo automático indicado arriba se aplica siempre."
+    "message": "Usa la detección de inactividad del sistema del navegador y requiere el permiso opcional «idle». Que se detecte una pantalla bloqueada por sí sola depende del navegador y del sistema; el tiempo de bloqueo automático indicado arriba se aplica siempre."
   },
   "idlePermissionDenied": {
     "message": "Permiso no concedido; el bloqueo por inactividad sigue desactivado."
@@ -463,7 +463,7 @@
     "message": "Creando exportación…"
   },
   "exportDone": {
-    "message": "Exportación cifrada creada ($COUNT$ entradas 2FA) y entregada a Firefox para guardarla. Compruebe en las descargas de Firefox que el archivo se ha guardado; si canceló el diálogo de guardado, no se guardó ningún archivo.",
+    "message": "Exportación cifrada creada ($COUNT$ entradas 2FA) y entregada al navegador para guardarla. Compruebe en las descargas del navegador que el archivo se ha guardado; si canceló el diálogo de guardado, no se guardó ningún archivo.",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -471,7 +471,7 @@
     }
   },
   "exportPlainDone": {
-    "message": "Archivo sin cifrar creado ($COUNT$ entradas 2FA) y entregado a Firefox para guardarlo. Compruebe en las descargas de Firefox que se ha guardado y elimine el archivo en cuanto ya no lo necesite.",
+    "message": "Archivo sin cifrar creado ($COUNT$ entradas 2FA) y entregado al navegador para guardarlo. Compruebe en las descargas del navegador que se ha guardado y elimine el archivo en cuanto ya no lo necesite.",
     "placeholders": {
       "count": {
         "content": "$1"
