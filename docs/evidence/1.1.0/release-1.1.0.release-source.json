@@ -1,0 +1,11 @@
+{
+  "version": "1.1.0",
+  "updateUrl": null,
+  "channel": "listed",
+  "purpose": "AMO Listed distribution",
+  "sourceCommit": "b961368904bf3c5ab253078fd1f9ca551b4ed0f4",
+  "sourceTree": "a818067fe5ba1ba430bb6a07d0c8efb6fb0b3a05",
+  "srcHasUncommittedChanges": false,
+  "files": 49,
+  "preparedAt": "2026-12-09T20:24:59.427Z"
+}
