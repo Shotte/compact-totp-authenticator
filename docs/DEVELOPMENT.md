@@ -20,6 +20,38 @@ pushed to GitHub. The backup never accepts direct changes; there is no bidirecti
 - History on pushed branches is never rewritten (no `--force`, no rebase of pushed commits).
 - Merging into `main` is done by the operator after review; agents never merge.
 
+## Project management on GitHub (mandatory, standing owner policy since 2026-12-09)
+
+GitHub issues, pull requests and milestones are the **authoritative project management system**
+for CTA. These rules apply to every development task, bug fix, release preparation, roadmap
+update and handover, by people and by agents alike. Nobody needs to repeat them in a task.
+
+1. **Check first.** Before substantial work, look at the relevant open and closed issues and
+   PRs.
+2. **No duplicates.** Reuse an existing issue or PR instead of creating a new one. Do not invent
+   labels or milestones when existing ones fit.
+3. **Keep GitHub aligned with reality.** An issue's status, scope, labels, milestone,
+   dependencies and acceptance criteria match the actual development. Milestones mirror
+   [ROADMAP.md](ROADMAP.md), and a change to either is documented in the other.
+4. **Link the evidence.** Issues and PRs reference the implementing commits and PRs, CI runs and
+   evidence files (`Refs #n`).
+5. **Update while working**, not only at the end: PR descriptions, checklists and issue comments
+   follow the progress.
+6. **Close an issue only when its acceptance criteria are met**, with a traceable resolution (PR,
+   evidence). A partially done issue stays open with a remaining-work checklist. `Fixes #n` is
+   used only when the merge completes the whole issue.
+7. **Record deferred work** against its intended release (milestone and a comment saying why).
+8. **Reconcile before every handover:** GitHub must match the repository and the actual
+   development state.
+9. **Completion reports** name the relevant issues and PRs, their state and the open
+   dependencies.
+10. **A green CI run alone never proves that an issue is resolved.** The issue's own criteria
+    decide, including manual or device acceptance where it requires them.
+
+These rules do not change any authorization boundary. Merging, signing, store submission,
+tagging and publication still need the owner's explicit approval for each step (§Releases,
+SIGNING.md).
+
 ## CI
 
 [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs on every pull request and
