@@ -48,6 +48,9 @@ approved, the G-…3 gates and the owner acceptances run on 1.0.92 (RC3.md §6).
 | G-C43 | Edge C4-3 FAIL in the RC3 smoke run 1 explained before signing | done: harness timing, not a product defect (event order recorded, 120 races) | RC3.md §4.1 |
 | G-SIGN3 | Approval to sign 1.0.92 unlisted | done: approved 2026-12-08 (conditions G-PR3 and G-C43 met); signed by the owner 2026-12-08, `SIGNED 1.0.92 (unlisted)` | RC3.md §7–8 |
 | G-SIGNED3 / G-UPDATE3 | `verify-signed` 6/6 and signed update 1.0.0 → 1.0.92 (U-1…U-8, U-signed) | done: 6/6, `b92566e0…f2a1`, 301,406 bytes; U-1…U-8 and U-signed PASS (Firefox 161.0.1, Windows); U-S3 NOT_TESTED (same shortcut) | RC3.md §8, `update-results-1.0.0-1.0.92-via-file.json` |
+| G-RC4 | RC4 `1.0.93`: 14 locale strings only (owner decision 2026-12-09, L10N-QUALITY-GATE.md) | done: #90 merged as `29c48e1`; `src` tree `f91fe1c`; `compare-release` RC3 → RC4 = 6 locale files only | evidence/1.1-rc4/RC4.md §1–4 |
+| G-SIGN4 / G-SIGNED4 / G-UPDATE4 | RC4 signed unlisted; `verify-signed`; signed update 1.0.0 → 1.0.93 | done 2026-12-09: 6/6, `43ae35f8…d949`, 301,413 bytes; U-1…U-9 and U-signed PASS (Firefox 162.0) | RC4.md §8 |
+| G-G | Owner retest of the 14 strings (checklist section G, Android G-A1) | **open** | RC-1.1.0-ABNAHME.md §G |
 | G-B | Desktop QR screen-region capture in Firefox, Chrome and Edge (owner) | done: 24/24 PASS (owner, reported 2026-12-09); observations UX-01 #84, UX-02 #85 | ACCEPTANCE-RC3.md |
 | G-C | Language selection by hand and automatic detection in Chrome and Edge (owner); covers the RC3 texts | done: 9/9 PASS (C-1…C-4, C-6, C-7 Chrome; C-5 Firefox; C-6, C-7 Edge) | ACCEPTANCE-RC3.md |
 | G-E | Desktop update by hand, 1.0.0 → 1.0.92 (owner) | done: E-1…E-4 PASS; observation E-UX-01 (empty settings list right after the upgrade, no data loss) #86, not a blocker; regression check U-9 PASS | ACCEPTANCE-RC3.md; RELEASE-DECISION-1.1.0.md §2 |

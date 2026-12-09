@@ -1,6 +1,8 @@
 # RC4 (`1.0.93`): localization-only release candidate (2026-12-09)
 
-**Status: built and verified locally, NOT signed.** It waits for the owner's signing authorization.
+**Status (2026-12-09): signed unlisted by the owner and verified (`verify-signed` 6/6, signed
+update test PASS; §8), NOT published.** It waits for the owner's targeted retest (checklist
+section G) and the release decision. Merged: #90 → `29c48e1` (`origin/main:src` = `f91fe1c`).
 RC3 (`1.0.92`) stays unchanged as the signed, accepted baseline (`b92566e0…f2a1`).
 
 **Why:** the owner decided to correct ambiguous replace and idle-lock wording before 1.1.0. This
@@ -152,6 +154,44 @@ Expected:
 - `verify-signed` 6/6;
 - U-1…U-9 and U-signed PASS (U-S3 NOT_TESTED, same shortcut). It opens a visible throwaway
   Firefox for about 3 minutes, and U-S2 sends real key presses.
+
+## 8. Signed XPI and signed update test (2026-12-09)
+
+The owner signed 1.0.93 unlisted with `sign-candidate.ps1 -Mode Sign`, after the preflight passed
+on `29c48e1`. The credentials stayed in the owner's session.
+
+| Item | Value |
+|---|---|
+| File | `C:\Workspace\_cta-rc4\dist\signing\1.0.93\signed\compact_totp_authenticator-1.0.93.xpi` |
+| Size | 301,413 bytes |
+| **SHA-256** | **`43ae35f8684a9368ab645b455f39ec25ad18f2ea30ff1a4df4372c4bcf1cd949`** |
+| `verify-signed` | **6/6 OK**: every prepared file present and byte-identical; no extra files besides the AMO signature; `META-INF/mozilla.rsa` and `META-INF/cose.sig` present; ID `{f587432b-b553-483e-b08d-4feac6378113}`; version 1.0.93; no `update_url`. Source commit `2a83286` |
+| Content = git tree `f91fe1c` | the XPI unpacked without `META-INF`, compared with `git -c core.autocrlf=false archive f91fe1c`: **EQUIVALENT**, 49 files byte-identical, manifest only 1.0.0 → 1.0.93 |
+| RC3 after the run | `b92566e0…f2a1`, unchanged; `_cta-rc3` clean |
+
+A first export with the default `core.autocrlf=true` put CRLF line endings into 48 files of the
+*export*. Exporting a bare tree applies no `.gitattributes`, so git converts the line endings. The
+XPI has no CRLF. That was an export artefact, not a content difference.
+
+**Signed update test** (`update-test.mjs --via-file`):
+- AMO 1.0.0 (`9e966e68…5178`) → signed 1.0.93;
+- Firefox 162.0 on Windows, throwaway profile, signature checks on;
+- `signedState` 2 for both versions.
+
+Evidence: [update-results-1.0.0-1.0.93-via-file.json](update-results-1.0.0-1.0.93-via-file.json).
+
+| Check | Result |
+|---|---|
+| U-1 … U-7 | PASS |
+| U-8 replace from an encrypted backup | PASS |
+| U-9 settings page after the update (E-UX-01 regression) | PASS: locked view with the unlock form; after unlocking, 18 rows in the stored order |
+| U-S1, U-S2 (real key events, DE and US layouts) | PASS |
+| U-S3 | NOT_TESTED: old and new default shortcut are the same |
+| **U-signed** | **PASS** |
+| Total | 12/13 PASS, 1 NOT_TESTED, 0 FAIL, first run |
+
+A first start from PowerShell stopped before any test, because `openssl` is not on the PowerShell
+PATH. The run above used Git Bash, as for RC3.
 
 ## 7. How the candidate gets version 1.0.93 (release architecture, decision D-3)
 
