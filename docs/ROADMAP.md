@@ -186,17 +186,22 @@ is closed without it.
 | R4.2–R4.3 Further formats | not scheduled | – | – | owner decision D-S9 |
 | RF.1 Android app (fallback) | depends on the R1.1 result | – | – | – |
 
-## Existing issues, checked 2026-11-29; milestones updated 2026-12-04
+## Existing issues, checked 2026-11-29; milestones updated 2026-12-09
 
 | Issue | Actual subject | Placement |
 |---|---|---|
 | #17 | Import an encrypted cta-export into a non-empty vault (preview, selective, no overwrite) | 1.3.0 (R4.5), milestone `1.3.0` |
-| #22 | Chromium support (Chrome, Edge): feasibility study, target 1.1.0 | 1.1 (R1.2–R1.5); the analysis in PLAN-1.1 answers its study questions |
+| #22 | Chromium support (Chrome, Edge): feasibility study, target 1.1.0 | 1.1 (R1.2–R1.5), milestone `1.1.0` (moved from `post-1.0` on 2026-12-09); development requirements met, open until the 1.1.0 release; store publication is separate (D-4) |
 | #24 | Encrypted synchronization: evaluate Firefox Sync, keep Android provider-independent | 1.3.0 (R2.1–R2.14), milestone `1.3.0`; WebDAV first (R2.2) |
-| #31 | Browser check C4-6: intermittent seeding conflict on Windows CI | 1.1 test matrix (R1.11); not a feature |
+| #31 | Browser check C4-6: intermittent seeding conflict on Windows CI | 1.1 test matrix (R1.11); not a feature; no milestone (infrastructure, monitored) |
 | #46 | Arrow-key navigation in the TOTP popup | 1.2.0 (R3.3, R3.7), milestone `1.2.0` |
+| #56 | Firefox for Android support | 1.1 (R1.1, R1.6), milestone `1.1.0`; open until 1.1.0 is published on AMO for Android |
 | #60 | 1.2.0 usability: search, favorites, ordering, popup sizing | 1.2.0 (R3.1, R3.2, R3.4–R3.6), milestone `1.2.0` |
 | #61 | 1.2.0 biometric (passkey PRF) unlocking of the code view | 1.2.0 (R5.1–R5.10), milestone `1.2.0` |
+| #75 | CI reliability: intermittent Windows browser-job failures | R1.11 test matrix; no milestone (infrastructure); C4-3 part resolved by #81 |
+| #84, #85, #86 | UX findings from the RC3 owner acceptance (tab reuse, Escape navigation, settings page right after the upgrade) | milestone `1.1.1` (new, 2026-12-09); not part of 1.1.0 |
+
+Milestones `1.1.0` and `1.1.1` were created on 2026-12-09 to mirror this plan (1.1.0 = R1.x release; 1.1.1 = follow-up of the RC3 acceptance). No requirement moved between versions.
 
 ## Tracking
 
