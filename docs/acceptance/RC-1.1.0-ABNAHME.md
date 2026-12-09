@@ -6,7 +6,13 @@
 >   (erwartetes Verhalten).
 > - **Bericht:** `docs/evidence/1.1-rc3/ACCEPTANCE-RC3.md`; Bewertung und Gates:
 >   `docs/RELEASE-DECISION-1.1.0.md`.
-> - **Offen:** nur die Übersetzungsfreigabe (G-L10N) und die Release-Entscheidung des Eigentümers.
+> - **Was die Sprachprüfungen (C, D, G-5 bis G-7, G-A1) belegen:** Sprachwahl, Anzeige,
+>   vollständige und lesbare Darstellung ohne Abschneiden sowie die Bedienbarkeit. **Nicht** belegt
+>   sind, ob die Übersetzungen inhaltlich stimmen und verständlich sind; das wurde nicht von
+>   Muttersprachlern geprüft. Dafür gibt es nur die KI-gestützte Prüfung (Klarstellung des
+>   Eigentümers, 2026-12-09).
+> - **Offen:** nur die Release-Entscheidung des Eigentümers. Die Sprachregel für 1.1.0 steht in
+>   `docs/RELEASE-DECISION-1.1.0.md` §4.
 > - **Android-Test 1.0.0.5** ist vom Eigentümer bereits deinstalliert. Hinweise unten, die es
 >   erwähnen, sind historisch.
 
@@ -271,7 +277,8 @@ Der Preflight lehnt 1.0.92 jetzt ab, weil `signed\` existiert.
 
 ## G. RC4 `1.0.93`: Nachprüfung der korrigierten Texte (nur diese)
 
-> **Ergebnis (gemeldet 2026-12-09):** G-1 bis G-7 PASS in en, es, pt-BR, nl, pl und it. G-A1 PASS
+> **Ergebnis (gemeldet 2026-12-09):** G-1 bis G-7 PASS in en, es, pt-BR, nl, pl und it
+> (Darstellung und Bedienung, **keine** Prüfung der Übersetzungsqualität). G-A1 PASS
 > auf dem S24 Ultra mit dem signierten 1.0.93 (it, pt-BR, es, nl, pl, maximale Schrift), zurück auf
 > Automatisch PASS. Beobachtung G-UX-01: Sprachwechsel verwirft die offene Prüfung; sicher, #93
 > (1.1.1). Nachweis: `docs/evidence/1.1-rc4/RC4.md` §9.

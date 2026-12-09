@@ -222,18 +222,33 @@ signed 1.0.93, §4 and §8).
 | G-2 | five synthetic TOTP accounts | PASS |
 | G-3 | encrypted backup exported, accounts preserved | PASS |
 | G-4 | backup restored, all five accounts preserved | PASS |
-| G-5 | replacement warnings in English and Spanish | PASS |
-| G-6 | replacement warnings in Portuguese (Brazil), Dutch, Polish and Italian | PASS |
-| G-7 | idle-lock wording in Italian, Dutch, Spanish and Portuguese | PASS |
-| G-A1 | signed RC4 1.0.93 (`43ae35f8…d949`) on the Samsung Galaxy S24 Ultra, Firefox for Android test app: Italian, Portuguese (Brazil), Spanish, Dutch and Polish at maximum Android font size | PASS |
-| G-A1 | automatic browser language restored German | PASS |
+| G-5 | replacement warnings in English and Spanish **displayed**, readable and usable | PASS (visual and functional) |
+| G-6 | replacement warnings in Portuguese (Brazil), Dutch, Polish and Italian **displayed**, readable and usable | PASS (visual and functional) |
+| G-7 | idle-lock text in Italian, Dutch, Spanish and Portuguese **displayed** and readable | PASS (visual) |
+| G-A1 | signed RC4 1.0.93 (`43ae35f8…d949`) on the Samsung Galaxy S24 Ultra, Firefox for Android test app: Italian, Portuguese (Brazil), Spanish, Dutch and Polish at maximum Android font size, fully visible with no clipping | PASS (visual) |
+| G-A1 | automatic browser language restored German | PASS (functional) |
 
 All of G-1 … G-7 and G-A1 are complete.
 
 **Not run:** G-A2 (optional, replace preview on Android).
 
-**Scope:** this checks the layout and wording as shown. It is **not** a native-speaker linguistic
-approval (G-L10N stays an owner policy item). Android results cover one device.
+**What these PASS results cover (owner clarification, 2026-12-09):**
+- **Verified:**
+  - language switching;
+  - the localized strings being shown;
+  - complete, readable rendering without clipping or overlap;
+  - usable controls;
+  - the functional flow (G-1…G-4).
+- **NOT human-verified:**
+  - semantic accuracy;
+  - naturalness;
+  - comprehensibility for native speakers;
+  - adequacy of the foreign-language warnings.
+
+  The owner did not judge languages they do not speak, and G-5…G-7 are not linguistic approval.
+- **Placeholder substitution:** not reported as observed.
+- **Linguistic quality:** AI-assisted evidence only (L10N-QUALITY-GATE.md, `l10n-review/`).
+- **Devices:** the Android results cover one device.
 
 ### Observation during the retest
 
