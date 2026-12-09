@@ -139,3 +139,18 @@ Next steps, each separately authorized:
 - GitHub tag `v1.1.0` on `b961368` and a GitHub release with this signed XPI;
 - Edge Add-ons;
 - Chrome Web Store.
+
+## Chrome Web Store submission (2026-12-09)
+
+Owner-authorized and done by the owner in the Chrome Web Store developer dashboard.
+
+| Item | Value |
+|---|---|
+| Status | **submitted, pending review.** Dashboard message: "Extension submitted for review." Not yet public |
+| Publication | **automatic after a successful review**, explicitly selected and authorized by the owner (no deferred publishing) |
+| Package | `C:\Workspace\_cta-release-1.1.0\dist\targets\chromium.zip`, 951,502 bytes, SHA-256 `087a8fa891eec129d7462fd872639edea40b30819a81e4cc1ebdec02aa288992` (built from `main` `b961368`, tree `a818067`; `compare-release` RC4 → 1.1.0 EQUIVALENT). Uploaded once |
+| Chrome Web Store item ID | **not yet recorded**. Google assigns it when the item is created; it appears in the dashboard URL and on the item page |
+| Status check | owner: Developer Dashboard → item → Status. Public check once published: `https://chromewebstore.google.com/detail/<item-id>` (HTTP 200 and version 1.1.0). There is no unauthenticated way to read the pending review status |
+
+Edge Add-ons: not submitted (issue #98, separate approval). GitHub tag and release: not
+authorized.
