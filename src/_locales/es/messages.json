@@ -154,7 +154,7 @@
     "message": "Inactividad antes de bloquear (minutos)"
   },
   "idleLockNote": {
-    "message": "Usa la detección de inactividad del sistema del navegador y requiere el permiso opcional «idle». Que se detecte una pantalla bloqueada por sí sola depende del navegador y del sistema; el tiempo de bloqueo automático indicado arriba se aplica siempre."
+    "message": "Usa la detección de inactividad del sistema del navegador y requiere el permiso opcional «idle». Que se detecte el simple bloqueo de la pantalla depende del navegador y del sistema; el tiempo de bloqueo automático indicado arriba se aplica siempre."
   },
   "idlePermissionDenied": {
     "message": "Permiso no concedido; el bloqueo por inactividad sigue desactivado."
@@ -720,7 +720,7 @@
     "message": "Ya no hay ningún estado anterior de la bóveda. No se ha cambiado nada."
   },
   "replaceOverwritesCopy": {
-    "message": "Siempre se conserva exactamente un estado anterior de la bóveda. El actual, del $WHEN$, se sustituirá por su estado presente.",
+    "message": "Siempre se conserva exactamente un estado anterior de la bóveda. El estado conservado del $WHEN$ se sustituirá por el estado actual de su bóveda.",
     "placeholders": {
       "when": {
         "content": "$1"
@@ -763,7 +763,7 @@
     "message": "Vista previa"
   },
   "replaceCounts": {
-    "message": "Actual: $CURRENT$ entradas · copia: $BACKUP$ entradas · en ambas: $BOTH$.",
+    "message": "Actual: $CURRENT$ entradas · copia de seguridad: $BACKUP$ entradas · en ambas: $BOTH$.",
     "placeholders": {
       "current": {
         "content": "$1"
@@ -785,7 +785,7 @@
     }
   },
   "replaceGainIntro": {
-    "message": "Solo en la copia ($COUNT$):",
+    "message": "Solo en la copia de seguridad ($COUNT$):",
     "placeholders": {
       "count": {
         "content": "$1"

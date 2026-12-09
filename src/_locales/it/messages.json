@@ -154,7 +154,7 @@
     "message": "Tempo di inattività prima del blocco (minuti)"
   },
   "idleLockNote": {
-    "message": "Usa il rilevamento dell'inattività di sistema del browser e richiede l'autorizzazione facoltativa «idle». Il rilevamento di uno schermo bloccato da solo dipende dal browser e dal sistema; il tempo di blocco automatico indicato sopra vale sempre."
+    "message": "Usa il rilevamento dell'inattività di sistema del browser e richiede l'autorizzazione facoltativa «idle». Che il solo blocco dello schermo venga rilevato dipende dal browser e dal sistema; il tempo di blocco automatico indicato sopra vale sempre."
   },
   "idlePermissionDenied": {
     "message": "Autorizzazione non concessa; il blocco per inattività resta disattivato."
@@ -763,7 +763,7 @@
     "message": "Anteprima"
   },
   "replaceCounts": {
-    "message": "Attuale $CURRENT$ voci · backup $BACKUP$ voci · in entrambi $BOTH$.",
+    "message": "Attuali: $CURRENT$ voci · backup: $BACKUP$ voci · in entrambi: $BOTH$.",
     "placeholders": {
       "current": {
         "content": "$1"

@@ -720,7 +720,7 @@
     "message": "There is no previous vault state any more. Nothing was changed."
   },
   "replaceOverwritesCopy": {
-    "message": "There is always exactly one kept previous vault state. The current one from $WHEN$ will be replaced by your present state.",
+    "message": "There is always exactly one kept previous vault state. The kept copy from $WHEN$ will be replaced by your current vault.",
     "placeholders": {
       "when": {
         "content": "$1"
