@@ -1,6 +1,6 @@
 # WP-8: release candidate CTA 1.1.0 (execution-ready procedure, 2026-12-05)
 
-**Status (2026-12-08): RC1 (`1.0.90`) and RC2 (`1.0.91`) signed, verified, kept as history. RC3 (`1.0.92`, wording only, PR #79 merged as `5eac7af`) signed unlisted 2026-12-08 and verified (`verify-signed` 6/6, signed update test PASS); owner acceptances run on RC3.** Evidence:
+**Status (2026-12-08): RC1 (`1.0.90`) and RC2 (`1.0.91`) signed, verified, kept as history. RC3 (`1.0.92`, wording only, PR #79 merged as `5eac7af`) signed unlisted 2026-12-08 and verified (`verify-signed` 6/6, signed update test PASS); owner acceptances B, C, E, A2 and D on RC3 all PASS (reported 2026-12-09, [ACCEPTANCE-RC3.md](evidence/1.1-rc3/ACCEPTANCE-RC3.md)); release decision memo: [RELEASE-DECISION-1.1.0.md](RELEASE-DECISION-1.1.0.md).** Evidence:
 [RC1.md](evidence/1.1-rc/RC1.md), [RC2.md](evidence/1.1-rc2/RC2.md), [RC3.md](evidence/1.1-rc3/RC3.md). Nothing here signs or publishes by itself:
 - Signing (step 4) is a separate owner approval.
 - Each store submission (step 9) is a separate owner approval.
@@ -19,7 +19,7 @@ Plan context: `PLAN-1.1-RELEASE.md` (A-2, A-3, WP-8, WP-9). Owner checks:
 | P-5 | AMO API credentials available to the owner only (SIGNING.md §3) | owner |
 | P-6 | Signing script `scripts/sign-candidate.ps1` (PowerShell 5.1) on `main` | done: #66 `73e71e0`, `-WorkTree` default fix #67 `f426dff` |
 
-## 0a. Release gate register (2026-12-08, RC3)
+## 0a. Release gate register (2026-12-09, RC3)
 
 Only gates with evidence are marked done. "open" means not run; nothing here is assumed.
 
@@ -48,14 +48,14 @@ approved, the G-…3 gates and the owner acceptances run on 1.0.92 (RC3.md §6).
 | G-C43 | Edge C4-3 FAIL in the RC3 smoke run 1 explained before signing | done: harness timing, not a product defect (event order recorded, 120 races) | RC3.md §4.1 |
 | G-SIGN3 | Approval to sign 1.0.92 unlisted | done: approved 2026-12-08 (conditions G-PR3 and G-C43 met); signed by the owner 2026-12-08, `SIGNED 1.0.92 (unlisted)` | RC3.md §7–8 |
 | G-SIGNED3 / G-UPDATE3 | `verify-signed` 6/6 and signed update 1.0.0 → 1.0.92 (U-1…U-8, U-signed) | done: 6/6, `b92566e0…f2a1`, 301,406 bytes; U-1…U-8 and U-signed PASS (Firefox 161.0.1, Windows); U-S3 NOT_TESTED (same shortcut) | RC3.md §8, `update-results-1.0.0-1.0.92-via-file.json` |
-| G-B | Desktop QR screen-region capture in Firefox, Chrome and Edge (owner) | **open** | Checklist B, unsigned RC3 builds (`_cta-rc3`) in throwaway profiles |
-| G-C | Language selection by hand and automatic detection in Chrome and Edge (owner); covers the RC3 texts | **open** | Checklist C, unsigned RC3 builds |
-| G-E | Desktop update by hand, 1.0.0 → 1.0.92 (owner) | **open**: signed 1.0.92 available | Checklist E |
-| G-A2 | S24 Ultra G-13 settings retest, including the new hint (owner) | **open**: signed 1.0.92 available | Checklist A2 |
-| G-D | Android language selection (owner) | **open**: signed 1.0.92 available | Checklist D |
-| G-L10N | Native-speaker review of fr, es, it, pt-BR, nl and pl; store texts; the new hint; the three RC3 messages (`exportDone`, `exportPlainDone`, `idleLockNote`) | **open** | TRANSLATION-REVIEW.md |
+| G-B | Desktop QR screen-region capture in Firefox, Chrome and Edge (owner) | done: 24/24 PASS (owner, reported 2026-12-09); observations UX-01 #84, UX-02 #85 | ACCEPTANCE-RC3.md |
+| G-C | Language selection by hand and automatic detection in Chrome and Edge (owner); covers the RC3 texts | done: 9/9 PASS (C-1…C-4, C-6, C-7 Chrome; C-5 Firefox; C-6, C-7 Edge) | ACCEPTANCE-RC3.md |
+| G-E | Desktop update by hand, 1.0.0 → 1.0.92 (owner) | done: E-1…E-4 PASS; observation E-UX-01 (empty settings list right after the upgrade, no data loss) #86, not a blocker; regression check U-9 PASS | ACCEPTANCE-RC3.md; RELEASE-DECISION-1.1.0.md §2 |
+| G-A2 | S24 Ultra G-13 settings retest, including the new hint (owner) | done: A2-1…A2-7 PASS, camera check PASS (one device) | ACCEPTANCE-RC3.md |
+| G-D | Android language selection (owner) | done: D-1…D-4 PASS at maximum font size | ACCEPTANCE-RC3.md |
+| G-L10N | Native-speaker review of fr, es, it, pt-BR, nl and pl; store texts; the new hint; the three RC3 messages (`exportDone`, `exportPlainDone`, `idleLockNote`) | **open**: technical audit PASS (2026-12-09); review package ready; owner sign-off or policy decision needed | TRANSLATION-REVIEW.md, [l10n-review/](evidence/1.1-rc3/l10n-review/) |
 | G-CWS | Chrome Web Store account checks; privacy selections | **open**: email, 2-Step Verification, trader status, publisher name not confirmed; dashboard selections are a proposal (manual_review) | CHROMIUM-LISTING.md |
-| G-REL | Release PR, final 1.1.0 packages, `compare-release` against the final candidate (RC3 if approved) | **blocked**: until the owner acceptances B, C, E, A2 and D and the native-speaker review pass. No 1.1.0 build, tag, listed submission or publication before that | §7–9 |
+| G-REL | Release PR, final 1.1.0 packages, `compare-release` against the final candidate (RC3 if approved) | **blocked**: owner acceptances B, C, E, A2 and D passed (2026-12-09); still waits for G-L10N and the owner's release decision. No 1.1.0 build, tag, listed submission or publication before that | §7–9 |
 
 ## 1. Owner decisions (approved 2026-12-05)
 

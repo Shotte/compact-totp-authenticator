@@ -21,9 +21,9 @@ Requirements were checked against developer.chrome.com/docs/webstore on 2026-12-
 | A-5 | Publisher name (shown under "Offered by" unless a verified publisher) | not confirmed | Account → publisher name, for example "Compact TOTP Authenticator" or your name |
 | A-6 | Physical address | not needed: required only for items with purchases or subscriptions; CTA has none | – |
 | A-7 | Verified publisher / official URL (optional) | not set | Optional. It needs a site verified in Google Search Console (§3) |
-| B-1 | Package `chromium.zip` 1.1.0 | the RC build exists (`1bed53fa…`, version 1.0.0); final after WP-8 step 8 | – |
+| B-1 | Package `chromium.zip` 1.1.0 | the RC3 build exists (`0eacf3a2…5c01f`, manifest version 1.0.0; owner B and C PASS 2026-12-09); final after WP-8 step 8 | – |
 | B-2 | Store texts (summary ≤ 132 characters, description) in 8 languages | drafts in `STORE-DESCRIPTIONS-1.1.md`. fr, es, it, pt-BR, nl and pl are machine-drafted and need a native-speaker review | review |
-| B-3 | Single purpose, permission justifications, data-use disclosure | prepared (§4, §5). Site-highlighting disclosure: wording approved 2026-12-06; store line added in all 8 languages, UI hint in PR #72 (not merged) | UI hint in 1.1.0 via RC2 (decision 2026-12-06); verify the dashboard selections (§5, manual_review) |
+| B-3 | Single purpose, permission justifications, data-use disclosure | prepared (§4, §5). Site-highlighting disclosure: wording approved 2026-12-06; store line added in all 8 languages, UI hint merged in #72 (`bca974b`) and part of RC3 | UI hint in 1.1.0 via RC2 (decision 2026-12-06); verify the dashboard selections (§5, manual_review) |
 | B-4 | Privacy policy URL | `docs/PRIVACY.md` on `main`. It still says "draft, 2026-12-04" and must be final before submission | release PR (WP-8 step 7) |
 | B-5 | Store icon 128×128 PNG | exists: `platforms/chromium/icons/icon-128.png` (also in the package) | – |
 | B-6 | Screenshots, 1–5, 1280×800 (preferred) or 640×400 | **missing**. The AMO images show Firefox and must not be used | Claude: generate from the Chromium 1.1.0 build with synthetic accounts |

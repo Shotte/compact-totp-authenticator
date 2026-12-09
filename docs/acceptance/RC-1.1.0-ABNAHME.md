@@ -1,4 +1,14 @@
-# CTA 1.1.0 – Abnahme-Checkliste für den Eigentümer (Stand 2026-12-08: RC3 1.0.92 signiert und geprüft, RC2 1.0.91 historisch)
+# CTA 1.1.0 – Abnahme-Checkliste für den Eigentümer (Stand 2026-12-09: RC3 1.0.92 abgenommen, B, C, E, A2 und D bestanden)
+
+> **Ergebnis (gemeldet 2026-12-09, vom Eigentümer von Hand geprüft):** B 24/24, C 9/9, E-1…E-4,
+> A2 7/7 plus Kamera und D 4/4 bestanden.
+> - **Beobachtungen ohne Datenverlust:** UX-01 (#84), UX-02 (#85), E-UX-01 (#86), A2-KAMERA-01
+>   (erwartetes Verhalten).
+> - **Bericht:** `docs/evidence/1.1-rc3/ACCEPTANCE-RC3.md`; Bewertung und Gates:
+>   `docs/RELEASE-DECISION-1.1.0.md`.
+> - **Offen:** nur die Übersetzungsfreigabe (G-L10N) und die Release-Entscheidung des Eigentümers.
+> - **Android-Test 1.0.0.5** ist vom Eigentümer bereits deinstalliert. Hinweise unten, die es
+>   erwähnen, sind historisch.
 
 > **Kandidatenwechsel RC2 → RC3 (2026-12-08).** RC3 `1.0.92` korrigiert nur Texte: Chrome und
 > Edge zeigten bei Export und Leerlauf-Sperre „Firefox“ (PR #79, gemergt als `5eac7af`;
@@ -25,10 +35,10 @@ Ergebnis je Zeile: **OK / Fehler / nicht getestet**, bei Fehler ein Bildschirmfo
 | Block | Wann | Was du brauchst |
 |---|---|---|
 | A | **erledigt 2026-12-04:** G-21 PASS, G-13 Popup PASS, G-13 Einstellungen FEHLER | – |
-| A2 | mit dem signierten Kandidaten 1.0.92 | S24 Ultra |
-| B, C | sofort, mit den unsignierten RC3-Builds in `C:\Workspace\_cta-rc3` | Windows-PC mit Firefox, Chrome und Edge |
-| D | mit dem signierten Kandidaten 1.0.92 (D.0 entschieden: Weg 1) | S24 Ultra |
-| E, F | sofort: 1.0.92 ist signiert (2026-12-08) | Windows-PC, Wegwerfprofil |
+| A2 | **erledigt 2026-12-09:** 7/7 PASS, Kamera PASS | S24 Ultra |
+| B, C | **erledigt 2026-12-09:** B 24/24, C 9/9 PASS | Windows-PC mit Firefox, Chrome und Edge |
+| D | **erledigt 2026-12-09:** 4/4 PASS | S24 Ultra |
+| E, F | **erledigt:** E-1…E-4 PASS (2026-12-09), F-1…F-4 (2026-12-08) | Windows-PC, Wegwerfprofil |
 
 **Reihenfolge (ein Durchgang):**
 
@@ -109,7 +119,7 @@ Vorbereitung:
 | A2-6 | Popup (wie G-13) | weiterhin PASS |
 | A2-7 | 2FA-Einträge → „Konto manuell hinzufügen“ öffnen | Unter „Website (optional)“ steht der Hinweis „Wird verwendet, um passende Konten hervorzuheben …“ vollständig (darf umbrechen), nichts abgeschnitten |
 
-Danach Anzeige- und Schriftgröße zurückstellen. Nach A2 und D: nur „Compact TOTP Authenticator“ 1.0.92 entfernen (**nicht** „(Android-Test)“) und `Download/cta-rc-1.0.92.xpi` in „Eigene Dateien“ löschen. Jede Zeile OK / Fehler mit Bildschirmfoto.
+Danach Anzeige- und Schriftgröße zurückstellen. Aufräumen nach A2 und D (nur auf deine Anweisung): „Compact TOTP Authenticator“ 1.0.92 entfernen und `Download/cta-rc-1.0.92.xpi` in „Eigene Dateien“ löschen. Android-Test 1.0.0.5 ist schon deinstalliert. Jede Zeile OK / Fehler mit Bildschirmfoto.
 
 ## B. Desktop: QR per Bildschirmausschnitt in Firefox, Chrome und Edge
 

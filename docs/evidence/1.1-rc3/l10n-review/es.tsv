@@ -1,0 +1,335 @@
+key	security_relevant	used_in	en (source meaning)	de (approved reference)	es (to review)	reviewer_verdict	reviewer_suggestion
+extName		manifest.json	Compact TOTP Authenticator	Compact TOTP Authenticator	Compact TOTP Authenticator		
+extDescription		manifest.json	Compact, offline TOTP codes: one row per account, click to copy.	Kompakte Offline-TOTP-Codes: eine Zeile pro Konto, Klick kopiert.	Códigos TOTP compactos y sin conexión: una fila por cuenta, clic para copiar.		
+lockedTitle	yes	options/options.html, popup/popup.html	Locked	Gesperrt	Bloqueado		
+secondsLeft		popup/popup.html	Seconds until the next 30-second code	Sekunden bis zum nächsten 30-Sekunden-Code	Segundos hasta el próximo código de 30 segundos		
+lock	yes	lib/ui.js, options/options.html, options/options.js, popup/popup.html, popup/popup.js	Lock	Sperren	Bloquear		
+settings		lib/settings.js, options/options.js, popup/popup.html, popup/popup.js	Settings	Einstellungen	Ajustes		
+noAccounts		options/options.js, popup/popup.js	No 2FA entries	Keine 2FA-Einträge	Sin entradas 2FA		
+copyCode		popup/popup.js	Copy code for $NAME$	Code für $NAME$ kopieren	Copiar código de $NAME$		
+copied		popup/popup.js	Code copied	Code kopiert	Código copiado		
+copyFailed		popup/popup.js	Copying failed	Kopieren fehlgeschlagen	Error al copiar		
+optionsTitle		options/options.html	Compact TOTP Authenticator – Settings	Compact TOTP Authenticator – Einstellungen	Compact TOTP Authenticator – Ajustes		
+accounts		lib/export.js, options/options.html, options/options.js	2FA entries	2FA-Einträge	Entradas 2FA		
+colName		options/options.html	Name	Name	Nombre		
+colSite		options/options.html	Website	Website	Sitio web		
+colType		options/options.html	Type	Typ	Tipo		
+colActions		options/options.html	Actions	Aktionen	Acciones		
+colStatus		options/options.html	Status	Status	Estado		
+moveUp		options/options.js	Up	Hoch	Subir		
+moveDown		options/options.js	Down	Runter	Bajar		
+edit		options/options.js	Edit	Bearbeiten	Editar		
+delete	yes	options/options.js	Delete	Löschen	Eliminar		
+confirmDelete	yes	options/options.js	Delete "$NAME$"?	„$NAME$“ löschen?	¿Eliminar «$NAME$»?		
+deleted	yes	options/options.js	Deleted	Gelöscht	Eliminado		
+saved		options/options.js	Saved	Gespeichert	Guardado		
+addAccount		options/options.html, options/options.js, options/qr-import.js	Add 2FA entry	2FA-Eintrag hinzufügen	Añadir entrada 2FA		
+editAccount		options/options.js	Edit 2FA entry	2FA-Eintrag bearbeiten	Editar entrada 2FA		
+fieldName		options/options.html	Name	Name	Nombre		
+fieldSecret	yes	options/options.html	Secret key	Geheimer Schlüssel	Clave secreta		
+fieldSecretKeep	yes	options/options.html	Leave empty to keep the current key.	Leer lassen, um den bisherigen Schlüssel zu behalten.	Déjelo vacío para conservar la clave actual.		
+fieldUrl		options/options.html	Website (optional)	Website (optional)	Sitio web (opcional)		
+fieldUrlHint		options/options.html	Used to highlight matching accounts when visiting this website.	Wird verwendet, um passende Konten hervorzuheben, wenn du diese Website besuchst.	Se usa para resaltar las cuentas correspondientes al visitar este sitio web.		
+advanced		options/options.html	Advanced	Erweitert	Avanzado		
+fieldAlgorithm		options/options.html	Algorithm	Algorithmus	Algoritmo		
+fieldDigits		options/options.html	Digits	Stellen	Dígitos		
+fieldPeriod		options/options.html	Period (seconds)	Intervall (Sekunden)	Intervalo (segundos)		
+save		options/options.html	Save	Speichern	Guardar		
+cancel		options/options.html, options/qr-import.js, popup/popup.js	Cancel	Abbrechen	Cancelar		
+sortOrder		options/options.html	Sort order	Sortierung	Orden		
+sortManual		options/options.html	Manual	Manuell	Manual		
+sortAlpha		options/options.html	A–Z	A–Z	A–Z		
+sortRevalpha		options/options.html	Z–A	Z–A	Z–A		
+themeDark		options/options.html	Dark	Dunkel	Oscuro		
+themeLight		options/options.html	Light	Hell	Claro		
+colorFg		options/options.html	Text color	Textfarbe	Color del texto		
+colorBg		options/options.html	Background color	Hintergrundfarbe	Color de fondo		
+autoLock	yes	options/options.html	Auto-lock after (minutes)	Automatisch sperren nach (Minuten)	Bloqueo automático tras (minutos)		
+idleLock	yes	options/options.html, options/options.js	Also lock when the computer is idle	Auch sperren, wenn der Computer nicht benutzt wird	Bloquear también si el equipo está inactivo		
+idleLockMinutes	yes	options/options.html	Idle time before locking (minutes)	Leerlaufzeit bis zur Sperre (Minuten)	Inactividad antes de bloquear (minutos)		
+idleLockNote	yes	options/options.html	Uses the browser's system idle detection and needs the optional “idle” permission. Whether a locked screen alone is detected depends on the browser and system; the auto-lock time above always applies.	Nutzt die Leerlauferkennung des Browsers und braucht die optionale Berechtigung „idle“. Ob ein gesperrter Bildschirm allein erkannt wird, hängt von Browser und System ab; die automatische Sperrzeit oben gilt immer.	Usa la detección de inactividad del sistema del navegador y requiere el permiso opcional «idle». Que se detecte una pantalla bloqueada por sí sola depende del navegador y del sistema; el tiempo de bloqueo automático indicado arriba se aplica siempre.		
+idlePermissionDenied	yes	options/options.js	Permission not granted; the idle lock stays off.	Berechtigung nicht erteilt; die Leerlaufsperre bleibt aus.	Permiso no concedido; el bloqueo por inactividad sigue desactivado.		
+importTitle	yes	options/options.html	Import: add entries (original extension totp.json or CTA unencrypted export)	Import: Einträge hinzufügen (totp.json der Originalerweiterung oder unverschlüsselter CTA-Export)	Importar: añadir entradas (totp.json de la extensión original o exportación CTA sin cifrar)		
+importPreviewNote	yes	options/options.html	Choose a file to see a preview. Nothing is saved until you confirm with your master password. Existing 2FA entries are never changed; duplicates are skipped; entries with the same name are kept.	Datei wählen, um eine Vorschau zu sehen. Gespeichert wird erst nach Bestätigung mit deinem Master-Passwort. Vorhandene 2FA-Einträge werden nie geändert; Duplikate werden übersprungen; Einträge mit gleichem Namen bleiben erhalten.	Elija un archivo para ver una vista previa. No se guarda nada hasta que lo confirme con su contraseña maestra. Las entradas 2FA existentes nunca se modifican; los duplicados se omiten; las entradas con el mismo nombre se conservan.		
+importApply		options/options.html, options/options.js	Import	Importieren	Importar		
+importCounts		options/options.js	$NEW$ new, $DUP$ duplicates, $CONFLICT$ name conflicts, $NONAME$ without a name, $INVALID$ invalid	$NEW$ neu, $DUP$ Duplikate, $CONFLICT$ Namenskonflikte, $NONAME$ ohne Namen, $INVALID$ ungültig	$NEW$ nuevas, $DUP$ duplicadas, $CONFLICT$ conflictos de nombre, $NONAME$ sin nombre, $INVALID$ no válidas		
+statusNew		options/options.js	New	Neu	Nueva		
+statusDuplicate		options/options.js	Duplicate (skipped)	Duplikat (wird übersprungen)	Duplicada (se omite)		
+statusNameConflict		options/options.js	Name exists with a different key	Name mit anderem Schlüssel vorhanden	Nombre existente con otra clave		
+statusInvalid		options/options.js	Invalid	Ungültig	No válida		
+warnShort		options/options.js	short key	kurzer Schlüssel	clave corta		
+errLocked	yes	lib/ui.js, options/options.js	Locked. Please unlock.	Gesperrt. Bitte entsperren.	Bloqueado. Desbloquee primero.		
+errConflict		lib/ui.js	The data changed in the meantime; the list was reloaded. Please try again.	Die Daten wurden zwischenzeitlich geändert; die Liste wurde neu geladen. Bitte erneut versuchen.	Los datos han cambiado entretanto; la lista se ha recargado. Inténtelo de nuevo.		
+errInvalid		lib/ui.js	Invalid input: $REASON$	Ungültige Eingabe: $REASON$	Entrada no válida: $REASON$		
+errMalformed		lib/ui.js, options/options.js	The file is not valid or not supported.	Die Datei ist ungültig oder wird nicht unterstützt.	El archivo no es válido o no es compatible.		
+errUnknown		lib/ui.js	It is unknown whether the change was saved. The current list was reloaded; please check it before trying again.	Es ist unbekannt, ob die Änderung gespeichert wurde. Die aktuelle Liste wurde neu geladen; bitte vor einem erneuten Versuch prüfen.	No se sabe si el cambio se guardó. La lista actual se ha recargado; revísela antes de volver a intentarlo.		
+savedLocked	yes	options/options.js	The change was saved. The session was locked meanwhile; please unlock again.	Die Änderung wurde gespeichert. Die Sitzung wurde inzwischen gesperrt; bitte erneut entsperren.	El cambio se ha guardado. Entretanto la sesión se bloqueó; desbloquee de nuevo.		
+errInternal		lib/ui.js	Unexpected error.	Unerwarteter Fehler.	Error inesperado.		
+reason_name		(key built at runtime, e.g. reason_*/status*)	name missing or too long	Name fehlt oder ist zu lang	falta el nombre o es demasiado largo		
+reason_url		(key built at runtime, e.g. reason_*/status*)	website too long	Website zu lang	sitio web demasiado largo		
+reason_secret_format	yes	(key built at runtime, e.g. reason_*/status*)	secret key is not valid Base32	geheimer Schlüssel ist kein gültiges Base32	la clave secreta no es Base32 válido		
+reason_algorithm		(key built at runtime, e.g. reason_*/status*)	unsupported algorithm	nicht unterstützter Algorithmus	algoritmo no compatible		
+reason_digits		(key built at runtime, e.g. reason_*/status*)	digits must be 6, 7 or 8	Stellen müssen 6, 7 oder 8 sein	los dígitos deben ser 6, 7 u 8		
+reason_period		(key built at runtime, e.g. reason_*/status*)	period must be 10–300 seconds	Intervall muss 10–300 Sekunden sein	el intervalo debe ser de 10–300 segundos		
+reason_unknown_account		(key built at runtime, e.g. reason_*/status*)	2FA entry no longer exists	2FA-Eintrag existiert nicht mehr	la entrada 2FA ya no existe		
+appearance		options/options.html, options/options.js	Appearance	Darstellung	Apariencia		
+previewLabel		options/options.html	Preview	Vorschau	Vista previa		
+colorScheme		options/options.html	Color scheme	Farbschema	Esquema de color		
+themeAuto		options/options.html	Automatic	Automatisch	Automático		
+customColors		lib/settings.js, options/options.html	Use custom colors	Eigene Farben verwenden	Usar colores propios		
+fontSize		lib/settings.js, options/options.html	Font size	Schriftgröße	Tamaño de letra		
+rowHeight		lib/settings.js, options/options.html	Row height	Zeilenhöhe	Altura de fila		
+rowAuto		options/options.html	Automatic, matching the font size	Automatisch passend zur Schrift	Automática, según la letra		
+row22		options/options.html	Extra compact – 22 px	Extra kompakt – 22 px	Extracompacta – 22 px		
+row25		options/options.html	Classic – 25 px	Klassisch – 25 px	Clásica – 25 px		
+row30		options/options.html	Comfortable – 30 px	Komfortabel – 30 px	Cómoda – 30 px		
+rowRaised		options/options.js	At this font size rows use $PX$ px so that no text is cut off.	Bei dieser Schriftgröße werden Zeilen $PX$ px hoch, damit kein Text abgeschnitten wird.	Con este tamaño de letra las filas miden $PX$ px para que no se corte ningún texto.		
+rowEffective		options/options.js	$PX$ px	$PX$ px	$PX$ px		
+rowEffectiveNote		options/options.js	Effective row height in the popup: $PX$ px.	Tatsächliche Zeilenhöhe im Popup: $PX$ px.	Altura de fila real en el popup: $PX$ px.		
+resetAppearance		options/options.html, options/options.js	Reset appearance to defaults	Darstellung auf Standard zurücksetzen	Restablecer apariencia		
+behavior		options/options.html	Behavior	Verhalten	Comportamiento		
+passwordLabel	yes	options/options.html, popup/popup.html	Master password	Master-Passwort	Contraseña maestra		
+unlockButton	yes	options/options.html, popup/popup.html	Unlock	Entsperren	Desbloquear		
+unlocking	yes	options/options.js, popup/popup.js	Checking password…	Passwort wird geprüft…	Comprobando contraseña…		
+unlockFailed	yes	options/options.js, popup/popup.js	Unlock failed. Please check the password.	Entsperren fehlgeschlagen. Bitte das Passwort prüfen.	Error al desbloquear. Compruebe la contraseña.		
+notInitialized	yes	popup/popup.js	Not set up yet. Create a master password in the settings.	Noch nicht eingerichtet. Lege in den Einstellungen ein Master-Passwort an.	Aún no configurado. Cree una contraseña maestra en los ajustes.		
+setupButton		options/options.html, popup/popup.js	Set up	Einrichten	Configurar		
+setupTitle	yes	options/options.html	Create master password	Master-Passwort anlegen	Crear contraseña maestra		
+setupWarning	yes	options/options.html	Your 2FA entries are encrypted with this password. There is no way to recover it: if you forget it, your 2FA entries are lost. Store it safely, e.g. in a password manager.	Deine 2FA-Einträge werden mit diesem Passwort verschlüsselt. Es gibt keine Möglichkeit, es wiederherzustellen: Wenn du es vergisst, sind deine 2FA-Einträge verloren. Bewahre es sicher auf, z. B. in einem Passwort-Manager.	Sus entradas 2FA se cifran con esta contraseña. No hay forma de recuperarla: si la olvida, sus entradas 2FA se pierden. Guárdela en un lugar seguro, p. ej. en un gestor de contraseñas.		
+newPassword	yes	options/options.html	New master password	Neues Master-Passwort	Nueva contraseña maestra		
+confirmPassword	yes	options/options.html	Repeat new master password	Neues Master-Passwort wiederholen	Repetir nueva contraseña maestra		
+passwordRules	yes	options/options.html	At least 12 characters. Long passphrases are welcome; no special character rules.	Mindestens 12 Zeichen. Lange Passphrasen sind willkommen; keine Sonderzeichen-Regeln.	Al menos 12 caracteres. Las frases de contraseña largas son bienvenidas; sin reglas de caracteres especiales.		
+setupDone	yes	options/options.js	Master password created. The vault is unlocked.	Master-Passwort angelegt. Der Tresor ist entsperrt.	Contraseña maestra creada. La bóveda está desbloqueada.		
+openRecovery	yes	popup/popup.js	Open recovery in settings	Wiederherstellung in den Einstellungen öffnen	Abrir restauración en los ajustes		
+recoverableTitle	yes	options/options.html	Restore from backup	Aus Sicherung wiederherstellen	Restaurar desde copia		
+recoverableText	yes	options/options.html, options/options.js, popup/popup.js	The current vault is damaged, but a verified backup of the same password generation is available. Restoring it may lose the most recent change.	Der aktuelle Tresor ist beschädigt, aber eine geprüfte Sicherung derselben Passwort-Generation ist vorhanden. Beim Wiederherstellen kann die letzte Änderung verloren gehen.	La bóveda actual está dañada, pero hay una copia de seguridad verificada de la misma generación de contraseña. Al restaurarla puede perderse el último cambio.		
+vaultDamaged	yes	options/options.js	The stored data is damaged and cannot be restored safely. Trying the password again does not help. Restore your 2FA entries from an encrypted export: remove CTA, install it again, set a master password and choose “Restore from an encrypted backup”.	Die gespeicherten Daten sind beschädigt und lassen sich nicht sicher wiederherstellen. Ein weiterer Passwortversuch hilft nicht. Stelle deine 2FA-Einträge aus einem verschlüsselten Export wieder her: CTA entfernen, neu installieren, ein Master-Passwort festlegen und „Aus verschlüsselter Sicherung wiederherstellen“ wählen.	Los datos guardados están dañados y no se pueden restaurar de forma segura. Volver a intentar la contraseña no sirve. Restaure sus entradas 2FA desde una exportación cifrada: quite CTA, vuelva a instalarlo, establezca una contraseña maestra y elija «Restaurar desde una copia de seguridad cifrada».		
+vaultDamagedShort	yes	popup/popup.js	The stored data is damaged. Open the settings to see how to restore your 2FA entries from an encrypted export.	Die gespeicherten Daten sind beschädigt. Öffne die Einstellungen, um zu sehen, wie du deine 2FA-Einträge aus einem verschlüsselten Export wiederherstellst.	Los datos guardados están dañados. Abra los ajustes para ver cómo restaurar sus entradas 2FA desde una exportación cifrada.		
+restoreConfirm	yes	options/options.html	I understand that the most recent change may be lost.	Mir ist bewusst, dass die letzte Änderung verloren gehen kann.	Entiendo que el último cambio puede perderse.		
+restoreButton	yes	options/options.html	Restore backup	Sicherung wiederherstellen	Restaurar copia		
+restoreDone	yes	options/options.js	Backup restored. The vault is unlocked.	Sicherung wiederhergestellt. Der Tresor ist entsperrt.	Copia restaurada. La bóveda está desbloqueada.		
+changePasswordTitle	yes	options/options.html	Change master password	Master-Passwort ändern	Cambiar contraseña maestra		
+currentPassword	yes	options/options.html	Current master password	Aktuelles Master-Passwort	Contraseña maestra actual		
+changePasswordButton	yes	options/options.html	Change password	Passwort ändern	Cambiar contraseña		
+changePasswordNote	yes	options/options.html	After the change the vault is locked; unlock it with the new password.	Nach der Änderung wird der Tresor gesperrt; entsperre ihn mit dem neuen Passwort.	Tras el cambio la bóveda se bloquea; desbloquéela con la nueva contraseña.		
+passwordChanged	yes	options/options.js	Master password changed. Please unlock with the new password.	Master-Passwort geändert. Bitte mit dem neuen Passwort entsperren.	Contraseña maestra cambiada. Desbloquee con la nueva contraseña.		
+reason_password	yes	(key built at runtime, e.g. reason_*/status*)	password missing or too long	Passwort fehlt oder ist zu lang	falta la contraseña o es demasiado larga		
+reason_password_short	yes	(key built at runtime, e.g. reason_*/status*)	the password needs at least 12 characters	das Passwort braucht mindestens 12 Zeichen	la contraseña necesita al menos 12 caracteres		
+reason_password_long	yes	(key built at runtime, e.g. reason_*/status*)	the password is too long (max. 1024 characters)	das Passwort ist zu lang (max. 1024 Zeichen)	la contraseña es demasiado larga (máx. 1024 caracteres)		
+reason_password_mismatch	yes	(key built at runtime, e.g. reason_*/status*)	the passwords do not match	die Passwörter stimmen nicht überein	las contraseñas no coinciden		
+reason_current_password	yes	(key built at runtime, e.g. reason_*/status*)	the current password is wrong	das aktuelle Passwort ist falsch	la contraseña actual es incorrecta		
+reason_exists	yes	(key built at runtime, e.g. reason_*/status*)	a vault already exists	es existiert bereits ein Tresor	ya existe una bóveda		
+reason_no_vault	yes	(key built at runtime, e.g. reason_*/status*)	no vault found	kein Tresor gefunden	no hay ninguna bóveda		
+reason_confirmation	yes	(key built at runtime, e.g. reason_*/status*)	please confirm the restore	bitte die Wiederherstellung bestätigen	confirme la restauración		
+exportTitle	yes	options/options.html	Export and backup	Export und Sicherung	Exportación y copia		
+exportKind	yes	options/options.html	Format	Format	Formato		
+exportEncrypted	yes	options/options.html	Encrypted CTA backup (recommended)	Verschlüsselte CTA-Sicherung (empfohlen)	Copia CTA cifrada (recomendada)		
+exportPlain	yes	options/options.html	Unencrypted CTA file (all parameters)	Unverschlüsselte CTA-Datei (alle Parameter)	Archivo CTA sin cifrar (todos los parámetros)		
+exportLegacy	yes	options/options.html	Unencrypted totp.json for the original extension	Unverschlüsselte totp.json für die Originalerweiterung	totp.json sin cifrar para la extensión original		
+exportEncryptedNote	yes	options/options.html	The file is protected by its own export password. Without that password it cannot be opened, so store the password safely and separately from the file.	Die Datei ist mit einem eigenen Export-Passwort geschützt. Ohne dieses Passwort lässt sie sich nicht öffnen – bewahre das Passwort sicher und getrennt von der Datei auf.	El archivo está protegido con su propia contraseña de exportación. Sin esa contraseña no se puede abrir, así que guárdela en un lugar seguro y separada del archivo.		
+exportPassword	yes	options/options.html	Export password	Export-Passwort	Contraseña de exportación		
+exportConfirm	yes	options/options.html	Repeat export password	Export-Passwort wiederholen	Repetir contraseña de exportación		
+exportUseMaster	yes	options/options.html	Use my master password as export password instead (not recommended)	Stattdessen mein Master-Passwort als Export-Passwort verwenden (nicht empfohlen)	Usar en su lugar mi contraseña maestra como contraseña de exportación (no recomendado)		
+exportPlainWarning	yes	options/options.html	Warning: this file contains all secrets unencrypted. Anyone who gets it can generate your codes. Create it only when needed, keep it offline and delete it afterwards.	Achtung: Diese Datei enthält alle Secrets unverschlüsselt. Wer sie erhält, kann deine Codes erzeugen. Erstelle sie nur bei Bedarf, bewahre sie offline auf und lösche sie danach.	Atención: este archivo contiene todas las claves secretas sin cifrar. Cualquiera que lo obtenga puede generar sus códigos. Créelo solo cuando sea necesario, guárdelo sin conexión y elimínelo después.		
+exportPlainConfirm	yes	options/options.html	I understand that this file is not encrypted	Mir ist klar, dass diese Datei nicht verschlüsselt ist	Entiendo que este archivo no está cifrado		
+legacyCompatible		options/options.js	All $COUNT$ 2FA entries can be written to totp.json without losing information.	Alle $COUNT$ 2FA-Einträge lassen sich ohne Informationsverlust als totp.json speichern.	Las $COUNT$ entradas 2FA pueden guardarse en totp.json sin perder información.		
+legacyIncompatible		options/options.js	Not possible without losing information: the original extension supports only SHA-1, 6 digits and 30 seconds. Use the unencrypted CTA file instead. Affected 2FA entries:	Nicht ohne Informationsverlust möglich: Die Originalerweiterung kennt nur SHA-1, 6 Stellen und 30 Sekunden. Nutze stattdessen die unverschlüsselte CTA-Datei. Betroffene 2FA-Einträge:	No es posible sin perder información: la extensión original solo admite SHA-1, 6 dígitos y 30 segundos. Use en su lugar el archivo CTA sin cifrar. Entradas 2FA afectadas:		
+exportButton	yes	options/options.html, options/options.js	Export	Exportieren	Exportar		
+exporting	yes	options/options.js	Creating export…	Export wird erstellt…	Creando exportación…		
+exportDone	yes	options/options.js	Encrypted export created ($COUNT$ 2FA entries) and handed to the browser for saving. Check the browser's downloads to confirm the file was saved; if you cancelled the save dialog, no file was saved.	Verschlüsselter Export erstellt ($COUNT$ 2FA-Einträge) und an den Browser zum Speichern übergeben. Prüfe in den Downloads des Browsers, ob die Datei gespeichert wurde; wenn du den Speichern-Dialog abgebrochen hast, wurde keine Datei gespeichert.	Exportación cifrada creada ($COUNT$ entradas 2FA) y entregada al navegador para guardarla. Compruebe en las descargas del navegador que el archivo se ha guardado; si canceló el diálogo de guardado, no se guardó ningún archivo.		
+exportPlainDone	yes	options/options.js	Unencrypted file created ($COUNT$ 2FA entries) and handed to the browser for saving. Check the browser's downloads to confirm it was saved, and delete the file as soon as you no longer need it.	Unverschlüsselte Datei erstellt ($COUNT$ 2FA-Einträge) und an den Browser zum Speichern übergeben. Prüfe in den Downloads des Browsers, ob sie gespeichert wurde, und lösche die Datei, sobald du sie nicht mehr brauchst.	Archivo sin cifrar creado ($COUNT$ entradas 2FA) y entregado al navegador para guardarlo. Compruebe en las descargas del navegador que se ha guardado y elimine el archivo en cuanto ya no lo necesite.		
+restoreExportTitle	yes	options/options.html	Restore: replace the vault with an encrypted backup	Wiederherstellen: Tresor durch eine verschlüsselte Sicherung ersetzen	Restaurar: sustituir la bóveda por una copia de seguridad cifrada		
+restoreExportNote	yes	options/options.html	Unlike the import, this adds nothing: your current 2FA entries are completely replaced by the backup. You enter the export password and your master password once; CTA checks the backup and shows what would change. Your current state is kept as an encrypted copy, and your master password stays the same.	Anders als der Import ergänzt das nichts: Deine aktuellen 2FA-Einträge werden vollständig durch die Sicherung ersetzt. Du gibst Export-Passwort und Master-Passwort einmal ein; CTA prüft die Sicherung und zeigt dir, was sich ändern würde. Dein jetziger Stand bleibt als verschlüsselte Kopie erhalten, dein Master-Passwort bleibt dasselbe.	A diferencia de la importación, esto no añade nada: sus entradas 2FA actuales se sustituyen por completo por la copia de seguridad. Introducirá una vez la contraseña de exportación y su contraseña maestra; CTA comprueba la copia y muestra qué cambiaría. Su estado actual se conserva como copia cifrada y su contraseña maestra no cambia.		
+exportFile	yes	options/options.html	Backup file	Sicherungsdatei	Archivo de copia		
+restoreExportButton	yes	options/options.js	Restore	Wiederherstellen	Restaurar		
+restoreExportDone	yes	options/options.js	$COUNT$ 2FA entries restored.	$COUNT$ 2FA-Einträge wiederhergestellt.	$COUNT$ entradas 2FA restauradas.		
+reason_export_password_same	yes	(key built at runtime, e.g. reason_*/status*)	the export password must differ from the master password (or choose the master-password option)	das Export-Passwort muss sich vom Master-Passwort unterscheiden (oder wähle die Master-Passwort-Option)	la contraseña de exportación debe ser distinta de la contraseña maestra (o elija la opción de contraseña maestra)		
+reason_kind	yes	(key built at runtime, e.g. reason_*/status*)	unknown export format	unbekanntes Exportformat	tipo de exportación desconocido		
+reason_legacy_incompatible		(key built at runtime, e.g. reason_*/status*)	some 2FA entries cannot be represented in totp.json	einige 2FA-Einträge lassen sich in totp.json nicht darstellen	algunas entradas 2FA no se pueden representar en totp.json		
+reason_export_verify	yes	(key built at runtime, e.g. reason_*/status*)	the export could not be verified; no file was created	der Export konnte nicht überprüft werden; es wurde keine Datei erstellt	no se pudo verificar la exportación; no se creó ningún archivo		
+reason_vault_not_empty	yes	(key built at runtime, e.g. reason_*/status*)	restoring works only into an empty vault; your existing 2FA entries stay unchanged	Wiederherstellen geht nur in einen leeren Tresor; deine vorhandenen 2FA-Einträge bleiben unverändert	solo se puede restaurar en una bóveda vacía; sus entradas 2FA existentes no cambian		
+reason_import_decrypt	yes	(key built at runtime, e.g. reason_*/status*)	wrong export password or damaged file	falsches Export-Passwort oder beschädigte Datei	contraseña de exportación incorrecta o archivo dañado		
+reason_text		(key built at runtime, e.g. reason_*/status*)	the file is too large or unreadable	die Datei ist zu groß oder nicht lesbar	el archivo es demasiado grande o no se puede leer		
+secretWeak	yes	options/options.html, options/options.js	Short key (fewer than 16 characters): it works, but it is weaker than usual. Check that you copied the whole key.	Kurzer Schlüssel (weniger als 16 Zeichen): funktioniert, ist aber schwächer als üblich. Prüfe, ob du den ganzen Schlüssel kopiert hast.	Clave corta (menos de 16 caracteres): funciona, pero es más débil de lo habitual. Compruebe que ha copiado la clave completa.		
+savedWeak		options/options.js	Saved. Note: the key is shorter than 16 characters (weak but usable).	Gespeichert. Hinweis: Der Schlüssel ist kürzer als 16 Zeichen (schwach, aber nutzbar).	Guardado. Nota: la clave tiene menos de 16 caracteres (débil, pero utilizable).		
+statusNeedsName		options/options.js	No name: enter one	Kein Name: bitte eingeben	Sin nombre: escriba uno		
+importNameLabel		options/options.js	Name for the entry without a name	Name für den Eintrag ohne Namen	Nombre para la entrada sin nombre		
+importUnnamed		options/options.js	Unnamed $N$	Ohne Namen $N$	Sin nombre $N$		
+importCancel		options/options.html, options/options.js	Cancel	Abbrechen	Cancelar		
+importDone	yes	options/options.js	$COUNT$ 2FA entries imported. Delete the unencrypted file now: it contains your secret keys in plain text.	$COUNT$ 2FA-Einträge importiert. Lösche die unverschlüsselte Datei jetzt: Sie enthält deine geheimen Schlüssel im Klartext.	$COUNT$ entradas 2FA importadas. Elimine ahora el archivo sin cifrar: contiene sus claves secretas en texto plano.		
+importDoneSkipped	yes	options/options.js	$IMPORTED$ 2FA entries imported, $SKIPPED$ skipped (reasons in the list below). Delete the unencrypted file now: it contains your secret keys in plain text.	$IMPORTED$ 2FA-Einträge importiert, $SKIPPED$ übersprungen (Gründe in der Liste darunter). Lösche die unverschlüsselte Datei jetzt: Sie enthält deine geheimen Schlüssel im Klartext.	$IMPORTED$ entradas 2FA importadas, $SKIPPED$ omitidas (motivos en la lista de abajo). Elimine ahora el archivo sin cifrar: contiene sus claves secretas en texto plano.		
+importSkippedSummary		options/options.html, options/options.js	Show $COUNT$ skipped entries and reasons	$COUNT$ übersprungene Einträge und Gründe anzeigen	Mostrar $COUNT$ entradas omitidas y motivos		
+importCancelled		options/options.js	Import cancelled. Nothing was saved.	Import abgebrochen. Es wurde nichts gespeichert.	Importación cancelada. No se ha guardado nada.		
+reason_import_name		(key built at runtime, e.g. reason_*/status*)	every entry without a name needs a name	jeder Eintrag ohne Namen braucht einen Namen	cada entrada sin nombre necesita un nombre		
+reason_import_nothing		(key built at runtime, e.g. reason_*/status*)	nothing to import (only duplicates or invalid entries)	nichts zu importieren (nur Duplikate oder ungültige Einträge)	nada que importar (solo duplicados o entradas no válidas)		
+reason_import_too_many		(key built at runtime, e.g. reason_*/status*)	more than 1,000 2FA entries in total	insgesamt mehr als 1.000 2FA-Einträge	más de 1000 entradas 2FA en total		
+reason_parameters		(key built at runtime, e.g. reason_*/status*)	algorithm, digits or period missing	Algorithmus, Stellen oder Intervall fehlen	faltan algoritmo, dígitos o intervalo		
+reason_file_hash		(key built at runtime, e.g. reason_*/status*)	file check failed	Dateiprüfung fehlgeschlagen	error al verificar archivo		
+importing		options/options.js	Importing…	Importiere…	Importando…		
+importReread		options/options.js	The file could not be read again. Choose it again for a new preview.	Die Datei ließ sich nicht erneut lesen. Wähle sie für eine neue Vorschau noch einmal aus.	No se pudo volver a leer el archivo. Elíjalo de nuevo para una nueva vista previa.		
+importGeneratedName		options/options.js	generated name, editable	erzeugter Name, änderbar	nombre generado, editable		
+contrastAdjustedDetail		options/options.js	The chosen text color $CHOSEN$ has too little contrast with the background ($RATIO$ : 1, at least $MIN$ : 1 is needed). To keep the text readable, the popup uses $USED$. Your choice stays saved; pick a lighter or darker color or another background.	Die gewählte Textfarbe $CHOSEN$ hat zu wenig Kontrast zum Hintergrund ($RATIO$ : 1, nötig sind mindestens $MIN$ : 1). Damit der Text lesbar bleibt, verwendet das Popup $USED$. Deine Wahl bleibt gespeichert; wähle eine hellere oder dunklere Farbe oder einen anderen Hintergrund.	El color de texto elegido $CHOSEN$ tiene muy poco contraste con el fondo ($RATIO$ : 1; se necesita al menos $MIN$ : 1). Para que el texto siga siendo legible, el popup usa $USED$. Su elección queda guardada; elija un color más claro u oscuro u otro fondo.		
+decimalSep		options/options.js	.	,	,		
+lockedDuringAction	yes	options/options.js	The session expired or was locked (automatic lock). The action was not carried out and nothing was changed. Unlock CTA and try again.	Die Sitzung ist abgelaufen oder wurde gesperrt (automatische Sperre). Der Vorgang wurde nicht ausgeführt und nichts wurde geändert. Entsperre CTA und versuche es erneut.	La sesión caducó o se bloqueó (bloqueo automático). La acción no se realizó y no se cambió nada. Desbloquee CTA e inténtelo de nuevo.		
+restoreWrongMaster	yes	options/options.js	The master password of this vault is wrong. Nothing was restored.	Das Master-Passwort dieses Tresors ist falsch. Es wurde nichts wiederhergestellt.	La contraseña maestra de esta bóveda es incorrecta. No se ha restaurado nada.		
+restoreDecryptFailed	yes	options/options.js	The backup could not be decrypted: the export password is wrong or the file is damaged. Nothing was restored.	Die Sicherung ließ sich nicht entschlüsseln: Das Export-Passwort ist falsch oder die Datei ist beschädigt. Es wurde nichts wiederhergestellt.	No se pudo descifrar la copia de seguridad: la contraseña de exportación es incorrecta o el archivo está dañado. No se ha restaurado nada.		
+sortNote		options/options.html	Sorting applies to the popup display. The table of 2FA entries here keeps your manual order.	Die Sortierung gilt für die Anzeige im Popup. Die Tabelle der 2FA-Einträge hier behält deine manuelle Reihenfolge.	El orden se aplica a la vista del popup. La tabla de entradas 2FA de aquí mantiene su orden manual.		
+replaceCheck	yes	options/options.html	Check backup	Sicherung prüfen	Comprobar copia		
+replaceChecking	yes	options/options.js	Checking the backup …	Sicherung wird geprüft …	Comprobando la copia …		
+replaceLoseIntro	yes	options/options.html, options/options.js	These $COUNT$ entries exist only in your current vault; after the replacement they are only in the kept copy:	Diese $COUNT$ Einträge gibt es nur in deinem aktuellen Tresor; nach dem Ersetzen stehen sie nur noch in der aufbewahrten Kopie:	Estas $COUNT$ entradas solo existen en su bóveda actual; tras la sustitución solo estarán en la copia conservada:		
+replaceLoseNone	yes	options/options.js	Every entry of your current vault is also in the backup.	Jeder Eintrag deines aktuellen Tresors ist auch in der Sicherung enthalten.	Todas las entradas de su bóveda actual están también en la copia de seguridad.		
+replaceMore	yes	options/options.js	… and $COUNT$ more	… und $COUNT$ weitere	… y $COUNT$ más		
+replaceKeepsCopy	yes	options/options.js	Before the replacement, your current state is saved and verified as an encrypted copy. You can bring it back afterwards under "Previous vault state" until you discard the copy, replace again or change your master password.	Vor dem Ersetzen wird dein jetziger Stand als verschlüsselte Kopie gespeichert und geprüft. Du kannst ihn danach unter „Vorheriger Tresorstand“ zurückholen, bis du die Kopie verwirfst, erneut ersetzt oder dein Master-Passwort änderst.	Antes de la sustitución, su estado actual se guarda y se verifica como copia cifrada. Después puede recuperarlo en «Estado anterior de la bóveda» hasta que descarte la copia, vuelva a sustituir o cambie su contraseña maestra.		
+replacing		options/options.js	Working …	Wird ausgeführt …	Procesando …		
+replaceDone	yes	options/options.js	Vault replaced: it now holds the $NEW$ 2FA entries of the backup. Your previous state with $OLD$ entries is kept encrypted and can be brought back below under "Previous vault state".	Tresor ersetzt: Er enthält jetzt die $NEW$ 2FA-Einträge der Sicherung. Dein bisheriger Stand mit $OLD$ Einträgen ist verschlüsselt aufbewahrt und lässt sich unten unter „Vorheriger Tresorstand“ zurückholen.	Bóveda sustituida: ahora contiene las $NEW$ entradas 2FA de la copia de seguridad. Su estado anterior con $OLD$ entradas se conserva cifrado y puede recuperarse abajo en «Estado anterior de la bóveda».		
+replaceCancelled	yes	options/options.js	Cancelled. Nothing was changed.	Abgebrochen. Es wurde nichts geändert.	Cancelado. No se ha cambiado nada.		
+replaceFailed	yes	options/options.js	The replacement failed. Your vault is unchanged; you can try again.	Das Ersetzen ist fehlgeschlagen. Dein Tresor ist unverändert; du kannst es erneut versuchen.	La sustitución ha fallado. Su bóveda no ha cambiado; puede intentarlo de nuevo.		
+replaceConflict	yes	options/options.js	Your vault changed after the check. Nothing was replaced. Please check the backup again.	Dein Tresor wurde nach der Prüfung geändert. Es wurde nichts ersetzt. Prüfe die Sicherung bitte erneut.	Su bóveda cambió después de la comprobación. No se ha sustituido nada. Compruebe de nuevo la copia de seguridad.		
+replaceTooMany	yes	options/options.js	The backup holds more than 1,000 2FA entries. Nothing was changed.	Die Sicherung enthält mehr als 1.000 2FA-Einträge. Es wurde nichts geändert.	La copia de seguridad contiene más de 1000 entradas 2FA. No se ha cambiado nada.		
+replaceInvalidFile	yes	options/options.js	The file is not a valid encrypted CTA backup. Nothing was changed.	Die Datei ist keine gültige verschlüsselte CTA-Sicherung. Es wurde nichts geändert.	El archivo no es una copia de seguridad CTA cifrada válida. No se ha cambiado nada.		
+previousText	yes	options/options.html, options/options.js	Previous vault state from $WHEN$ with $COUNT$ 2FA entries – kept encrypted, opened by your master password.	Vorheriger Tresorstand vom $WHEN$ mit $COUNT$ 2FA-Einträgen – verschlüsselt aufbewahrt, entsperrbar mit deinem Master-Passwort.	Estado anterior de la bóveda del $WHEN$ con $COUNT$ entradas 2FA: se conserva cifrado y se abre con su contraseña maestra.		
+previousTitle	yes	options/options.html	Previous vault state	Vorheriger Tresorstand	Estado anterior de la bóveda		
+previousRestore	yes	options/options.html	Restore previous vault	Vorherigen Tresor wiederherstellen	Restaurar bóveda anterior		
+previousDiscard	yes	options/options.html	Delete previous vault state	Vorherigen Tresorstand löschen	Eliminar estado anterior		
+previousRestored	yes	options/options.js	Previous vault restored: $COUNT$ 2FA entries. The replaced state is now the previous vault state.	Vorheriger Tresor wiederhergestellt: $COUNT$ 2FA-Einträge. Der ersetzte Stand ist jetzt der vorherige Tresorstand.	Bóveda anterior restaurada: $COUNT$ entradas 2FA. El estado sustituido es ahora el estado anterior de la bóveda.		
+previousDiscarded	yes	options/options.js	The previous vault state was deleted.	Der vorherige Tresorstand wurde gelöscht.	Se ha eliminado el estado anterior de la bóveda.		
+previousGone	yes	options/options.js	There is no previous vault state any more. Nothing was changed.	Es gibt keinen vorherigen Tresorstand mehr. Es wurde nichts geändert.	Ya no hay ningún estado anterior de la bóveda. No se ha cambiado nada.		
+replaceOverwritesCopy	yes	options/options.html, options/options.js	There is always exactly one kept previous vault state. The current one from $WHEN$ will be replaced by your present state.	Es gibt immer genau einen aufbewahrten vorherigen Tresorstand. Der bisherige vom $WHEN$ wird dabei durch deinen jetzigen Stand ersetzt.	Siempre se conserva exactamente un estado anterior de la bóveda. El actual, del $WHEN$, se sustituirá por su estado presente.		
+changePreviousText	yes	options/options.html, options/options.js	Only relevant if you change the master password: the previous vault state from $WHEN$ is encrypted with your current master password and would be deleted by the change. If you still need it, restore it first under "Restore" or export your entries.	Nur wichtig, wenn du das Master-Passwort änderst: Der vorherige Tresorstand vom $WHEN$ ist mit deinem jetzigen Master-Passwort verschlüsselt und würde beim Ändern gelöscht. Brauchst du ihn noch, stelle ihn vorher unter „Wiederherstellen“ wieder her oder exportiere deine Einträge.	Solo importa si cambia la contraseña maestra: el estado anterior de la bóveda del $WHEN$ está cifrado con su contraseña maestra actual y se eliminaría con el cambio. Si aún lo necesita, restáurelo antes en «Restaurar» o exporte sus entradas.		
+changePreviousConfirm	yes	options/options.html	I understand that the previous vault state is deleted when I change the password.	Ich verstehe, dass der vorherige Tresorstand beim Ändern des Passworts gelöscht wird.	Entiendo que el estado anterior de la bóveda se elimina al cambiar la contraseña.		
+changePreviousNeeded	yes	options/options.js	Please confirm first that the previous vault state may be deleted. The password was not changed.	Bitte bestätige zuerst, dass der vorherige Tresorstand gelöscht werden darf. Das Passwort wurde nicht geändert.	Confirme primero que el estado anterior de la bóveda puede eliminarse. La contraseña no se ha cambiado.		
+tabsLabel		options/options.html	Settings sections	Bereiche der Einstellungen	Secciones de ajustes		
+tabEntries		options/options.html	2FA entries	2FA-Einträge	Entradas 2FA		
+tabAppearance		options/options.html	Appearance	Darstellung	Apariencia		
+tabGeneral		options/options.html	General	Allgemein	General		
+lockedHint	yes	options/options.html	The vault is locked or not set up yet. Unlock it above with your master password, or set one there.	Der Tresor ist gesperrt oder noch nicht eingerichtet. Entsperre ihn oben mit deinem Master-Passwort oder lege dort eines fest.	La bóveda está bloqueada o aún no está configurada. Desbloquéela arriba con su contraseña maestra o cree una allí.		
+replaceCheckNote	yes	options/options.html	Checking changes nothing yet.	Prüfen ändert noch nichts.	La comprobación aún no cambia nada.		
+replacePreviewTitle	yes	options/options.html, options/options.js	Preview	Vorschau	Vista previa		
+replaceCounts	yes	options/options.js	Current $CURRENT$ entries · backup $BACKUP$ entries · in both $BOTH$.	Aktuell $CURRENT$ Einträge · Sicherung $BACKUP$ Einträge · in beiden $BOTH$.	Actual: $CURRENT$ entradas · copia: $BACKUP$ entradas · en ambas: $BOTH$.		
+restorePreviewEmpty	yes	options/options.js	Your vault is empty. The backup holds $COUNT$ 2FA entries.	Dein Tresor ist leer. Die Sicherung enthält $COUNT$ 2FA-Einträge.	Su bóveda está vacía. La copia de seguridad contiene $COUNT$ entradas 2FA.		
+replaceGainIntro	yes	options/options.html, options/options.js	Only in the backup ($COUNT$):	Nur in der Sicherung ($COUNT$):	Solo en la copia ($COUNT$):		
+replaceNow	yes	options/options.js	Replace vault now	Tresor jetzt ersetzen	Sustituir bóveda ahora		
+replaceDialogTitle	yes	options/options.html	Replace the vault now?	Tresor jetzt ersetzen?	¿Sustituir la bóveda ahora?		
+replaceDialogText	yes	options/options.html, options/options.js	Your $CURRENT$ current 2FA entries will be replaced by the $BACKUP$ entries of the backup. The current state is kept as an encrypted copy and can be brought back under "Previous vault state".	Deine $CURRENT$ aktuellen 2FA-Einträge werden durch die $BACKUP$ Einträge der Sicherung ersetzt. Der jetzige Stand bleibt als verschlüsselte Kopie erhalten und lässt sich unter „Vorheriger Tresorstand“ zurückholen.	Sus $CURRENT$ entradas 2FA actuales se sustituirán por las $BACKUP$ entradas de la copia de seguridad. El estado actual se conserva como copia cifrada y puede recuperarse en «Estado anterior de la bóveda».		
+replaceDialogConfirm	yes	options/options.html, options/options.js	Replace	Ersetzen	Sustituir		
+replaceExpired	yes	options/options.js	The check is no longer valid (after 3 minutes, a lock or a change). Nothing was changed. Enter the passwords and check the backup again; the file stays selected.	Die Prüfung gilt nicht mehr (nach 3 Minuten, nach einer Sperre oder einer Änderung). Es wurde nichts geändert. Bitte gib die Passwörter ein und prüfe die Sicherung erneut; die Datei bleibt ausgewählt.	La comprobación ya no es válida (tras 3 minutos, un bloqueo o un cambio). No se ha cambiado nada. Introduzca las contraseñas y compruebe de nuevo la copia de seguridad; el archivo sigue seleccionado.		
+replaceTooLarge	yes	options/options.js	The backup is too large to restore. Nothing was changed.	Die Sicherung ist zu groß für eine Wiederherstellung. Es wurde nichts geändert.	La copia de seguridad es demasiado grande para restaurarla. No se ha cambiado nada.		
+previousRestoreTitle	yes	options/options.js	Bring back the previous vault state?	Vorherigen Tresorstand zurückholen?	¿Recuperar el estado anterior?		
+previousRestoreText	yes	options/options.js	Your current state ($CURRENT$ entries) and the previous vault state from $WHEN$ ($COUNT$ entries) are exchanged. Nothing is lost: your current state is kept as the previous vault state afterwards.	Dein aktueller Stand ($CURRENT$ Einträge) und der vorherige Tresorstand vom $WHEN$ ($COUNT$ Einträge) werden getauscht. Es geht nichts verloren: Dein aktueller Stand wird danach als vorheriger Tresorstand aufbewahrt.	Su estado actual ($CURRENT$ entradas) y el estado anterior de la bóveda del $WHEN$ ($COUNT$ entradas) se intercambian. No se pierde nada: después, su estado actual se conserva como estado anterior de la bóveda.		
+previousRestoreConfirm	yes	options/options.js	Exchange	Tauschen	Intercambiar		
+previousDiscardTitle	yes	options/options.js	Delete the previous vault state permanently?	Vorherigen Tresorstand endgültig löschen?	¿Eliminar definitivamente el estado anterior de la bóveda?		
+previousDiscardText	yes	options/options.js	The encrypted copy from $WHEN$ with $COUNT$ entries will be deleted. This cannot be undone. Your current entries stay unchanged.	Die verschlüsselte Kopie vom $WHEN$ mit $COUNT$ Einträgen wird gelöscht. Das lässt sich nicht rückgängig machen. Deine aktuellen Einträge bleiben unverändert.	Se eliminará la copia cifrada del $WHEN$ con $COUNT$ entradas. Esta acción no se puede deshacer. Sus entradas actuales no cambian.		
+previousDiscardConfirm	yes	options/options.js	Delete permanently	Endgültig löschen	Eliminar definitivamente		
+replaceVerified	yes	options/options.js	Backup verified successfully. Your vault has not been changed.	Sicherung erfolgreich geprüft. Dein Tresor wurde noch nicht verändert.	Copia de seguridad verificada correctamente. Su bóveda no se ha modificado.		
+previousAgeNote	yes	options/options.html	Note: Your previous vault state is more than 30 days old. You can still restore or delete it if you no longer need it.	Hinweis: Dein vorheriger Tresorstand ist älter als 30 Tage. Du kannst ihn weiterhin wiederherstellen oder löschen, wenn du ihn nicht mehr benötigst.	Nota: su estado anterior de la bóveda tiene más de 30 días. Puede seguir restaurándolo o eliminarlo si ya no lo necesita.		
+qrTitle		options/options.html	Import QR code	QR-Code importieren	Importar código QR		
+qrIntro		options/options.html	Scan the QR code a service shows, choose a screenshot, or paste an otpauth:// link. The image is decoded on this device and not stored.	Scanne den QR-Code des Dienstes, wähle einen Screenshot oder füge einen otpauth://-Link ein. Das Bild wird auf diesem Gerät gelesen und nicht gespeichert.	Escanee el código QR que muestra el servicio, elija una captura de pantalla o pegue un enlace otpauth://. La imagen se descodifica en este dispositivo y no se guarda.		
+qrScan		options/options.html, options/qr-import.js	Take a photo with the camera app	Foto mit der Kamera-App aufnehmen	Hacer una foto con la cámara		
+qrPasteLabel		options/options.html	otpauth:// link	otpauth://-Link	Enlace otpauth://		
+qrRead		options/options.html, options/qr-import.js	Read link	Link lesen	Leer enlace		
+qrReading		options/qr-import.js, popup/popup.js	Reading the QR code…	QR-Code wird gelesen …	Leyendo el código QR…		
+qrPreviewTitle		options/options.html	Check before adding	Vor dem Hinzufügen prüfen	Revisar antes de añadir		
+qrIssuer		options/options.html	Issuer	Anbieter	Emisor		
+qrAccount		options/options.html	Account	Konto	Cuenta		
+qrShowSecret	yes	options/options.html, options/qr-import.js	Show key	Schlüssel zeigen	Mostrar clave		
+qrHideSecret	yes	options/qr-import.js	Hide key	Schlüssel verbergen	Ocultar clave		
+qrAdd		options/options.html, options/qr-import.js	Add account	Konto hinzufügen	Añadir cuenta		
+qrDiscarded	yes	options/qr-import.js	Discarded. Nothing was saved.	Verworfen. Es wurde nichts gespeichert.	Descartado. No se ha guardado nada.		
+reason_qr_file		(key built at runtime, e.g. reason_*/status*)	no file selected	keine Datei ausgewählt	sin archivo seleccionado		
+reason_qr_too_large		(key built at runtime, e.g. reason_*/status*)	the image is larger than 10 MB	das Bild ist größer als 10 MB	la imagen supera los 10 MB		
+reason_qr_not_image		(key built at runtime, e.g. reason_*/status*)	the file is not a readable image	die Datei ist kein lesbares Bild	el archivo no es una imagen legible		
+reason_qr_none		(key built at runtime, e.g. reason_*/status*)	no QR code found in the image	im Bild wurde kein QR-Code gefunden	no se encontró ningún código QR en la imagen		
+reason_qr_timeout		(key built at runtime, e.g. reason_*/status*)	recognition took too long; crop the picture to the QR code and try again	die Erkennung hat zu lange gedauert; schneide das Bild auf den QR-Code zu und versuche es erneut	el reconocimiento tardó demasiado; recorte la imagen al código QR e inténtelo de nuevo		
+reason_otpauth_format		(key built at runtime, e.g. reason_*/status*)	not a valid otpauth:// link	kein gültiger otpauth://-Link	no es un enlace otpauth:// válido		
+reason_otpauth_scheme		(key built at runtime, e.g. reason_*/status*)	the QR code or text is not an otpauth:// link	der QR-Code oder Text ist kein otpauth://-Link	el código QR o el texto no es un enlace otpauth://		
+reason_otpauth_migration	yes	(key built at runtime, e.g. reason_*/status*)	exports from other authenticator apps (otpauth-migration) are not supported yet	Exporte aus anderen Authenticator-Apps (otpauth-migration) werden noch nicht unterstützt	las exportaciones de otras apps de autenticación (otpauth-migration) aún no son compatibles		
+reason_otpauth_hotp		(key built at runtime, e.g. reason_*/status*)	counter-based codes (HOTP) are not supported	zählerbasierte Codes (HOTP) werden nicht unterstützt	los códigos basados en contador (HOTP) no son compatibles		
+reason_otpauth_secret	yes	(key built at runtime, e.g. reason_*/status*)	the link has no valid secret key	der Link enthält keinen gültigen geheimen Schlüssel	el enlace no contiene una clave secreta válida		
+reason_otpauth_size		(key built at runtime, e.g. reason_*/status*)	the link is too long	der Link ist zu lang	el enlace es demasiado largo		
+manualTitle		options/qr-import.js	Add account manually	Konto manuell hinzufügen	Añadir cuenta manualmente		
+previewName1		options/options.html	Example Mail 01	Beispiel-Mail 01	Correo demo 01		
+previewName2		options/options.html	Demo Cloud 02	Demo-Cloud 02	Nube demo 02		
+previewName3		options/options.html	Placeholder Hosting with a long name 03	Platzhalter-Hosting mit langem Namen 03	Hosting de ejemplo con un nombre largo 03		
+tabScanner		options/options.html	QR Scanner	QR-Scanner	Escáner QR		
+scanQr		popup/popup.html	Scan QR code	QR-Code scannen	Escanear código QR		
+scanChooserTitle		popup/popup.html	Scan QR code	QR-Code scannen	Escanear código QR		
+scanBack		popup/popup.html, popup/popup.js	Back to the codes	Zurück zu den Codes	Volver a los códigos		
+scanPreferredMethod		options/options.html	Preferred scanning method	Bevorzugte Scan-Methode	Método de escaneo preferido		
+scanMethodAuto		options/options.html	Automatic (recommended)	Automatisch (empfohlen)	Automático (recomendado)		
+scanMethodCamera		options/options.html	Camera	Kamera	Cámara		
+scanMethodScreen		options/options.html	Screen capture	Bildschirmausschnitt	Captura de pantalla		
+scanMethodImage		options/options.html	Image file	Bilddatei	Archivo de imagen		
+scanMethodAsk		options/options.html	Always ask	Immer fragen	Preguntar siempre		
+scanMethodNote		options/options.html, options/qr-import.js	Automatic uses the screen capture of the current page first. If a method is unavailable or refused, the next one is offered.	Automatisch nutzt zuerst den Bildschirmausschnitt der aktuellen Seite. Ist eine Methode nicht verfügbar oder abgelehnt, wird die nächste angeboten.	En modo automático se usa primero la captura de pantalla de la página actual. Si un método no está disponible o se rechaza, se ofrece el siguiente.		
+scanCameraTitle		options/options.html	Camera	Kamera	Cámara		
+scanCameraLabel		options/options.html	Preferred camera	Bevorzugte Kamera	Cámara preferida		
+scanCameraDefault		options/options.html	Default (rear camera)	Standard (Rückkamera)	Predeterminada (trasera)		
+scanCameraNumbered		options/qr-import.js	Camera $NUM$	Kamera $NUM$	Cámara $NUM$		
+scanCameraNote		options/options.html	The list shows the cameras the browser allows. Names appear after the camera has been allowed once.	Die Liste zeigt die Kameras, die der Browser freigibt. Namen erscheinen, nachdem die Kamera einmal erlaubt wurde.	La lista muestra las cámaras que permite el navegador. Los nombres aparecen después de haber permitido la cámara una vez.		
+scanCapabilitiesTitle		options/options.html	Available methods	Verfügbare Methoden	Métodos disponibles		
+scanCapCamera		options/options.html	Live camera	Live-Kamera	Cámara en directo		
+scanCapScreen		options/options.html	Screen capture	Bildschirmausschnitt	Captura de pantalla		
+scanCapImage		options/options.html	Image or screenshot	Bild oder Screenshot	Imagen o captura		
+scanCapLink		options/options.html	otpauth:// link	otpauth://-Link	Enlace otpauth://		
+scanCapAvailable		options/qr-import.js	available	verfügbar	disponible		
+scanCapUnknown		options/qr-import.js	available (the browser asks for permission)	verfügbar (der Browser fragt nach der Erlaubnis)	disponible (el navegador pide permiso)		
+scanCapUnavailable		options/qr-import.js, popup/popup.js	not available on this device or browser	auf diesem Gerät oder Browser nicht verfügbar	no disponible en este dispositivo o navegador		
+scanCapDenied		options/qr-import.js, popup/popup.js	permission refused	Erlaubnis verweigert	permiso denegado		
+scanCapRestricted		options/qr-import.js, popup/popup.js	not possible here	hier nicht möglich	no es posible aquí		
+scanCapFailed		options/qr-import.js, popup/popup.js	could not be opened	konnte nicht geöffnet werden	no se pudo abrir		
+scanCapScreenPopup		options/qr-import.js	available from the CTA button on the page with the QR code	verfügbar über den CTA-Knopf auf der Seite mit dem QR-Code	disponible con el botón de CTA en la página con el código QR		
+scanRetryCamera		options/options.html, options/qr-import.js	Try the camera again	Kamera erneut versuchen	Reintentar la cámara		
+scanScreenNote		options/options.html	Screen capture takes only the visible part of the current browser tab when you choose it in the CTA popup. It never records your screen or other apps.	Der Bildschirmausschnitt erfasst nur den sichtbaren Teil des aktuellen Browser-Tabs, wenn du ihn im CTA-Popup wählst. Er zeichnet nie deinen Bildschirm oder andere Apps auf.	La captura de pantalla toma solo la parte visible de la pestaña actual del navegador cuando la elige en el popup de CTA. Nunca graba su pantalla ni otras apps.		
+scanBehaviorTitle		options/options.html	Behaviour	Verhalten	Comportamiento		
+scanCloseCapture		lib/settings.js, options/options.html	Close the capture view after the import	Erfassungsansicht nach dem Import schließen	Cerrar la vista de captura tras la importación		
+scanVibrate		lib/settings.js, options/options.html	Vibrate briefly when a QR code is recognised	Kurz vibrieren, wenn ein QR-Code erkannt wurde	Vibrar brevemente al reconocer un código QR		
+scanUseCamera		options/options.html, popup/popup.html	Use the camera	Kamera verwenden	Usar la cámara		
+scanUseCameraSub		options/options.html, popup/popup.html	Recognise the QR code directly	QR-Code direkt erkennen	Reconocer el código QR directamente		
+scanUseScreen		options/options.html, popup/popup.html	Capture a screen region	Bildschirmausschnitt erfassen	Capturar zona de pantalla		
+scanUseScreenSub		options/options.html, popup/popup.html	Select the QR code on the current web page	QR-Code auf der aktuellen Webseite auswählen	Seleccionar el código QR en la página web actual		
+scanUseImage		options/options.html, popup/popup.html	Choose an image	Bild auswählen	Elegir una imagen		
+scanUseImageSub		options/options.html, popup/popup.html	Import a screenshot or image file	Screenshot oder Bilddatei importieren	Importar una captura o un archivo de imagen		
+scanUseLink		options/options.html, popup/popup.html	Paste a link	Link einfügen	Pegar un enlace		
+scanUseLinkSub		options/options.html, popup/popup.html	Use an otpauth:// address	otpauth://-Adresse verwenden	Usar una dirección otpauth://		
+scanCaptureHint		options/options.html	Draw a rectangle around the whole QR code, with a little margin. Escape cancels.	Ziehe einen Rahmen um den ganzen QR-Code, mit etwas Rand. Escape bricht ab.	Dibuje un rectángulo alrededor de todo el código QR, con algo de margen. Escape cancela.		
+scanCaptureReset		options/options.html	Reset view	Ansicht zurücksetzen	Restablecer vista		
+scanCaptureHintTouch		options/options.html	1 finger: frame the whole QR code with some margin. 2 fingers: move, zoom. Only the visible part of the page is captured.	1 Finger: ganzen QR-Code mit etwas Rand umrahmen. 2 Finger: verschieben, zoomen. Nur der sichtbare Seitenbereich ist aufgenommen.	1 dedo: enmarque todo el código QR con algo de margen. 2 dedos: mover, ampliar. Solo se captura la parte visible de la página.		
+scanCaptureScan		options/options.html	Scan selection	Auswahl scannen	Escanear selección		
+scanCaptureWhole		options/options.html	Scan whole capture	Ganze Aufnahme scannen	Escanear toda la captura		
+scanCaptureAlt		options/options.html	Capture of the web page	Aufnahme der Webseite	Captura de la página web		
+scanCaptureCancelled		options/qr-import.js	Screen capture cancelled. Nothing was saved.	Bildschirmausschnitt abgebrochen. Es wurde nichts gespeichert.	Captura de pantalla cancelada. No se ha guardado nada.		
+scanNoQrInSelection		options/qr-import.js, options/scan-screen.js	No QR code found in the selection. Frame the whole code with a little margin, or scan the whole capture.	In der Auswahl wurde kein QR-Code gefunden. Ziehe den Rahmen um den ganzen Code, mit etwas Rand, oder scanne die ganze Aufnahme.	No se encontró ningún código QR en la selección. Enmarque todo el código con algo de margen o escanee toda la captura.		
+scanCameraStarting		options/qr-import.js	Opening the camera…	Kamera wird geöffnet …	Abriendo la cámara…		
+scanCameraLooking		options/qr-import.js	Hold the QR code in front of the camera.	Halte den QR-Code vor die Kamera.	Sostenga el código QR delante de la cámara.		
+scanCameraCancelled		options/qr-import.js	Camera closed. Nothing was saved.	Kamera geschlossen. Es wurde nichts gespeichert.	Cámara cerrada. No se ha guardado nada.		
+scanCameraDenied		lib/settings.js, options/qr-import.js	Camera access was refused. Choose an image or paste a link instead, or allow the camera and try again in the QR Scanner tab.	Der Kamerazugriff wurde verweigert. Wähle stattdessen ein Bild oder füge einen Link ein, oder erlaube die Kamera und versuche es im Reiter „QR-Scanner“ erneut.	Se denegó el acceso a la cámara. Elija una imagen o pegue un enlace, o permita la cámara e inténtelo de nuevo en la pestaña «Escáner QR».		
+scanCameraDeniedRetry		options/qr-import.js	Camera access was refused earlier. Use “Try the camera again” in the QR Scanner tab, or choose an image.	Der Kamerazugriff wurde früher verweigert. Nutze „Kamera erneut versuchen“ im Reiter „QR-Scanner“ oder wähle ein Bild.	El acceso a la cámara se denegó anteriormente. Use «Reintentar la cámara» en la pestaña «Escáner QR» o elija una imagen.		
+scanCameraUnavailable		options/qr-import.js	No usable camera was found. Choose an image or paste a link instead.	Es wurde keine nutzbare Kamera gefunden. Wähle stattdessen ein Bild oder füge einen Link ein.	No se encontró ninguna cámara utilizable. Elija una imagen o pegue un enlace.		
+scanCameraFailed		options/qr-import.js	The camera could not be opened. Choose an image or paste a link instead.	Die Kamera konnte nicht geöffnet werden. Wähle stattdessen ein Bild oder füge einen Link ein.	No se pudo abrir la cámara. Elija una imagen o pegue un enlace.		
+scanUnlockFirst	yes	options/qr-import.js	Unlock the vault to finish the QR import.	Entsperre den Tresor, um den QR-Import abzuschließen.	Desbloquee la bóveda para terminar la importación QR.		
+scanPickImage		options/qr-import.js	Choose the image with the QR code.	Wähle das Bild mit dem QR-Code.	Elija la imagen con el código QR.		
+scanScreenFromPopup		options/qr-import.js	Open the web page with the QR code, click the CTA button and choose “Capture a screen region”.	Öffne die Webseite mit dem QR-Code, klicke auf den CTA-Knopf und wähle „Bildschirmausschnitt erfassen“.	Abra la página web con el código QR, haga clic en el botón de CTA y elija «Capturar zona de pantalla».		
+reason_screen_unavailable		(key built at runtime, e.g. reason_*/status*)	this browser does not offer screen capture	dieser Browser bietet keinen Bildschirmausschnitt an	este navegador no ofrece captura de pantalla		
+reason_screen_restricted		(key built at runtime, e.g. reason_*/status*)	this page cannot be captured (browser or store pages, or no permission for this tab)	diese Seite kann nicht erfasst werden (Browser- oder Store-Seiten oder keine Berechtigung für diesen Tab)	esta página no se puede capturar (páginas del navegador o de la tienda, o sin permiso para esta pestaña)		
+reason_scan_expired		(key built at runtime, e.g. reason_*/status*)	the scan result has expired; start the scan again	das Scan-Ergebnis ist abgelaufen; starte den Scan erneut	el resultado del escaneo ha caducado; vuelva a iniciar el escaneo		
+reason_screen_expired		(key built at runtime, e.g. reason_*/status*)	the screen capture has expired; start the scan again	der Bildschirmausschnitt ist abgelaufen; starte den Scan erneut	la captura de pantalla ha caducado; vuelva a iniciar el escaneo		
+scanCapBlocked	yes	options/qr-import.js, popup/popup.js	blocked by this browser for extensions (use the camera app photo)	von diesem Browser für Erweiterungen gesperrt (Foto mit der Kamera-App verwenden)	bloqueado por este navegador para extensiones (use la foto de la app de cámara)		
+scanCameraBlocked	yes	options/qr-import.js	This browser does not allow extensions to use the live camera. Take a photo with the camera app instead.	Dieser Browser erlaubt Erweiterungen keine Live-Kamera. Nimm stattdessen ein Foto mit der Kamera-App auf.	Este navegador no permite que las extensiones usen la cámara en directo. Haga una foto con la app de cámara.		
+scanPhotoTap		options/qr-import.js	Tap “Take a photo” and photograph the QR code.	Tippe auf „Foto aufnehmen“ und fotografiere den QR-Code.	Toque «Hacer foto» y fotografíe el código QR.		
+scanUsePhoto		options/options.html, popup/popup.html	Take a photo	Foto aufnehmen	Hacer foto		
+scanUsePhotoSub		options/options.html, popup/popup.html	Opens the camera app (Firefox first asks: camera or media)	Öffnet die Kamera-App (Firefox fragt zuerst: Kamera oder Medien)	Abre la app de cámara (Firefox pregunta antes: cámara o archivos)		
+scanPickCancelled		options/qr-import.js, popup/popup.js	No picture selected. Choose a method again.	Kein Bild ausgewählt. Wähle erneut eine Methode.	No se seleccionó ninguna imagen. Elija de nuevo un método.		
+scanMethodAndroidNote		options/options.html	On Android, “Scan QR code” always shows the choice first, so no camera or file picker opens before you pick a method.	Unter Android zeigt „QR-Code scannen“ immer zuerst die Auswahl. So öffnet sich kein Kamera- oder Dateiwähler, bevor du eine Methode gewählt hast.	En Android, «Escanear código QR» muestra siempre primero la selección, así que no se abre ninguna cámara ni selector de archivos antes de que elija un método.		
+reason_duplicate		(key built at runtime, e.g. reason_*/status*)	this account is already stored (same key, algorithm, digits and period); no new entry was added	dieses Konto ist bereits gespeichert (gleicher Schlüssel, Algorithmus, Stellen und Intervall); es wurde kein neuer Eintrag angelegt	esta cuenta ya está guardada (misma clave, algoritmo, dígitos e intervalo); no se añadió ninguna entrada nueva		
+qrDuplicate		options/options.html, options/qr-import.js	This account is already stored as “$NAME$” (same key and settings). No second entry will be added; the stored account stays unchanged.	Dieses Konto ist bereits gespeichert als „$NAME$“ (gleicher Schlüssel und gleiche Einstellungen). Es wird kein zweiter Eintrag angelegt; das gespeicherte Konto bleibt unverändert.	Esta cuenta ya está guardada como «$NAME$» (misma clave y ajustes). No se añadirá una segunda entrada; la cuenta guardada no cambia.		
+scanCaptureReading		options/scan-screen.js	Reading the selection…	Auswahl wird gelesen …	Leyendo la selección…		
+scanScreenCapturing		options/qr-import.js	Capturing the web page again…	Die Webseite wird erneut erfasst …	Capturando de nuevo la página web…		
+scanScreenNoSource		options/qr-import.js	For a screen region, open CTA on the web page with the QR code: menu (⋮) → Extensions → CTA → “Scan QR code” → “Capture a screen region”.	Für einen Bildschirmausschnitt CTA auf der Webseite mit dem QR-Code öffnen: Menü (⋮) → Erweiterungen → CTA → „QR-Code scannen“ → „Bildschirmausschnitt erfassen“.	Para capturar una zona de pantalla, abra CTA en la página web con el código QR: menú (⋮) → Extensiones → CTA → «Escanear código QR» → «Capturar zona de pantalla».		
+scanScreenSourceLost		options/qr-import.js	The web page cannot be captured again (it changed or was closed). Open CTA there again from the menu.	Die Webseite kann nicht erneut erfasst werden (sie wurde geändert oder geschlossen). Öffne CTA dort wieder über das Menü.	La página web no se puede volver a capturar (cambió o se cerró). Vuelva a abrir CTA allí desde el menú.		
+scanBackToPage		options/options.html, options/qr-import.js	Go to the web page	Zur Webseite wechseln	Ir a la página web		
+scanCapScreenRecapture		options/qr-import.js	captures the web page you opened CTA on again	erfasst erneut die Webseite, auf der du CTA geöffnet hast	vuelve a capturar la página web en la que abrió CTA		
+qrDuplicateTitle		options/options.html	Already stored.	Bereits gespeichert.	Ya guardada.		
+languageTitle		options/options.html	Language	Sprache	Idioma		
+languageLabel		options/options.html	Display language	Anzeigesprache	Idioma de la interfaz		
+languageAuto		options/options.html	Automatic (browser language)	Automatisch (Browsersprache)	Automático (idioma del navegador)		
+languageNote		options/options.html	Automatic follows the browser's language and falls back to English. The extension's name in the browser's menus always follows the browser's language.	„Automatisch“ folgt der Sprache des Browsers, sonst Englisch. Der Name der Erweiterung in den Browsermenüs folgt immer der Sprache des Browsers.	«Automático» sigue el idioma del navegador y, si no está disponible, usa el inglés. El nombre de la extensión en los menús del navegador siempre sigue el idioma del navegador.		
