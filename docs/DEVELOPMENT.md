@@ -18,7 +18,10 @@ pushed to GitHub. The backup never accepts direct changes; there is no bidirecti
   single operator), status check `test` required, applies to administrators, no force
   pushes, no deletion.
 - History on pushed branches is never rewritten (no `--force`, no rebase of pushed commits).
-- Merging into `main` is done by the operator after review; agents never merge.
+- Agents must not merge pull requests without explicit authorization from the project owner. A
+  specifically authorized merge may be performed after all required checks and safeguards have
+  passed (for example `gh pr merge <n> --merge --match-head-commit <sha>`). The authorization
+  covers only the named PR and does not carry over to other PRs.
 
 ## Project management on GitHub (mandatory, standing owner policy since 2026-12-09)
 
