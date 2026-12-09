@@ -234,7 +234,7 @@ States:
   - Recorded here, not re-run.
 - **Issues opened:** #84 (UX-01), #85 (UX-02), #86 (E-UX-01).
 - **PR #87:** merged as `ee2cf6c` (2026-12-09, all 10 required checks green on `c6d4317`).
-- **Release PR:** branch `release/1.1.0`; awaiting the owner's merge decision.
+- **Release PR:** #88, branch `release/1.1.0`; awaiting the owner's merge decision.
 - **PR #50** (AMO 1.0 listing URL): its content (the README AMO link, the user guide, the CHANGELOG
   link and the AMO-LISTING slug row) is carried into the release PR; only its RC-1.0.0.md evidence
   note is not. Disposition: superseded by the release PR. Close it when the release PR merges.
