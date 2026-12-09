@@ -2,7 +2,7 @@
 
 Status: **final text for the owner's release decision, not published.**
 - The release date is set at publication.
-- Version 1.1.0 is the accepted RC3 (`1.0.92`) with only the version number changed
+- Version 1.1.0 is the accepted RC4 (`1.0.93`) with only the version number changed
   (`compare-release` EQUIVALENT, RELEASE-DECISION-1.1.0.md).
 - The sentence about the draft translations stays until the owner's translation decision
   (RELEASE-DECISION-1.1.0.md §4).

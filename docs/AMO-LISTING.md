@@ -75,7 +75,8 @@ The AMO texts name only Firefox, because AMO distributes only the Firefox packag
 ## Screenshots (synthetic data only)
 
 Images in [`amo/screenshots/`](amo/screenshots/), 1280 × 800, one set per language (de, en). They
-are made with `test/browser/amo-screenshots.mjs --src=<accepted RC3 source>`, in a temporary
+are made with `test/browser/amo-screenshots.mjs --src=<accepted candidate source>` (taken from the RC3 source;
+RC4 changes no string these screens show), in a temporary
 profile, with fictional names and the `CTA-SYNTHETIC-*` test secrets.
 
 | File | Caption (en) | Caption (de) |

@@ -18,7 +18,7 @@ Analysis and implementation packages for 1.1: [PLAN-1.1-CROSS-PLATFORM.md](PLAN-
 
 ## 1.1.0 — Cross-platform and multilingual support
 
-Status 2026-12-09: implemented and accepted as RC3 `1.0.92` (owner acceptance B, C, E, A2, D PASS); release PR prepared, publication pending the owner decision ([RELEASE-DECISION-1.1.0.md](RELEASE-DECISION-1.1.0.md)). Deferred UX findings: #84, #85, #86 (1.1.1).
+Status 2026-12-09: implemented and accepted as RC3 `1.0.92` (owner acceptance B, C, E, A2, D PASS) and RC4 `1.0.93` (14 corrected messages; signed, verified, owner retest G PASS); release PR prepared, publication pending the owner decision ([RELEASE-DECISION-1.1.0.md](RELEASE-DECISION-1.1.0.md)). Deferred UX findings: #84, #85, #86 (1.1.1).
 
 | # | Requirement | Related |
 |---|---|---|

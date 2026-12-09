@@ -1,8 +1,9 @@
-# Browser compatibility and regression matrix, 1.1 (status 2026-12-09, RC3 accepted)
+# Browser compatibility and regression matrix, 1.1 (status 2026-12-09, RC3 and RC4 accepted)
 
 Evidence only: "PASS" names a run or an owner report. Anything without evidence is `not_tested`.
 The release gates are in `docs/PLAN-1.1-RELEASE.md` §5 and the 1.1.0 gate matrix in `docs/RELEASE-DECISION-1.1.0.md` §3.
-Owner acceptance of RC3 `1.0.92`: `docs/evidence/1.1-rc3/ACCEPTANCE-RC3.md`.
+Owner acceptance of RC3 `1.0.92`: `docs/evidence/1.1-rc3/ACCEPTANCE-RC3.md`. RC4 `1.0.93` differs only in 14 messages
+(code byte-identical), so the RC3 results below apply to it; its retest is in `docs/evidence/1.1-rc4/RC4.md` §9.
 
 | Browser | Minimum | Automated evidence | Manual / device evidence | 1.1 status |
 |---|---|---|---|---|

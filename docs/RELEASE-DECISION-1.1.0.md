@@ -1,17 +1,29 @@
 # CTA 1.1.0: release-gate audit and decision memo (2026-12-09)
 
-**Status (release PR, 2026-12-09): BLOCKED on owner decisions only.**
-- The translation policy (G-L10N, §4) is open.
-- The release PR merge is open.
-- The release PR carries:
-  - version 1.1.0;
-  - the final privacy policy, AMO texts and screenshots;
-  - `compare-release` EQUIVALENT against RC3.
-- Every technical gate and every owner functional acceptance on RC3 `1.0.92` passes.
-- No data-integrity or security blocker was found.
+**Status (release PR, 2026-12-09, after RC4): READY FOR OWNER RELEASE DECISION — PUBLICATION NOT
+AUTHORIZED.**
 
-With the translation decision taken, the status is **READY FOR OWNER RELEASE DECISION —
-PUBLICATION NOT AUTHORIZED**.
+**The accepted candidate is RC4 `1.0.93`:** RC3 plus 14 corrected messages in 6 locale files, code
+byte-identical.
+- Signed unlisted, SHA-256 `43ae35f8684a9368ab645b455f39ec25ad18f2ea30ff1a4df4372c4bcf1cd949`.
+- `verify-signed` 6/6.
+- Signed update 1.0.0 → 1.0.93: U-1…U-9 and U-signed PASS.
+- Owner retest G-1…G-7 and G-A1 PASS.
+- Evidence: [evidence/1.1-rc4/RC4.md](evidence/1.1-rc4/RC4.md) (PR #92).
+
+**This release PR:**
+- version 1.1.0 is the only `src/` change against `main`;
+- `compare-release` RC4 → 1.1.0: source EQUIVALENT (49 files) and Chromium EQUIVALENT (53 files);
+- the final privacy policy, AMO texts and screenshots.
+
+**Every technical gate and every owner acceptance passes.** RC3's functional acceptance applies to
+RC4 (RC4.md §5). No data-integrity or security blocker was found. G-UX-01 (#93) is safe and planned
+for 1.1.1.
+
+**Part of the owner's release decision, not a technical blocker:** the six machine-drafted
+locales have no native-speaker approval (G-L10N, §4). The owner chose to correct their
+security-relevant wording in RC4. Whether they ship without a further native review is the
+owner's choice.
 
 Nothing in this document publishes, submits, tags or signs anything. The owner makes the release
 decision. Related documents:
@@ -20,6 +32,18 @@ decision. Related documents:
 - the candidate evidence: [evidence/1.1-rc3/RC3.md](evidence/1.1-rc3/RC3.md).
 
 ## 1. Candidate identity (verified fresh, 2026-12-09)
+
+**RC4 (current candidate):**
+
+| Item | Value | How verified |
+|---|---|---|
+| `main` | `29c48e1` (merge of #90), CI 48366277489 13/13 success | `gh run view` |
+| Source tree | `origin/main:src` = `f91fe1cdc662e2d9384526613baf4dad75876cdc` | `git rev-parse`; signing preflight |
+| Signed XPI | `compact_totp_authenticator-1.0.93.xpi`, 301,413 bytes, SHA-256 `43ae35f8…d949` | `verify-signed` 6/6; content = `f91fe1c` (RC4.md §8) |
+| Source files | 49/49 = `SHA256SUMS` `5ebb2374…deb9` | preflight |
+| Chromium | `1.0.93-chromium.zip` = `19d15d69…8126` | `sha256sum` |
+
+**RC3 (previous candidate; functional evidence carried over):**
 
 | Item | Value | How verified |
 |---|---|---|
@@ -126,8 +150,10 @@ M = mandatory (release-blocking), A = advisory. CI references are `main` run 480
 | Settings page after the upgrade (E-UX-01) | A | U-9 | eux01 runs 1 and 2: PASS | PASS |
 | Popup shortcut after the upgrade (U-S2) | A | real key events, DE and US layouts | run 1 2026-12-09: **FAIL** (DE layout did not open the popup; local desktop, input could have interfered); run 2: PASS; RC3.md §8: PASS. Kept as recorded, not retried away | PASS (one local intermittent FAIL recorded) |
 | QR scanning, duplicates | M | `qr-screen` jobs ×3; owner B | `qr-screen (firefox, chrome, edge)` success; owner B 24/24 | PASS |
-| Translation completeness (technical) | M | keys, placeholders, JSON, no empty message; selectable = bundled | `check-locale.mjs` 8 locales × 334 keys, 0 errors (2026-12-09); `i18n`/`static` tests | PASS |
-| Translation quality | M (plan A-4, D-3) | owner sign-off on the six drafts (owner or native review) | none | **BLOCKED (owner)** |
+| L10N-1 Technical localization | M | keys, placeholders, JSON, no empty message; selectable = bundled | `check-locale.mjs` 8 locales × 334 keys, 0 errors (RC3 and RC4); `i18n`/`static` tests | PASS |
+| L10N-2 Visual and functional UI localization | M | language selection and switching; localized strings displayed; complete, readable rendering; no clipping or overlap; controls usable | owner C 9/9, D 4/4 (RC3); owner G-1…G-7 and G-A1 (RC4); `locale-layout` 8 × 21 views | PASS (**rendering and usability only**) |
+| L10N-3 AI-assisted semantic review | A | independent machine-assisted review of the six locales | `l10n-review/secondary-*.md`, SUMMARY.md, L10N-QUALITY-GATE.md (two passes, one blind); 14 corrections in RC4 | completed, with documented limitations; **not human validation** |
+| L10N-4 Native-speaker linguistic review | M (plan A-4, D-3: owner sign-off) | semantic accuracy, naturalness, comprehensibility for native speakers, adequacy of data-loss and security warnings | **none** | **NOT VERIFIED.** Owner policy decision, §4 |
 | Accessibility, responsive layout | M (layout) / A (a11y) | reflow and large text in 8 languages; Android device at maximum size | TRANSLATION-REVIEW.md (options-scale, locale-layout); owner A2 7/7, D 4/4. Screen-reader and WCAG audit: none | PASS (layout); NOT_TESTED (screen reader, advisory) |
 | Browser compatibility | M | Firefox release, ESR 140, ESR latest; Chrome and Edge | CI Firefox on Linux, Windows, macOS; Chrome and Edge on Windows; owner B and C on Windows. Chrome and Edge on macOS and Linux: not tested | PASS (scope as listed) |
 | Android functional acceptance | M | emulator gate; owner device acceptance | Android workflow run 48071876207 (`67180dd`, src = RC3) success; owner A2 7/7 + camera, D 4/4 on the S24 Ultra only | PASS (one device) |
@@ -145,40 +171,70 @@ RC3.md §8.
 
 ## 4. Translation readiness
 
-| Locale | Technical validation | Manual UI acceptance (owner) | Linguistic review |
-|---|---|---|---|
-| en | PASS | (source) | source text |
-| de | PASS | B, C-4, C-5, E, D-4 (German UI) | approved (reference) |
-| fr | PASS | C-5 Firefox; C-6/C-7 Chrome and Edge | **pending** |
-| pt-BR | PASS | C-1, C-2 Chrome; D-1, D-2 Android | **pending** |
-| it | PASS | C-3 Chrome; D-3 Android | **pending** |
-| pl | PASS | C-3 Chrome | **pending** |
-| es | PASS | none | **pending** |
-| nl | PASS | none | **pending** |
+**Evidence correction (owner clarification, 2026-12-09).** The owner's manual checks of the
+foreign-language interfaces (RC3 C and D; RC4 G-5, G-6, G-7 and G-A1) verified **visual rendering
+and functional usability**:
+- language selection and switching;
+- localized strings displayed;
+- complete and readable rendering, with no clipping or overlap;
+- usable controls.
 
-Technical audit (2026-12-09):
-- **`check-locale.mjs`:** 334 keys, 0 errors in each locale. Length warnings: es 1, fr 1, pt-BR 1
-  (German itself has 7).
-- **Text identical to English:** extName, plus genuine cognates such as nl "Camera"/"Website",
-  fr "Actions", es "General". pl "Typ"/"Konto"/"Kamera" equals German and is correct Polish.
-- **Mixed language:** no German words in the other locales.
-- **Network, markup, URLs:** none in messages (TRANSLATION-REVIEW.md).
+They did **not** verify linguistic correctness, naturalness or whether a native speaker
+understands the text. The earlier forms combined both under one PASS; those PASS results must not
+be read as linguistic approval. Placeholder substitution was not reported as observed and is not
+claimed.
 
-No technical defect needed a fix.
+### The four localization gates
 
-- **Review package:** [evidence/1.1-rc3/l10n-review/](evidence/1.1-rc3/l10n-review/), one TSV per
-  locale with source meaning, German reference, usage location and a security-relevance flag.
-- **Owner decision needed (policy, not made here):**
-  - ship the six machine-drafted locales in 1.1.0 after native or owner review; or
-  - ship them now, marked as drafts in the release notes (as the draft already says), with review
-    in 1.1.x; or
-  - hold 1.1.0 until reviewed.
+| Gate | fr | es | it | pt-BR | nl | pl | Evidence |
+|---|---|---|---|---|---|---|---|
+| L10N-1 technical | PASS | PASS | PASS | PASS | PASS | PASS | `check-locale` 334 keys, 0 errors; static and i18n tests |
+| L10N-2 visual and functional (owner) | PASS: C-5 Firefox; C-6, C-7 Chrome and Edge | PASS: RC4 G-5, G-7, G-A1 | PASS: C-3, D-3, RC4 G-6, G-7, G-A1 | PASS: C-1, C-2, D-1, D-2, RC4 G-6, G-7, G-A1 | PASS: RC4 G-6, G-7, G-A1 | PASS: C-3, RC4 G-6, G-A1 | ACCEPTANCE-RC3.md; RC4.md §9; `locale-layout` (all 8) |
+| L10N-3 AI-assisted semantic review | done (1 suspect, none security-relevant) | done; 4 messages corrected in RC4 | done; 2 corrected | done; 3 corrected | done; 3 corrected; "Schermopname" open | done; 1 corrected | `l10n-review/secondary-*.md`, SUMMARY.md, L10N-QUALITY-GATE.md |
+| **L10N-4 native-speaker review** | **NOT VERIFIED** | **NOT VERIFIED** | **NOT VERIFIED** | **NOT VERIFIED** | **NOT VERIFIED** | **NOT VERIFIED** | none |
 
-  Plan A-4/D-3 requires an owner sign-off either way.
-- **Machine-assisted secondary review and policy comparison:**
-  [evidence/1.1-rc3/l10n-review/SUMMARY.md](evidence/1.1-rc3/l10n-review/SUMMARY.md). It is not
-  approval. Recommendation: option B, with a native check of about 15 data-loss and lock strings
-  first.
+de and en: L10N-1 and L10N-2 PASS. de is the owner's own language and the approved reference; en is
+the source text.
+
+**Not human-verified, for any of the six locales:**
+- semantic accuracy;
+- naturalness and idiomatic wording;
+- comprehensibility for native speakers;
+- adequacy of the data-loss and security warnings.
+
+The owner is not expected to judge languages they do not speak.
+
+### Residual linguistic risk
+
+| Area | Risk after RC4 | Why |
+|---|---|---|
+| Data-loss and lock warnings (replace, kept copy, idle lock) | low to moderate | Two independent AI passes; the 14 ambiguous messages are corrected. A native speaker has still not confirmed them. The safety mechanisms do not depend on wording: the preview lists, the confirmation dialog, the kept encrypted copy and the auto-lock |
+| Other security texts (master password, export password, forgotten password) | low to moderate | The AI passes found no recovery or cloud implication and no mix-up of master and export password |
+| Navigation and descriptive texts | moderate (style) | About 80 style or terminology items remain open (secondary reviews), including nl "Schermopname" |
+| Who sees the drafts | — | Language "Automatic" is the default, so users whose browser is in fr, es, it, pt-BR, nl or pl see the drafts without choosing them. English and German stay selectable in Settings → General → Language |
+
+### Proposed release policy (owner decision; proportionate, no source change)
+
+1. **Ship the six locales in 1.1.0**, disclosed as **machine-translated and not yet reviewed by
+   native speakers**:
+   - in the release notes and CHANGELOG, which already call them drafts;
+   - in the AMO release notes and README.
+   - Store listings start in en and de only; the six store texts wait for review.
+2. **Track the native review as one issue for 1.1.1.** Priority order:
+   - the 131 security-relevant strings (the review package flags them);
+   - then the open "suspect" and "human-judgment" items.
+
+   Corrections ship in 1.1.1 through the normal candidate path, without repeating unrelated tests.
+3. **Invite corrections:** the README and release notes point native speakers to the issue
+   tracker.
+4. **Escalation rule:** a confirmed misleading data-loss or security text in any locale is fixed
+   in a patch release with priority.
+
+Alternatives (SUMMARY.md):
+- require a native review before 1.1.0 (delays the release; RC5 if any text changes);
+- exclude the six locales (source change, RC5, repeat C, D and E, users fall back to English).
+
+Both carry more release risk than the residual linguistic risk above.
 
 ## 5. Store and privacy readiness
 

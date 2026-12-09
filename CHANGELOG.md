@@ -6,7 +6,8 @@ distribution release.
 
 ## 1.1.0 – unreleased (release date set at publication)
 
-Cross-platform and multilingual release. Accepted as release candidate RC3 (`1.0.92`); the 1.1.0
+Cross-platform and multilingual release. Accepted as release candidate RC4 (`1.0.93`: RC3 `1.0.92` plus 14 corrected
+messages in 6 locale files); the 1.1.0
 package differs from it only in the version number
 ([RELEASE-DECISION-1.1.0.md](docs/RELEASE-DECISION-1.1.0.md)).
 

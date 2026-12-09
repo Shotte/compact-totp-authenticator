@@ -19,7 +19,7 @@ Plan context: `PLAN-1.1-RELEASE.md` (A-2, A-3, WP-8, WP-9). Owner checks:
 | P-5 | AMO API credentials available to the owner only (SIGNING.md §3) | owner |
 | P-6 | Signing script `scripts/sign-candidate.ps1` (PowerShell 5.1) on `main` | done: #66 `73e71e0`, `-WorkTree` default fix #67 `f426dff` |
 
-## 0a. Release gate register (2026-12-09, RC3)
+## 0a. Release gate register (2026-12-09, RC4)
 
 Only gates with evidence are marked done. "open" means not run; nothing here is assumed.
 
@@ -55,7 +55,7 @@ approved, the G-…3 gates and the owner acceptances run on 1.0.92 (RC3.md §6).
 | G-D | Android language selection (owner) | done: D-1…D-4 PASS at maximum font size | ACCEPTANCE-RC3.md |
 | G-L10N | Native-speaker review of fr, es, it, pt-BR, nl and pl; store texts; the new hint; the three RC3 messages (`exportDone`, `exportPlainDone`, `idleLockNote`) | **open**: technical audit PASS (2026-12-09); review package ready; owner sign-off or policy decision needed | TRANSLATION-REVIEW.md, [l10n-review/](evidence/1.1-rc3/l10n-review/) |
 | G-CWS | Chrome Web Store account checks; privacy selections | **open**: email, 2-Step Verification, trader status, publisher name not confirmed; dashboard selections are a proposal (manual_review) | CHROMIUM-LISTING.md |
-| G-REL | Release PR, final 1.1.0 packages, `compare-release` against the final candidate (RC3 if approved) | **blocked**: owner acceptances B, C, E, A2 and D passed (2026-12-09); still waits for G-L10N and the owner's release decision. No 1.1.0 build, tag, listed submission or publication before that | §7–9 |
+| G-REL | Release PR, final 1.1.0 packages, `compare-release` against the final candidate (RC4 `1.0.93`) | **blocked**: owner acceptances B, C, E, A2 and D passed (2026-12-09); still waits for G-L10N and the owner's release decision. No 1.1.0 build, tag, listed submission or publication before that | §7–9 |
 
 ## 1. Owner decisions (approved 2026-12-05)
 
@@ -299,11 +299,13 @@ Both `compare-release` runs must print `EQUIVALENT`. Every file is byte-identica
 candidate, and the manifest differs only in `version`. Anything else means stop: the release does
 not match the accepted candidate.
 
-For RC3, compare against `C:\Workspace\_cta-rc3\dist\signing\1.0.92\source` and
-`dist\candidate\1.0.92-chromium`.
+The accepted candidate is now **RC4**: compare against `C:\Workspace\_cta-rc4\dist\signing\1.0.93\source`
+and `C:\Workspace\_cta-rc4\dist\candidate\1.0.93-chromium`. (RC3 paths: `_cta-rc3`, `1.0.92`.)
 - `web-ext sign` left its upload record `.amo-upload-uuid` in the signed source directory.
   `compare-release` ignores that one file, because web-ext never packs dot files.
-- First run, release PR, 2026-12-09:
+- Release PR against RC4, 2026-12-09 (merge commit `d68df52`): source EQUIVALENT, 49 files,
+  1.0.93 → 1.1.0; Chromium EQUIVALENT, 53 files, 1.0.0 → 1.1.0.
+- First run against RC3, release PR, 2026-12-09:
   - source: EQUIVALENT, 49 files, 1.0.92 → 1.1.0;
   - Chromium: EQUIVALENT, 53 files.
 
