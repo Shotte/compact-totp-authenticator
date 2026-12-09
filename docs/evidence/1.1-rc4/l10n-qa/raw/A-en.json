@@ -1,0 +1,197 @@
+{
+ "pass": "A",
+ "locale": "en",
+ "reviewed": 334,
+ "security_reviewed": 196,
+ "label": "AI-assisted linguistic QA, not native-speaker certification",
+ "findings": [
+  {
+   "key": "vaultDamaged",
+   "class": "defect",
+   "severity": "medium",
+   "category": "label-reference",
+   "current": "The stored data is damaged and cannot be restored safely. Trying the password again does not help. Restore your 2FA entries from an encrypted export: remove CTA, install it again, set a master password and choose “Restore from an encrypted backup”.",
+   "proposed": "The stored data is damaged and cannot be restored safely. Trying the password again does not help. Restore your 2FA entries from an encrypted export: remove CTA, install it again, set a master password and use “Restore: replace the vault with an encrypted backup” in the General tab.",
+   "rationale": "No UI element is labelled “Restore from an encrypted backup”; the real section heading (restoreExportTitle) is “Restore: replace the vault with an encrypted backup” in the General tab. In a data-loss recovery path the user must find the exact control.",
+   "confidence": "high",
+   "meaning_change": "clarifies"
+  },
+  {
+   "key": "changePreviousText",
+   "class": "defect",
+   "severity": "medium",
+   "category": "meaning",
+   "current": "Only relevant if you change the master password: the previous vault state from $WHEN$ is encrypted with your current master password and would be deleted by the change. If you still need it, restore it first under \"Restore\" or export your entries.",
+   "proposed": "Only relevant if you change the master password: the previous vault state from $WHEN$ is encrypted with your current master password and would be deleted by the change. If you still need its entries, bring it back first under \"Previous vault state\" and create an encrypted export of it.",
+   "rationale": "“Export your entries” exports the current vault, not the previous vault state, so it does not save what the change deletes; “under \"Restore\"” also points loosely at a section heading rather than the “Previous vault state” box with its “Restore previous vault” button.",
+   "confidence": "high",
+   "meaning_change": "clarifies"
+  },
+  {
+   "key": "replaceOverwritesCopy",
+   "class": "probable",
+   "severity": "medium",
+   "category": "security",
+   "current": "There is always exactly one kept previous vault state. The kept copy from $WHEN$ will be replaced by your current vault.",
+   "proposed": "Only one previous vault state is kept. The kept copy from $WHEN$ will be replaced by your current vault and can no longer be brought back.",
+   "rationale": "“There is always exactly one” is not true when no copy exists, and the sentence does not state the consequence that the older copy is lost; spelling it out strengthens the data-loss warning.",
+   "confidence": "medium",
+   "meaning_change": "clarifies"
+  },
+  {
+   "key": "recoverableText",
+   "class": "probable",
+   "severity": "low",
+   "category": "style",
+   "current": "The current vault is damaged, but a verified backup of the same password generation is available. Restoring it may lose the most recent change.",
+   "proposed": "The current vault is damaged, but a verified backup made with the same master password is available. Restoring it may lose the most recent change.",
+   "rationale": "“Password generation” is internal jargon a user cannot interpret; same generation means the backup was made with the current master password.",
+   "confidence": "medium",
+   "meaning_change": "clarifies"
+  },
+  {
+   "key": "scanBehaviorTitle",
+   "class": "defect",
+   "severity": "low",
+   "category": "consistency",
+   "current": "Behaviour",
+   "proposed": "Behavior",
+   "rationale": "The General tab uses US spelling “Behavior” (key behavior) and US spelling throughout (color); the Scanner tab heading uses British “Behaviour”.",
+   "confidence": "high",
+   "meaning_change": "none"
+  },
+  {
+   "key": "scanVibrate",
+   "class": "defect",
+   "severity": "low",
+   "category": "consistency",
+   "current": "Vibrate briefly when a QR code is recognised",
+   "proposed": "Vibrate briefly when a QR code is recognized",
+   "rationale": "British “recognised” mixed into otherwise US-spelled UI (Behavior, color).",
+   "confidence": "high",
+   "meaning_change": "none"
+  },
+  {
+   "key": "scanUseCameraSub",
+   "class": "defect",
+   "severity": "low",
+   "category": "consistency",
+   "current": "Recognise the QR code directly",
+   "proposed": "Recognize the QR code directly",
+   "rationale": "British “Recognise” mixed into otherwise US-spelled UI.",
+   "confidence": "high",
+   "meaning_change": "none"
+  },
+  {
+   "key": "importTitle",
+   "class": "probable",
+   "severity": "low",
+   "category": "terminology",
+   "current": "Import: add entries (original extension totp.json or CTA unencrypted export)",
+   "proposed": "Import: add entries (original extension totp.json or unencrypted CTA file)",
+   "rationale": "The export option producing this file is labelled “Unencrypted CTA file” (exportPlain); using the same name helps users match export and import.",
+   "confidence": "medium",
+   "meaning_change": "none"
+  },
+  {
+   "key": "statusNameConflict",
+   "class": "probable",
+   "severity": "low",
+   "category": "meaning",
+   "current": "Name exists with a different key",
+   "proposed": "Name exists with a different key (will be added)",
+   "rationale": "Name-conflict rows are imported (they enable the Import button), but the status reads like an error; stating the outcome avoids confusion with skipped rows.",
+   "confidence": "medium",
+   "meaning_change": "clarifies"
+  },
+  {
+   "key": "changePreviousText",
+   "class": "style",
+   "severity": "low",
+   "category": "typography",
+   "current": "Only relevant if you change the master password: the previous vault state from $WHEN$ is encrypted with your current master password and would be deleted by the change. If you still need it, restore it first under \"Restore\" or export your entries.",
+   "proposed": "Only relevant if you change the master password: the previous vault state from $WHEN$ is encrypted with your current master password and would be deleted by the change. If you still need its entries, bring it back first under “Previous vault state” and create an encrypted export of it.",
+   "rationale": "Straight quotes here and in replaceKeepsCopy, replaceDone and replaceDialogText, while other strings use typographic “…” quotes; unify (shown on the proposal from the medium finding).",
+   "confidence": "high",
+   "meaning_change": "none"
+  },
+  {
+   "key": "scanCapBlocked",
+   "class": "style",
+   "severity": "low",
+   "category": "label-reference",
+   "current": "blocked by this browser for extensions (use the camera app photo)",
+   "proposed": "blocked by this browser for extensions (use “Take a photo”)",
+   "rationale": "“the camera app photo” is ungrammatical; referring to the real method label “Take a photo” is clearer.",
+   "confidence": "medium",
+   "meaning_change": "none"
+  },
+  {
+   "key": "qrAdd",
+   "class": "style",
+   "severity": "low",
+   "category": "terminology",
+   "current": "Add account",
+   "proposed": "Add 2FA entry",
+   "rationale": "The product term for a stored item is “2FA entry” (addAccount, accounts, tabEntries); “Add account” on the same tab mixes terms. Same applies to manualTitle.",
+   "confidence": "medium",
+   "meaning_change": "none"
+  },
+  {
+   "key": "manualTitle",
+   "class": "style",
+   "severity": "low",
+   "category": "terminology",
+   "current": "Add account manually",
+   "proposed": "Add 2FA entry manually",
+   "rationale": "Consistency with “Add 2FA entry” (addAccount) used for the same form.",
+   "confidence": "medium",
+   "meaning_change": "none"
+  },
+  {
+   "key": "previousText",
+   "class": "style",
+   "severity": "low",
+   "category": "style",
+   "current": "Previous vault state from $WHEN$ with $COUNT$ 2FA entries – kept encrypted, opened by your master password.",
+   "proposed": "Previous vault state from $WHEN$ with $COUNT$ 2FA entries – kept encrypted, unlocked with your master password.",
+   "rationale": "“Opened by your master password” is unidiomatic; “unlocked with” matches the product’s lock/unlock wording.",
+   "confidence": "medium",
+   "meaning_change": "none"
+  },
+  {
+   "key": "previousAgeNote",
+   "class": "style",
+   "severity": "low",
+   "category": "grammar",
+   "current": "Note: Your previous vault state is more than 30 days old. You can still restore or delete it if you no longer need it.",
+   "proposed": "Note: Your previous vault state is more than 30 days old. You can still restore it, or delete it if you no longer need it.",
+   "rationale": "As written, “if you no longer need it” attaches to both restore and delete, which is illogical.",
+   "confidence": "high",
+   "meaning_change": "clarifies"
+  },
+  {
+   "key": "replaceChecking",
+   "class": "style",
+   "severity": "low",
+   "category": "typography",
+   "current": "Checking the backup …",
+   "proposed": "Checking the backup…",
+   "rationale": "Ellipsis spacing is inconsistent (“Checking password…” vs “Checking the backup …”, “Working …”); use one style.",
+   "confidence": "high",
+   "meaning_change": "none"
+  }
+ ],
+ "terminology": {
+  "stored item": "2FA entry (also 'account' in QR flow, inconsistent)",
+  "vault": "vault",
+  "master password": "master password",
+  "export password": "export password",
+  "encrypted backup file": "encrypted CTA backup / encrypted export",
+  "kept copy": "previous vault state / kept copy",
+  "screen capture": "screen capture / capture a screen region",
+  "secret": "secret key",
+  "lock": "lock / unlock / auto-lock / idle lock"
+ },
+ "overall": "The English source is clear, accurate and consistent on the security-critical points: master vs export password are always distinguished, the no-recovery warning is explicit, plaintext exports carry strong delete-afterwards warnings, and screen capture is correctly described as a one-time capture of the visible tab. Two medium defects affect recovery guidance: vaultDamaged names a non-existent label, and changePreviousText suggests exporting entries, which does not preserve the previous vault state. replaceOverwritesCopy should state plainly that the older copy is lost. Remaining items are US/UK spelling mixing, quote/ellipsis typography and minor terminology (account vs 2FA entry). AI-assisted linguistic QA, not native-speaker certification."
+}

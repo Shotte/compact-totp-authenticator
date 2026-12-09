@@ -1,0 +1,188 @@
+{
+ "pass": "A",
+ "locale": "de",
+ "reviewed": 334,
+ "security_reviewed": 196,
+ "label": "AI-assisted linguistic QA, not native-speaker certification",
+ "findings": [
+  {
+   "key": "vaultDamaged",
+   "class": "defect",
+   "severity": "medium",
+   "category": "label-reference",
+   "current": "Die gespeicherten Daten sind beschädigt und lassen sich nicht sicher wiederherstellen. Ein weiterer Passwortversuch hilft nicht. Stelle deine 2FA-Einträge aus einem verschlüsselten Export wieder her: CTA entfernen, neu installieren, ein Master-Passwort festlegen und „Aus verschlüsselter Sicherung wiederherstellen“ wählen.",
+   "proposed": "Die gespeicherten Daten sind beschädigt und lassen sich nicht sicher wiederherstellen. Ein weiterer Passwortversuch hilft nicht. Stelle deine 2FA-Einträge aus einem verschlüsselten Export wieder her: CTA entfernen, neu installieren, ein Master-Passwort festlegen und im Reiter „Allgemein“ „Wiederherstellen: Tresor durch eine verschlüsselte Sicherung ersetzen“ verwenden.",
+   "rationale": "Ein Element „Aus verschlüsselter Sicherung wiederherstellen“ gibt es nicht; die echte Überschrift ist „Wiederherstellen: Tresor durch eine verschlüsselte Sicherung ersetzen“ im Reiter „Allgemein“ (gleicher Fehler wie in en).",
+   "confidence": "high",
+   "meaning_change": "clarifies"
+  },
+  {
+   "key": "changePreviousText",
+   "class": "defect",
+   "severity": "medium",
+   "category": "meaning",
+   "current": "Nur wichtig, wenn du das Master-Passwort änderst: Der vorherige Tresorstand vom $WHEN$ ist mit deinem jetzigen Master-Passwort verschlüsselt und würde beim Ändern gelöscht. Brauchst du ihn noch, stelle ihn vorher unter „Wiederherstellen“ wieder her oder exportiere deine Einträge.",
+   "proposed": "Nur wichtig, wenn du das Master-Passwort änderst: Der vorherige Tresorstand vom $WHEN$ ist mit deinem jetzigen Master-Passwort verschlüsselt und würde beim Ändern gelöscht. Brauchst du seine Einträge noch, hol ihn vorher unter „Vorheriger Tresorstand“ zurück und erstelle davon einen verschlüsselten Export.",
+   "rationale": "„Exportiere deine Einträge“ sichert den aktuellen Tresor, nicht den vorherigen Tresorstand, der gelöscht würde (Fehler aus en übernommen); Verweis auf den echten Bereich „Vorheriger Tresorstand“.",
+   "confidence": "high",
+   "meaning_change": "clarifies"
+  },
+  {
+   "key": "replaceOverwritesCopy",
+   "class": "probable",
+   "severity": "medium",
+   "category": "security",
+   "current": "Es gibt immer genau einen aufbewahrten vorherigen Tresorstand. Der bisherige vom $WHEN$ wird dabei durch deinen jetzigen Stand ersetzt.",
+   "proposed": "Es wird nur ein vorheriger Tresorstand aufbewahrt. Die Kopie vom $WHEN$ wird durch deinen jetzigen Stand ersetzt und lässt sich danach nicht mehr zurückholen.",
+   "rationale": "„Immer genau einen“ stimmt nicht, wenn keine Kopie existiert, und die Folge (ältere Kopie geht verloren) wird nicht ausgesprochen; parallel zum en-Vorschlag.",
+   "confidence": "medium",
+   "meaning_change": "clarifies"
+  },
+  {
+   "key": "scanCaptureHintTouch",
+   "class": "probable",
+   "severity": "low",
+   "category": "grammar",
+   "current": "1 Finger: ganzen QR-Code mit etwas Rand umrahmen. 2 Finger: verschieben, zoomen. Nur der sichtbare Seitenbereich ist aufgenommen.",
+   "proposed": "1 Finger: ganzen QR-Code mit etwas Rand umrahmen. 2 Finger: verschieben, zoomen. Nur der sichtbare Seitenbereich wurde aufgenommen.",
+   "rationale": "„ist aufgenommen“ ist ungrammatisch; die Aufnahme liegt bereits vor, daher „wurde aufgenommen“.",
+   "confidence": "high",
+   "meaning_change": "none"
+  },
+  {
+   "key": "exportPlainWarning",
+   "class": "probable",
+   "severity": "low",
+   "category": "terminology",
+   "current": "Achtung: Diese Datei enthält alle Secrets unverschlüsselt. Wer sie erhält, kann deine Codes erzeugen. Erstelle sie nur bei Bedarf, bewahre sie offline auf und lösche sie danach.",
+   "proposed": "Achtung: Diese Datei enthält alle geheimen Schlüssel unverschlüsselt. Wer sie erhält, kann deine Codes erzeugen. Erstelle sie nur bei Bedarf, bewahre sie offline auf und lösche sie danach.",
+   "rationale": "„Secrets“ ist ein Anglizismus; überall sonst heißt es „geheimer Schlüssel“ (fieldSecret, importDone).",
+   "confidence": "high",
+   "meaning_change": "none"
+  },
+  {
+   "key": "scanCapUnavailable",
+   "class": "probable",
+   "severity": "low",
+   "category": "grammar",
+   "current": "auf diesem Gerät oder Browser nicht verfügbar",
+   "proposed": "auf diesem Gerät oder in diesem Browser nicht verfügbar",
+   "rationale": "„auf diesem … Browser“ ist falsch; Browser verlangt „in“.",
+   "confidence": "high",
+   "meaning_change": "none"
+  },
+  {
+   "key": "importing",
+   "class": "style",
+   "severity": "low",
+   "category": "style",
+   "current": "Importiere…",
+   "proposed": "Wird importiert…",
+   "rationale": "Ich-Form „Importiere…“ weicht vom sonst verwendeten Passiv ab („Passwort wird geprüft…“, „Export wird erstellt…“).",
+   "confidence": "high",
+   "meaning_change": "none"
+  },
+  {
+   "key": "moveUp",
+   "class": "style",
+   "severity": "low",
+   "category": "style",
+   "current": "Hoch",
+   "proposed": "Nach oben",
+   "rationale": "„Hoch“ ist umgangssprachlich; „Nach oben“ ist übliche UI-Sprache.",
+   "confidence": "medium",
+   "meaning_change": "none"
+  },
+  {
+   "key": "moveDown",
+   "class": "style",
+   "severity": "low",
+   "category": "style",
+   "current": "Runter",
+   "proposed": "Nach unten",
+   "rationale": "„Runter“ ist umgangssprachlich; „Nach unten“ ist übliche UI-Sprache.",
+   "confidence": "medium",
+   "meaning_change": "none"
+  },
+  {
+   "key": "importUnnamed",
+   "class": "style",
+   "severity": "low",
+   "category": "style",
+   "current": "Ohne Namen $N$",
+   "proposed": "Unbenannt $N$",
+   "rationale": "„Ohne Namen 1“ wirkt als Name holprig; „Unbenannt 1“ ist die übliche Form.",
+   "confidence": "medium",
+   "meaning_change": "none"
+  },
+  {
+   "key": "scanCameraDeniedRetry",
+   "class": "style",
+   "severity": "low",
+   "category": "style",
+   "current": "Der Kamerazugriff wurde früher verweigert. Nutze „Kamera erneut versuchen“ im Reiter „QR-Scanner“ oder wähle ein Bild.",
+   "proposed": "Der Kamerazugriff wurde zuvor verweigert. Nutze „Kamera erneut versuchen“ im Reiter „QR-Scanner“ oder wähle ein Bild.",
+   "rationale": "„früher“ klingt nach „vor langer Zeit“; „zuvor“ trifft „earlier“ hier besser.",
+   "confidence": "medium",
+   "meaning_change": "none"
+  },
+  {
+   "key": "scanCameraBlocked",
+   "class": "style",
+   "severity": "low",
+   "category": "style",
+   "current": "Dieser Browser erlaubt Erweiterungen keine Live-Kamera. Nimm stattdessen ein Foto mit der Kamera-App auf.",
+   "proposed": "Dieser Browser erlaubt Erweiterungen nicht, die Live-Kamera zu nutzen. Nimm stattdessen ein Foto mit der Kamera-App auf.",
+   "rationale": "„erlaubt Erweiterungen keine Live-Kamera“ ist verkürzt und holprig.",
+   "confidence": "medium",
+   "meaning_change": "none"
+  },
+  {
+   "key": "qrDuplicate",
+   "class": "style",
+   "severity": "low",
+   "category": "style",
+   "current": "Dieses Konto ist bereits gespeichert als „$NAME$“ (gleicher Schlüssel und gleiche Einstellungen). Es wird kein zweiter Eintrag angelegt; das gespeicherte Konto bleibt unverändert.",
+   "proposed": "Dieses Konto ist bereits als „$NAME$“ gespeichert (gleicher Schlüssel und gleiche Einstellungen). Es wird kein zweiter Eintrag angelegt; das gespeicherte Konto bleibt unverändert.",
+   "rationale": "Natürlichere Wortstellung (Satzklammer).",
+   "confidence": "high",
+   "meaning_change": "none"
+  },
+  {
+   "key": "previousAgeNote",
+   "class": "style",
+   "severity": "low",
+   "category": "grammar",
+   "current": "Hinweis: Dein vorheriger Tresorstand ist älter als 30 Tage. Du kannst ihn weiterhin wiederherstellen oder löschen, wenn du ihn nicht mehr benötigst.",
+   "proposed": "Hinweis: Dein vorheriger Tresorstand ist älter als 30 Tage. Du kannst ihn weiterhin wiederherstellen oder ihn löschen, wenn du ihn nicht mehr benötigst.",
+   "rationale": "Wie in en bezieht sich „wenn du ihn nicht mehr benötigst“ grammatisch auch auf Wiederherstellen; Wiederholung von „ihn“ trennt die Optionen.",
+   "confidence": "medium",
+   "meaning_change": "clarifies"
+  },
+  {
+   "key": "languageNote",
+   "class": "style",
+   "severity": "low",
+   "category": "style",
+   "current": "„Automatisch“ folgt der Sprache des Browsers, sonst Englisch. Der Name der Erweiterung in den Browsermenüs folgt immer der Sprache des Browsers.",
+   "proposed": "„Automatisch“ folgt der Sprache des Browsers; wird sie nicht unterstützt, wird Englisch verwendet. Der Name der Erweiterung in den Browsermenüs folgt immer der Sprache des Browsers.",
+   "rationale": "„sonst Englisch“ ist knapp und unklar, wann Englisch greift.",
+   "confidence": "medium",
+   "meaning_change": "clarifies"
+  }
+ ],
+ "terminology": {
+  "stored item": "2FA-Eintrag (im QR-Ablauf auch „Konto“)",
+  "vault": "Tresor",
+  "master password": "Master-Passwort",
+  "export password": "Export-Passwort",
+  "encrypted backup file": "verschlüsselte CTA-Sicherung / verschlüsselter Export",
+  "kept copy": "vorheriger Tresorstand / aufbewahrte Kopie",
+  "screen capture": "Bildschirmausschnitt",
+  "secret": "geheimer Schlüssel (einmal „Secrets“)",
+  "lock": "sperren / entsperren / automatische Sperre / Leerlaufsperre",
+  "tab": "Reiter",
+  "address form": "du"
+ },
+ "overall": "Die deutsche Fassung ist durchgehend in natürlicher du-Form, terminologisch konsistent (Tresor, Master-Passwort vs. Export-Passwort, vorheriger Tresorstand) und schwächt keine Warnung ab. Die beiden mittleren Fehler übernehmen Probleme der en-Vorlage (nicht existierende Beschriftung in vaultDamaged, irreführender Export-Hinweis in changePreviousText); replaceOverwritesCopy sollte den Verlust der älteren Kopie ausdrücklich nennen. Daneben wenige Grammatikfehler (scanCaptureHintTouch, scanCapUnavailable), ein Anglizismus („Secrets“) und Stilglättungen. AI-assisted linguistic QA, not native-speaker certification."
+}

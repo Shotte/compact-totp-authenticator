@@ -1,0 +1,105 @@
+{
+  "pass": "A",
+  "locale": "it",
+  "reviewed": 334,
+  "security_reviewed": 196,
+  "label": "AI-assisted linguistic QA, not native-speaker certification",
+  "findings": [
+    {
+      "key": "previousTitle",
+      "class": "style",
+      "severity": "low",
+      "category": "consistency",
+      "current": "Cassaforte precedente",
+      "proposed": "Stato precedente della cassaforte",
+      "rationale": "The heading shortens \"Previous vault state\" to \"previous vault\", while all related texts (previousText, previousRestored, previousDiscarded, replaceOverwritesCopy, changePreviousConfirm) say \"stato precedente della cassaforte\". If adopted, update the quoted references in replaceKeepsCopy, replaceDone and replaceDialogText to match.",
+      "confidence": "medium",
+      "meaning_change": "clarifies"
+    },
+    {
+      "key": "previousDiscard",
+      "class": "style",
+      "severity": "low",
+      "category": "terminology",
+      "current": "Elimina cassaforte precedente",
+      "proposed": "Elimina stato precedente",
+      "rationale": "\"Elimina cassaforte precedente\" can read as deleting a vault rather than the single kept copy; naming the state matches en and the confirmation dialog (previousDiscardTitle).",
+      "confidence": "medium",
+      "meaning_change": "clarifies"
+    },
+    {
+      "key": "setupWarning",
+      "class": "style",
+      "severity": "low",
+      "category": "grammar",
+      "current": "Le voci 2FA vengono crittografate con questa password. Non esiste alcun modo per recuperarla: se viene dimenticata, le voci 2FA sono perse. Conservarla in un luogo sicuro, ad es. in un gestore di password.",
+      "proposed": "Le voci 2FA vengono crittografate con questa password. Non esiste alcun modo per recuperarla: se viene dimenticata, le voci 2FA andranno perse. Conservarla in un luogo sicuro, ad es. in un gestore di password.",
+      "rationale": "\"sono perse\" is understandable but unidiomatic for a future consequence; \"andranno perse\" is the natural form and keeps the warning equally strong.",
+      "confidence": "medium",
+      "meaning_change": "none"
+    },
+    {
+      "key": "passwordRules",
+      "class": "style",
+      "severity": "low",
+      "category": "terminology",
+      "current": "Almeno 12 caratteri. Le frasi lunghe sono benvenute; nessuna regola sui caratteri speciali.",
+      "proposed": "Almeno 12 caratteri. Le passphrase lunghe sono benvenute; nessuna regola sui caratteri speciali.",
+      "rationale": "\"frasi lunghe\" loses the notion of a password made of words (passphrase); \"passphrase\" is the established term in Italian security UIs.",
+      "confidence": "medium",
+      "meaning_change": "clarifies"
+    },
+    {
+      "key": "reason_secret_format",
+      "class": "style",
+      "severity": "low",
+      "category": "grammar",
+      "current": "la chiave segreta non è un Base32 valido",
+      "proposed": "la chiave segreta non è in formato Base32 valido",
+      "rationale": "\"non è un Base32 valido\" treats Base32 as a countable noun; \"in formato Base32 valido\" is the natural phrasing.",
+      "confidence": "medium",
+      "meaning_change": "none"
+    },
+    {
+      "key": "reason_period",
+      "class": "style",
+      "severity": "low",
+      "category": "style",
+      "current": "l'intervallo deve essere di 10–300 secondi",
+      "proposed": "l'intervallo deve essere compreso tra 10 e 300 secondi",
+      "rationale": "A dash range inside running text is unusual in Italian; \"compreso tra … e …\" reads naturally.",
+      "confidence": "medium",
+      "meaning_change": "none"
+    },
+    {
+      "key": "scanCaptureHint",
+      "class": "style",
+      "severity": "low",
+      "category": "typography",
+      "current": "Tracciare un rettangolo attorno all'intero codice QR, con un po' di margine. Escape annulla.",
+      "proposed": "Tracciare un rettangolo attorno all'intero codice QR, con un po' di margine. Esc annulla.",
+      "rationale": "The key is labelled \"Esc\" on Italian keyboards and in Italian UI conventions.",
+      "confidence": "medium",
+      "meaning_change": "none"
+    }
+  ],
+  "terminology": {
+    "master password": "password principale",
+    "export password": "password di esportazione",
+    "vault": "cassaforte",
+    "2FA entry": "voce 2FA",
+    "secret key": "chiave segreta",
+    "backup": "backup",
+    "previous vault state": "stato precedente della cassaforte (heading: Cassaforte precedente)",
+    "lock/unlock": "blocca/sblocca",
+    "encrypted": "crittografato",
+    "screen capture": "cattura schermo",
+    "camera": "fotocamera",
+    "popup": "popup",
+    "settings": "impostazioni",
+    "period": "intervallo",
+    "delete": "elimina",
+    "import/export": "importazione/esportazione"
+  },
+  "overall": "Italian is accurate, consistent and idiomatic throughout; no defects were found and no security, data-loss or password-distinction text is weakened. Master and export password are consistently distinguished (\"password principale\" / \"password di esportazione\"), the no-recovery warning and the one-kept-copy logic are rendered faithfully, and all placeholders are intact and grammatically integrated. Remaining items are low-severity style points; the only notable one is the shortened heading \"Cassaforte precedente\" against \"stato precedente della cassaforte\" in the body texts. Suitable for release from an AI-QA standpoint; a native-speaker spot check of the security texts is still advisable."
+}

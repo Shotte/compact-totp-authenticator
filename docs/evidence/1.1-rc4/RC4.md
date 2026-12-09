@@ -1,6 +1,8 @@
 # RC4 (`1.0.93`): localization-only release candidate (2026-12-09)
 
-**Status: built and verified locally, NOT signed.** It waits for the owner's signing authorization.
+**Status (2026-12-09): signed unlisted by the owner and verified (`verify-signed` 6/6, signed
+update test PASS; §8), owner retest section G PASS (§9), NOT published.** It waits for the
+owner's release decision. Merged: #90 → `29c48e1` (`origin/main:src` = `f91fe1c`).
 RC3 (`1.0.92`) stays unchanged as the signed, accepted baseline (`b92566e0…f2a1`).
 
 **Why:** the owner decided to correct ambiguous replace and idle-lock wording before 1.1.0. This
@@ -153,6 +155,47 @@ Expected:
 - U-1…U-9 and U-signed PASS (U-S3 NOT_TESTED, same shortcut). It opens a visible throwaway
   Firefox for about 3 minutes, and U-S2 sends real key presses.
 
+## 8. Signed XPI and signed update test (2026-12-09)
+
+The owner signed 1.0.93 unlisted with `sign-candidate.ps1 -Mode Sign`, after the preflight passed
+on `29c48e1`. The credentials stayed in the owner's session.
+
+| Item | Value |
+|---|---|
+| File | `C:\Workspace\_cta-rc4\dist\signing\1.0.93\signed\compact_totp_authenticator-1.0.93.xpi` |
+| Size | 301,413 bytes |
+| **SHA-256** | **`43ae35f8684a9368ab645b455f39ec25ad18f2ea30ff1a4df4372c4bcf1cd949`** |
+| `verify-signed` | **6/6 OK**: every prepared file present and byte-identical; no extra files besides the AMO signature; `META-INF/mozilla.rsa` and `META-INF/cose.sig` present; ID `{f587432b-b553-483e-b08d-4feac6378113}`; version 1.0.93; no `update_url`. Source commit `2a83286` |
+| Content = git tree `f91fe1c` | the XPI unpacked without `META-INF`, compared with `git -c core.autocrlf=false archive f91fe1c`: **EQUIVALENT**, 49 files byte-identical, manifest only 1.0.0 → 1.0.93 |
+| RC3 after the run | `b92566e0…f2a1`, unchanged; `_cta-rc3` clean |
+
+A first export with the default `core.autocrlf=true` put CRLF line endings into 48 files of the
+*export*. Exporting a bare tree applies no `.gitattributes`, so git converts the line endings. The
+XPI has no CRLF. That was an export artefact, not a content difference.
+
+**Signed update test** (`update-test.mjs --via-file`):
+- AMO 1.0.0 (`9e966e68…5178`) → signed 1.0.93;
+- Firefox 162.0 on Windows, throwaway profile, signature checks on;
+- `signedState` 2 for both versions.
+
+Evidence: [update-results-1.0.0-1.0.93-via-file.json](update-results-1.0.0-1.0.93-via-file.json).
+
+| Check | Result |
+|---|---|
+| U-1 … U-7 | PASS |
+| U-8 replace from an encrypted backup | PASS |
+| U-9 settings page after the update (E-UX-01 regression) | PASS: locked view with the unlock form; after unlocking, 18 rows in the stored order |
+| U-S1, U-S2 (real key events, DE and US layouts) | PASS |
+| U-S3 | **not applicable** (reported by the harness as NOT_TESTED): there is no replaced shortcut to test, because the old and new default are the same Ctrl+Shift+2. This is not a failure |
+| **U-signed** | **PASS** |
+| Total | 12/13 PASS, 1 not applicable, 0 FAIL, first run |
+
+**Environment-only start failure, not a test result:**
+- A first start from PowerShell stopped in the harness setup (`openssl req`) before Firefox or any
+  check ran, because `openssl` is not on the PowerShell PATH.
+- Nothing was installed or tested in that attempt.
+- The verified run above used Git Bash, where `openssl` is available, as for RC3.
+
 ## 7. How the candidate gets version 1.0.93 (release architecture, decision D-3)
 
 | Question | Answer, with evidence |
@@ -164,3 +207,51 @@ Expected:
 | Chromium package | `build-targets.mjs` keeps the `src/` version (`1.0.0`) for the unsigned Chromium candidate, as for RC3 (`1.0.92-chromium`: manifest 1.0.0). That is why the RC3 → RC4 Chromium comparison shows an identical manifest |
 | Why this matches the RC3 → RC4 comparison | Both candidates come from `src/` at version 1.0.0 with an injected version (1.0.92, 1.0.93). The source comparison therefore shows the manifest differing **only in the version**, and the Chromium comparison shows the manifest **identical**. Every other difference is one of the 6 approved locale files |
 | The final 1.1.0 | Release PR #88 sets `src/manifest.json` to `1.1.0`. `compare-release` RC4 → 1.1.0 must then be EQUIVALENT (only the version) |
+
+## 9. Owner retest, checklist section G (2026-12-09)
+
+**Source of evidence:** manual checks by the owner, reported 2026-12-09. They are not CI output,
+and no screenshots are claimed.
+
+Desktop: Firefox on Windows, throwaway profile, unsigned RC4 `src` (byte-identical content to the
+signed 1.0.93, §4 and §8).
+
+| Case | What the owner confirmed | Result |
+|---|---|---|
+| G-1 | isolated Firefox profile and RC4 test vault | PASS |
+| G-2 | five synthetic TOTP accounts | PASS |
+| G-3 | encrypted backup exported, accounts preserved | PASS |
+| G-4 | backup restored, all five accounts preserved | PASS |
+| G-5 | replacement warnings in English and Spanish **displayed**, readable and usable | PASS (visual and functional) |
+| G-6 | replacement warnings in Portuguese (Brazil), Dutch, Polish and Italian **displayed**, readable and usable | PASS (visual and functional) |
+| G-7 | idle-lock text in Italian, Dutch, Spanish and Portuguese **displayed** and readable | PASS (visual) |
+| G-A1 | signed RC4 1.0.93 (`43ae35f8…d949`) on the Samsung Galaxy S24 Ultra, Firefox for Android test app: Italian, Portuguese (Brazil), Spanish, Dutch and Polish at maximum Android font size, fully visible with no clipping | PASS (visual) |
+| G-A1 | automatic browser language restored German | PASS (functional) |
+
+All of G-1 … G-7 and G-A1 are complete.
+
+**Not run:** G-A2 (optional, replace preview on Android).
+
+**What these PASS results cover (owner clarification, 2026-12-09):**
+- **Verified:**
+  - language switching;
+  - the localized strings being shown;
+  - complete, readable rendering without clipping or overlap;
+  - usable controls;
+  - the functional flow (G-1…G-4).
+- **NOT human-verified:**
+  - semantic accuracy;
+  - naturalness;
+  - comprehensibility for native speakers;
+  - adequacy of the foreign-language warnings.
+
+  The owner did not judge languages they do not speak, and G-5…G-7 are not linguistic approval.
+- **Placeholder substitution:** not reported as observed.
+- **Linguistic quality:** AI-assisted evidence only (L10N-QUALITY-GATE.md, `l10n-review/`).
+- **Devices:** the Android results cover one device.
+
+### Observation during the retest
+
+| ID | Observation | Root cause | Safety | Disposition |
+|---|---|---|---|---|
+| G-UX-01 | Owner observation: after the UI language is changed (G-6), the green status of the replace preview ("Backup verified successfully …") disappears. It reappears in the new language only after "Check backup" again | **Source analysis; not reproduced independently in a browser beyond the owner's observation.** A language change reloads the page (`options.js`, `location.reload()`). On `pagehide`, `clearReplace(true)` drops the plan, calls `replaceCancel` and clears that status. The reloaded page starts with `#replacePreview` hidden, which holds the counts, the loss and gain lists, the `replaceOverwritesCopy` warning **and** the "Replace vault now" button | **Safe; intended reset.** The warnings and the destructive action disappear together, so no replace action is ever shown without its warnings. `replaceApply` needs the single-use token, which only the discarded page held. The token is also bound to session, generation and revision, valid for 180 s and dropped by every new check. A replacement always needs a fresh check, with current warnings in the new language. Not an incomplete translation | **Not a release blocker.** UX gap: no hint that the check was discarded. Issue #93, milestone 1.1.1. RC4 and #88 unchanged |

@@ -1,0 +1,96 @@
+{
+ "pass": "A",
+ "locale": "pl",
+ "reviewed": 334,
+ "security_reviewed": 196,
+ "label": "AI-assisted linguistic QA, not native-speaker certification",
+ "findings": [
+  {
+   "key": "exportEncrypted",
+   "class": "probable",
+   "severity": "low",
+   "category": "grammar",
+   "current": "Zaszyfrowana kopia zapasowa CTA (zalecane)",
+   "proposed": "Zaszyfrowana kopia zapasowa CTA (zalecana)",
+   "rationale": "The parenthetical qualifies the feminine noun \"kopia\"; neuter \"zalecane\" does not agree.",
+   "confidence": "medium",
+   "meaning_change": "none"
+  },
+  {
+   "key": "replaceKeepsCopy",
+   "class": "probable",
+   "severity": "low",
+   "category": "grammar",
+   "current": "Przed zastąpieniem Twój bieżący stan zostaje zapisany i zweryfikowany jako zaszyfrowana kopia. Później możesz go przywrócić w sekcji „Poprzedni stan sejfu”, dopóki nie usuniesz kopii, ponownie nie zastąpisz sejfu lub nie zmienisz hasła głównego.",
+   "proposed": "Przed zastąpieniem Twój bieżący stan zostaje zapisany i zweryfikowany jako zaszyfrowana kopia. Później możesz go przywrócić w sekcji „Poprzedni stan sejfu”, dopóki nie usuniesz kopii, nie zastąpisz ponownie sejfu ani nie zmienisz hasła głównego.",
+   "rationale": "In a negated list Polish uses \"ani\", not \"lub\"; \"ponownie nie zastąpisz\" also has awkward word order. Meaning (copy lost on discard, re-replace or password change) is otherwise correct.",
+   "confidence": "medium",
+   "meaning_change": "none"
+  },
+  {
+   "key": "previousRestoreText",
+   "class": "style",
+   "severity": "low",
+   "category": "meaning",
+   "current": "Twój bieżący stan (wpisy: $CURRENT$) i poprzedni stan sejfu z $WHEN$ (wpisy: $COUNT$) zostaną zamienione. Nic nie zostanie utracone: Twój bieżący stan zostanie potem zachowany jako poprzedni stan sejfu.",
+   "proposed": "Twój bieżący stan (wpisy: $CURRENT$) i poprzedni stan sejfu z $WHEN$ (wpisy: $COUNT$) zostaną zamienione miejscami. Nic nie zostanie utracone: Twój bieżący stan zostanie potem zachowany jako poprzedni stan sejfu.",
+   "rationale": "\"zamienione\" alone can be read as \"replaced\"; \"zamienione miejscami\" states the swap explicitly, reinforcing that nothing is lost.",
+   "confidence": "medium",
+   "meaning_change": "clarifies"
+  },
+  {
+   "key": "reason_screen_unavailable",
+   "class": "style",
+   "severity": "low",
+   "category": "terminology",
+   "current": "ta przeglądarka nie obsługuje przechwytywania ekranu",
+   "proposed": "ta przeglądarka nie obsługuje wycinka ekranu",
+   "rationale": "The method is named \"Wycinek ekranu\" everywhere else; \"przechwytywania ekranu\" introduces a second term for the same feature.",
+   "confidence": "medium",
+   "meaning_change": "none"
+  },
+  {
+   "key": "rowAuto",
+   "class": "style",
+   "severity": "low",
+   "category": "meaning",
+   "current": "Automatycznie, zależnie od czcionki",
+   "proposed": "Automatycznie, zależnie od rozmiaru czcionki",
+   "rationale": "The en source ties row height to the font size; \"od czcionki\" could be read as the font face.",
+   "confidence": "medium",
+   "meaning_change": "clarifies"
+  },
+  {
+   "key": "exportFile",
+   "class": "style",
+   "severity": "low",
+   "category": "terminology",
+   "current": "Plik kopii",
+   "proposed": "Plik kopii zapasowej",
+   "rationale": "Elsewhere the term is consistently \"kopia zapasowa\"; the truncated \"Plik kopii\" is vaguer on a security-relevant restore form.",
+   "confidence": "medium",
+   "meaning_change": "none"
+  }
+ ],
+ "terminology": {
+  "2FA entry": "wpis 2FA",
+  "master password": "hasło główne",
+  "export password": "hasło eksportu",
+  "vault": "sejf",
+  "backup": "kopia zapasowa",
+  "previous vault state": "poprzedni stan sejfu",
+  "secret key": "klucz tajny",
+  "lock/unlock": "zablokuj/odblokuj",
+  "screen capture": "wycinek ekranu (once: przechwytywanie ekranu)",
+  "live camera / camera app": "kamera / aplikacja aparatu",
+  "popup": "okno podręczne",
+  "restore": "przywróć",
+  "replace": "zastąp",
+  "encrypted/unencrypted": "zaszyfrowany/nieszyfrowany",
+  "period": "okres",
+  "digits": "liczba cyfr",
+  "issuer": "wystawca",
+  "counts": "label: $COUNT$ pattern (avoids plural agreement)"
+ },
+ "overall": "AI-assisted review of all 334 pl keys (196 security-relevant). Translation is careful and consistent: password, vault, backup and previous-state warnings match en/de without weakening, and counts use a \"(liczba: $COUNT$)\" pattern that sidesteps Polish plural agreement, so all placeholder usage is grammatically safe. No high- or medium-severity issues found; findings are a gender agreement slip, a negated-list conjunction, and minor terminology consistency. Suitable for release; native-speaker review recommended for idiomatic polish."
+}

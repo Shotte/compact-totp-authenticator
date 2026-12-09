@@ -6,7 +6,13 @@
 >   (erwartetes Verhalten).
 > - **Bericht:** `docs/evidence/1.1-rc3/ACCEPTANCE-RC3.md`; Bewertung und Gates:
 >   `docs/RELEASE-DECISION-1.1.0.md`.
-> - **Offen:** nur die Übersetzungsfreigabe (G-L10N) und die Release-Entscheidung des Eigentümers.
+> - **Was die Sprachprüfungen (C, D, G-5 bis G-7, G-A1) belegen:** Sprachwahl, Anzeige,
+>   vollständige und lesbare Darstellung ohne Abschneiden sowie die Bedienbarkeit. **Nicht** belegt
+>   sind, ob die Übersetzungen inhaltlich stimmen und verständlich sind; das wurde nicht von
+>   Muttersprachlern geprüft. Dafür gibt es nur die KI-gestützte Prüfung (Klarstellung des
+>   Eigentümers, 2026-12-09).
+> - **Offen:** nur die Release-Entscheidung des Eigentümers. Die Sprachregel für 1.1.0 steht in
+>   `docs/RELEASE-DECISION-1.1.0.md` §4.
 > - **Android-Test 1.0.0.5** ist vom Eigentümer bereits deinstalliert. Hinweise unten, die es
 >   erwähnen, sind historisch.
 
@@ -271,6 +277,12 @@ Der Preflight lehnt 1.0.92 jetzt ab, weil `signed\` existiert.
 
 ## G. RC4 `1.0.93`: Nachprüfung der korrigierten Texte (nur diese)
 
+> **Ergebnis (gemeldet 2026-12-09):** G-1 bis G-7 PASS in en, es, pt-BR, nl, pl und it
+> (Darstellung und Bedienung, **keine** Prüfung der Übersetzungsqualität). G-A1 PASS
+> auf dem S24 Ultra mit dem signierten 1.0.93 (it, pt-BR, es, nl, pl, maximale Schrift), zurück auf
+> Automatisch PASS. Beobachtung G-UX-01: Sprachwechsel verwirft die offene Prüfung; sicher, #93
+> (1.1.1). Nachweis: `docs/evidence/1.1-rc4/RC4.md` §9.
+
 RC4 unterscheidet sich von RC3 **nur in 14 Texten** (Vergleich in
 `docs/evidence/1.1-rc4/RC4.md` §4). Der Code ist bytegleich, deshalb gelten B, E und A2 weiter.
 Diese Prüfung braucht **keine** Signatur.
@@ -312,16 +324,32 @@ Symbolleiste → Zahnrad die CTA-Einstellungen öffnen.
 | G-6 | Für jede Sprache **Español, Português (Brasil), Nederlands, Polski, Italiano, English**: Allgemein → Anzeigesprache → Sprache. Die Seite lädt neu. (a) In „Allgemein“ den Hinweis unter der Leerlauf-Sperre lesen. (b) G-5 wiederholen (Sicherung prüfen, Abbrechen) | Die Texte entsprechen der Spalte „New (RC4)“ in `docs/evidence/1.1-rc4/RC4.md` §2: (a) `idleLockNote` in es, pt-BR, nl, it; (b) Zählzeile, „Nur in der Sicherung“ (es) und der Satz zur aufbewahrten Kopie (en, es, pt-BR, nl, pl). Nichts abgeschnitten, keine waagerechte Scrollleiste. Der Tresor bleibt unverändert (Alpha, Gamma, Epsilon) |
 | G-7 | Anzeigesprache → „Automatisch“. Firefox schließen. `Remove-Item -Recurse -Force "$env:TEMP\cta-rc4-test"` und die Sicherungsdatei aus den Downloads löschen | aufgeräumt |
 
-**Android, erst nach dem Signieren von 1.0.93** (USB-Übertragung wie in A2, Test-App, Anzeige-
-und Schriftgröße auf Maximum, Testtresor mit 2 Konten):
+**Android G-A1 (1.0.93 ist signiert, 2026-12-09).**
+
+Datei: `C:\Workspace\_cta-rc4\dist\signing\1.0.93\signed\compact_totp_authenticator-1.0.93.xpi`,
+SHA-256 `43ae35f8684a9368ab645b455f39ec25ad18f2ea30ff1a4df4372c4bcf1cd949`.
+
+1. S24 Ultra per USB anschließen, am Handy „Dateien übertragen“ wählen.
+2. Die Datei nach `Interner Speicher\Download` kopieren und dort in `cta-rc-1.0.93.xpi` umbenennen.
+3. In der **Test-App** (Beta oder Nightly, nicht in deinem täglichen Firefox): Einstellungen →
+   „Erweiterung aus Datei installieren“ → `Download/cta-rc-1.0.93.xpi`.
+   - Ist dort noch 1.0.92 installiert, wird es auf 1.0.93 aktualisiert; der Testtresor bleibt.
+   - Sonst ist es eine Neuinstallation.
+   - Für G-A1 ist **kein Tresor nötig**: Der Hinweis steht auch im gesperrten Zustand unter
+     „Allgemein“.
+4. Android → Einstellungen → Anzeige: Bildschirmzoom bzw. Anzeigegröße und Schriftgröße auf
+   Maximum.
+
+Danach alles zurückstellen. „Compact TOTP Authenticator“ 1.0.93 nur auf deine Anweisung entfernen
+und `Download/cta-rc-1.0.93.xpi` löschen.
 
 | ID | Schritt | Erwartung |
 |---|---|---|
 | G-A1 | Allgemein in Italiano, Português (Brasil), Español, Nederlands und Polski | Der Leerlauf-Hinweis ist vollständig sichtbar und umbricht sauber, ohne seitliches Scrollen |
 | G-A2 (optional) | G-2 bis G-5 auf dem Handy in Español (längster neuer Text, „copia de seguridad“) | Die Vorschau ist vollständig lesbar |
 
-Nach dem Signieren laufen zusätzlich automatisch `verify-signed` und der signierte Update-Test
-1.0.0 → 1.0.93 (U-1…U-9).
+Automatisch erledigt am 2026-12-09: `verify-signed` 6/6 und der signierte Update-Test
+1.0.0 → 1.0.93 (U-1…U-9 und U-signed PASS; `docs/evidence/1.1-rc4/RC4.md` §8).
 
 ## Bereits automatisch abgedeckt (kein Handlungsbedarf)
 
