@@ -126,3 +126,41 @@ prescribes, with the 1.0.93 values:
 
 The preflight requires `origin/main:src` = `f91fe1c`, so PR #90 must be merged first. It needs the
 owner's approval: merge, then sign. Not authorized yet.
+
+**Preflight dry run, 2026-12-09:** `-Mode Preflight` (local, no credentials, nothing sent), Windows
+PowerShell 5.1.
+- **OK:**
+  - the SHA256SUMS hash equals the recorded value;
+  - 49 source files match SHA256SUMS;
+  - manifest 1.0.93, ID `{f587432b-…}`, no `update_url`.
+- **STOP:** candidate src tree `f91fe1c` is not `origin/main:src` (`0a7c7b2`). This is expected
+  while #90 is unmerged, and it is the intended guard.
+
+**After signing (owner):** copy the signed XPI into `dist\signing\1.0.93\signed\` if web-ext did not
+put it there. Then run:
+
+```powershell
+Set-Location C:\Workspace\_cta-rc4
+$rc  = (Get-Item dist\signing\1.0.93\signed\*.xpi).FullName
+node scripts/verify-signed.mjs $rc dist/signing/1.0.93
+$old = "C:\Workspace\compact-totp-authenticator\dist\signing\1.0.0\signed\b6d63835a4834f55a37a-1.0.0.xpi"
+$env:RESULTS_DIR = "C:\Workspace\_cta-rc4\docs\evidence\1.1-rc4"
+try { node test/browser/update-test.mjs --via-file --old $old --new $rc } finally { Remove-Item Env:RESULTS_DIR -ErrorAction SilentlyContinue }
+```
+
+Expected:
+- `verify-signed` 6/6;
+- U-1…U-9 and U-signed PASS (U-S3 NOT_TESTED, same shortcut). It opens a visible throwaway
+  Firefox for about 3 minutes, and U-S2 sends real key presses.
+
+## 7. How the candidate gets version 1.0.93 (release architecture, decision D-3)
+
+| Question | Answer, with evidence |
+|---|---|
+| Version in `src/manifest.json` | **`1.0.0`**, unchanged. That is why PR #90 changes no manifest. The same was true for RC1–RC3: candidates are built from the unbumped source, and only the 1.1.0 release PR (#88) sets `1.1.0` in `src/` |
+| How the artifact gets 1.0.93 | `scripts/release-source.mjs --version 1.0.93 --no-update-url --channel unlisted`. It copies `src/` to `dist/signing/1.0.93/source/` and sets `manifest.version = "1.0.93"` there (lines 49–53). It refuses a version lower than `src/` (line 39). Result: `dist/signing/1.0.93/source/manifest.json` → `1.0.93` |
+| What it records | `release-source.json`: version `1.0.93`, channel `unlisted`, `updateUrl` null, `sourceCommit` `2a83286`, `sourceTree` `f91fe1c` (`git rev-parse HEAD:src`), `srcHasUncommittedChanges` false; plus `SHA256SUMS` of the 49 files |
+| How signing checks the right source | `sign-candidate.ps1` Preflight checks, in order: the version is above 1.0.0 and below the reserved 1.1.0; the SHA256SUMS hash equals the recorded value; each of the 49 files matches; `release-source.json` has this version, unlisted, no `update_url`, no uncommitted changes; the manifest has this version and the production ID, with no `update_url`; **the recorded `sourceTree` equals `origin/main:src`** |
+| Chromium package | `build-targets.mjs` keeps the `src/` version (`1.0.0`) for the unsigned Chromium candidate, as for RC3 (`1.0.92-chromium`: manifest 1.0.0). That is why the RC3 → RC4 Chromium comparison shows an identical manifest |
+| Why this matches the RC3 → RC4 comparison | Both candidates come from `src/` at version 1.0.0 with an injected version (1.0.92, 1.0.93). The source comparison therefore shows the manifest differing **only in the version**, and the Chromium comparison shows the manifest **identical**. Every other difference is one of the 6 approved locale files |
+| The final 1.1.0 | Release PR #88 sets `src/manifest.json` to `1.1.0`. `compare-release` RC4 → 1.1.0 must then be EQUIVALENT (only the version) |
