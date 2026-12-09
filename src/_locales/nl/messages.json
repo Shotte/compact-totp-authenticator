@@ -154,7 +154,7 @@
     "message": "Inactieve tijd tot vergrendeling (minuten)"
   },
   "idleLockNote": {
-    "message": "Gebruikt de inactiviteitsdetectie van de browser en vereist de optionele toestemming “idle”. Of een vergrendeld scherm alleen wordt herkend, hangt af van de browser en het systeem; de tijd voor automatisch vergrendelen hierboven geldt altijd."
+    "message": "Gebruikt de inactiviteitsdetectie van de browser en vereist de optionele toestemming “idle”. Of het vergrendelen van het scherm alleen al wordt herkend, hangt af van de browser en het systeem; de tijd voor automatisch vergrendelen hierboven geldt altijd."
   },
   "idlePermissionDenied": {
     "message": "Toestemming niet verleend; vergrendelen bij inactiviteit blijft uit."
@@ -720,7 +720,7 @@
     "message": "Er is geen vorige kluisversie meer. Er is niets gewijzigd."
   },
   "replaceOverwritesCopy": {
-    "message": "Er wordt altijd precies één vorige kluisversie bewaard. De huidige van $WHEN$ wordt vervangen door je huidige stand.",
+    "message": "Er wordt altijd precies één vorige kluisversie bewaard. De bewaarde versie van $WHEN$ wordt vervangen door je huidige kluis.",
     "placeholders": {
       "when": {
         "content": "$1"
@@ -763,7 +763,7 @@
     "message": "Voorbeeld"
   },
   "replaceCounts": {
-    "message": "Huidig $CURRENT$ items · back-up $BACKUP$ items · in beide $BOTH$.",
+    "message": "Huidig: $CURRENT$ items · back-up: $BACKUP$ items · in beide: $BOTH$.",
     "placeholders": {
       "current": {
         "content": "$1"

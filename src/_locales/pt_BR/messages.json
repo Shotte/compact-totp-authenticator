@@ -154,7 +154,7 @@
     "message": "Inatividade até bloquear (minutos)"
   },
   "idleLockNote": {
-    "message": "Usa a detecção de inatividade do sistema no navegador e requer a permissão opcional “idle”. A detecção de uma tela bloqueada por si só depende do navegador e do sistema; o tempo de bloqueio automático acima sempre se aplica."
+    "message": "Usa a detecção de inatividade do sistema no navegador e requer a permissão opcional “idle”. A detecção do simples bloqueio da tela depende do navegador e do sistema; o tempo de bloqueio automático acima sempre se aplica."
   },
   "idlePermissionDenied": {
     "message": "Permissão não concedida; o bloqueio por inatividade continua desativado."
@@ -720,7 +720,7 @@
     "message": "Não há mais um estado anterior do cofre. Nada foi alterado."
   },
   "replaceOverwritesCopy": {
-    "message": "Sempre há exatamente um estado anterior do cofre guardado. O atual, de $WHEN$, será substituído pelo seu estado presente.",
+    "message": "Sempre há exatamente um estado anterior do cofre guardado. O estado guardado de $WHEN$ será substituído pelo estado atual do seu cofre.",
     "placeholders": {
       "when": {
         "content": "$1"
@@ -763,7 +763,7 @@
     "message": "Prévia"
   },
   "replaceCounts": {
-    "message": "Atual $CURRENT$ entradas · backup $BACKUP$ entradas · em ambos $BOTH$.",
+    "message": "Atuais: $CURRENT$ entradas · backup: $BACKUP$ entradas · em ambos: $BOTH$.",
     "placeholders": {
       "current": {
         "content": "$1"

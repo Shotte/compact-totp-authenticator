@@ -1,0 +1,1601 @@
+{
+  "startedAt": "2026-12-09T16:03:35.095Z",
+  "firefox": "C:/Program Files/Mozilla Firefox/firefox.exe",
+  "platform": "win32",
+  "locales": {
+    "de": {
+      "popup-desktop-locked": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "passwordLabel",
+            "text": "Master-Passwort",
+            "scrollWidth": 107,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "popup-desktop-list": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "name",
+            "text": "Ein sehr langer Kontoname zur Prüfung der Zeilenumbrüche in ",
+            "scrollWidth": 607,
+            "clientWidth": 164
+          }
+        ],
+        "beyond": []
+      },
+      "popup-desktop-chooser": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-360-locked": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "passwordLabel",
+            "text": "Master-Passwort",
+            "scrollWidth": 117,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "popup-android-360-list": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-360-chooser": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-320-locked": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "passwordLabel",
+            "text": "Master-Passwort",
+            "scrollWidth": 117,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "popup-android-320-list": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-320-chooser": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-1024-entries": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "colActions",
+            "text": "Aktionen",
+            "scrollWidth": 60,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-1024-appearance": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "previewName3",
+            "text": "Platzhalter-Hosting mit langem Namen 03",
+            "scrollWidth": 343,
+            "clientWidth": 147
+          }
+        ],
+        "beyond": []
+      },
+      "options-1024-scanner": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "scanPreferredMethod",
+            "text": "Bevorzugte Scan-Methode",
+            "scrollWidth": 164,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-1024-general": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-414-entries": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "colActions",
+            "text": "Aktionen",
+            "scrollWidth": 60,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-414-appearance": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "previewName3",
+            "text": "Platzhalter-Hosting mit langem Namen 03",
+            "scrollWidth": 343,
+            "clientWidth": 147
+          }
+        ],
+        "beyond": []
+      },
+      "options-414-scanner": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "scanPreferredMethod",
+            "text": "Bevorzugte Scan-Methode",
+            "scrollWidth": 164,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-414-general": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-360-entries": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "colActions",
+            "text": "Aktionen",
+            "scrollWidth": 60,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-360-appearance": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "previewName3",
+            "text": "Platzhalter-Hosting mit langem Namen 03",
+            "scrollWidth": 343,
+            "clientWidth": 147
+          }
+        ],
+        "beyond": []
+      },
+      "options-360-scanner": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "scanPreferredMethod",
+            "text": "Bevorzugte Scan-Methode",
+            "scrollWidth": 164,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-360-general": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      }
+    },
+    "en": {
+      "popup-desktop-locked": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "passwordLabel",
+            "text": "Master password",
+            "scrollWidth": 107,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "popup-desktop-list": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "name",
+            "text": "Ein sehr langer Kontoname zur Prüfung der Zeilenumbrüche in ",
+            "scrollWidth": 607,
+            "clientWidth": 164
+          }
+        ],
+        "beyond": []
+      },
+      "popup-desktop-chooser": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-360-locked": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "passwordLabel",
+            "text": "Master password",
+            "scrollWidth": 120,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "popup-android-360-list": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-360-chooser": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-320-locked": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "passwordLabel",
+            "text": "Master password",
+            "scrollWidth": 120,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "popup-android-320-list": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-320-chooser": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-1024-entries": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "colActions",
+            "text": "Actions",
+            "scrollWidth": 49,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-1024-appearance": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "previewName3",
+            "text": "Placeholder Hosting with a long name 03",
+            "scrollWidth": 343,
+            "clientWidth": 147
+          }
+        ],
+        "beyond": []
+      },
+      "options-1024-scanner": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "scanPreferredMethod",
+            "text": "Preferred scanning method",
+            "scrollWidth": 168,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-1024-general": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-414-entries": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "colActions",
+            "text": "Actions",
+            "scrollWidth": 49,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-414-appearance": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "previewName3",
+            "text": "Placeholder Hosting with a long name 03",
+            "scrollWidth": 343,
+            "clientWidth": 147
+          }
+        ],
+        "beyond": []
+      },
+      "options-414-scanner": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "scanPreferredMethod",
+            "text": "Preferred scanning method",
+            "scrollWidth": 168,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-414-general": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-360-entries": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "colActions",
+            "text": "Actions",
+            "scrollWidth": 49,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-360-appearance": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "previewName3",
+            "text": "Placeholder Hosting with a long name 03",
+            "scrollWidth": 343,
+            "clientWidth": 147
+          }
+        ],
+        "beyond": []
+      },
+      "options-360-scanner": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "scanPreferredMethod",
+            "text": "Preferred scanning method",
+            "scrollWidth": 168,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-360-general": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      }
+    },
+    "es": {
+      "popup-desktop-locked": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "passwordLabel",
+            "text": "Contraseña maestra",
+            "scrollWidth": 129,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "popup-desktop-list": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "name",
+            "text": "Ein sehr langer Kontoname zur Prüfung der Zeilenumbrüche in ",
+            "scrollWidth": 607,
+            "clientWidth": 164
+          }
+        ],
+        "beyond": []
+      },
+      "popup-desktop-chooser": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-360-locked": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "passwordLabel",
+            "text": "Contraseña maestra",
+            "scrollWidth": 140,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "popup-android-360-list": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-360-chooser": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-320-locked": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "passwordLabel",
+            "text": "Contraseña maestra",
+            "scrollWidth": 140,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "popup-android-320-list": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-320-chooser": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-1024-entries": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "colActions",
+            "text": "Acciones",
+            "scrollWidth": 58,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-1024-appearance": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "previewName3",
+            "text": "Hosting de ejemplo con un nombre largo 03",
+            "scrollWidth": 361,
+            "clientWidth": 147
+          }
+        ],
+        "beyond": []
+      },
+      "options-1024-scanner": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "scanPreferredMethod",
+            "text": "Método de escaneo preferido",
+            "scrollWidth": 183,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-1024-general": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-414-entries": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "colActions",
+            "text": "Acciones",
+            "scrollWidth": 58,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-414-appearance": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "previewName3",
+            "text": "Hosting de ejemplo con un nombre largo 03",
+            "scrollWidth": 361,
+            "clientWidth": 147
+          }
+        ],
+        "beyond": []
+      },
+      "options-414-scanner": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "scanPreferredMethod",
+            "text": "Método de escaneo preferido",
+            "scrollWidth": 183,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-414-general": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-360-entries": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "colActions",
+            "text": "Acciones",
+            "scrollWidth": 58,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-360-appearance": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "previewName3",
+            "text": "Hosting de ejemplo con un nombre largo 03",
+            "scrollWidth": 361,
+            "clientWidth": 147
+          }
+        ],
+        "beyond": []
+      },
+      "options-360-scanner": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "scanPreferredMethod",
+            "text": "Método de escaneo preferido",
+            "scrollWidth": 183,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-360-general": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      }
+    },
+    "fr": {
+      "popup-desktop-locked": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "passwordLabel",
+            "text": "Mot de passe principal",
+            "scrollWidth": 157,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "popup-desktop-list": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "name",
+            "text": "Ein sehr langer Kontoname zur Prüfung der Zeilenumbrüche in ",
+            "scrollWidth": 607,
+            "clientWidth": 164
+          }
+        ],
+        "beyond": []
+      },
+      "popup-desktop-chooser": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-360-locked": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "passwordLabel",
+            "text": "Mot de passe principal",
+            "scrollWidth": 160,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "popup-android-360-list": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-360-chooser": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-320-locked": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "passwordLabel",
+            "text": "Mot de passe principal",
+            "scrollWidth": 160,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "popup-android-320-list": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-320-chooser": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-1024-entries": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "colActions",
+            "text": "Actions",
+            "scrollWidth": 49,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-1024-appearance": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "previewName3",
+            "text": "Hébergement Exemple au nom très long 03",
+            "scrollWidth": 343,
+            "clientWidth": 147
+          }
+        ],
+        "beyond": []
+      },
+      "options-1024-scanner": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "scanPreferredMethod",
+            "text": "Méthode de scan préférée",
+            "scrollWidth": 162,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-1024-general": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-414-entries": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "colActions",
+            "text": "Actions",
+            "scrollWidth": 49,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-414-appearance": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "previewName3",
+            "text": "Hébergement Exemple au nom très long 03",
+            "scrollWidth": 343,
+            "clientWidth": 147
+          }
+        ],
+        "beyond": []
+      },
+      "options-414-scanner": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "scanPreferredMethod",
+            "text": "Méthode de scan préférée",
+            "scrollWidth": 162,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-414-general": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-360-entries": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "colActions",
+            "text": "Actions",
+            "scrollWidth": 49,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-360-appearance": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "previewName3",
+            "text": "Hébergement Exemple au nom très long 03",
+            "scrollWidth": 343,
+            "clientWidth": 147
+          }
+        ],
+        "beyond": []
+      },
+      "options-360-scanner": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "scanPreferredMethod",
+            "text": "Méthode de scan préférée",
+            "scrollWidth": 162,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-360-general": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      }
+    },
+    "it": {
+      "popup-desktop-locked": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "passwordLabel",
+            "text": "Password principale",
+            "scrollWidth": 136,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "popup-desktop-list": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "name",
+            "text": "Ein sehr langer Kontoname zur Prüfung der Zeilenumbrüche in ",
+            "scrollWidth": 607,
+            "clientWidth": 164
+          }
+        ],
+        "beyond": []
+      },
+      "popup-desktop-chooser": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-360-locked": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "passwordLabel",
+            "text": "Password principale",
+            "scrollWidth": 139,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "popup-android-360-list": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-360-chooser": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-320-locked": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "passwordLabel",
+            "text": "Password principale",
+            "scrollWidth": 139,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "popup-android-320-list": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-320-chooser": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-1024-entries": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "colActions",
+            "text": "Azioni",
+            "scrollWidth": 42,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-1024-appearance": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "previewName3",
+            "text": "Hosting segnaposto con un nome lungo 03",
+            "scrollWidth": 343,
+            "clientWidth": 147
+          }
+        ],
+        "beyond": []
+      },
+      "options-1024-scanner": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "scanPreferredMethod",
+            "text": "Metodo di scansione preferito",
+            "scrollWidth": 186,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-1024-general": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-414-entries": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "colActions",
+            "text": "Azioni",
+            "scrollWidth": 42,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-414-appearance": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "previewName3",
+            "text": "Hosting segnaposto con un nome lungo 03",
+            "scrollWidth": 343,
+            "clientWidth": 147
+          }
+        ],
+        "beyond": []
+      },
+      "options-414-scanner": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "scanPreferredMethod",
+            "text": "Metodo di scansione preferito",
+            "scrollWidth": 186,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-414-general": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-360-entries": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "colActions",
+            "text": "Azioni",
+            "scrollWidth": 42,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-360-appearance": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "previewName3",
+            "text": "Hosting segnaposto con un nome lungo 03",
+            "scrollWidth": 343,
+            "clientWidth": 147
+          }
+        ],
+        "beyond": []
+      },
+      "options-360-scanner": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "scanPreferredMethod",
+            "text": "Metodo di scansione preferito",
+            "scrollWidth": 186,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-360-general": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      }
+    },
+    "nl": {
+      "popup-desktop-locked": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "passwordLabel",
+            "text": "Hoofdwachtwoord",
+            "scrollWidth": 107,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "popup-desktop-list": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "name",
+            "text": "Ein sehr langer Kontoname zur Prüfung der Zeilenumbrüche in ",
+            "scrollWidth": 607,
+            "clientWidth": 164
+          }
+        ],
+        "beyond": []
+      },
+      "popup-desktop-chooser": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-360-locked": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "passwordLabel",
+            "text": "Hoofdwachtwoord",
+            "scrollWidth": 131,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "popup-android-360-list": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-360-chooser": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-320-locked": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "passwordLabel",
+            "text": "Hoofdwachtwoord",
+            "scrollWidth": 131,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "popup-android-320-list": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-320-chooser": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-1024-entries": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "colActions",
+            "text": "Acties",
+            "scrollWidth": 40,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-1024-appearance": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "previewName3",
+            "text": "Placeholder Hosting met een lange naam 03",
+            "scrollWidth": 361,
+            "clientWidth": 147
+          }
+        ],
+        "beyond": []
+      },
+      "options-1024-scanner": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "scanPreferredMethod",
+            "text": "Voorkeursmethode voor scannen",
+            "scrollWidth": 204,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-1024-general": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-414-entries": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "colActions",
+            "text": "Acties",
+            "scrollWidth": 40,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-414-appearance": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "previewName3",
+            "text": "Placeholder Hosting met een lange naam 03",
+            "scrollWidth": 361,
+            "clientWidth": 147
+          }
+        ],
+        "beyond": []
+      },
+      "options-414-scanner": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "scanPreferredMethod",
+            "text": "Voorkeursmethode voor scannen",
+            "scrollWidth": 204,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-414-general": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-360-entries": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "colActions",
+            "text": "Acties",
+            "scrollWidth": 40,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-360-appearance": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "previewName3",
+            "text": "Placeholder Hosting met een lange naam 03",
+            "scrollWidth": 361,
+            "clientWidth": 147
+          }
+        ],
+        "beyond": []
+      },
+      "options-360-scanner": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "scanPreferredMethod",
+            "text": "Voorkeursmethode voor scannen",
+            "scrollWidth": 204,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-360-general": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      }
+    },
+    "pl": {
+      "popup-desktop-locked": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "passwordLabel",
+            "text": "Hasło główne",
+            "scrollWidth": 86,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "popup-desktop-list": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "name",
+            "text": "Ein sehr langer Kontoname zur Prüfung der Zeilenumbrüche in ",
+            "scrollWidth": 607,
+            "clientWidth": 164
+          }
+        ],
+        "beyond": []
+      },
+      "popup-desktop-chooser": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-360-locked": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "passwordLabel",
+            "text": "Hasło główne",
+            "scrollWidth": 97,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "popup-android-360-list": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-360-chooser": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-320-locked": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "passwordLabel",
+            "text": "Hasło główne",
+            "scrollWidth": 97,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "popup-android-320-list": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-320-chooser": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-1024-entries": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "colActions",
+            "text": "Akcje",
+            "scrollWidth": 36,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-1024-appearance": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "previewName3",
+            "text": "Hosting zastępczy z długą nazwą 03",
+            "scrollWidth": 299,
+            "clientWidth": 147
+          }
+        ],
+        "beyond": []
+      },
+      "options-1024-scanner": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "scanPreferredMethod",
+            "text": "Preferowana metoda skanowania",
+            "scrollWidth": 204,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-1024-general": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-414-entries": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "colActions",
+            "text": "Akcje",
+            "scrollWidth": 36,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-414-appearance": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "previewName3",
+            "text": "Hosting zastępczy z długą nazwą 03",
+            "scrollWidth": 299,
+            "clientWidth": 147
+          }
+        ],
+        "beyond": []
+      },
+      "options-414-scanner": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "scanPreferredMethod",
+            "text": "Preferowana metoda skanowania",
+            "scrollWidth": 204,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-414-general": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-360-entries": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "colActions",
+            "text": "Akcje",
+            "scrollWidth": 36,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-360-appearance": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "previewName3",
+            "text": "Hosting zastępczy z długą nazwą 03",
+            "scrollWidth": 299,
+            "clientWidth": 147
+          }
+        ],
+        "beyond": []
+      },
+      "options-360-scanner": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "scanPreferredMethod",
+            "text": "Preferowana metoda skanowania",
+            "scrollWidth": 204,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-360-general": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      }
+    },
+    "pt_BR": {
+      "popup-desktop-locked": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "passwordLabel",
+            "text": "Senha mestra",
+            "scrollWidth": 86,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "popup-desktop-list": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "name",
+            "text": "Ein sehr langer Kontoname zur Prüfung der Zeilenumbrüche in ",
+            "scrollWidth": 607,
+            "clientWidth": 164
+          }
+        ],
+        "beyond": []
+      },
+      "popup-desktop-chooser": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-360-locked": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "passwordLabel",
+            "text": "Senha mestra",
+            "scrollWidth": 96,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "popup-android-360-list": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-360-chooser": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-320-locked": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "passwordLabel",
+            "text": "Senha mestra",
+            "scrollWidth": 96,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "popup-android-320-list": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-320-chooser": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-1024-entries": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "colActions",
+            "text": "Ações",
+            "scrollWidth": 39,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-1024-appearance": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "previewName3",
+            "text": "Hospedagem Fictícia com nome longo 03",
+            "scrollWidth": 326,
+            "clientWidth": 147
+          }
+        ],
+        "beyond": []
+      },
+      "options-1024-scanner": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "scanPreferredMethod",
+            "text": "Método de leitura preferido",
+            "scrollWidth": 172,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-1024-general": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-414-entries": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "colActions",
+            "text": "Ações",
+            "scrollWidth": 39,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-414-appearance": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "previewName3",
+            "text": "Hospedagem Fictícia com nome longo 03",
+            "scrollWidth": 326,
+            "clientWidth": 147
+          }
+        ],
+        "beyond": []
+      },
+      "options-414-scanner": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "scanPreferredMethod",
+            "text": "Método de leitura preferido",
+            "scrollWidth": 172,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-414-general": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-360-entries": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "colActions",
+            "text": "Ações",
+            "scrollWidth": 39,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-360-appearance": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "previewName3",
+            "text": "Hospedagem Fictícia com nome longo 03",
+            "scrollWidth": 326,
+            "clientWidth": 147
+          }
+        ],
+        "beyond": []
+      },
+      "options-360-scanner": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "scanPreferredMethod",
+            "text": "Método de leitura preferido",
+            "scrollWidth": 172,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-360-general": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      }
+    }
+  },
+  "browserVersion": "162.0",
+  "beyondGerman": {
+    "en": [],
+    "es": [],
+    "fr": [],
+    "it": [],
+    "nl": [],
+    "pl": [],
+    "pt_BR": []
+  }
+}
