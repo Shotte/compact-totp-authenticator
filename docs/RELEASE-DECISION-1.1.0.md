@@ -214,6 +214,15 @@ States:
 - **`main` `ca25b66`:** CI success (run 48074359111).
 - **This work:** branch `docs/1.1.0-release-readiness`, PR #87. Docs, the review package, the U-9
   harness check and evidence; no `src/` change.
+- **PR #87 CI (head `b8ce100`):**
+  - All 10 required checks pass, and so do `qr-screen` ×3 and `desktop-kdf`. U-9 PASS in the ESR
+    job (run 48300583335).
+  - The non-required Android emulator job failed (run 48300583055): 41 PASS, 2 FAIL/ERROR, with
+    `R-cam browsingContext.getTree: no answer within 90 s`.
+  - That is the known R-cam emulator hang (PLAN-1.1-RELEASE.md C-1/C-2), reproduced without CTA
+    and informational there. The PR changes no `src/`, and the same `src/` passed the Android job
+    on `67180dd` (run 48071876207).
+  - Recorded here, not re-run.
 - **Issues opened:** #84 (UX-01), #85 (UX-02), #86 (E-UX-01).
 - **Other open PRs:** #50 (docs, AMO 1.0 listing URL, from 2026-11-29, mergeability unknown). It is
   outside 1.1.0 and is the owner's decision.
