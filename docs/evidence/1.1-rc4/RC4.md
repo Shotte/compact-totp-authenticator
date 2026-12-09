@@ -204,3 +204,12 @@ PATH. The run above used Git Bash, as for RC3.
 | Chromium package | `build-targets.mjs` keeps the `src/` version (`1.0.0`) for the unsigned Chromium candidate, as for RC3 (`1.0.92-chromium`: manifest 1.0.0). That is why the RC3 → RC4 Chromium comparison shows an identical manifest |
 | Why this matches the RC3 → RC4 comparison | Both candidates come from `src/` at version 1.0.0 with an injected version (1.0.92, 1.0.93). The source comparison therefore shows the manifest differing **only in the version**, and the Chromium comparison shows the manifest **identical**. Every other difference is one of the 6 approved locale files |
 | The final 1.1.0 | Release PR #88 sets `src/manifest.json` to `1.1.0`. `compare-release` RC4 → 1.1.0 must then be EQUIVALENT (only the version) |
+
+## 9. Owner observations during the section G retest
+
+Owner-reported (manual), 2026-12-09. The section G results themselves are recorded when the owner
+reports them.
+
+| ID | Observation | Root cause | Safety | Disposition |
+|---|---|---|---|---|
+| G-UX-01 | After the UI language is changed (G-6), the green status of the replace preview ("Backup verified successfully …") disappears. It reappears in the new language only after "Check backup" again | A language change reloads the page (`options.js`, `location.reload()`). On `pagehide`, `clearReplace(true)` drops the plan, calls `replaceCancel` and clears that status. The reloaded page starts with `#replacePreview` hidden, which holds the counts, the loss and gain lists, the `replaceOverwritesCopy` warning **and** the "Replace vault now" button | **Safe; intended reset.** The warnings and the destructive action disappear together, so no replace action is ever shown without its warnings. `replaceApply` needs the single-use token, which only the discarded page held. The token is also bound to session, generation and revision, valid for 180 s and dropped by every new check. A replacement always needs a fresh check, with current warnings in the new language. Not an incomplete translation | **Not a release blocker.** UX gap: no hint that the check was discarded. Issue #93, milestone 1.1.1. RC4 and #88 unchanged |
