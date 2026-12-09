@@ -299,6 +299,14 @@ Both `compare-release` runs must print `EQUIVALENT`. Every file is byte-identica
 candidate, and the manifest differs only in `version`. Anything else means stop: the release does
 not match the accepted candidate.
 
+For RC3, compare against `C:\Workspace\_cta-rc3\dist\signing\1.0.92\source` and
+`dist\candidate\1.0.92-chromium`.
+- `web-ext sign` left its upload record `.amo-upload-uuid` in the signed source directory.
+  `compare-release` ignores that one file, because web-ext never packs dot files.
+- First run, release PR, 2026-12-09:
+  - source: EQUIVALENT, 49 files, 1.0.92 → 1.1.0;
+  - Chromium: EQUIVALENT, 53 files.
+
 ZIP and XPI bytes are **not** compared; they differ with the version. Instead, the final packages
 get their own complete checks:
 - `release:source` runs lint and `check-release`;

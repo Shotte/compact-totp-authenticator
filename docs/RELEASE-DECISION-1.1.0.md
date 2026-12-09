@@ -1,12 +1,17 @@
 # CTA 1.1.0: release-gate audit and decision memo (2026-12-09)
 
-**Status: NO-GO / BLOCKED. Translation sign-off (G-L10N) is open, and the release PR (version
-1.1.0, final privacy policy, AMO listing texts) has not been made.**
+**Status (release PR, 2026-12-09): BLOCKED on owner decisions only.**
+- The translation policy (G-L10N, §4) is open.
+- The release PR merge is open.
+- The release PR carries:
+  - version 1.1.0;
+  - the final privacy policy, AMO texts and screenshots;
+  - `compare-release` EQUIVALENT against RC3.
 - Every technical gate and every owner functional acceptance on RC3 `1.0.92` passes.
 - No data-integrity or security blocker was found.
-- If the owner signs off the translations (§4), the status becomes **READY FOR OWNER RELEASE
-  DECISION — PUBLICATION NOT AUTHORIZED**, once the release PR (§7) is merged and the final
-  packages pass `compare-release`.
+
+With the translation decision taken, the status is **READY FOR OWNER RELEASE DECISION —
+PUBLICATION NOT AUTHORIZED**.
 
 Nothing in this document publishes, submits, tags or signs anything. The owner makes the release
 decision. Related documents:
@@ -128,10 +133,10 @@ M = mandatory (release-blocking), A = advisory. CI references are `main` run 480
 | Android functional acceptance | M | emulator gate; owner device acceptance | Android workflow run 48071876207 (`67180dd`, src = RC3) success; owner A2 7/7 + camera, D 4/4 on the S24 Ultra only | PASS (one device) |
 | Signed XPI identity and SHA-256 | M | `verify-signed` 6/6; recorded hash | re-run 2026-12-09 6/6; `b92566e0…f2a1` | PASS |
 | Reproducible build, provenance | M | two equal builds; `release-source.json` commit and tree | RC3.md §3; `verify-signed` names source commit `bf23629`, tree `0a7c7b2` | PASS |
-| Final package = accepted candidate | M | `compare-release` EQUIVALENT for 1.1.0 vs RC3 | not yet applicable (WP-8 step 8, after the release PR) | NOT_TESTED (pending step) |
-| Release notes, version consistency | M | source version 1.1.0; dated release notes | `src/manifest.json` is 1.0.0 by design until the release PR (D-3); notes are a draft | open (release PR) |
-| AMO listing readiness | M (AMO) | listing texts match 1.1 platforms | `AMO-LISTING.md` still says "desktop only, Android not supported" (1.0 state) | open (release PR) |
-| Privacy statements match the code | M | each claim checked against the source | verified (§5); `PRIVACY.md` still marked "draft" | open (owner approves final text in the release PR) |
+| Final package = accepted candidate | M | `compare-release` EQUIVALENT for 1.1.0 vs RC3 | release PR build 2026-12-09: source EQUIVALENT (49 files, 1.0.92 → 1.1.0), Chromium EQUIVALENT (53 files). Repeated from the merged commit in step 8 | PASS (release PR); final run pending |
+| Release notes, version consistency | M | source version 1.1.0; dated release notes | release PR: `src/manifest.json` 1.1.0 (the only `src/` change); CHANGELOG, release notes and AMO notes for 1.1.0; the date is set at publication | PASS (release PR) |
+| AMO listing readiness | M (AMO) | listing texts match 1.1 platforms | release PR: `AMO-LISTING.md` for 1.1.0 (desktop and Android), screenshots regenerated from the RC3 source (de, en). QR preview and Android images are optional human captures | PASS (release PR) |
+| Privacy statements match the code | M | each claim checked against the source | verified (§5); release PR makes `PRIVACY.md` final for 1.1.0 | PASS (final on merge) |
 | Chrome Web Store readiness | A for AMO / M for Chrome | account checks; dashboard; screenshots | `CHROMIUM-LISTING.md` A-2…A-5 not confirmed; B-6 screenshots missing | BLOCKED (owner console); not needed for AMO |
 | UX findings classified | M | each finding dispositioned | §2 | PASS |
 
@@ -170,6 +175,10 @@ No technical defect needed a fix.
   - hold 1.1.0 until reviewed.
 
   Plan A-4/D-3 requires an owner sign-off either way.
+- **Machine-assisted secondary review and policy comparison:**
+  [evidence/1.1-rc3/l10n-review/SUMMARY.md](evidence/1.1-rc3/l10n-review/SUMMARY.md). It is not
+  approval. Recommendation: option B, with a native check of about 15 data-loss and lock strings
+  first.
 
 ## 5. Store and privacy readiness
 
@@ -196,16 +205,16 @@ code paths. An export the user saves is the user's own file action.
 
 | Item | State |
 |---|---|
-| AMO listing text, category, icon, screenshots | prepared (`AMO-LISTING.md`, `docs/amo/`). Texts and screenshots show 1.0 (desktop only, no QR or tabs): **update in the release PR** (needs owner input on new screenshots) |
+| AMO listing text, category, icon, screenshots | final for 1.1.0 in the release PR (`AMO-LISTING.md`, `docs/amo/screenshots/` regenerated from the RC3 source). Optional human captures: QR preview, Android |
 | AMO platforms | 1.1 = Firefox desktop 140+ and Android 142+ (D-2); set in the Developer Hub at listed submission (owner) |
 | AMO reviewer notes, source provenance | `release-source.json`, `SHA256SUMS`, `compare-release` (WP-8 step 8) |
 | Chrome Web Store | `CHROMIUM-LISTING.md`: A-2 email, A-3 2-Step Verification, A-4 trader status, A-5 publisher name not confirmed (developer console); B-6 screenshots missing; B-7 promo tile missing; privacy-tab selections are manual_review |
 | Edge Add-ons | planned second store (D-4); Partner Center account not checked. Not approved |
-| Privacy policy URL | GitHub `docs/PRIVACY.md` (works); the text is marked draft until the owner approves |
+| Privacy policy URL | GitHub `docs/PRIVACY.md` (works); final text in the release PR |
 
 States:
 - Prepared locally and verified against source: the privacy claims and permission justifications.
-- Requires owner input: final privacy text, translation sign-off, new screenshots.
+- Requires owner input: translation policy (§4), release PR merge, optional QR/Android screenshots, CWS screenshots before a Chrome submission.
 - Requires developer-console access: AMO listed submission, CWS account items, Edge.
 - Submitted: none. Approved: none.
 
@@ -224,15 +233,18 @@ States:
     on `67180dd` (run 48071876207).
   - Recorded here, not re-run.
 - **Issues opened:** #84 (UX-01), #85 (UX-02), #86 (E-UX-01).
-- **Other open PRs:** #50 (docs, AMO 1.0 listing URL, from 2026-11-29, mergeability unknown). It is
-  outside 1.1.0 and is the owner's decision.
+- **PR #87:** merged as `ee2cf6c` (2026-12-09, all 10 required checks green on `c6d4317`).
+- **Release PR:** branch `release/1.1.0`; awaiting the owner's merge decision.
+- **PR #50** (AMO 1.0 listing URL): its content (the README AMO link, the user guide, the CHANGELOG
+  link and the AMO-LISTING slug row) is carried into the release PR; only its RC-1.0.0.md evidence
+  note is not. Disposition: superseded by the release PR. Close it when the release PR merges.
 - **No tag, release, submission or signing took place.**
 
 ## 7. Exact release steps (each needs owner approval; none authorized yet)
 
 1. **G-L10N:** owner decision from §4. If reviewed, wording changes in a PR; changed strings mean a
    new candidate (RC4) with C and D repeated for the changed locales.
-2. **Release PR (WP-8 step 7):**
+2. **Release PR (WP-8 step 7), prepared on `release/1.1.0`:**
    - version `1.1.0` in `src/manifest.json`, and nothing else in `src/`;
    - date the release notes;
    - README platform list;

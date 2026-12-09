@@ -12,13 +12,22 @@ continuation of the original extension.
 
 ## Status
 
-**Development build (0.x) – not ready for production use.** Accounts are stored encrypted
-under a master password. If the master password is forgotten, the accounts can only be
-restored from an export made before. User guide: [docs/USER-GUIDE.md](docs/USER-GUIDE.md);
-release preparation: [docs/SIGNING.md](docs/SIGNING.md), [CHANGELOG.md](CHANGELOG.md).
+**Version 1.1.0.** Firefox (desktop and Android): install it from addons.mozilla.org,
+<https://addons.mozilla.org/firefox/addon/compact-totp-authenticator/>. Firefox installs updates automatically. Chrome and Edge: the store listings are
+separate steps and are linked here once they are published.
 
-Platform: Firefox for desktop (Windows, macOS, Linux), version 140 or newer. Firefox for
-Android is not supported.
+Accounts are stored encrypted under a master password. If the master password is forgotten,
+the accounts can only be restored from an export made before. User guide:
+[docs/USER-GUIDE.md](docs/USER-GUIDE.md); changes: [CHANGELOG.md](CHANGELOG.md); release
+procedure: [docs/RELEASE.md](docs/RELEASE.md), [docs/SIGNING.md](docs/SIGNING.md).
+
+Platforms ([docs/COMPATIBILITY-1.1.md](docs/COMPATIBILITY-1.1.md)):
+
+- Firefox for desktop (Windows, macOS, Linux), version 140 or newer;
+- Firefox for Android, version 142 or newer;
+- Google Chrome and Microsoft Edge, version 148 or newer (same code base, Chromium package).
+
+Languages: English, German, French, Spanish, Italian, Brazilian Portuguese, Dutch and Polish.
 
 Implemented (Phase B):
 

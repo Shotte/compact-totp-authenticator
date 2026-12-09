@@ -20,6 +20,8 @@ test("compare-release: only the manifest version may differ between candidate an
     const fresh = () => { rmSync(fin, { recursive: true, force: true }); cpSync(SRC, fin, { recursive: true }); setVersion(fin, "1.1.0"); };
     fresh();
     assert.deepEqual(compareRelease(cand, fin, "1.1.0").problems, []);
+    writeFileSync(join(cand, ".amo-upload-uuid"), "{}"); // left by web-ext sign in the signed candidate's source
+    assert.deepEqual(compareRelease(cand, fin, "1.1.0").problems, []);
     assert.match(compareRelease(cand, fin, "1.1.1").problems.join(), /expected 1\.1\.1/);
     const cases = [
       [() => appendFileSync(join(fin, "lib/ui.js"), "\n"), /changed: lib\/ui\.js/],

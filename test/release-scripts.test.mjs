@@ -128,7 +128,7 @@ test("release:source refuses unsafe parameters and never signs", () => {
     [["--version", "0.9"], /--version major\.minor\.patch/],
     [["--version", "0.9.0"], /choose exactly one/],
     [["--version", "1.0.0", "--update-url", "https://127.0.0.1:47811/updates.json"], /choose exactly one/],
-    [["--version", "1.0.0", "--test-update"], /below 1\.0\.0/],
+    [["--version", "9.9.97", "--test-update"], /below 1\.0\.0/], // at or above src/, so the 1.0 rule is reached
     [["--version", "0.0.1", "--no-update-url", "--channel", "unlisted"], /lower than src/],
     [["--version", "9.9.98", "--no-update-url"], /needs --channel unlisted/],
     [["--version", "0.9.98", "--test-update", "--channel", "listed"], /unlisted only/],
