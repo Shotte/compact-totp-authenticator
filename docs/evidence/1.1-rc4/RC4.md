@@ -1,8 +1,8 @@
 # RC4 (`1.0.93`): localization-only release candidate (2026-12-09)
 
 **Status (2026-12-09): signed unlisted by the owner and verified (`verify-signed` 6/6, signed
-update test PASS; §8), NOT published.** It waits for the owner's targeted retest (checklist
-section G) and the release decision. Merged: #90 → `29c48e1` (`origin/main:src` = `f91fe1c`).
+update test PASS; §8), owner retest section G PASS (§9), NOT published.** It waits for the
+owner's release decision. Merged: #90 → `29c48e1` (`origin/main:src` = `f91fe1c`).
 RC3 (`1.0.92`) stays unchanged as the signed, accepted baseline (`b92566e0…f2a1`).
 
 **Why:** the owner decided to correct ambiguous replace and idle-lock wording before 1.1.0. This
@@ -205,10 +205,26 @@ PATH. The run above used Git Bash, as for RC3.
 | Why this matches the RC3 → RC4 comparison | Both candidates come from `src/` at version 1.0.0 with an injected version (1.0.92, 1.0.93). The source comparison therefore shows the manifest differing **only in the version**, and the Chromium comparison shows the manifest **identical**. Every other difference is one of the 6 approved locale files |
 | The final 1.1.0 | Release PR #88 sets `src/manifest.json` to `1.1.0`. `compare-release` RC4 → 1.1.0 must then be EQUIVALENT (only the version) |
 
-## 9. Owner observations during the section G retest
+## 9. Owner retest, checklist section G (2026-12-09)
 
-Owner-reported (manual), 2026-12-09. The section G results themselves are recorded when the owner
-reports them.
+**Source of evidence:** manual checks by the owner, reported 2026-12-09. They are not CI output,
+and no screenshots are claimed.
+
+| Case | Platform | Result |
+|---|---|---|
+| G-1 … G-7 (setup, export, replace, second preview, language loop, cleanup) | Firefox desktop, Windows, throwaway profile, unsigned RC4 `src` | **PASS** |
+| Replace-preview wording (`replaceCounts`, `replaceGainIntro`, `replaceOverwritesCopy`) | en, es | PASS |
+| Replace-preview wording | pt-BR, nl, pl, it | PASS |
+| `idleLockNote` | it, nl, es, pt-BR | PASS |
+| G-A1 `idleLockNote` at maximum Android font size | Samsung Galaxy S24 Ultra, **signed RC4 1.0.93** (`43ae35f8…d949`), Firefox for Android test app; it, pt-BR, es, nl, pl | **PASS** |
+| Back to automatic language (German) on Android | same | PASS |
+
+**Not run:** G-A2 (optional, replace preview on Android).
+
+**Scope:** this checks the layout and wording as shown. It is **not** a native-speaker linguistic
+approval (G-L10N stays an owner policy item). Android results cover one device.
+
+### Observation during the retest
 
 | ID | Observation | Root cause | Safety | Disposition |
 |---|---|---|---|---|

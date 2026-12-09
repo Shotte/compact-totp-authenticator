@@ -271,6 +271,11 @@ Der Preflight lehnt 1.0.92 jetzt ab, weil `signed\` existiert.
 
 ## G. RC4 `1.0.93`: Nachprüfung der korrigierten Texte (nur diese)
 
+> **Ergebnis (gemeldet 2026-12-09):** G-1 bis G-7 PASS in en, es, pt-BR, nl, pl und it. G-A1 PASS
+> auf dem S24 Ultra mit dem signierten 1.0.93 (it, pt-BR, es, nl, pl, maximale Schrift), zurück auf
+> Automatisch PASS. Beobachtung G-UX-01: Sprachwechsel verwirft die offene Prüfung; sicher, #93
+> (1.1.1). Nachweis: `docs/evidence/1.1-rc4/RC4.md` §9.
+
 RC4 unterscheidet sich von RC3 **nur in 14 Texten** (Vergleich in
 `docs/evidence/1.1-rc4/RC4.md` §4). Der Code ist bytegleich, deshalb gelten B, E und A2 weiter.
 Diese Prüfung braucht **keine** Signatur.
