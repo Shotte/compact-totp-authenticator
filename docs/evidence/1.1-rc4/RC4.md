@@ -186,12 +186,15 @@ Evidence: [update-results-1.0.0-1.0.93-via-file.json](update-results-1.0.0-1.0.9
 | U-8 replace from an encrypted backup | PASS |
 | U-9 settings page after the update (E-UX-01 regression) | PASS: locked view with the unlock form; after unlocking, 18 rows in the stored order |
 | U-S1, U-S2 (real key events, DE and US layouts) | PASS |
-| U-S3 | NOT_TESTED: old and new default shortcut are the same |
+| U-S3 | **not applicable** (reported by the harness as NOT_TESTED): there is no replaced shortcut to test, because the old and new default are the same Ctrl+Shift+2. This is not a failure |
 | **U-signed** | **PASS** |
-| Total | 12/13 PASS, 1 NOT_TESTED, 0 FAIL, first run |
+| Total | 12/13 PASS, 1 not applicable, 0 FAIL, first run |
 
-A first start from PowerShell stopped before any test, because `openssl` is not on the PowerShell
-PATH. The run above used Git Bash, as for RC3.
+**Environment-only start failure, not a test result:**
+- A first start from PowerShell stopped in the harness setup (`openssl req`) before Firefox or any
+  check ran, because `openssl` is not on the PowerShell PATH.
+- Nothing was installed or tested in that attempt.
+- The verified run above used Git Bash, where `openssl` is available, as for RC3.
 
 ## 7. How the candidate gets version 1.0.93 (release architecture, decision D-3)
 
@@ -212,12 +215,22 @@ and no screenshots are claimed.
 
 | Case | Platform | Result |
 |---|---|---|
-| G-1 … G-7 (setup, export, replace, second preview, language loop, cleanup) | Firefox desktop, Windows, throwaway profile, unsigned RC4 `src` | **PASS** |
-| Replace-preview wording (`replaceCounts`, `replaceGainIntro`, `replaceOverwritesCopy`) | en, es | PASS |
-| Replace-preview wording | pt-BR, nl, pl, it | PASS |
-| `idleLockNote` | it, nl, es, pt-BR | PASS |
-| G-A1 `idleLockNote` at maximum Android font size | Samsung Galaxy S24 Ultra, **signed RC4 1.0.93** (`43ae35f8…d949`), Firefox for Android test app; it, pt-BR, es, nl, pl | **PASS** |
-| Back to automatic language (German) on Android | same | PASS |
+Desktop: Firefox on Windows, throwaway profile, unsigned RC4 `src` (byte-identical content to the
+signed 1.0.93, §4 and §8).
+
+| Case | What the owner confirmed | Result |
+|---|---|---|
+| G-1 | isolated Firefox profile and RC4 test vault | PASS |
+| G-2 | five synthetic TOTP accounts | PASS |
+| G-3 | encrypted backup exported, accounts preserved | PASS |
+| G-4 | backup restored, all five accounts preserved | PASS |
+| G-5 | replacement warnings in English and Spanish | PASS |
+| G-6 | replacement warnings in Portuguese (Brazil), Dutch, Polish and Italian | PASS |
+| G-7 | idle-lock wording in Italian, Dutch, Spanish and Portuguese | PASS |
+| G-A1 | signed RC4 1.0.93 (`43ae35f8…d949`) on the Samsung Galaxy S24 Ultra, Firefox for Android test app: Italian, Portuguese (Brazil), Spanish, Dutch and Polish at maximum Android font size | PASS |
+| G-A1 | automatic browser language restored German | PASS |
+
+All of G-1 … G-7 and G-A1 are complete.
 
 **Not run:** G-A2 (optional, replace preview on Android).
 
@@ -228,4 +241,4 @@ approval (G-L10N stays an owner policy item). Android results cover one device.
 
 | ID | Observation | Root cause | Safety | Disposition |
 |---|---|---|---|---|
-| G-UX-01 | After the UI language is changed (G-6), the green status of the replace preview ("Backup verified successfully …") disappears. It reappears in the new language only after "Check backup" again | A language change reloads the page (`options.js`, `location.reload()`). On `pagehide`, `clearReplace(true)` drops the plan, calls `replaceCancel` and clears that status. The reloaded page starts with `#replacePreview` hidden, which holds the counts, the loss and gain lists, the `replaceOverwritesCopy` warning **and** the "Replace vault now" button | **Safe; intended reset.** The warnings and the destructive action disappear together, so no replace action is ever shown without its warnings. `replaceApply` needs the single-use token, which only the discarded page held. The token is also bound to session, generation and revision, valid for 180 s and dropped by every new check. A replacement always needs a fresh check, with current warnings in the new language. Not an incomplete translation | **Not a release blocker.** UX gap: no hint that the check was discarded. Issue #93, milestone 1.1.1. RC4 and #88 unchanged |
+| G-UX-01 | Owner observation: after the UI language is changed (G-6), the green status of the replace preview ("Backup verified successfully …") disappears. It reappears in the new language only after "Check backup" again | **Source analysis; not reproduced independently in a browser beyond the owner's observation.** A language change reloads the page (`options.js`, `location.reload()`). On `pagehide`, `clearReplace(true)` drops the plan, calls `replaceCancel` and clears that status. The reloaded page starts with `#replacePreview` hidden, which holds the counts, the loss and gain lists, the `replaceOverwritesCopy` warning **and** the "Replace vault now" button | **Safe; intended reset.** The warnings and the destructive action disappear together, so no replace action is ever shown without its warnings. `replaceApply` needs the single-use token, which only the discarded page held. The token is also bound to session, generation and revision, valid for 180 s and dropped by every new check. A replacement always needs a fresh check, with current warnings in the new language. Not an incomplete translation | **Not a release blocker.** UX gap: no hint that the check was discarded. Issue #93, milestone 1.1.1. RC4 and #88 unchanged |
