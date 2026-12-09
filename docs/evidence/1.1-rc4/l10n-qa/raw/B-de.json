@@ -1,0 +1,151 @@
+{
+ "pass": "B",
+ "locale": "de",
+ "reviewed": 334,
+ "security_reviewed": 196,
+ "label": "AI-assisted linguistic QA, not native-speaker certification",
+ "findings": [
+  {
+   "key": "vaultDamaged",
+   "class": "probable",
+   "severity": "low",
+   "category": "consistency",
+   "current": "Die gespeicherten Daten sind beschädigt und lassen sich nicht sicher wiederherstellen. Ein weiterer Passwortversuch hilft nicht. Stelle deine 2FA-Einträge aus einem verschlüsselten Export wieder her: CTA entfernen, neu installieren, ein Master-Passwort festlegen und „Aus verschlüsselter Sicherung wiederherstellen“ wählen.",
+   "proposed": "Die gespeicherten Daten sind beschädigt und lassen sich nicht sicher wiederherstellen. Ein weiterer Passwortversuch hilft nicht. Stelle deine 2FA-Einträge aus einem verschlüsselten Export wieder her: CTA entfernen, neu installieren, ein Master-Passwort festlegen und unter „Allgemein“ den Bereich „Wiederherstellen: Tresor durch eine verschlüsselte Sicherung ersetzen“ verwenden.",
+   "rationale": "The quoted label „Aus verschlüsselter Sicherung wiederherstellen“ does not exist in the UI (the section is restoreExportTitle); mirrors an en source mismatch, so a user in a data-loss situation may not find it.",
+   "confidence": "medium",
+   "meaning_change": "clarifies"
+  },
+  {
+   "key": "exportPlainWarning",
+   "class": "style",
+   "severity": "low",
+   "category": "terminology",
+   "current": "Achtung: Diese Datei enthält alle Secrets unverschlüsselt. Wer sie erhält, kann deine Codes erzeugen. Erstelle sie nur bei Bedarf, bewahre sie offline auf und lösche sie danach.",
+   "proposed": "Achtung: Diese Datei enthält alle geheimen Schlüssel unverschlüsselt. Wer sie erhält, kann deine Codes erzeugen. Erstelle sie nur bei Bedarf, bewahre sie offline auf und lösche sie danach.",
+   "rationale": "'Secrets' is an anglicism; everywhere else the UI says 'geheimer Schlüssel' (fieldSecret, importDone).",
+   "confidence": "high",
+   "meaning_change": "none"
+  },
+  {
+   "key": "scanCaptureHintTouch",
+   "class": "probable",
+   "severity": "low",
+   "category": "grammar",
+   "current": "1 Finger: ganzen QR-Code mit etwas Rand umrahmen. 2 Finger: verschieben, zoomen. Nur der sichtbare Seitenbereich ist aufgenommen.",
+   "proposed": "1 Finger: ganzen QR-Code mit etwas Rand umrahmen. 2 Finger: verschieben, zoomen. Nur der sichtbare Seitenbereich wird erfasst.",
+   "rationale": "'ist aufgenommen' is an odd stative; 'wird erfasst' matches the 'erfassen' wording of the feature and avoids the recording connotation of 'aufnehmen'.",
+   "confidence": "medium",
+   "meaning_change": "none"
+  },
+  {
+   "key": "scanCaptureCancelled",
+   "class": "style",
+   "severity": "low",
+   "category": "style",
+   "current": "Bildschirmausschnitt abgebrochen. Es wurde nichts gespeichert.",
+   "proposed": "Erfassen des Bildschirmausschnitts abgebrochen. Es wurde nichts gespeichert.",
+   "rationale": "A Bildschirmausschnitt is the result, not an action that can be cancelled.",
+   "confidence": "medium",
+   "meaning_change": "none"
+  },
+  {
+   "key": "reason_screen_unavailable",
+   "class": "style",
+   "severity": "low",
+   "category": "style",
+   "current": "dieser Browser bietet keinen Bildschirmausschnitt an",
+   "proposed": "dieser Browser unterstützt das Erfassen von Bildschirmausschnitten nicht",
+   "rationale": "'bietet keinen Bildschirmausschnitt an' is unidiomatic.",
+   "confidence": "medium",
+   "meaning_change": "none"
+  },
+  {
+   "key": "scanCameraBlocked",
+   "class": "style",
+   "severity": "low",
+   "category": "style",
+   "current": "Dieser Browser erlaubt Erweiterungen keine Live-Kamera. Nimm stattdessen ein Foto mit der Kamera-App auf.",
+   "proposed": "Dieser Browser erlaubt Erweiterungen nicht, die Live-Kamera zu nutzen. Nimm stattdessen ein Foto mit der Kamera-App auf.",
+   "rationale": "'erlaubt Erweiterungen keine Live-Kamera' is elliptical and slightly awkward.",
+   "confidence": "medium",
+   "meaning_change": "none"
+  },
+  {
+   "key": "importing",
+   "class": "style",
+   "severity": "low",
+   "category": "consistency",
+   "current": "Importiere…",
+   "proposed": "Wird importiert…",
+   "rationale": "Other progress messages are impersonal passive (Export wird erstellt…, Passwort wird geprüft…); first-person \"Importiere…\" stands out.",
+   "confidence": "medium",
+   "meaning_change": "none"
+  },
+  {
+   "key": "importUnnamed",
+   "class": "style",
+   "severity": "low",
+   "category": "style",
+   "current": "Ohne Namen $N$",
+   "proposed": "Unbenannt $N$",
+   "rationale": "\"Unbenannt\" is the usual German UI label for generated names; \"Ohne Namen 3\" reads awkwardly as a name.",
+   "confidence": "medium",
+   "meaning_change": "none"
+  },
+  {
+   "key": "moveDown",
+   "class": "style",
+   "severity": "low",
+   "category": "style",
+   "current": "Runter",
+   "proposed": "Nach unten",
+   "rationale": "\"Runter\" is colloquial; \"Nach oben\"/\"Nach unten\" is standard UI wording.",
+   "confidence": "medium",
+   "meaning_change": "none"
+  },
+  {
+   "key": "moveUp",
+   "class": "style",
+   "severity": "low",
+   "category": "style",
+   "current": "Hoch",
+   "proposed": "Nach oben",
+   "rationale": "Pair with moveDown.",
+   "confidence": "medium",
+   "meaning_change": "none"
+  },
+  {
+   "key": "reason_digits",
+   "class": "style",
+   "severity": "low",
+   "category": "meaning",
+   "current": "Stellen müssen 6, 7 oder 8 sein",
+   "proposed": "die Anzahl der Stellen muss 6, 7 oder 8 sein",
+   "rationale": "Clarifies that the number of digits is meant, not the digit values.",
+   "confidence": "low",
+   "meaning_change": "clarifies"
+  }
+ ],
+ "terminology": {
+  "2FA entry": "2FA-Eintrag",
+  "master password": "Master-Passwort",
+  "export password": "Export-Passwort",
+  "vault": "Tresor",
+  "previous vault state": "vorheriger Tresorstand",
+  "current state": "jetziger/aktueller Stand",
+  "encrypted backup": "verschlüsselte Sicherung",
+  "restore": "wiederherstellen / zurückholen",
+  "replace": "ersetzen",
+  "lock / unlock": "sperren / entsperren",
+  "idle lock": "Leerlaufsperre",
+  "secret key": "geheimer Schlüssel (one 'Secrets' outlier)",
+  "screen capture": "Bildschirmausschnitt",
+  "permission": "Berechtigung (idle) / Erlaubnis (camera)",
+  "popup": "Popup",
+  "row height": "Zeilenhöhe",
+  "digits": "Stellen",
+  "period": "Intervall"
+ },
+ "overall": "The German reference text is accurate, natural and consistently uses du-Form, „…“ quotes and correct number formatting. All security, data-loss and recovery warnings are complete and not weakened; master and export password are clearly separated, and 'Bildschirmausschnitt' fits the still-image screen capture well. Placeholders are intact. Findings are low-severity style and consistency polish plus one inherited source mismatch: vaultDamaged quotes a restore label that does not exist in the UI."
+}

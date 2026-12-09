@@ -1,0 +1,85 @@
+{
+ "pass": "B",
+ "locale": "it",
+ "reviewed": 334,
+ "security_reviewed": 196,
+ "label": "AI-assisted linguistic QA, not native-speaker certification",
+ "findings": [
+  {
+   "key": "changePreviousText",
+   "class": "probable",
+   "severity": "low",
+   "category": "consistency",
+   "current": "Rilevante solo se si cambia la password principale: lo stato precedente della cassaforte del $WHEN$ è crittografato con la password principale attuale e verrebbe eliminato dalla modifica. Se serve ancora, ripristinarlo prima con «Ripristina» oppure esportare le voci.",
+   "proposed": "Rilevante solo se si cambia la password principale: lo stato precedente della cassaforte del $WHEN$ è crittografato con la password principale attuale e verrebbe eliminato dalla modifica. Se serve ancora, ripristinarlo prima con «Ripristina cassaforte precedente» oppure esportare le voci.",
+   "rationale": "The quoted label «Ripristina» does not match the actual button «Ripristina cassaforte precedente» (previousRestore); the EN source has the same mismatch.",
+   "confidence": "medium",
+   "meaning_change": "clarifies"
+  },
+  {
+   "key": "reason_digits",
+   "class": "probable",
+   "severity": "low",
+   "category": "meaning",
+   "current": "le cifre devono essere 6, 7 o 8",
+   "proposed": "il numero di cifre deve essere 6, 7 o 8",
+   "rationale": "«le cifre devono essere 6, 7 o 8» literally says the digit values must be 6, 7 or 8; the constraint is on the number of digits.",
+   "confidence": "medium",
+   "meaning_change": "clarifies"
+  },
+  {
+   "key": "scanCaptureHint",
+   "class": "probable",
+   "severity": "low",
+   "category": "terminology",
+   "current": "Tracciare un rettangolo attorno all'intero codice QR, con un po' di margine. Escape annulla.",
+   "proposed": "Tracciare un rettangolo attorno all'intero codice QR, con un po' di margine. Esc per annullare.",
+   "rationale": "Italian keyboards and UIs label the key «Esc»; «Escape annulla» is unidiomatic.",
+   "confidence": "high",
+   "meaning_change": "none"
+  },
+  {
+   "key": "passwordRules",
+   "class": "style",
+   "severity": "low",
+   "category": "terminology",
+   "current": "Almeno 12 caratteri. Le frasi lunghe sono benvenute; nessuna regola sui caratteri speciali.",
+   "proposed": "Almeno 12 caratteri. Le passphrase lunghe sono benvenute; nessuna regola sui caratteri speciali.",
+   "rationale": "«frasi lunghe» loses the password context; «passphrase» is the established Italian term.",
+   "confidence": "medium",
+   "meaning_change": "clarifies"
+  },
+  {
+   "key": "reason_period",
+   "class": "style",
+   "severity": "low",
+   "category": "style",
+   "current": "l'intervallo deve essere di 10–300 secondi",
+   "proposed": "l'intervallo deve essere compreso tra 10 e 300 secondi",
+   "rationale": "«di 10–300 secondi» is unnatural in running text.",
+   "confidence": "medium",
+   "meaning_change": "none"
+  }
+ ],
+ "terminology": {
+  "vault": "cassaforte",
+  "master password": "password principale",
+  "export password": "password di esportazione",
+  "backup": "backup",
+  "export (noun)": "esportazione",
+  "import (noun)": "importazione",
+  "restore": "ripristinare / ripristino",
+  "previous vault state": "Cassaforte precedente (heading) / stato precedente della cassaforte (text)",
+  "bring back (previous state)": "recuperare",
+  "2FA entry": "voce 2FA",
+  "secret key": "chiave segreta",
+  "encrypted / unencrypted": "crittografato / non crittografato",
+  "lock / unlock": "bloccare / sbloccare",
+  "idle lock": "blocco per inattività",
+  "screen capture": "cattura schermo",
+  "camera": "fotocamera",
+  "popup": "popup",
+  "QR Scanner tab": "Scanner QR"
+ },
+ "overall": "Italian is accurate, consistent and uses a uniform impersonal-infinitive register for instructions; all security and data-loss warnings are preserved and in places slightly strengthened (e.g. eliminarlo subito dopo), and master vs export password is kept distinct throughout. Placeholders are intact and grammatically integrated, and quoted cross-references («Scansiona QR», «Cattura un'area dello schermo», «Riprova la fotocamera», «Cassaforte precedente») match their targets. Findings are low severity: one ambiguous digits constraint, a stale button reference shared with the EN source, the Escape key name and two phrasing improvements. The heading «Cassaforte precedente» vs running-text «stato precedente della cassaforte» is a tolerable variation since every quoted reference matches the heading. Same EN source note as for French on the 'Restore from an encrypted backup' reference in vaultDamaged."
+}

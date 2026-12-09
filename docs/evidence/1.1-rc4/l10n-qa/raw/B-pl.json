@@ -1,0 +1,243 @@
+{
+ "pass": "B",
+ "locale": "pl",
+ "reviewed": 334,
+ "security_reviewed": 196,
+ "label": "AI-assisted linguistic QA, not native-speaker certification",
+ "findings": [
+  {
+   "key": "vaultDamaged",
+   "class": "defect",
+   "severity": "medium",
+   "category": "label-reference",
+   "current": "Zapisane dane są uszkodzone i nie można ich bezpiecznie przywrócić. Ponowne wpisanie hasła nie pomoże. Przywróć wpisy 2FA z zaszyfrowanego eksportu: usuń CTA, zainstaluj je ponownie, ustaw hasło główne i wybierz „Przywróć z zaszyfrowanej kopii zapasowej”.",
+   "proposed": "Zapisane dane są uszkodzone i nie można ich bezpiecznie przywrócić. Ponowne wpisanie hasła nie pomoże. Przywróć wpisy 2FA z zaszyfrowanego eksportu: usuń CTA, zainstaluj je ponownie, ustaw hasło główne i na karcie „Ogólne” użyj sekcji „Przywracanie: zastąp sejf zaszyfrowaną kopią zapasową”.",
+   "rationale": "Etykieta „Przywróć z zaszyfrowanej kopii zapasowej” nie istnieje w UI; rzeczywisty nagłówek to „Przywracanie: zastąp sejf zaszyfrowaną kopią zapasową” (restoreExportTitle). Instrukcja odzyskiwania musi wskazywać realną etykietę.",
+   "confidence": "high",
+   "meaning_change": "clarifies"
+  },
+  {
+   "key": "changePreviousText",
+   "class": "defect",
+   "severity": "medium",
+   "category": "label-reference",
+   "current": "Ma znaczenie tylko przy zmianie hasła głównego: poprzedni stan sejfu z $WHEN$ jest zaszyfrowany Twoim obecnym hasłem głównym i zostałby usunięty podczas zmiany. Jeśli nadal go potrzebujesz, najpierw przywróć go w sekcji „Przywróć” lub wyeksportuj swoje wpisy.",
+   "proposed": "Ma znaczenie tylko przy zmianie hasła głównego: poprzedni stan sejfu z $WHEN$ jest zaszyfrowany Twoim obecnym hasłem głównym i zostałby usunięty podczas zmiany. Jeśli nadal potrzebujesz jego wpisów, najpierw je wyeksportuj albo przywróć ten stan w sekcji „Poprzedni stan sejfu” (wtedy Twój bieżący stan stanie się zachowaną kopią i to on zostanie usunięty podczas zmiany).",
+   "rationale": "Sekcja „Przywróć” nie istnieje (przycisk to „Przywróć poprzedni sejf” w sekcji „Poprzedni stan sejfu”). Ponadto przywrócenie zamienia stany miejscami, więc usunięty zostałby wtedy bieżący stan – tekst nie powinien tego ukrywać (ten sam problem w EN).",
+   "confidence": "high",
+   "meaning_change": "clarifies"
+  },
+  {
+   "key": "lockedTitle",
+   "class": "style",
+   "severity": "low",
+   "category": "style",
+   "current": "Zablokowano",
+   "proposed": "Sejf zablokowany",
+   "rationale": "„Zablokowano” opisuje czynność („ktoś zablokował”), a nagłówek opisuje stan; „Sejf zablokowany” jest naturalniejszy i spójny z terminem „sejf”.",
+   "confidence": "medium",
+   "meaning_change": "none"
+  },
+  {
+   "key": "errLocked",
+   "class": "style",
+   "severity": "low",
+   "category": "style",
+   "current": "Zablokowano. Odblokuj.",
+   "proposed": "Sejf jest zablokowany. Odblokuj go.",
+   "rationale": "Jak w lockedTitle: komunikat opisuje stan, nie czynność; „Zablokowano.” brzmi urywanie.",
+   "confidence": "medium",
+   "meaning_change": "none"
+  },
+  {
+   "key": "recoverableText",
+   "class": "probable",
+   "severity": "low",
+   "category": "style",
+   "current": "Bieżący sejf jest uszkodzony, ale dostępna jest zweryfikowana kopia zapasowa z tej samej generacji hasła. Jej przywrócenie może spowodować utratę ostatniej zmiany.",
+   "proposed": "Bieżący sejf jest uszkodzony, ale dostępna jest zweryfikowana kopia zapasowa zaszyfrowana tym samym hasłem głównym. Jej przywrócenie może spowodować utratę ostatniej zmiany.",
+   "rationale": "„generacji hasła” to dosłownie przeniesiony żargon wewnętrzny, niezrozumiały dla użytkownika (ten sam problem w EN).",
+   "confidence": "medium",
+   "meaning_change": "clarifies"
+  },
+  {
+   "key": "autoLock",
+   "class": "style",
+   "severity": "low",
+   "category": "consistency",
+   "current": "Automatyczna blokada po (minutach)",
+   "proposed": "Czas do automatycznej blokady (minuty)",
+   "rationale": "„po (minutach)” jest niezgrabne i niespójne z sąsiednim polem „Czas bezczynności do blokady (minuty)”.",
+   "confidence": "medium",
+   "meaning_change": "none"
+  },
+  {
+   "key": "scanCloseCapture",
+   "class": "style",
+   "severity": "low",
+   "category": "style",
+   "current": "Zamknij widok przechwytywania po imporcie",
+   "proposed": "Zamykaj widok przechwytywania po imporcie",
+   "rationale": "Pole wyboru opisuje stałe zachowanie; forma niedokonana („Zamykaj”) jak w „Blokuj także, gdy…”.",
+   "confidence": "medium",
+   "meaning_change": "none"
+  },
+  {
+   "key": "scanVibrate",
+   "class": "style",
+   "severity": "low",
+   "category": "consistency",
+   "current": "Krótka wibracja po rozpoznaniu kodu QR",
+   "proposed": "Krótko wibruj po rozpoznaniu kodu QR",
+   "rationale": "Pozostałe etykiety pól wyboru mają formę czasownikową; równoważnik zdania wyłamuje się z tego wzorca.",
+   "confidence": "low",
+   "meaning_change": "none"
+  },
+  {
+   "key": "scanMethodScreen",
+   "class": "style",
+   "severity": "low",
+   "category": "terminology",
+   "current": "Wycinek ekranu",
+   "proposed": "Przechwytywanie ekranu",
+   "rationale": "„Wycinek ekranu” sugeruje wycinanie fragmentu, a inne teksty (reason_screen_unavailable, scanScreenCapturing) używają „przechwytywania”; w razie przyjęcia zmiany ujednolicić także scanCapScreen, scanMethodNote, scanScreenNote, scanCaptureCancelled i reason_screen_expired.",
+   "confidence": "low",
+   "meaning_change": "none"
+  },
+  {
+   "key": "reason_secret_format",
+   "class": "style",
+   "severity": "low",
+   "category": "grammar",
+   "current": "klucz tajny nie jest prawidłowym Base32",
+   "proposed": "klucz tajny nie jest prawidłowym ciągiem Base32",
+   "rationale": "„prawidłowym Base32” bez rzeczownika jest niegramatyczne (Base32 to kodowanie, nie obiekt).",
+   "confidence": "medium",
+   "meaning_change": "none"
+  },
+  {
+   "key": "reason_vault_not_empty",
+   "class": "style",
+   "severity": "low",
+   "category": "style",
+   "current": "przywracanie działa tylko do pustego sejfu; Twoje istniejące wpisy 2FA pozostają bez zmian",
+   "proposed": "przywracanie jest możliwe tylko do pustego sejfu; Twoje istniejące wpisy 2FA pozostają bez zmian",
+   "rationale": "„przywracanie działa tylko do pustego sejfu” to kalka z EN; „jest możliwe” brzmi naturalnie.",
+   "confidence": "medium",
+   "meaning_change": "none"
+  },
+  {
+   "key": "rowAuto",
+   "class": "style",
+   "severity": "low",
+   "category": "meaning",
+   "current": "Automatycznie, zależnie od czcionki",
+   "proposed": "Automatycznie, zależnie od rozmiaru czcionki",
+   "rationale": "EN mówi o rozmiarze czcionki; „zależnie od czcionki” może sugerować krój.",
+   "confidence": "medium",
+   "meaning_change": "restores_en_meaning"
+  },
+  {
+   "key": "previousRestoreText",
+   "class": "style",
+   "severity": "low",
+   "category": "meaning",
+   "current": "Twój bieżący stan (wpisy: $CURRENT$) i poprzedni stan sejfu z $WHEN$ (wpisy: $COUNT$) zostaną zamienione. Nic nie zostanie utracone: Twój bieżący stan zostanie potem zachowany jako poprzedni stan sejfu.",
+   "proposed": "Twój bieżący stan (wpisy: $CURRENT$) i poprzedni stan sejfu z $WHEN$ (wpisy: $COUNT$) zostaną zamienione miejscami. Nic nie zostanie utracone: Twój bieżący stan zostanie potem zachowany jako poprzedni stan sejfu.",
+   "rationale": "„zostaną zamienione” może być odczytane jako „zastąpione”; „zamienione miejscami” jednoznacznie oddaje „exchanged”.",
+   "confidence": "medium",
+   "meaning_change": "clarifies"
+  },
+  {
+   "key": "previousAgeNote",
+   "class": "probable",
+   "severity": "low",
+   "category": "style",
+   "current": "Uwaga: Twój poprzedni stan sejfu ma ponad 30 dni. Nadal możesz go przywrócić lub usunąć, jeśli nie jest już potrzebny.",
+   "proposed": "Uwaga: Twój poprzedni stan sejfu ma ponad 30 dni. Nadal możesz go przywrócić albo usunąć, jeśli nie jest już potrzebny.",
+   "rationale": "Warunek „jeśli nie jest już potrzebny” dotyczy tylko usunięcia; „albo” zamiast „lub” rozdziela obie opcje (ta sama niejednoznaczność w EN).",
+   "confidence": "low",
+   "meaning_change": "clarifies"
+  },
+  {
+   "key": "replaceChecking",
+   "class": "defect",
+   "severity": "low",
+   "category": "typography",
+   "current": "Sprawdzanie kopii zapasowej …",
+   "proposed": "Sprawdzanie kopii zapasowej…",
+   "rationale": "W polskiej typografii wielokropek nie jest poprzedzony spacją; inne komunikaty postępu („Importowanie…”) piszą go bez spacji.",
+   "confidence": "high",
+   "meaning_change": "none"
+  },
+  {
+   "key": "replacing",
+   "class": "defect",
+   "severity": "low",
+   "category": "typography",
+   "current": "Przetwarzanie …",
+   "proposed": "Przetwarzanie…",
+   "rationale": "Spacja przed wielokropkiem, niespójnie z innymi komunikatami postępu.",
+   "confidence": "high",
+   "meaning_change": "none"
+  },
+  {
+   "key": "setupButton",
+   "class": "style",
+   "severity": "low",
+   "category": "style",
+   "current": "Konfiguruj",
+   "proposed": "Skonfiguruj",
+   "rationale": "Przycisk jednorazowej czynności; forma dokonana jak w „Utwórz hasło główne”.",
+   "confidence": "low",
+   "meaning_change": "none"
+  },
+  {
+   "key": "extDescription",
+   "class": "style",
+   "severity": "low",
+   "category": "style",
+   "current": "Kompaktowe kody TOTP offline: jeden wiersz na konto, kliknięcie kopiuje.",
+   "proposed": "Kompaktowe kody TOTP offline: jeden wiersz na konto, kliknij, aby skopiować.",
+   "rationale": "„kliknięcie kopiuje” brzmi nienaturalnie w opisie sklepu.",
+   "confidence": "medium",
+   "meaning_change": "none"
+  },
+  {
+   "key": "previewName2",
+   "class": "style",
+   "severity": "low",
+   "category": "style",
+   "current": "Demo Chmura 02",
+   "proposed": "Chmura demo 02",
+   "rationale": "„Demo Chmura” ma angielski szyk; spójnie z „Poczta demo 01”.",
+   "confidence": "medium",
+   "meaning_change": "none"
+  },
+  {
+   "key": "previewName3",
+   "class": "style",
+   "severity": "low",
+   "category": "meaning",
+   "current": "Hosting zastępczy z długą nazwą 03",
+   "proposed": "Przykładowy hosting z długą nazwą 03",
+   "rationale": "„zastępczy” znaczy „substitute”, a nie „przykładowy/placeholder”.",
+   "confidence": "medium",
+   "meaning_change": "restores_en_meaning"
+  }
+ ],
+ "terminology": {
+  "vault": "sejf",
+  "master password": "hasło główne",
+  "export password": "hasło eksportu",
+  "backup": "(zaszyfrowana) kopia zapasowa",
+  "previous state": "poprzedni stan sejfu",
+  "entry": "wpis 2FA",
+  "secret": "klucz tajny",
+  "popup": "okno podręczne",
+  "screen capture": "wycinek ekranu / przechwytywanie (mixed)",
+  "camera": "kamera (live) / aparat (camera app)",
+  "lock": "blokada / automatyczna blokada / blokada przy bezczynności"
+ },
+ "overall": "Polish translation is complete, grammatical and faithful; no warning about master password loss, unencrypted export, vault replacement or the single kept copy is weakened, and placeholders are used with correct case (counts consistently moved into “(liczba: N)” to avoid plural agreement). Two medium findings mirror the EN label-reference defects in recovery instructions (vaultDamaged, changePreviousText). The rest are low: state vs. action wording for “Zablokowano”, aspect of checkbox labels, ellipsis spacing, a few calques and the “wycinek ekranu” vs “przechwytywanie” terminology split. Typography („…” quotes, decimal comma, en dashes) is correct."
+}

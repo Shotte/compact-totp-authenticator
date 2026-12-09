@@ -1,0 +1,182 @@
+{
+ "pass": "A",
+ "locale": "es",
+ "reviewed": 334,
+ "security_reviewed": 196,
+ "label": "AI-assisted linguistic QA, not native-speaker certification",
+ "findings": [
+  {
+   "key": "exportEncrypted",
+   "class": "probable",
+   "severity": "medium",
+   "category": "terminology",
+   "current": "Copia CTA cifrada (recomendada)",
+   "proposed": "Copia de seguridad CTA cifrada (recomendada)",
+   "rationale": "ES uses 'copia cifrada' both for the encrypted backup file and for the kept previous vault state (replaceKeepsCopy, restoreExportNote, replaceDialogText). Using the full 'copia de seguridad' for the backup keeps the two concepts apart in the restore flow.",
+   "confidence": "medium",
+   "meaning_change": "clarifies"
+  },
+  {
+   "key": "replaceCheck",
+   "class": "probable",
+   "severity": "low",
+   "category": "terminology",
+   "current": "Comprobar copia",
+   "proposed": "Comprobar copia de seguridad",
+   "rationale": "Bare 'copia' is ambiguous next to 'copia cifrada' (kept previous state); the following preview texts already say 'copia de seguridad'.",
+   "confidence": "medium",
+   "meaning_change": "clarifies"
+  },
+  {
+   "key": "replaceChecking",
+   "class": "probable",
+   "severity": "low",
+   "category": "terminology",
+   "current": "Comprobando la copia …",
+   "proposed": "Comprobando la copia de seguridad…",
+   "rationale": "Same 'copia' ambiguity; also Spanish typography puts no space before the ellipsis.",
+   "confidence": "medium",
+   "meaning_change": "clarifies"
+  },
+  {
+   "key": "exportFile",
+   "class": "probable",
+   "severity": "low",
+   "category": "terminology",
+   "current": "Archivo de copia",
+   "proposed": "Archivo de copia de seguridad",
+   "rationale": "Same 'copia' ambiguity on the file picker of the restore section.",
+   "confidence": "medium",
+   "meaning_change": "clarifies"
+  },
+  {
+   "key": "exportTitle",
+   "class": "style",
+   "severity": "low",
+   "category": "terminology",
+   "current": "Exportación y copia",
+   "proposed": "Exportación y copia de seguridad",
+   "rationale": "'copia' alone means 'copy'; the section is about backups.",
+   "confidence": "medium",
+   "meaning_change": "clarifies"
+  },
+  {
+   "key": "scanCapImage",
+   "class": "probable",
+   "severity": "medium",
+   "category": "terminology",
+   "current": "Imagen o captura",
+   "proposed": "Archivo de imagen o captura guardada",
+   "rationale": "In 'Available methods' the screen-capture method is 'Captura de pantalla' and this image-file method is 'Imagen o captura'; the rows look alike. This one must clearly mean a saved image file.",
+   "confidence": "medium",
+   "meaning_change": "clarifies"
+  },
+  {
+   "key": "scanMethodScreen",
+   "class": "probable",
+   "severity": "low",
+   "category": "terminology",
+   "current": "Captura de pantalla",
+   "proposed": "Captura de la pestaña",
+   "rationale": "'Captura de pantalla' normally means a saved screenshot (used that way in qrIntro); the method captures the visible part of the current tab. A distinct term avoids confusion and does not suggest full-screen capture.",
+   "confidence": "medium",
+   "meaning_change": "clarifies"
+  },
+  {
+   "key": "scanCapScreen",
+   "class": "probable",
+   "severity": "low",
+   "category": "terminology",
+   "current": "Captura de pantalla",
+   "proposed": "Captura de la pestaña",
+   "rationale": "Same collision as scanMethodScreen; keep both labels identical.",
+   "confidence": "medium",
+   "meaning_change": "clarifies"
+  },
+  {
+   "key": "reason_period",
+   "class": "style",
+   "severity": "low",
+   "category": "grammar",
+   "current": "el intervalo debe ser de 10–300 segundos",
+   "proposed": "el intervalo debe ser de 10 a 300 segundos",
+   "rationale": "In Spanish 'de … a …' is the correct range construction; 'de 10–300' mixes preposition and dash.",
+   "confidence": "high",
+   "meaning_change": "none"
+  },
+  {
+   "key": "replacing",
+   "class": "defect",
+   "severity": "low",
+   "category": "typography",
+   "current": "Procesando …",
+   "proposed": "Procesando…",
+   "rationale": "Spanish typography: no space before the ellipsis (other ES strings already follow this).",
+   "confidence": "high",
+   "meaning_change": "none"
+  },
+  {
+   "key": "rowAuto",
+   "class": "style",
+   "severity": "low",
+   "category": "style",
+   "current": "Automática, según la letra",
+   "proposed": "Automática, según el tamaño de letra",
+   "rationale": "'según la letra' reads as 'according to the letter'; the source means matching the font size.",
+   "confidence": "medium",
+   "meaning_change": "restores_en_meaning"
+  },
+  {
+   "key": "reason_kind",
+   "class": "style",
+   "severity": "low",
+   "category": "terminology",
+   "current": "tipo de exportación desconocido",
+   "proposed": "formato de exportación desconocido",
+   "rationale": "The export choice is labelled 'Formato' (exportKind); 'tipo' breaks that link.",
+   "confidence": "medium",
+   "meaning_change": "none"
+  },
+  {
+   "key": "scanCaptureHint",
+   "class": "style",
+   "severity": "low",
+   "category": "terminology",
+   "current": "Dibuje un rectángulo alrededor de todo el código QR, con algo de margen. Escape cancela.",
+   "proposed": "Dibuje un rectángulo alrededor de todo el código QR, con algo de margen. Pulse Esc para cancelar.",
+   "rationale": "Spanish keyboards label the key 'Esc'; 'Escape cancela' is terse and literal.",
+   "confidence": "medium",
+   "meaning_change": "none"
+  },
+  {
+   "key": "scanCapBlocked",
+   "class": "style",
+   "severity": "low",
+   "category": "style",
+   "current": "bloqueado por este navegador para extensiones (use la foto de la app de cámara)",
+   "proposed": "bloqueado por este navegador para extensiones (haga una foto con la app de cámara)",
+   "rationale": "'use la foto de la app de cámara' is awkward; consistent with scanCameraBlocked.",
+   "confidence": "medium",
+   "meaning_change": "none"
+  }
+ ],
+ "terminology": {
+  "master password": "contraseña maestra",
+  "export password": "contraseña de exportación",
+  "vault": "bóveda",
+  "backup (encrypted export file)": "copia de seguridad / copia (mixed)",
+  "kept previous vault state": "estado anterior de la bóveda / copia cifrada",
+  "2FA entry": "entrada 2FA",
+  "secret key": "clave secreta",
+  "lock / unlock": "bloquear / desbloquear",
+  "auto-lock / idle lock": "bloqueo automático / bloqueo por inactividad",
+  "screen capture (method)": "captura de pantalla (collides with screenshot 'captura')",
+  "screenshot": "captura de pantalla / captura",
+  "settings": "ajustes",
+  "import / export": "importar, importación / exportar, exportación",
+  "popup": "popup",
+  "duplicate": "duplicada",
+  "skipped": "omitida"
+ },
+ "overall": "Spanish is accurate and consistently formal (usted) across all 334 keys; placeholders are intact and grammatically integrated, and all security, data-loss and no-recovery warnings are preserved without weakening; master and export passwords are clearly distinct. The main risk is terminology: 'copia' / 'copia cifrada' is used both for the encrypted backup file and for the kept previous vault state, which can blur two different things in the restore flow; using 'copia de seguridad' consistently for the backup removes this. 'Captura de pantalla' also collides with saved screenshots in the scanner method list. Remaining items are minor typography and style. Suitable for release after the terminology fixes, subject to native-speaker confirmation."
+}

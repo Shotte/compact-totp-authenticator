@@ -4,6 +4,24 @@
 These are owner-observed results, not CI output. No screenshots, logs or timestamps were provided
 or are claimed. The checklist is [RC-1.1.0-ABNAHME.md](../../acceptance/RC-1.1.0-ABNAHME.md).
 
+> **Evidence correction (owner clarification, 2026-12-09): what "PASS" means for the language
+> checks C and D.**
+> - **Verified by the owner:**
+>   - language selection and switching;
+>   - localized strings displayed;
+>   - complete and readable rendering, with no clipping or overlap;
+>   - usable controls;
+>   - the functional behaviour tested.
+> - **NOT human-verified:**
+>   - semantic accuracy of the fr, es, it, pt-BR, nl and pl translations;
+>   - naturalness and idiomatic wording;
+>   - comprehensibility for native speakers;
+>   - adequacy of foreign-language data-loss and security warnings.
+>
+> The original forms combined both under one PASS. These PASS results are **not** linguistic
+> approval. Linguistic quality has only AI-assisted evidence: `docs/evidence/1.1-rc3/l10n-review/`
+> and `L10N-QUALITY-GATE.md`.
+
 ## Candidate
 
 | Item | Value | Verified 2026-12-09 |
@@ -45,7 +63,7 @@ Firefox B-1…B-8 PASS, Chrome B-1…B-8 PASS, Edge B-1…B-8 PASS. The owner co
 Observations: Escape returns to the CTA account list in all three browsers (UX-02). Repeated scans
 open further settings tabs (UX-01).
 
-### C: language selection (9/9 PASS)
+### C: language selection (9/9 PASS: visual and functional only, see the correction at the top)
 
 | Case | Browser | Check | Result |
 |---|---|---|---|
@@ -105,7 +123,7 @@ opened and recognized a test QR code (A2-KAMERA-01, closed as expected behaviour
 The separate Android-Test 1.0.0.5 had already been uninstalled by the owner. It is not part of any
 further cleanup.
 
-### D: Android language, maximum font size (4/4 PASS)
+### D: Android language, maximum font size (4/4 PASS: visual and functional only)
 
 D-1 Portuguese (Brazil) settings and popup; D-2 Portuguese QR method selection; D-3 Italian
 settings, popup and QR method selection; D-4 automatic language back to German. All PASS.
@@ -118,10 +136,10 @@ settings, popup and QR method selection; D-4 automatic language back to German. 
 - **Desktop:** Windows only, with the browser versions installed on 2026-12-09. macOS and Linux
   desktop are covered by CI only (Firefox), not by manual acceptance.
 - **Languages:**
-  - Manual checks covered pt-BR, it and pl in Chrome, fr in Firefox, Chrome and Edge, and pt-BR
-    and it on Android.
-  - es and nl had no manual UI check.
-  - None of this is a linguistic review (G-L10N stays open).
+  - Manual **visual and functional** checks covered pt-BR, it and pl in Chrome, fr in Firefox,
+    Chrome and Edge, and pt-BR and it on Android. es and nl were added in the RC4 retest
+    (`docs/evidence/1.1-rc4/RC4.md` §9).
+  - None of this is a linguistic review. Native-speaker review: not performed.
 - **Edge:** only C-6 and C-7 for language, plus B.
 
 ## Not tested

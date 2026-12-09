@@ -1,0 +1,149 @@
+{
+ "pass": "A",
+ "locale": "fr",
+ "reviewed": 334,
+ "security_reviewed": 196,
+ "label": "AI-assisted linguistic QA, not native-speaker certification",
+ "findings": [
+  {
+   "key": "scanCapImage",
+   "class": "probable",
+   "severity": "medium",
+   "category": "terminology",
+   "current": "Image ou capture d'écran",
+   "proposed": "Fichier image ou capture d'écran enregistrée",
+   "rationale": "In the 'Available methods' list the screen-capture method (scanCapScreen) and this image-file method are both rendered with 'capture d'écran', so two rows look alike; this one must clearly mean a saved image file.",
+   "confidence": "medium",
+   "meaning_change": "clarifies"
+  },
+  {
+   "key": "scanMethodScreen",
+   "class": "probable",
+   "severity": "low",
+   "category": "terminology",
+   "current": "Capture d'écran",
+   "proposed": "Capture de l'onglet",
+   "rationale": "'Capture d'écran' is the usual French word for a saved screenshot (used that way in qrIntro/scanUseImageSub); the method captures the visible part of the current tab. A distinct term avoids confusion with the image-file option and does not suggest full-screen capture.",
+   "confidence": "medium",
+   "meaning_change": "clarifies"
+  },
+  {
+   "key": "scanCapScreen",
+   "class": "probable",
+   "severity": "low",
+   "category": "terminology",
+   "current": "Capture d'écran",
+   "proposed": "Capture de l'onglet",
+   "rationale": "Same collision as scanMethodScreen; keep both labels identical.",
+   "confidence": "medium",
+   "meaning_change": "clarifies"
+  },
+  {
+   "key": "idleLockNote",
+   "class": "probable",
+   "severity": "low",
+   "category": "security",
+   "current": "Utilise la détection d'inactivité du système du navigateur et nécessite l'autorisation facultative « idle ». La détection d'un écran verrouillé seul dépend du navigateur et du système ; le délai de verrouillage automatique ci-dessus s'applique toujours.",
+   "proposed": "Utilise la détection d'inactivité du système du navigateur et nécessite l'autorisation facultative « idle ». La détection du simple verrouillage de l'écran dépend du navigateur et du système ; le délai de verrouillage automatique ci-dessus s'applique toujours.",
+   "rationale": "'d'un écran verrouillé seul' is awkward and ambiguous; 'du simple verrouillage de l'écran' states clearly that merely locking the screen may not be detected.",
+   "confidence": "medium",
+   "meaning_change": "clarifies"
+  },
+  {
+   "key": "scanCaptureHint",
+   "class": "defect",
+   "severity": "low",
+   "category": "terminology",
+   "current": "Tracez un rectangle autour de tout le code QR, avec une petite marge. Escape pour annuler.",
+   "proposed": "Tracez un rectangle autour de tout le code QR, avec une petite marge. Échap pour annuler.",
+   "rationale": "The key is labelled 'Échap' on French keyboards and in French UIs, not 'Escape'.",
+   "confidence": "high",
+   "meaning_change": "none"
+  },
+  {
+   "key": "unlocking",
+   "class": "style",
+   "severity": "low",
+   "category": "style",
+   "current": "Vérification…",
+   "proposed": "Vérification du mot de passe…",
+   "rationale": "The source names what is checked; bare 'Vérification…' is vaguer, and the same word is used for backup checking elsewhere.",
+   "confidence": "medium",
+   "meaning_change": "restores_en_meaning"
+  },
+  {
+   "key": "exportFile",
+   "class": "style",
+   "severity": "low",
+   "category": "terminology",
+   "current": "Sauvegarde",
+   "proposed": "Fichier de sauvegarde",
+   "rationale": "This labels the file picker; 'Sauvegarde' alone can read as the action 'Save/Backup'.",
+   "confidence": "medium",
+   "meaning_change": "clarifies"
+  },
+  {
+   "key": "previousText",
+   "class": "style",
+   "severity": "low",
+   "category": "style",
+   "current": "État précédent du coffre du $WHEN$ avec $COUNT$ entrées 2FA – conservé chiffré, ouvert avec votre mot de passe principal.",
+   "proposed": "État précédent du coffre du $WHEN$ avec $COUNT$ entrées 2FA – conservé chiffré, déverrouillable avec votre mot de passe principal.",
+   "rationale": "'ouvert avec' can be read as 'currently opened'; 'déverrouillable avec' matches the meaning (can be opened with) and the DE reference.",
+   "confidence": "medium",
+   "meaning_change": "clarifies"
+  },
+  {
+   "key": "languageNote",
+   "class": "probable",
+   "severity": "low",
+   "category": "meaning",
+   "current": "Le mode automatique suit la langue du navigateur et utilise l'anglais par défaut. Le nom de l'extension dans les menus du navigateur suit toujours la langue du navigateur.",
+   "proposed": "Le mode automatique suit la langue du navigateur, ou l'anglais si celle-ci n'est pas disponible. Le nom de l'extension dans les menus du navigateur suit toujours la langue du navigateur.",
+   "rationale": "'utilise l'anglais par défaut' can be read as 'English is the default'; the source means English is the fallback when the browser language is not available.",
+   "confidence": "medium",
+   "meaning_change": "restores_en_meaning"
+  },
+  {
+   "key": "statusNew",
+   "class": "style",
+   "severity": "low",
+   "category": "grammar",
+   "current": "Nouveau",
+   "proposed": "Nouvelle",
+   "rationale": "Status of an 'entrée' (feminine); importCounts already uses 'nouvelles'.",
+   "confidence": "medium",
+   "meaning_change": "none"
+  },
+  {
+   "key": "scanCapBlocked",
+   "class": "style",
+   "severity": "low",
+   "category": "style",
+   "current": "bloqué par ce navigateur pour les extensions (utilisez une photo de l'appareil photo)",
+   "proposed": "bloqué par ce navigateur pour les extensions (prenez une photo avec l'appareil photo)",
+   "rationale": "'utilisez une photo de l'appareil photo' is awkward; the instruction is to take a photo with the camera app, consistent with scanCameraBlocked.",
+   "confidence": "medium",
+   "meaning_change": "none"
+  }
+ ],
+ "terminology": {
+  "master password": "mot de passe principal",
+  "export password": "mot de passe d'export",
+  "vault": "coffre",
+  "backup (encrypted export file)": "sauvegarde",
+  "kept previous vault state": "état précédent du coffre / copie chiffrée",
+  "2FA entry": "entrée 2FA",
+  "secret key": "clé secrète",
+  "lock / unlock": "verrouiller / déverrouiller",
+  "auto-lock / idle lock": "verrouillage automatique / verrouillage en cas d'inactivité",
+  "screen capture (method)": "capture d'écran (collides with screenshot)",
+  "screenshot": "capture d'écran",
+  "settings": "paramètres",
+  "import / export": "importer, importation / exporter, export",
+  "popup": "fenêtre popup",
+  "duplicate": "doublon",
+  "skipped": "ignoré"
+ },
+ "overall": "French is accurate, natural and consistently formal (vous) across all 334 keys. All security and data-loss warnings (unrecoverable master password, separate export password, unencrypted export, exactly one kept previous vault state, irreversible deletion, idle-lock limits, screen capture not recording) keep their full force, master vs export password are never confused, and no placeholder or meaning defects were found. Systemic typography note (not listed per key): all 75 spaces before : ; ? ! and » are ordinary spaces, not (narrow) no-break spaces, so lines can wrap before the punctuation; a global replace with U+202F/U+00A0 is advisable. Other issues are low-impact: 'capture d'écran' is used both for the tab-capture method and for saved screenshots, the idle-lock note wording is awkward, and the Escape key name. Suitable for release linguistically, subject to native-speaker confirmation."
+}
