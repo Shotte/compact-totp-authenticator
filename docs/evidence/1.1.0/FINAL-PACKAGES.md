@@ -113,6 +113,19 @@ in `docs/store/CHROMIUM-LISTING.md` A-2…A-5 and screenshots.
 - **SHA-256 `b74ab3a470de73b31cd941e1ed30b4ad595b207f7a8d0c7278d2e3b868c6f778`**, equal to the
   AMO file hash.
 
+**Owner confirmation (Developer Hub screenshot, 2026-12-09):** version 1.1.0 **Approved**, validation 0 errors and 0 warnings, listing **Visible**.
+
+**Availability, checked separately (public API with `?app=`):**
+- `firefox`: current 1.1.0, file public, min 140.0;
+- `android`: current 1.1.0, file public, min 142.0.
+
+Both listing pages (`/firefox/addon/…`, `/android/addon/…`) return HTTP 200. A second download gives the same SHA-256. The signed manifest has:
+- permissions `storage`, `alarms`, `activeTab`, optional `idle`;
+- no host permissions and no `update_url`;
+- `data_collection_permissions` none.
+
+GitHub release information (not published): [GITHUB-RELEASE-DRAFT.md](GITHUB-RELEASE-DRAFT.md).
+
 **Listing items the API shows as not yet updated (owner, Developer Hub):**
 
 | Item | Public state | Needed |
