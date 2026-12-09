@@ -5,6 +5,11 @@
   `src/_locales/en/messages.json` (333 keys including the four R1.9 keys).
 - They are **not** professionally or natively verified.
 - de and en are unchanged apart from the four new R1.9 keys.
+- **Update 2026-12-09 (RC3):**
+  - The technical audit was re-run: 334 keys, 0 errors in every locale.
+  - The owner's manual UI checks covered fr, pt-BR, it and pl.
+  - The native-speaker review package is in [../1.1-rc3/l10n-review/](../1.1-rc3/l10n-review/).
+  - Status by locale: `docs/RELEASE-DECISION-1.1.0.md` §4.
 
 ## Automated checks (PASS)
 

@@ -1,0 +1,335 @@
+key	security_relevant	used_in	en (source meaning)	de (approved reference)	nl (to review)	reviewer_verdict	reviewer_suggestion
+extName		manifest.json	Compact TOTP Authenticator	Compact TOTP Authenticator	Compact TOTP Authenticator		
+extDescription		manifest.json	Compact, offline TOTP codes: one row per account, click to copy.	Kompakte Offline-TOTP-Codes: eine Zeile pro Konto, Klick kopiert.	Compacte offline TOTP-codes: één regel per account, klik om te kopiëren.		
+lockedTitle	yes	options/options.html, popup/popup.html	Locked	Gesperrt	Vergrendeld		
+secondsLeft		popup/popup.html	Seconds until the next 30-second code	Sekunden bis zum nächsten 30-Sekunden-Code	Seconden tot de volgende 30-secondencode		
+lock	yes	lib/ui.js, options/options.html, options/options.js, popup/popup.html, popup/popup.js	Lock	Sperren	Vergrendelen		
+settings		lib/settings.js, options/options.js, popup/popup.html, popup/popup.js	Settings	Einstellungen	Instellingen		
+noAccounts		options/options.js, popup/popup.js	No 2FA entries	Keine 2FA-Einträge	Geen 2FA-items		
+copyCode		popup/popup.js	Copy code for $NAME$	Code für $NAME$ kopieren	Code voor $NAME$ kopiëren		
+copied		popup/popup.js	Code copied	Code kopiert	Code gekopieerd		
+copyFailed		popup/popup.js	Copying failed	Kopieren fehlgeschlagen	Kopiëren mislukt		
+optionsTitle		options/options.html	Compact TOTP Authenticator – Settings	Compact TOTP Authenticator – Einstellungen	Compact TOTP Authenticator – Instellingen		
+accounts		lib/export.js, options/options.html, options/options.js	2FA entries	2FA-Einträge	2FA-items		
+colName		options/options.html	Name	Name	Naam		
+colSite		options/options.html	Website	Website	Website		
+colType		options/options.html	Type	Typ	Type		
+colActions		options/options.html	Actions	Aktionen	Acties		
+colStatus		options/options.html	Status	Status	Status		
+moveUp		options/options.js	Up	Hoch	Omhoog		
+moveDown		options/options.js	Down	Runter	Omlaag		
+edit		options/options.js	Edit	Bearbeiten	Bewerken		
+delete	yes	options/options.js	Delete	Löschen	Verwijderen		
+confirmDelete	yes	options/options.js	Delete "$NAME$"?	„$NAME$“ löschen?	“$NAME$” verwijderen?		
+deleted	yes	options/options.js	Deleted	Gelöscht	Verwijderd		
+saved		options/options.js	Saved	Gespeichert	Opgeslagen		
+addAccount		options/options.html, options/options.js, options/qr-import.js	Add 2FA entry	2FA-Eintrag hinzufügen	2FA-item toevoegen		
+editAccount		options/options.js	Edit 2FA entry	2FA-Eintrag bearbeiten	2FA-item bewerken		
+fieldName		options/options.html	Name	Name	Naam		
+fieldSecret	yes	options/options.html	Secret key	Geheimer Schlüssel	Geheime sleutel		
+fieldSecretKeep	yes	options/options.html	Leave empty to keep the current key.	Leer lassen, um den bisherigen Schlüssel zu behalten.	Laat leeg om de huidige sleutel te behouden.		
+fieldUrl		options/options.html	Website (optional)	Website (optional)	Website (optioneel)		
+fieldUrlHint		options/options.html	Used to highlight matching accounts when visiting this website.	Wird verwendet, um passende Konten hervorzuheben, wenn du diese Website besuchst.	Wordt gebruikt om overeenkomende accounts te markeren wanneer je deze website bezoekt.		
+advanced		options/options.html	Advanced	Erweitert	Geavanceerd		
+fieldAlgorithm		options/options.html	Algorithm	Algorithmus	Algoritme		
+fieldDigits		options/options.html	Digits	Stellen	Cijfers		
+fieldPeriod		options/options.html	Period (seconds)	Intervall (Sekunden)	Interval (seconden)		
+save		options/options.html	Save	Speichern	Opslaan		
+cancel		options/options.html, options/qr-import.js, popup/popup.js	Cancel	Abbrechen	Annuleren		
+sortOrder		options/options.html	Sort order	Sortierung	Sortering		
+sortManual		options/options.html	Manual	Manuell	Handmatig		
+sortAlpha		options/options.html	A–Z	A–Z	A–Z		
+sortRevalpha		options/options.html	Z–A	Z–A	Z–A		
+themeDark		options/options.html	Dark	Dunkel	Donker		
+themeLight		options/options.html	Light	Hell	Licht		
+colorFg		options/options.html	Text color	Textfarbe	Tekstkleur		
+colorBg		options/options.html	Background color	Hintergrundfarbe	Achtergrondkleur		
+autoLock	yes	options/options.html	Auto-lock after (minutes)	Automatisch sperren nach (Minuten)	Automatisch vergrendelen na (minuten)		
+idleLock	yes	options/options.html, options/options.js	Also lock when the computer is idle	Auch sperren, wenn der Computer nicht benutzt wird	Ook vergrendelen als de computer inactief is		
+idleLockMinutes	yes	options/options.html	Idle time before locking (minutes)	Leerlaufzeit bis zur Sperre (Minuten)	Inactieve tijd tot vergrendeling (minuten)		
+idleLockNote	yes	options/options.html	Uses the browser's system idle detection and needs the optional “idle” permission. Whether a locked screen alone is detected depends on the browser and system; the auto-lock time above always applies.	Nutzt die Leerlauferkennung des Browsers und braucht die optionale Berechtigung „idle“. Ob ein gesperrter Bildschirm allein erkannt wird, hängt von Browser und System ab; die automatische Sperrzeit oben gilt immer.	Gebruikt de inactiviteitsdetectie van de browser en vereist de optionele toestemming “idle”. Of een vergrendeld scherm alleen wordt herkend, hangt af van de browser en het systeem; de tijd voor automatisch vergrendelen hierboven geldt altijd.		
+idlePermissionDenied	yes	options/options.js	Permission not granted; the idle lock stays off.	Berechtigung nicht erteilt; die Leerlaufsperre bleibt aus.	Toestemming niet verleend; vergrendelen bij inactiviteit blijft uit.		
+importTitle	yes	options/options.html	Import: add entries (original extension totp.json or CTA unencrypted export)	Import: Einträge hinzufügen (totp.json der Originalerweiterung oder unverschlüsselter CTA-Export)	Importeren: items toevoegen (totp.json van de oorspronkelijke extensie of onversleutelde CTA-export)		
+importPreviewNote	yes	options/options.html	Choose a file to see a preview. Nothing is saved until you confirm with your master password. Existing 2FA entries are never changed; duplicates are skipped; entries with the same name are kept.	Datei wählen, um eine Vorschau zu sehen. Gespeichert wird erst nach Bestätigung mit deinem Master-Passwort. Vorhandene 2FA-Einträge werden nie geändert; Duplikate werden übersprungen; Einträge mit gleichem Namen bleiben erhalten.	Kies een bestand om een voorbeeld te zien. Er wordt pas iets opgeslagen nadat je bevestigt met je hoofdwachtwoord. Bestaande 2FA-items worden nooit gewijzigd; duplicaten worden overgeslagen; items met dezelfde naam blijven behouden.		
+importApply		options/options.html, options/options.js	Import	Importieren	Importeren		
+importCounts		options/options.js	$NEW$ new, $DUP$ duplicates, $CONFLICT$ name conflicts, $NONAME$ without a name, $INVALID$ invalid	$NEW$ neu, $DUP$ Duplikate, $CONFLICT$ Namenskonflikte, $NONAME$ ohne Namen, $INVALID$ ungültig	$NEW$ nieuw, $DUP$ duplicaten, $CONFLICT$ naamconflicten, $NONAME$ zonder naam, $INVALID$ ongeldig		
+statusNew		options/options.js	New	Neu	Nieuw		
+statusDuplicate		options/options.js	Duplicate (skipped)	Duplikat (wird übersprungen)	Duplicaat (overgeslagen)		
+statusNameConflict		options/options.js	Name exists with a different key	Name mit anderem Schlüssel vorhanden	Naam bestaat met andere sleutel		
+statusInvalid		options/options.js	Invalid	Ungültig	Ongeldig		
+warnShort		options/options.js	short key	kurzer Schlüssel	korte sleutel		
+errLocked	yes	lib/ui.js, options/options.js	Locked. Please unlock.	Gesperrt. Bitte entsperren.	Vergrendeld. Ontgrendel eerst.		
+errConflict		lib/ui.js	The data changed in the meantime; the list was reloaded. Please try again.	Die Daten wurden zwischenzeitlich geändert; die Liste wurde neu geladen. Bitte erneut versuchen.	De gegevens zijn intussen gewijzigd; de lijst is opnieuw geladen. Probeer het opnieuw.		
+errInvalid		lib/ui.js	Invalid input: $REASON$	Ungültige Eingabe: $REASON$	Ongeldige invoer: $REASON$		
+errMalformed		lib/ui.js, options/options.js	The file is not valid or not supported.	Die Datei ist ungültig oder wird nicht unterstützt.	Het bestand is ongeldig of wordt niet ondersteund.		
+errUnknown		lib/ui.js	It is unknown whether the change was saved. The current list was reloaded; please check it before trying again.	Es ist unbekannt, ob die Änderung gespeichert wurde. Die aktuelle Liste wurde neu geladen; bitte vor einem erneuten Versuch prüfen.	Het is onbekend of de wijziging is opgeslagen. De huidige lijst is opnieuw geladen; controleer deze voordat je het opnieuw probeert.		
+savedLocked	yes	options/options.js	The change was saved. The session was locked meanwhile; please unlock again.	Die Änderung wurde gespeichert. Die Sitzung wurde inzwischen gesperrt; bitte erneut entsperren.	De wijziging is opgeslagen. De sessie is intussen vergrendeld; ontgrendel opnieuw.		
+errInternal		lib/ui.js	Unexpected error.	Unerwarteter Fehler.	Onverwachte fout.		
+reason_name		(key built at runtime, e.g. reason_*/status*)	name missing or too long	Name fehlt oder ist zu lang	naam ontbreekt of is te lang		
+reason_url		(key built at runtime, e.g. reason_*/status*)	website too long	Website zu lang	website te lang		
+reason_secret_format	yes	(key built at runtime, e.g. reason_*/status*)	secret key is not valid Base32	geheimer Schlüssel ist kein gültiges Base32	geheime sleutel is geen geldige Base32		
+reason_algorithm		(key built at runtime, e.g. reason_*/status*)	unsupported algorithm	nicht unterstützter Algorithmus	niet-ondersteund algoritme		
+reason_digits		(key built at runtime, e.g. reason_*/status*)	digits must be 6, 7 or 8	Stellen müssen 6, 7 oder 8 sein	cijfers moeten 6, 7 of 8 zijn		
+reason_period		(key built at runtime, e.g. reason_*/status*)	period must be 10–300 seconds	Intervall muss 10–300 Sekunden sein	interval moet 10–300 seconden zijn		
+reason_unknown_account		(key built at runtime, e.g. reason_*/status*)	2FA entry no longer exists	2FA-Eintrag existiert nicht mehr	2FA-item bestaat niet meer		
+appearance		options/options.html, options/options.js	Appearance	Darstellung	Weergave		
+previewLabel		options/options.html	Preview	Vorschau	Voorbeeld		
+colorScheme		options/options.html	Color scheme	Farbschema	Kleurenschema		
+themeAuto		options/options.html	Automatic	Automatisch	Automatisch		
+customColors		lib/settings.js, options/options.html	Use custom colors	Eigene Farben verwenden	Eigen kleuren gebruiken		
+fontSize		lib/settings.js, options/options.html	Font size	Schriftgröße	Lettergrootte		
+rowHeight		lib/settings.js, options/options.html	Row height	Zeilenhöhe	Regelhoogte		
+rowAuto		options/options.html	Automatic, matching the font size	Automatisch passend zur Schrift	Automatisch, passend bij lettergrootte		
+row22		options/options.html	Extra compact – 22 px	Extra kompakt – 22 px	Extra compact – 22 px		
+row25		options/options.html	Classic – 25 px	Klassisch – 25 px	Klassiek – 25 px		
+row30		options/options.html	Comfortable – 30 px	Komfortabel – 30 px	Ruim – 30 px		
+rowRaised		options/options.js	At this font size rows use $PX$ px so that no text is cut off.	Bei dieser Schriftgröße werden Zeilen $PX$ px hoch, damit kein Text abgeschnitten wird.	Bij deze lettergrootte worden regels $PX$ px hoog, zodat er geen tekst wordt afgesneden.		
+rowEffective		options/options.js	$PX$ px	$PX$ px	$PX$ px		
+rowEffectiveNote		options/options.js	Effective row height in the popup: $PX$ px.	Tatsächliche Zeilenhöhe im Popup: $PX$ px.	Werkelijke regelhoogte in de pop-up: $PX$ px.		
+resetAppearance		options/options.html, options/options.js	Reset appearance to defaults	Darstellung auf Standard zurücksetzen	Weergave herstellen naar standaard		
+behavior		options/options.html	Behavior	Verhalten	Gedrag		
+passwordLabel	yes	options/options.html, popup/popup.html	Master password	Master-Passwort	Hoofdwachtwoord		
+unlockButton	yes	options/options.html, popup/popup.html	Unlock	Entsperren	Ontgrendelen		
+unlocking	yes	options/options.js, popup/popup.js	Checking password…	Passwort wird geprüft…	Wachtwoord controleren…		
+unlockFailed	yes	options/options.js, popup/popup.js	Unlock failed. Please check the password.	Entsperren fehlgeschlagen. Bitte das Passwort prüfen.	Ontgrendelen mislukt. Controleer het wachtwoord.		
+notInitialized	yes	popup/popup.js	Not set up yet. Create a master password in the settings.	Noch nicht eingerichtet. Lege in den Einstellungen ein Master-Passwort an.	Nog niet ingesteld. Maak in de instellingen een hoofdwachtwoord aan.		
+setupButton		options/options.html, popup/popup.js	Set up	Einrichten	Instellen		
+setupTitle	yes	options/options.html	Create master password	Master-Passwort anlegen	Hoofdwachtwoord aanmaken		
+setupWarning	yes	options/options.html	Your 2FA entries are encrypted with this password. There is no way to recover it: if you forget it, your 2FA entries are lost. Store it safely, e.g. in a password manager.	Deine 2FA-Einträge werden mit diesem Passwort verschlüsselt. Es gibt keine Möglichkeit, es wiederherzustellen: Wenn du es vergisst, sind deine 2FA-Einträge verloren. Bewahre es sicher auf, z. B. in einem Passwort-Manager.	Je 2FA-items worden met dit wachtwoord versleuteld. Het kan op geen enkele manier worden hersteld: als je het vergeet, ben je je 2FA-items kwijt. Bewaar het veilig, bijvoorbeeld in een wachtwoordmanager.		
+newPassword	yes	options/options.html	New master password	Neues Master-Passwort	Nieuw hoofdwachtwoord		
+confirmPassword	yes	options/options.html	Repeat new master password	Neues Master-Passwort wiederholen	Nieuw hoofdwachtwoord herhalen		
+passwordRules	yes	options/options.html	At least 12 characters. Long passphrases are welcome; no special character rules.	Mindestens 12 Zeichen. Lange Passphrasen sind willkommen; keine Sonderzeichen-Regeln.	Minimaal 12 tekens. Lange wachtzinnen zijn welkom; geen regels voor speciale tekens.		
+setupDone	yes	options/options.js	Master password created. The vault is unlocked.	Master-Passwort angelegt. Der Tresor ist entsperrt.	Hoofdwachtwoord aangemaakt. De kluis is ontgrendeld.		
+openRecovery	yes	popup/popup.js	Open recovery in settings	Wiederherstellung in den Einstellungen öffnen	Herstel openen in instellingen		
+recoverableTitle	yes	options/options.html	Restore from backup	Aus Sicherung wiederherstellen	Herstellen uit back-up		
+recoverableText	yes	options/options.html, options/options.js, popup/popup.js	The current vault is damaged, but a verified backup of the same password generation is available. Restoring it may lose the most recent change.	Der aktuelle Tresor ist beschädigt, aber eine geprüfte Sicherung derselben Passwort-Generation ist vorhanden. Beim Wiederherstellen kann die letzte Änderung verloren gehen.	De huidige kluis is beschadigd, maar er is een gecontroleerde back-up van dezelfde wachtwoordgeneratie beschikbaar. Bij het herstellen kan de laatste wijziging verloren gaan.		
+vaultDamaged	yes	options/options.js	The stored data is damaged and cannot be restored safely. Trying the password again does not help. Restore your 2FA entries from an encrypted export: remove CTA, install it again, set a master password and choose “Restore from an encrypted backup”.	Die gespeicherten Daten sind beschädigt und lassen sich nicht sicher wiederherstellen. Ein weiterer Passwortversuch hilft nicht. Stelle deine 2FA-Einträge aus einem verschlüsselten Export wieder her: CTA entfernen, neu installieren, ein Master-Passwort festlegen und „Aus verschlüsselter Sicherung wiederherstellen“ wählen.	De opgeslagen gegevens zijn beschadigd en kunnen niet veilig worden hersteld. Het wachtwoord opnieuw proberen helpt niet. Herstel je 2FA-items uit een versleutelde export: verwijder CTA, installeer het opnieuw, stel een hoofdwachtwoord in en kies “Herstellen uit een versleutelde back-up”.		
+vaultDamagedShort	yes	popup/popup.js	The stored data is damaged. Open the settings to see how to restore your 2FA entries from an encrypted export.	Die gespeicherten Daten sind beschädigt. Öffne die Einstellungen, um zu sehen, wie du deine 2FA-Einträge aus einem verschlüsselten Export wiederherstellst.	De opgeslagen gegevens zijn beschadigd. Open de instellingen om te zien hoe je je 2FA-items herstelt uit een versleutelde export.		
+restoreConfirm	yes	options/options.html	I understand that the most recent change may be lost.	Mir ist bewusst, dass die letzte Änderung verloren gehen kann.	Ik begrijp dat de laatste wijziging verloren kan gaan.		
+restoreButton	yes	options/options.html	Restore backup	Sicherung wiederherstellen	Back-up herstellen		
+restoreDone	yes	options/options.js	Backup restored. The vault is unlocked.	Sicherung wiederhergestellt. Der Tresor ist entsperrt.	Back-up hersteld. De kluis is ontgrendeld.		
+changePasswordTitle	yes	options/options.html	Change master password	Master-Passwort ändern	Hoofdwachtwoord wijzigen		
+currentPassword	yes	options/options.html	Current master password	Aktuelles Master-Passwort	Huidig hoofdwachtwoord		
+changePasswordButton	yes	options/options.html	Change password	Passwort ändern	Wachtwoord wijzigen		
+changePasswordNote	yes	options/options.html	After the change the vault is locked; unlock it with the new password.	Nach der Änderung wird der Tresor gesperrt; entsperre ihn mit dem neuen Passwort.	Na de wijziging wordt de kluis vergrendeld; ontgrendel hem met het nieuwe wachtwoord.		
+passwordChanged	yes	options/options.js	Master password changed. Please unlock with the new password.	Master-Passwort geändert. Bitte mit dem neuen Passwort entsperren.	Hoofdwachtwoord gewijzigd. Ontgrendel met het nieuwe wachtwoord.		
+reason_password	yes	(key built at runtime, e.g. reason_*/status*)	password missing or too long	Passwort fehlt oder ist zu lang	wachtwoord ontbreekt of is te lang		
+reason_password_short	yes	(key built at runtime, e.g. reason_*/status*)	the password needs at least 12 characters	das Passwort braucht mindestens 12 Zeichen	het wachtwoord moet minimaal 12 tekens hebben		
+reason_password_long	yes	(key built at runtime, e.g. reason_*/status*)	the password is too long (max. 1024 characters)	das Passwort ist zu lang (max. 1024 Zeichen)	het wachtwoord is te lang (max. 1024 tekens)		
+reason_password_mismatch	yes	(key built at runtime, e.g. reason_*/status*)	the passwords do not match	die Passwörter stimmen nicht überein	de wachtwoorden komen niet overeen		
+reason_current_password	yes	(key built at runtime, e.g. reason_*/status*)	the current password is wrong	das aktuelle Passwort ist falsch	het huidige wachtwoord is onjuist		
+reason_exists	yes	(key built at runtime, e.g. reason_*/status*)	a vault already exists	es existiert bereits ein Tresor	er bestaat al een kluis		
+reason_no_vault	yes	(key built at runtime, e.g. reason_*/status*)	no vault found	kein Tresor gefunden	geen kluis gevonden		
+reason_confirmation	yes	(key built at runtime, e.g. reason_*/status*)	please confirm the restore	bitte die Wiederherstellung bestätigen	bevestig het herstellen		
+exportTitle	yes	options/options.html	Export and backup	Export und Sicherung	Export en back-up		
+exportKind	yes	options/options.html	Format	Format	Formaat		
+exportEncrypted	yes	options/options.html	Encrypted CTA backup (recommended)	Verschlüsselte CTA-Sicherung (empfohlen)	Versleutelde CTA-back-up (aanbevolen)		
+exportPlain	yes	options/options.html	Unencrypted CTA file (all parameters)	Unverschlüsselte CTA-Datei (alle Parameter)	Onversleuteld CTA-bestand (alle parameters)		
+exportLegacy	yes	options/options.html	Unencrypted totp.json for the original extension	Unverschlüsselte totp.json für die Originalerweiterung	Onversleutelde totp.json voor de oorspronkelijke extensie		
+exportEncryptedNote	yes	options/options.html	The file is protected by its own export password. Without that password it cannot be opened, so store the password safely and separately from the file.	Die Datei ist mit einem eigenen Export-Passwort geschützt. Ohne dieses Passwort lässt sie sich nicht öffnen – bewahre das Passwort sicher und getrennt von der Datei auf.	Het bestand is beveiligd met een eigen exportwachtwoord. Zonder dat wachtwoord kan het niet worden geopend, dus bewaar het wachtwoord veilig en gescheiden van het bestand.		
+exportPassword	yes	options/options.html	Export password	Export-Passwort	Exportwachtwoord		
+exportConfirm	yes	options/options.html	Repeat export password	Export-Passwort wiederholen	Exportwachtwoord herhalen		
+exportUseMaster	yes	options/options.html	Use my master password as export password instead (not recommended)	Stattdessen mein Master-Passwort als Export-Passwort verwenden (nicht empfohlen)	In plaats daarvan mijn hoofdwachtwoord als exportwachtwoord gebruiken (niet aanbevolen)		
+exportPlainWarning	yes	options/options.html	Warning: this file contains all secrets unencrypted. Anyone who gets it can generate your codes. Create it only when needed, keep it offline and delete it afterwards.	Achtung: Diese Datei enthält alle Secrets unverschlüsselt. Wer sie erhält, kann deine Codes erzeugen. Erstelle sie nur bei Bedarf, bewahre sie offline auf und lösche sie danach.	Let op: dit bestand bevat alle geheime sleutels onversleuteld. Iedereen die het in handen krijgt, kan je codes genereren. Maak het alleen aan als het nodig is, bewaar het offline en verwijder het daarna.		
+exportPlainConfirm	yes	options/options.html	I understand that this file is not encrypted	Mir ist klar, dass diese Datei nicht verschlüsselt ist	Ik begrijp dat dit bestand niet versleuteld is		
+legacyCompatible		options/options.js	All $COUNT$ 2FA entries can be written to totp.json without losing information.	Alle $COUNT$ 2FA-Einträge lassen sich ohne Informationsverlust als totp.json speichern.	Alle $COUNT$ 2FA-items kunnen zonder informatieverlies naar totp.json worden geschreven.		
+legacyIncompatible		options/options.js	Not possible without losing information: the original extension supports only SHA-1, 6 digits and 30 seconds. Use the unencrypted CTA file instead. Affected 2FA entries:	Nicht ohne Informationsverlust möglich: Die Originalerweiterung kennt nur SHA-1, 6 Stellen und 30 Sekunden. Nutze stattdessen die unverschlüsselte CTA-Datei. Betroffene 2FA-Einträge:	Niet mogelijk zonder informatieverlies: de oorspronkelijke extensie ondersteunt alleen SHA-1, 6 cijfers en 30 seconden. Gebruik in plaats daarvan het onversleutelde CTA-bestand. Betrokken 2FA-items:		
+exportButton	yes	options/options.html, options/options.js	Export	Exportieren	Exporteren		
+exporting	yes	options/options.js	Creating export…	Export wird erstellt…	Export wordt gemaakt…		
+exportDone	yes	options/options.js	Encrypted export created ($COUNT$ 2FA entries) and handed to the browser for saving. Check the browser's downloads to confirm the file was saved; if you cancelled the save dialog, no file was saved.	Verschlüsselter Export erstellt ($COUNT$ 2FA-Einträge) und an den Browser zum Speichern übergeben. Prüfe in den Downloads des Browsers, ob die Datei gespeichert wurde; wenn du den Speichern-Dialog abgebrochen hast, wurde keine Datei gespeichert.	Versleutelde export gemaakt ($COUNT$ 2FA-items) en aan de browser doorgegeven om op te slaan. Controleer in de downloads van de browser of het bestand is opgeslagen; als je het opslagvenster hebt geannuleerd, is er geen bestand opgeslagen.		
+exportPlainDone	yes	options/options.js	Unencrypted file created ($COUNT$ 2FA entries) and handed to the browser for saving. Check the browser's downloads to confirm it was saved, and delete the file as soon as you no longer need it.	Unverschlüsselte Datei erstellt ($COUNT$ 2FA-Einträge) und an den Browser zum Speichern übergeben. Prüfe in den Downloads des Browsers, ob sie gespeichert wurde, und lösche die Datei, sobald du sie nicht mehr brauchst.	Onversleuteld bestand gemaakt ($COUNT$ 2FA-items) en aan de browser doorgegeven om op te slaan. Controleer in de downloads van de browser of het is opgeslagen, en verwijder het bestand zodra je het niet meer nodig hebt.		
+restoreExportTitle	yes	options/options.html	Restore: replace the vault with an encrypted backup	Wiederherstellen: Tresor durch eine verschlüsselte Sicherung ersetzen	Herstellen: kluis vervangen door een versleutelde back-up		
+restoreExportNote	yes	options/options.html	Unlike the import, this adds nothing: your current 2FA entries are completely replaced by the backup. You enter the export password and your master password once; CTA checks the backup and shows what would change. Your current state is kept as an encrypted copy, and your master password stays the same.	Anders als der Import ergänzt das nichts: Deine aktuellen 2FA-Einträge werden vollständig durch die Sicherung ersetzt. Du gibst Export-Passwort und Master-Passwort einmal ein; CTA prüft die Sicherung und zeigt dir, was sich ändern würde. Dein jetziger Stand bleibt als verschlüsselte Kopie erhalten, dein Master-Passwort bleibt dasselbe.	Anders dan bij importeren wordt er niets toegevoegd: je huidige 2FA-items worden volledig vervangen door de back-up. Je voert het exportwachtwoord en je hoofdwachtwoord één keer in; CTA controleert de back-up en laat zien wat er zou veranderen. Je huidige stand blijft bewaard als versleutelde kopie en je hoofdwachtwoord blijft hetzelfde.		
+exportFile	yes	options/options.html	Backup file	Sicherungsdatei	Back-upbestand		
+restoreExportButton	yes	options/options.js	Restore	Wiederherstellen	Herstellen		
+restoreExportDone	yes	options/options.js	$COUNT$ 2FA entries restored.	$COUNT$ 2FA-Einträge wiederhergestellt.	$COUNT$ 2FA-items hersteld.		
+reason_export_password_same	yes	(key built at runtime, e.g. reason_*/status*)	the export password must differ from the master password (or choose the master-password option)	das Export-Passwort muss sich vom Master-Passwort unterscheiden (oder wähle die Master-Passwort-Option)	het exportwachtwoord moet verschillen van het hoofdwachtwoord (of kies de optie voor het hoofdwachtwoord)		
+reason_kind	yes	(key built at runtime, e.g. reason_*/status*)	unknown export format	unbekanntes Exportformat	onbekend exportformaat		
+reason_legacy_incompatible		(key built at runtime, e.g. reason_*/status*)	some 2FA entries cannot be represented in totp.json	einige 2FA-Einträge lassen sich in totp.json nicht darstellen	sommige 2FA-items kunnen niet in totp.json worden weergegeven		
+reason_export_verify	yes	(key built at runtime, e.g. reason_*/status*)	the export could not be verified; no file was created	der Export konnte nicht überprüft werden; es wurde keine Datei erstellt	de export kon niet worden gecontroleerd; er is geen bestand gemaakt		
+reason_vault_not_empty	yes	(key built at runtime, e.g. reason_*/status*)	restoring works only into an empty vault; your existing 2FA entries stay unchanged	Wiederherstellen geht nur in einen leeren Tresor; deine vorhandenen 2FA-Einträge bleiben unverändert	herstellen kan alleen in een lege kluis; je bestaande 2FA-items blijven ongewijzigd		
+reason_import_decrypt	yes	(key built at runtime, e.g. reason_*/status*)	wrong export password or damaged file	falsches Export-Passwort oder beschädigte Datei	onjuist exportwachtwoord of beschadigd bestand		
+reason_text		(key built at runtime, e.g. reason_*/status*)	the file is too large or unreadable	die Datei ist zu groß oder nicht lesbar	het bestand is te groot of onleesbaar		
+secretWeak	yes	options/options.html, options/options.js	Short key (fewer than 16 characters): it works, but it is weaker than usual. Check that you copied the whole key.	Kurzer Schlüssel (weniger als 16 Zeichen): funktioniert, ist aber schwächer als üblich. Prüfe, ob du den ganzen Schlüssel kopiert hast.	Korte sleutel (minder dan 16 tekens): werkt wel, maar is zwakker dan gebruikelijk. Controleer of je de hele sleutel hebt gekopieerd.		
+savedWeak		options/options.js	Saved. Note: the key is shorter than 16 characters (weak but usable).	Gespeichert. Hinweis: Der Schlüssel ist kürzer als 16 Zeichen (schwach, aber nutzbar).	Opgeslagen. Let op: de sleutel is korter dan 16 tekens (zwak, maar bruikbaar).		
+statusNeedsName		options/options.js	No name: enter one	Kein Name: bitte eingeben	Geen naam: vul er een in		
+importNameLabel		options/options.js	Name for the entry without a name	Name für den Eintrag ohne Namen	Naam voor het item zonder naam		
+importUnnamed		options/options.js	Unnamed $N$	Ohne Namen $N$	Naamloos $N$		
+importCancel		options/options.html, options/options.js	Cancel	Abbrechen	Annuleren		
+importDone	yes	options/options.js	$COUNT$ 2FA entries imported. Delete the unencrypted file now: it contains your secret keys in plain text.	$COUNT$ 2FA-Einträge importiert. Lösche die unverschlüsselte Datei jetzt: Sie enthält deine geheimen Schlüssel im Klartext.	$COUNT$ 2FA-items geïmporteerd. Verwijder nu het onversleutelde bestand: het bevat je geheime sleutels als leesbare tekst.		
+importDoneSkipped	yes	options/options.js	$IMPORTED$ 2FA entries imported, $SKIPPED$ skipped (reasons in the list below). Delete the unencrypted file now: it contains your secret keys in plain text.	$IMPORTED$ 2FA-Einträge importiert, $SKIPPED$ übersprungen (Gründe in der Liste darunter). Lösche die unverschlüsselte Datei jetzt: Sie enthält deine geheimen Schlüssel im Klartext.	$IMPORTED$ 2FA-items geïmporteerd, $SKIPPED$ overgeslagen (redenen in de lijst hieronder). Verwijder nu het onversleutelde bestand: het bevat je geheime sleutels als leesbare tekst.		
+importSkippedSummary		options/options.html, options/options.js	Show $COUNT$ skipped entries and reasons	$COUNT$ übersprungene Einträge und Gründe anzeigen	$COUNT$ overgeslagen items en redenen tonen		
+importCancelled		options/options.js	Import cancelled. Nothing was saved.	Import abgebrochen. Es wurde nichts gespeichert.	Importeren geannuleerd. Er is niets opgeslagen.		
+reason_import_name		(key built at runtime, e.g. reason_*/status*)	every entry without a name needs a name	jeder Eintrag ohne Namen braucht einen Namen	elk item zonder naam heeft een naam nodig		
+reason_import_nothing		(key built at runtime, e.g. reason_*/status*)	nothing to import (only duplicates or invalid entries)	nichts zu importieren (nur Duplikate oder ungültige Einträge)	niets te importeren (alleen duplicaten of ongeldige items)		
+reason_import_too_many		(key built at runtime, e.g. reason_*/status*)	more than 1,000 2FA entries in total	insgesamt mehr als 1.000 2FA-Einträge	in totaal meer dan 1.000 2FA-items		
+reason_parameters		(key built at runtime, e.g. reason_*/status*)	algorithm, digits or period missing	Algorithmus, Stellen oder Intervall fehlen	algoritme, cijfers of interval ontbreekt		
+reason_file_hash		(key built at runtime, e.g. reason_*/status*)	file check failed	Dateiprüfung fehlgeschlagen	bestandscontrole mislukt		
+importing		options/options.js	Importing…	Importiere…	Importeren…		
+importReread		options/options.js	The file could not be read again. Choose it again for a new preview.	Die Datei ließ sich nicht erneut lesen. Wähle sie für eine neue Vorschau noch einmal aus.	Het bestand kon niet opnieuw worden gelezen. Kies het opnieuw voor een nieuw voorbeeld.		
+importGeneratedName		options/options.js	generated name, editable	erzeugter Name, änderbar	gegenereerde naam, aanpasbaar		
+contrastAdjustedDetail		options/options.js	The chosen text color $CHOSEN$ has too little contrast with the background ($RATIO$ : 1, at least $MIN$ : 1 is needed). To keep the text readable, the popup uses $USED$. Your choice stays saved; pick a lighter or darker color or another background.	Die gewählte Textfarbe $CHOSEN$ hat zu wenig Kontrast zum Hintergrund ($RATIO$ : 1, nötig sind mindestens $MIN$ : 1). Damit der Text lesbar bleibt, verwendet das Popup $USED$. Deine Wahl bleibt gespeichert; wähle eine hellere oder dunklere Farbe oder einen anderen Hintergrund.	De gekozen tekstkleur $CHOSEN$ heeft te weinig contrast met de achtergrond ($RATIO$ : 1, minimaal $MIN$ : 1 is nodig). Om de tekst leesbaar te houden, gebruikt de pop-up $USED$. Je keuze blijft opgeslagen; kies een lichtere of donkerdere kleur of een andere achtergrond.		
+decimalSep		options/options.js	.	,	,		
+lockedDuringAction	yes	options/options.js	The session expired or was locked (automatic lock). The action was not carried out and nothing was changed. Unlock CTA and try again.	Die Sitzung ist abgelaufen oder wurde gesperrt (automatische Sperre). Der Vorgang wurde nicht ausgeführt und nichts wurde geändert. Entsperre CTA und versuche es erneut.	De sessie is verlopen of vergrendeld (automatische vergrendeling). De actie is niet uitgevoerd en er is niets gewijzigd. Ontgrendel CTA en probeer het opnieuw.		
+restoreWrongMaster	yes	options/options.js	The master password of this vault is wrong. Nothing was restored.	Das Master-Passwort dieses Tresors ist falsch. Es wurde nichts wiederhergestellt.	Het hoofdwachtwoord van deze kluis is onjuist. Er is niets hersteld.		
+restoreDecryptFailed	yes	options/options.js	The backup could not be decrypted: the export password is wrong or the file is damaged. Nothing was restored.	Die Sicherung ließ sich nicht entschlüsseln: Das Export-Passwort ist falsch oder die Datei ist beschädigt. Es wurde nichts wiederhergestellt.	De back-up kon niet worden ontsleuteld: het exportwachtwoord is onjuist of het bestand is beschadigd. Er is niets hersteld.		
+sortNote		options/options.html	Sorting applies to the popup display. The table of 2FA entries here keeps your manual order.	Die Sortierung gilt für die Anzeige im Popup. Die Tabelle der 2FA-Einträge hier behält deine manuelle Reihenfolge.	De sortering geldt voor de weergave in de pop-up. De tabel met 2FA-items hier behoudt je handmatige volgorde.		
+replaceCheck	yes	options/options.html	Check backup	Sicherung prüfen	Back-up controleren		
+replaceChecking	yes	options/options.js	Checking the backup …	Sicherung wird geprüft …	Back-up wordt gecontroleerd …		
+replaceLoseIntro	yes	options/options.html, options/options.js	These $COUNT$ entries exist only in your current vault; after the replacement they are only in the kept copy:	Diese $COUNT$ Einträge gibt es nur in deinem aktuellen Tresor; nach dem Ersetzen stehen sie nur noch in der aufbewahrten Kopie:	Deze $COUNT$ items staan alleen in je huidige kluis; na het vervangen staan ze alleen nog in de bewaarde kopie:		
+replaceLoseNone	yes	options/options.js	Every entry of your current vault is also in the backup.	Jeder Eintrag deines aktuellen Tresors ist auch in der Sicherung enthalten.	Elk item uit je huidige kluis staat ook in de back-up.		
+replaceMore	yes	options/options.js	… and $COUNT$ more	… und $COUNT$ weitere	… en nog $COUNT$		
+replaceKeepsCopy	yes	options/options.js	Before the replacement, your current state is saved and verified as an encrypted copy. You can bring it back afterwards under "Previous vault state" until you discard the copy, replace again or change your master password.	Vor dem Ersetzen wird dein jetziger Stand als verschlüsselte Kopie gespeichert und geprüft. Du kannst ihn danach unter „Vorheriger Tresorstand“ zurückholen, bis du die Kopie verwirfst, erneut ersetzt oder dein Master-Passwort änderst.	Vóór het vervangen wordt je huidige stand als versleutelde kopie opgeslagen en gecontroleerd. Je kunt die daarna terugzetten onder “Vorige kluisversie”, totdat je de kopie verwijdert, opnieuw vervangt of je hoofdwachtwoord wijzigt.		
+replacing		options/options.js	Working …	Wird ausgeführt …	Bezig …		
+replaceDone	yes	options/options.js	Vault replaced: it now holds the $NEW$ 2FA entries of the backup. Your previous state with $OLD$ entries is kept encrypted and can be brought back below under "Previous vault state".	Tresor ersetzt: Er enthält jetzt die $NEW$ 2FA-Einträge der Sicherung. Dein bisheriger Stand mit $OLD$ Einträgen ist verschlüsselt aufbewahrt und lässt sich unten unter „Vorheriger Tresorstand“ zurückholen.	Kluis vervangen: deze bevat nu de $NEW$ 2FA-items uit de back-up. Je vorige stand met $OLD$ items is versleuteld bewaard en kan hieronder worden teruggezet onder “Vorige kluisversie”.		
+replaceCancelled	yes	options/options.js	Cancelled. Nothing was changed.	Abgebrochen. Es wurde nichts geändert.	Geannuleerd. Er is niets gewijzigd.		
+replaceFailed	yes	options/options.js	The replacement failed. Your vault is unchanged; you can try again.	Das Ersetzen ist fehlgeschlagen. Dein Tresor ist unverändert; du kannst es erneut versuchen.	Het vervangen is mislukt. Je kluis is ongewijzigd; je kunt het opnieuw proberen.		
+replaceConflict	yes	options/options.js	Your vault changed after the check. Nothing was replaced. Please check the backup again.	Dein Tresor wurde nach der Prüfung geändert. Es wurde nichts ersetzt. Prüfe die Sicherung bitte erneut.	Je kluis is na de controle gewijzigd. Er is niets vervangen. Controleer de back-up opnieuw.		
+replaceTooMany	yes	options/options.js	The backup holds more than 1,000 2FA entries. Nothing was changed.	Die Sicherung enthält mehr als 1.000 2FA-Einträge. Es wurde nichts geändert.	De back-up bevat meer dan 1.000 2FA-items. Er is niets gewijzigd.		
+replaceInvalidFile	yes	options/options.js	The file is not a valid encrypted CTA backup. Nothing was changed.	Die Datei ist keine gültige verschlüsselte CTA-Sicherung. Es wurde nichts geändert.	Het bestand is geen geldige versleutelde CTA-back-up. Er is niets gewijzigd.		
+previousText	yes	options/options.html, options/options.js	Previous vault state from $WHEN$ with $COUNT$ 2FA entries – kept encrypted, opened by your master password.	Vorheriger Tresorstand vom $WHEN$ mit $COUNT$ 2FA-Einträgen – verschlüsselt aufbewahrt, entsperrbar mit deinem Master-Passwort.	Vorige kluisversie van $WHEN$ met $COUNT$ 2FA-items – versleuteld bewaard, te openen met je hoofdwachtwoord.		
+previousTitle	yes	options/options.html	Previous vault state	Vorheriger Tresorstand	Vorige kluisversie		
+previousRestore	yes	options/options.html	Restore previous vault	Vorherigen Tresor wiederherstellen	Vorige kluis herstellen		
+previousDiscard	yes	options/options.html	Delete previous vault state	Vorherigen Tresorstand löschen	Vorige kluisversie verwijderen		
+previousRestored	yes	options/options.js	Previous vault restored: $COUNT$ 2FA entries. The replaced state is now the previous vault state.	Vorheriger Tresor wiederhergestellt: $COUNT$ 2FA-Einträge. Der ersetzte Stand ist jetzt der vorherige Tresorstand.	Vorige kluis hersteld: $COUNT$ 2FA-items. De vervangen stand is nu de vorige kluisversie.		
+previousDiscarded	yes	options/options.js	The previous vault state was deleted.	Der vorherige Tresorstand wurde gelöscht.	De vorige kluisversie is verwijderd.		
+previousGone	yes	options/options.js	There is no previous vault state any more. Nothing was changed.	Es gibt keinen vorherigen Tresorstand mehr. Es wurde nichts geändert.	Er is geen vorige kluisversie meer. Er is niets gewijzigd.		
+replaceOverwritesCopy	yes	options/options.html, options/options.js	There is always exactly one kept previous vault state. The current one from $WHEN$ will be replaced by your present state.	Es gibt immer genau einen aufbewahrten vorherigen Tresorstand. Der bisherige vom $WHEN$ wird dabei durch deinen jetzigen Stand ersetzt.	Er wordt altijd precies één vorige kluisversie bewaard. De huidige van $WHEN$ wordt vervangen door je huidige stand.		
+changePreviousText	yes	options/options.html, options/options.js	Only relevant if you change the master password: the previous vault state from $WHEN$ is encrypted with your current master password and would be deleted by the change. If you still need it, restore it first under "Restore" or export your entries.	Nur wichtig, wenn du das Master-Passwort änderst: Der vorherige Tresorstand vom $WHEN$ ist mit deinem jetzigen Master-Passwort verschlüsselt und würde beim Ändern gelöscht. Brauchst du ihn noch, stelle ihn vorher unter „Wiederherstellen“ wieder her oder exportiere deine Einträge.	Alleen van belang als je het hoofdwachtwoord wijzigt: de vorige kluisversie van $WHEN$ is versleuteld met je huidige hoofdwachtwoord en wordt bij de wijziging verwijderd. Heb je die nog nodig, herstel hem dan eerst onder “Herstellen” of exporteer je items.		
+changePreviousConfirm	yes	options/options.html	I understand that the previous vault state is deleted when I change the password.	Ich verstehe, dass der vorherige Tresorstand beim Ändern des Passworts gelöscht wird.	Ik begrijp dat de vorige kluisversie wordt verwijderd als ik het wachtwoord wijzig.		
+changePreviousNeeded	yes	options/options.js	Please confirm first that the previous vault state may be deleted. The password was not changed.	Bitte bestätige zuerst, dass der vorherige Tresorstand gelöscht werden darf. Das Passwort wurde nicht geändert.	Bevestig eerst dat de vorige kluisversie mag worden verwijderd. Het wachtwoord is niet gewijzigd.		
+tabsLabel		options/options.html	Settings sections	Bereiche der Einstellungen	Instellingsonderdelen		
+tabEntries		options/options.html	2FA entries	2FA-Einträge	2FA-items		
+tabAppearance		options/options.html	Appearance	Darstellung	Weergave		
+tabGeneral		options/options.html	General	Allgemein	Algemeen		
+lockedHint	yes	options/options.html	The vault is locked or not set up yet. Unlock it above with your master password, or set one there.	Der Tresor ist gesperrt oder noch nicht eingerichtet. Entsperre ihn oben mit deinem Master-Passwort oder lege dort eines fest.	De kluis is vergrendeld of nog niet ingesteld. Ontgrendel hem hierboven met je hoofdwachtwoord, of stel daar een hoofdwachtwoord in.		
+replaceCheckNote	yes	options/options.html	Checking changes nothing yet.	Prüfen ändert noch nichts.	Controleren wijzigt nog niets.		
+replacePreviewTitle	yes	options/options.html, options/options.js	Preview	Vorschau	Voorbeeld		
+replaceCounts	yes	options/options.js	Current $CURRENT$ entries · backup $BACKUP$ entries · in both $BOTH$.	Aktuell $CURRENT$ Einträge · Sicherung $BACKUP$ Einträge · in beiden $BOTH$.	Huidig $CURRENT$ items · back-up $BACKUP$ items · in beide $BOTH$.		
+restorePreviewEmpty	yes	options/options.js	Your vault is empty. The backup holds $COUNT$ 2FA entries.	Dein Tresor ist leer. Die Sicherung enthält $COUNT$ 2FA-Einträge.	Je kluis is leeg. De back-up bevat $COUNT$ 2FA-items.		
+replaceGainIntro	yes	options/options.html, options/options.js	Only in the backup ($COUNT$):	Nur in der Sicherung ($COUNT$):	Alleen in de back-up ($COUNT$):		
+replaceNow	yes	options/options.js	Replace vault now	Tresor jetzt ersetzen	Kluis nu vervangen		
+replaceDialogTitle	yes	options/options.html	Replace the vault now?	Tresor jetzt ersetzen?	Kluis nu vervangen?		
+replaceDialogText	yes	options/options.html, options/options.js	Your $CURRENT$ current 2FA entries will be replaced by the $BACKUP$ entries of the backup. The current state is kept as an encrypted copy and can be brought back under "Previous vault state".	Deine $CURRENT$ aktuellen 2FA-Einträge werden durch die $BACKUP$ Einträge der Sicherung ersetzt. Der jetzige Stand bleibt als verschlüsselte Kopie erhalten und lässt sich unter „Vorheriger Tresorstand“ zurückholen.	Je $CURRENT$ huidige 2FA-items worden vervangen door de $BACKUP$ items uit de back-up. De huidige stand blijft bewaard als versleutelde kopie en kan worden teruggezet onder “Vorige kluisversie”.		
+replaceDialogConfirm	yes	options/options.html, options/options.js	Replace	Ersetzen	Vervangen		
+replaceExpired	yes	options/options.js	The check is no longer valid (after 3 minutes, a lock or a change). Nothing was changed. Enter the passwords and check the backup again; the file stays selected.	Die Prüfung gilt nicht mehr (nach 3 Minuten, nach einer Sperre oder einer Änderung). Es wurde nichts geändert. Bitte gib die Passwörter ein und prüfe die Sicherung erneut; die Datei bleibt ausgewählt.	De controle is niet meer geldig (na 3 minuten, een vergrendeling of een wijziging). Er is niets gewijzigd. Voer de wachtwoorden in en controleer de back-up opnieuw; het bestand blijft geselecteerd.		
+replaceTooLarge	yes	options/options.js	The backup is too large to restore. Nothing was changed.	Die Sicherung ist zu groß für eine Wiederherstellung. Es wurde nichts geändert.	De back-up is te groot om te herstellen. Er is niets gewijzigd.		
+previousRestoreTitle	yes	options/options.js	Bring back the previous vault state?	Vorherigen Tresorstand zurückholen?	Vorige kluisversie terugzetten?		
+previousRestoreText	yes	options/options.js	Your current state ($CURRENT$ entries) and the previous vault state from $WHEN$ ($COUNT$ entries) are exchanged. Nothing is lost: your current state is kept as the previous vault state afterwards.	Dein aktueller Stand ($CURRENT$ Einträge) und der vorherige Tresorstand vom $WHEN$ ($COUNT$ Einträge) werden getauscht. Es geht nichts verloren: Dein aktueller Stand wird danach als vorheriger Tresorstand aufbewahrt.	Je huidige stand ($CURRENT$ items) en de vorige kluisversie van $WHEN$ ($COUNT$ items) worden omgewisseld. Er gaat niets verloren: je huidige stand wordt daarna bewaard als vorige kluisversie.		
+previousRestoreConfirm	yes	options/options.js	Exchange	Tauschen	Omwisselen		
+previousDiscardTitle	yes	options/options.js	Delete the previous vault state permanently?	Vorherigen Tresorstand endgültig löschen?	Vorige kluisversie definitief verwijderen?		
+previousDiscardText	yes	options/options.js	The encrypted copy from $WHEN$ with $COUNT$ entries will be deleted. This cannot be undone. Your current entries stay unchanged.	Die verschlüsselte Kopie vom $WHEN$ mit $COUNT$ Einträgen wird gelöscht. Das lässt sich nicht rückgängig machen. Deine aktuellen Einträge bleiben unverändert.	De versleutelde kopie van $WHEN$ met $COUNT$ items wordt verwijderd. Dit kan niet ongedaan worden gemaakt. Je huidige items blijven ongewijzigd.		
+previousDiscardConfirm	yes	options/options.js	Delete permanently	Endgültig löschen	Definitief verwijderen		
+replaceVerified	yes	options/options.js	Backup verified successfully. Your vault has not been changed.	Sicherung erfolgreich geprüft. Dein Tresor wurde noch nicht verändert.	Back-up met succes gecontroleerd. Je kluis is nog niet gewijzigd.		
+previousAgeNote	yes	options/options.html	Note: Your previous vault state is more than 30 days old. You can still restore or delete it if you no longer need it.	Hinweis: Dein vorheriger Tresorstand ist älter als 30 Tage. Du kannst ihn weiterhin wiederherstellen oder löschen, wenn du ihn nicht mehr benötigst.	Let op: je vorige kluisversie is ouder dan 30 dagen. Je kunt deze nog steeds herstellen, of verwijderen als je die niet meer nodig hebt.		
+qrTitle		options/options.html	Import QR code	QR-Code importieren	QR-code importeren		
+qrIntro		options/options.html	Scan the QR code a service shows, choose a screenshot, or paste an otpauth:// link. The image is decoded on this device and not stored.	Scanne den QR-Code des Dienstes, wähle einen Screenshot oder füge einen otpauth://-Link ein. Das Bild wird auf diesem Gerät gelesen und nicht gespeichert.	Scan de QR-code die een dienst toont, kies een screenshot of plak een otpauth://-link. De afbeelding wordt op dit apparaat gelezen en niet opgeslagen.		
+qrScan		options/options.html, options/qr-import.js	Take a photo with the camera app	Foto mit der Kamera-App aufnehmen	Foto maken met de camera-app		
+qrPasteLabel		options/options.html	otpauth:// link	otpauth://-Link	otpauth://-link		
+qrRead		options/options.html, options/qr-import.js	Read link	Link lesen	Link lezen		
+qrReading		options/qr-import.js, popup/popup.js	Reading the QR code…	QR-Code wird gelesen …	QR-code wordt gelezen…		
+qrPreviewTitle		options/options.html	Check before adding	Vor dem Hinzufügen prüfen	Controleer voor toevoegen		
+qrIssuer		options/options.html	Issuer	Anbieter	Uitgever		
+qrAccount		options/options.html	Account	Konto	Account		
+qrShowSecret	yes	options/options.html, options/qr-import.js	Show key	Schlüssel zeigen	Toon sleutel		
+qrHideSecret	yes	options/qr-import.js	Hide key	Schlüssel verbergen	Verberg sleutel		
+qrAdd		options/options.html, options/qr-import.js	Add account	Konto hinzufügen	Account toevoegen		
+qrDiscarded	yes	options/qr-import.js	Discarded. Nothing was saved.	Verworfen. Es wurde nichts gespeichert.	Verworpen. Er is niets opgeslagen.		
+reason_qr_file		(key built at runtime, e.g. reason_*/status*)	no file selected	keine Datei ausgewählt	geen bestand geselecteerd		
+reason_qr_too_large		(key built at runtime, e.g. reason_*/status*)	the image is larger than 10 MB	das Bild ist größer als 10 MB	de afbeelding is groter dan 10 MB		
+reason_qr_not_image		(key built at runtime, e.g. reason_*/status*)	the file is not a readable image	die Datei ist kein lesbares Bild	het bestand is geen leesbare afbeelding		
+reason_qr_none		(key built at runtime, e.g. reason_*/status*)	no QR code found in the image	im Bild wurde kein QR-Code gefunden	geen QR-code gevonden in de afbeelding		
+reason_qr_timeout		(key built at runtime, e.g. reason_*/status*)	recognition took too long; crop the picture to the QR code and try again	die Erkennung hat zu lange gedauert; schneide das Bild auf den QR-Code zu und versuche es erneut	herkenning duurde te lang; snijd de afbeelding bij tot de QR-code en probeer het opnieuw		
+reason_otpauth_format		(key built at runtime, e.g. reason_*/status*)	not a valid otpauth:// link	kein gültiger otpauth://-Link	geen geldige otpauth://-link		
+reason_otpauth_scheme		(key built at runtime, e.g. reason_*/status*)	the QR code or text is not an otpauth:// link	der QR-Code oder Text ist kein otpauth://-Link	de QR-code of tekst is geen otpauth://-link		
+reason_otpauth_migration	yes	(key built at runtime, e.g. reason_*/status*)	exports from other authenticator apps (otpauth-migration) are not supported yet	Exporte aus anderen Authenticator-Apps (otpauth-migration) werden noch nicht unterstützt	exports uit andere authenticator-apps (otpauth-migration) worden nog niet ondersteund		
+reason_otpauth_hotp		(key built at runtime, e.g. reason_*/status*)	counter-based codes (HOTP) are not supported	zählerbasierte Codes (HOTP) werden nicht unterstützt	tellergebaseerde codes (HOTP) worden niet ondersteund		
+reason_otpauth_secret	yes	(key built at runtime, e.g. reason_*/status*)	the link has no valid secret key	der Link enthält keinen gültigen geheimen Schlüssel	de link bevat geen geldige geheime sleutel		
+reason_otpauth_size		(key built at runtime, e.g. reason_*/status*)	the link is too long	der Link ist zu lang	de link is te lang		
+manualTitle		options/qr-import.js	Add account manually	Konto manuell hinzufügen	Account handmatig toevoegen		
+previewName1		options/options.html	Example Mail 01	Beispiel-Mail 01	Voorbeeld Mail 01		
+previewName2		options/options.html	Demo Cloud 02	Demo-Cloud 02	Demo Cloud 02		
+previewName3		options/options.html	Placeholder Hosting with a long name 03	Platzhalter-Hosting mit langem Namen 03	Placeholder Hosting met een lange naam 03		
+tabScanner		options/options.html	QR Scanner	QR-Scanner	QR-scanner		
+scanQr		popup/popup.html	Scan QR code	QR-Code scannen	QR-code scannen		
+scanChooserTitle		popup/popup.html	Scan QR code	QR-Code scannen	QR-code scannen		
+scanBack		popup/popup.html, popup/popup.js	Back to the codes	Zurück zu den Codes	Terug naar de codes		
+scanPreferredMethod		options/options.html	Preferred scanning method	Bevorzugte Scan-Methode	Voorkeursmethode voor scannen		
+scanMethodAuto		options/options.html	Automatic (recommended)	Automatisch (empfohlen)	Automatisch (aanbevolen)		
+scanMethodCamera		options/options.html	Camera	Kamera	Camera		
+scanMethodScreen		options/options.html	Screen capture	Bildschirmausschnitt	Schermopname		
+scanMethodImage		options/options.html	Image file	Bilddatei	Afbeelding		
+scanMethodAsk		options/options.html	Always ask	Immer fragen	Altijd vragen		
+scanMethodNote		options/options.html, options/qr-import.js	Automatic uses the screen capture of the current page first. If a method is unavailable or refused, the next one is offered.	Automatisch nutzt zuerst den Bildschirmausschnitt der aktuellen Seite. Ist eine Methode nicht verfügbar oder abgelehnt, wird die nächste angeboten.	Automatisch gebruikt eerst de schermopname van de huidige pagina. Als een methode niet beschikbaar is of geweigerd wordt, wordt de volgende aangeboden.		
+scanCameraTitle		options/options.html	Camera	Kamera	Camera		
+scanCameraLabel		options/options.html	Preferred camera	Bevorzugte Kamera	Voorkeurscamera		
+scanCameraDefault		options/options.html	Default (rear camera)	Standard (Rückkamera)	Standaard (achtercamera)		
+scanCameraNumbered		options/qr-import.js	Camera $NUM$	Kamera $NUM$	Camera $NUM$		
+scanCameraNote		options/options.html	The list shows the cameras the browser allows. Names appear after the camera has been allowed once.	Die Liste zeigt die Kameras, die der Browser freigibt. Namen erscheinen, nachdem die Kamera einmal erlaubt wurde.	De lijst toont de camera's die de browser toestaat. Namen verschijnen nadat de camera één keer is toegestaan.		
+scanCapabilitiesTitle		options/options.html	Available methods	Verfügbare Methoden	Beschikbare methoden		
+scanCapCamera		options/options.html	Live camera	Live-Kamera	Livecamera		
+scanCapScreen		options/options.html	Screen capture	Bildschirmausschnitt	Schermopname		
+scanCapImage		options/options.html	Image or screenshot	Bild oder Screenshot	Afbeelding of screenshot		
+scanCapLink		options/options.html	otpauth:// link	otpauth://-Link	otpauth://-link		
+scanCapAvailable		options/qr-import.js	available	verfügbar	beschikbaar		
+scanCapUnknown		options/qr-import.js	available (the browser asks for permission)	verfügbar (der Browser fragt nach der Erlaubnis)	beschikbaar (de browser vraagt om toestemming)		
+scanCapUnavailable		options/qr-import.js, popup/popup.js	not available on this device or browser	auf diesem Gerät oder Browser nicht verfügbar	niet beschikbaar op dit apparaat of in deze browser		
+scanCapDenied		options/qr-import.js, popup/popup.js	permission refused	Erlaubnis verweigert	toestemming geweigerd		
+scanCapRestricted		options/qr-import.js, popup/popup.js	not possible here	hier nicht möglich	hier niet mogelijk		
+scanCapFailed		options/qr-import.js, popup/popup.js	could not be opened	konnte nicht geöffnet werden	kon niet worden geopend		
+scanCapScreenPopup		options/qr-import.js	available from the CTA button on the page with the QR code	verfügbar über den CTA-Knopf auf der Seite mit dem QR-Code	beschikbaar via de CTA-knop op de pagina met de QR-code		
+scanRetryCamera		options/options.html, options/qr-import.js	Try the camera again	Kamera erneut versuchen	Camera opnieuw proberen		
+scanScreenNote		options/options.html	Screen capture takes only the visible part of the current browser tab when you choose it in the CTA popup. It never records your screen or other apps.	Der Bildschirmausschnitt erfasst nur den sichtbaren Teil des aktuellen Browser-Tabs, wenn du ihn im CTA-Popup wählst. Er zeichnet nie deinen Bildschirm oder andere Apps auf.	De schermopname legt alleen het zichtbare deel van het huidige browsertabblad vast als je deze kiest in de CTA-pop-up. Je scherm of andere apps worden nooit opgenomen.		
+scanBehaviorTitle		options/options.html	Behaviour	Verhalten	Gedrag		
+scanCloseCapture		lib/settings.js, options/options.html	Close the capture view after the import	Erfassungsansicht nach dem Import schließen	Opnameweergave sluiten na het importeren		
+scanVibrate		lib/settings.js, options/options.html	Vibrate briefly when a QR code is recognised	Kurz vibrieren, wenn ein QR-Code erkannt wurde	Kort trillen als een QR-code is herkend		
+scanUseCamera		options/options.html, popup/popup.html	Use the camera	Kamera verwenden	Camera gebruiken		
+scanUseCameraSub		options/options.html, popup/popup.html	Recognise the QR code directly	QR-Code direkt erkennen	QR-code direct herkennen		
+scanUseScreen		options/options.html, popup/popup.html	Capture a screen region	Bildschirmausschnitt erfassen	Schermgebied vastleggen		
+scanUseScreenSub		options/options.html, popup/popup.html	Select the QR code on the current web page	QR-Code auf der aktuellen Webseite auswählen	Selecteer de QR-code op de huidige webpagina		
+scanUseImage		options/options.html, popup/popup.html	Choose an image	Bild auswählen	Afbeelding kiezen		
+scanUseImageSub		options/options.html, popup/popup.html	Import a screenshot or image file	Screenshot oder Bilddatei importieren	Een screenshot of afbeelding importeren		
+scanUseLink		options/options.html, popup/popup.html	Paste a link	Link einfügen	Link plakken		
+scanUseLinkSub		options/options.html, popup/popup.html	Use an otpauth:// address	otpauth://-Adresse verwenden	Een otpauth://-adres gebruiken		
+scanCaptureHint		options/options.html	Draw a rectangle around the whole QR code, with a little margin. Escape cancels.	Ziehe einen Rahmen um den ganzen QR-Code, mit etwas Rand. Escape bricht ab.	Trek een rechthoek om de hele QR-code, met wat marge. Escape annuleert.		
+scanCaptureReset		options/options.html	Reset view	Ansicht zurücksetzen	Weergave resetten		
+scanCaptureHintTouch		options/options.html	1 finger: frame the whole QR code with some margin. 2 fingers: move, zoom. Only the visible part of the page is captured.	1 Finger: ganzen QR-Code mit etwas Rand umrahmen. 2 Finger: verschieben, zoomen. Nur der sichtbare Seitenbereich ist aufgenommen.	1 vinger: omkader de hele QR-code met wat marge. 2 vingers: verschuiven, zoomen. Alleen het zichtbare deel van de pagina wordt vastgelegd.		
+scanCaptureScan		options/options.html	Scan selection	Auswahl scannen	Selectie scannen		
+scanCaptureWhole		options/options.html	Scan whole capture	Ganze Aufnahme scannen	Hele opname scannen		
+scanCaptureAlt		options/options.html	Capture of the web page	Aufnahme der Webseite	Opname van de webpagina		
+scanCaptureCancelled		options/qr-import.js	Screen capture cancelled. Nothing was saved.	Bildschirmausschnitt abgebrochen. Es wurde nichts gespeichert.	Schermopname geannuleerd. Er is niets opgeslagen.		
+scanNoQrInSelection		options/qr-import.js, options/scan-screen.js	No QR code found in the selection. Frame the whole code with a little margin, or scan the whole capture.	In der Auswahl wurde kein QR-Code gefunden. Ziehe den Rahmen um den ganzen Code, mit etwas Rand, oder scanne die ganze Aufnahme.	Geen QR-code gevonden in de selectie. Omkader de hele code met wat marge, of scan de hele opname.		
+scanCameraStarting		options/qr-import.js	Opening the camera…	Kamera wird geöffnet …	Camera wordt geopend…		
+scanCameraLooking		options/qr-import.js	Hold the QR code in front of the camera.	Halte den QR-Code vor die Kamera.	Houd de QR-code voor de camera.		
+scanCameraCancelled		options/qr-import.js	Camera closed. Nothing was saved.	Kamera geschlossen. Es wurde nichts gespeichert.	Camera gesloten. Er is niets opgeslagen.		
+scanCameraDenied		lib/settings.js, options/qr-import.js	Camera access was refused. Choose an image or paste a link instead, or allow the camera and try again in the QR Scanner tab.	Der Kamerazugriff wurde verweigert. Wähle stattdessen ein Bild oder füge einen Link ein, oder erlaube die Kamera und versuche es im Reiter „QR-Scanner“ erneut.	Toegang tot de camera is geweigerd. Kies in plaats daarvan een afbeelding of plak een link, of sta de camera toe en probeer het opnieuw op het tabblad QR-scanner.		
+scanCameraDeniedRetry		options/qr-import.js	Camera access was refused earlier. Use “Try the camera again” in the QR Scanner tab, or choose an image.	Der Kamerazugriff wurde früher verweigert. Nutze „Kamera erneut versuchen“ im Reiter „QR-Scanner“ oder wähle ein Bild.	Toegang tot de camera is eerder geweigerd. Gebruik “Camera opnieuw proberen” op het tabblad QR-scanner, of kies een afbeelding.		
+scanCameraUnavailable		options/qr-import.js	No usable camera was found. Choose an image or paste a link instead.	Es wurde keine nutzbare Kamera gefunden. Wähle stattdessen ein Bild oder füge einen Link ein.	Er is geen bruikbare camera gevonden. Kies in plaats daarvan een afbeelding of plak een link.		
+scanCameraFailed		options/qr-import.js	The camera could not be opened. Choose an image or paste a link instead.	Die Kamera konnte nicht geöffnet werden. Wähle stattdessen ein Bild oder füge einen Link ein.	De camera kon niet worden geopend. Kies in plaats daarvan een afbeelding of plak een link.		
+scanUnlockFirst	yes	options/qr-import.js	Unlock the vault to finish the QR import.	Entsperre den Tresor, um den QR-Import abzuschließen.	Ontgrendel de kluis om het importeren van de QR-code af te ronden.		
+scanPickImage		options/qr-import.js	Choose the image with the QR code.	Wähle das Bild mit dem QR-Code.	Kies de afbeelding met de QR-code.		
+scanScreenFromPopup		options/qr-import.js	Open the web page with the QR code, click the CTA button and choose “Capture a screen region”.	Öffne die Webseite mit dem QR-Code, klicke auf den CTA-Knopf und wähle „Bildschirmausschnitt erfassen“.	Open de webpagina met de QR-code, klik op de CTA-knop en kies “Schermgebied vastleggen”.		
+reason_screen_unavailable		(key built at runtime, e.g. reason_*/status*)	this browser does not offer screen capture	dieser Browser bietet keinen Bildschirmausschnitt an	deze browser biedt geen schermopname		
+reason_screen_restricted		(key built at runtime, e.g. reason_*/status*)	this page cannot be captured (browser or store pages, or no permission for this tab)	diese Seite kann nicht erfasst werden (Browser- oder Store-Seiten oder keine Berechtigung für diesen Tab)	deze pagina kan niet worden vastgelegd (browser- of storepagina's, of geen toestemming voor dit tabblad)		
+reason_scan_expired		(key built at runtime, e.g. reason_*/status*)	the scan result has expired; start the scan again	das Scan-Ergebnis ist abgelaufen; starte den Scan erneut	het scanresultaat is verlopen; start de scan opnieuw		
+reason_screen_expired		(key built at runtime, e.g. reason_*/status*)	the screen capture has expired; start the scan again	der Bildschirmausschnitt ist abgelaufen; starte den Scan erneut	de schermopname is verlopen; start de scan opnieuw		
+scanCapBlocked	yes	options/qr-import.js, popup/popup.js	blocked by this browser for extensions (use the camera app photo)	von diesem Browser für Erweiterungen gesperrt (Foto mit der Kamera-App verwenden)	door deze browser geblokkeerd voor extensies (gebruik een foto met de camera-app)		
+scanCameraBlocked	yes	options/qr-import.js	This browser does not allow extensions to use the live camera. Take a photo with the camera app instead.	Dieser Browser erlaubt Erweiterungen keine Live-Kamera. Nimm stattdessen ein Foto mit der Kamera-App auf.	Deze browser staat extensies niet toe de livecamera te gebruiken. Maak in plaats daarvan een foto met de camera-app.		
+scanPhotoTap		options/qr-import.js	Tap “Take a photo” and photograph the QR code.	Tippe auf „Foto aufnehmen“ und fotografiere den QR-Code.	Tik op “Foto maken” en fotografeer de QR-code.		
+scanUsePhoto		options/options.html, popup/popup.html	Take a photo	Foto aufnehmen	Foto maken		
+scanUsePhotoSub		options/options.html, popup/popup.html	Opens the camera app (Firefox first asks: camera or media)	Öffnet die Kamera-App (Firefox fragt zuerst: Kamera oder Medien)	Opent de camera-app (Firefox vraagt eerst: camera of media)		
+scanPickCancelled		options/qr-import.js, popup/popup.js	No picture selected. Choose a method again.	Kein Bild ausgewählt. Wähle erneut eine Methode.	Geen afbeelding gekozen. Kies opnieuw een methode.		
+scanMethodAndroidNote		options/options.html	On Android, “Scan QR code” always shows the choice first, so no camera or file picker opens before you pick a method.	Unter Android zeigt „QR-Code scannen“ immer zuerst die Auswahl. So öffnet sich kein Kamera- oder Dateiwähler, bevor du eine Methode gewählt hast.	Op Android toont “QR-code scannen” altijd eerst de keuze, zodat er geen camera of bestandskiezer opent voordat je een methode kiest.		
+reason_duplicate		(key built at runtime, e.g. reason_*/status*)	this account is already stored (same key, algorithm, digits and period); no new entry was added	dieses Konto ist bereits gespeichert (gleicher Schlüssel, Algorithmus, Stellen und Intervall); es wurde kein neuer Eintrag angelegt	dit account is al opgeslagen (zelfde sleutel, algoritme, cijfers en interval); er is geen nieuw item toegevoegd		
+qrDuplicate		options/options.html, options/qr-import.js	This account is already stored as “$NAME$” (same key and settings). No second entry will be added; the stored account stays unchanged.	Dieses Konto ist bereits gespeichert als „$NAME$“ (gleicher Schlüssel und gleiche Einstellungen). Es wird kein zweiter Eintrag angelegt; das gespeicherte Konto bleibt unverändert.	Dit account is al opgeslagen als “$NAME$” (zelfde sleutel en instellingen). Er wordt geen tweede item toegevoegd; het opgeslagen account blijft ongewijzigd.		
+scanCaptureReading		options/scan-screen.js	Reading the selection…	Auswahl wird gelesen …	Selectie wordt gelezen…		
+scanScreenCapturing		options/qr-import.js	Capturing the web page again…	Die Webseite wird erneut erfasst …	De webpagina wordt opnieuw vastgelegd…		
+scanScreenNoSource		options/qr-import.js	For a screen region, open CTA on the web page with the QR code: menu (⋮) → Extensions → CTA → “Scan QR code” → “Capture a screen region”.	Für einen Bildschirmausschnitt CTA auf der Webseite mit dem QR-Code öffnen: Menü (⋮) → Erweiterungen → CTA → „QR-Code scannen“ → „Bildschirmausschnitt erfassen“.	Voor een schermgebied open je CTA op de webpagina met de QR-code: menu (⋮) → Extensies → CTA → “QR-code scannen” → “Schermgebied vastleggen”.		
+scanScreenSourceLost		options/qr-import.js	The web page cannot be captured again (it changed or was closed). Open CTA there again from the menu.	Die Webseite kann nicht erneut erfasst werden (sie wurde geändert oder geschlossen). Öffne CTA dort wieder über das Menü.	De webpagina kan niet opnieuw worden vastgelegd (deze is gewijzigd of gesloten). Open CTA daar opnieuw via het menu.		
+scanBackToPage		options/options.html, options/qr-import.js	Go to the web page	Zur Webseite wechseln	Naar de webpagina		
+scanCapScreenRecapture		options/qr-import.js	captures the web page you opened CTA on again	erfasst erneut die Webseite, auf der du CTA geöffnet hast	legt opnieuw de webpagina vast waarop je CTA hebt geopend		
+qrDuplicateTitle		options/options.html	Already stored.	Bereits gespeichert.	Al opgeslagen.		
+languageTitle		options/options.html	Language	Sprache	Taal		
+languageLabel		options/options.html	Display language	Anzeigesprache	Weergavetaal		
+languageAuto		options/options.html	Automatic (browser language)	Automatisch (Browsersprache)	Automatisch (browsertaal)		
+languageNote		options/options.html	Automatic follows the browser's language and falls back to English. The extension's name in the browser's menus always follows the browser's language.	„Automatisch“ folgt der Sprache des Browsers, sonst Englisch. Der Name der Erweiterung in den Browsermenüs folgt immer der Sprache des Browsers.	Automatisch volgt de taal van de browser en valt terug op Engels. De naam van de extensie in de browsermenu's volgt altijd de taal van de browser.		

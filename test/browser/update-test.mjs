@@ -291,6 +291,19 @@ try {
   // extension's tabs when it replaces the add-on, so a new tab is opened.
   page = undefined;
   await openPage(after.uuid);
+  // U-9 (E-UX-01): the settings page opened right after the update, sampled every 50 ms while it
+  // starts. It must settle on the unlock form and never show the account table or the setup form.
+  const optionsDom = () => evalIn(page, `async () => ({ state: document.body.dataset.state ?? null, locked: document.body.dataset.locked ?? null,
+    unlockForm: !document.getElementById("unlockForm").hidden, setupForm: !document.getElementById("setupForm").hidden,
+    table: !document.querySelector("#panel-entries .needs-vault").hidden, hint: !document.querySelector("#panel-entries .locked-only").hidden,
+    names: [...document.querySelectorAll("#accounts tbody td.name")].map((td) => td.textContent) })`);
+  const startSamples = [];
+  for (let i = 0; i < 100; i++) {
+    const d = await optionsDom();
+    startSamples.push(d);
+    if (d.state) break;
+    await sleep(50);
+  }
   await sleep(800);
   const keyAfterUpdate = await shortcut();
   const storeAfter = await storageLocal();
@@ -308,6 +321,19 @@ try {
   const plainAfter = await plain();
   record("U-6", "TOTP codes after the update equal RFC 6238 codes computed outside Firefox; all secrets and parameters intact",
     codes.ok && same(plainAfter.text && JSON.parse(plainAfter.text).accounts, JSON.parse(plainBefore.text).accounts), codes);
+  {
+    const settled = startSamples.at(-1);
+    await call("browsingContext.reload", { context: page, wait: "complete" }); // after the unlock above
+    let unlockedDom;
+    for (let i = 0; i < 100; i++) { unlockedDom = await optionsDom(); if (unlockedDom.state) break; await sleep(50); }
+    const wantNames = listBefore.accounts.map((a) => a.name);
+    record("U-9", "settings page after the update: shows the unlock form (never the account table or the setup form) while locked, and all accounts in the stored order once unlocked",
+      settled?.state === "locked" && settled.locked === "unlock" && settled.unlockForm && settled.hint &&
+        startSamples.every((d) => !d.table && !d.setupForm && d.names.length === 0) &&
+        unlockedDom?.state === "unlocked" && unlockedDom.table && same(unlockedDom.names, wantNames),
+      { samples: startSamples.length, settled: settled && { ...settled, names: settled.names.length },
+        unlocked: unlockedDom && { state: unlockedDom.state, table: unlockedDom.table, rows: unlockedDom.names.length, orderMatches: same(unlockedDom.names, wantNames) } });
+  }
 
   // 6. Graceful browser restart with the updated permanent add-on (issue #4 behaviour).
   const profile = ff.profile;

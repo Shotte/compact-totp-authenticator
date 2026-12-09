@@ -1,6 +1,6 @@
 # Release notes 1.1.0 (draft, not released)
 
-Status: **draft for owner review**, 2026-12-04. Version 1.1.0 is not built, signed or published.
+Status: **draft for owner review**, 2026-12-04, updated 2026-12-09 after the RC3 acceptance. Version 1.1.0 is not built, signed or published.
 The statements below describe the integration branch. Items marked *pending* need the acceptance
 listed in `docs/PLAN-1.1-RELEASE.md`.
 
@@ -10,7 +10,8 @@ listed in `docs/PLAN-1.1-RELEASE.md`.
 - **Firefox for Android** (142 or newer; tested on the emulator with 160 and 162 Beta):
   - a touch layout: larger rows, tap to copy, long press shows the full name;
   - a mobile-friendly settings page.
-  - *Pending:* final device acceptance on the release candidate.
+  - Accepted on a Samsung Galaxy S24 Ultra with the release candidate (layout at maximum font
+    size, QR, languages).
 - **Google Chrome and Microsoft Edge** (148 or newer; tested on 158), from the same codebase. Store publication is
   a separate step.
 
@@ -27,6 +28,10 @@ listed in `docs/PLAN-1.1-RELEASE.md`.
   and English. The new translations are drafts until a native-speaker review is done.
 - New setting under Settings → General → Language: "Automatic" (the browser language, the
   default) or one of the eight languages.
+
+**Site highlighting**
+- When you open the popup, accounts whose website matches the current tab are highlighted. The
+  address is used only for this and is not stored.
 
 **Unchanged**
 - Your encrypted vault, settings and the Firefox extension ID are kept on update from 1.0.0.
@@ -45,7 +50,8 @@ listed in `docs/PLAN-1.1-RELEASE.md`.
 - **Firefox für Android** (ab 142; im Emulator getestet mit 160 und 162 Beta):
   - Touch-Layout: größere Zeilen, Tippen kopiert, langes Drücken zeigt den vollen Namen;
   - mobile Einstellungsseite.
-  - *Ausstehend:* Geräteabnahme des Release-Kandidaten.
+  - Mit dem Release-Kandidaten auf einem Samsung Galaxy S24 Ultra abgenommen (Layout bei maximaler
+    Schriftgröße, QR, Sprachen).
 - **Google Chrome und Microsoft Edge** (ab 148; getestet mit 158), aus derselben Codebasis. Die Veröffentlichung in
   den Stores ist ein eigener Schritt.
 
@@ -63,6 +69,10 @@ listed in `docs/PLAN-1.1-RELEASE.md`.
   durch Muttersprachler.
 - Neue Einstellung unter Einstellungen → Allgemein → Sprache: „Automatisch“ (Browsersprache,
   Standard) oder eine der acht Sprachen.
+
+**Hervorhebung passender Konten**
+- Beim Öffnen des Popups werden Konten hervorgehoben, deren Website zum aktuellen Tab passt. Die
+  Adresse dient nur dazu und wird nicht gespeichert.
 
 **Unverändert**
 - Verschlüsselter Tresor, Einstellungen und Firefox-Erweiterungs-ID bleiben beim Update von 1.0.0
