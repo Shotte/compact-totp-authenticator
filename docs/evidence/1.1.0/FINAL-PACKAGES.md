@@ -126,14 +126,14 @@ Both listing pages (`/firefox/addon/…`, `/android/addon/…`) return HTTP 200.
 
 GitHub release information (not published): [GITHUB-RELEASE-DRAFT.md](GITHUB-RELEASE-DRAFT.md).
 
-**Listing items the API shows as not yet updated (owner, Developer Hub):**
+**Listing update by the owner (Developer Hub), re-checked with the public API on 2026-12-09:**
 
-| Item | Public state | Needed |
-|---|---|---|
-| Release notes of version 1.1.0 | empty | the de and en texts from `docs/AMO-LISTING.md`, "Release notes" |
-| Summary and description (de, en-US) | still the **1.0 texts**, including "Firefox for Android is not supported" / "Firefox für Android wird nicht unterstützt"; no QR import | the 1.1.0 summary and description from `docs/AMO-LISTING.md` |
-| Screenshots | 4 images, 1280×800, from 1.0 | the regenerated 1.1 images in `docs/amo/screenshots/` (de, en) |
-| Privacy policy | none set (`has_privacy_policy` false) | optional: link or paste `docs/PRIVACY.md` (data collection is "none") |
+| Item | State |
+|---|---|
+| Summary and description (de, en-US) | **updated to 1.1.0.** The old line "Firefox for Android is not supported" is gone; QR import and the eight languages are mentioned |
+| Release notes of version 1.1.0 | **set** (de, en-US) |
+| Screenshots | 4 images, 1280×800. Whether they were replaced by the 1.1 images (`docs/amo/screenshots/`) cannot be told from the API (not verified) |
+| Privacy policy | none set (`has_privacy_policy` false). Optional, because data collection is "none" |
 
 Next steps, each separately authorized:
 - GitHub tag `v1.1.0` on `b961368` and a GitHub release with this signed XPI;
