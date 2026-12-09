@@ -213,8 +213,6 @@ Evidence: [update-results-1.0.0-1.0.93-via-file.json](update-results-1.0.0-1.0.9
 **Source of evidence:** manual checks by the owner, reported 2026-12-09. They are not CI output,
 and no screenshots are claimed.
 
-| Case | Platform | Result |
-|---|---|---|
 Desktop: Firefox on Windows, throwaway profile, unsigned RC4 `src` (byte-identical content to the
 signed 1.0.93, §4 and §8).
 
