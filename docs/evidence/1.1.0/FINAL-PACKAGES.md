@@ -1,7 +1,8 @@
 # CTA 1.1.0: final packages (2026-12-09)
 
-**Status: integrated and validated on `main`. NOT signed for the listed channel, NOT tagged, NOT
-published.** Each publication step needs a separate owner approval (PLAN-WP8-RC-1.1.0.md §9).
+**Status (2026-12-09): published on AMO, listed, for Firefox desktop and Android** (§ "AMO listed
+result" below). NOT tagged; no GitHub release; Chrome Web Store and Edge are not submitted. Each
+further publication step needs a separate owner approval (PLAN-WP8-RC-1.1.0.md §9).
 
 ## Source
 
@@ -81,3 +82,47 @@ The listing description and screenshots there are the 1.1.0 texts.
 
 Edge Add-ons and the Chrome Web Store are separate decisions. Chrome also needs the account steps
 in `docs/store/CHROMIUM-LISTING.md` A-2…A-5 and screenshots.
+
+## AMO listed result (2026-12-09)
+
+**Submission:** owner-authorized; run by the owner with their own credentials.
+- `web-ext sign --channel listed` with `--approval-timeout 0`: exit code 0. web-ext did not wait
+  for approval and did not download anything.
+- AMO version ID **6833922**, `.amo-upload-uuid` channel `listed`.
+- Submitted once; nothing was resubmitted.
+
+**AMO state** (public AMO API v5, read without credentials on 2026-12-09):
+
+| Item | Value |
+|---|---|
+| Add-on status | `public` |
+| Current public version | **1.1.0** (version 6833922, channel `listed`) |
+| File | id 5377971, status `public`, created 2026-12-09T21:42:55Z, 301,415 bytes |
+| AMO file hash | `sha256:b74ab3a470de73b31cd941e1ed30b4ad595b207f7a8d0c7278d2e3b868c6f778` |
+| Compatibility | `firefox` 140.0 – \*; `android` 142.0 – \* |
+| License | MIT |
+
+**Signed XPI:**
+- Downloaded from the public AMO file URL to
+  `dist/signing/1.1.0/signed/compact_totp_authenticator-1.1.0.xpi`.
+- `node scripts/verify-signed.mjs … dist/signing/1.1.0`: **6/6 OK**.
+  - All 49 prepared files are present and byte-identical.
+  - The only extra files are the AMO signature files (`META-INF/mozilla.rsa`, `META-INF/cose.sig`).
+  - ID `{f587432b-b553-483e-b08d-4feac6378113}`; version 1.1.0; no `update_url`.
+  - Source commit `b961368`.
+- **SHA-256 `b74ab3a470de73b31cd941e1ed30b4ad595b207f7a8d0c7278d2e3b868c6f778`**, equal to the
+  AMO file hash.
+
+**Listing items the API shows as not yet updated (owner, Developer Hub):**
+
+| Item | Public state | Needed |
+|---|---|---|
+| Release notes of version 1.1.0 | empty | the de and en texts from `docs/AMO-LISTING.md`, "Release notes" |
+| Summary and description (de, en-US) | still the **1.0 texts**, including "Firefox for Android is not supported" / "Firefox für Android wird nicht unterstützt"; no QR import | the 1.1.0 summary and description from `docs/AMO-LISTING.md` |
+| Screenshots | 4 images, 1280×800, from 1.0 | the regenerated 1.1 images in `docs/amo/screenshots/` (de, en) |
+| Privacy policy | none set (`has_privacy_policy` false) | optional: link or paste `docs/PRIVACY.md` (data collection is "none") |
+
+Next steps, each separately authorized:
+- GitHub tag `v1.1.0` on `b961368` and a GitHub release with this signed XPI;
+- Edge Add-ons;
+- Chrome Web Store.
