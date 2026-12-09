@@ -1,0 +1,153 @@
+{
+ "pass": "B",
+ "locale": "pt_BR",
+ "reviewed": 334,
+ "security_reviewed": 196,
+ "label": "AI-assisted linguistic QA, not native-speaker certification",
+ "findings": [
+  {
+   "key": "vaultDamaged",
+   "class": "probable",
+   "severity": "medium",
+   "category": "consistency",
+   "current": "Os dados armazenados estão danificados e não podem ser restaurados com segurança. Tentar a senha de novo não ajuda. Restaure suas entradas 2FA a partir de uma exportação criptografada: remova o CTA, instale-o novamente, defina uma senha mestra e escolha “Restaurar de um backup criptografado”.",
+   "proposed": "Os dados armazenados estão danificados e não podem ser restaurados com segurança. Tentar a senha de novo não ajuda. Restaure suas entradas 2FA a partir de uma exportação criptografada: remova o CTA, instale-o novamente, defina uma senha mestra e escolha “Restaurar: substituir o cofre por um backup criptografado”.",
+   "rationale": "The quoted option “Restaurar de um backup criptografado” does not exist in the UI; the actual heading in General is restoreExportTitle. A user following this recovery path may not find it. The en source has the same mismatch; no UI element is labelled this way.",
+   "confidence": "high",
+   "meaning_change": "clarifies"
+  },
+  {
+   "key": "autoLock",
+   "class": "probable",
+   "severity": "low",
+   "category": "consistency",
+   "current": "Bloquear após (minutos)",
+   "proposed": "Bloqueio automático após (minutos)",
+   "rationale": "idleLockNote refers to “o tempo de bloqueio automático acima”, but this label no longer says 'automático'; also helps distinguish it from the idle lock below.",
+   "confidence": "medium",
+   "meaning_change": "restores_en_meaning"
+  },
+  {
+   "key": "previousText",
+   "class": "style",
+   "severity": "low",
+   "category": "style",
+   "current": "Estado anterior do cofre de $WHEN$ com $COUNT$ entradas 2FA – guardado com criptografia, aberto com sua senha mestra.",
+   "proposed": "Estado anterior do cofre de $WHEN$ com $COUNT$ entradas 2FA – guardado com criptografia, pode ser aberto com sua senha mestra.",
+   "rationale": "“aberto com sua senha mestra” can read as 'currently open'; en means it can be opened with the master password.",
+   "confidence": "medium",
+   "meaning_change": "clarifies"
+  },
+  {
+   "key": "previousDiscardConfirm",
+   "class": "style",
+   "severity": "low",
+   "category": "style",
+   "current": "Excluir de vez",
+   "proposed": "Excluir permanentemente",
+   "rationale": "“Excluir de vez” is colloquial for a destructive confirm button and differs from the dialog title (“Excluir permanentemente…”).",
+   "confidence": "high",
+   "meaning_change": "none"
+  },
+  {
+   "key": "statusNameConflict",
+   "class": "style",
+   "severity": "low",
+   "category": "grammar",
+   "current": "Nome existe com outra chave",
+   "proposed": "Nome já existe com outra chave",
+   "rationale": "Without “já” the phrase is unnatural in pt_BR.",
+   "confidence": "medium",
+   "meaning_change": "none"
+  },
+  {
+   "key": "scanCaptureReset",
+   "class": "style",
+   "severity": "low",
+   "category": "terminology",
+   "current": "Redefinir vista",
+   "proposed": "Redefinir visualização",
+   "rationale": "“vista” is European Portuguese usage for 'view'; pt_BR UIs use “visualização”.",
+   "confidence": "medium",
+   "meaning_change": "none"
+  },
+  {
+   "key": "scanCloseCapture",
+   "class": "style",
+   "severity": "low",
+   "category": "meaning",
+   "current": "Fechar a captura após a importação",
+   "proposed": "Fechar a tela de captura após a importação",
+   "rationale": "en refers to the capture view, not the capture itself; “Fechar a captura” is vague.",
+   "confidence": "medium",
+   "meaning_change": "restores_en_meaning"
+  },
+  {
+   "key": "reason_period",
+   "class": "style",
+   "severity": "low",
+   "category": "style",
+   "current": "o período deve ser de 10–300 segundos",
+   "proposed": "o período deve estar entre 10 e 300 segundos",
+   "rationale": "“de 10–300 segundos” is a calque; pt_BR prose uses “entre … e …”.",
+   "confidence": "medium",
+   "meaning_change": "none"
+  },
+  {
+   "key": "reason_qr_timeout",
+   "class": "style",
+   "severity": "low",
+   "category": "style",
+   "current": "o reconhecimento demorou demais; recorte a imagem no código QR e tente novamente",
+   "proposed": "o reconhecimento demorou demais; recorte a imagem para mostrar só o código QR e tente novamente",
+   "rationale": "“recorte a imagem no código QR” is an unidiomatic calque.",
+   "confidence": "medium",
+   "meaning_change": "none"
+  },
+  {
+   "key": "replaceChecking",
+   "class": "style",
+   "severity": "low",
+   "category": "typography",
+   "current": "Verificando o backup …",
+   "proposed": "Verificando o backup…",
+   "rationale": "pt_BR typography has no space before the ellipsis; consistent with other progress texts (unlocking).",
+   "confidence": "high",
+   "meaning_change": "none"
+  },
+  {
+   "key": "replacing",
+   "class": "style",
+   "severity": "low",
+   "category": "typography",
+   "current": "Processando …",
+   "proposed": "Processando…",
+   "rationale": "No space before the ellipsis in pt_BR; consistent with the other progress messages.",
+   "confidence": "high",
+   "meaning_change": "none"
+  }
+ ],
+ "terminology": {
+  "vault": "cofre",
+  "master password": "senha mestra",
+  "export password": "senha de exportação",
+  "backup": "backup",
+  "encrypted": "criptografado/criptografada",
+  "2FA entry": "entrada 2FA",
+  "secret key": "chave secreta",
+  "settings": "configurações",
+  "lock/unlock": "bloquear/desbloquear",
+  "idle lock": "bloqueio por inatividade",
+  "previous vault state": "estado anterior do cofre",
+  "replace": "substituir",
+  "restore": "restaurar",
+  "delete": "excluir",
+  "screen capture": "captura de tela",
+  "scan": "escanear / leitura",
+  "QR Scanner tab": "Leitor QR",
+  "take a photo": "tirar foto",
+  "link": "link",
+  "popup": "pop-up"
+ },
+ "overall": "The pt_BR locale is accurate, natural and consistent, with intact placeholders and correct pt_BR typography (curly quotes, 1.000, comma decimals). Master vs export password, the unencrypted-export warning, the single kept previous vault state, the screen capture limits and the idle-lock caveat are all rendered faithfully and none are weakened. The one substantive issue is the recovery instruction in vaultDamaged, which quotes an option label that does not exist in the UI (inherited from en). The other items are low-severity wording, a European-Portuguese 'vista', a dropped 'automático' in the auto-lock label that breaks a cross-reference, and spacing before ellipses."
+}

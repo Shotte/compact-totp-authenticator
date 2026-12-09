@@ -1,0 +1,105 @@
+{
+ "pass": "A",
+ "locale": "nl",
+ "reviewed": 334,
+ "security_reviewed": 196,
+ "label": "AI-assisted linguistic QA, not native-speaker certification",
+ "findings": [
+  {
+   "key": "scanScreenNote",
+   "class": "probable",
+   "severity": "medium",
+   "category": "security",
+   "current": "De schermopname legt alleen het zichtbare deel van het huidige browsertabblad vast als je deze kiest in de CTA-pop-up. Je scherm of andere apps worden nooit opgenomen.",
+   "proposed": "De schermopname maakt alleen een afbeelding van het zichtbare deel van het huidige browsertabblad als je deze kiest in de CTA-pop-up. Je scherm of andere apps worden nooit opgenomen.",
+   "rationale": "\"Schermopname\" is commonly read in Dutch as a screen recording (video); combined with \"legt ... vast\" and \"nooit opgenomen\" the privacy statement is self-contradictory. Saying it makes one image of the visible part makes the no-recording promise unambiguous.",
+   "confidence": "medium",
+   "meaning_change": "clarifies"
+  },
+  {
+   "key": "scanMethodScreen",
+   "class": "style",
+   "severity": "low",
+   "category": "terminology",
+   "current": "Schermopname",
+   "proposed": "Schermafbeelding van tabblad",
+   "rationale": "\"Schermopname\" can suggest video recording; a still-image term fits the actual behaviour. If adopted, apply the same term to scanCapScreen, scanMethodNote, scanCaptureCancelled and reason_screen_* for consistency.",
+   "confidence": "low",
+   "meaning_change": "clarifies"
+  },
+  {
+   "key": "qrPreviewTitle",
+   "class": "probable",
+   "severity": "low",
+   "category": "grammar",
+   "current": "Controleer voor toevoegen",
+   "proposed": "Controleren vóór het toevoegen",
+   "rationale": "\"Controleer voor toevoegen\" is ungrammatical and \"voor\" without accent reads as \"for adding\"; headings elsewhere use the infinitive.",
+   "confidence": "high",
+   "meaning_change": "none"
+  },
+  {
+   "key": "fieldDigits",
+   "class": "probable",
+   "severity": "low",
+   "category": "meaning",
+   "current": "Cijfers",
+   "proposed": "Aantal cijfers",
+   "rationale": "The field holds the number of digits (6/7/8), not digits themselves; \"Cijfers\" alone is unclear as a label.",
+   "confidence": "medium",
+   "meaning_change": "clarifies"
+  },
+  {
+   "key": "reason_digits",
+   "class": "probable",
+   "severity": "low",
+   "category": "grammar",
+   "current": "cijfers moeten 6, 7 of 8 zijn",
+   "proposed": "aantal cijfers moet 6, 7 of 8 zijn",
+   "rationale": "\"cijfers moeten 6, 7 of 8 zijn\" says the digits themselves must have those values; the constraint is on the count.",
+   "confidence": "medium",
+   "meaning_change": "clarifies"
+  },
+  {
+   "key": "qrShowSecret",
+   "class": "style",
+   "severity": "low",
+   "category": "consistency",
+   "current": "Toon sleutel",
+   "proposed": "Sleutel tonen",
+   "rationale": "Other buttons use the infinitive form (Bewerken, Verwijderen, Opslaan); the imperative \"Toon sleutel\" is inconsistent.",
+   "confidence": "medium",
+   "meaning_change": "none"
+  },
+  {
+   "key": "qrHideSecret",
+   "class": "style",
+   "severity": "low",
+   "category": "consistency",
+   "current": "Verberg sleutel",
+   "proposed": "Sleutel verbergen",
+   "rationale": "Pairs with the infinitive button style used elsewhere (see qrShowSecret).",
+   "confidence": "medium",
+   "meaning_change": "none"
+  }
+ ],
+ "terminology": {
+  "2FA entry": "2FA-item",
+  "master password": "hoofdwachtwoord",
+  "export password": "exportwachtwoord",
+  "vault": "kluis",
+  "backup": "back-up",
+  "previous vault state": "vorige kluisversie (state: stand)",
+  "secret key": "geheime sleutel",
+  "lock/unlock": "vergrendelen/ontgrendelen",
+  "screen capture": "schermopname",
+  "popup": "pop-up",
+  "restore": "herstellen (previous state: terugzetten)",
+  "replace": "vervangen",
+  "encrypted/unencrypted": "versleuteld/onversleuteld",
+  "period": "interval",
+  "digits": "cijfers",
+  "issuer": "uitgever"
+ },
+ "overall": "AI-assisted review of all 334 nl keys (196 security-relevant). Security and data-loss texts are accurate: the master/export password distinction, the unrecoverable master password, the single kept previous vault state and its loss on password change are rendered faithfully, with no recovery or cloud implied; all placeholders are intact. The main risk is the term \"schermopname\", which Dutch users may read as screen recording and which makes the no-recording promise in scanScreenNote read awkwardly. Remaining findings are minor grammar and label clarity. Suitable for release after the scanScreenNote clarification; native-speaker review recommended."
+}
