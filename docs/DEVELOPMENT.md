@@ -130,6 +130,26 @@ for Android and the Chromium builds:
 - **Error reasons** are shown through `errorText()` as `reason_<code>`. A new `InputError` code
   needs its `reason_…` message in every locale.
 
+### Translation quality and release policy (owner decision 2026-12-09, from 1.1.0 on)
+
+- **Evidence for a release:** the technical localization checks, the manual visual and functional
+  check, and an AI-assisted linguistic review. Native-speaker review is desirable but **not
+  required**.
+- **Release blockers:**
+  - materially incorrect security claims;
+  - misleading warnings about irreversible data loss;
+  - wording that creates a demonstrable risk of unsafe operation, in any locale.
+- **Not blockers:** minor grammar, style, idiom or terminology issues. They are tracked as GitHub
+  issues or PRs, normally for the next maintenance release, and never start a new release
+  candidate on their own.
+- **Attribute evidence honestly.**
+  - AI-assisted review is labelled as such and never presented as native-speaker certification.
+  - A manual check of a language the tester does not speak verifies rendering and usability only,
+    not linguistic correctness.
+  - Nobody is asked to judge a language they do not speak.
+- **Contributions:** users and contributors propose translation improvements through GitHub issues
+  and pull requests (the project is public and open source).
+
 ## Releases
 
 The operator owns releases: version bump, signed build via AMO (unlisted), GitHub Release

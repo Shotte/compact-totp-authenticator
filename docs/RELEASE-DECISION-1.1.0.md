@@ -8,7 +8,7 @@ byte-identical.
 - Signed unlisted, SHA-256 `43ae35f8684a9368ab645b455f39ec25ad18f2ea30ff1a4df4372c4bcf1cd949`.
 - `verify-signed` 6/6.
 - Signed update 1.0.0 → 1.0.93: U-1…U-9 and U-signed PASS.
-- Owner retest G-1…G-7 and G-A1 PASS.
+- Owner retest G-1…G-7 and G-A1 PASS (visual and functional; not a linguistic review).
 - Evidence: [evidence/1.1-rc4/RC4.md](evidence/1.1-rc4/RC4.md) (PR #92).
 
 **This release PR:**
@@ -20,10 +20,13 @@ byte-identical.
 RC4 (RC4.md §5). No data-integrity or security blocker was found. G-UX-01 (#93) is safe and planned
 for 1.1.1.
 
-**Part of the owner's release decision, not a technical blocker:** the six machine-drafted
-locales have no native-speaker approval (G-L10N, §4). The owner chose to correct their
-security-relevant wording in RC4. Whether they ship without a further native review is the
-owner's choice.
+**Localization: decided by the owner on 2026-12-09.**
+- A missing native-speaker review is **not** a release blocker.
+- The six additional languages stay in 1.1.0.
+- The L10N release gate is **PASS under the approved project policy** (§4).
+- Kept limitation: no native-speaker review was performed. The linguistic evidence is AI-assisted
+  only.
+- Material security or data-loss wording defects would still block the release.
 
 Nothing in this document publishes, submits, tags or signs anything. The owner makes the release
 decision. Related documents:
@@ -153,7 +156,8 @@ M = mandatory (release-blocking), A = advisory. CI references are `main` run 480
 | L10N-1 Technical localization | M | keys, placeholders, JSON, no empty message; selectable = bundled | `check-locale.mjs` 8 locales × 334 keys, 0 errors (RC3 and RC4); `i18n`/`static` tests | PASS |
 | L10N-2 Visual and functional UI localization | M | language selection and switching; localized strings displayed; complete, readable rendering; no clipping or overlap; controls usable | owner C 9/9, D 4/4 (RC3); owner G-1…G-7 and G-A1 (RC4); `locale-layout` 8 × 21 views | PASS (**rendering and usability only**) |
 | L10N-3 AI-assisted semantic review | A | independent machine-assisted review of the six locales | `l10n-review/secondary-*.md`, SUMMARY.md, L10N-QUALITY-GATE.md (two passes, one blind); 14 corrections in RC4 | completed, with documented limitations; **not human validation** |
-| L10N-4 Native-speaker linguistic review | M (plan A-4, D-3: owner sign-off) | semantic accuracy, naturalness, comprehensibility for native speakers, adequacy of data-loss and security warnings | **none** | **NOT VERIFIED.** Owner policy decision, §4 |
+| L10N-4 Native-speaker linguistic review | A (owner policy 2026-12-09: desirable, not required) | semantic accuracy, naturalness, comprehensibility for native speakers, adequacy of data-loss and security warnings | **none**: not performed | NOT VERIFIED (evidence limitation, kept) |
+| **L10N release gate** | M | L10N-1…L10N-3 under the approved policy; no material security or data-loss wording defect | §4 | **PASS under the approved project policy** |
 | Accessibility, responsive layout | M (layout) / A (a11y) | reflow and large text in 8 languages; Android device at maximum size | TRANSLATION-REVIEW.md (options-scale, locale-layout); owner A2 7/7, D 4/4. Screen-reader and WCAG audit: none | PASS (layout); NOT_TESTED (screen reader, advisory) |
 | Browser compatibility | M | Firefox release, ESR 140, ESR latest; Chrome and Edge | CI Firefox on Linux, Windows, macOS; Chrome and Edge on Windows; owner B and C on Windows. Chrome and Edge on macOS and Linux: not tested | PASS (scope as listed) |
 | Android functional acceptance | M | emulator gate; owner device acceptance | Android workflow run 48071876207 (`67180dd`, src = RC3) success; owner A2 7/7 + camera, D 4/4 on the S24 Ultra only | PASS (one device) |
@@ -213,28 +217,40 @@ The owner is not expected to judge languages they do not speak.
 | Navigation and descriptive texts | moderate (style) | About 80 style or terminology items remain open (secondary reviews), including nl "Schermopname" |
 | Who sees the drafts | — | Language "Automatic" is the default, so users whose browser is in fr, es, it, pt-BR, nl or pl see the drafts without choosing them. English and German stay selectable in Settings → General → Language |
 
-### Proposed release policy (owner decision; proportionate, no source change)
+### Owner decision: localization release policy (binding, 2026-12-09)
 
-1. **Ship the six locales in 1.1.0**, disclosed as **machine-translated and not yet reviewed by
-   native speakers**:
-   - in the release notes and CHANGELOG, which already call them drafts;
-   - in the AMO release notes and README.
-   - Store listings start in en and de only; the six store texts wait for review.
-2. **Track the native review as one issue for 1.1.1.** Priority order:
-   - the 131 security-relevant strings (the review package flags them);
-   - then the open "suspect" and "human-judgment" items.
+The policy is now permanent in `docs/DEVELOPMENT.md`, "Translation quality and release policy".
 
-   Corrections ship in 1.1.1 through the normal candidate path, without repeating unrelated tests.
-3. **Invite corrections:** the README and release notes point native speakers to the issue
-   tracker.
-4. **Escalation rule:** a confirmed misleading data-loss or security text in any locale is fixed
-   in a patch release with priority.
+1. The AI-assisted linguistic QA, the technical localization checks and the manual visual
+   acceptance are **sufficient localization evidence** for the 1.1.0 release decision.
+2. Minor grammar, style, idiom or terminology imperfections are **non-blocking**.
+3. Native-speaker review is desirable but **not mandatory**.
+4. **Release blockers remain:**
+   - materially incorrect security claims;
+   - misleading irreversible-data-loss warnings;
+   - wording that creates a demonstrable risk of unsafe operation.
+5. The six additional languages **stay in 1.1.0**.
+6. **No RC5** only to improve linguistic style.
+7. Future translation improvements go through GitHub issues and PRs, normally for 1.1.1 or later.
+8. AI-assisted review is labelled as such. **No native-speaker certification is claimed.**
 
-Alternatives (SUMMARY.md):
-- require a native review before 1.1.0 (delays the release; RC5 if any text changes);
-- exclude the six locales (source change, RC5, repeat C, D and E, users fall back to English).
+**Result:** the L10N release gate is **PASS under the approved project policy**. The evidence
+limitation stays recorded: L10N-4, native-speaker review, was not performed. The localization
+decision is closed for 1.1.0 unless a new material security or data-loss translation defect is
+demonstrated.
 
-Both carry more release risk than the residual linguistic risk above.
+**AI-assisted linguistic QA of all 8 locales (2026-12-09).**
+- Method: two independent passes, 334 keys each, on RC4. Evidence:
+  `docs/evidence/1.1-rc4/l10n-qa/` (PR #92).
+- **No high-severity finding**, no placeholder error and no weakened warning in any locale.
+- The two most important items are in the **English source** and therefore affect every locale:
+  - `changePreviousText` (inaccurate guidance; the deletion stays gated by a correct, mandatory
+    confirmation);
+  - `vaultDamaged` (quotes a label that differs from the real heading).
+- Neither meets the blocker criteria. **Recommendation A: the RC4 translations are sufficiently
+  reliable for 1.1.0; no RC5.**
+- Follow-ups for 1.1.1: #94. Unprimed package for an independent ChatGPT review:
+  `l10n-qa/chatgpt-package/`.
 
 ## 5. Store and privacy readiness
 
