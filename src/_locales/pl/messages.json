@@ -720,7 +720,7 @@
     "message": "Poprzedni stan sejfu już nie istnieje. Nic nie zostało zmienione."
   },
   "replaceOverwritesCopy": {
-    "message": "Zawsze przechowywany jest dokładnie jeden poprzedni stan sejfu. Obecny, z $WHEN$, zostanie zastąpiony Twoim bieżącym stanem.",
+    "message": "Zawsze przechowywany jest dokładnie jeden poprzedni stan sejfu. Dotychczas przechowywany stan z $WHEN$ zostanie zastąpiony bieżącym stanem Twojego sejfu.",
     "placeholders": {
       "when": {
         "content": "$1"
