@@ -1,8 +1,11 @@
-# Release notes 1.1.0 (draft, not released)
+# Release notes 1.1.0
 
-Status: **draft for owner review**, 2026-12-04, updated 2026-12-09 after the RC3 acceptance. Version 1.1.0 is not built, signed or published.
-The statements below describe the integration branch. Items marked *pending* need the acceptance
-listed in `docs/PLAN-1.1-RELEASE.md`.
+Status: **final text for the owner's release decision, not published.**
+- The release date is set at publication.
+- Version 1.1.0 is the accepted RC4 (`1.0.93`) with only the version number changed
+  (`compare-release` EQUIVALENT, RELEASE-DECISION-1.1.0.md).
+- The sentence about the draft translations stays until the owner's translation decision
+  (RELEASE-DECISION-1.1.0.md §4).
 
 ## English
 

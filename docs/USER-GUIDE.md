@@ -1,8 +1,7 @@
 # User guide
 
-Applies to Compact TOTP Authenticator (CTA) 1.x. **Draft for 1.1** (Firefox for Android, Chrome,
-Edge, QR import, eight languages): sections marked 1.1 describe the release candidate and change
-until 1.1.0 is released.
+Applies to Compact TOTP Authenticator (CTA) 1.x, including 1.1.0 (Firefox for Android, Chrome,
+Edge, QR import, eight languages; marked "1.1" below).
 
 The UI is available in German, English, French, Spanish, Italian, Brazilian Portuguese, Dutch
 and Polish (1.1). It follows the browser's language unless you choose one in Settings → General
@@ -15,14 +14,12 @@ Requirements:
 - 1.1: Firefox for Android 142 or newer (declared minimum; tested on 160 and 162 Beta);
 - 1.1: Chrome or Edge 148 or newer (declared minimum; tested on 158).
 
-Chrome and Edge install CTA from their store page once it is published. Firefox for Android
-installs it from addons.mozilla.org once the Android version is published there. The steps below are for Firefox desktop; the other
+Firefox (desktop and Android) installs CTA from addons.mozilla.org. Chrome and Edge install it
+from their store page once it is published. The steps below are for Firefox desktop; the other
 browsers ask for the same permissions.
 
-1. Download the signed `.xpi` file from the release page named in the release notes. Only
-   use files from that page.
-2. Install it in Firefox: open the file, or about:addons → gear → "Install Add-on From
-   File…". Confirm the permissions:
+1. Open the add-on page on addons.mozilla.org: <https://addons.mozilla.org/firefox/addon/compact-totp-authenticator/>.
+2. Click "Add to Firefox" and confirm the permissions:
    - store data;
    - set alarms for the auto-lock;
    - access the current tab only when you click the toolbar button, used to highlight the
@@ -118,7 +115,7 @@ without one.
 
 ## 5. Updates and recovery
 
-- **Updates:** the public version from addons.mozilla.org updates automatically through
+- **Updates:** the public version from [addons.mozilla.org](https://addons.mozilla.org/firefox/addon/compact-totp-authenticator/) updates automatically through
   Firefox like other add-ons (RELEASE.md §4). Your encrypted data, settings and account
   order are kept. After an update, unlock with your usual master password. Make a fresh
   encrypted export before major updates anyway.

@@ -4,9 +4,40 @@ Version numbers: numeric `major.minor.patch`. Each version can be signed by AMO 
 0.9.x is reserved for the signed update test builds (docs/SIGNING.md); 1.0.0 is the first
 distribution release.
 
+## 1.1.0 – unreleased (release date set at publication)
+
+Cross-platform and multilingual release. Accepted as release candidate RC4 (`1.0.93`: RC3 `1.0.92` plus 14 corrected
+messages in 6 locale files); the 1.1.0
+package differs from it only in the version number
+([RELEASE-DECISION-1.1.0.md](docs/RELEASE-DECISION-1.1.0.md)).
+
+- **Firefox for Android** (142 or newer): touch layout, larger rows, tap to copy, long press shows
+  the full name, mobile settings page.
+- **Google Chrome and Microsoft Edge** (148 or newer) from the same code base.
+- **QR import:**
+  - capture a region of the current tab, choose an image, take a photo, paste an `otpauth://`
+    link, or use the live camera where the browser allows it;
+  - decoded offline;
+  - a preview with the secret masked comes first;
+  - accounts that are already stored are not added twice.
+- **Site highlighting:** the popup highlights accounts whose website matches the current tab;
+  the address is not stored. The settings explain this under "Website (optional)".
+- **Eight languages:** French, Spanish, Italian, Brazilian Portuguese, Dutch and Polish join German
+  and English. A language setting offers "Automatic" (browser language, default) or a fixed
+  language.
+- **Settings in tabs** (2FA entries, Appearance, QR scanner, General).
+- **Unchanged:**
+  - the vault format, encryption (AES-256-GCM, PBKDF2-SHA-256 with 600,000 iterations) and the
+    extension ID; data from 1.0.0 is kept on update;
+  - no new permissions, no network access, no data collection.
+- **Known limitations:**
+  - on Firefox for Android the live camera is not available in extension pages (Firefox bug
+    1878830); "Take a photo" uses the camera app;
+  - the extension name in browser menus follows the browser language.
+
 ## 1.0.0 – 2026-11-29
 
-First public release, listed on addons.mozilla.org (Mozilla-managed updates). Signed XPI SHA-256
+First public release, listed on addons.mozilla.org: <https://addons.mozilla.org/firefox/addon/compact-totp-authenticator/> (Mozilla-managed updates). Signed XPI SHA-256
 `9e966e681bb0b5df58a4c901de89d1b5343da44a3d5dba72fef08443a21f5178`.
 
 **Compact TOTP Authenticator 1.0.0**: a compact, offline TOTP authenticator for Firefox.

@@ -1,12 +1,32 @@
 # CTA 1.1.0: release-gate audit and decision memo (2026-12-09)
 
-**Status: NO-GO / BLOCKED. Translation sign-off (G-L10N) is open, and the release PR (version
-1.1.0, final privacy policy, AMO listing texts) has not been made.**
-- Every technical gate and every owner functional acceptance on RC3 `1.0.92` passes.
-- No data-integrity or security blocker was found.
-- If the owner signs off the translations (§4), the status becomes **READY FOR OWNER RELEASE
-  DECISION — PUBLICATION NOT AUTHORIZED**, once the release PR (§7) is merged and the final
-  packages pass `compare-release`.
+**Status (release PR, 2026-12-09, after RC4): READY FOR OWNER RELEASE DECISION — PUBLICATION NOT
+AUTHORIZED.**
+
+**The accepted candidate is RC4 `1.0.93`:** RC3 plus 14 corrected messages in 6 locale files, code
+byte-identical.
+- Signed unlisted, SHA-256 `43ae35f8684a9368ab645b455f39ec25ad18f2ea30ff1a4df4372c4bcf1cd949`.
+- `verify-signed` 6/6.
+- Signed update 1.0.0 → 1.0.93: U-1…U-9 and U-signed PASS.
+- Owner retest G-1…G-7 and G-A1 PASS (visual and functional; not a linguistic review).
+- Evidence: [evidence/1.1-rc4/RC4.md](evidence/1.1-rc4/RC4.md) (PR #92).
+
+**This release PR:**
+- version 1.1.0 is the only `src/` change against `main`;
+- `compare-release` RC4 → 1.1.0: source EQUIVALENT (49 files) and Chromium EQUIVALENT (53 files);
+- the final privacy policy, AMO texts and screenshots.
+
+**Every technical gate and every owner acceptance passes.** RC3's functional acceptance applies to
+RC4 (RC4.md §5). No data-integrity or security blocker was found. G-UX-01 (#93) is safe and planned
+for 1.1.1.
+
+**Localization: decided by the owner on 2026-12-09.**
+- A missing native-speaker review is **not** a release blocker.
+- The six additional languages stay in 1.1.0.
+- The L10N release gate is **PASS under the approved project policy** (§4).
+- Kept limitation: no native-speaker review was performed. The linguistic evidence is AI-assisted
+  only.
+- Material security or data-loss wording defects would still block the release.
 
 Nothing in this document publishes, submits, tags or signs anything. The owner makes the release
 decision. Related documents:
@@ -15,6 +35,18 @@ decision. Related documents:
 - the candidate evidence: [evidence/1.1-rc3/RC3.md](evidence/1.1-rc3/RC3.md).
 
 ## 1. Candidate identity (verified fresh, 2026-12-09)
+
+**RC4 (current candidate):**
+
+| Item | Value | How verified |
+|---|---|---|
+| `main` | `29c48e1` (merge of #90), CI 48366277489 13/13 success | `gh run view` |
+| Source tree | `origin/main:src` = `f91fe1cdc662e2d9384526613baf4dad75876cdc` | `git rev-parse`; signing preflight |
+| Signed XPI | `compact_totp_authenticator-1.0.93.xpi`, 301,413 bytes, SHA-256 `43ae35f8…d949` | `verify-signed` 6/6; content = `f91fe1c` (RC4.md §8) |
+| Source files | 49/49 = `SHA256SUMS` `5ebb2374…deb9` | preflight |
+| Chromium | `1.0.93-chromium.zip` = `19d15d69…8126` | `sha256sum` |
+
+**RC3 (previous candidate; functional evidence carried over):**
 
 | Item | Value | How verified |
 |---|---|---|
@@ -121,17 +153,20 @@ M = mandatory (release-blocking), A = advisory. CI references are `main` run 480
 | Settings page after the upgrade (E-UX-01) | A | U-9 | eux01 runs 1 and 2: PASS | PASS |
 | Popup shortcut after the upgrade (U-S2) | A | real key events, DE and US layouts | run 1 2026-12-09: **FAIL** (DE layout did not open the popup; local desktop, input could have interfered); run 2: PASS; RC3.md §8: PASS. Kept as recorded, not retried away | PASS (one local intermittent FAIL recorded) |
 | QR scanning, duplicates | M | `qr-screen` jobs ×3; owner B | `qr-screen (firefox, chrome, edge)` success; owner B 24/24 | PASS |
-| Translation completeness (technical) | M | keys, placeholders, JSON, no empty message; selectable = bundled | `check-locale.mjs` 8 locales × 334 keys, 0 errors (2026-12-09); `i18n`/`static` tests | PASS |
-| Translation quality | M (plan A-4, D-3) | owner sign-off on the six drafts (owner or native review) | none | **BLOCKED (owner)** |
+| L10N-1 Technical localization | M | keys, placeholders, JSON, no empty message; selectable = bundled | `check-locale.mjs` 8 locales × 334 keys, 0 errors (RC3 and RC4); `i18n`/`static` tests | PASS |
+| L10N-2 Visual and functional UI localization | M | language selection and switching; localized strings displayed; complete, readable rendering; no clipping or overlap; controls usable | owner C 9/9, D 4/4 (RC3); owner G-1…G-7 and G-A1 (RC4); `locale-layout` 8 × 21 views | PASS (**rendering and usability only**) |
+| L10N-3 AI-assisted semantic review | A | independent machine-assisted review of the six locales | `l10n-review/secondary-*.md`, SUMMARY.md, L10N-QUALITY-GATE.md (two passes, one blind); 14 corrections in RC4 | completed, with documented limitations; **not human validation** |
+| L10N-4 Native-speaker linguistic review | A (owner policy 2026-12-09: desirable, not required) | semantic accuracy, naturalness, comprehensibility for native speakers, adequacy of data-loss and security warnings | **none**: not performed | NOT VERIFIED (evidence limitation, kept) |
+| **L10N release gate** | M | L10N-1…L10N-3 under the approved policy; no material security or data-loss wording defect | §4 | **PASS under the approved project policy** |
 | Accessibility, responsive layout | M (layout) / A (a11y) | reflow and large text in 8 languages; Android device at maximum size | TRANSLATION-REVIEW.md (options-scale, locale-layout); owner A2 7/7, D 4/4. Screen-reader and WCAG audit: none | PASS (layout); NOT_TESTED (screen reader, advisory) |
 | Browser compatibility | M | Firefox release, ESR 140, ESR latest; Chrome and Edge | CI Firefox on Linux, Windows, macOS; Chrome and Edge on Windows; owner B and C on Windows. Chrome and Edge on macOS and Linux: not tested | PASS (scope as listed) |
 | Android functional acceptance | M | emulator gate; owner device acceptance | Android workflow run 48071876207 (`67180dd`, src = RC3) success; owner A2 7/7 + camera, D 4/4 on the S24 Ultra only | PASS (one device) |
 | Signed XPI identity and SHA-256 | M | `verify-signed` 6/6; recorded hash | re-run 2026-12-09 6/6; `b92566e0…f2a1` | PASS |
 | Reproducible build, provenance | M | two equal builds; `release-source.json` commit and tree | RC3.md §3; `verify-signed` names source commit `bf23629`, tree `0a7c7b2` | PASS |
-| Final package = accepted candidate | M | `compare-release` EQUIVALENT for 1.1.0 vs RC3 | not yet applicable (WP-8 step 8, after the release PR) | NOT_TESTED (pending step) |
-| Release notes, version consistency | M | source version 1.1.0; dated release notes | `src/manifest.json` is 1.0.0 by design until the release PR (D-3); notes are a draft | open (release PR) |
-| AMO listing readiness | M (AMO) | listing texts match 1.1 platforms | `AMO-LISTING.md` still says "desktop only, Android not supported" (1.0 state) | open (release PR) |
-| Privacy statements match the code | M | each claim checked against the source | verified (§5); `PRIVACY.md` still marked "draft" | open (owner approves final text in the release PR) |
+| Final package = accepted candidate | M | `compare-release` EQUIVALENT for 1.1.0 vs RC3 | release PR build 2026-12-09: source EQUIVALENT (49 files, 1.0.92 → 1.1.0), Chromium EQUIVALENT (53 files). Repeated from the merged commit in step 8 | PASS (release PR); final run pending |
+| Release notes, version consistency | M | source version 1.1.0; dated release notes | release PR: `src/manifest.json` 1.1.0 (the only `src/` change); CHANGELOG, release notes and AMO notes for 1.1.0; the date is set at publication | PASS (release PR) |
+| AMO listing readiness | M (AMO) | listing texts match 1.1 platforms | release PR: `AMO-LISTING.md` for 1.1.0 (desktop and Android), screenshots regenerated from the RC3 source (de, en). QR preview and Android images are optional human captures | PASS (release PR) |
+| Privacy statements match the code | M | each claim checked against the source | verified (§5); release PR makes `PRIVACY.md` final for 1.1.0 | PASS (final on merge) |
 | Chrome Web Store readiness | A for AMO / M for Chrome | account checks; dashboard; screenshots | `CHROMIUM-LISTING.md` A-2…A-5 not confirmed; B-6 screenshots missing | BLOCKED (owner console); not needed for AMO |
 | UX findings classified | M | each finding dispositioned | §2 | PASS |
 
@@ -140,36 +175,82 @@ RC3.md §8.
 
 ## 4. Translation readiness
 
-| Locale | Technical validation | Manual UI acceptance (owner) | Linguistic review |
-|---|---|---|---|
-| en | PASS | (source) | source text |
-| de | PASS | B, C-4, C-5, E, D-4 (German UI) | approved (reference) |
-| fr | PASS | C-5 Firefox; C-6/C-7 Chrome and Edge | **pending** |
-| pt-BR | PASS | C-1, C-2 Chrome; D-1, D-2 Android | **pending** |
-| it | PASS | C-3 Chrome; D-3 Android | **pending** |
-| pl | PASS | C-3 Chrome | **pending** |
-| es | PASS | none | **pending** |
-| nl | PASS | none | **pending** |
+**Evidence correction (owner clarification, 2026-12-09).** The owner's manual checks of the
+foreign-language interfaces (RC3 C and D; RC4 G-5, G-6, G-7 and G-A1) verified **visual rendering
+and functional usability**:
+- language selection and switching;
+- localized strings displayed;
+- complete and readable rendering, with no clipping or overlap;
+- usable controls.
 
-Technical audit (2026-12-09):
-- **`check-locale.mjs`:** 334 keys, 0 errors in each locale. Length warnings: es 1, fr 1, pt-BR 1
-  (German itself has 7).
-- **Text identical to English:** extName, plus genuine cognates such as nl "Camera"/"Website",
-  fr "Actions", es "General". pl "Typ"/"Konto"/"Kamera" equals German and is correct Polish.
-- **Mixed language:** no German words in the other locales.
-- **Network, markup, URLs:** none in messages (TRANSLATION-REVIEW.md).
+They did **not** verify linguistic correctness, naturalness or whether a native speaker
+understands the text. The earlier forms combined both under one PASS; those PASS results must not
+be read as linguistic approval. Placeholder substitution was not reported as observed and is not
+claimed.
 
-No technical defect needed a fix.
+### The four localization gates
 
-- **Review package:** [evidence/1.1-rc3/l10n-review/](evidence/1.1-rc3/l10n-review/), one TSV per
-  locale with source meaning, German reference, usage location and a security-relevance flag.
-- **Owner decision needed (policy, not made here):**
-  - ship the six machine-drafted locales in 1.1.0 after native or owner review; or
-  - ship them now, marked as drafts in the release notes (as the draft already says), with review
-    in 1.1.x; or
-  - hold 1.1.0 until reviewed.
+| Gate | fr | es | it | pt-BR | nl | pl | Evidence |
+|---|---|---|---|---|---|---|---|
+| L10N-1 technical | PASS | PASS | PASS | PASS | PASS | PASS | `check-locale` 334 keys, 0 errors; static and i18n tests |
+| L10N-2 visual and functional (owner) | PASS: C-5 Firefox; C-6, C-7 Chrome and Edge | PASS: RC4 G-5, G-7, G-A1 | PASS: C-3, D-3, RC4 G-6, G-7, G-A1 | PASS: C-1, C-2, D-1, D-2, RC4 G-6, G-7, G-A1 | PASS: RC4 G-6, G-7, G-A1 | PASS: C-3, RC4 G-6, G-A1 | ACCEPTANCE-RC3.md; RC4.md §9; `locale-layout` (all 8) |
+| L10N-3 AI-assisted semantic review | done (1 suspect, none security-relevant) | done; 4 messages corrected in RC4 | done; 2 corrected | done; 3 corrected | done; 3 corrected; "Schermopname" open | done; 1 corrected | `l10n-review/secondary-*.md`, SUMMARY.md, L10N-QUALITY-GATE.md |
+| **L10N-4 native-speaker review** | **NOT VERIFIED** | **NOT VERIFIED** | **NOT VERIFIED** | **NOT VERIFIED** | **NOT VERIFIED** | **NOT VERIFIED** | none |
 
-  Plan A-4/D-3 requires an owner sign-off either way.
+de and en: L10N-1 and L10N-2 PASS. de is the owner's own language and the approved reference; en is
+the source text.
+
+**Not human-verified, for any of the six locales:**
+- semantic accuracy;
+- naturalness and idiomatic wording;
+- comprehensibility for native speakers;
+- adequacy of the data-loss and security warnings.
+
+The owner is not expected to judge languages they do not speak.
+
+### Residual linguistic risk
+
+| Area | Risk after RC4 | Why |
+|---|---|---|
+| Data-loss and lock warnings (replace, kept copy, idle lock) | low to moderate | Two independent AI passes; the 14 ambiguous messages are corrected. A native speaker has still not confirmed them. The safety mechanisms do not depend on wording: the preview lists, the confirmation dialog, the kept encrypted copy and the auto-lock |
+| Other security texts (master password, export password, forgotten password) | low to moderate | The AI passes found no recovery or cloud implication and no mix-up of master and export password |
+| Navigation and descriptive texts | moderate (style) | About 80 style or terminology items remain open (secondary reviews), including nl "Schermopname" |
+| Who sees the drafts | — | Language "Automatic" is the default, so users whose browser is in fr, es, it, pt-BR, nl or pl see the drafts without choosing them. English and German stay selectable in Settings → General → Language |
+
+### Owner decision: localization release policy (binding, 2026-12-09)
+
+The policy is now permanent in `docs/DEVELOPMENT.md`, "Translation quality and release policy".
+
+1. The AI-assisted linguistic QA, the technical localization checks and the manual visual
+   acceptance are **sufficient localization evidence** for the 1.1.0 release decision.
+2. Minor grammar, style, idiom or terminology imperfections are **non-blocking**.
+3. Native-speaker review is desirable but **not mandatory**.
+4. **Release blockers remain:**
+   - materially incorrect security claims;
+   - misleading irreversible-data-loss warnings;
+   - wording that creates a demonstrable risk of unsafe operation.
+5. The six additional languages **stay in 1.1.0**.
+6. **No RC5** only to improve linguistic style.
+7. Future translation improvements go through GitHub issues and PRs, normally for 1.1.1 or later.
+8. AI-assisted review is labelled as such. **No native-speaker certification is claimed.**
+
+**Result:** the L10N release gate is **PASS under the approved project policy**. The evidence
+limitation stays recorded: L10N-4, native-speaker review, was not performed. The localization
+decision is closed for 1.1.0 unless a new material security or data-loss translation defect is
+demonstrated.
+
+**AI-assisted linguistic QA of all 8 locales (2026-12-09).**
+- Method: two independent passes, 334 keys each, on RC4. Evidence:
+  `docs/evidence/1.1-rc4/l10n-qa/` (PR #92).
+- **No high-severity finding**, no placeholder error and no weakened warning in any locale.
+- The two most important items are in the **English source** and therefore affect every locale:
+  - `changePreviousText` (inaccurate guidance; the deletion stays gated by a correct, mandatory
+    confirmation);
+  - `vaultDamaged` (quotes a label that differs from the real heading).
+- Neither meets the blocker criteria. **Recommendation A: the RC4 translations are sufficiently
+  reliable for 1.1.0; no RC5.**
+- Follow-ups for 1.1.1: #94. Unprimed package for an independent ChatGPT review:
+  `l10n-qa/chatgpt-package/`.
 
 ## 5. Store and privacy readiness
 
@@ -196,16 +277,16 @@ code paths. An export the user saves is the user's own file action.
 
 | Item | State |
 |---|---|
-| AMO listing text, category, icon, screenshots | prepared (`AMO-LISTING.md`, `docs/amo/`). Texts and screenshots show 1.0 (desktop only, no QR or tabs): **update in the release PR** (needs owner input on new screenshots) |
+| AMO listing text, category, icon, screenshots | final for 1.1.0 in the release PR (`AMO-LISTING.md`, `docs/amo/screenshots/` regenerated from the RC3 source). Optional human captures: QR preview, Android |
 | AMO platforms | 1.1 = Firefox desktop 140+ and Android 142+ (D-2); set in the Developer Hub at listed submission (owner) |
 | AMO reviewer notes, source provenance | `release-source.json`, `SHA256SUMS`, `compare-release` (WP-8 step 8) |
 | Chrome Web Store | `CHROMIUM-LISTING.md`: A-2 email, A-3 2-Step Verification, A-4 trader status, A-5 publisher name not confirmed (developer console); B-6 screenshots missing; B-7 promo tile missing; privacy-tab selections are manual_review |
 | Edge Add-ons | planned second store (D-4); Partner Center account not checked. Not approved |
-| Privacy policy URL | GitHub `docs/PRIVACY.md` (works); the text is marked draft until the owner approves |
+| Privacy policy URL | GitHub `docs/PRIVACY.md` (works); final text in the release PR |
 
 States:
 - Prepared locally and verified against source: the privacy claims and permission justifications.
-- Requires owner input: final privacy text, translation sign-off, new screenshots.
+- Requires owner input: translation policy (§4), release PR merge, optional QR/Android screenshots, CWS screenshots before a Chrome submission.
 - Requires developer-console access: AMO listed submission, CWS account items, Edge.
 - Submitted: none. Approved: none.
 
@@ -224,15 +305,18 @@ States:
     on `67180dd` (run 48071876207).
   - Recorded here, not re-run.
 - **Issues opened:** #84 (UX-01), #85 (UX-02), #86 (E-UX-01).
-- **Other open PRs:** #50 (docs, AMO 1.0 listing URL, from 2026-11-29, mergeability unknown). It is
-  outside 1.1.0 and is the owner's decision.
+- **PR #87:** merged as `ee2cf6c` (2026-12-09, all 10 required checks green on `c6d4317`).
+- **Release PR:** #88, branch `release/1.1.0`; awaiting the owner's merge decision.
+- **PR #50** (AMO 1.0 listing URL): its content (the README AMO link, the user guide, the CHANGELOG
+  link and the AMO-LISTING slug row) is carried into the release PR; only its RC-1.0.0.md evidence
+  note is not. Disposition: superseded by the release PR. Close it when the release PR merges.
 - **No tag, release, submission or signing took place.**
 
 ## 7. Exact release steps (each needs owner approval; none authorized yet)
 
 1. **G-L10N:** owner decision from §4. If reviewed, wording changes in a PR; changed strings mean a
    new candidate (RC4) with C and D repeated for the changed locales.
-2. **Release PR (WP-8 step 7):**
+2. **Release PR (WP-8 step 7), prepared on `release/1.1.0`:**
    - version `1.1.0` in `src/manifest.json`, and nothing else in `src/`;
    - date the release notes;
    - README platform list;

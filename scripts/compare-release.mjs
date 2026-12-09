@@ -12,8 +12,12 @@ import { join, relative, resolve } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { fileURLToPath } from "node:url";
 
+// web-ext sign writes this upload record into the source directory it signs; web-ext never packs
+// dot files, so it is not part of any XPI (verify-signed: "no extra files").
+const SIGNING_RECORD = ".amo-upload-uuid";
+
 export function compareRelease(candidateDir, finalDir, finalVersion) {
-  const list = (dir) => { const out = new Map(); (function walk(d) { for (const f of readdirSync(d).sort()) { const p = join(d, f); if (statSync(p).isDirectory()) walk(p); else out.set(relative(dir, p).replace(/\\/g, "/"), readFileSync(p)); } })(dir); return out; };
+  const list = (dir) => { const out = new Map(); (function walk(d) { for (const f of readdirSync(d).sort()) { const p = join(d, f); if (statSync(p).isDirectory()) walk(p); else out.set(relative(dir, p).replace(/\\/g, "/"), readFileSync(p)); } })(dir); out.delete(SIGNING_RECORD); return out; };
   const a = list(resolve(candidateDir)), b = list(resolve(finalDir));
   const problems = [];
   for (const f of new Set([...a.keys(), ...b.keys()])) {

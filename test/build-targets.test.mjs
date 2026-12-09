@@ -74,7 +74,7 @@ test("android-test target: own add-on ID and name, gecko_android, otherwise the 
   assert.match(m.name, /Android-Test/);
   assert.equal(m.version, `${src.version}.${ANDROID_TEST_BUILD}`, "distinct test version");
   assert.ok(ANDROID_TEST_BUILD >= 5, "1.0.0, 1.0.0.2, 1.0.0.3 and 1.0.0.4 are already signed for the test ID");
-  assert.equal(src.version, "1.0.0", "production version unchanged");
+  assert.equal(src.version, "1.1.0", "production version unchanged");
   assert.deepEqual(m.permissions, src.permissions, "no extra permissions");
   assert.equal(src.browser_specific_settings.gecko.id, "{f587432b-b553-483e-b08d-4feac6378113}", "src/ unchanged");
 });

@@ -1,4 +1,4 @@
-# Chrome Web Store and Edge Add-ons listing for 1.1 (readiness, 2026-12-05)
+# Chrome Web Store and Edge Add-ons listing for 1.1 (readiness, updated 2026-12-09)
 
 Status: **prepared, not submitted.** Chrome Web Store publication waits for the final CTA 1.1.0
 acceptance and a separate owner approval (D-4: Chrome separately, after AMO and Edge). Nothing
@@ -21,16 +21,16 @@ Requirements were checked against developer.chrome.com/docs/webstore on 2026-12-
 | A-5 | Publisher name (shown under "Offered by" unless a verified publisher) | not confirmed | Account → publisher name, for example "Compact TOTP Authenticator" or your name |
 | A-6 | Physical address | not needed: required only for items with purchases or subscriptions; CTA has none | – |
 | A-7 | Verified publisher / official URL (optional) | not set | Optional. It needs a site verified in Google Search Console (§3) |
-| B-1 | Package `chromium.zip` 1.1.0 | the RC3 build exists (`0eacf3a2…5c01f`, manifest version 1.0.0; owner B and C PASS 2026-12-09); final after WP-8 step 8 | – |
+| B-1 | Package `chromium.zip` 1.1.0 | the RC4 build exists (`19d15d69…8126`, manifest version 1.0.0; RC3 `0eacf3a2…5c01f` plus 6 locale files; owner B and C on RC3 PASS 2026-12-09, RC4 retest G PASS). The release-PR build of 1.1.0 is `compare-release` EQUIVALENT to RC4 (53 files). The final ZIP is built from the merged release commit (WP-8 step 8) | – |
 | B-2 | Store texts (summary ≤ 132 characters, description) in 8 languages | drafts in `STORE-DESCRIPTIONS-1.1.md`. fr, es, it, pt-BR, nl and pl are machine-drafted and need a native-speaker review | review |
 | B-3 | Single purpose, permission justifications, data-use disclosure | prepared (§4, §5). Site-highlighting disclosure: wording approved 2026-12-06; store line added in all 8 languages, UI hint merged in #72 (`bca974b`) and part of RC3 | UI hint in 1.1.0 via RC2 (decision 2026-12-06); verify the dashboard selections (§5, manual_review) |
-| B-4 | Privacy policy URL | `docs/PRIVACY.md` on `main`. It still says "draft, 2026-12-04" and must be final before submission | release PR (WP-8 step 7) |
+| B-4 | Privacy policy URL | `https://github.com/Shotte/compact-totp-authenticator/blob/main/docs/PRIVACY.md`. Final text in the 1.1.0 release PR; valid once that PR is merged | merge the release PR |
 | B-5 | Store icon 128×128 PNG | exists: `platforms/chromium/icons/icon-128.png` (also in the package) | – |
-| B-6 | Screenshots, 1–5, 1280×800 (preferred) or 640×400 | **missing**. The AMO images show Firefox and must not be used | Claude: generate from the Chromium 1.1.0 build with synthetic accounts |
-| B-7 | Small promo tile 440×280 (optional; items without one are listed after items that have one) | missing | Claude: draft one without text, so it fits every language |
+| B-6 | Screenshots, 1–5, 1280×800 (preferred) or 640×400 | **missing**. The AMO images show Firefox and must not be used. No harness captures the Chromium popup yet | before a Chrome submission: capture 1–3 images in Chrome (throwaway profile, synthetic accounts from the AMO set): popup, settings with tabs, QR preview. Exact size 1280×800, PNG or JPEG, no browser chrome needed |
+| B-7 | Small promo tile 440×280 (optional; items without one are listed after items that have one) | missing | optional; a text-free tile (icon on a plain background), 440×280 PNG/JPEG |
 | B-8 | Marquee 1400×560 (optional; only needed to be featured) | not planned | – |
 | B-9 | Reviewer note | prepared (§6) | – |
-| C-1 | Publication approval for Chrome | open (D-4) | after the 1.1.0 acceptance |
+| C-1 | Publication approval for Chrome | open (D-4) | separate owner approval after the AMO release |
 
 ## 2. Fixed fields
 
