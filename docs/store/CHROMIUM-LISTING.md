@@ -1,12 +1,17 @@
 # Chrome Web Store and Edge Add-ons listing for 1.1 (readiness, updated 2026-12-09)
 
-Status: **prepared, not submitted.** Chrome Web Store publication waits for the final CTA 1.1.0
-acceptance and a separate owner approval (D-4: Chrome separately, after AMO and Edge). Nothing
-here uploads, submits or changes a listing. The Chromium build is
-`npm run check:chromium` → `dist/targets/chromium.zip`. The 1.1.0 package comes from WP-8 step 8
-(`PLAN-WP8-RC-1.1.0.md`).
+Status (2026-12-09): **ready for submission, not submitted.**
+- CTA 1.1.0 is released on AMO.
+- Edge Add-ons (issue #98) and the Chrome Web Store (issue #97) each need a separate owner
+  approval and owner console work (§8). Nothing here uploads, submits or changes a listing.
+- Package: the final 1.1.0 `chromium.zip`, SHA-256
+  `087a8fa891eec129d7462fd872639edea40b30819a81e4cc1ebdec02aa288992`
+  (`docs/evidence/1.1.0/FINAL-PACKAGES.md`).
 
-Requirements were checked against developer.chrome.com/docs/webstore on 2026-12-05:
+Requirements re-checked against the official pages on 2026-12-09: developer.chrome.com/docs/webstore
+(register, set-up-account, cws-dashboard-listing, cws-dashboard-privacy, images, review-process,
+publish) and learn.microsoft.com/microsoft-edge/extensions (publish-extension, create-dev-account,
+port-chrome-extension). First check, 2026-12-05:
 - `register`, `set-up-account`, `cws-dashboard-listing`, `cws-dashboard-privacy`, `images`;
 - program policies: 2-Step Verification, trader disclosure.
 
@@ -21,16 +26,16 @@ Requirements were checked against developer.chrome.com/docs/webstore on 2026-12-
 | A-5 | Publisher name (shown under "Offered by" unless a verified publisher) | not confirmed | Account → publisher name, for example "Compact TOTP Authenticator" or your name |
 | A-6 | Physical address | not needed: required only for items with purchases or subscriptions; CTA has none | – |
 | A-7 | Verified publisher / official URL (optional) | not set | Optional. It needs a site verified in Google Search Console (§3) |
-| B-1 | Package `chromium.zip` 1.1.0 | the RC4 build exists (`19d15d69…8126`, manifest version 1.0.0; RC3 `0eacf3a2…5c01f` plus 6 locale files; owner B and C on RC3 PASS 2026-12-09, RC4 retest G PASS). The release-PR build of 1.1.0 is `compare-release` EQUIVALENT to RC4 (53 files). The final ZIP is built from the merged release commit (WP-8 step 8) | – |
-| B-2 | Store texts (summary ≤ 132 characters, description) in 8 languages | drafts in `STORE-DESCRIPTIONS-1.1.md`. fr, es, it, pt-BR, nl and pl are machine-drafted and need a native-speaker review | review |
+| B-1 | Package `chromium.zip` 1.1.0 | **done**: final package from `main` `b961368` (tree `a818067`), 53 files, 951,502 bytes, SHA-256 `087a8fa8…8992`; built twice with equal hashes; `compare-release` RC4 → 1.1.0 EQUIVALENT; `check-release --target chromium` 32/32; no `update_url`, no `key`; `minimum_chrome_version` 148 | – |
+| B-2 | Store texts in 8 languages | **done**. The summary is **not** entered in the dashboard: both stores read name and short description from the package (`extName`, `extDescription`; at most 132 characters). Descriptions per language: Chrome from `STORE-DESCRIPTIONS-1.1.md`; Edge from `EDGE-DESCRIPTIONS-1.1.md` (no "Chrome"). The six machine-drafted languages ship under the owner's localization policy (AI-assisted QA, no native review) | – |
 | B-3 | Single purpose, permission justifications, data-use disclosure | prepared (§4, §5). Site-highlighting disclosure: wording approved 2026-12-06; store line added in all 8 languages, UI hint merged in #72 (`bca974b`) and part of RC3 | UI hint in 1.1.0 via RC2 (decision 2026-12-06); verify the dashboard selections (§5, manual_review) |
-| B-4 | Privacy policy URL | `https://github.com/Shotte/compact-totp-authenticator/blob/main/docs/PRIVACY.md`. Final text in the 1.1.0 release PR; valid once that PR is merged | merge the release PR |
-| B-5 | Store icon 128×128 PNG | exists: `platforms/chromium/icons/icon-128.png` (also in the package) | – |
-| B-6 | Screenshots, 1–5, 1280×800 (preferred) or 640×400 | **missing**. The AMO images show Firefox and must not be used. No harness captures the Chromium popup yet | before a Chrome submission: capture 1–3 images in Chrome (throwaway profile, synthetic accounts from the AMO set): popup, settings with tabs, QR preview. Exact size 1280×800, PNG or JPEG, no browser chrome needed |
-| B-7 | Small promo tile 440×280 (optional; items without one are listed after items that have one) | missing | optional; a text-free tile (icon on a plain background), 440×280 PNG/JPEG |
+| B-4 | Privacy policy URL | **done**: `https://github.com/Shotte/compact-totp-authenticator/blob/main/docs/PRIVACY.md` (final for 1.1.0, on `main`) | – |
+| B-5 | Store icon 128×128 PNG | **done**: `platforms/chromium/icons/icon-128.png` (in the package as `icons/icon-128.png`). Identical copies, SHA-256 `6d599314…d986`, PNG RGBA 128×128: `docs/amo/icon-128.png` and the upload copy `dist/store-assets/chrome/icon-128.png` (§9). There is **no** `amo/` folder at the worktree root | – |
+| B-6 | Screenshots, 1–5, 1280×800 | **done**: `docs/store/screenshots/chromium/<lang>-1-popup.png`, `-2-accounts.png`, `-3-qr-preview.png`, `-4-appearance.png` (en, de). Real Chrome 158, final 1.1.0 package, synthetic accounts, masked secret. The theme follows the dark system theme. Made with `test/chromium/store-screenshots.mjs`. The same images fit Edge (1280×800, at most 6) | – |
+| B-7 | Small promo tile 440×280 (optional; items without one are listed after items that have one) | **done**: `docs/store/screenshots/chromium/promo-440x280.png`, the product icon on a plain background with no text. It cannot be localized and is the same for Edge | – |
 | B-8 | Marquee 1400×560 (optional; only needed to be featured) | not planned | – |
 | B-9 | Reviewer note | prepared (§6) | – |
-| C-1 | Publication approval for Chrome | open (D-4) | separate owner approval after the AMO release |
+| C-1 | Publication approval for Chrome | open: separate owner approval (#97) | – |
 
 ## 2. Fixed fields
 
@@ -148,8 +153,104 @@ activeTab: used only after a user gesture, to highlight the matching account in 
 To test: install, set a master password (12+ characters), add an account with the synthetic secret JBSWY3DPEHPK3PXP, open the popup (toolbar or Ctrl+Shift+2) and click a code.
 ```
 
-## 7. Edge Add-ons (for comparison)
+## 7. Microsoft Edge Add-ons: readiness (issue #98)
 
-- Microsoft Partner Center account: not confirmed.
-- Registration is free.
-- The same package and texts are used. Edge asks for a privacy policy URL and short and long descriptions per language.
+Checked on 2026-12-09 against learn.microsoft.com/microsoft-edge/extensions (publish-extension,
+updated 2026-11-23; create-dev-account, 2026-09-02; port-chrome-extension, 2026-08-12).
+
+| # | Item | State | Owner action |
+|---|---|---|---|
+| E-1 | Partner Center developer account for Microsoft Edge | **not set up** | Register: free; needs a personal Microsoft account (MSA), not a work or school account. Choose type **Individual** (a short check; Company needs business verification). Country and account type cannot be changed later. The publisher display name (at most 50 characters) is public |
+| E-2 | Package | **ready**: the same `chromium.zip` as Chrome (B-1). Edge's porting rules are met: no `update_url`; no "Chrome" in name or short description. All APIs used exist in Edge (the CI runs the full suite in Edge 158) | – |
+| E-3 | Name and short description | from the package (`_locales`, 8 languages). Partner Center detects them through `__MSG_…__` and `default_locale` | – |
+| E-4 | Description per language (250–10,000 characters) | **ready**: `EDGE-DESCRIPTIONS-1.1.md`, 8 languages, 1,291–1,494 characters, no "Chrome" | paste per language |
+| E-5 | Store logo (1:1, 300×300 recommended, 128×128 minimum) | **ready**: `docs/store/screenshots/chromium/edge-logo-300x300.png`, product icon, transparent | upload for each language |
+| E-6 | Small promo tile 440×280 (optional) | **ready**: `promo-440x280.png` | optional |
+| E-7 | Screenshots (optional, at most 6, 640×480 or 1280×800) | **ready**: the 4 Chromium images per language (1280×800) | upload en for en, de for de; en images for the other 6 languages |
+| E-8 | Search terms (optional; at most 7, each ≤ 30 characters, 21 words in total) | **proposal**: `TOTP`, `2FA`, `authenticator`, `two-factor authentication`, `one-time password`, `QR code`, `offline` (de: `TOTP`, `2FA`, `Authenticator`, `Zwei-Faktor-Authentifizierung`, `Einmalpasswort`, `QR-Code`, `offline`) | optional |
+| E-9 | Properties | Category **Productivity** (choose a security or privacy category if Partner Center offers one); Website `https://github.com/Shotte/compact-totp-authenticator`; Support `https://github.com/Shotte/compact-totp-authenticator/issues`; Mature content: no | select |
+| E-10 | Privacy page | the same content as Chrome §4 (single purpose, one justification per permission, remote code **No**) and §5 (data-use selections, certifications); privacy policy URL as B-4 | enter; check the field texts (manual_review) |
+| E-11 | Availability | Public, all markets (default) | – |
+| E-12 | Notes for certification | the reviewer note in §6, unchanged ("Chrome" occurs only in the API name `chrome.runtime`, which is a technical term) | paste |
+
+## 8. Submission procedures (each needs a separate owner approval; nothing here is authorized yet)
+
+**Common rules:**
+- The package is `C:\Workspace\_cta-release-1.1.0\dist\targets\chromium.zip`. Check its hash before
+  uploading: `(Get-FileHash ... -Algorithm SHA256).Hash` must start with `087A8FA8`.
+- Never paste credentials into GitHub or chat.
+- Upload the same ZIP to both stores. No rebuild, no product change.
+
+**Microsoft Edge Add-ons** (order D-4: before Chrome):
+1. Partner Center (`https://partner.microsoft.com/dashboard/microsoftedge/overview`) → **Create new
+   extension** → Packages → upload `chromium.zip`. Partner Center checks the manifest and detects
+   the 8 languages.
+2. Availability: Public; Markets: all.
+3. Properties: E-9.
+4. Privacy: E-10.
+5. Store listings, per language:
+   - description from `EDGE-DESCRIPTIONS-1.1.md`;
+   - logo `edge-logo-300x300.png`;
+   - promo tile;
+   - screenshots (E-7);
+   - search terms (E-8).
+6. **Publish** with the notes for certification (E-12). Certification takes up to 7 business days.
+   Partner Center publishes the extension when certification passes; a deferred-publish option is
+   not documented (not verified). Submitting therefore means publishing after certification.
+7. Afterwards, record the listing link and status in #98.
+
+**Chrome Web Store:**
+1. Prerequisites A-2…A-5 (§1) in the developer dashboard: email verified, 2-Step Verification on,
+   trader or non-trader declared, publisher name set.
+2. Developer Dashboard → **New item** → upload `chromium.zip`. The name and summary come from the
+   package.
+3. Store listing, per language: description from `STORE-DESCRIPTIONS-1.1.md`. Category: Privacy &
+   Security. Screenshots: `docs/store/screenshots/chromium/<lang>-*.png` (up to 5; 4 prepared);
+   small promo tile `promo-440x280.png`. Homepage and support URLs from §2.
+4. Privacy tab:
+   - single purpose and permission justifications (§4);
+   - remote code: **No**;
+   - data usage (§5, checked against the field texts);
+   - certifications, including Limited Use;
+   - privacy policy URL (B-4).
+5. Test instructions: the reviewer note (§6).
+6. Distribution: Public, all regions. **Untick automatic publishing** ("defer publish"). After
+   approval, publishing is the owner's separate step, within 30 days, otherwise the item goes back
+   to draft.
+7. Submit for review. Review usually takes a few days, longer for new developers. Then record the
+   status in #97.
+
+**Recommended order:**
+1. Edge first (D-4): free, no 2-Step Verification or trader prerequisites, and the account can be
+   set up quickly.
+2. Chrome next, once A-2…A-5 are done. Submit with deferred publishing; publishing is a separate
+   decision.
+
+Both stores review independently. A rejection in one does not affect the other or AMO.
+
+## 9. Upload files: exact paths (2026-12-09)
+
+The upload folder is `C:\Workspace\_cta-release-1.1.0\dist\store-assets\`. It is local and not in Git
+(`dist/` is ignored); rebuild it from the tracked sources in the last column.
+
+| Store | Field | Upload file (Windows path) | Size | SHA-256 | Tracked source |
+|---|---|---|---|---|---|
+| both | Package | `C:\Workspace\_cta-release-1.1.0\dist\targets\chromium.zip` | 951,502 bytes | `087a8fa891eec129d7462fd872639edea40b30819a81e4cc1ebdec02aa288992` | built from `main` `b961368` (FINAL-PACKAGES.md) |
+| Chrome | Store icon | `C:\Workspace\_cta-release-1.1.0\dist\store-assets\chrome\icon-128.png` | 128×128 PNG RGBA | `6d599314a3385973976c6173df4fde792423f39ff89929555138dd0c6727d986` | `platforms/chromium/icons/icon-128.png` = `docs/amo/icon-128.png` |
+| Chrome | Small promo tile | `C:\Workspace\_cta-release-1.1.0\dist\store-assets\chrome\promo-440x280.png` | 440×280 | `6e941cf0ab2dd3cd24432f687736276a948a7b024cd059797cf7fcc7e8ea1209` | `docs/store/screenshots/chromium/promo-440x280.png` |
+| Chrome | Screenshots en | `…\dist\store-assets\chrome\en-1-popup.png`, `en-2-accounts.png`, `en-3-qr-preview.png`, `en-4-appearance.png` | 1280×800 | `c4851257…`, `9fa2e69a…`, `dac03fac…`, `744e6c72…` | `docs/store/screenshots/chromium/` |
+| Chrome | Screenshots de | `…\dist\store-assets\chrome\de-1-popup.png` … `de-4-appearance.png` | 1280×800 | `d9eea666…`, `5a23f006…`, `07e7d86f…`, `1a0f91be…` | `docs/store/screenshots/chromium/` |
+| Edge | Store logo | `C:\Workspace\_cta-release-1.1.0\dist\store-assets\edge\logo-300x300.png` | 300×300 PNG, transparent | `530debfaf2cc9e90fa808d64555600301dc72e3bdcfd922a918d1ea1117e12de` | `docs/store/screenshots/chromium/edge-logo-300x300.png` |
+| Edge | Small promo tile | `…\dist\store-assets\edge\promo-440x280.png` | 440×280 | as Chrome | as Chrome |
+| Edge | Screenshots en, de | `…\dist\store-assets\edge\<lang>-1…4-*.png` | 1280×800 | as Chrome | as Chrome |
+
+Rebuild the folder (PowerShell, from `C:\Workspace\compact-totp-authenticator` on `main`):
+
+```powershell
+$D = "C:\Workspace\_cta-release-1.1.0\dist\store-assets"
+New-Item -ItemType Directory -Force "$D\chrome", "$D\edge" | Out-Null
+Copy-Item platforms\chromium\icons\icon-128.png "$D\chrome\icon-128.png"
+Copy-Item docs\store\screenshots\chromium\*-?-*.png, docs\store\screenshots\chromium\promo-440x280.png "$D\chrome\"
+Copy-Item docs\store\screenshots\chromium\*-?-*.png, docs\store\screenshots\chromium\promo-440x280.png "$D\edge\"
+Copy-Item docs\store\screenshots\chromium\edge-logo-300x300.png "$D\edge\logo-300x300.png"
+```
