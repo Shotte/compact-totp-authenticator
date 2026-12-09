@@ -269,6 +269,60 @@ Der Preflight lehnt 1.0.92 jetzt ab, weil `signed\` existiert.
 | F-4 | Signierter Update-Test `--via-file` | erledigt 2026-12-08: U-1…U-8 und U-signed PASS (Firefox 161.0.1) |
 | F-5 | Danach E-1 bis E-5 mit genau diesem XPI | OK |
 
+## G. RC4 `1.0.93`: Nachprüfung der korrigierten Texte (nur diese)
+
+RC4 unterscheidet sich von RC3 **nur in 14 Texten** (Vergleich in
+`docs/evidence/1.1-rc4/RC4.md` §4). Der Code ist bytegleich, deshalb gelten B, E und A2 weiter.
+Diese Prüfung braucht **keine** Signatur.
+- **Dauer:** etwa 20 Minuten.
+- **Umgebung:** nur ein Wegwerfprofil, nur synthetische Daten. Nie dein echter Tresor, weil
+  „Ersetzen“ Daten austauscht.
+- **Nicht nötig:** B, C, D, E und A2 vollständig zu wiederholen.
+
+**Start (PowerShell):**
+
+```powershell
+New-Item -ItemType Directory -Force "$env:TEMP\cta-rc4-test" | Out-Null
+& "C:\Program Files\Mozilla Firefox\firefox.exe" -no-remote -profile "$env:TEMP\cta-rc4-test" "about:debugging#/runtime/this-firefox"
+```
+
+„Temporäres Add-on laden…“ → `C:\Workspace\_cta-rc4\src\manifest.json`. Dann über die
+Symbolleiste → Zahnrad die CTA-Einstellungen öffnen.
+
+**Testdaten (synthetisch):**
+- Master-Passwort `RC4-Testpasswort-2026`;
+- Export-Passwort `RC4-Exportpasswort-2026`;
+- Konten:
+
+  | Name | Geheimer Schlüssel |
+  |---|---|
+  | Alpha Mail | `JBSWY3DPEHPK3PXP` |
+  | Beta Bank | `GEZDGNBVGY3TQOJQ` |
+  | Gamma Cloud | `MFRGGZDFMZTWQ2LK` |
+  | Delta Lokal | `KRUGKIDROVUWG2ZA` |
+  | Epsilon Test | `NBSWY3DPO5XXE3DE` |
+
+| ID | Schritt | Erwartung |
+|---|---|---|
+| G-1 | Mit dem Master-Passwort einrichten. 2FA-Einträge → „Konto manuell hinzufügen“: Alpha Mail, Beta Bank und Gamma Cloud anlegen | 3 Einträge |
+| G-2 | Allgemein → Export und Sicherung → „Verschlüsselte CTA-Sicherung (empfohlen)“, Export-Passwort zweimal, Master-Passwort → „Exportieren“; Datei speichern | Sicherung mit 3 Einträgen |
+| G-3 | „Gamma Cloud“ löschen, „Delta Lokal“ anlegen | Alpha, Beta, Delta |
+| G-4 | Allgemein → „Wiederherstellen: Tresor durch eine verschlüsselte Sicherung ersetzen“: Datei, Export-Passwort und Master-Passwort → „Sicherung prüfen“ → „Tresor jetzt ersetzen“ → „Ersetzen“ | Tresor = Alpha, Beta, Gamma; der vorige Stand mit Delta ist jetzt die aufbewahrte Kopie |
+| G-5 | „Epsilon Test“ anlegen und „Beta Bank“ löschen. Dann erneut „Sicherung prüfen“ (Datei und beide Passwörter), **nicht** ersetzen | Die Vorschau zeigt die Zählzeile, „nur im aktuellen Tresor: Epsilon“, „nur in der Sicherung: Beta“ und **zusätzlich** den Satz zur aufbewahrten Kopie mit Datum. Dann „Abbrechen“ |
+| G-6 | Für jede Sprache **Español, Português (Brasil), Nederlands, Polski, Italiano, English**: Allgemein → Anzeigesprache → Sprache. Die Seite lädt neu. (a) In „Allgemein“ den Hinweis unter der Leerlauf-Sperre lesen. (b) G-5 wiederholen (Sicherung prüfen, Abbrechen) | Die Texte entsprechen der Spalte „New (RC4)“ in `docs/evidence/1.1-rc4/RC4.md` §2: (a) `idleLockNote` in es, pt-BR, nl, it; (b) Zählzeile, „Nur in der Sicherung“ (es) und der Satz zur aufbewahrten Kopie (en, es, pt-BR, nl, pl). Nichts abgeschnitten, keine waagerechte Scrollleiste. Der Tresor bleibt unverändert (Alpha, Gamma, Epsilon) |
+| G-7 | Anzeigesprache → „Automatisch“. Firefox schließen. `Remove-Item -Recurse -Force "$env:TEMP\cta-rc4-test"` und die Sicherungsdatei aus den Downloads löschen | aufgeräumt |
+
+**Android, erst nach dem Signieren von 1.0.93** (USB-Übertragung wie in A2, Test-App, Anzeige-
+und Schriftgröße auf Maximum, Testtresor mit 2 Konten):
+
+| ID | Schritt | Erwartung |
+|---|---|---|
+| G-A1 | Allgemein in Italiano, Português (Brasil), Español, Nederlands und Polski | Der Leerlauf-Hinweis ist vollständig sichtbar und umbricht sauber, ohne seitliches Scrollen |
+| G-A2 (optional) | G-2 bis G-5 auf dem Handy in Español (längster neuer Text, „copia de seguridad“) | Die Vorschau ist vollständig lesbar |
+
+Nach dem Signieren laufen zusätzlich automatisch `verify-signed` und der signierte Update-Test
+1.0.0 → 1.0.93 (U-1…U-9).
+
 ## Bereits automatisch abgedeckt (kein Handlungsbedarf)
 
 | Bereich | Prüfung |
