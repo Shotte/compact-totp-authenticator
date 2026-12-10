@@ -5,6 +5,10 @@ targets, not release promises. Each version still needs its own analysis, review
 approval (RELEASE.md). The published 1.0.0 (tag `v1.0.0`, AMO listed) stays unchanged.
 **Release structure after 1.1.0 consolidated on 2026-12-04** (owner decision): 1.2.0 usability and
 biometric unlocking, 1.3.0 encrypted backup and automatic synchronization; see below.
+**Scope expansion on 2026-12-10** (owner decision "CTA 1.2.0 — Owner Scope Expansion"): every
+remaining local feature, usability improvement and standalone backup/recovery item goes into 1.2.0;
+1.3.0 is reserved for automatic encrypted synchronization and the central WebDAV/Nextcloud vault
+infrastructure; see "Scope expansion for 1.2.0" below.
 
 Analysis and implementation packages for 1.1: [PLAN-1.1-CROSS-PLATFORM.md](PLAN-1.1-CROSS-PLATFORM.md).
 
@@ -15,6 +19,9 @@ Analysis and implementation packages for 1.1: [PLAN-1.1-CROSS-PLATFORM.md](PLAN-
 - No plaintext TOTP secret, master password or derived key leaves the device.
 - No new network access, permission or telemetry without the owner's explicit approval.
 - Accessibility (keyboard, focus, contrast) and the de/en localization are not reduced.
+- From 1.2.0: the UX principles and the UX acceptance gate (owner decision 2026-12-10,
+  `DEVELOPMENT.md`). A compact popup, progressive disclosure, automatic behaviour over options, and
+  no unexpected UI change after an update.
 
 ## 1.1.0 — Cross-platform and multilingual support
 
@@ -69,10 +76,10 @@ The owner consolidated the releases after 1.1.0 into two. This **supersedes** th
 four-release split: 1.2 synchronization, 1.3 user experience, 1.4 import, export and backups, plus
 biometrics as a separately planned item.
 
-| Release | Theme | Requirements |
-|---|---|---|
-| **1.2.0** | Usability and biometric unlocking | R3.1–R3.7, R5.1–R5.10 |
-| **1.3.0** | Encrypted backup and automatic cross-device synchronization | R2.1–R2.14, R4.4, R4.5 |
+| Release | Theme | Requirements (2026-12-04) | Requirements after the 2026-12-10 expansion |
+|---|---|---|---|
+| **1.2.0** | Usability and biometric unlocking | R3.1–R3.7, R5.1–R5.10 | R3.1–R3.8, R5.1–R5.10, **R4.2–R4.5** |
+| **1.3.0** | Encrypted backup and automatic cross-device synchronization | R2.1–R2.14, R4.4, R4.5 | R2.1–R2.14 |
 
 **What the decision fixes:**
 - Biometric unlocking is a **core 1.2.0 requirement**, not an optional follow-up.
@@ -88,7 +95,33 @@ Requirement IDs stay as they were for traceability; only their release changes.
 - **Kept unchanged:** the 1.1.0 release plan ([PLAN-1.1-RELEASE.md](PLAN-1.1-RELEASE.md)). Its
   mentions of "sync, 1.2" and "the 1.3 UX items" describe the earlier structure.
 
-## 1.2.0 — Usability and biometric unlocking
+## Scope expansion for 1.2.0 (owner decision 2026-12-10)
+
+Decision "CTA 1.2.0 — Owner Scope Expansion". It **extends** the 2026-12-04 structure; it does not
+replace it. Requirement IDs and earlier decisions stay; moves are marked in the tables.
+
+- **1.2.0** receives every remaining local feature, usability improvement and standalone backup and
+  recovery item:
+  - all existing usability and biometric requirements, including the S2 revision 2 architecture
+    (`docs/S2-ARCHITECTURE-1.2.md`, PR #102; owner approved all six §11 decisions on 2026-12-10 and
+    authorized the S3 implementation);
+  - **R4.4** backup reminders and **R4.5** improved recovery, including selective import into an
+    existing vault, **moved from 1.3.0**;
+  - **R4.2** and **R4.3** additional import and export formats, **placed in 1.2.0** subject to a
+    security and interoperability assessment (package F0, PLAN-1.2-1.3 §2.4);
+  - all remaining local UX: favorites, ordering (R3.6 is confirmed), popup sizing, keyboard and
+    screen-reader accessibility, Android font scaling, QR workflow refinements and the outstanding
+    1.1.x usability defects (new R3.8). The defects are planned for the focused 1.1.1 maintenance
+    release (confirmed 2026-12-10); 1.2.0 takes only what has not shipped.
+- Existing features stay unchanged unless a focused improvement is needed.
+- **1.3.0** is reserved for automatic encrypted cross-device and cross-browser synchronization and
+  the central WebDAV/Nextcloud vault infrastructure: sync, central storage, WebDAV transport, device
+  enrolment and revocation, distributed conflict management and cross-device key rotation
+  (R2.1–R2.14).
+- Packages, gates and the security decisions that block the new 1.2.0 work:
+  [PLAN-1.2-1.3.md](PLAN-1.2-1.3.md) §0, §2.
+
+## 1.2.0 — Usability, biometric unlocking, local backup and recovery, import and export
 
 ### Usability
 
@@ -99,8 +132,18 @@ Requirement IDs stay as they were for traceability; only their release changes.
 | R3.3 | Arrow-key navigation | #46 |
 | R3.4 | Popup search | #60 |
 | R3.5 | Favorites | #60 |
-| R3.6 | Drag-and-drop ordering | #60; not named in the 2026-12-04 decision, kept in 1.2.0 pending the owner's confirmation (PLAN-1.2-1.3 D-U3) |
+| R3.6 | Drag-and-drop ordering | #60; not named in the 2026-12-04 decision; **ordering confirmed for 1.2.0 by the owner on 2026-12-10** (PLAN-1.2-1.3 D-U3) |
 | R3.7 | Improved screen-reader and keyboard accessibility | #46; 1.0 limitation "screen-reader output not verified" |
+| R3.8 | **New 2026-12-10:** outstanding 1.1.x usability defects and QR workflow refinements. Planned for the separate 1.1.1 maintenance release (confirmed 2026-12-10); 1.2.0 takes only what has not shipped | #84, #85, #86, #93, #94, #100 (milestone `1.1.1`); PLAN-1.2-1.3 package M1 |
+
+### Local backup, recovery and formats (moved or placed 2026-12-10)
+
+| # | Requirement | Related |
+|---|---|---|
+| R4.2 | Additional authenticator import formats | **Placed in 1.2.0 on 2026-12-10** (before: backlog, D-S9). Subject to the F0 assessment; owner decisions D-F1–D-F4 approved 2026-12-10 (PLAN-1.2-1.3 §2.4). #105 |
+| R4.3 | Additional export formats | Same as R4.2; #105 |
+| R4.4 | Backup reminders (robust encrypted backup) | **Moved from 1.3.0 on 2026-12-10.** Local only: no new permission, no network. #106 |
+| R4.5 | Improved recovery workflows | **Moved from 1.3.0 on 2026-12-10.** #17 (selective import of an encrypted export into a non-empty vault), milestone `1.2.0` |
 
 ### Biometric access to TOTP codes
 
@@ -125,7 +168,11 @@ Development continues through the gates S1–S4 of the proposal (§8).
 | R5.9 | No unnecessary new permissions | **conflict:** Firefox allows WebAuthn from extension pages only with an RP ID in `host_permissions` (bug 1956484); needs an owner decision. **Device test PASS 2026-12-04 (S24 Ultra, Beta 162, Samsung Pass): `compact-totp-auth.github.io` is the preferred candidate RP ID** (`docs/evidence/1.1-b3/S0-DEVICE-FINDINGS-1.md` §9, §9.1; **phone reboot PASS 2026-12-04**; cancel, PIN fallback, other providers and Firefox Release open; technical feasibility, not production readiness; the first-attempt "no passkeys" incident with the old RP ID stays an open reliability observation). **Owner decision 2026-12-03:** candidate permanent RP ID `compact-totp-auth.github.io` (organization `compact-totp-auth`, static Pages site without scripts), host permission requested only when the user enables passkey unlock; device test package `docs/acceptance/S0-RPID-MIGRATION.md` (new test ID, not signed yet). **Free neutral RP ID proposed (2026-12-03):** a dedicated GitHub organization, RP ID `<org>.github.io` (a registrable domain under the public suffix `github.io`), no Pages site, no server; device check without a site first (`docs/PROPOSAL-WEBAUTHN-RP-ID.md`) |
 | R5.10 | **Core release requirement (owner decision 2026-12-04):** 1.2.0 ships biometric or screen-lock unlocking of the code view; it is not an optional follow-up | Primary target: Firefox for Android (S0 PASS on the S24 Ultra). The desktop Firefox, Chrome and Edge scope depends on the S1 matrix (PLAN-1.2-1.3 D-B8). Tracking: #61 |
 
-## 1.3.0 — Encrypted backup and automatic cross-device synchronization
+## 1.3.0 — Automatic encrypted synchronization and central vault infrastructure
+
+Theme narrowed on 2026-12-10: automatic encrypted cross-device and cross-browser synchronization and
+the central WebDAV/Nextcloud vault infrastructure. The standalone backup and recovery items R4.4 and
+R4.5 moved to 1.2.0.
 
 | # | Requirement | Related |
 |---|---|---|
@@ -143,18 +190,18 @@ Development continues through the gates S1–S4 of the proposal (§8).
 | R2.12 | Deletion propagation: a deleted account stays deleted on every device and cannot be resurrected by an offline device or a rolled-back server | #24 |
 | R2.13 | Secure cross-device key provisioning and key management (enrolment keys, rotation after a revocation or password change) | #24; PLAN-1.2-1.3 D-S3, D-S5 |
 | R2.14 | Backend credentials (for example a WebDAV app password) protected as a new secret class; the server is untrusted (rollback, replay and fork detection) | #24; PLAN-1.2-1.3 D-S4, D-S6 |
-| R4.4 | Backup reminders (robust encrypted backup) | – |
-| R4.5 | Improved recovery workflows | #17 (import an encrypted export into a non-empty vault) |
+| ~~R4.4~~ | Backup reminders | **Moved to 1.2.0 on 2026-12-10** (was here from 2026-12-04) |
+| ~~R4.5~~ | Improved recovery workflows | **Moved to 1.2.0 on 2026-12-10** (was here from 2026-12-04); #17 |
 
 Synchronization is the first feature that needs network access. It needs a separate
 permission, privacy and threat-model approval before implementation.
 
-## Not scheduled after the consolidation
+## Not scheduled after the consolidation (historical placements)
 
 | # | Requirement | Note |
 |---|---|---|
 | R4.1 | QR-code import | **Moved to 1.1 for every platform** (owner decision 2026-12-01; supersedes "desktop in 1.4"): unified scan entry, live camera, screen region of the current tab, camera photo, image, otpauth link; see R1.1-g to R1.1-n and docs/QR-SCAN-1.1.md. The historical 1.4 placement is kept here for traceability |
-| R4.2 | Additional authenticator import formats | Was 1.4. Not named in the 2026-12-04 decision; backlog until the owner places it (PLAN-1.2-1.3 D-S9) |
+| R4.2 | Additional authenticator import formats | Was 1.4. Not named in the 2026-12-04 decision; backlog until the owner places it (PLAN-1.2-1.3 D-S9). **Placed in 1.2.0 on 2026-12-10** |
 | R4.3 | Additional export formats | Same as R4.2 |
 
 ## Fallback
@@ -181,18 +228,19 @@ is closed without it.
 | R1.9 Manual language selection | not started (1.1-C) | – | – | – |
 | R1.10 Localized store descriptions | draft en/de | – | #54 (draft) | docs/store/CHROMIUM-LISTING.md; translations in 1.1-C |
 | R1.11 Test matrix | **in progress** | #31 | #53 (merged), #54 (draft) | 10 required checks on `main` (Firefox ×5, Chrome, Edge, unit ×2, test) incl. the update test from `v1.0.0`; #31: 33/33 clean Windows runs, still open |
-| R3.1–R3.7 Usability | planned for **1.2.0**, not started | #46 (R3.3, R3.7), #60 (R3.1, R3.2, R3.4–R3.6) | – | acceptance criteria PLAN-1.2-1.3 §2.1 |
-| R5.1–R5.10 Biometric unlocking | planned for **1.2.0**; S0 feasibility PASS (Android), S1–S4 not started | #61 | – | S0 evidence `docs/evidence/1.1-b3/S0-DEVICE-FINDINGS-1.md`; prerequisites `PROPOSAL-BIOMETRIC-UNLOCK.md` §10 |
+| R3.1–R3.7 Usability | **1.2.0**, in progress (2026-12-10): U3 arrow keys and U1 search in open PRs | #46 (R3.3, R3.7), #60 (R3.1, R3.2, R3.4–R3.6) | #103 (U3), #104 (U1 search, stacked on #103) | acceptance criteria PLAN-1.2-1.3 §2.1; favorites, ordering and popup sizing not started |
+| R3.8 1.1.x defects | milestone `1.1.1` (focused maintenance release); 1.2.0 package M1 only for anything not shipped | #84, #85, #86, #93, #94, #100 | #101 (#100) | PLAN-1.2-1.3 §2.2 M1 |
+| R5.1–R5.10 Biometric unlocking | **1.2.0**; S0 feasibility PASS (Android); S1 matrix and S2 architecture in PR #102, **S2 §11 approved and S3 authorized by the owner on 2026-12-10**; S3, S4 not started | #61 | #102 | S0 evidence `docs/evidence/1.1-b3/S0-DEVICE-FINDINGS-1.md`; S3 gates G-S3-1..6 (`S2-ARCHITECTURE-1.2.md` §12) |
 | R2.1–R2.14 Synchronization | planned for **1.3.0**, not started | #24 | – | WebDAV first decided; analysis and threat model are the first 1.3 package (PLAN-1.2-1.3 §3.2) |
-| R4.4–R4.5 Backup and recovery | planned for **1.3.0**, not started | #17 (R4.5) | – | – |
-| R4.2–R4.3 Further formats | not scheduled | – | – | owner decision D-S9 |
+| R4.4–R4.5 Backup and recovery | **1.2.0** since 2026-12-10 (was 1.3.0), not started; decisions D-I1, D-I2, D-K1, D-K2, D-P1 approved 2026-12-10, so BR1–BR3 are unblocked (UX gates apply) | #17 (R4.5), #106 (R4.4) | – | packages BR0–BR3 |
+| R4.2–R4.3 Further formats | **1.2.0** since 2026-12-10 (was not scheduled), not started; D-F1–D-F4 approved 2026-12-10; F1/F2 follow the F0 assessment | #105 | – | packages F0–F2 |
 | RF.1 Android app (fallback) | depends on the R1.1 result | – | – | – |
 
 ## Existing issues, checked 2026-11-29; milestones updated 2026-12-09
 
 | Issue | Actual subject | Placement |
 |---|---|---|
-| #17 | Import an encrypted cta-export into a non-empty vault (preview, selective, no overwrite) | 1.3.0 (R4.5), milestone `1.3.0` |
+| #17 | Import an encrypted cta-export into a non-empty vault (preview, selective, no overwrite) | 1.2.0 (R4.5), milestone `1.2.0` since 2026-12-10 (was `1.3.0`) |
 | #22 | Chromium support (Chrome, Edge): feasibility study, target 1.1.0 | 1.1 (R1.2–R1.5), milestone `1.1.0` (moved from `post-1.0` on 2026-12-09); development requirements met, open until the 1.1.0 release; store publication is separate (D-4) |
 | #24 | Encrypted synchronization: evaluate Firefox Sync, keep Android provider-independent | 1.3.0 (R2.1–R2.14), milestone `1.3.0`; WebDAV first (R2.2) |
 | #31 | Browser check C4-6: intermittent seeding conflict on Windows CI | 1.1 test matrix (R1.11); not a feature; no milestone (infrastructure, monitored) |
@@ -201,9 +249,18 @@ is closed without it.
 | #60 | 1.2.0 usability: search, favorites, ordering, popup sizing | 1.2.0 (R3.1, R3.2, R3.4–R3.6), milestone `1.2.0` |
 | #61 | 1.2.0 biometric (passkey PRF) unlocking of the code view | 1.2.0 (R5.1–R5.10), milestone `1.2.0` |
 | #75 | CI reliability: intermittent Windows browser-job failures | R1.11 test matrix; no milestone (infrastructure); C4-3 part resolved by #81 |
-| #84, #85, #86 | UX findings from the RC3 owner acceptance (tab reuse, Escape navigation, settings page right after the upgrade) | milestone `1.1.1` (new, 2026-12-09); not part of 1.1.0 |
+| #84, #85, #86 | UX findings from the RC3 owner acceptance (tab reuse, Escape navigation, settings page right after the upgrade) | milestone `1.1.1` (new, 2026-12-09); not part of 1.1.0; R3.8 |
+| #93, #94, #100 | Language-switch preview reset, AI linguistic QA wording, Android font scale (PR #101) | milestone `1.1.1`; R3.8 |
+| #105 | Additional authenticator import and export formats (R4.2, R4.3) | milestone `1.2.0` (created 2026-12-10) |
+| #106 | Backup reminders (R4.4) | milestone `1.2.0` (created 2026-12-10) |
 
 Milestones `1.1.0` and `1.1.1` were created on 2026-12-09 to mirror this plan (1.1.0 = R1.x release; 1.1.1 = follow-up of the RC3 acceptance). No requirement moved between versions.
+On 2026-12-10 #17 moved from milestone `1.3.0` to `1.2.0` (R4.5), and the milestone descriptions of
+`1.2.0` and `1.3.0` were updated to the expanded scope. The `1.1.1` issues keep their milestone.
+**Release organization (confirmed by the owner 2026-12-10):**
+- 1.1.1 is a focused maintenance release (#84, #85, #86, #93, #94, #100);
+- 1.2.0 is the consolidated release for local functionality;
+- 1.3.0 is automatic multi-device synchronization.
 
 ## Tracking
 
@@ -211,5 +268,5 @@ All requirements (R1.1–RF.1) stay tracked. The owner confirmed this on 2026-11
 replaces the earlier reference to "24 previously discussed requirements".
 - Count: 32 at the 2026-11-29 approval.
 - Added since: R2.9 and R2.10 (2026-12-03), R5.1–R5.9 (2026-12-03), R5.10 and R2.11–R2.14
-  (2026-12-04).
-- Total now: **48**. None was removed.
+  (2026-12-04), R3.8 (2026-12-10).
+- Total now: **49**. None was removed.
