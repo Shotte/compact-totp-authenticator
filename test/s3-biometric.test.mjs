@@ -365,3 +365,32 @@ test("a stale code-view store after a failed refresh is rebuilt at the next pass
   ok(await env.call("lock"));
   ok(await bioUnlock(env));
 });
+
+test("upgrade gate: 1.1.0 strict settings survive enrolment; later plaintext tampering weakens nothing", async () => {
+  // 1.1.0 state: a v1 vault without `security`, strict plain settings in storage.local.
+  const env = await ready();
+  const plain0 = (await env.local.get("settings")).settings ?? {};
+  await env.local.set({ settings: { ...plain0, autoLockMinutes: 2, idleLock: true, idleLockMinutes: 1 } });
+  ok(await env.call("lock"));
+  ok(await env.call("unlock", { password: PW })); // first 1.2 unlock: 1.1 behaviour, nothing written
+  assert.equal((await env.payload()).security, undefined, "an unlock never writes the vault");
+  assert.equal((await env.sess()).timeoutMs, 2 * MIN);
+  env.prf = rnd(32);
+  ok(await env.call("bioEnrol", { masterPassword: PW, credentialId: "dXBncmFkZQ", prfSalt: b64(rnd(32)), prf: b64(env.prf) }));
+  const sec = (await env.payload()).security;
+  assert.deepEqual([sec.autoLockMinutes, sec.idleLock, sec.idleLockMinutes], [2, true, 1], "enrolment migrates the strict values");
+  // An attacker with storage.local write access relaxes the plaintext copy.
+  const lax = { ...(await env.local.get("settings")).settings, autoLockMinutes: 240, idleLock: false, idleLockMinutes: 60 };
+  await env.local.set({ settings: lax });
+  await env.svc.onSettingsChanged();
+  ok(await env.call("activity"));
+  assert.equal((await env.sess()).timeoutMs, 2 * MIN, "password session: vault value");
+  assert.equal((await env.svc.effectiveSecurity()).idleLock, true);
+  await bioSession(env);
+  assert.equal((await env.sess()).timeoutMs, 2 * MIN, "biometric session: signed value");
+  await env.svc.onIdleState("idle");
+  assert.equal(ok(await env.call("status")).unlocked, false, "idle lock still enforced");
+  ok(await env.call("unlock", { password: PW }));
+  const mirror = (await env.local.get("settings")).settings;
+  assert.deepEqual([mirror.autoLockMinutes, mirror.idleLock, mirror.idleLockMinutes], [2, true, 1], "the display copy is repaired");
+});
