@@ -111,7 +111,8 @@ replace it. Requirement IDs and earlier decisions stay; moves are marked in the 
     security and interoperability assessment (package F0, PLAN-1.2-1.3 §2.4);
   - all remaining local UX: favorites, ordering (R3.6 is confirmed), popup sizing, keyboard and
     screen-reader accessibility, Android font scaling, QR workflow refinements and the outstanding
-    1.1.x usability defects (new R3.8).
+    1.1.x usability defects (new R3.8). The defects are planned for the focused 1.1.1 maintenance
+    release (owner recommendation 2026-12-10); 1.2.0 takes only what has not shipped.
 - Existing features stay unchanged unless a focused improvement is needed.
 - **1.3.0** is reserved for automatic encrypted cross-device and cross-browser synchronization and
   the central WebDAV/Nextcloud vault infrastructure: sync, central storage, WebDAV transport, device
@@ -133,7 +134,7 @@ replace it. Requirement IDs and earlier decisions stay; moves are marked in the 
 | R3.5 | Favorites | #60 |
 | R3.6 | Drag-and-drop ordering | #60; not named in the 2026-12-04 decision; **ordering confirmed for 1.2.0 by the owner on 2026-12-10** (PLAN-1.2-1.3 D-U3) |
 | R3.7 | Improved screen-reader and keyboard accessibility | #46; 1.0 limitation "screen-reader output not verified" |
-| R3.8 | **New 2026-12-10:** outstanding 1.1.x usability defects and QR workflow refinements, unless they ship in a 1.1.1 maintenance release first | #84, #85, #86, #93, #94, #100 (milestone `1.1.1`); PLAN-1.2-1.3 package M1 |
+| R3.8 | **New 2026-12-10:** outstanding 1.1.x usability defects and QR workflow refinements. Planned for the focused 1.1.1 maintenance release (owner recommendation 2026-12-10); 1.2.0 takes only what has not shipped | #84, #85, #86, #93, #94, #100 (milestone `1.1.1`); PLAN-1.2-1.3 package M1 |
 
 ### Local backup, recovery and formats (moved or placed 2026-12-10)
 
@@ -228,7 +229,7 @@ is closed without it.
 | R1.10 Localized store descriptions | draft en/de | – | #54 (draft) | docs/store/CHROMIUM-LISTING.md; translations in 1.1-C |
 | R1.11 Test matrix | **in progress** | #31 | #53 (merged), #54 (draft) | 10 required checks on `main` (Firefox ×5, Chrome, Edge, unit ×2, test) incl. the update test from `v1.0.0`; #31: 33/33 clean Windows runs, still open |
 | R3.1–R3.7 Usability | **1.2.0**, in progress (2026-12-10): U3 arrow keys and U1 search in open PRs | #46 (R3.3, R3.7), #60 (R3.1, R3.2, R3.4–R3.6) | #103 (U3), #104 (U1 search, stacked on #103) | acceptance criteria PLAN-1.2-1.3 §2.1; favorites, ordering and popup sizing not started |
-| R3.8 1.1.x defects | milestone `1.1.1`; folded into 1.2.0 package M1 for anything not shipped in 1.1.1 | #84, #85, #86, #93, #94, #100 | #101 (#100) | PLAN-1.2-1.3 §2.2 M1 |
+| R3.8 1.1.x defects | milestone `1.1.1` (focused maintenance release); 1.2.0 package M1 only for anything not shipped | #84, #85, #86, #93, #94, #100 | #101 (#100) | PLAN-1.2-1.3 §2.2 M1 |
 | R5.1–R5.10 Biometric unlocking | **1.2.0**; S0 feasibility PASS (Android); S1 matrix and S2 architecture in PR #102, **S2 §11 approved and S3 authorized by the owner on 2026-12-10**; S3, S4 not started | #61 | #102 | S0 evidence `docs/evidence/1.1-b3/S0-DEVICE-FINDINGS-1.md`; S3 gates G-S3-1..6 (`S2-ARCHITECTURE-1.2.md` §12) |
 | R2.1–R2.14 Synchronization | planned for **1.3.0**, not started | #24 | – | WebDAV first decided; analysis and threat model are the first 1.3 package (PLAN-1.2-1.3 §3.2) |
 | R4.4–R4.5 Backup and recovery | **1.2.0** since 2026-12-10 (was 1.3.0), not started; blocked by the owner decisions in PLAN-1.2-1.3 §2.4 | #17 (R4.5), #106 (R4.4) | – | packages BR0–BR3 |
@@ -255,8 +256,11 @@ is closed without it.
 
 Milestones `1.1.0` and `1.1.1` were created on 2026-12-09 to mirror this plan (1.1.0 = R1.x release; 1.1.1 = follow-up of the RC3 acceptance). No requirement moved between versions.
 On 2026-12-10 #17 moved from milestone `1.3.0` to `1.2.0` (R4.5), and the milestone descriptions of
-`1.2.0` and `1.3.0` were updated to the expanded scope. The `1.1.1` issues keep their milestone;
-whether 1.1.1 ships separately is an owner question (PLAN-1.2-1.3 §2.2, M1).
+`1.2.0` and `1.3.0` were updated to the expanded scope. The `1.1.1` issues keep their milestone.
+**Release organization (owner recommendation 2026-12-10):**
+- 1.1.1 is a focused maintenance release (#84, #85, #86, #93, #94, #100);
+- 1.2.0 is the consolidated release for local functionality;
+- 1.3.0 is automatic multi-device synchronization.
 
 ## Tracking
 
