@@ -3,6 +3,7 @@ import { LOCALES, LANGUAGE_NAMES } from "../lib/i18n.js";
 import { loadSettings, validateSettings, DEFAULT_SETTINGS, APPEARANCE_KEYS } from "../lib/settings.js";
 import { rowHeightPx, contrast, TEXT_CONTRAST } from "../lib/appearance.js";
 import { MAX_IMPORT_BYTES } from "../lib/legacy.js";
+import { decodeMigrationUri } from "../lib/import-formats.js";
 import { legacyCompatibility, secretWarnings } from "../lib/accounts.js";
 import { setupQrImport, clearQr, scanFromHash, resumeScan, showCapabilities } from "./qr-import.js";
 
@@ -252,6 +253,8 @@ async function submitAccount(ev) {
 // Import (C5): the page keeps the preview's revision and file hash, the replacement names the
 // user types, and a reference to the chosen File (not its text). The file is read again for
 // the apply; the background checks that its hash matches the preview (operator feedback 01).
+// A scanned Google Authenticator export QR code takes the same path as a Blob of the decoded
+// text, held like a scanned account (SECURITY.md §15) until apply, cancel, a lock or pagehide.
 let importPlan = null;
 
 function clearImport() {
@@ -267,16 +270,33 @@ function clearImport() {
   $("importMasterPassword").value = "";
 }
 
-async function previewFile() {
+function previewFile() {
   const input = $("importFile");
   const file = input.files[0];
   input.value = "";
+  return previewImport(file);
+}
+
+// otpauth-migration QR code from any scan route (F1, #105): one QR code is one self-contained
+// batch; its position ("2 of 3") is shown when the export has several.
+async function previewScanned(text) {
+  selectTab("general");
+  let batch = null;
+  try { const d = decodeMigrationUri(text); if (d.batchSize > 1) batch = d; } catch { /* the preview shows the reason */ }
+  if (await previewImport(new Blob([text]))) {
+    say(batch ? t("importScannedBatch", [String(batch.batchIndex + 1), String(batch.batchSize)]) : t("importScanned"), "ok", "importStatus");
+  }
+  reveal($("importTitle"), $("importStatus"));
+}
+
+// Returns true when a preview is shown.
+async function previewImport(file) {
   clearImport();
-  if (!file) return;
-  if (file.size > MAX_IMPORT_BYTES) { say(t("errMalformed"), "error", "importStatus"); return; }
+  if (!file) return false;
+  if (file.size > MAX_IMPORT_BYTES) { say(t("errMalformed"), "error", "importStatus"); return false; }
   const text = await file.text();
   const p = await run(() => call("importPreview", { text }), "importStatus");
-  if (!p) return;
+  if (!p) return false;
   say("", "ok", "importStatus");
   const label = { new: "statusNew", duplicate: "statusDuplicate", "name-conflict": "statusNameConflict",
     "needs-name": "statusNeedsName", invalid: "statusInvalid" };
@@ -321,6 +341,7 @@ async function previewFile() {
   $("importCancel").hidden = false;
   $("importMasterLabel").hidden = false;
   $("importApply").disabled = !((c.new ?? 0) + (c["name-conflict"] ?? 0) + (c["needs-name"] ?? 0));
+  return true;
 }
 
 async function applyImport() {
@@ -741,7 +762,7 @@ async function init() {
   initTabs();
   await initSettings();
   // Unified QR scanning on every platform (1.1); the manual form is grouped on Android only.
-  setupQrImport({ t, say, errorText, mutate, call, android, selectTab, getSettings: () => settings,
+  setupQrImport({ t, say, errorText, mutate, call, android, selectTab, importScanned: previewScanned, getSettings: () => settings,
     saveSettings: (next, where) => { fillSettingsForm(next); return saveSettings(next, where); },
     screenApi: typeof browser.tabs?.captureVisibleTab === "function" });
   $("tab-scanner").addEventListener("click", () => showCapabilities()); // re-evaluated whenever shown

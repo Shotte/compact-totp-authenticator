@@ -4,9 +4,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createService } from "../src/lib/service.js";
 import { planImport, previewImport, MAX_IMPORT_ENTRIES } from "../src/lib/legacy.js";
-import { decodeMigrationPayload, parseMigrationUri, isUriList } from "../src/lib/import-formats.js";
-import { decodeBase32 } from "../src/lib/base32.js";
-import { MAX_URI_LENGTH } from "../src/lib/otpauth.js";
+import { readFileSync } from "node:fs";
+import { decodeMigrationPayload, decodeMigrationUri, parseMigrationUri, isUriList, MAX_MIGRATION_ACCOUNTS } from "../src/lib/import-formats.js";
+import { decodeBase32, encodeBase32 } from "../src/lib/base32.js";
+import { MAX_URI_LENGTH, MAX_MIGRATION_URI_LENGTH, isMigrationUri, parseOtpauth } from "../src/lib/otpauth.js";
 import { syntheticSecret } from "./helpers/fixtures.mjs";
 import { fakeArea, fakeAlarms, clock } from "./helpers/fakes.mjs";
 
@@ -119,7 +120,7 @@ test("migration: HOTP, unspecified type, MD5, unknown digits and empty secret ar
 test("migration: unknown fields of every wire type are skipped safely", () => {
   const unknown = [...field(15, 0, 99), ...field(16, 2, "x"), 0x89, 0x01, 1, 2, 3, 4, 5, 6, 7, 8, 0x95, 0x01, 1, 2, 3, 4];
   const otp = Uint8Array.from([...otpParams({ secret: S(40), name: "Unk" }), ...unknown]);
-  const accounts = decodeMigrationPayload(Uint8Array.from([...field(1, 2, otp), ...unknown]));
+  const { accounts } = decodeMigrationPayload(Uint8Array.from([...field(1, 2, otp), ...unknown]));
   assert.equal(accounts.length, 1);
   assert.equal(accounts[0].name, "Unk");
 });
@@ -153,7 +154,57 @@ test("migration URI: bad scheme host, missing or non-Base64 data, empty payload,
   assert.equal(reason("otpauth-migration://offline?data=%%%"), "otpauth-format");
   assert.equal(reason("otpauth-migration://offline?data=A"), "otpauth-format"); // impossible Base64 length
   assert.equal(reason(`otpauth-migration://offline?data=${b64(Uint8Array.from(field(2, 0, 1)))}`), "otpauth-format"); // no accounts
-  assert.equal(reason(`otpauth-migration://offline?data=${"A".repeat(MAX_URI_LENGTH)}`), "otpauth-size");
+  assert.equal(reason(`otpauth-migration://offline?data=${"A".repeat(MAX_MIGRATION_URI_LENGTH)}`), "otpauth-size");
+});
+
+// Measurement (docs/F0-IMPORT-FORMATS-1.2.md §3): long names and 32-byte secrets push a legitimate
+// single QR code past the ordinary 2048-character limit; the migration limit is 4096.
+const longSecret = (k) => encodeBase32(Uint8Array.from({ length: 32 }, (_, i) => (i * 7 + k) & 255));
+const longOtp = (k) => ({ secret: longSecret(k), name: `${"I".repeat(64)}:${k}${"a".repeat(63)}`, issuer: "I".repeat(64) });
+
+test("migration limit: 7 accounts with 64-character issuer and name and 32-byte secrets exceed 2048 and import", () => {
+  const uri = migrationUri(payload(Array.from({ length: 7 }, (_, k) => longOtp(k))));
+  assert.ok(uri.length > MAX_URI_LENGTH && uri.length <= MAX_MIGRATION_URI_LENGTH, String(uri.length));
+  const p = planImport(uri, []);
+  assert.deepEqual(p.rows.map((r) => r.status), Array(7).fill("new"));
+  assert.equal(MAX_URI_LENGTH, 2048, "ordinary otpauth limit unchanged");
+  assert.throws(() => parseOtpauth(`otpauth://totp/x?secret=${S(1)}&issuer=${"a".repeat(MAX_URI_LENGTH)}`), /otpauth-size/);
+});
+
+test("migration bounds: account count, secret and text field lengths", () => {
+  const reason = (bytes) => { try { parseMigrationUri(migrationUri(bytes)); } catch (e) { return e.reason; } return "accepted"; };
+  const tiny = (k) => ({ secret: encodeBase32(Uint8Array.of(k & 255, k >> 8)), name: "", type: 2 });
+  assert.equal(reason(payload(Array.from({ length: MAX_MIGRATION_ACCOUNTS }, (_, k) => tiny(k)))), "accepted");
+  assert.equal(reason(payload(Array.from({ length: MAX_MIGRATION_ACCOUNTS + 1 }, (_, k) => tiny(k)))), "otpauth-size");
+  assert.equal(reason(payload([{ secret: encodeBase32(new Uint8Array(129).fill(1)), name: "s" }])), "otpauth-format");
+  assert.equal(reason(payload([{ secret: S(1), name: "n".repeat(513) }])), "otpauth-format");
+  assert.equal(reason(payload([{ secret: S(1), name: "n", issuer: "i".repeat(513) }])), "otpauth-format");
+  assert.equal(reason(payload([{ secret: encodeBase32(new Uint8Array(128).fill(1)), name: "n".repeat(512), issuer: "i".repeat(512) }])), "accepted");
+});
+
+test("migration batch: position read from batch_size and batch_index; one QR code is self-contained", () => {
+  const otps = [{ secret: S(80), name: "Batch" }];
+  const b = (index, size) => Uint8Array.from([...field(1, 2, otpParams(otps[0])), ...field(2, 0, 1), ...field(3, 0, size), ...field(4, 0, index), ...field(5, 0, 77)]);
+  assert.deepEqual(({ ...decodeMigrationUri(migrationUri(b(1, 3))), accounts: undefined }), { accounts: undefined, batchIndex: 1, batchSize: 3 });
+  const single = decodeMigrationUri(migrationUri(Uint8Array.from(field(1, 2, otpParams(otps[0])))));
+  assert.deepEqual([single.batchIndex, single.batchSize], [0, 1], "absent batch fields: one QR code");
+  assert.deepEqual(planImport(migrationUri(b(2, 3)), []).rows.map((r) => r.name), ["Batch"]);
+});
+
+// QR routing (owner decision 2026-12-10): every scan route ends in qr-import.js fromText; a migration
+// QR code goes to the multi-account import preview before the single-account parser runs.
+test("QR routing: otpauth-migration goes to the import preview, otpauth stays on the single-account preview", () => {
+  assert.ok(isMigrationUri("otpauth-migration://offline?data=AA"));
+  assert.ok(isMigrationUri("  OTPAUTH-MIGRATION://offline?data=AA"));
+  assert.ok(!isMigrationUri(`otpauth://totp/x?secret=${S(1)}`));
+  assert.ok(!isMigrationUri("https://example.com/otpauth-migration:"));
+  assert.ok(!isMigrationUri(undefined));
+  const src = (p) => readFileSync(new URL(`../src/${p}`, import.meta.url), "utf8");
+  const fromText = /function fromText\(text\) \{([\s\S]*?)\n\}/.exec(src("options/qr-import.js"))[1];
+  assert.match(fromText, /^\s*if \(isMigrationUri\(text\)\) \{[\s\S]*deps\.importScanned\(text\.trim\(\)\);\s*return;\s*\}[\s\S]*parseOtpauth\(text\)/);
+  assert.match(src("options/options.js"), /importScanned: previewScanned/);
+  assert.match(src("popup/popup.js"), /if \(!isMigrationUri\(text\)\) parseOtpauth\(text\)/);
+  assert.match(src("background.js"), /isMigrationUri\(text\) \? MAX_MIGRATION_URI_LENGTH : MAX_URI_LENGTH/);
 });
 
 test("migration: entries over the limit are refused across lines", () => {

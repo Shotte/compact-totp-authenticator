@@ -572,6 +572,20 @@
   "importCancelled": {
     "message": "Importeren geannuleerd. Er is niets opgeslagen."
   },
+  "importScanned": {
+    "message": "Google Authenticator-export gescand. Controleer de accounts hieronder en bevestig met je hoofdwachtwoord."
+  },
+  "importScannedBatch": {
+    "message": "Google Authenticator-export gescand (QR-code $PART$ van $TOTAL$). Controleer de accounts hieronder, bevestig met je hoofdwachtwoord en scan daarna de volgende QR-code.",
+    "placeholders": {
+      "part": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
   "reason_import_name": {
     "message": "elk item zonder naam heeft een naam nodig"
   },

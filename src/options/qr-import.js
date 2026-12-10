@@ -5,7 +5,7 @@
 // normal addAccount message (validated and encrypted by the background like a manual entry).
 // Cancel, a new source, a lock or leaving the page discards it. Nothing is logged or stored
 // except non-secret scanner preferences. No code is computed here: pages never run TOTP.
-import { parseOtpauth } from "../lib/otpauth.js";
+import { parseOtpauth, isMigrationUri } from "../lib/otpauth.js";
 import { decodeInWorker, loadQrReader } from "../lib/qr.js";
 import { startLiveScan, listCameras, cameraCapability } from "./scan-live.js";
 import { runScreenScan } from "./scan-screen.js";
@@ -61,7 +61,16 @@ async function checkDuplicate(account) {
   document.body.dataset.qrPreview = "duplicate";
 }
 
+// Every scan route ends here. A Google Authenticator export (several accounts) goes to the
+// multi-account import preview (F1, #105); a single otpauth link to this preview.
 function fromText(text) {
+  if (isMigrationUri(text)) {
+    clearQr();
+    $("qrStatus").textContent = "";
+    delete $("qrStatus").dataset.kind;
+    deps.importScanned(text.trim());
+    return;
+  }
   try { showPreview(parseOtpauth(text)); $("qrStatus").textContent = ""; delete $("qrStatus").dataset.kind; } // the preview heading says it
   catch (e) { clearQr(); deps.say(deps.errorText(e), "error", "qrStatus"); }
 }

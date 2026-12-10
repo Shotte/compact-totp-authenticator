@@ -572,6 +572,20 @@
   "importCancelled": {
     "message": "Import cancelled. Nothing was saved."
   },
+  "importScanned": {
+    "message": "Google Authenticator export scanned. Check the accounts below and confirm with your master password."
+  },
+  "importScannedBatch": {
+    "message": "Google Authenticator export scanned (QR code $PART$ of $TOTAL$). Check the accounts below and confirm with your master password, then scan the next QR code.",
+    "placeholders": {
+      "part": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
   "reason_import_name": {
     "message": "every entry without a name needs a name"
   },

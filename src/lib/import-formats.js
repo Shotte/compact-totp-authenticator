@@ -2,7 +2,7 @@
 // "otpauth-migration://offline?data=…" exports, one URI per line. Pure: returns raw entries
 // for planImport (legacy.js), which validates every entry like manual entry. Never writes.
 import { InputError } from "./accounts.js";
-import { parseOtpauth, labelName, MAX_URI_LENGTH } from "./otpauth.js";
+import { parseOtpauth, labelName, MAX_MIGRATION_URI_LENGTH } from "./otpauth.js";
 import { encodeBase32 } from "./base32.js";
 
 // True when the text's first non-blank line is an otpauth or otpauth-migration URI.
@@ -40,8 +40,21 @@ const ALGORITHM = { 0: "SHA-1", 1: "SHA-1", 2: "SHA-256", 3: "SHA-512" }; // 0 =
 const DIGITS = { 0: 6, 1: 6, 2: 8 }; // 0 = unspecified
 const TOTP = 2, HOTP = 1;
 
+// Bounds of one export (D-F3). Google puts about 10 accounts in one QR code; field lengths are
+// far above any real secret (64 bytes for SHA-512) or name.
+export const MAX_MIGRATION_ACCOUNTS = 100;
+const MAX_SECRET_BYTES = 128, MAX_TEXT_BYTES = 512;
+
 export function parseMigrationUri(line) {
-  if (line.length > MAX_URI_LENGTH) throw new InputError("otpauth-size");
+  const { accounts } = decodeMigrationUri(line);
+  if (!accounts.length) throw new InputError("otpauth-format");
+  return accounts.map(toEntry);
+}
+
+// URI → { accounts, batchIndex, batchSize } (batchIndex counts from 0). Shared with the QR scan,
+// which shows the batch position.
+export function decodeMigrationUri(line) {
+  if (line.length > MAX_MIGRATION_URI_LENGTH) throw new InputError("otpauth-size");
   let url;
   try { url = new URL(line); } catch { throw new InputError("otpauth-format"); }
   if (url.host.toLowerCase() !== "offline") throw new InputError("otpauth-format");
@@ -50,10 +63,7 @@ export function parseMigrationUri(line) {
   if (!data || !/^[A-Za-z0-9+/]+={0,2}$/.test(data)) throw new InputError("otpauth-format");
   let bin;
   try { bin = atob(data); } catch { throw new InputError("otpauth-format"); }
-  const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
-  const accounts = decodeMigrationPayload(bytes);
-  if (!accounts.length) throw new InputError("otpauth-format");
-  return accounts.map(toEntry);
+  return decodeMigrationPayload(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
 }
 
 function toEntry(p) {
@@ -73,7 +83,8 @@ function toEntry(p) {
 // Minimal protobuf reader, limited to the two known messages. Throws InputError("otpauth-format")
 // on truncated input, varints longer than 10 bytes, lengths past the end, group wire types or a
 // known field with the wrong wire type. Unknown fields are skipped. No recursion beyond
-// OtpParameters. Input size is already bounded by MAX_URI_LENGTH.
+// OtpParameters. Input size is already bounded by MAX_MIGRATION_URI_LENGTH; account count and
+// field lengths are bounded on top.
 const bad = () => new InputError("otpauth-format");
 const utf8 = new TextDecoder("utf-8", { fatal: true });
 
@@ -114,21 +125,28 @@ function reader(bytes) {
 const expect = (wire, want) => { if (wire !== want) throw bad(); };
 
 export function decodeMigrationPayload(bytes) {
-  const accounts = [];
+  const out = { accounts: [], batchIndex: 0, batchSize: 1 };
   reader(bytes).fields((n, wire, v) => {
-    if (n === 1) { expect(wire, 2); accounts.push(decodeOtpParameters(v)); }
-    else if (n >= 2 && n <= 5) expect(wire, 0); // version, batch fields: not needed
+    if (n === 1) {
+      expect(wire, 2);
+      if (out.accounts.length >= MAX_MIGRATION_ACCOUNTS) throw new InputError("otpauth-size");
+      out.accounts.push(decodeOtpParameters(v));
+    } else if (n >= 2 && n <= 5) {
+      expect(wire, 0); // version and batch id: not needed
+      if (n === 3) out.batchSize = v;
+      if (n === 4) out.batchIndex = v;
+    }
   });
-  return accounts;
+  return out;
 }
 
 function decodeOtpParameters(bytes) {
   const p = { secret: new Uint8Array(0), name: "", issuer: "", algorithm: 0, digits: 0, type: 0 };
   const text = (v) => { try { return utf8.decode(v); } catch { throw bad(); } };
   reader(bytes).fields((n, wire, v) => {
-    if (n === 1) { expect(wire, 2); p.secret = v; }
-    else if (n === 2) { expect(wire, 2); p.name = text(v); }
-    else if (n === 3) { expect(wire, 2); p.issuer = text(v); }
+    if (n === 1) { expect(wire, 2); if (v.length > MAX_SECRET_BYTES) throw bad(); p.secret = v; }
+    else if (n === 2) { expect(wire, 2); if (v.length > MAX_TEXT_BYTES) throw bad(); p.name = text(v); }
+    else if (n === 3) { expect(wire, 2); if (v.length > MAX_TEXT_BYTES) throw bad(); p.issuer = text(v); }
     else if (n === 4) { expect(wire, 0); p.algorithm = v; }
     else if (n === 5) { expect(wire, 0); p.digits = v; }
     else if (n === 6) { expect(wire, 0); p.type = v; }

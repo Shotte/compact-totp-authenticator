@@ -572,6 +572,20 @@
   "importCancelled": {
     "message": "Importación cancelada. No se ha guardado nada."
   },
+  "importScanned": {
+    "message": "Exportación de Google Authenticator escaneada. Revise las cuentas de abajo y confirme con su contraseña maestra."
+  },
+  "importScannedBatch": {
+    "message": "Exportación de Google Authenticator escaneada (código QR $PART$ de $TOTAL$). Revise las cuentas de abajo, confirme con su contraseña maestra y luego escanee el siguiente código QR.",
+    "placeholders": {
+      "part": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
   "reason_import_name": {
     "message": "cada entrada sin nombre necesita un nombre"
   },

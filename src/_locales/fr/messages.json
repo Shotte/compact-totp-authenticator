@@ -572,6 +572,20 @@
   "importCancelled": {
     "message": "Importation annulée. Rien n'a été enregistré."
   },
+  "importScanned": {
+    "message": "Export Google Authenticator scanné. Vérifiez les comptes ci-dessous et confirmez avec votre mot de passe principal."
+  },
+  "importScannedBatch": {
+    "message": "Export Google Authenticator scanné (code QR $PART$ sur $TOTAL$). Vérifiez les comptes ci-dessous, confirmez avec votre mot de passe principal, puis scannez le code QR suivant.",
+    "placeholders": {
+      "part": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
   "reason_import_name": {
     "message": "chaque entrée sans nom doit recevoir un nom"
   },

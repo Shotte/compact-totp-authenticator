@@ -572,6 +572,20 @@
   "importCancelled": {
     "message": "Importazione annullata. Non è stato salvato nulla."
   },
+  "importScanned": {
+    "message": "Esportazione di Google Authenticator scansionata. Controllare gli account qui sotto e confermare con la password principale."
+  },
+  "importScannedBatch": {
+    "message": "Esportazione di Google Authenticator scansionata (codice QR $PART$ di $TOTAL$). Controllare gli account qui sotto, confermare con la password principale e poi scansionare il codice QR successivo.",
+    "placeholders": {
+      "part": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
   "reason_import_name": {
     "message": "ogni voce senza nome deve ricevere un nome"
   },

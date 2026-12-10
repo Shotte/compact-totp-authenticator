@@ -4,6 +4,10 @@
 import { InputError, checkSecret } from "./accounts.js";
 
 export const MAX_URI_LENGTH = 2048;
+// Google Authenticator export QR codes carry several accounts; a full QR code (version 40, byte
+// mode) holds at most 2953 bytes. Measurement: docs/F0-IMPORT-FORMATS-1.2.md §3.
+export const MAX_MIGRATION_URI_LENGTH = 4096;
+export const isMigrationUri = (text) => typeof text === "string" && /^\s*otpauth-migration:/i.test(text);
 const ALGO = { SHA1: "SHA-1", SHA256: "SHA-256", SHA512: "SHA-512" };
 
 export function parseOtpauth(input) {

@@ -572,6 +572,20 @@
   "importCancelled": {
     "message": "Import abgebrochen. Es wurde nichts gespeichert."
   },
+  "importScanned": {
+    "message": "Google-Authenticator-Export gescannt. Prüfe die Konten unten und bestätige mit deinem Master-Passwort."
+  },
+  "importScannedBatch": {
+    "message": "Google-Authenticator-Export gescannt (QR-Code $PART$ von $TOTAL$). Prüfe die Konten unten, bestätige mit deinem Master-Passwort und scanne danach den nächsten QR-Code.",
+    "placeholders": {
+      "part": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
   "reason_import_name": {
     "message": "jeder Eintrag ohne Namen braucht einen Namen"
   },

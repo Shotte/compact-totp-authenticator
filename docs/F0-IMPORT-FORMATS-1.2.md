@@ -20,7 +20,7 @@ dependency), D-F4 (no export change), D-I1, D-I2, D-P1 (no new permission, no ne
 | Preview | `importPreview` (`service.js`) | Needs a session; returns rows, counts, vault revision and SHA-256 of the text; stores only the binding (`pendingImport`), never the text. |
 | Apply | `importApply` (`service.js`) | `authorizeSensitive(masterPassword)` first (fresh master password, always), then binding, hash, revision, re-read, one `commitAccounts` append. Existing accounts are never changed. |
 | UI | `options.html` / `options.js` import section | File input → preview table (status and localized reason per row) → master password → apply; skipped rows listed with reasons after the apply; success text tells the user to delete the unencrypted file. |
-| Single URI / QR | `src/lib/otpauth.js`, `src/options/qr-import.js` | `parseOtpauth`: `otpauth://totp` only, `MAX_URI_LENGTH` = 2048, HOTP refused (`otpauth-hotp`), `otpauth-migration` refused (`otpauth-migration`). One account per scan, its own preview and `addAccount`. |
+| Single URI / QR | `src/lib/otpauth.js`, `src/options/qr-import.js` | `parseOtpauth`: `otpauth://totp` only, `MAX_URI_LENGTH` = 2048, HOTP refused (`otpauth-hotp`), `otpauth-migration` refused (`otpauth-migration`). One account per scan, its own preview and `addAccount`. Since 1.2 a scanned `otpauth-migration` QR code is routed to the import preview before `parseOtpauth` runs (§3.1). |
 
 ### D-I1 and D-I2 against the pipeline
 
@@ -83,26 +83,74 @@ dependency), D-F4 (no export change), D-I1, D-I2, D-P1 (no new permission, no ne
   (`otpauth-format`, never guessed), MD5 or unknown algorithm (`algorithm`), unknown digit count
   (`digits`), empty secret (`secret-format`).
 - **Decoder (D-F3):** hand-written in `src/lib/import-formats.js`, no dependency.
-  - URI ≤ `MAX_URI_LENGTH` (2048), so the payload is at most about 1.5 KB.
+  - Migration URI ≤ `MAX_MIGRATION_URI_LENGTH` (4096, measurement in §3.2), so the payload is at
+    most about 3 KB. Ordinary `otpauth://` URIs keep `MAX_URI_LENGTH` (2048).
+  - At most `MAX_MIGRATION_ACCOUNTS` (100) accounts per URI (`otpauth-size` above); secret
+    ≤ 128 bytes, name and issuer ≤ 512 bytes each (`otpauth-format` above).
   - Varints at most 10 bytes, the 10th byte ≤ 1; lengths checked against the remaining bytes.
   - Exactly two message levels (payload → OtpParameters), no generic recursion.
   - Known fields with a wrong wire type, group wire types (3/4), invalid wire types (6/7), field
     number 0, truncated input and invalid UTF-8 refuse the whole URI (one `invalid` row,
     `otpauth-format`). Unknown fields of valid wire types are skipped.
-  - `version` and batch fields are read for structure only; batches are imported independently
-    (re-importing a batch only yields duplicates).
+  - `version` and batch id are read for structure only; `batch_size` and `batch_index` only for
+    the batch position shown after a scan. Batches are imported independently (re-importing a
+    batch only yields duplicates).
 - **Risks:**
   - Undocumented format: Google can change it without notice. Mitigation: refuse what is not
     understood, never guess a parameter.
-  - **Interoperability, to verify:** a batch with many accounts or long names might exceed the
-    2048-character URI limit (QR codes hold up to about 2.9 KB). Such a line is refused with
-    `otpauth-size`, never truncated. If real exports hit this, the owner can approve a separate,
-    still bounded migration limit (for example 4096).
-  - **Workflow gap:** Google Authenticator shows the export only as QR codes. Getting the URI text
-    into a file needs another QR reader. Scanning a migration QR in CTA (Android QR import) does not
-    fit the existing single-account scan → preview flow without new UI and without keeping secret
-    text in the page (the import keeps a `File` reference, SECURITY.md §14), so it is a follow-up
-    (see §6). The QR path keeps refusing it with `reason_otpauth_migration`.
+  - Interoperability: real Google exports were not measured (synthetic payloads only, §3.2).
+    A URI above 4096 characters is refused with `otpauth-size`, never truncated.
+
+### 3.1 Scanning the export QR codes (owner decision 2026-12-10)
+
+Google Authenticator shows the export only as QR codes, so the existing QR scanner accepts them.
+No new scanner entry, button, section or permission:
+
+- Every scan route (live camera, screen region, photo, image file, pasted link, and the Android
+  popup's held link via `#scan=held`) ends in `fromText` (`src/options/qr-import.js`). A text that
+  starts with `otpauth-migration:` (`isMigrationUri`, `src/lib/otpauth.js`) goes to the existing
+  import preview (`previewScanned` → `previewImport` in `src/options/options.js`) on the General
+  tab; any other text takes the unchanged single-account path. The Android popup's photo/image
+  decode lets a migration link through to `scanHold` instead of refusing it.
+- The preview, duplicate detection (D-I1), name conflicts, skipped rows with reasons, the fresh
+  master password on every apply (D-I2), the binding and the hash check are the file import's
+  own. The page passes the decoded text as a `Blob` where a file import passes the `File`, so the
+  apply re-reads identical text. The `Blob` is dropped on apply, cancel, the next preview, a lock
+  and with the page, like a scanned single account (SECURITY.md §14, §15).
+- **Batches:** each QR code is a self-contained payload and is previewed and applied on its own.
+  When `batch_size` > 1 the status line says "QR code 2 of 3" and asks to scan the next code
+  (strings `importScanned`, `importScannedBatch`). CTA does not track which batches were already
+  imported; a repeated batch only yields duplicate rows.
+- The paste field for links accepts 4096 characters (was 2048), so a pasted migration link is not
+  cut off; an ordinary link above 2048 is still refused by `parseOtpauth` (`otpauth-size`).
+
+### 3.2 URI length measurement and limit decision
+
+Synthetic payloads built like Google's (secret, name, issuer, algorithm SHA-1, digits six, type
+TOTP per account, plus version, batch size, index and id), measured as protobuf bytes, standard
+Base64 and the full `otpauth-migration://offline?data=<encodeURIComponent(Base64)>` URI. Script:
+the test encoder in `test/import-formats.test.mjs`; random secret bytes.
+
+| Payload | protobuf bytes | Base64 chars | URI chars |
+|---|---:|---:|---:|
+| 10 accounts, typical (name 20, issuer 10, secret 10 B) | 662 | 884 | 925 |
+| 10 accounts, secret 20 B, name 30, issuer 15 | 962 | 1284 | 1319 |
+| 10 accounts, secret 32 B, name 64, no issuer | 1112 | 1484 | 1519 |
+| 5 accounts, secret 32 B, name "issuer:name" (129), issuer 64 | 1217 | 1624 | 1659 |
+| 7 accounts, secret 32 B, name "issuer:name" (129), issuer 64 | 1699 | 2268 | 2305 |
+| 10 accounts, secret 32 B, name "issuer:name" (129), issuer 64 | 2422 | 3232 | 3269 |
+| 1 account, secret 32 B, name "issuer:name" (129), issuer 64 | 253 | 340 | 377 |
+
+- A QR code holds at most 2953 bytes (version 40, error correction L, byte mode). Any single
+  export QR code is therefore at most 2953 characters; the 10-account worst case above (3269)
+  cannot be one QR code, so Google must split it into more batches (**to verify** how Google
+  sizes batches; the "about 10 accounts per QR code" figure is not confirmed from a primary
+  source).
+- Legitimate single QR codes between 2049 and 2953 characters exist (7 long accounts: 2305), so
+  the 2048 limit would refuse real exports. **Decision:** a separate `MAX_MIGRATION_URI_LENGTH`
+  of 4096 for migration URIs, which covers the QR maximum with headroom for text files; ordinary
+  `otpauth://` URIs keep 2048. The decoder stays bounded by that size plus the account and field
+  limits in §3. Test: "migration limit: 7 accounts …" in `test/import-formats.test.mjs`.
 
 ## 4. Aegis and 2FAS (assessment only, not implemented)
 
@@ -143,11 +191,10 @@ dependency), D-F4 (no export change), D-I1, D-I2, D-P1 (no new permission, no ne
 
 ## 6. Follow-ups (not in F1)
 
-- Migration QR scanning on Android (multi-account preview from a scan) — needs a design that keeps
-  the scan → preview flow and the §14 rule that the page holds no secret text between preview and
-  apply.
-- `reason_otpauth_migration` wording in the QR path ("not supported yet") could point to the text
-  import once the QR follow-up is decided.
+- Migration QR scanning: done in 1.2 (§3.1). Not tested on a real Google Authenticator export or
+  on devices (synthetic payloads and unit tests only).
+- `reason_otpauth_migration` ("not supported yet") is no longer reachable from the QR scanner;
+  `parseOtpauth` still throws it for direct callers. Rewording or removing it is left open.
 - Per-account selection (BR1, #17) applies to the new formats automatically once it lands.
 - After S3 (#108): the import write path must rebuild `cv_store` (S2 R-5); no format-specific work.
 - Aegis plaintext after interoperability validation (§4).
