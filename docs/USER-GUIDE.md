@@ -47,7 +47,8 @@ The settings page has four tabs:
   restarts. Optionally it also locks when the computer is idle: settings → General → "Also lock when
   the computer is idle". This asks for the browser's optional "idle" permission.
 - **Copy a code:** click a row, or select it with Tab and press Enter or Space. A green
-  check mark confirms the copy.
+  check mark confirms the copy. 1.2: in the popup list, the Up and Down arrow keys move between
+  rows, Home and End jump to the first and last row.
 - **Manage accounts:** add, edit, delete and reorder accounts in the settings tab "2FA entries". The
   secret key is never shown again after saving. Short keys (under 16 characters) are
   accepted with a warning.
