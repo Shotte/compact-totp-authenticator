@@ -44,3 +44,6 @@
 :root[data-platform="android"] #scanChooser { padding: 16px; font-size: 1rem; }
 :root[data-platform="android"] .scan-choice { min-height: 56px; padding: 12px 14px; }
 :root[data-platform="android"] #scanBack { height: 48px; }
+/* 1.2 U1 search field: touch height, 16 px or more so the browser does not zoom on focus. */
+:root[data-platform="android"] #search { width: calc(100% - 32px); height: 48px; margin: 8px 16px 4px; padding: 0 12px; font-size: 1rem; border-radius: 8px; }
+:root[data-platform="android"] #unlocked[data-searching] #list { max-height: none; }

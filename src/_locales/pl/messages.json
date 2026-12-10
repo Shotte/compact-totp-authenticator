@@ -23,6 +23,20 @@
   "entriesLabel": {
     "message": "Wpisy 2FA"
   },
+  "searchAccounts": {
+    "message": "Szukaj wpisów"
+  },
+  "noMatches": {
+    "message": "Brak pasujących wpisów"
+  },
+  "searchCount": {
+    "message": "Pasujące wpisy: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
   "copyCode": {
     "message": "Kopiuj kod dla $NAME$",
     "placeholders": {
