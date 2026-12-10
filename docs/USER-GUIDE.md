@@ -49,6 +49,9 @@ The settings page has four tabs:
 - **Copy a code:** click a row, or select it with Tab and press Enter or Space. A green
   check mark confirms the copy. 1.2: in the popup list, the Up and Down arrow keys move between
   rows, Home and End jump to the first and last row.
+- **Search (1.2):** click the magnifier in the popup footer, or start typing while a row has the
+  focus. The list shows only entries whose name contains the text; upper and lower case and accents
+  are ignored. Escape clears the search. The search text is never stored.
 - **Manage accounts:** add, edit, delete and reorder accounts in the settings tab "2FA entries". The
   secret key is never shown again after saving. Short keys (under 16 characters) are
   accepted with a warning.

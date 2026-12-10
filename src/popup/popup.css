@@ -56,3 +56,13 @@ footer {
 #scanMsg:empty { display: none; }
 #scanMsg { margin: 8px 0 0; }
 #scanBack { margin-top: 10px; width: 100%; height: 28px; border: 1px solid var(--line); border-radius: 4px; background: var(--hover); color: var(--fg); font: inherit; cursor: pointer; }
+
+/* 1.2 U1 popup search (A-U1): hidden until opened; the list gives up the field's height so the
+   popup stays below Firefox's 600 px cap. */
+#search {
+  box-sizing: border-box; display: block; width: calc(100% - 12px); height: 24px; margin: 6px 6px 0; padding: 0 6px;
+  border: 1px solid var(--line); border-radius: 3px; background: var(--bg); color: var(--fg); font: inherit; font-size: 13px;
+}
+#search[hidden] { display: none; }
+#search:focus-visible { outline: 2px solid var(--fg); outline-offset: -1px; }
+#unlocked[data-searching] #list { max-height: 530px; }

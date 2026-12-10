@@ -99,3 +99,17 @@ test("duplicates: the effective TOTP configuration decides, never the name; exis
   assert.throws(() => acc.addAccount(old, { name: "Third", secret: S1 }, "c"), { reason: "duplicate" });
   assert.equal(acc.updateAccount(old, "z", { name: "Renamed copy" }).length, 2);
 });
+
+test("matchesQuery (A-U1): case- and diacritic-insensitive, trims, empty matches all", () => {
+  assert.equal(acc.matchesQuery("GitHub (alice)", "github"), true);
+  assert.equal(acc.matchesQuery("GitHub (alice)", "ALI"), true);
+  assert.equal(acc.matchesQuery("Bäckerei Müller", "backerei muller"), true);
+  assert.equal(acc.matchesQuery("Crédit Agricole", "credit"), true);
+  assert.equal(acc.matchesQuery("Credit Agricole", "Crédit"), true);
+  assert.equal(acc.matchesQuery("Łódź Bank", "lodz"), true);
+  assert.equal(acc.matchesQuery("Straße", "strasse"), true);
+  assert.equal(acc.matchesQuery("GitHub", "  hub "), true);
+  assert.equal(acc.matchesQuery("GitHub", ""), true);
+  assert.equal(acc.matchesQuery("GitHub", "   "), true);
+  assert.equal(acc.matchesQuery("GitHub", "gitlab"), false);
+});
