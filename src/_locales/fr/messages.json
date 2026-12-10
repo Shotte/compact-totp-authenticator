@@ -1203,5 +1203,25 @@
   },
   "languageNote": {
     "message": "Le mode automatique suit la langue du navigateur et utilise l'anglais par défaut. Le nom de l'extension dans les menus du navigateur suit toujours la langue du navigateur."
+  },
+  "backupReminderNever": {
+    "message": "Aucune sauvegarde chiffrée n'existe encore. Créez-en une ci-dessous afin de pouvoir restaurer vos entrées 2FA si ce profil de navigateur ou cet appareil est perdu."
+  },
+  "backupReminderDue": {
+    "message": "Votre dernière sauvegarde chiffrée date du $DATE$ et votre coffre a changé depuis. Créez une nouvelle sauvegarde chiffrée ci-dessous.",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "backupReminderSetting": {
+    "message": "Me rappeler quand une sauvegarde chiffrée est due (aucune sauvegarde, ou plus de 30 jours avec des modifications depuis)"
+  },
+  "backupConfirmQuestion": {
+    "message": "Avez-vous enregistré le fichier de sauvegarde ?"
+  },
+  "backupConfirmButton": {
+    "message": "Enregistré"
   }
 }
