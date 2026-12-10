@@ -19,6 +19,9 @@ Analysis and implementation packages for 1.1: [PLAN-1.1-CROSS-PLATFORM.md](PLAN-
 - No plaintext TOTP secret, master password or derived key leaves the device.
 - No new network access, permission or telemetry without the owner's explicit approval.
 - Accessibility (keyboard, focus, contrast) and the de/en localization are not reduced.
+- From 1.2.0: the UX principles and the UX acceptance gate (owner decision 2026-12-10,
+  `DEVELOPMENT.md`). A compact popup, progressive disclosure, automatic behaviour over options, and
+  no unexpected UI change after an update.
 
 ## 1.1.0 — Cross-platform and multilingual support
 

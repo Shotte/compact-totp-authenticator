@@ -39,6 +39,8 @@ These apply to both releases:
 - No new network access, permission or telemetry without the owner's explicit approval.
 - Biometrics never authorize vault administration (owner decision 2026-12-03).
 - The compact popup stays the default.
+- The UX principles and the UX acceptance gate (owner decision 2026-12-10, `DEVELOPMENT.md`) apply
+  to every package; owner visual acceptance is a gate where the UX changes materially (§2.5).
 - Accessibility is not reduced.
 - Every new user-facing string exists in all eight 1.1 locales, following the localization rule in
   `DEVELOPMENT.md`. Machine drafts are marked as such until reviewed.
@@ -180,6 +182,39 @@ Packages BR1–BR3 wait for BR0, F1–F2 wait for F0.
 | D-R1 | **Unverifiable-generation recovery** (#8, `SECURITY.md` §12.5) | **Recommendation:** out of 1.2.0; the restore from an encrypted export is the supported path. |
 | D-R2 | **R2.5 previous-state recovery** | **Recommendation:** stays in 1.3.0 (see §2.3). |
 | D-P1 ★ | **No new permissions or network** | Confirm as a hard constraint for every package of §2.2 except the already-approved optional RP-ID host permission for biometrics. File import uses the existing file input and export the existing download path. A manifest diff check in CI or in the PR review proves it. |
+
+### 2.5 GUI complexity review (UX principles of 2026-12-10)
+
+The owner decision "CTA 1.2.0 — Mandatory UX and Simplicity Principles" (2026-12-10) is binding for
+every 1.2.0 package: `DEVELOPMENT.md` §UX principles and UX acceptance gate. This review applies it
+to the expanded scope **before** implementation.
+- **Target for the everyday popup:** nothing new is visible by default, beyond the minimum named
+  below.
+- **"Proposal" column:** a focused UI proposal (ASCII mockups are enough) and owner visual
+  acceptance are required **before** implementation, because the package materially changes the UX.
+  Every package also needs owner visual acceptance of the result.
+
+| Package | Where the UI lives | Added to the everyday popup | Progressive disclosure | Automatic instead of an option | Clutter risk and recommended narrowing | Proposal first? |
+|---|---|---|---|---|---|---|
+| **U1** search (PR #104) | popup | one small magnifier button | field hidden until the button is pressed or the user types (type-to-search); Escape clears and hides it | no setting; search simply exists | low. Already follows the principles; **still needs owner visual acceptance** (`docs/acceptance/POPUP-SUCHE-TASTATUR-1.2.md`) | no (implemented; visual acceptance pending) |
+| **U1** favorites | mark in the options account list (password session, D-U1); popup only shows the effect | **nothing**: favorites sort to the top. At most a subtle pin mark on the row, if the owner wants one | the mark is set where accounts are managed, not in the popup | no "show favorites" toggle, no filter tab. Favorites are simply listed first | high if done as a star toolbar or a favorites tab. **Narrow to pin-to-top**, with no extra toolbar or filter | **yes** |
+| **U1** ordering (R3.6) | options account list | nothing; the popup follows the order | move with drag-and-drop or keyboard (desktop) and move buttons (Android), only in the management list | no sort option set. The default (today's order) stays (principle 8) | medium. Combine with favorites in **one** "arrange accounts" interaction instead of two features | **yes**, together with favorites |
+| **U2** popup sizing (R3.1, R3.2) | options → Appearance (existing tab) | nothing | width and height inside the existing appearance group, with the existing preview | prefer automatic fitting to the account count and name length within browser limits; add a manual size only if automatic fitting is not enough. R3.2 mouse resizing only if the browsers allow it | medium: two more numeric fields. Keep it in Appearance; no new tab; Android unchanged | **yes** (automatic or manual decision plus mockup) |
+| **U3** keyboard and screen reader (PR #103) | popup behaviour | nothing visible | n/a | no setting | none; accessibility without UI change | no |
+| **S3** biometric unlock UI | popup lock screen; small separate unlock tab (D-B4); options → General/security group for enrol and disable | **only when enrolled and locked:** one "Unlock with biometrics" button next to the password field. It opens the small unlock tab. Not shown otherwise | enrol and disable sit in the existing security settings and are offered only on a browser that passes G-S3-6. In the biometric code view, administration shows one "unlock with password to manage accounts" hint | after enrolment the popup offers biometrics first, with no extra choice. The "as of" notice appears **only** when the code view is stale (A-B6) | medium: a second unlock path plus a tab switch. Keep one button and one short notice; no new tab in the options page | **yes** (lock screen, unlock tab, enrol flow, stale notice) |
+| **BR1** selective import (#17) | options → existing import/restore area | nothing | a checkbox list appears only after a file is checked, reusing the C5 preview | duplicates are skipped automatically (D-I1); no merge options | medium. Reuse the existing preview; no new section | **yes** (preview with selection) |
+| **BR2** backup reminders (#106) | in-page notice in the **existing backup/export area** of the options page | nothing by default. At most a small, dismissable hint when the D-K2 condition is met; recommendation: options page only | the notice appears only when due | automatic condition (D-K2); one on/off switch only if the owner requires it | high if it becomes a popup banner or system notification. **Narrow to the existing backup area**, no popup banner | **yes** (placement decision) |
+| **BR3** recovery entry | options → existing restore area | nothing | one entry ("Restore or import a backup") that explains the paths and then shows only the chosen one | the path is suggested from the vault state (empty vault → restore, otherwise merge or replace) | medium: three existing paths could become three buttons. **One entry point**, not new tabs | **yes** |
+| **F1/F2** formats (#105) | existing import and export controls | nothing | format chosen from the file (import detects it); export lists only D-F1/D-F4-approved formats in the existing format choice | detect the import format automatically; no format setting | medium if the list grows. **Limit to the D-F1/D-F4 set** (principle 7) | no for import detection; **yes** if export gets a new format choice |
+| **M1** 1.1.x defects | where each defect lives | nothing (#84 fewer tabs, #85 Escape target, #86 retry state, #93 status line, #100 font scale) | n/a | #84 and #100 are automatic by design; #85 needs the owner's choice | low | **#85 only** (owner chooses a–c); others no |
+
+**Recommendations:**
+- Merge favorites and ordering into one "arrange accounts" interaction in the options account list.
+- Show backup reminders only in the existing backup area.
+- Add a manual popup size only if automatic fitting fails.
+- Limit formats per D-F1/D-F4.
+- Keep the biometric UI to one popup button, the small unlock tab and a stale notice shown only
+  when needed.
 
 ## 3. CTA 1.3.0 — Automatic encrypted synchronization and central vault infrastructure
 
