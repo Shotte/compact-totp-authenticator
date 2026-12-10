@@ -160,10 +160,10 @@
     "message": "Permissão não concedida; o bloqueio por inatividade continua desativado."
   },
   "importTitle": {
-    "message": "Importar: adicionar entradas (totp.json da extensão original ou exportação CTA não criptografada)"
+    "message": "Importar: adicionar entradas de um arquivo"
   },
   "importPreviewNote": {
-    "message": "Escolha um arquivo para ver uma prévia. Nada é salvo até você confirmar com sua senha mestra. Entradas 2FA existentes nunca são alteradas; duplicatas são ignoradas; entradas com o mesmo nome são mantidas."
+    "message": "Compatíveis: totp.json da extensão original, a exportação CTA não criptografada e arquivos de texto com links otpauth:// ou exportações do Google Authenticator (otpauth-migration://), um por linha. Escolha um arquivo para ver uma prévia. Nada é salvo até você confirmar com sua senha mestra. Entradas 2FA existentes nunca são alteradas; duplicatas são ignoradas; entradas com o mesmo nome são mantidas."
   },
   "importApply": {
     "message": "Importar"

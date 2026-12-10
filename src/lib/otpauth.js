@@ -21,10 +21,7 @@ export function parseOtpauth(input) {
   let label;
   try { label = decodeURIComponent(url.pathname.replace(/^\//, "")); } catch { throw new InputError("otpauth-format"); }
   const p = url.searchParams;
-  const colon = label.indexOf(":");
-  const labelIssuer = colon >= 0 ? label.slice(0, colon).trim() : "";
-  const account = (colon >= 0 ? label.slice(colon + 1) : label).trim();
-  const issuer = (p.get("issuer") ?? labelIssuer).trim();
+  const { issuer, account, name } = labelName(label, p.get("issuer"));
 
   const rawSecret = p.get("secret");
   if (!rawSecret) throw new InputError("otpauth-secret");
@@ -38,6 +35,16 @@ export function parseOtpauth(input) {
   const period = p.has("period") ? Number(p.get("period")) : 30;
   if (!Number.isInteger(period) || period < 10 || period > 300) throw new InputError("period");
 
-  const name = (issuer && account && issuer !== account ? `${issuer} (${account})` : issuer || account).slice(0, 100);
   return { name, issuer, account, secret: checked.secret, warnings: checked.warnings, algorithm, digits, period };
+}
+
+// "Issuer:account" label plus an optional issuer field → CTA display name "Issuer (account)".
+// Shared with the Google Authenticator migration import, so both name accounts the same way.
+export function labelName(label, issuerParam) {
+  const colon = label.indexOf(":");
+  const labelIssuer = colon >= 0 ? label.slice(0, colon).trim() : "";
+  const account = (colon >= 0 ? label.slice(colon + 1) : label).trim();
+  const issuer = (issuerParam ?? labelIssuer).trim();
+  const name = (issuer && account && issuer !== account ? `${issuer} (${account})` : issuer || account).slice(0, 100);
+  return { issuer, account, name };
 }

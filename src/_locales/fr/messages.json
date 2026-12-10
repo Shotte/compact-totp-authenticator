@@ -160,10 +160,10 @@
     "message": "Autorisation non accordée ; le verrouillage en cas d'inactivité reste désactivé."
   },
   "importTitle": {
-    "message": "Importer : ajouter des entrées (totp.json de l'extension d'origine ou export CTA non chiffré)"
+    "message": "Importer : ajouter des entrées depuis un fichier"
   },
   "importPreviewNote": {
-    "message": "Choisissez un fichier pour voir un aperçu. Rien n'est enregistré avant votre confirmation avec votre mot de passe principal. Les entrées 2FA existantes ne sont jamais modifiées ; les doublons sont ignorés ; les entrées portant le même nom sont conservées."
+    "message": "Formats pris en charge : totp.json de l'extension d'origine, l'export CTA non chiffré et les fichiers texte contenant des liens otpauth:// ou des exports Google Authenticator (otpauth-migration://), un par ligne. Choisissez un fichier pour voir un aperçu. Rien n'est enregistré avant votre confirmation avec votre mot de passe principal. Les entrées 2FA existantes ne sont jamais modifiées ; les doublons sont ignorés ; les entrées portant le même nom sont conservées."
   },
   "importApply": {
     "message": "Importer"

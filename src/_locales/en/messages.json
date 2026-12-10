@@ -160,10 +160,10 @@
     "message": "Permission not granted; the idle lock stays off."
   },
   "importTitle": {
-    "message": "Import: add entries (original extension totp.json or CTA unencrypted export)"
+    "message": "Import: add entries from a file"
   },
   "importPreviewNote": {
-    "message": "Choose a file to see a preview. Nothing is saved until you confirm with your master password. Existing 2FA entries are never changed; duplicates are skipped; entries with the same name are kept."
+    "message": "Supported: totp.json of the original extension, the CTA unencrypted export, and text files with otpauth:// links or Google Authenticator exports (otpauth-migration://), one per line. Choose a file to see a preview. Nothing is saved until you confirm with your master password. Existing 2FA entries are never changed; duplicates are skipped; entries with the same name are kept."
   },
   "importApply": {
     "message": "Import"

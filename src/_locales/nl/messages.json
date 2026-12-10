@@ -160,10 +160,10 @@
     "message": "Toestemming niet verleend; vergrendelen bij inactiviteit blijft uit."
   },
   "importTitle": {
-    "message": "Importeren: items toevoegen (totp.json van de oorspronkelijke extensie of onversleutelde CTA-export)"
+    "message": "Importeren: items uit een bestand toevoegen"
   },
   "importPreviewNote": {
-    "message": "Kies een bestand om een voorbeeld te zien. Er wordt pas iets opgeslagen nadat je bevestigt met je hoofdwachtwoord. Bestaande 2FA-items worden nooit gewijzigd; duplicaten worden overgeslagen; items met dezelfde naam blijven behouden."
+    "message": "Ondersteund: totp.json van de oorspronkelijke extensie, de onversleutelde CTA-export en tekstbestanden met otpauth://-links of Google Authenticator-exports (otpauth-migration://), één per regel. Kies een bestand om een voorbeeld te zien. Er wordt pas iets opgeslagen nadat je bevestigt met je hoofdwachtwoord. Bestaande 2FA-items worden nooit gewijzigd; duplicaten worden overgeslagen; items met dezelfde naam blijven behouden."
   },
   "importApply": {
     "message": "Importeren"
