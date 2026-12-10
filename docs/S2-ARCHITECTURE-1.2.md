@@ -1,8 +1,8 @@
 # S2 architecture decision package: biometric code-view unlocking (CTA 1.2.0)
 
-**Status: revision 2 (2026-12-10), reviewed 2026-12-10: all six decisions in §11 recommended for
-owner approval; the review's conditions are the mandatory S3 gates in §12. Not yet approved by the
-owner. No implementation.**
+**Status: revision 2, approved by the owner on 2026-12-10 (all six decisions in §11). S3
+implementation is authorized; the mandatory S3 gates are in §12. Merges, signing and release stay
+separate owner decisions.**
 - Revision 1 was accepted as a direction, not approved.
 - Revision 2 answers the owner's review:
   - trust anchor for the verification key (§4);
@@ -283,4 +283,14 @@ implementation authorization and each PR merge stay separate owner decisions.
 | G-S3-4 | All regression tests R-1 to R-10 implemented and passing in CI, including account updates (R-5), downgrade and upgrade (R-6), key tampering (R-2), permission revocation (R-8) and password changes (R-5, R-10) | §9 | CI run on the S3 PR; a missing test is a failed gate, not `not_tested` |
 | G-S3-5 | User-facing and security documentation covers synced-passkey risk (§8, D-B5), the stale code view ("as of", §6) and the limits of rollback detection (§4) | §4, §6, §8 | updated `SECURITY.md`, `PRIVACY.md`, `USER-GUIDE.md` and the enrolment texts in all 8 locales, in the S3 PR |
 | G-S3-6 | Biometrics are offered on a browser only when the runtime probe gets a working PRF result **and** that browser and platform passed real-device validation | §7, D-B8 | the S1 matrix plus S4 device acceptance per browser; the enrolment option stays hidden on every browser without both. A browser without evidence keeps password-only unlock |
+
+## 13. S3 implementation notes
+
+Recorded during S3 part A (PR #108). Each note keeps or tightens the approved design.
+
+| Topic | Approved text | Implementation | Why it is equivalent or stricter |
+|---|---|---|---|
+| Migration (§5 item 4) | copy the plain values into `vault.security` at the first 1.2 password unlock | written at the first `setSecuritySettings` or `bioEnrol` | a password unlock never writes the vault; until migration the 1.1 behaviour applies, as §5 requires; enrolment still migrates first |
+| `bioDisable` (§6) | delete `cv_wrap_bio`, rotate K_cv and K_sign | delete all `cv_*` records and set `biometric` to `null`; re-enabling enrols new keys | no key material for a disabled feature stays on the device |
+| Lock settings in the options page (§10) | read through `getSecuritySettings` | additionally, changing them needs a password session, also before migration | a locked or biometric session can never weaken the lock |
 
