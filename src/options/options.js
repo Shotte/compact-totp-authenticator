@@ -816,6 +816,7 @@ async function init() {
     if ($("bioForm").dataset.intent === "on") {
       // permissions.request() must be the first await of the user's submit.
       if (!(await browser.permissions.request(RP_ORIGINS).catch(() => false))) { say(t("bioPermissionDenied"), "error", where); return; }
+      await call("bioCheck", { masterPassword }); // a wrong password stops here, before any passkey exists
       let ceremony;
       try { ceremony = await createPasskey(); }
       catch (e) { say(e?.reason === "no-prf" ? t("bioNoPrf") : e?.name === "NotAllowedError" ? t("bioCancelled") : t("bioUnavailable"), "error", where); return; }

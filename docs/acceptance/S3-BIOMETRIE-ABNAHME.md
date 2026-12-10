@@ -22,6 +22,10 @@ Prüft die Oberfläche aus `docs/S3-UI-PROPOSAL-1.2.md` am echten Gerät: S3 Tei
    | Bäckerei Müller | `GEZDGNBVGY3TQOJQ` |
    | Łódź Bank | `KRUGKIDROVUWG2ZA` |
 
+4. **Sperr-Einstellungen vorher setzen** (Einstellungen → Allgemein): automatische Sperre
+   **10 Minuten**, Leerlauf-Sperre **an**. Notiere die Werte; Abschnitt H prüft, dass sie
+   erhalten bleiben.
+
 ## B. Ohne Einrichtung ändert sich nichts
 
 | Nr. | Schritt | Erwartet |
@@ -37,7 +41,7 @@ Prüft die Oberfläche aus `docs/S3-UI-PROPOSAL-1.2.md` am echten Gerät: S3 Tei
 | C-1 | Kästchen antippen | Das Kästchen bleibt zunächst aus. Darunter erscheint das Feld „Aktuelles Passwort“ mit „Bestätigen“ und „Abbrechen“ |
 | C-2 | „Abbrechen“ | Das Feld verschwindet, es wurde nichts geändert |
 | C-3 | Erneut antippen, Passwort eingeben, „Bestätigen“, die Berechtigung **ablehnen** | „Berechtigung nicht erteilt; die Biometrie bleibt aus.“ Das Kästchen bleibt aus |
-| C-3b | Erneut, ein **falsches** Passwort, Berechtigung zulassen, Fingerabdruck bestätigen | „Das Master-Passwort ist falsch. Es wurde nichts geändert.“ Das Kästchen bleibt aus. Bekannte Einschränkung: Der Anbieter hat dabei schon einen Passkey angelegt; die nächste Einrichtung ersetzt ihn. Aufräumen: siehe G |
+| C-3b | Erneut, ein **falsches** Passwort, „Bestätigen“, Berechtigung zulassen | Sofort „Das Master-Passwort ist falsch. Es wurde nichts geändert.“ **Keine** Fingerabdruck-Abfrage, es wird also kein Passkey angelegt. Das Kästchen bleibt aus |
 | C-4 | Richtiges Passwort, „Bestätigen“ | Firefox fragt nach der Berechtigung für `compact-totp-auth.github.io` → zulassen. Dann fragt der Passkey-Anbieter nach dem Fingerabdruck → bestätigen. Es erscheint „Biometrie eingerichtet.“, und das Kästchen ist an |
 
 ## D. Entsperren mit Biometrie
@@ -52,6 +56,9 @@ Prüft die Oberfläche aus `docs/S3-UI-PROPOSAL-1.2.md` am echten Gerät: S3 Tei
 | D-6 | Sperren, „Mit Biometrie öffnen“, Abfrage **abbrechen** | „Abgebrochen. Es wurde nichts geändert.“ mit „Erneut versuchen“ und „Mit Passwort entsperren“ |
 | D-7 | „Mit Passwort entsperren“ | Die normale Sperrseite mit dem Passwortfeld |
 | D-8 | Dreimal hintereinander per Fingerabdruck öffnen | Klappt jedes Mal |
+| D-9 | Firefox ganz schließen (aus den letzten Apps wischen), neu starten, CTA öffnen | Gesperrt. „Mit Biometrie öffnen“ ist da und funktioniert; die Codes stimmen |
+| D-10 | In der Biometrie-Sitzung: Einstellungen → Einträge (bearbeiten, löschen, verschieben), Export, Import, Passwort ändern, Sperr-Einstellungen | Nichts davon ist ohne Master-Passwort möglich; überall erscheint das Passwortfeld bzw. „Dafür ist das Master-Passwort nötig …“ |
+| D-11 | Dort das Master-Passwort eingeben | Volle Verwaltung wie gewohnt; die Fußzeile „Nur Codes“ verschwindet im Popup |
 
 ## E. Berechtigung entziehen und Ausschalten
 
@@ -69,6 +76,13 @@ Prüft die Oberfläche aus `docs/S3-UI-PROPOSAL-1.2.md` am echten Gerät: S3 Tei
 |---|---|---|
 | F-1 | Android-Schriftgröße auf Maximum, B-2, D-1, D-3 und E-3 wiederholen | Nichts ist abgeschnitten. Die Fußzeile kürzt den Text mit „…“, statt die Symbole zu verdrängen |
 
+## H. Tresor und Einstellungen bleiben erhalten
+
+| Nr. | Schritt | Erwartet |
+|---|---|---|
+| H-1 | Nach E-5 mit dem Passwort entsperren | Alle drei Konten in der Reihenfolge von A-3, Codes stimmen |
+| H-2 | Einstellungen → Allgemein | Automatische Sperre weiterhin 10 Minuten, Leerlauf-Sperre an (Werte aus A-4) |
+
 ## G. Aufräumen
 
 Den Test-Build deinstallieren. Den Passkey für `compact-totp-auth.github.io` in der
@@ -83,4 +97,5 @@ Passkey-Verwaltung des Anbieters löschen, zum Beispiel Samsung Pass oder Google
 | D | | |
 | E | | |
 | F | | |
+| H | | |
 | Gesamteindruck (kompakt, verständlich) | | |

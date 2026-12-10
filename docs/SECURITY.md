@@ -1116,6 +1116,13 @@ Design and decisions: `docs/S2-ARCHITECTURE-1.2.md` (approved 2026-12-10). Imple
   anyone who passes user verification on another device holding it, **and** has a copy of this
   browser profile's code-view records, can read codes, though not administer. Without the profile
   copy the passkey alone yields nothing. The enrolment text states this.
+- **Enrolment order.** The settings page checks the master password (`bioCheck`, no state
+  change) before it asks the provider to create a passkey, so a mistyped password creates
+  none. A passkey can still be left unused at the provider when enrolment fails *after* the
+  passkey exists (the session locks during the dialog, a storage write fails). CTA then stores
+  nothing and the vault keeps no anchor; the next enrolment creates and anchors a new passkey.
+  An extension cannot delete passkeys at the provider; the user removes unused ones in the
+  provider's passkey manager.
 - **Stale code view.** The biometric view shows the copy made at the last password-session
   change. It cannot know whether the vault changed since, so it always shows "as of <time>" and
   never writes.
