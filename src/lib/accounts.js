@@ -79,7 +79,8 @@ export function updateAccount(list, id, patch) {
   const old = list[i];
   const secret = patch.secret ? normalizeSecret(patch.secret) : old.secret;
   const next = [...list];
-  next[i] = { id, ...normalizeMeta(patch, old), secret };
+  // 1.2: the favorite flag (S2 §2) is kept; only setFavorite changes it.
+  next[i] = { id, ...normalizeMeta(patch, old), secret, ...(old.favorite === true ? { favorite: true } : {}) };
   return next;
 }
 

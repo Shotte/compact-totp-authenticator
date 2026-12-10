@@ -159,6 +159,9 @@
   "idlePermissionDenied": {
     "message": "Permissão não concedida; o bloqueio por inatividade continua desativado."
   },
+  "lockSettingsNeedUnlock": {
+    "message": "Desbloqueie com sua senha mestra para alterar as configurações de bloqueio. Nada foi alterado."
+  },
   "importTitle": {
     "message": "Importar: adicionar entradas (totp.json da extensão original ou exportação CTA não criptografada)"
   },
@@ -205,6 +208,9 @@
   },
   "errLocked": {
     "message": "Bloqueado. Desbloqueie, por favor."
+  },
+  "errPasswordRequired": {
+    "message": "Esta ação exige a senha mestra. Desbloqueie com sua senha."
   },
   "errConflict": {
     "message": "Os dados foram alterados nesse meio-tempo; a lista foi recarregada. Tente novamente."
@@ -1162,6 +1168,9 @@
   },
   "reason_duplicate": {
     "message": "esta conta já está armazenada (mesma chave, algoritmo, dígitos e período); nenhuma entrada nova foi adicionada"
+  },
+  "reason_settings": {
+    "message": "configurações de bloqueio inválidas"
   },
   "qrDuplicate": {
     "message": "Esta conta já está armazenada como “$NAME$” (mesma chave e configurações). Nenhuma segunda entrada será adicionada; a conta armazenada continua inalterada.",
