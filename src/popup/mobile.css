@@ -21,10 +21,12 @@
 }
 /* At large text sizes on narrow screens the code shrinks to fit: 8 digits are about 5.5 em wide,
    72 px are the paddings, gap and icon. */
-/* The code follows the font-size setting, but grows at most 1.125x: the Android system text scale
-   multiplies the font after the width cap above, so a larger factor would push an 8-digit code
-   off a 320 px screen at the maximum system text size (popup-font-scale test, #100). */
-:root[data-platform="android"] .code { grid-area: code; font: 600 min(calc(1.6rem * min(var(--font-scale, 1), 1.125)), calc((100vw - 72px) / 5.5))/1.2 monospace; letter-spacing: .08em; }
+/* The code shrinks with a smaller font-size setting but never grows past its 1.1.0 size (1.6 rem,
+   already large): the Android system text scale multiplies the font after the width cap above,
+   and how wide 8 digits are depends on the device's monospace font, so any larger size pushed an
+   8-digit code off a 320 px screen at the maximum system text size on some platforms
+   (popup-font-scale test in CI on Linux and macOS, #100). Names and rows still grow. */
+:root[data-platform="android"] .code { grid-area: code; font: 600 min(calc(1.6rem * min(var(--font-scale, 1), 1)), calc((100vw - 72px) / 5.5))/1.2 monospace; letter-spacing: .08em; }
 :root[data-platform="android"] .icon { grid-area: icon; }
 :root[data-platform="android"] .icon, :root[data-platform="android"] .icon svg { width: 22px; height: 22px; }
 :root[data-platform="android"] .empty { height: auto; line-height: 1.4; padding: 16px; }

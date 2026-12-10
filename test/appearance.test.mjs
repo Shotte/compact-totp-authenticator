@@ -138,6 +138,6 @@ test("#100: the font-size setting scales the Android popup rows (font scale, tou
   const rule = (sel) => new RegExp(`:root\\[data-platform="android"\\] ${sel.replace(".", "\\.")} \\{([^}]*)\\}`).exec(css)?.[1] ?? "";
   assert.match(rule(".rows"), /font-size: calc\(1\.05rem \* var\(--font-scale, 1\)\)/, "names: 1.05 rem at the default, scaled");
   assert.match(rule(".row"), /min-height: max\(48px, calc\(64px \* var\(--font-scale, 1\)\)\)/, "row: 64 px at the default, never below 48 px");
-  assert.match(rule(".code"), /calc\(1\.6rem \* min\(var\(--font-scale, 1\), 1\.125\)\)/, "code: 1.6 rem at the default, growth capped");
+  assert.match(rule(".code"), /calc\(1\.6rem \* min\(var\(--font-scale, 1\), 1\)\)/, "code: 1.6 rem at the default; shrinks, never grows past it");
   assert.match(rule(".code"), /calc\(\(100vw - 72px\) \/ 5\.5\)/, "code keeps the narrow-screen cap");
 });
