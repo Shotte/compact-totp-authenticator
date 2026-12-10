@@ -1,174 +1,265 @@
 # S2 architecture decision package: biometric code-view unlocking (CTA 1.2.0)
 
-**Status: proposal for the owner's approval (2026-12-10). No implementation.**
-- S3, the implementation, starts only after the owner approves §8 (PLAN-1.2-1.3 §2.2).
-- This document builds on `PROPOSAL-BIOMETRIC-UNLOCK.md` (§3, §4a, §7a) and
-  `PROPOSAL-WEBAUTHN-RP-ID.md`, and does not repeat their research.
-- It turns them into a concrete storage schema, key hierarchy, session-level table, write
-  protocol and fallback rules for the decisions D-B1…D-B9 and D-U1 (PLAN-1.2-1.3 §4.1).
+**Status: revision 2 (2026-12-10). A proposal for the owner's approval. No implementation.**
+- Revision 1 was accepted as a direction, not approved.
+- Revision 2 answers the owner's review:
+  - trust anchor for the verification key (§4);
+  - fail-closed handling of security settings (§5);
+  - K_cv lifecycle without raw-key exposure (§1.1);
+  - targeted tests (§9);
+  - the consequences of the preferred directions (§10).
+- S3, the implementation, starts only after the owner approves §11 (PLAN-1.2-1.3 §2.2).
+- It builds on `PROPOSAL-BIOMETRIC-UNLOCK.md` (§3, §4a, §7a) and `PROPOSAL-WEBAUTHN-RP-ID.md`,
+  and does not repeat their research.
 
 Invariants that stay as they are:
-- vault record v1 and the password path;
-- PBKDF2-SHA-256 with 600,000 iterations;
+- vault format v1 (format, version, header, AAD, PBKDF2-SHA-256 with 600,000 iterations);
+- the password unlock path;
 - no plaintext secret at rest;
 - biometrics never authorize administration (owner decision 2026-12-03).
 
+**Prototype evidence.** `spikes/s2-keys/s2-keys.test.mjs` (7 tests, run by `npm test`) proves the
+WebCrypto properties used below, with synthetic data.
+
 ## 1. Key hierarchy (D-B1)
 
-| Key | How it is made | Where it lives | Used for | Never used for |
+| Key | How it is made | Usages | Lives | Never used for |
 |---|---|---|---|---|
-| **K_pw** | PBKDF2 from the master password (as today), non-extractable | session only (password session) | vault, wrapping K_cv and K_sign | anything in a biometric session |
-| **K_cv** | random AES-256-GCM key, created at enrolment | wrapped twice: under K_pw (`cv_wrap_pw`) and under K_bio (`cv_wrap_bio`); in the session as a non-extractable key | encrypting the code-view store | the vault, exports, sync |
-| **K_bio** | HKDF-SHA-256(PRF output; salt = the per-enrolment public `hkdfSalt`; info = `"CTA 1.2 code-view wrap v1"`), non-extractable | derived on every biometric unlock, never stored | unwrapping K_cv only | anything else; the PRF output is zeroized after HKDF |
-| **K_sign** | ECDSA P-256 key pair, created at enrolment | private key wrapped under K_pw (`cv_sign`); public key in clear next to it | **signing** the code-view store and the security settings in password sessions; anyone can verify | nothing in a biometric session can sign |
+| **K_pw** | PBKDF2 from the master password, unchanged derivation, non-extractable | `encrypt`, `decrypt` (vault, as today) **plus `wrapKey`, `unwrapKey`** | password session only | anything in a biometric session |
+| **K_cv** | `generateKey` AES-256-GCM, at enrolment and rotation only | password session: `encrypt`, `decrypt`. Biometric session: **`decrypt` only** | wrapped under K_pw (`cv_wrap_pw`) and under K_bio (`cv_wrap_bio`); in a session always non-extractable | the vault, exports, sync |
+| **K_bio** | HKDF-SHA-256 of the PRF output (salt = per-enrolment `hkdfSalt`, info `"CTA 1.2 code-view wrap v1"`), non-extractable | `unwrapKey` (`wrapKey` at enrolment only) | derived per biometric unlock, discarded right after the unwrap | anything else |
+| **K_sign** | ECDSA P-256, at enrolment and rotation only | private key: `sign`, password session only. Public key: `verify` | private key wrapped under K_pw (`cv_sign`); public key in clear, **anchored** (§4) | anything in a biometric session |
 
-Rules:
-- **One purpose per key.** The PRF eval salt (`prfSalt`, 32 random bytes) and `hkdfSalt` are
-  public and fixed per enrolment. Security does not rely on their secrecy (proposal §4a).
-- Future purposes, such as sync in 1.3, each get their own random key and their own HKDF label.
-  K_bio and the PRF output are never reused.
+- **Compatibility.** Adding `wrapKey`/`unwrapKey` to K_pw changes neither the derivation nor the key
+  bits. Keys derived with the 1.1 usages and with the 1.2 usages decrypt each other's ciphertexts
+  (prototype test 6).
+- **Domain separation for K_pw.**
+  - The vault uses the header AAD (`vault.js` `aad()`). The wraps use labelled AADs (§1.1).
+  - A wrap cannot be passed off as a vault ciphertext, nor the other way round (test 7).
+  - A separate PBKDF2 run with its own salt would double the unlock time, so it is rejected.
+- **Future purposes,** such as sync in 1.3, each get their own random key and HKDF label. K_bio and
+  the PRF output are never reused.
 
-**Deviation from proposal §7a, recommended:**
-- The settings get an **ECDSA signature under K_sign**, not a MAC under a key derived from K_pw.
-- A MAC key would have to be present to verify, so a biometric session could also forge with it.
-  K_pw itself is a non-extractable PBKDF2 output, so nothing can be derived from it.
-- One signing key then covers both the code-view store and the settings. Verifying needs only the
-  public key.
+### 1.1 K_cv and K_sign lifecycle: no raw key bytes in JavaScript
 
-## 2. Storage schema (new `storage.local` records; the vault record v1 is unchanged)
-
-| Record | Content | Protection |
+| Step | WebCrypto operations | Exposure |
 |---|---|---|
-| `cv_store` | `{ v: 1, vaultRevision, generation, createdAt, iv, ct, sig }`. `ct` is AES-GCM under K_cv of `[{ id, name, url, secret, algorithm, digits, period, favorite }]` | confidentiality: K_cv. Integrity: `sig` = ECDSA(K_sign) over the canonical `{ v, vaultRevision, generation, createdAt, iv, ct }` |
-| `cv_wrap_pw` | `{ v: 1, iv, ct }`: K_cv raw, AES-GCM under K_pw, AAD `"cv_wrap_pw|v1|" + generation` | K_pw |
-| `cv_wrap_bio` | `{ v: 1, credentialId, prfSalt, hkdfSalt, iv, ct, backupEligible, backedUp, createdAt }`: K_cv raw, AES-GCM under K_bio, AAD `"cv_wrap_bio|v1|" + credentialId + "|" + generation` | K_bio (passkey PRF plus OS user verification) |
-| `cv_sign` | `{ v: 1, publicKey (JWK), iv, ct }`: private JWK, AES-GCM under K_pw | K_pw; the public key is in clear |
-| `settings_sig` | `{ v: 1, sig }` over the canonical **security settings**: `autoLockMinutes`, `idleLock`, `idleLockMinutes`, `biometric` (on/off) | K_sign |
+| **Enrolment** (`bioEnrol`, password session, inside `exclusive()`) | `generateKey(AES-GCM, extractable: true)` → `wrapKey("raw", K_cv, K_pw, AES-GCM + AAD_pw)` and `wrapKey(…, K_bio, AAD_bio)` → `unwrapKey(…, extractable: false)` for the session. K_sign likewise: `generateKey(ECDSA, true)` → `wrapKey("pkcs8", priv, K_pw, AAD_sign)`, `exportKey("spki", pub)` | the raw bytes never appear as an `ArrayBuffer` in JavaScript. The extractable `CryptoKey` exists only inside this one function and is dropped before it returns |
+| **Biometric unlock** (`bioUnlock`) | PRF output → `importKey("raw", prf, "HKDF", false)` → `deriveKey(…, false, ["unwrapKey"])` = K_bio → `unwrapKey("raw", cv_wrap_bio, K_bio, AAD_bio, "AES-GCM", false, ["decrypt"])` | the PRF output (32 bytes) passes once from the unlock tab to the background (extension messaging only) and is overwritten after import. JavaScript cannot guarantee that no other copy exists, which is documented as residual risk |
+| **Password unlock with enrolment** | `unwrapKey(cv_wrap_pw, K_pw, AAD_pw, false, ["encrypt","decrypt"])`; `unwrapKey("pkcs8", cv_sign, K_pw, AAD_sign, ECDSA, false, ["sign"])` | none |
+| **Password change, rotation** | `unwrapKey(…, extractable: true)` with the old key → `wrapKey` with the new key → drop; in the same commit as the vault re-encryption | a transient extractable `CryptoKey`, never raw bytes |
+| **Session storage** | the non-extractable K_cv and K_sign are kept exactly like today's session key (`storage.session` / platform session store) | as today |
 
-- **Not exported, not backed up, not synced.** These records are device-local, derived data
-  (proposal §7a.4).
-- Export, the restore/replace previews and the 1.3 sync carry the vault only.
-- "Delete all data" removes these records too.
+Wrap AADs (`generation` = K_pw generation, i.e. the KDF salt; `spki` = SHA-256 of the K_sign public
+key):
+- `AAD_pw = "cv_wrap_pw|v1|" + generation + "|" + spki`
+- `AAD_bio = "cv_wrap_bio|v1|" + credentialId + "|" + spki`
+- `AAD_sign = "cv_sign|v1|" + generation + "|" + spki`
 
-**Favorites (D-U1), recommended option (a):** the favorite flag lives in the vault, as an account
-field, and is copied into `cv_store`.
-- Marking favorites needs a password session.
-- A biometric session shows them read-only.
-- "Biometric sessions never write vault data" stays literally true.
-- Old versions ignore the extra field: `validatePayload` accepts unknown account fields. This is
-  checked in the update test.
+## 2. Storage
+
+**Device-local `storage.local` records.** Derived data: never exported, backed up or synced.
+"Delete all data" removes them.
+
+| Record | Content |
+|---|---|
+| `cv_store` | `{ v: 1, vaultRevision, createdAt, iv, ct, sig }`. `ct` = AES-GCM(K_cv) of `{ accounts: [{ id, name, url, secret, algorithm, digits, period, favorite }], security: {…} }`. `sig` = ECDSA(K_sign) over the canonical `{ v, vaultRevision, createdAt, iv, ct }` |
+| `cv_wrap_pw` | `{ v: 1, iv, ct }`: K_cv wrapped under K_pw, AAD_pw |
+| `cv_wrap_bio` | `{ v: 1, credentialId, prfSalt, hkdfSalt, iv, ct, backupEligible, backedUp, createdAt }`: K_cv wrapped under K_bio, AAD_bio |
+| `cv_sign` | `{ v: 1, publicKey (SPKI, base64), iv, ct }`: K_sign private key wrapped under K_pw, AAD_sign |
+
+**Inside the vault payload (format v1 unchanged, new optional fields):**
+- `accounts[].favorite`: boolean (D-U1, §10).
+- `security`: `{ autoLockMinutes, idleLock, idleLockMinutes, biometric: { credentialId, spki } | null }`.
+  This is the **authoritative** copy of the security settings and the trust anchor (§4, §5).
+
+`validatePayload` already accepts unknown fields. **Every 1.2 write path must preserve them.**
+Today `commitAccounts` seals only `{ accounts }`, `replaceApply` rebuilds `{ accounts }`
+(service.js:548), and `updateAccount` rebuilds the edited account from known fields
+(accounts.js:82). Consequences for a downgrade to 1.1: §10.
+
+Revision 1 had a separate `settings_sig` record. It is **dropped**: the vault authenticates the
+security settings, and `cv_store` carries a signed copy for the biometric session.
 
 ## 3. Session levels and command classification (D-B3)
 
-Today one session type holds the vault key. 1.2 adds a session `level`:
-- `"password"`: K_pw, plus K_cv once enrolled;
-- `"biometric"`: K_cv only.
+Session `level`:
+- `"password"`: K_pw, plus K_cv and K_sign when enrolled;
+- `"biometric"`: K_cv (decrypt only).
 
 The background refuses any command above the current level with `locked` / `reason:
-"password-required"`. Tests are generated from this table; the default for a new command is
-**password**.
+"password-required"`. The default for any new or unlisted command is **password**.
 
-| Command (service.js today) | Level | Note |
+| Command | Level | Note |
 |---|---|---|
-| `status` | none | adds `level`, `biometricEnrolled` and `cvStale` |
-| `setup`, `unlock`, `restore` (recovery of a damaged vault) | none → password | the password is the authentication |
+| `status` | none | adds `level`, `biometricAvailable` |
+| `setup`, `unlock`, `restore` (damaged vault) | none → password | the password is the authentication; never reads any `cv_*` record |
 | `lock`, `activity` | any session | |
-| `getCodes` | **biometric** or password | biometric: from `cv_store` after the signature check; password: from the vault, as today |
-| `listAccounts`, `findAccount` | password | options page and QR duplicate check: administration |
-| `addAccount`, `updateAccount`, `deleteAccount`, `moveAccount` | password | |
+| `getCodes` | **biometric** or password | biometric: from `cv_store`, after the anchor and signature checks (§4) |
+| `listAccounts`, `findAccount` | password | administration (options page, QR duplicate check) |
+| `addAccount`, `updateAccount`, `deleteAccount`, `moveAccount`, `setFavorite` (new) | password | |
 | `changePassword`, `exportVault`, `restorePrevious`, `discardPrevious` | password + fresh password | as today (`authorizeSensitive`) |
 | `importPreview`, `importApply`, `importCancel`, `importExport` | password | |
 | `replacePreview`, `replaceApply`, `replaceCancel`, `previousStatus` | password | |
-| **new** `bioEnrol` | password + fresh password | creates K_cv, K_sign and the records; requests the host permission from the page beforehand |
-| **new** `bioUnlock` | none → biometric | the page sends the PRF output once, over the extension message channel only; the background derives K_bio and discards the output |
-| **new** `bioDisable` | password + fresh password | deletes `cv_wrap_bio` and rotates K_cv (§5) |
-| **new** `setSecuritySettings` | password | the only way to change security settings, which are then signed (§4) |
+| `bioEnrol` (new) | password + fresh password | §1.1. The page requests the host permission first |
+| `bioUnlock` (new) | none → biometric | |
+| `bioDisable` (new) | password + fresh password | removes `cv_wrap_bio`, rotates K_cv and K_sign |
+| `getSecuritySettings` (new) | biometric (read) or password | the options page reads the **effective** values from the background, not from `storage.local` |
+| `setSecuritySettings` (new) | password | the only writer of `security` (§5) |
 | step-up | biometric → password | `unlock` with the password inside a biometric session |
 
-## 4. Security settings must go through the background (new finding)
+## 4. Trust anchor for the verification key
 
-Today the options page writes **all** settings straight into `storage.local` (`options.js` lines
-428 and 450), including `autoLockMinutes` and `idleLock`.
-- In 1.2, a biometric session must not be able to change them.
-- **Proposal:**
-  - security settings are written only through `setSecuritySettings` (password level) and signed
-    into `settings_sig`;
-  - appearance settings (theme, colours, font, rows, language, scan preferences) stay
-    page-writable;
-  - the background **reads security settings only when `settings_sig` verifies**, and otherwise
-    uses the safe defaults: auto-lock 15 min, idle lock off, biometric off. The password path is
-    unaffected.
-- This also fixes the documented 1.0 limitation "settings integrity is policy only" (proposal §5
-  item 6) for the settings that matter.
+**Threat.** Someone who can write `storage.local` replaces the public key in `cv_sign` **and**
+`cv_store` with their own key pair and their own signed data. This can be local malware with
+access to the profile, or a manipulated profile copy that is put back.
 
-## 5. Write protocol, rotation and freshness (D-B6, A-B6)
+**Anchor.**
 
-All of this runs in the password session, inside the existing `exclusive()` section and with the
-backup, read-back and rollback protocol (`SECURITY.md` §7).
-
-| Event | Effect on the new records |
+| Session | How the public key is authenticated |
 |---|---|
-| Every vault commit (add, edit, delete, move, import, replace, restore previous) | rebuild `cv_store` from the committed vault, sign it, verify it by reading it back. If that fails, the vault commit still stands, `cv_store` is marked stale and rebuilt at the next password session. A stale or missing `cv_store` never blocks the password path |
-| `changePassword` | re-wrap K_cv (`cv_wrap_pw`) and the K_sign private key (`cv_sign`) under the new K_pw in the same commit. `cv_wrap_bio` stays valid |
-| `bioDisable`, passkey removed, suspected compromise | delete `cv_wrap_bio`. **Rotate K_cv:** new K_cv, re-encrypt and re-sign `cv_store`, re-wrap `cv_wrap_pw` |
-| Restore of a damaged vault / replace from backup | rebuild `cv_store`; bump `generation` |
-| "Delete all data" | remove `cv_store`, `cv_wrap_pw`, `cv_wrap_bio`, `cv_sign`, `settings_sig` |
-| **Freshness** | `cv_store.vaultRevision` ≠ the vault revision: the biometric view shows the codes with "may be out of date; unlock with the password to update" and never writes |
+| Biometric | The SHA-256 of the public key is part of the **AAD of `cv_wrap_bio`**. A swapped key gives another AAD, so the AES-GCM unwrap of K_cv fails and no code is shown. Creating a matching wrap needs K_bio, i.e. the passkey and user verification (tests 2, 3) |
+| Password | `vault.security.biometric.spki` must equal the hash of the stored public key, and the hash is also in AAD_pw and AAD_sign. The vault is authenticated by K_pw |
 
-## 6. Permission boundaries and password fallback (A-B1, A-B5)
+A swapped key, signature, `cv_store` or wrap is therefore **detected and fail-closed** (§5, §7). It
+never yields attacker-chosen codes or settings.
+
+**Residual risk, documented.** Rolling back *all* records together to an older, genuinely signed
+state shows older codes and older settings in a biometric session. A vault rollback is already out
+of scope in 1.1 (`SECURITY.md` §7). Restored values are ones the user had set themselves.
+
+## 5. Security settings: authoritative in the vault, fail-closed
+
+**Today** the options page writes all settings straight into `storage.local` (`options.js` lines
+428, 450), including `autoLockMinutes`, `idleLock` and `idleLockMinutes`.
+
+**1.2:**
+1. **Authoritative copy:** `vault.security`, written only by `setSecuritySettings` in a password
+   session, inside the normal write protocol (backup, read-back, rollback).
+2. **Biometric session:** uses the copy inside `cv_store`, which is anchored and signed (§4). It
+   cannot change it.
+3. **Plain mirror:** `settings` in `storage.local` keeps a copy **for display only**. The background
+   ignores it for enforcement once `vault.security` exists. The options page reads the effective
+   values through `getSecuritySettings`.
+4. **Migration:** at the first 1.2 password unlock, the current plain values are copied into
+   `vault.security`. Until then the 1.1 behaviour applies. Enrolment is only possible after
+   migration, so a biometric session never runs on unmigrated settings.
+
+**Fail-closed.** Revision 1's "safe defaults" could weaken a user's stricter settings and is
+replaced:
+
+| Situation | Effect |
+|---|---|
+| Plain mirror differs from `vault.security` | the vault wins. Nothing is weakened. The mirror is rewritten at the next password session |
+| `cv_store`, its anchor or its signature does not verify | **no biometric session**: "Biometric unlock is unavailable; unlock with your password." No settings fallback is needed, because only a password session can start, and it has the authenticated values |
+| `vault.security` missing (1.1 rewrote the vault after a downgrade) | password session with the plain values: exactly the 1.1 behaviour, so no weaker than 1.1. Biometrics stay **disabled** until the user re-enables them, which re-anchors |
+| Vault damaged | the existing recovery path (restore, previous state), unchanged; `cv_*` records are not consulted |
+
+**Password recovery stays independent.** The password path never reads `cv_*` records and never
+depends on settings verification, so no biometric or settings fault can lock the user out.
+
+## 6. Write protocol, rotation and freshness (D-B6, A-B6)
+
+All of this runs in the password session, inside `exclusive()`, with the backup, read-back and
+rollback protocol (`SECURITY.md` §7).
+
+| Event | Effect |
+|---|---|
+| Every vault commit (account changes, favorites, import, replace, restore previous, `setSecuritySettings`) | rebuild and sign `cv_store`, then verify it by reading it back. If that fails, the vault commit stands and the store is marked stale and rebuilt at the next password session. A stale store makes biometrics unavailable and never blocks the password path |
+| `changePassword` | re-wrap `cv_wrap_pw` and `cv_sign` under the new K_pw in the same commit (§1.1). `cv_wrap_bio` stays valid |
+| `bioDisable`, passkey removed, suspected compromise | delete `cv_wrap_bio`. New K_cv and K_sign, new `cv_store`, new wraps, new `vault.security.biometric` |
+| Replace from backup, restore of a damaged vault | rebuild `cv_store`; `vault.security` is **kept from the current device**, because backups carry accounts only |
+| "Delete all data" | remove all `cv_*` records |
+| Freshness | a biometric session cannot compare `cv_store.vaultRevision` with the vault, so the biometric view always shows "as of <createdAt>" and never writes |
+
+## 7. Permission boundaries and password fallback (A-B1, A-B5)
 
 **Host permission:**
-- `https://compact-totp-auth.github.io/*` is an **optional** host permission, requested only on
-  the user's enrolment click.
-- Without it, biometric unlock is unavailable and the password works as always.
-- When the user revokes it (`permissions.onRemoved`), CTA treats biometrics as unavailable. It
-  never re-requests silently; re-enabling it needs a password session.
-- No other new permission.
+- `https://compact-totp-auth.github.io/*` is an **optional** host permission, requested only on the
+  user's enrolment click. No other new permission.
+- When the user revokes it (`permissions.onRemoved`), biometrics are unavailable. CTA never
+  re-requests silently; re-enabling it needs a password session.
 
-**Fallback.** Each of the following leads to the password prompt with a specific message, and
-nothing is retried silently:
+**Fallback.** Each of the following leads to the password prompt with a specific message; nothing
+is retried silently:
 - cancel or timeout;
 - no PRF result;
 - `SecurityError`;
-- a missing or revoked permission;
-- a removed passkey;
-- a signature failure on `cv_store` or `settings_sig`;
-- a missing or corrupt `cv_*` record.
+- missing permission;
+- removed passkey;
+- unwrap, anchor or signature failure;
+- a missing, stale or corrupt `cv_*` record.
 
-The password path never reads any `cv_*` record, so no biometric failure can lock the user out.
-
-**Popup (D-B4).** Firefox may close the popup during WebAuthn (bug 2026687). The popup offers
-"Unlock with biometrics", which opens a small unlock tab and returns, as in S0. Inline WebAuthn
-in the popup is not used.
-
-## 7. Threat model delta (for `SECURITY.md`)
+## 8. Threat model delta (for `SECURITY.md`)
 
 | Attacker or failure | 1.1 | 1.2 with biometrics enrolled |
 |---|---|---|
-| Copy of the profile, no password, no passkey device | cannot read secrets (PBKDF2) | unchanged: needs K_pw or K_bio |
-| Copy of the profile plus user verification on **any** device holding the (synced) passkey | — | **can read codes** (`cv_store`), not administer. The inherent price; stated to the user (D-B5 texts) |
-| Malicious or buggy code inside a biometric session | — | cannot decrypt the vault, cannot sign `cv_store` or settings, cannot export. Can delete records (availability), as any extension code can today |
-| Control of `compact-totp-auth.github.io` | — | can phish passkey assertions. Without this profile's `cv_wrap_bio` that yields no codes; D-B7 operations rules apply |
-| Old `cv_store` rolled back by storage manipulation | — | the signature is still valid (old revision). Detected as stale through `vaultRevision`; shown with the notice. A rollback of both the vault and `cv_store` is out of scope, as today |
+| Copy of the profile, no password, no passkey | cannot read secrets | unchanged: needs K_pw or K_bio |
+| Copy of the profile plus user verification on **any** device holding the (synced) passkey | — | **can read codes**, not administer. The inherent price, stated in the D-B5 texts |
+| Code running inside a biometric session | — | K_cv is decrypt-only and non-extractable. Cannot sign, cannot write `vault.security`, cannot export. Can delete records (availability), as any extension code can today |
+| `storage.local` write: key or signature swap | — | detected (§4); biometrics off, password works |
+| `storage.local` write: laxer plain settings | applied (settings are policy only) | ignored for enforcement (§5) |
+| Rollback of all records together | vault rollback out of scope | same, plus older codes in the biometric view (§4) |
+| Control of `compact-totp-auth.github.io` | — | can phish assertions; without this profile's `cv_wrap_bio` that yields no codes; D-B7 rules |
+| Memory disclosure in the background during `bioUnlock` | — | the PRF output exists briefly in JavaScript memory; residual risk |
 
-## 8. Owner decisions that block S3 (please approve or change)
+## 9. Targeted tests
 
-1. **Storage schema §2** (five new records; vault v1 unchanged; device-local, not exported).
-2. **One signing key K_sign for the code-view store and the security settings** (§1, a deviation
-   from proposal §7a's MAC).
-3. **Security settings only through the background, signed; safe defaults if unverifiable** (§4).
-4. **Session-level table §3** (default password; new commands `bioEnrol`, `bioUnlock`,
-   `bioDisable`, `setSecuritySettings`).
-5. **D-U1: favorites in the vault**, read-only in biometric sessions (§2).
-6. **D-B4: biometric unlock in a small tab**, started from the popup (§6).
+**Already running (prototype, `spikes/s2-keys/s2-keys.test.mjs`):**
+
+| # | Test | Shows |
+|---|---|---|
+| 1 | K_cv in a biometric session is non-extractable and decrypt-only | §1.1, §8 |
+| 2 | Replacing the stored public key breaks the K_cv unwrap (both wraps) | §4 |
+| 3 | An attacker-signed store fails against the anchored key | §4 |
+| 4 | Another PRF output or HKDF salt does not unwrap K_cv | §1 |
+| 5 | Password change re-wraps K_cv without raw bytes; the biometric wrap stays valid | §1.1, §6 |
+| 6 | Extra wrap usages on K_pw do not change the key (vault v1 compatibility) | §1 |
+| 7 | A wrap cannot be passed off as a vault ciphertext | §1, domain separation |
+
+**Required regression tests in S3** (unit tests against `service.js` with a storage double, then
+browser tests):
+- **R-1:** every command in §3 is refused one level below its classification. Generated from the
+  table; a new command without a classification fails the test.
+- **R-2:** swapping each of `cv_store`, `cv_sign.publicKey`, `cv_store.sig` and `cv_wrap_bio` gives
+  "biometric unavailable", and the password unlock still succeeds.
+- **R-3:** laxer plain `settings` (auto-lock 240, idle lock off) do not change the enforced values
+  when `vault.security` is stricter. Alarms are checked.
+- **R-4:** with `vault.security` missing, 1.1 behaviour applies and biometrics are disabled.
+- **R-5:** every write path (account edit, `replaceApply`, import, restore previous, change
+  password) preserves `security` and `favorite`.
+- **R-6:** a 1.1-sealed vault opens in 1.2, and a 1.2 vault with the new fields opens in 1.1. The
+  signed-update test is extended both ways.
+- **R-7:** a biometric session calling `setSecuritySettings`, `setFavorite`, `exportVault` or
+  `listAccounts` gets `password-required`.
+- **R-8:** revoking the host permission mid-session gives the password fallback and no silent
+  re-request.
+- **R-9:** after `bioUnlock`, no PRF bytes appear in any storage area or log (storage scan).
+
+## 10. Consequences of the preferred directions
+
+| Direction | Consequences |
+|---|---|
+| **Session-level table, default password** (§3) | Every existing command gets an explicit level. In a biometric session the options page shows "unlock with your password to manage accounts". The QR import also needs a password session, because it uses `findAccount` for the duplicate check. The popup works at both levels. More password prompts for administration are the intended price |
+| **Favorites in the vault** (D-U1) | Marking favorites needs a password session; the biometric view shows them read-only. They travel with export and backup, as an account field. Every 1.2 write path must keep the field (R-5). After a downgrade to 1.1, editing an account drops its favorite flag (accounts.js:82). The loss is cosmetic |
+| **Security settings in the vault** (§5) | The payload gets a `security` block. After a downgrade, 1.1 drops it at the first account change (`commitAccounts` seals `{ accounts }`). The result is 1.1 behaviour and biometrics disabled until they are re-enabled (R-4). The options page reads the security values from the background instead of `storage.local`, a small UI change |
+| **Biometric unlock in a separate tab** (D-B4) | Firefox may close the popup during WebAuthn (bug 2026687). The popup shows "Unlock with biometrics" and opens a small CTA tab, which closes after success; the user then reopens the popup, so desktop has one extra step. On Android the tab is a normal page change. The tab is the only page that touches WebAuthn and the PRF output |
+
+## 11. Owner decisions that block S3
+
+1. Key hierarchy and K_cv lifecycle (§1, §1.1), including the wrap usages on K_pw.
+2. Storage (§2): four device-local records, plus the optional `security` and `favorite` fields in
+   the vault payload. `settings_sig` is dropped.
+3. Trust anchor (§4) and fail-closed rules (§5), including the documented residual risks.
+4. Session-level table (§3) with the consequences in §10.
+5. D-U1: favorites in the vault.
+6. D-B4: biometric unlock in a separate tab.
 
 Decided earlier and only confirmed here:
 - RP ID and optional host permission (2026-12-03/04);
 - synced passkeys accepted (D-B5);
 - D-B7 operations rules.
 
-Waiting for S1 measurements, **not** blocking S3 design work:
-- **D-B8 platform scope.** Recommendation: ship 1.2.0 with Firefox for Android as a requirement,
-  and hide the option with an explanation on any desktop browser where PRF is unavailable.
-- **D-B9 Chromium RP ID.** Recommendation: the github.io domain via the optional host permission on
-  all browsers, for one consistent RP ID, but one enrolment per browser.
+Waiting for the S1 measurements; not blocking S3 design work:
+- D-B8 platform scope;
+- D-B9 Chromium RP ID.
