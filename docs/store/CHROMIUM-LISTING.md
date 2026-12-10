@@ -188,7 +188,7 @@ updated 2026-11-23; create-dev-account, 2026-09-02; port-chrome-extension, 2026-
 2. Availability: Public; Markets: all.
 3. Properties: E-9.
 4. Privacy: E-10.
-5. Store listings, per language:
+5. Store listings: keep a listing for **all 8 package languages**. Removing languages left the Store listings step grey and Publish disabled (draft `0RDC9CDXL95`, #98). Microsoft support said in upstream microsoft/MicrosoftEdge-Extensions#944: add all available languages through "Add a language". Per language:
    - description from `EDGE-DESCRIPTIONS-1.1.md`;
    - logo `edge-logo-300x300.png`;
    - promo tile;
