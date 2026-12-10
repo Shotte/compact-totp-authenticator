@@ -160,10 +160,10 @@
     "message": "Permiso no concedido; el bloqueo por inactividad sigue desactivado."
   },
   "importTitle": {
-    "message": "Importar: añadir entradas (totp.json de la extensión original o exportación CTA sin cifrar)"
+    "message": "Importar: añadir entradas desde un archivo"
   },
   "importPreviewNote": {
-    "message": "Elija un archivo para ver una vista previa. No se guarda nada hasta que lo confirme con su contraseña maestra. Las entradas 2FA existentes nunca se modifican; los duplicados se omiten; las entradas con el mismo nombre se conservan."
+    "message": "Compatibles: totp.json de la extensión original, la exportación CTA sin cifrar y archivos de texto con enlaces otpauth:// o exportaciones de Google Authenticator (otpauth-migration://), uno por línea. Elija un archivo para ver una vista previa. No se guarda nada hasta que lo confirme con su contraseña maestra. Las entradas 2FA existentes nunca se modifican; los duplicados se omiten; las entradas con el mismo nombre se conservan."
   },
   "importApply": {
     "message": "Importar"
@@ -571,6 +571,20 @@
   },
   "importCancelled": {
     "message": "Importación cancelada. No se ha guardado nada."
+  },
+  "importScanned": {
+    "message": "Exportación de Google Authenticator escaneada. Revise las cuentas de abajo y confirme con su contraseña maestra."
+  },
+  "importScannedBatch": {
+    "message": "Exportación de Google Authenticator escaneada (código QR $PART$ de $TOTAL$). Revise las cuentas de abajo, confirme con su contraseña maestra y luego escanee el siguiente código QR.",
+    "placeholders": {
+      "part": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
   },
   "reason_import_name": {
     "message": "cada entrada sin nombre necesita un nombre"

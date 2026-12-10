@@ -160,10 +160,10 @@
     "message": "Autorisation non accordée ; le verrouillage en cas d'inactivité reste désactivé."
   },
   "importTitle": {
-    "message": "Importer : ajouter des entrées (totp.json de l'extension d'origine ou export CTA non chiffré)"
+    "message": "Importer : ajouter des entrées depuis un fichier"
   },
   "importPreviewNote": {
-    "message": "Choisissez un fichier pour voir un aperçu. Rien n'est enregistré avant votre confirmation avec votre mot de passe principal. Les entrées 2FA existantes ne sont jamais modifiées ; les doublons sont ignorés ; les entrées portant le même nom sont conservées."
+    "message": "Formats pris en charge : totp.json de l'extension d'origine, l'export CTA non chiffré et les fichiers texte contenant des liens otpauth:// ou des exports Google Authenticator (otpauth-migration://), un par ligne. Choisissez un fichier pour voir un aperçu. Rien n'est enregistré avant votre confirmation avec votre mot de passe principal. Les entrées 2FA existantes ne sont jamais modifiées ; les doublons sont ignorés ; les entrées portant le même nom sont conservées."
   },
   "importApply": {
     "message": "Importer"
@@ -571,6 +571,20 @@
   },
   "importCancelled": {
     "message": "Importation annulée. Rien n'a été enregistré."
+  },
+  "importScanned": {
+    "message": "Export Google Authenticator scanné. Vérifiez les comptes ci-dessous et confirmez avec votre mot de passe principal."
+  },
+  "importScannedBatch": {
+    "message": "Export Google Authenticator scanné (code QR $PART$ sur $TOTAL$). Vérifiez les comptes ci-dessous, confirmez avec votre mot de passe principal, puis scannez le code QR suivant.",
+    "placeholders": {
+      "part": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
   },
   "reason_import_name": {
     "message": "chaque entrée sans nom doit recevoir un nom"

@@ -113,7 +113,7 @@
             <div id="captureStage"><div id="captureView"><img id="captureImage" draggable="false" alt="" data-i18n-attr="alt:scanCaptureAlt"><div id="captureSelection" hidden></div></div><button type="button" id="captureReset" data-i18n="scanCaptureReset" hidden></button></div>
           </div>
           <label class="qr-uri" id="qrUriLabel"><span data-i18n="qrPasteLabel"></span>
-            <input id="qrUri" type="text" inputmode="url" autocomplete="off" spellcheck="false" maxlength="2048" placeholder="otpauth://totp/…"></label>
+            <input id="qrUri" type="text" inputmode="url" autocomplete="off" spellcheck="false" maxlength="4096" placeholder="otpauth://totp/…"></label>
           <div class="actions"><button type="button" id="qrRead" data-i18n="qrRead"></button></div>
           <p id="qrStatus" class="status" role="status"></p>
           <div class="actions" id="scanBackRow" hidden><button type="button" id="scanBackToPage" data-i18n="scanBackToPage"></button></div>
@@ -313,9 +313,9 @@
 
       <div class="needs-vault" hidden>
         <section>
-          <h2 data-i18n="importTitle"></h2>
+          <h2 id="importTitle" data-i18n="importTitle" tabindex="-1"></h2>
           <p class="note" data-i18n="importPreviewNote"></p>
-          <input id="importFile" type="file" accept=".json,application/json">
+          <input id="importFile" type="file" accept=".json,.txt,application/json,text/plain">
           <p id="importSummary"></p>
           <table id="preview" hidden>
             <thead><tr><th data-i18n="colName"></th><th data-i18n="colSite"></th><th data-i18n="colStatus"></th></tr></thead>

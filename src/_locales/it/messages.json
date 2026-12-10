@@ -160,10 +160,10 @@
     "message": "Autorizzazione non concessa; il blocco per inattività resta disattivato."
   },
   "importTitle": {
-    "message": "Importazione: aggiungere voci (totp.json dell'estensione originale o esportazione CTA non crittografata)"
+    "message": "Importazione: aggiungere voci da un file"
   },
   "importPreviewNote": {
-    "message": "Scegliere un file per vedere un'anteprima. Nulla viene salvato prima della conferma con la password principale. Le voci 2FA esistenti non vengono mai modificate; i duplicati vengono saltati; le voci con lo stesso nome vengono mantenute."
+    "message": "Supportati: totp.json dell'estensione originale, l'esportazione CTA non crittografata e file di testo con link otpauth:// o esportazioni di Google Authenticator (otpauth-migration://), uno per riga. Scegliere un file per vedere un'anteprima. Nulla viene salvato prima della conferma con la password principale. Le voci 2FA esistenti non vengono mai modificate; i duplicati vengono saltati; le voci con lo stesso nome vengono mantenute."
   },
   "importApply": {
     "message": "Importa"
@@ -571,6 +571,20 @@
   },
   "importCancelled": {
     "message": "Importazione annullata. Non è stato salvato nulla."
+  },
+  "importScanned": {
+    "message": "Esportazione di Google Authenticator scansionata. Controllare gli account qui sotto e confermare con la password principale."
+  },
+  "importScannedBatch": {
+    "message": "Esportazione di Google Authenticator scansionata (codice QR $PART$ di $TOTAL$). Controllare gli account qui sotto, confermare con la password principale e poi scansionare il codice QR successivo.",
+    "placeholders": {
+      "part": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
   },
   "reason_import_name": {
     "message": "ogni voce senza nome deve ricevere un nome"

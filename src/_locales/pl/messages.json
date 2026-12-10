@@ -160,10 +160,10 @@
     "message": "Nie udzielono uprawnienia; blokada przy bezczynności pozostaje wyłączona."
   },
   "importTitle": {
-    "message": "Import: dodawanie wpisów (totp.json oryginalnego rozszerzenia lub nieszyfrowany eksport CTA)"
+    "message": "Import: dodawanie wpisów z pliku"
   },
   "importPreviewNote": {
-    "message": "Wybierz plik, aby zobaczyć podgląd. Nic nie zostanie zapisane, dopóki nie potwierdzisz hasłem głównym. Istniejące wpisy 2FA nigdy nie są zmieniane; duplikaty są pomijane; wpisy o tej samej nazwie zostają zachowane."
+    "message": "Obsługiwane: totp.json oryginalnego rozszerzenia, nieszyfrowany eksport CTA oraz pliki tekstowe z linkami otpauth:// lub eksportami Google Authenticator (otpauth-migration://), jeden w wierszu. Wybierz plik, aby zobaczyć podgląd. Nic nie zostanie zapisane, dopóki nie potwierdzisz hasłem głównym. Istniejące wpisy 2FA nigdy nie są zmieniane; duplikaty są pomijane; wpisy o tej samej nazwie zostają zachowane."
   },
   "importApply": {
     "message": "Importuj"
@@ -571,6 +571,20 @@
   },
   "importCancelled": {
     "message": "Import anulowany. Nic nie zostało zapisane."
+  },
+  "importScanned": {
+    "message": "Zeskanowano eksport z Google Authenticator. Sprawdź poniższe konta i potwierdź hasłem głównym."
+  },
+  "importScannedBatch": {
+    "message": "Zeskanowano eksport z Google Authenticator (kod QR $PART$ z $TOTAL$). Sprawdź poniższe konta, potwierdź hasłem głównym, a następnie zeskanuj kolejny kod QR.",
+    "placeholders": {
+      "part": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
   },
   "reason_import_name": {
     "message": "każdy wpis bez nazwy wymaga nazwy"

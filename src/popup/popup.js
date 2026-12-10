@@ -3,7 +3,7 @@ import { loadSettings } from "../lib/settings.js";
 import { sortForView, matchesSite } from "../lib/accounts.js";
 import { methodOrder } from "../lib/scan.js";
 import { decodeInWorker } from "../lib/qr.js";
-import { parseOtpauth } from "../lib/otpauth.js";
+import { parseOtpauth, isMigrationUri } from "../lib/otpauth.js";
 
 const $ = (id) => document.getElementById(id);
 // Android (1.1-B3): touch layout from mobile.css, scoped to this attribute; desktop unchanged.
@@ -216,8 +216,8 @@ function pickHere(method) {
   input.click();
   return true;
 }
-// Decodes offline in a worker, so the choice stays responsive; only a valid otpauth link goes to the
-// background (one-time, 60 s) for the masked preview and explicit confirmation in the options page.
+// Decodes offline in a worker, so the choice stays responsive; only a valid otpauth link (or a Google
+// Authenticator export, previewed as an import there) goes to the background (one-time, 60 s) for the masked preview and explicit confirmation in the options page.
 // The file is not kept. "Back" cancels a running decode.
 async function scanFile(input) {
   const file = input.files?.[0];
@@ -228,7 +228,7 @@ async function scanFile(input) {
   decoding = decodeInWorker(file);
   try {
     const text = await decoding.result;
-    parseOtpauth(text); // refuse non-TOTP codes here, where the user can pick again
+    if (!isMigrationUri(text)) parseOtpauth(text); // refuse non-TOTP codes here, where the user can pick again
     await call("scanHold", { text });
     window.close();
   } catch (e) {

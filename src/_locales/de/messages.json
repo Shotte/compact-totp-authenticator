@@ -160,10 +160,10 @@
     "message": "Berechtigung nicht erteilt; die Leerlaufsperre bleibt aus."
   },
   "importTitle": {
-    "message": "Import: Einträge hinzufügen (totp.json der Originalerweiterung oder unverschlüsselter CTA-Export)"
+    "message": "Import: Einträge aus einer Datei hinzufügen"
   },
   "importPreviewNote": {
-    "message": "Datei wählen, um eine Vorschau zu sehen. Gespeichert wird erst nach Bestätigung mit deinem Master-Passwort. Vorhandene 2FA-Einträge werden nie geändert; Duplikate werden übersprungen; Einträge mit gleichem Namen bleiben erhalten."
+    "message": "Unterstützt: totp.json der Originalerweiterung, der unverschlüsselte CTA-Export und Textdateien mit otpauth://-Links oder Google-Authenticator-Exporten (otpauth-migration://), einer pro Zeile. Datei wählen, um eine Vorschau zu sehen. Gespeichert wird erst nach Bestätigung mit deinem Master-Passwort. Vorhandene 2FA-Einträge werden nie geändert; Duplikate werden übersprungen; Einträge mit gleichem Namen bleiben erhalten."
   },
   "importApply": {
     "message": "Importieren"
@@ -571,6 +571,20 @@
   },
   "importCancelled": {
     "message": "Import abgebrochen. Es wurde nichts gespeichert."
+  },
+  "importScanned": {
+    "message": "Google-Authenticator-Export gescannt. Prüfe die Konten unten und bestätige mit deinem Master-Passwort."
+  },
+  "importScannedBatch": {
+    "message": "Google-Authenticator-Export gescannt (QR-Code $PART$ von $TOTAL$). Prüfe die Konten unten, bestätige mit deinem Master-Passwort und scanne danach den nächsten QR-Code.",
+    "placeholders": {
+      "part": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
   },
   "reason_import_name": {
     "message": "jeder Eintrag ohne Namen braucht einen Namen"
