@@ -151,6 +151,14 @@ test("R-3: laxer plain settings never change the enforced values once the vault 
   const env = await enrolled();
   ok(await env.call("setSecuritySettings", { autoLockMinutes: 5, idleLock: true, idleLockMinutes: 2 }));
   assert.equal((await env.sess()).timeoutMs, 5 * MIN, "a shorter time applies at once");
+  {
+    const before = await env.sess();
+    ok(await env.call("setSecuritySettings", { autoLockMinutes: 30, idleLock: true, idleLockMinutes: 2 }));
+    const after = await env.sess();
+    assert.deepEqual([after.lastActivity, after.deadline, after.timeoutMs], [before.lastActivity, before.deadline, before.timeoutMs],
+      "a longer time never extends the session without activity (C3.1)");
+    ok(await env.call("setSecuritySettings", { autoLockMinutes: 5, idleLock: true, idleLockMinutes: 2 }));
+  }
   assert.deepEqual((await env.payload()).security, { autoLockMinutes: 5, idleLock: true, idleLockMinutes: 2,
     biometric: (await env.payload()).security.biometric });
   const plain = (await env.local.get("settings")).settings;

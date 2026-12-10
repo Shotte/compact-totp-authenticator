@@ -269,7 +269,8 @@ export function createService({ session, local, alarms, now = Date.now,
   // locked and the write is never rolled back or repeated.
   // `base` is the payload the change started from: its other fields (1.2: `security`) are kept,
   // so no write path drops them (S2 §2, R-5).
-  async function commitAccounts(ctx, key, accounts, expectedRevision, base) {
+  // `activity: false` (settings writes): the session is checked but never extended (C3.1).
+  async function commitAccounts(ctx, key, accounts, expectedRevision, base, { activity: isActivity = true } = {}) {
     if (!base || typeof base !== "object") throw new TypeError("commitAccounts: base payload required");
     if (ctx.e !== epoch) throw new LockedError("changed"); // no await between this and the write
     const payload = { ...base, accounts };
@@ -282,7 +283,7 @@ export function createService({ session, local, alarms, now = Date.now,
     }
     await refreshStore(ctx, revision, payload);
     let locked = false;
-    try { await activity(ctx); } catch {
+    try { if (isActivity) await activity(ctx); else await recheck(ctx); } catch {
       locked = true;
       try { await wipe(); } catch { /* storage gone; the gate still fails closed */ }
     }
@@ -813,7 +814,7 @@ export function createService({ session, local, alarms, now = Date.now,
         const { revision, accounts, payload } = await readVault(ctx);
         const security = { ...v, biometric: vaultSecurity(payload)?.biometric ?? null };
         await recheck(ctx);
-        const r = await commitAccounts(ctx, ctx.s.key, accounts, revision, { ...payload, security });
+        const r = await commitAccounts(ctx, ctx.s.key, accounts, revision, { ...payload, security }, { activity: false });
         if (!r.locked) {
           await patchSession(ctx, { security });
           await shorten(ctx.e, v.autoLockMinutes * MIN_MS);
