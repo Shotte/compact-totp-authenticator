@@ -14,6 +14,8 @@ footer {
   font-size: 13px; color: var(--muted);
 }
 #ticker { margin-right: auto; font-variant-numeric: tabular-nums; }
+/* 1.2 biometric session: one quiet line, no extra control (UX principles 1-3). */
+#viewOnly { min-width: 0; margin-right: 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 11px; }
 .icon-btn svg { width: 13px; height: 13px; }
 .icon-btn {
   display: flex; align-items: center; justify-content: center;
@@ -24,6 +26,7 @@ footer {
 
 #locked { padding: 12px; font-size: 13px; }
 #locked .title { margin: 0 0 10px; font-size: 16px; }
+#bioBtn { margin-bottom: 10px; }
 #locked button, #locked input {
   box-sizing: border-box; width: 100%; height: 28px; border: 1px solid var(--line); border-radius: 3px;
   font: inherit; color: var(--fg);

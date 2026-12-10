@@ -1,4 +1,5 @@
-import { call, t, localize, loadLanguage, applyAppearance, followSystemScheme, errorText } from "../lib/ui.js";
+import { call, t, localize, loadLanguage, uiLanguage, applyAppearance, followSystemScheme, errorText } from "../lib/ui.js";
+import { biometricSupported, RP_ORIGINS } from "../lib/biometric.js";
 import { loadSettings } from "../lib/settings.js";
 import { sortForView, matchesSite } from "../lib/accounts.js";
 import { methodOrder } from "../lib/scan.js";
@@ -15,6 +16,7 @@ let settings, tabUrl = null, codes = [], timer = null, refreshing = false;
 // Locked view variants: "unlock" (password form), "setup" (no vault yet) and "recover"
 // (damaged vault; recovery needs explicit confirmation in the settings page).
 let lockedMode = "unlock";
+let bioReady = false; // enrolled, validated platform and host permission granted (1.2)
 function showLocked(mode = lockedMode, message = "") {
   clearInterval(timer);
   timer = null;
@@ -24,6 +26,7 @@ function showLocked(mode = lockedMode, message = "") {
   $("unlocked").hidden = true;
   $("locked").hidden = false;
   $("unlockForm").hidden = mode !== "unlock";
+  $("bioBtn").hidden = !(mode === "unlock" && bioReady);
   $("openOptions").hidden = mode === "unlock";
   $("openOptions").textContent = t(mode === "setup" ? "setupButton" : "openRecovery");
   $("lockedMsg").textContent = message || (mode === "setup" ? t("notInitialized") : mode === "recover" ? t("recoverableText") : "");
@@ -69,7 +72,13 @@ async function refresh() {
   if (refreshing) return;
   refreshing = true;
   try {
-    codes = (await call("getCodes")).codes;
+    const r = await call("getCodes");
+    codes = r.codes;
+    // Biometric session: codes only, with the time of the copy (never a claim that it is current).
+    $("viewOnly").hidden = r.level !== "biometric";
+    if (r.level === "biometric") {
+      $("viewOnly").textContent = t("bioViewOnly", [new Date(r.asOf).toLocaleString(uiLanguage().replace("_", "-"), { dateStyle: "short", timeStyle: "short" })]);
+    }
     render();
   } catch (e) {
     if (e.code === "locked") showLocked();
@@ -285,7 +294,12 @@ async function init() {
     $(id).addEventListener("cancel", () => { $("scanMsg").textContent = t("scanPickCancelled"); }); // the choice stays usable
   }
 
+  $("bioBtn").addEventListener("click", async () => {
+    await browser.tabs.create({ url: browser.runtime.getURL("unlock/unlock.html") });
+    window.close();
+  });
   const st = await call("status");
+  bioReady = st.bioEnrolled && await biometricSupported() && await browser.permissions.contains(RP_ORIGINS).catch(() => false);
   if (st.unlocked) {
     await call("activity").catch(() => {}); // opening the popup is user activity
     await showUnlocked();

@@ -32,6 +32,7 @@ test("build: Firefox is src/ byte for byte; Chromium is derived; two runs are id
     const src = JSON.parse(readFileSync(join(root, "src/manifest.json"), "utf8"));
     const m = JSON.parse(readFileSync(join(c, "manifest.json"), "utf8"));
     assert.equal("browser_specific_settings" in m, false);
+    assert.equal("optional_host_permissions" in m, false, "no passkey host permission until D-B9");
     assert.equal(m.minimum_chrome_version, "148");
     assert.deepEqual(m.background, { service_worker: "background.js", type: "module" });
     for (const k of ["name", "version", "permissions", "optional_permissions", "options_ui", "commands", "default_locale", "manifest_version"]) {

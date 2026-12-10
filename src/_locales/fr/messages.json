@@ -162,6 +162,71 @@
   "lockSettingsNeedUnlock": {
     "message": "Déverrouillez avec votre mot de passe principal pour modifier les réglages de verrouillage. Rien n'a été modifié."
   },
+  "bioUnlockButton": {
+    "message": "Déverrouiller par biométrie"
+  },
+  "bioViewOnly": {
+    "message": "Codes uniquement · état du $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "bioUnlockTitle": {
+    "message": "Déverrouillage biométrique"
+  },
+  "bioUnlocking": {
+    "message": "Confirmez avec votre empreinte digitale ou le verrouillage de l'appareil…"
+  },
+  "bioCancelled": {
+    "message": "Annulé. Rien n'a été modifié."
+  },
+  "bioUnavailable": {
+    "message": "Le déverrouillage biométrique n'est pas disponible. Déverrouillez avec votre mot de passe."
+  },
+  "bioRetry": {
+    "message": "Réessayer"
+  },
+  "bioUsePassword": {
+    "message": "Déverrouiller avec le mot de passe"
+  },
+  "bioDone": {
+    "message": "Déverrouillé pour consulter les codes. Ouvrez CTA depuis l'icône de la barre d'outils."
+  },
+  "bioSetting": {
+    "message": "Ouvrir avec l'empreinte digitale ou le verrouillage de l'appareil (consultation des codes uniquement)"
+  },
+  "bioSettingNote": {
+    "message": "La gestion des entrées, des réglages et des exportations nécessite toujours le mot de passe principal. Si la clé d'accès est synchronisée avec vos autres appareils, l'affichage des codes peut aussi y être ouvert."
+  },
+  "bioConfirm": {
+    "message": "Confirmer"
+  },
+  "bioWorking": {
+    "message": "Vérification du mot de passe principal…"
+  },
+  "bioWrongPassword": {
+    "message": "Le mot de passe principal est incorrect. Rien n'a été modifié."
+  },
+  "bioEnabledDone": {
+    "message": "Le déverrouillage biométrique est configuré."
+  },
+  "bioDisabledDone": {
+    "message": "Le déverrouillage biométrique est désactivé."
+  },
+  "bioPermissionDenied": {
+    "message": "Autorisation refusée ; le déverrouillage biométrique reste désactivé."
+  },
+  "bioPermissionRevoked": {
+    "message": "L'autorisation du déverrouillage biométrique a été retirée ; il est donc désactivé. Le déverrouillage par mot de passe fonctionne comme avant. Cochez la case pour le configurer à nouveau."
+  },
+  "bioNeedsSetup": {
+    "message": "Le déverrouillage biométrique doit être configuré à nouveau. Le déverrouillage par mot de passe fonctionne comme avant."
+  },
+  "bioNoPrf": {
+    "message": "Cette clé d'accès ne prend pas en charge l'extension requise (PRF) ; le déverrouillage biométrique reste désactivé."
+  },
   "importTitle": {
     "message": "Importer : ajouter des entrées (totp.json de l'extension d'origine ou export CTA non chiffré)"
   },
@@ -1171,6 +1236,12 @@
   },
   "reason_settings": {
     "message": "réglages de verrouillage non valides"
+  },
+  "reason_bio_failed": {
+    "message": "données biométriques non acceptées"
+  },
+  "reason_bio_data": {
+    "message": "données biométriques incomplètes"
   },
   "qrDuplicate": {
     "message": "Ce compte est déjà enregistré sous « $NAME$ » (même clé et mêmes paramètres). Aucune deuxième entrée ne sera ajoutée ; le compte enregistré reste inchangé.",

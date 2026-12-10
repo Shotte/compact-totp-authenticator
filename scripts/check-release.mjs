@@ -52,6 +52,10 @@ if (target === "firefox") {
 }
 check("permissions exactly storage, alarms, activeTab", JSON.stringify(m.permissions) === JSON.stringify(["storage", "alarms", "activeTab"]), JSON.stringify(m.permissions));
 check("optional_permissions exactly idle", JSON.stringify(m.optional_permissions ?? []) === JSON.stringify(["idle"]));
+// 1.2: the passkey RP ID only (S2 §7); the Chromium package has none until D-B9.
+const expectedHosts = m.browser_specific_settings ? ["https://compact-totp-auth.github.io/*"] : [];
+check("optional_host_permissions exactly the passkey RP ID (Firefox) / none (Chromium)",
+  JSON.stringify(m.optional_host_permissions ?? []) === JSON.stringify(expectedHosts), JSON.stringify(m.optional_host_permissions ?? []));
 for (const k of ["host_permissions", "content_scripts", "web_accessible_resources", "externally_connectable", "content_security_policy"]) {
   check(`no ${k}`, !(k in m));
 }

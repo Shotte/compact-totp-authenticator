@@ -162,6 +162,71 @@
   "lockSettingsNeedUnlock": {
     "message": "Odblokuj hasłem głównym, aby zmienić ustawienia blokady. Nic nie zostało zmienione."
   },
+  "bioUnlockButton": {
+    "message": "Odblokuj biometrią"
+  },
+  "bioViewOnly": {
+    "message": "Tylko kody · stan z $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "bioUnlockTitle": {
+    "message": "Odblokowanie biometryczne"
+  },
+  "bioUnlocking": {
+    "message": "Potwierdź odciskiem palca lub blokadą urządzenia…"
+  },
+  "bioCancelled": {
+    "message": "Anulowano. Nic nie zostało zmienione."
+  },
+  "bioUnavailable": {
+    "message": "Odblokowanie biometryczne jest niedostępne. Odblokuj hasłem."
+  },
+  "bioRetry": {
+    "message": "Spróbuj ponownie"
+  },
+  "bioUsePassword": {
+    "message": "Odblokuj hasłem"
+  },
+  "bioDone": {
+    "message": "Odblokowano do przeglądania kodów. Otwórz CTA ikoną na pasku narzędzi."
+  },
+  "bioSetting": {
+    "message": "Otwieraj odciskiem palca lub blokadą urządzenia (tylko podgląd kodów)"
+  },
+  "bioSettingNote": {
+    "message": "Zarządzanie wpisami, ustawieniami i eksportem nadal wymaga hasła głównego. Jeśli klucz dostępu jest synchronizowany z innymi urządzeniami, widok kodów można otworzyć także na nich."
+  },
+  "bioConfirm": {
+    "message": "Potwierdź"
+  },
+  "bioWorking": {
+    "message": "Sprawdzanie hasła głównego…"
+  },
+  "bioWrongPassword": {
+    "message": "Hasło główne jest nieprawidłowe. Nic nie zostało zmienione."
+  },
+  "bioEnabledDone": {
+    "message": "Odblokowanie biometryczne zostało skonfigurowane."
+  },
+  "bioDisabledDone": {
+    "message": "Odblokowanie biometryczne zostało wyłączone."
+  },
+  "bioPermissionDenied": {
+    "message": "Nie udzielono uprawnienia; odblokowanie biometryczne pozostaje wyłączone."
+  },
+  "bioPermissionRevoked": {
+    "message": "Uprawnienie do odblokowania biometrycznego zostało cofnięte, więc jest ono wyłączone. Odblokowanie hasłem działa jak dotąd. Zaznacz pole, aby skonfigurować je ponownie."
+  },
+  "bioNeedsSetup": {
+    "message": "Odblokowanie biometryczne trzeba skonfigurować ponownie. Odblokowanie hasłem działa jak dotąd."
+  },
+  "bioNoPrf": {
+    "message": "Ten klucz dostępu nie obsługuje wymaganego rozszerzenia (PRF); odblokowanie biometryczne pozostaje wyłączone."
+  },
   "importTitle": {
     "message": "Import: dodawanie wpisów (totp.json oryginalnego rozszerzenia lub nieszyfrowany eksport CTA)"
   },
@@ -1171,6 +1236,12 @@
   },
   "reason_settings": {
     "message": "nieprawidłowe ustawienia blokady"
+  },
+  "reason_bio_failed": {
+    "message": "dane biometryczne nie zostały zaakceptowane"
+  },
+  "reason_bio_data": {
+    "message": "niekompletne dane biometryczne"
   },
   "qrDuplicate": {
     "message": "To konto jest już zapisane jako „$NAME$” (ten sam klucz i te same ustawienia). Drugi wpis nie zostanie dodany; zapisane konto pozostaje bez zmian.",
