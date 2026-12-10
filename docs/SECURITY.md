@@ -673,8 +673,8 @@ Implemented in [`src/lib/export.js`](../src/lib/export.js) (formats) and
 5. The page receives `{ fileName, text, count }` once, downloads it through a Blob URL
    and an `<a download>` element (no `downloads` permission), removes the element and
    revokes the URL right after the click. Password fields are cleared after every
-   attempt. The only storage write is the backup reminder metadata after a verified
-   encrypted export (§16.1); the vault is never written.
+   attempt. The export writes nothing to storage; the backup reminder metadata is written
+   only when the user confirms the save of an encrypted export (§16.1).
 
 Export password: separate from the master password by default (approved decision). The
 option "use my master password" is explicit and not recommended in the UI.
@@ -1101,15 +1101,29 @@ Firefox for Android and Chromium use the same vault record and the same PBKDF2 p
 ### 16.1 Backup reminder (R4.4, #106; owner decisions D-K1, D-K2, D-P1)
 
 - **State:** `storage.local` `backupInfo = { exportedAt, revision }`: the time (ms since the
-  epoch) and the vault revision of the last **verified encrypted** export. No secret, no entry
-  name, no count, no file name, no password-derived value.
-- **Single writer:** `exportVault` in the background writes it after the self-check (§13.2
-  step 3) and the final `recheck()`, only for `kind: "encrypted"`. Plain and legacy exports,
-  rejected inputs, a wrong master password, a failed self-check and a lock during the export
-  write nothing. A failed metadata write is ignored: the file is still handed out and the
-  reminder simply stays due.
-- **What it cannot know:** the page cannot observe whether the download was saved (§13.5), so
-  a cancelled Save dialog still counts as a backup.
+  epoch) and the vault revision of the last **verified encrypted** export **whose save the user
+  confirmed**. No secret, no entry name, no count, no file name, no password-derived value.
+- **A started download is no proof** (owner correction 2026-12-10). `exportVault` writes
+  nothing; after the self-check (§13.2 step 3) and the final `recheck()` it returns, only for
+  `kind: "encrypted"`, the mark `backup = { exportedAt, revision }` of that export next to the
+  file. Plain and legacy exports, rejected inputs, a wrong master password, a failed self-check
+  and a lock during the export return no mark.
+- **Confirmation:** after handing the file to the browser the options page shows one line in
+  the same section, "Did you save the backup file?" with a single "Saved" button. Only that
+  click writes the mark (`recordBackup`, [`backup-reminder.js`](../src/lib/backup-reminder.js)).
+  Ignoring it, reloading or closing the page records nothing and leaves the reminder as it was.
+  The mark keeps the revision of the exported state, so a late confirmation after a vault change
+  never covers the newer state, and an older mark never replaces a newer record. The page writes
+  the record directly: it is non-sensitive metadata (D-K1), the page can only obtain a mark from
+  a password-authorized export, and the authorization model of `exportVault` is unchanged.
+- **Why no automatic detection (D-P1: no new permission, no network):** the `<a download>`
+  Blob URL download (§13.5) has no completion or cancel event. `browser.downloads` would report
+  completion but needs the `downloads` permission, which is not declared and is not added.
+  `showSaveFilePicker` (File System Access API) would report a written file through
+  `writable.close()`, but it does not exist in Firefox (the supported platform), needs a
+  transient user activation that has expired after the PBKDF2 export work in the Chromium
+  builds, and choosing the file before the export would leave an empty file when the export
+  fails. One confirmation path for all browsers is used instead.
 - **Reader:** the options page reads `backupInfo` directly and compares it with the vault
   revision it already has from `listAccounts`. No new command and no new message type.
 - **Due rule** (`backupReminderDue`, [`backup-reminder.js`](../src/lib/backup-reminder.js)):

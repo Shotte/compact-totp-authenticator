@@ -1217,5 +1217,11 @@
   },
   "backupReminderSetting": {
     "message": "Przypominaj, gdy potrzebna jest zaszyfrowana kopia zapasowa (brak kopii lub starsza niż 30 dni i od tego czasu były zmiany)"
+  },
+  "backupConfirmQuestion": {
+    "message": "Czy plik kopii zapasowej został zapisany?"
+  },
+  "backupConfirmButton": {
+    "message": "Zapisano"
   }
 }

@@ -86,7 +86,9 @@ without one.
   Store the file and the export password in different places.
 - **Backup reminder:** the same section shows a short note when an encrypted backup is due:
   you have entries but never made an encrypted export, or your last one is older than 30 days
-  and the vault has changed since. The note disappears after the next encrypted export.
+  and the vault has changed since. After an encrypted export the section asks "Did you save
+  the backup file?": click "Saved" only once the file is really saved. Only that confirmation
+  counts as a backup and clears the note; if you ignore it, the note stays.
   Unencrypted exports do not count. Untick "Remind me when an encrypted backup is due" in the
   same section to turn it off. The popup never shows it.
 - **Unencrypted export** (complete CTA format) and **`totp.json`** (for the original

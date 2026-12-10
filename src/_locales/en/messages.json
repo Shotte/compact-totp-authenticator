@@ -1217,5 +1217,11 @@
   },
   "backupReminderSetting": {
     "message": "Remind me when an encrypted backup is due (no backup yet, or older than 30 days with changes since)"
+  },
+  "backupConfirmQuestion": {
+    "message": "Did you save the backup file?"
+  },
+  "backupConfirmButton": {
+    "message": "Saved"
   }
 }

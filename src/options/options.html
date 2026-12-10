@@ -362,6 +362,8 @@
           </form>
           <label class="check"><input form="settingsForm" type="checkbox" name="backupReminder"><span data-i18n="backupReminderSetting"></span></label>
           <p id="exportStatus" class="status" role="status"></p>
+          <!-- #106: a started download is no proof of a saved file; only this confirmation records the backup. -->
+          <p id="backupConfirm" class="actions" hidden><span data-i18n="backupConfirmQuestion"></span><button type="button" id="backupConfirmButton" data-i18n="backupConfirmButton"></button></p>
         </section>
 
         <section id="restoreSection">

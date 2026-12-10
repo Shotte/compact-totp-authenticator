@@ -1,10 +1,11 @@
-// Backup reminder (#106, D-K1/D-K2): due logic with an injected clock, the metadata written
-// only by a verified encrypted export, tampering limited to showing or hiding the notice, and
-// the on/off setting. Synthetic data only.
+// Backup reminder (#106, D-K1/D-K2): due logic with an injected clock, the metadata recorded
+// only after the user confirms that a verified encrypted export was saved (a started download
+// proves nothing, owner correction 2026-12-10), tampering limited to showing or hiding the
+// notice, and the on/off setting. Synthetic data only.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createService } from "../src/lib/service.js";
-import { backupReminderDue, validBackupInfo, BACKUP_REMINDER_MS } from "../src/lib/backup-reminder.js";
+import { backupReminderDue, validBackupInfo, recordBackup, BACKUP_REMINDER_MS } from "../src/lib/backup-reminder.js";
 import { validateSettings, DEFAULT_SETTINGS } from "../src/lib/settings.js";
 import { syntheticAccounts } from "./helpers/fixtures.mjs";
 import { fakeArea, fakeAlarms, clock } from "./helpers/fakes.mjs";
@@ -55,20 +56,47 @@ test("tampering: malformed metadata counts as no export (shows the notice), neve
   assert.deepEqual(validBackupInfo({ exportedAt: 5, revision: 2, extra: "dropped" }), { exportedAt: 5, revision: 2 });
 });
 
-test("service: a verified encrypted export records time and revision, nothing else", async () => {
+test("regression: starting an encrypted export alone records nothing; the reminder stays due", async () => {
   const env = await vault(3);
-  assert.equal(await env.info(), undefined);
   env.clk.advance(60_000); // inside the auto-lock window
-  ok(await encrypted(env));
-  assert.deepEqual(await env.info(), { exportedAt: env.clk.now(), revision: env.revision });
+  const r = ok(await encrypted(env));
+  assert.deepEqual(r.backup, { exportedAt: env.clk.now(), revision: env.revision }, "mark of this export, nothing else");
+  assert.equal(await env.info(), undefined, "the download was only handed to the browser");
+  assert.equal(backupReminderDue({ enabled: true, info: await env.info(), revision: env.revision, count: 3,
+    now: env.clk.now() }), true, "ignoring the confirmation keeps the reminder due");
+});
+
+test("confirmation records the mark and resets the reminder; malformed marks are refused", async () => {
+  const env = await vault(3);
+  const { backup } = ok(await encrypted(env));
+  for (const bad of [undefined, null, {}, { exportedAt: 1, revision: 0 }]) assert.equal(await recordBackup(env.local, bad), false);
+  assert.equal(await env.info(), undefined);
+  assert.equal(await recordBackup(env.local, { ...backup, extra: "dropped" }), true);
+  assert.deepEqual(await env.info(), backup);
   assert.equal(backupReminderDue({ enabled: true, info: await env.info(), revision: env.revision, count: 3,
     now: env.clk.now() + 365 * DAY }), false, "unchanged vault: no reminder however old");
 });
 
-test("service: plain and legacy exports and failed exports never write the metadata", async () => {
+test("confirmation of an older export never covers a newer vault state or a newer record", async () => {
   const env = await vault(2);
-  ok(await env.call("exportVault", { kind: "plain", password: PW, confirmed: true }));
-  ok(await env.call("exportVault", { kind: "legacy", password: PW, confirmed: true }));
+  const { backup: old } = ok(await encrypted(env));
+  const [extra] = syntheticAccounts(3).slice(2);
+  const { revision } = ok(await env.call("addAccount", { revision: env.revision, account: extra }));
+  assert.ok(await recordBackup(env.local, old), "late confirmation of the earlier file");
+  const due = (now) => backupReminderDue({ enabled: true, info: old, revision, count: 3, now });
+  assert.equal((await env.info()).revision, old.revision, "the record keeps the exported revision");
+  assert.equal(due(old.exportedAt + BACKUP_REMINDER_MS), true, "the newer state is due after 30 days");
+  env.clk.advance(60_000);
+  const { backup: newer } = ok(await encrypted(env));
+  assert.ok(await recordBackup(env.local, newer));
+  assert.equal(await recordBackup(env.local, old), false, "an older mark does not replace a newer record");
+  assert.deepEqual(await env.info(), newer);
+});
+
+test("service: plain, legacy and failed exports offer no mark and never write the metadata", async () => {
+  const env = await vault(2);
+  assert.equal(ok(await env.call("exportVault", { kind: "plain", password: PW, confirmed: true })).backup, undefined);
+  assert.equal(ok(await env.call("exportVault", { kind: "legacy", password: PW, confirmed: true })).backup, undefined);
   assert.equal(err(await encrypted(env, { password: "wrong master password!" })), "invalid:current-password");
   assert.equal(err(await encrypted(env, { confirm: EXP + "x" })), "invalid:password-mismatch");
   const subtle = globalThis.crypto.subtle, realEncrypt = subtle.encrypt.bind(subtle);
@@ -84,18 +112,15 @@ test("service: plain and legacy exports and failed exports never write the metad
   assert.equal(await env.info(), undefined);
 });
 
-test("service: tampered or unwritable metadata never touches the vault or blocks an export", async () => {
+test("tampered metadata never touches the vault or blocks an export; a confirmation replaces it", async () => {
   const env = await vault(2);
   await env.local.set({ backupInfo: { exportedAt: "garbage", revision: -1, secret: "x" } });
   const { vault: before } = await env.local.get("vault");
   assert.equal(ok(await env.call("listAccounts")).accounts.length, 2);
-  ok(await encrypted(env));
-  assert.deepEqual(await env.info(), { exportedAt: env.clk.now(), revision: env.revision }, "replaced, not merged");
+  const { backup } = ok(await encrypted(env));
+  assert.ok(await recordBackup(env.local, backup));
+  assert.deepEqual(await env.info(), backup, "replaced, not merged");
   assert.deepEqual((await env.local.get("vault")).vault, before, "export and metadata never write the vault");
-  const set = env.local.set;
-  env.local.set = async (obj) => { if ("backupInfo" in obj) throw new Error("quota"); return set(obj); };
-  assert.equal(ok(await encrypted(env)).count, 2, "the finished file is still handed out");
-  env.local.set = set;
 });
 
 test("settings: backupReminder defaults to on and accepts only booleans", () => {

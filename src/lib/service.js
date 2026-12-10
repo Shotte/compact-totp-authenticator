@@ -459,12 +459,11 @@ export function createService({ session, local, alarms, now = Date.now,
           file = { name: "totp.json", text: JSON.stringify(legacyExport(accounts), null, 2) };
         }
         await recheck(auth.ctx); // lock or expiry during the export work: nothing is returned
-        // Backup reminder metadata (#106, D-K1): only after a verified encrypted export. A failed
-        // write must not withhold the finished file; the reminder then just stays due.
-        if (kind === "encrypted") {
-          await local.set({ backupInfo: { exportedAt: exportTime, revision: auth.revision } }).catch(() => {});
-        }
-        return { fileName: file.name, text: file.text, count: accounts.length };
+        // Backup reminder (#106): handing out the file is no proof it was saved, so nothing is
+        // recorded here; the page records this mark only after the user confirms the save.
+        const r = { fileName: file.name, text: file.text, count: accounts.length };
+        if (kind === "encrypted") r.backup = { exportedAt: exportTime, revision: auth.revision };
+        return r;
       });
     },
 

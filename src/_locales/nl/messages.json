@@ -1217,5 +1217,11 @@
   },
   "backupReminderSetting": {
     "message": "Herinneren wanneer een versleutelde back-up nodig is (nog geen back-up, of ouder dan 30 dagen met wijzigingen sindsdien)"
+  },
+  "backupConfirmQuestion": {
+    "message": "Heb je het back-upbestand opgeslagen?"
+  },
+  "backupConfirmButton": {
+    "message": "Opgeslagen"
   }
 }

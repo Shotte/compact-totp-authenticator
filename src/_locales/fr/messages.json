@@ -1217,5 +1217,11 @@
   },
   "backupReminderSetting": {
     "message": "Me rappeler quand une sauvegarde chiffrée est due (aucune sauvegarde, ou plus de 30 jours avec des modifications depuis)"
+  },
+  "backupConfirmQuestion": {
+    "message": "Avez-vous enregistré le fichier de sauvegarde ?"
+  },
+  "backupConfirmButton": {
+    "message": "Enregistré"
   }
 }

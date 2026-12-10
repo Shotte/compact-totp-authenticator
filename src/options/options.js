@@ -4,7 +4,7 @@ import { loadSettings, validateSettings, DEFAULT_SETTINGS, APPEARANCE_KEYS } fro
 import { rowHeightPx, contrast, TEXT_CONTRAST } from "../lib/appearance.js";
 import { MAX_IMPORT_BYTES } from "../lib/legacy.js";
 import { legacyCompatibility, secretWarnings } from "../lib/accounts.js";
-import { backupReminderDue, validBackupInfo } from "../lib/backup-reminder.js";
+import { backupReminderDue, validBackupInfo, recordBackup } from "../lib/backup-reminder.js";
 import { setupQrImport, clearQr, scanFromHash, resumeScan, showCapabilities } from "./qr-import.js";
 
 const $ = (id) => document.getElementById(id);
@@ -534,9 +534,21 @@ async function showBackupReminder() {
   }
 }
 
+// Mark of the last encrypted export on this page; recorded only when the user confirms the save.
+let backupMark;
+async function confirmBackup() {
+  if (backupMark) await recordBackup(browser.storage.local, backupMark);
+  backupMark = undefined;
+  $("backupConfirm").hidden = true;
+  await showBackupReminder();
+  say(t("saved"), "ok", "exportStatus");
+}
+
 async function submitExport({ kind, password, exportPassword, confirm, useMasterPassword, confirmed }, where) {
   const r = await call("exportVault", { kind, password, exportPassword, confirm, useMasterPassword, confirmed });
   download(r.fileName, r.text);
+  backupMark = r.backup; // only an encrypted export offers the save confirmation
+  $("backupConfirm").hidden = !backupMark;
   $("exportForm").elements.confirmed.checked = false;
   await showBackupReminder();
   say(t(kind === "encrypted" ? "exportDone" : "exportPlainDone", [String(r.count)]), "ok", where);
@@ -830,6 +842,7 @@ async function init() {
   });
   window.addEventListener("pagehide", () => clearReplace(true)); // best effort; the token dies with the page anyway
   $("exportForm").addEventListener("change", updateExportForm);
+  $("backupConfirmButton").addEventListener("click", confirmBackup);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(false); });
   await refresh();
   await scanFromHash(scanRequest);

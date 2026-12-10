@@ -1217,5 +1217,11 @@
   },
   "backupReminderSetting": {
     "message": "Erinnern, wenn eine verschlüsselte Sicherung fällig ist (noch keine Sicherung oder älter als 30 Tage mit Änderungen seitdem)"
+  },
+  "backupConfirmQuestion": {
+    "message": "Hast du die Sicherungsdatei gespeichert?"
+  },
+  "backupConfirmButton": {
+    "message": "Gespeichert"
   }
 }

@@ -1217,5 +1217,11 @@
   },
   "backupReminderSetting": {
     "message": "Ricorda quando serve un backup crittografato (nessun backup, oppure più vecchio di 30 giorni con modifiche successive)"
+  },
+  "backupConfirmQuestion": {
+    "message": "Hai salvato il file di backup?"
+  },
+  "backupConfirmButton": {
+    "message": "Salvato"
   }
 }
