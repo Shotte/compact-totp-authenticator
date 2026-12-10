@@ -439,7 +439,8 @@ export function createService({ session, local, alarms, now = Date.now,
         } else throw new acc.InputError("kind");
         const auth = await authorizeSensitive(password);
         const { accounts } = auth.payload;
-        const exportedAt = new Date(now()).toISOString();
+        const exportTime = now();
+        const exportedAt = new Date(exportTime).toISOString();
         let file;
         if (kind === "encrypted") {
           const pw = exportPw ?? password;
@@ -458,6 +459,11 @@ export function createService({ session, local, alarms, now = Date.now,
           file = { name: "totp.json", text: JSON.stringify(legacyExport(accounts), null, 2) };
         }
         await recheck(auth.ctx); // lock or expiry during the export work: nothing is returned
+        // Backup reminder metadata (#106, D-K1): only after a verified encrypted export. A failed
+        // write must not withhold the finished file; the reminder then just stays due.
+        if (kind === "encrypted") {
+          await local.set({ backupInfo: { exportedAt: exportTime, revision: auth.revision } }).catch(() => {});
+        }
         return { fileName: file.name, text: file.text, count: accounts.length };
       });
     },

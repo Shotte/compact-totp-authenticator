@@ -84,6 +84,11 @@ without one.
   the option) and confirm it with your master password. The file `cta-export-<date>.json`
   is handed to the browser for saving. Check the browser's downloads that it was saved.
   Store the file and the export password in different places.
+- **Backup reminder:** the same section shows a short note when an encrypted backup is due:
+  you have entries but never made an encrypted export, or your last one is older than 30 days
+  and the vault has changed since. The note disappears after the next encrypted export.
+  Unencrypted exports do not count. Untick "Remind me when an encrypted backup is due" in the
+  same section to turn it off. The popup never shows it.
 - **Unencrypted export** (complete CTA format) and **`totp.json`** (for the original
   extension, only when no information would be lost) are available after a warning and
   confirmation. These files contain your secret keys in plain text. Store them offline

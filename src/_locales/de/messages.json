@@ -1203,5 +1203,19 @@
   },
   "languageNote": {
     "message": "„Automatisch“ folgt der Sprache des Browsers, sonst Englisch. Der Name der Erweiterung in den Browsermenüs folgt immer der Sprache des Browsers."
+  },
+  "backupReminderNever": {
+    "message": "Es gibt noch keine verschlüsselte Sicherung. Erstelle unten eine, damit du deine 2FA-Einträge wiederherstellen kannst, falls dieses Browserprofil oder Gerät verloren geht."
+  },
+  "backupReminderDue": {
+    "message": "Deine letzte verschlüsselte Sicherung ist vom $DATE$, und dein Tresor hat sich seitdem geändert. Erstelle unten eine neue verschlüsselte Sicherung.",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "backupReminderSetting": {
+    "message": "Erinnern, wenn eine verschlüsselte Sicherung fällig ist (noch keine Sicherung oder älter als 30 Tage mit Änderungen seitdem)"
   }
 }

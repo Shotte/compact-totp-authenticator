@@ -150,7 +150,7 @@ Session record in `storage.session`:
 ## 6. Vault format (version 1)
 
 `storage.local` keys: `vault` (current), `vault_backup` (previous revision, see §7),
-`settings` (plaintext, no secrets).
+`settings` (plaintext, no secrets), `backupInfo` (backup reminder metadata, §16.1).
 
 ```json
 {
@@ -673,7 +673,8 @@ Implemented in [`src/lib/export.js`](../src/lib/export.js) (formats) and
 5. The page receives `{ fileName, text, count }` once, downloads it through a Blob URL
    and an `<a download>` element (no `downloads` permission), removes the element and
    revokes the URL right after the click. Password fields are cleared after every
-   attempt. Nothing is written to storage.
+   attempt. The only storage write is the backup reminder metadata after a verified
+   encrypted export (§16.1); the vault is never written.
 
 Export password: separate from the master password by default (approved decision). The
 option "use my master password" is explicit and not recommended in the UI.
@@ -1094,3 +1095,33 @@ Firefox for Android and Chromium use the same vault record and the same PBKDF2 p
 - The setting never touches the vault, keys or accounts.
 - The extension name in browser menus always follows the browser language. This is a WebExtension
   limit.
+
+## 16. Additions in 1.2
+
+### 16.1 Backup reminder (R4.4, #106; owner decisions D-K1, D-K2, D-P1)
+
+- **State:** `storage.local` `backupInfo = { exportedAt, revision }`: the time (ms since the
+  epoch) and the vault revision of the last **verified encrypted** export. No secret, no entry
+  name, no count, no file name, no password-derived value.
+- **Single writer:** `exportVault` in the background writes it after the self-check (§13.2
+  step 3) and the final `recheck()`, only for `kind: "encrypted"`. Plain and legacy exports,
+  rejected inputs, a wrong master password, a failed self-check and a lock during the export
+  write nothing. A failed metadata write is ignored: the file is still handed out and the
+  reminder simply stays due.
+- **What it cannot know:** the page cannot observe whether the download was saved (§13.5), so
+  a cancelled Save dialog still counts as a backup.
+- **Reader:** the options page reads `backupInfo` directly and compares it with the vault
+  revision it already has from `listAccounts`. No new command and no new message type.
+- **Due rule** (`backupReminderDue`, [`backup-reminder.js`](../src/lib/backup-reminder.js)):
+  setting on, at least one entry, and either no valid `backupInfo` or (a different revision
+  AND at least 30 days old). Every commit increments the revision, including a password change,
+  a restore and a replacement, so these count as changes.
+- **Unauthenticated on purpose (D-K1):** anyone who can write `storage.local` can also delete
+  the vault, so authenticating the record would add nothing. Changing or deleting it can only
+  **hide** the reminder (for example a future time or the current revision) or **show** it
+  (malformed or missing). It is never used for any vault, key or session decision. Unit tests:
+  `test/backup-reminder.test.mjs`.
+- **Presentation (D-K2):** one advisory line in the existing "Export and backup" section of the
+  options page and one checkbox there (`settings.backupReminder`, default on). Nothing in the
+  popup, no system notification, no badge.
+- **Permissions (D-P1):** none added; no network access.

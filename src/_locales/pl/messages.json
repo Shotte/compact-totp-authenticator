@@ -1203,5 +1203,19 @@
   },
   "languageNote": {
     "message": "Tryb „Automatycznie” używa języka przeglądarki, a gdy nie jest on dostępny – angielskiego. Nazwa rozszerzenia w menu przeglądarki zawsze jest zgodna z językiem przeglądarki."
+  },
+  "backupReminderNever": {
+    "message": "Nie ma jeszcze zaszyfrowanej kopii zapasowej. Utwórz ją poniżej, aby móc przywrócić wpisy 2FA w razie utraty tego profilu przeglądarki lub urządzenia."
+  },
+  "backupReminderDue": {
+    "message": "Ostatnia zaszyfrowana kopia zapasowa pochodzi z $DATE$, a sejf zmienił się od tego czasu. Utwórz poniżej nową zaszyfrowaną kopię zapasową.",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "backupReminderSetting": {
+    "message": "Przypominaj, gdy potrzebna jest zaszyfrowana kopia zapasowa (brak kopii lub starsza niż 30 dni i od tego czasu były zmiany)"
   }
 }

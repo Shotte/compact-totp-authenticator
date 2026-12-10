@@ -1203,5 +1203,19 @@
   },
   "languageNote": {
     "message": "O modo automático segue o idioma do navegador e, se não houver tradução, usa inglês. O nome da extensão nos menus do navegador sempre segue o idioma do navegador."
+  },
+  "backupReminderNever": {
+    "message": "Ainda não existe nenhum backup criptografado. Crie um abaixo para poder restaurar suas entradas 2FA se este perfil do navegador ou este dispositivo for perdido."
+  },
+  "backupReminderDue": {
+    "message": "Seu último backup criptografado é de $DATE$ e seu cofre mudou desde então. Crie um novo backup criptografado abaixo.",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "backupReminderSetting": {
+    "message": "Lembrar quando um backup criptografado for necessário (nenhum backup ainda, ou com mais de 30 dias e alterações desde então)"
   }
 }

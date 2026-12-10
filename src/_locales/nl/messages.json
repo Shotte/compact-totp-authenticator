@@ -1203,5 +1203,19 @@
   },
   "languageNote": {
     "message": "Automatisch volgt de taal van de browser en valt terug op Engels. De naam van de extensie in de browsermenu's volgt altijd de taal van de browser."
+  },
+  "backupReminderNever": {
+    "message": "Er is nog geen versleutelde back-up. Maak er hieronder een, zodat je je 2FA-items kunt herstellen als dit browserprofiel of apparaat verloren gaat."
+  },
+  "backupReminderDue": {
+    "message": "Je laatste versleutelde back-up is van $DATE$ en je kluis is sindsdien gewijzigd. Maak hieronder een nieuwe versleutelde back-up.",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "backupReminderSetting": {
+    "message": "Herinneren wanneer een versleutelde back-up nodig is (nog geen back-up, of ouder dan 30 dagen met wijzigingen sindsdien)"
   }
 }

@@ -1203,5 +1203,19 @@
   },
   "languageNote": {
     "message": "Automatic follows the browser's language and falls back to English. The extension's name in the browser's menus always follows the browser's language."
+  },
+  "backupReminderNever": {
+    "message": "No encrypted backup exists yet. Create one below so that you can restore your 2FA entries if this browser profile or device is lost."
+  },
+  "backupReminderDue": {
+    "message": "Your last encrypted backup is from $DATE$, and your vault has changed since then. Create a new encrypted backup below.",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "backupReminderSetting": {
+    "message": "Remind me when an encrypted backup is due (no backup yet, or older than 30 days with changes since)"
   }
 }

@@ -1203,5 +1203,19 @@
   },
   "languageNote": {
     "message": "«Automático» sigue el idioma del navegador y, si no está disponible, usa el inglés. El nombre de la extensión en los menús del navegador siempre sigue el idioma del navegador."
+  },
+  "backupReminderNever": {
+    "message": "Todavía no existe ninguna copia de seguridad cifrada. Cree una a continuación para poder restaurar sus entradas 2FA si pierde este perfil del navegador o este dispositivo."
+  },
+  "backupReminderDue": {
+    "message": "Su última copia de seguridad cifrada es del $DATE$ y su bóveda ha cambiado desde entonces. Cree una nueva copia de seguridad cifrada a continuación.",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "backupReminderSetting": {
+    "message": "Recordarme cuando toque una copia de seguridad cifrada (aún no hay ninguna, o tiene más de 30 días y hubo cambios desde entonces)"
   }
 }
