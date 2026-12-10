@@ -20,6 +20,9 @@
   "noAccounts": {
     "message": "Brak wpisów 2FA"
   },
+  "entriesLabel": {
+    "message": "Wpisy 2FA"
+  },
   "copyCode": {
     "message": "Kopiuj kod dla $NAME$",
     "placeholders": {

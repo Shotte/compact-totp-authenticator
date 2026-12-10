@@ -121,6 +121,19 @@ function render() {
   document.body.dataset.rendered = String(codes.length);
 }
 
+// #46 (R3.3): Up and Down move the focus between rows, Home and End jump to the first and last
+// row, without wrap-around. Every row stays a Tab stop as accepted in #3 (B8-4): the rows are
+// independent buttons in a list, not a composite widget, so no roving tabindex and no listbox role.
+function moveFocus(e) {
+  if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  const rows = [...$("list").querySelectorAll(".row")];
+  const i = rows.indexOf(document.activeElement);
+  const to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: rows.length - 1 }[e.key];
+  if (i < 0 || to === undefined) return;
+  e.preventDefault(); // no extra list scrolling; focus() scrolls the row into view
+  rows[Math.max(0, Math.min(rows.length - 1, to))].focus();
+}
+
 // One handler on the row button; name, code, free space and icon are inert children
 // (rows.css: pointer-events none), so every click fires exactly one copy. A click during
 // a running copy or its 1 s confirmation is ignored (no double writes on double-click).
@@ -271,6 +284,7 @@ async function init() {
   catch { tabUrl = null; }
 
   $("unlockForm").addEventListener("submit", unlock);
+  $("list").addEventListener("keydown", moveFocus);
   $("lock").addEventListener("click", async () => { await call("lock"); showLocked("unlock"); });
   const openOptions = () => { browser.runtime.openOptionsPage(); window.close(); };
   $("settings").addEventListener("click", openOptions);
