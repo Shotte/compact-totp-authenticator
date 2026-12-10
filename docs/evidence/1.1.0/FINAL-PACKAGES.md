@@ -152,5 +152,23 @@ Owner-authorized and done by the owner in the Chrome Web Store developer dashboa
 | Chrome Web Store item ID | **not yet recorded**. Google assigns it when the item is created; it appears in the dashboard URL and on the item page |
 | Status check | owner: Developer Dashboard → item → Status. Public check once published: `https://chromewebstore.google.com/detail/<item-id>` (HTTP 200 and version 1.1.0). There is no unauthenticated way to read the pending review status |
 
-Edge Add-ons: not submitted (issue #98, separate approval). GitHub tag and release: not
+Edge Add-ons: see the next section (issue #98). GitHub tag and release: not
 authorized.
+
+## Microsoft Edge Add-ons submission (2026-12-10)
+
+Owner-authorized and done by the owner in Partner Center.
+
+| Item | Value |
+|---|---|
+| Status | **submitted, under review** ("Wird geprüft"); Microsoft gives feedback within seven business days. Not yet public |
+| Publication | Microsoft may publish automatically after a successful certification; the owner explicitly authorized this |
+| Edge Store ID | `0RDC9CDXL95` |
+| Package | the same `chromium.zip` as for Chrome, SHA-256 `087a8fa891eec129d7462fd872639edea40b30819a81e4cc1ebdec02aa288992`, unchanged |
+| Store listings | all 8 package languages complete. An earlier grey Store listings step (after 6 languages were removed) was resolved by restoring them, as in microsoft/MicrosoftEdge-Extensions#944 (issue #98) |
+
+Status on 2026-12-10:
+- AMO: public.
+- Chrome Web Store: under review (#97).
+- Edge Add-ons: under review (#98).
+- GitHub tag and release: not authorized.
