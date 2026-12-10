@@ -1,6 +1,8 @@
 # S2 architecture decision package: biometric code-view unlocking (CTA 1.2.0)
 
-**Status: revision 2 (2026-12-10). A proposal for the owner's approval. No implementation.**
+**Status: revision 2 (2026-12-10), reviewed 2026-12-10: all six decisions in §11 recommended for
+owner approval; the review's conditions are the mandatory S3 gates in §12. Not yet approved by the
+owner. No implementation.**
 - Revision 1 was accepted as a direction, not approved.
 - Revision 2 answers the owner's review:
   - trust anchor for the verification key (§4);
@@ -235,6 +237,9 @@ browser tests):
 - **R-8:** revoking the host permission mid-session gives the password fallback and no silent
   re-request.
 - **R-9:** after `bioUnlock`, no PRF bytes appear in any storage area or log (storage scan).
+- **R-10:** after `changePassword` in a 1.2 vault with biometrics enrolled, the old password no
+  longer unlocks, the new one does, and a following `bioUnlock` still shows the same codes (S3
+  counterpart of prototype test 5, against `service.js`).
 
 ## 10. Consequences of the preferred directions
 
@@ -263,3 +268,19 @@ Decided earlier and only confirmed here:
 Waiting for the S1 measurements; not blocking S3 design work:
 - D-B8 platform scope;
 - D-B9 Chromium RP ID.
+
+## 12. Mandatory S3 release gates (review 2026-12-10)
+
+The review of revision 2 made these conditions binding for S3. S3 is not done, and no 1.2 candidate
+with biometrics is built, until every gate has evidence. Architecture approval (§11), S3
+implementation authorization and each PR merge stay separate owner decisions.
+
+| Gate | Requirement | Where specified | Evidence S3 must deliver |
+|---|---|---|---|
+| G-S3-1 | Vault format v1 and the independent master-password unlock and recovery path stay unchanged | Invariants, §5, §7 | R-4, R-6 (both directions, signed-update test extended), unchanged password-path tests |
+| G-S3-2 | Cryptographic separation: a biometric session is read-only, administration needs a password session | §1.1, §3 | prototype test 1, R-1, R-7 |
+| G-S3-3 | Security settings are authenticated; invalid biometric data fails closed without weakening the password path | §4, §5 | prototype tests 2, 3, R-2, R-3 |
+| G-S3-4 | All regression tests R-1 to R-10 implemented and passing in CI, including account updates (R-5), downgrade and upgrade (R-6), key tampering (R-2), permission revocation (R-8) and password changes (R-5, R-10) | §9 | CI run on the S3 PR; a missing test is a failed gate, not `not_tested` |
+| G-S3-5 | User-facing and security documentation covers synced-passkey risk (§8, D-B5), the stale code view ("as of", §6) and the limits of rollback detection (§4) | §4, §6, §8 | updated `SECURITY.md`, `PRIVACY.md`, `USER-GUIDE.md` and the enrolment texts in all 8 locales, in the S3 PR |
+| G-S3-6 | Biometrics are offered on a browser only when the runtime probe gets a working PRF result **and** that browser and platform passed real-device validation | §7, D-B8 | the S1 matrix plus S4 device acceptance per browser; the enrolment option stays hidden on every browser without both. A browser without evidence keeps password-only unlock |
+
