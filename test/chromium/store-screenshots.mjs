@@ -1,0 +1,103 @@
+// Store screenshots (1280 x 800) for the Chrome Web Store and Edge Add-ons, taken in real Chrome
+// or Edge with the Chromium build and synthetic accounts only. Test tooling; ships nothing.
+// Usage: node test/chromium/store-screenshots.mjs [path-to-chrome-or-msedge] --lang=en|de
+//        [--ext=dist/targets/chromium] [--out=docs/store/screenshots/chromium]
+// Writes <lang>-1-popup.png, <lang>-2-accounts.png, <lang>-3-qr-preview.png, <lang>-4-appearance.png;
+// with --lang=en also promo-440x280.png and edge-logo-300x300.png (from icons/icon.svg, no text).
+import { writeFileSync, mkdirSync, readFileSync } from "node:fs";
+import { resolve, dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { launchChromium, sleep } from "./cdp.mjs";
+import { syntheticSecret } from "../helpers/fixtures.mjs";
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+const opt = (name, dflt) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? dflt;
+const LANG = opt("lang", "en");
+const EXT = resolve(root, opt("ext", "dist/targets/chromium"));
+const OUT = resolve(root, opt("out", "docs/store/screenshots/chromium"));
+const BROWSER = process.argv.slice(2).find((a) => !a.startsWith("--")) ?? process.env.CHROMIUM_BIN ?? "C:/Program Files/Google/Chrome/Application/chrome.exe";
+const PW = "Synthetic-Store-Master-2026";
+// Fictional names (the same set as the AMO screenshots); secrets are the CTA-SYNTHETIC-* values.
+const NAMES = {
+  en: ["Mail", "Bank", "Cloud Storage Plus", "City Services Portal", "Code Hosting", "Family Password Vault",
+    "Photo Archive", "Tax Portal", "Online Shop North", "Music Streaming", "Chat", "Domain Registrar"],
+  de: ["Mail", "Bank", "Wolkenspeicher Plus", "Bürgerportal Musterstadt", "Code-Hosting", "Passwort-Tresor Familie",
+    "Fotoarchiv", "Steuerportal", "Versandhändler Nord", "Musik-Streaming", "Chat", "Domain-Registrar"],
+}[LANG];
+// A synthetic otpauth link for the QR preview (secret is a fixed test value, shown masked).
+const QR_LINK = "otpauth://totp/Example%20Forum:demo%40example.test?secret=JBSWY3DPEHPK3PXP&issuer=Example%20Forum";
+
+mkdirSync(OUT, { recursive: true });
+const br = await launchChromium({ browser: BROWSER, extensionDir: EXT });
+const written = [];
+try {
+  const shot = async (sessionId, file, clip) => {
+    const r = await br.cdp("Page.captureScreenshot", { format: "png", ...(clip ? { clip: { ...clip, scale: 1 } } : {}) }, sessionId);
+    writeFileSync(join(OUT, file), Buffer.from(r.data, "base64"));
+    written.push(file);
+  };
+  const size = (sessionId, width, height) => br.cdp("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false }, sessionId);
+  const until = async (page, cond, ms = 8000) => { for (const end = Date.now() + ms; Date.now() < end; await sleep(100)) { try { if (await page.ev(cond)) return true; } catch { /* loading */ } } return false; };
+
+  const options = await br.openTab("options/options.html#entries");
+  const msg = (cmd, args = {}) => options.ev(`chrome.runtime.sendMessage(${JSON.stringify({ cmd, ...args })})`);
+  if (!(await msg("setup", { password: PW, confirm: PW })).ok) throw new Error("setup");
+  let revision = 1;
+  for (const [i, name] of NAMES.entries()) {
+    const account = { name, secret: syntheticSecret(900 + i), ...(i === 2 ? { url: "example.com" } : {}) };
+    revision = (await msg("addAccount", { revision, account })).result.revision;
+  }
+  // UI language for this run (the language setting, as a user would choose it).
+  await options.ev(`(async () => { const { settings = {} } = await chrome.storage.local.get("settings"); await chrome.storage.local.set({ settings: { ...settings, language: ${JSON.stringify(LANG)} } }); })()`);
+
+  // 1 popup: rendered at 1.5x on a plain backdrop, like the AMO image.
+  const popup = await br.openTab("popup/popup.html");
+  await br.cdp("Emulation.setDeviceMetricsOverride", { width: 270, height: 640, deviceScaleFactor: 1.5, mobile: false }, popup.sessionId);
+  await popup.ev("location.reload()").catch(() => {});
+  if (!(await until(popup, `document.querySelectorAll("#list li").length === ${NAMES.length}`))) throw new Error("popup list");
+  await sleep(400);
+  const box = await popup.ev("(() => { const b = document.body.getBoundingClientRect(); return { width: Math.ceil(b.width), height: Math.ceil(b.height) }; })()");
+  const pop = await br.cdp("Page.captureScreenshot", { format: "png", clip: { x: 0, y: 0, width: box.width, height: box.height, scale: 1 } }, popup.sessionId);
+  const html = `<!doctype html><meta charset="utf-8"><style>html,body{margin:0;width:1280px;height:800px;background:#e9ecef;display:grid;place-items:center}img{width:${Math.round(box.width * 1.5)}px;box-shadow:0 6px 28px rgba(0,0,0,.35);border-radius:6px}</style><img src="data:image/png;base64,${pop.data}">`;
+  const { targetId } = await br.cdp("Target.createTarget", { url: "about:blank" });
+  const backdrop = await br.attach(targetId);
+  await size(backdrop, 1280, 800);
+  await br.cdp("Page.setDocumentContent", { frameId: (await br.cdp("Page.getFrameTree", {}, backdrop)).frameTree.frame.id, html }, backdrop);
+  await sleep(500);
+  await shot(backdrop, `${LANG}-1-popup.png`);
+
+  // 2-4 options page at 1280 x 800.
+  await size(options.sessionId, 1280, 800);
+  await options.ev("location.reload()").catch(() => {});
+  if (!(await until(options, `document.body.dataset.state === "unlocked" && document.documentElement.lang === ${JSON.stringify(LANG)}`))) throw new Error("options unlocked");
+  await sleep(400);
+  await shot(options.sessionId, `${LANG}-2-accounts.png`);
+  await options.ev(`(() => { const g = document.getElementById("qrGroup"); if (g) g.open = true; document.getElementById("qrUri").value = ${JSON.stringify(QR_LINK)}; document.getElementById("qrRead").click(); })()`);
+  if (!(await until(options, `document.body.dataset.qrPreview === "shown"`))) throw new Error("qr preview");
+  await options.ev(`document.getElementById("qrImport").scrollIntoView({ block: "start" })`);
+  await sleep(400);
+  await shot(options.sessionId, `${LANG}-3-qr-preview.png`);
+  await options.ev(`location.hash = "appearance"`);
+  if (!(await until(options, `!document.getElementById("panel-appearance").hidden`))) throw new Error("appearance");
+  await options.ev("scrollTo(0, 0)");
+  await sleep(400);
+  await shot(options.sessionId, `${LANG}-4-appearance.png`);
+
+  // Language-neutral store graphics from the product icon (no text): small promo tile 440 x 280
+  // (Chrome and Edge) and the Edge store logo 300 x 300 (transparent background).
+  if (LANG === "en") {
+    const svg = readFileSync(join(root, "src/icons/icon.svg"), "utf8"); // the vector source of the package icons
+    const icon = `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
+    for (const [file, w, h, bg, px] of [["promo-440x280.png", 440, 280, "#e9ecef", 168], ["edge-logo-300x300.png", 300, 300, "transparent", 300]]) {
+      await size(backdrop, w, h);
+      await br.cdp("Emulation.setDefaultBackgroundColorOverride", { color: { r: 0, g: 0, b: 0, a: bg === "transparent" ? 0 : 1 } }, backdrop);
+      await br.cdp("Page.setDocumentContent", { frameId: (await br.cdp("Page.getFrameTree", {}, backdrop)).frameTree.frame.id,
+        html: `<!doctype html><style>html,body{margin:0;width:${w}px;height:${h}px;background:${bg};display:grid;place-items:center}img{width:${px}px;height:${px}px}</style><img src="${icon}">` }, backdrop);
+      await sleep(400);
+      await shot(backdrop, file);
+    }
+  }
+  console.log(`${br.version}: wrote ${written.join(", ")} to ${OUT}`);
+} finally {
+  await br.close();
+}
