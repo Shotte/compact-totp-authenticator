@@ -112,7 +112,7 @@ replace it. Requirement IDs and earlier decisions stay; moves are marked in the 
   - all remaining local UX: favorites, ordering (R3.6 is confirmed), popup sizing, keyboard and
     screen-reader accessibility, Android font scaling, QR workflow refinements and the outstanding
     1.1.x usability defects (new R3.8). The defects are planned for the focused 1.1.1 maintenance
-    release (owner recommendation 2026-12-10); 1.2.0 takes only what has not shipped.
+    release (confirmed 2026-12-10); 1.2.0 takes only what has not shipped.
 - Existing features stay unchanged unless a focused improvement is needed.
 - **1.3.0** is reserved for automatic encrypted cross-device and cross-browser synchronization and
   the central WebDAV/Nextcloud vault infrastructure: sync, central storage, WebDAV transport, device
@@ -134,13 +134,13 @@ replace it. Requirement IDs and earlier decisions stay; moves are marked in the 
 | R3.5 | Favorites | #60 |
 | R3.6 | Drag-and-drop ordering | #60; not named in the 2026-12-04 decision; **ordering confirmed for 1.2.0 by the owner on 2026-12-10** (PLAN-1.2-1.3 D-U3) |
 | R3.7 | Improved screen-reader and keyboard accessibility | #46; 1.0 limitation "screen-reader output not verified" |
-| R3.8 | **New 2026-12-10:** outstanding 1.1.x usability defects and QR workflow refinements. Planned for the focused 1.1.1 maintenance release (owner recommendation 2026-12-10); 1.2.0 takes only what has not shipped | #84, #85, #86, #93, #94, #100 (milestone `1.1.1`); PLAN-1.2-1.3 package M1 |
+| R3.8 | **New 2026-12-10:** outstanding 1.1.x usability defects and QR workflow refinements. Planned for the separate 1.1.1 maintenance release (confirmed 2026-12-10); 1.2.0 takes only what has not shipped | #84, #85, #86, #93, #94, #100 (milestone `1.1.1`); PLAN-1.2-1.3 package M1 |
 
 ### Local backup, recovery and formats (moved or placed 2026-12-10)
 
 | # | Requirement | Related |
 |---|---|---|
-| R4.2 | Additional authenticator import formats | **Placed in 1.2.0 on 2026-12-10** (before: backlog, D-S9). Subject to the F0 assessment and the owner decisions in PLAN-1.2-1.3 §2.4. #105 |
+| R4.2 | Additional authenticator import formats | **Placed in 1.2.0 on 2026-12-10** (before: backlog, D-S9). Subject to the F0 assessment; owner decisions D-F1–D-F4 approved 2026-12-10 (PLAN-1.2-1.3 §2.4). #105 |
 | R4.3 | Additional export formats | Same as R4.2; #105 |
 | R4.4 | Backup reminders (robust encrypted backup) | **Moved from 1.3.0 on 2026-12-10.** Local only: no new permission, no network. #106 |
 | R4.5 | Improved recovery workflows | **Moved from 1.3.0 on 2026-12-10.** #17 (selective import of an encrypted export into a non-empty vault), milestone `1.2.0` |
@@ -232,8 +232,8 @@ is closed without it.
 | R3.8 1.1.x defects | milestone `1.1.1` (focused maintenance release); 1.2.0 package M1 only for anything not shipped | #84, #85, #86, #93, #94, #100 | #101 (#100) | PLAN-1.2-1.3 §2.2 M1 |
 | R5.1–R5.10 Biometric unlocking | **1.2.0**; S0 feasibility PASS (Android); S1 matrix and S2 architecture in PR #102, **S2 §11 approved and S3 authorized by the owner on 2026-12-10**; S3, S4 not started | #61 | #102 | S0 evidence `docs/evidence/1.1-b3/S0-DEVICE-FINDINGS-1.md`; S3 gates G-S3-1..6 (`S2-ARCHITECTURE-1.2.md` §12) |
 | R2.1–R2.14 Synchronization | planned for **1.3.0**, not started | #24 | – | WebDAV first decided; analysis and threat model are the first 1.3 package (PLAN-1.2-1.3 §3.2) |
-| R4.4–R4.5 Backup and recovery | **1.2.0** since 2026-12-10 (was 1.3.0), not started; blocked by the owner decisions in PLAN-1.2-1.3 §2.4 | #17 (R4.5), #106 (R4.4) | – | packages BR0–BR3 |
-| R4.2–R4.3 Further formats | **1.2.0** since 2026-12-10 (was not scheduled), not started; subject to the F0 assessment | #105 | – | packages F0–F2 |
+| R4.4–R4.5 Backup and recovery | **1.2.0** since 2026-12-10 (was 1.3.0), not started; decisions D-I1, D-I2, D-K1, D-K2, D-P1 approved 2026-12-10, so BR1–BR3 are unblocked (UX gates apply) | #17 (R4.5), #106 (R4.4) | – | packages BR0–BR3 |
+| R4.2–R4.3 Further formats | **1.2.0** since 2026-12-10 (was not scheduled), not started; D-F1–D-F4 approved 2026-12-10; F1/F2 follow the F0 assessment | #105 | – | packages F0–F2 |
 | RF.1 Android app (fallback) | depends on the R1.1 result | – | – | – |
 
 ## Existing issues, checked 2026-11-29; milestones updated 2026-12-09
@@ -257,7 +257,7 @@ is closed without it.
 Milestones `1.1.0` and `1.1.1` were created on 2026-12-09 to mirror this plan (1.1.0 = R1.x release; 1.1.1 = follow-up of the RC3 acceptance). No requirement moved between versions.
 On 2026-12-10 #17 moved from milestone `1.3.0` to `1.2.0` (R4.5), and the milestone descriptions of
 `1.2.0` and `1.3.0` were updated to the expanded scope. The `1.1.1` issues keep their milestone.
-**Release organization (owner recommendation 2026-12-10):**
+**Release organization (confirmed by the owner 2026-12-10):**
 - 1.1.1 is a focused maintenance release (#84, #85, #86, #93, #94, #100);
 - 1.2.0 is the consolidated release for local functionality;
 - 1.3.0 is automatic multi-device synchronization.
