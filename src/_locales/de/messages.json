@@ -162,6 +162,71 @@
   "lockSettingsNeedUnlock": {
     "message": "Entsperre mit deinem Master-Passwort, um die Sperr-Einstellungen zu ändern. Es wurde nichts geändert."
   },
+  "bioUnlockButton": {
+    "message": "Mit Biometrie öffnen"
+  },
+  "bioViewOnly": {
+    "message": "Nur Codes · Stand $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "bioUnlockTitle": {
+    "message": "Mit Biometrie öffnen"
+  },
+  "bioUnlocking": {
+    "message": "Bestätige mit Fingerabdruck oder Gerätesperre …"
+  },
+  "bioCancelled": {
+    "message": "Abgebrochen. Es wurde nichts geändert."
+  },
+  "bioUnavailable": {
+    "message": "Biometrie nicht verfügbar. Bitte mit dem Passwort entsperren."
+  },
+  "bioRetry": {
+    "message": "Erneut versuchen"
+  },
+  "bioUsePassword": {
+    "message": "Mit Passwort entsperren"
+  },
+  "bioDone": {
+    "message": "Zum Ansehen der Codes entsperrt. Öffne CTA über das Symbol in der Symbolleiste."
+  },
+  "bioSetting": {
+    "message": "Mit Fingerabdruck oder Gerätesperre öffnen (nur Codes ansehen)"
+  },
+  "bioSettingNote": {
+    "message": "Einträge, Einstellungen und Export brauchen weiter das Master-Passwort. Wird der Passkey mit deinen anderen Geräten synchronisiert, lässt sich die Codeansicht auch dort öffnen."
+  },
+  "bioConfirm": {
+    "message": "Bestätigen"
+  },
+  "bioWorking": {
+    "message": "Master-Passwort wird geprüft …"
+  },
+  "bioWrongPassword": {
+    "message": "Das Master-Passwort ist falsch. Es wurde nichts geändert."
+  },
+  "bioEnabledDone": {
+    "message": "Biometrie eingerichtet."
+  },
+  "bioDisabledDone": {
+    "message": "Biometrie ausgeschaltet."
+  },
+  "bioPermissionDenied": {
+    "message": "Berechtigung nicht erteilt; die Biometrie bleibt aus."
+  },
+  "bioPermissionRevoked": {
+    "message": "Die Berechtigung für die Biometrie wurde entzogen, deshalb ist sie aus. Das Entsperren mit dem Passwort funktioniert wie bisher. Zum erneuten Einrichten das Kästchen aktivieren."
+  },
+  "bioNeedsSetup": {
+    "message": "Die Biometrie muss neu eingerichtet werden. Das Entsperren mit dem Passwort funktioniert wie bisher."
+  },
+  "bioNoPrf": {
+    "message": "Dieser Passkey unterstützt die nötige Erweiterung (PRF) nicht; die Biometrie bleibt aus."
+  },
   "importTitle": {
     "message": "Import: Einträge hinzufügen (totp.json der Originalerweiterung oder unverschlüsselter CTA-Export)"
   },
@@ -1171,6 +1236,12 @@
   },
   "reason_settings": {
     "message": "ungültige Sperr-Einstellungen"
+  },
+  "reason_bio_failed": {
+    "message": "biometrische Daten nicht akzeptiert"
+  },
+  "reason_bio_data": {
+    "message": "unvollständige biometrische Daten"
   },
   "qrDuplicate": {
     "message": "Dieses Konto ist bereits gespeichert als „$NAME$“ (gleicher Schlüssel und gleiche Einstellungen). Es wird kein zweiter Eintrag angelegt; das gespeicherte Konto bleibt unverändert.",

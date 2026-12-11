@@ -31,6 +31,18 @@ access, no analytics and no telemetry.
   - Recapturing a page keeps, for the browser session only, the tab number and a one-way
     fingerprint (SHA-256) of the page address, never the address itself or the page content.
 - **Your language choice**, as a setting on your device.
+- **Biometric unlock (1.2, optional, Firefox for Android first):**
+  - Turning it on creates a passkey with your device's fingerprint or screen lock. The passkey
+    and your biometric data are handled by the browser and the operating system; the extension
+    never sees a fingerprint or a PIN.
+  - The extension keeps an encrypted, signed copy of the codes' data for the read-only code view
+    and wrapped keys in your browser profile. The passkey's result opens that copy; it is never
+    stored.
+  - If your passkey provider syncs passkeys between your devices (for example Google, Samsung or
+    Apple), that sync is done by the provider, not by the extension.
+  - It needs the optional permission for `compact-totp-auth.github.io`, requested only when you
+    turn the feature on. That domain is the passkey's identifier; the extension sends no request
+    to it.
 
 ## Exports
 

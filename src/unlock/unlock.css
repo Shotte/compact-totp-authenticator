@@ -1,0 +1,7 @@
+/* Biometric unlock tab (1.2, D-B4): one short message and at most two buttons. */
+body { margin: 0; font: 15px/1.4 system-ui, sans-serif; }
+main { max-width: 26rem; margin: 3rem auto; padding: 0 1rem; }
+h1 { font-size: 1.15rem; margin: 0 0 .75rem; }
+.actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+button { font: inherit; min-height: 2.4rem; padding: 0 1rem; }
+:root[data-platform="android"] button { min-height: 48px; font-size: 1rem; }

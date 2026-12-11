@@ -75,6 +75,7 @@ export function zipDir(dir) {
 export function chromiumManifest(m) {
   const out = structuredClone(m);
   delete out.browser_specific_settings;
+  delete out.optional_host_permissions; // 1.2: biometrics are not offered on Chromium until D-B9 (G-S3-6)
   out.minimum_chrome_version = MINIMUM_CHROME_VERSION;
   out.background = { service_worker: "background.js", type: "module" };
   const action = { ...out.action };
@@ -106,9 +107,9 @@ export function androidManifest(m) {
 // own storage and can never read or overwrite the production CTA vault (same browser or Sync).
 export const ANDROID_TEST_ID = "{51e386f1-3428-4a4a-9485-4ce1605e9c78}";
 // AMO accepts each version of an add-on once; the test ID holds 1.0.0 (288e340), 1.0.0.2 (304bb74),
-// 1.0.0.3 (c55ac2a) and 1.0.0.4 (f4d82f4).
+// 1.0.0.3 (c55ac2a), 1.0.0.4 (f4d82f4) and 1.0.0.5 (7777dcd); 1.1.0.6 is the S3 biometric test (1.2).
 // Each signed device-test build raises this fourth part; the production version (src/) is untouched.
-export const ANDROID_TEST_BUILD = 5;
+export const ANDROID_TEST_BUILD = 6;
 export function androidTestManifest(m) {
   const out = androidManifest(m);
   if (!/^\d+(\.\d+){0,2}$/.test(m.version)) throw new Error(`android-test: source version ${m.version} has no room for the test build number`);

@@ -4,6 +4,7 @@ import { loadSettings, validateSettings, DEFAULT_SETTINGS, APPEARANCE_KEYS } fro
 import { rowHeightPx, contrast, TEXT_CONTRAST } from "../lib/appearance.js";
 import { MAX_IMPORT_BYTES } from "../lib/legacy.js";
 import { legacyCompatibility, secretWarnings } from "../lib/accounts.js";
+import { biometricSupported, createPasskey, RP_ORIGINS } from "../lib/biometric.js";
 import { setupQrImport, clearQr, scanFromHash, resumeScan, showCapabilities } from "./qr-import.js";
 
 const $ = (id) => document.getElementById(id);
@@ -83,7 +84,8 @@ async function run(fn, where = "message") {
 
 // Locked view: "setup" (no vault), "unlock" or "recover" (explicit, confirmed restore).
 async function showLocked(mode) {
-  if (!mode) mode = (await call("status")).initialized ? "unlock" : "setup";
+  let biometric = false; // a biometric session (1.2) reaches this page: administration needs the password
+  if (!mode) { const st = await call("status"); mode = st.initialized ? "unlock" : "setup"; biometric = st.level === "biometric"; }
   state = { revision: 0, accounts: [] };
   $("accounts").tBodies[0].replaceChildren();
   clearImport();
@@ -98,8 +100,29 @@ async function showLocked(mode) {
     $(id).reset();
   }
   resetForm();
+  $("bioSetting").hidden = true;
   document.body.dataset.state = "locked";
   document.body.dataset.locked = mode;
+  if (biometric) say(t("errPasswordRequired"));
+}
+
+// 1.2 biometric setting (docs/S3-UI-PROPOSAL-1.2.md §3). Shown only in a password session on a
+// validated platform. A revoked host permission keeps password unlock and is explained here;
+// it is never re-requested without the user's click.
+async function showBiometric() {
+  const box = $("bioSetting");
+  box.hidden = !(await biometricSupported());
+  if (box.hidden) return;
+  let sec;
+  try { sec = await call("getSecuritySettings"); } catch { box.hidden = true; return; }
+  // The display copy may be older than the vault: show the enforced values.
+  settings = { ...settings, ...pickSecurity(sec) };
+  fillSettingsForm(settings);
+  const permitted = await browser.permissions.contains(RP_ORIGINS).catch(() => false);
+  $("bioEnabled").checked = sec.biometric.enrolled && sec.biometric.active && permitted;
+  $("bioForm").hidden = true;
+  if (sec.biometric.enrolled && !permitted) say(t("bioPermissionRevoked"), "error", "bioStatus");
+  else if (sec.biometric.enrolled && !sec.biometric.active) say(t("bioNeedsSetup"), "error", "bioStatus");
 }
 
 // Password forms: inputs are cleared after every attempt; progress shown while PBKDF2 runs.
@@ -148,6 +171,7 @@ async function refresh(clearMessage = true) {
   $("lockBtn").hidden = false;
   renderAccounts();
   updateExportForm();
+  await showBiometric();
   await showPrevious(); // before the state flips, so "unlocked" means the page is complete
   document.body.dataset.state = "unlocked";
   await resumeScan(); // a scan started from the popup while the vault was locked
@@ -778,6 +802,34 @@ async function init() {
     say(t("importCancelled"), "ok", "importStatus");
   });
   $("lockBtn").addEventListener("click", async () => { await call("lock"); await showLocked("unlock"); });
+  // The checkbox only opens the confirmation; the state changes after the master password.
+  $("bioEnabled").addEventListener("change", (ev) => {
+    const on = ev.target.checked;
+    ev.target.checked = !on;
+    $("bioForm").dataset.intent = on ? "on" : "off";
+    $("bioForm").hidden = false;
+    say("", "ok", "bioStatus");
+    $("bioForm").elements.masterPassword.focus();
+  });
+  $("bioCancel").addEventListener("click", () => { $("bioForm").hidden = true; $("bioForm").reset(); });
+  passwordForm("bioForm", async ({ masterPassword }, where) => {
+    if ($("bioForm").dataset.intent === "on") {
+      // permissions.request() must be the first await of the user's submit.
+      if (!(await browser.permissions.request(RP_ORIGINS).catch(() => false))) { say(t("bioPermissionDenied"), "error", where); return; }
+      await call("bioCheck", { masterPassword }); // a wrong password stops here, before any passkey exists
+      let ceremony;
+      try { ceremony = await createPasskey(); }
+      catch (e) { say(e?.reason === "no-prf" ? t("bioNoPrf") : e?.name === "NotAllowedError" ? t("bioCancelled") : t("bioUnavailable"), "error", where); return; }
+      await call("bioEnrol", { masterPassword, ...ceremony });
+      await showBiometric();
+      say(t("bioEnabledDone"), "ok", where);
+    } else {
+      await call("bioDisable", { masterPassword });
+      await browser.permissions.remove(RP_ORIGINS).catch(() => {});
+      await showBiometric();
+      say(t("bioDisabledDone"), "ok", where);
+    }
+  }, { progress: "bioWorking", errors: { "current-password": "bioWrongPassword" } });
   passwordForm("setupForm", async ({ password, confirm }) => {
     await call("setup", { password, confirm });
     await refresh(false);

@@ -287,6 +287,18 @@
         <label><span data-i18n="idleLockMinutes"></span><input form="settingsForm" name="idleLockMinutes" type="number" min="1" max="60"></label>
         <p class="note" data-i18n="idleLockNote"></p>
         <p id="behaviorStatus" class="status" role="status"></p>
+        <!-- 1.2: biometric code view. Only in a password session on validated platforms (G-S3-6). -->
+        <div id="bioSetting" data-status="bioStatus" hidden>
+          <label class="check"><input id="bioEnabled" type="checkbox"><span data-i18n="bioSetting"></span></label>
+          <p class="note" data-i18n="bioSettingNote"></p>
+          <form id="bioForm" class="auth" autocomplete="off" hidden>
+            <label><span data-i18n="currentPassword"></span>
+              <input name="masterPassword" type="password" required maxlength="1024" autocomplete="current-password"></label>
+            <div class="actions"><button type="submit" class="primary" data-i18n="bioConfirm"></button>
+              <button id="bioCancel" type="button" data-i18n="cancel"></button></div>
+          </form>
+          <p id="bioStatus" class="status" role="status"></p>
+        </div>
       </section>
 
       <p class="note locked-only" data-i18n="lockedHint" hidden></p>

@@ -1094,3 +1094,49 @@ Firefox for Android and Chromium use the same vault record and the same PBKDF2 p
 - The setting never touches the vault, keys or accounts.
 - The extension name in browser menus always follows the browser language. This is a WebExtension
   limit.
+
+## 16. Biometric code view (1.2)
+
+Design and decisions: `docs/S2-ARCHITECTURE-1.2.md` (approved 2026-12-10). Implementation:
+`src/lib/codeview.js`, `src/lib/service.js`, `src/lib/biometric.js`, `src/unlock/`. Tests:
+`test/s3-biometric.test.mjs` (R-1 to R-10 and the upgrade gate).
+
+- **Read-only by construction.**
+  - A biometric session holds only K_cv, which is non-extractable and decrypt-only. It has no
+    vault key and no signing key.
+  - Every administrative command is refused (`password-required`). The default for any new
+    command is the password level.
+- **Trust anchor.** The SHA-256 of the code-view signing key is bound into the AAD of every
+  wrapped key and stored in the password-protected vault. A swapped key, signature, store or wrap
+  fails closed: biometrics become unavailable and the password path is unaffected.
+- **Security settings** (auto-lock, idle lock) are authoritative inside the vault once written.
+  The plain copy in `storage.local` is display-only and cannot weaken them. A vault without
+  them (1.1 rewrote it after a downgrade) gives exactly the 1.1 behaviour, with biometrics off.
+- **Synced passkeys (D-B5).** If the passkey provider syncs the passkey (Google, Samsung, Apple),
+  anyone who passes user verification on another device holding it, **and** has a copy of this
+  browser profile's code-view records, can read codes, though not administer. Without the profile
+  copy the passkey alone yields nothing. The enrolment text states this.
+- **Enrolment order.** The settings page checks the master password (`bioCheck`, no state
+  change) before it asks the provider to create a passkey, so a mistyped password creates
+  none. A passkey can still be left unused at the provider when enrolment fails *after* the
+  passkey exists (the session locks during the dialog, a storage write fails). CTA then stores
+  nothing and the vault keeps no anchor; the next enrolment creates and anchors a new passkey.
+  An extension cannot delete passkeys at the provider; the user removes unused ones in the
+  provider's passkey manager.
+- **Stale code view.** The biometric view shows the copy made at the last password-session
+  change. It cannot know whether the vault changed since, so it always shows "as of <time>" and
+  never writes.
+- **Rollback limit.** Restoring *all* storage records together to an older, genuinely signed state
+  shows older codes and settings in a biometric session. This is not detected, just as a vault
+  rollback is out of scope since 1.1 (§7). Restored values are ones the user had set themselves.
+- **PRF output.** The 32 bytes pass once from the unlock or settings page to the background over
+  extension messaging and are overwritten after use. JavaScript cannot guarantee that no other
+  copy exists in memory (residual risk). They are never stored (R-9).
+- **Permission.** The optional host permission `https://compact-totp-auth.github.io/*` exists
+  only because Firefox accepts a WebAuthn RP ID from an extension page only when a host permission
+  covers it. It is requested on the user's enrolment click and never silently. Revoking it ends a
+  biometric session; password unlock is unaffected. CTA makes no network request to that domain.
+- **Platforms (G-S3-6).** The option is offered only where real-device validation passed:
+  currently Firefox for Android. Desktop Firefox waits for the S1 matrix. The Chromium package
+  carries no host permission until decision D-B9.
+

@@ -162,6 +162,71 @@
   "lockSettingsNeedUnlock": {
     "message": "Desbloquee con su contraseña maestra para cambiar los ajustes de bloqueo. No se ha cambiado nada."
   },
+  "bioUnlockButton": {
+    "message": "Desbloquear con biometría"
+  },
+  "bioViewOnly": {
+    "message": "Solo códigos · a fecha de $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "bioUnlockTitle": {
+    "message": "Desbloqueo biométrico"
+  },
+  "bioUnlocking": {
+    "message": "Confirme con su huella digital o el bloqueo del dispositivo…"
+  },
+  "bioCancelled": {
+    "message": "Cancelado. No se ha cambiado nada."
+  },
+  "bioUnavailable": {
+    "message": "El desbloqueo biométrico no está disponible. Desbloquee con su contraseña."
+  },
+  "bioRetry": {
+    "message": "Reintentar"
+  },
+  "bioUsePassword": {
+    "message": "Desbloquear con contraseña"
+  },
+  "bioDone": {
+    "message": "Desbloqueado para ver los códigos. Abra CTA desde el icono de la barra de herramientas."
+  },
+  "bioSetting": {
+    "message": "Abrir con huella digital o bloqueo del dispositivo (solo ver códigos)"
+  },
+  "bioSettingNote": {
+    "message": "Gestionar entradas, ajustes y exportaciones sigue requiriendo la contraseña maestra. Si la llave de acceso se sincroniza con sus otros dispositivos, la vista de códigos también puede abrirse en ellos."
+  },
+  "bioConfirm": {
+    "message": "Confirmar"
+  },
+  "bioWorking": {
+    "message": "Comprobando la contraseña maestra…"
+  },
+  "bioWrongPassword": {
+    "message": "La contraseña maestra es incorrecta. No se ha cambiado nada."
+  },
+  "bioEnabledDone": {
+    "message": "El desbloqueo biométrico está configurado."
+  },
+  "bioDisabledDone": {
+    "message": "El desbloqueo biométrico está desactivado."
+  },
+  "bioPermissionDenied": {
+    "message": "Permiso no concedido; el desbloqueo biométrico sigue desactivado."
+  },
+  "bioPermissionRevoked": {
+    "message": "Se retiró el permiso del desbloqueo biométrico, por lo que está desactivado. El desbloqueo con contraseña funciona como antes. Marque la casilla para configurarlo de nuevo."
+  },
+  "bioNeedsSetup": {
+    "message": "Hay que volver a configurar el desbloqueo biométrico. El desbloqueo con contraseña funciona como antes."
+  },
+  "bioNoPrf": {
+    "message": "Esta llave de acceso no admite la extensión necesaria (PRF); el desbloqueo biométrico sigue desactivado."
+  },
   "importTitle": {
     "message": "Importar: añadir entradas (totp.json de la extensión original o exportación CTA sin cifrar)"
   },
@@ -1171,6 +1236,12 @@
   },
   "reason_settings": {
     "message": "ajustes de bloqueo no válidos"
+  },
+  "reason_bio_failed": {
+    "message": "datos biométricos no aceptados"
+  },
+  "reason_bio_data": {
+    "message": "datos biométricos incompletos"
   },
   "qrDuplicate": {
     "message": "Esta cuenta ya está guardada como «$NAME$» (misma clave y ajustes). No se añadirá una segunda entrada; la cuenta guardada no cambia.",

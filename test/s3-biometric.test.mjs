@@ -8,6 +8,7 @@ import { createService, LEVELS, levelOf } from "../src/lib/service.js";
 import { createVaultStore, openVault } from "../src/lib/vault.js";
 import { deriveKey } from "../src/lib/kdf.js";
 import { toB64 } from "../src/lib/crypto.js";
+import { readFileSync } from "node:fs";
 import { syntheticSecret } from "./helpers/fixtures.mjs";
 import { fakeArea, fakeAlarms, clock } from "./helpers/fakes.mjs";
 
@@ -60,8 +61,8 @@ const EXPECTED = {
   updateAccount: "password", deleteAccount: "password", moveAccount: "password", exportVault: "password",
   importExport: "password", replacePreview: "password", replaceApply: "password", replaceCancel: "password",
   previousStatus: "password", restorePrevious: "password", discardPrevious: "password", importPreview: "password",
-  importApply: "password", importCancel: "password", setSecuritySettings: "password", bioEnrol: "password",
-  bioDisable: "password",
+  importApply: "password", importCancel: "password", setSecuritySettings: "password", bioCheck: "password",
+  bioEnrol: "password", bioDisable: "password",
 };
 
 test("R-1: every command is classified; a biometric session is refused every password command", async () => {
@@ -393,4 +394,78 @@ test("upgrade gate: 1.1.0 strict settings survive enrolment; later plaintext tam
   ok(await env.call("unlock", { password: PW }));
   const mirror = (await env.local.get("settings")).settings;
   assert.deepEqual([mirror.autoLockMinutes, mirror.idleLock, mirror.idleLockMinutes], [2, true, 1], "the display copy is repaired");
+});
+
+const CV = ["cv_store", "cv_wrap_pw", "cv_wrap_bio", "cv_sign"];
+const noRecords = (env) => { for (const k of CV) assert.equal(env.local.map.has(k), false, k); };
+
+test("enrolment order: the page checks the master password before it creates a passkey", () => {
+  const src = readFileSync(new URL("../src/options/options.js", import.meta.url), "utf8");
+  const form = src.slice(src.indexOf('passwordForm("bioForm"'));
+  const at = (s) => { const i = form.indexOf(s); assert.ok(i > 0, s); return i; };
+  assert.ok(at("permissions.request(RP_ORIGINS)") < at('call("bioCheck"'), "permission request stays the first await");
+  assert.ok(at('call("bioCheck"') < at("createPasskey()"), "no passkey before the password is verified");
+  assert.ok(at("createPasskey()") < at('call("bioEnrol"'));
+});
+
+test("bioCheck: a wrong password is refused with no state change; the right one changes nothing either", async () => {
+  const env = await ready();
+  const vaultBefore = JSON.stringify((await env.local.get("vault")).vault);
+  const sessBefore = await env.sess();
+  assert.equal(err(await env.call("bioCheck", { masterPassword: PW2 })), "invalid:current-password");
+  assert.equal(err(await env.call("bioCheck", { masterPassword: "" })), "invalid:current-password");
+  assert.deepEqual(ok(await env.call("bioCheck", { masterPassword: PW })), { ok: true });
+  noRecords(env);
+  assert.equal(JSON.stringify((await env.local.get("vault")).vault), vaultBefore, "vault untouched");
+  assert.equal((await env.sess()).expiresAt, sessBefore.expiresAt, "not user activity, no session extension");
+  assert.equal(ok(await env.call("status")).bioEnrolled, false);
+  ok(await env.call("lock"));
+  assert.equal(err(await env.call("bioCheck", { masterPassword: PW })), "locked:none");
+});
+
+test("bioCheck is refused in a biometric session", async () => {
+  const env = await enrolled();
+  await bioSession(env);
+  assert.equal(err(await env.call("bioCheck", { masterPassword: PW })), "locked:password-required");
+});
+
+test("cancelled enrolment (password checked, passkey ceremony cancelled): nothing is stored", async () => {
+  const env = await ready();
+  ok(await env.call("bioCheck", { masterPassword: PW }));
+  // The page stops after NotAllowedError: no bioEnrol call follows.
+  noRecords(env);
+  assert.equal((await env.payload()).security, undefined);
+  ok(await env.call("listAccounts"));
+});
+
+test("partial failure: the session ends between check and enrolment; nothing is stored, a retry works", async () => {
+  const env = await ready();
+  ok(await env.call("bioCheck", { masterPassword: PW }));
+  const ceremony = { credentialId: "Y3JlZC0y", prfSalt: b64(rnd(32)), prf: b64(rnd(32)) };
+  env.clk.advance(60 * MIN); // auto-lock while the passkey dialog was open
+  assert.match(err(await env.call("bioEnrol", { masterPassword: PW, ...ceremony })), /^locked:/);
+  noRecords(env);
+  assert.equal((await env.payload()).security, undefined, "vault keeps no anchor");
+  ok(await env.call("unlock", { password: PW }));
+  ok(await env.call("bioEnrol", { masterPassword: PW, ...ceremony }));
+  assert.equal(ok(await env.call("status")).bioEnrolled, true);
+});
+
+test("partial failure: the vault commit fails after the records were written; records go, the session and vault stay usable", async () => {
+  const env = await ready();
+  const set = env.local.set;
+  let fail = true;
+  env.local.set = async (obj) => { if (fail && "vault" in obj) { fail = false; throw new Error("quota"); } return set(obj); };
+  const vaultBefore = JSON.stringify((await env.local.get("vault")).vault);
+  const r = await env.call("bioEnrol", { masterPassword: PW, credentialId: "Y3JlZC0z", prfSalt: b64(rnd(32)), prf: b64(rnd(32)) });
+  assert.equal(r.ok, false);
+  noRecords(env);
+  assert.equal(JSON.stringify((await env.local.get("vault")).vault), vaultBefore, "vault unchanged");
+  const s = await env.sess();
+  assert.equal(s.level, "password");
+  assert.equal(s.cvKey ?? null, null, "session keys rolled back");
+  ok(await env.call("listAccounts"));
+  // Safe recovery: a new enrolment (the user's next attempt, new passkey) succeeds.
+  ok(await env.call("bioEnrol", { masterPassword: PW, credentialId: "Y3JlZC00", prfSalt: b64(rnd(32)), prf: b64(rnd(32)) }));
+  assert.equal(ok(await env.call("status")).bioEnrolled, true);
 });

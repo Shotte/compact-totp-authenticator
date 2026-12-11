@@ -162,6 +162,71 @@
   "lockSettingsNeedUnlock": {
     "message": "Ontgrendel met je hoofdwachtwoord om de vergrendelingsinstellingen te wijzigen. Er is niets gewijzigd."
   },
+  "bioUnlockButton": {
+    "message": "Ontgrendelen met biometrie"
+  },
+  "bioViewOnly": {
+    "message": "Alleen codes · stand van $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "bioUnlockTitle": {
+    "message": "Biometrisch ontgrendelen"
+  },
+  "bioUnlocking": {
+    "message": "Bevestig met je vingerafdruk of apparaatvergrendeling…"
+  },
+  "bioCancelled": {
+    "message": "Geannuleerd. Er is niets gewijzigd."
+  },
+  "bioUnavailable": {
+    "message": "Biometrisch ontgrendelen is niet beschikbaar. Ontgrendel met je wachtwoord."
+  },
+  "bioRetry": {
+    "message": "Opnieuw proberen"
+  },
+  "bioUsePassword": {
+    "message": "Ontgrendelen met wachtwoord"
+  },
+  "bioDone": {
+    "message": "Ontgrendeld om codes te bekijken. Open CTA via het pictogram in de werkbalk."
+  },
+  "bioSetting": {
+    "message": "Openen met vingerafdruk of apparaatvergrendeling (alleen codes bekijken)"
+  },
+  "bioSettingNote": {
+    "message": "Items, instellingen en export beheren vereist nog steeds het hoofdwachtwoord. Als de passkey met je andere apparaten wordt gesynchroniseerd, kan de codeweergave daar ook worden geopend."
+  },
+  "bioConfirm": {
+    "message": "Bevestigen"
+  },
+  "bioWorking": {
+    "message": "Hoofdwachtwoord wordt gecontroleerd…"
+  },
+  "bioWrongPassword": {
+    "message": "Het hoofdwachtwoord is onjuist. Er is niets gewijzigd."
+  },
+  "bioEnabledDone": {
+    "message": "Biometrisch ontgrendelen is ingesteld."
+  },
+  "bioDisabledDone": {
+    "message": "Biometrisch ontgrendelen is uitgeschakeld."
+  },
+  "bioPermissionDenied": {
+    "message": "Toestemming niet verleend; biometrisch ontgrendelen blijft uit."
+  },
+  "bioPermissionRevoked": {
+    "message": "De toestemming voor biometrisch ontgrendelen is ingetrokken, daarom staat het uit. Ontgrendelen met je wachtwoord werkt zoals voorheen. Vink het vakje aan om het opnieuw in te stellen."
+  },
+  "bioNeedsSetup": {
+    "message": "Biometrisch ontgrendelen moet opnieuw worden ingesteld. Ontgrendelen met je wachtwoord werkt zoals voorheen."
+  },
+  "bioNoPrf": {
+    "message": "Deze passkey ondersteunt de vereiste extensie (PRF) niet; biometrisch ontgrendelen blijft uit."
+  },
   "importTitle": {
     "message": "Importeren: items toevoegen (totp.json van de oorspronkelijke extensie of onversleutelde CTA-export)"
   },
@@ -1171,6 +1236,12 @@
   },
   "reason_settings": {
     "message": "ongeldige vergrendelingsinstellingen"
+  },
+  "reason_bio_failed": {
+    "message": "biometrische gegevens niet geaccepteerd"
+  },
+  "reason_bio_data": {
+    "message": "onvolledige biometrische gegevens"
   },
   "qrDuplicate": {
     "message": "Dit account is al opgeslagen als “$NAME$” (zelfde sleutel en instellingen). Er wordt geen tweede item toegevoegd; het opgeslagen account blijft ongewijzigd.",
