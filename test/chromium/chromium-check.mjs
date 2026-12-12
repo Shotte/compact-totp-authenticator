@@ -16,6 +16,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const BROWSER = process.argv.slice(2).find((a) => !a.startsWith("--")) ?? process.env.CHROMIUM_BIN ?? "C:/Program Files/Google/Chrome/Application/chrome.exe";
 const PORT = process.argv.includes("--port");
 const QUICK = process.argv.includes("--quick");
+const SIMULATE_LOSS = process.env.CTA_SIMULATE_POPUP_LOSS || null; // #115 self-test only (edge-diag.yml)
 const EXT = join(root, "dist/targets/chromium");
 const OUT = process.env.RESULTS_DIR ? resolve(process.env.RESULTS_DIR) : join(root, "test/chromium/results");
 const PW = "Synthetic-Chromium-Master-2026";
@@ -26,7 +27,15 @@ const PW = "Synthetic-Chromium-Master-2026";
 // in --quick mode, so they are critical only in full runs.
 const CRITICAL = ["K0", "P1", "P3", "P6", "P7", "P8", "P10", "P11", ...(QUICK ? [] : ["P2", "P4", "P5"])];
 const results = { startedAt: new Date().toISOString(), environment: environment(), quick: QUICK, transport: PORT ? "port" : "pipe", checks: [] };
+// #115: popup-target losses recovered since the last record. A check that passed only after a
+// recovery is RECOVERED, never PASS; a failed recovery leaves the check's own FAIL in place.
+let recoveries = [];
 const record = (id, name, verdict, details = {}) => {
+  if (recoveries.length) {
+    details = { ...details, popupLoss: recoveries };
+    if (verdict === "PASS") verdict = recoveries.every((r) => r.ok) ? "RECOVERED" : "FAIL";
+    recoveries = [];
+  }
   results.checks.push({ id, name, verdict, details });
   console.log(`${verdict.padEnd(10)} ${id} ${name} ${JSON.stringify(details)}`);
 };
@@ -93,7 +102,10 @@ async function popupProbe() {
 }
 results.popupPending = [];
 let lastPopupDiag = null;
-async function popupState(want, label = "") {
+// Documented loss of the popup target (#115): the DevTools session or target no longer exists.
+// Only these messages count, and only when the target is also gone from the browser's list.
+const LOSS = /Session with given id not found|No target with given id|Target closed|Inspected target navigated or closed/;
+async function popupStateOnce(want, label = "") {
   const t0 = br.elapsed(), counts = { unlocked: 0, locked: 0, pending: 0, evalError: 0 };
   let snap = null, evalError = null;
   for (let i = 0; i < 80; i++) {
@@ -104,12 +116,31 @@ async function popupState(want, label = "") {
     await sleep(100);
   }
   const { selfStatus } = await popupProbe();
-  const kind = counts.evalError && !counts.pending ? "evaluation-failed" : counts.evalError ? "mixed" : "page-pending";
+  const targetGone = LOSS.test(evalError ?? "") && LOSS.test(selfStatus.error ?? "")
+    && !(await br.targets().catch(() => [])).some((t) => t.targetId === popup.targetId);
+  const kind = targetGone ? "target-lost" : counts.evalError && !counts.pending ? "evaluation-failed" : counts.evalError ? "mixed" : "page-pending";
   lastPopupDiag = { label, want: want ?? null, kind, counts, evalError, snapshot: snap, selfStatus, popupOpenedMs: popup.openedMs, pollStartMs: t0, pollEndMs: br.elapsed(),
     popupEvents: br.events().filter((e) => e.sessionId === popup.sessionId && e.ms >= (popup.openedMs ?? 0) - 1000) };
   results.popupPending.push(lastPopupDiag);
-  console.log(`DIAG       popup pending (${label}): ${JSON.stringify(lastPopupDiag)}`);
-  return "pending";
+  console.log(`DIAG       popup ${targetGone ? "target lost" : "pending"} (${label}): ${JSON.stringify(lastPopupDiag)}`);
+  return targetGone ? "lost" : "pending";
+}
+// One recovery per loss: the loss is kept with its diagnostics, the popup is opened again and the
+// same expected state is read once more (nothing is submitted again). A second loss or any other
+// state is not hidden: the caller's condition fails.
+async function popupState(want, label = "") {
+  const s = await popupStateOnce(want, label);
+  if (s !== "lost") return s;
+  const loss = lastPopupDiag;
+  popup = null;
+  let s2, reopenError = null;
+  try { await openPopup(); s2 = await popupStateOnce(want, `${label}: recovery`); }
+  catch (e) { s2 = "pending"; reopenError = String(e.message).slice(0, 200); }
+  const ok = s2 !== "lost" && s2 !== "pending" && (!want || s2 === want);
+  recoveries.push({ label, loss, recoveryState: s2, reopenError, ok });
+  results.popupLosses = [...(results.popupLosses ?? []), { label, recoveryState: s2, ok }];
+  console.log(`DIAG       popup recovery (${label}): ${s2}${ok ? "" : " (failed)"}`);
+  return s2 === "lost" ? "pending" : s2;
 }
 async function closePopup() { if (popup) { await br.cdp("Target.closeTarget", { targetId: popup.targetId }).catch(() => {}); popup = null; await sleep(300); } }
 let lastUnlockTiming = null;
@@ -119,6 +150,9 @@ async function unlockInPopup(label = "unlock") {
   const baseline = label === "K0" ? await popupProbe() : null; // #115: reference round trip while locked
   const submitAt = Date.now();
   await popup.ev(`(() => { const i = document.getElementById("password"); i.value = ${JSON.stringify(PW)}; i.dispatchEvent(new Event("input", { bubbles: true })); document.getElementById("unlockForm").requestSubmit(); return true; })()`);
+  // Self-test of the recovery path, set only by the manual edge-diag workflow: the harness closes
+  // the popup target right after the submit, which is the documented loss (#115).
+  if (SIMULATE_LOSS === label) { results.simulatedPopupLoss = label; await sleep(50); await br.cdp("Target.closeTarget", { targetId: popup.targetId }).catch(() => {}); }
   const s = await popupState("unlocked", `${label}: after submit`); // waits through PBKDF2
   // #115: the session's last activity relative to the submit (same clock); an upper bound for the
   // background unlock, since a later getCodes may refresh it.
@@ -304,12 +338,12 @@ try {
 } finally {
   results.finishedAt = new Date().toISOString();
   results.gate = gate(results, CRITICAL);
-  if (!results.gate.pass) results.diagnostics = await diagnostics(br, OUT, `chromium-check-${Date.now()}`, { startedAt: results.startedAt });
+  if (!results.gate.pass || results.gate.recovered.length) results.diagnostics = await diagnostics(br, OUT, `chromium-check-${Date.now()}`, { startedAt: results.startedAt });
   mkdirSync(OUT, { recursive: true });
   const name = (results.browser ?? "unknown").replace(/[^A-Za-z0-9.]+/g, "-").toLowerCase();
   writeFileSync(join(OUT, `chromium-check-${name}${QUICK ? "-quick" : ""}.json`), JSON.stringify(results, null, 2) + "\n");
   await br.close();
   const count = (v) => results.checks.filter((c) => c.verdict === v).length;
-  console.log(`\n${count("PASS")} PASS, ${count("FAIL") + count("ERROR")} FAIL/ERROR, ${count("NOT_TESTED")} NOT_TESTED; gate ${results.gate.pass ? "PASS" : "FAIL"} (critical not tested: ${results.gate.criticalNotTested.join(", ") || "none"}, missing: ${results.gate.criticalMissing.join(", ") || "none"}); environment: ${results.environment.label}`);
+  console.log(`\n${count("PASS")} PASS, ${count("RECOVERED")} RECOVERED (popup target lost, reopened), ${count("FAIL") + count("ERROR")} FAIL/ERROR, ${count("NOT_TESTED")} NOT_TESTED; gate ${results.gate.pass ? "PASS" : "FAIL"} (critical not tested: ${results.gate.criticalNotTested.join(", ") || "none"}, missing: ${results.gate.criticalMissing.join(", ") || "none"}); environment: ${results.environment.label}`);
   process.exitCode = results.gate.pass ? 0 : 1;
 }

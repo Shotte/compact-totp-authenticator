@@ -18,6 +18,10 @@ on:
       browser:
         description: "edge (default) or chrome (comparison)"
         default: edge
+      simulate_loss:
+        description: "Self-test: close the popup target right after the K0 submit (expects K0 RECOVERED)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -64,6 +68,7 @@ jobs:
         shell: bash
         env:
           QUICK: ${{ inputs.quick && '--quick' || '' }}
+          CTA_SIMULATE_POPUP_LOSS: ${{ inputs.simulate_loss && 'K0' || '' }}
         run: node test/chromium/chromium-check.mjs "$BIN" $QUICK
       - name: Upload results
         if: always()
