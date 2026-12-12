@@ -159,6 +159,9 @@
   "idlePermissionDenied": {
     "message": "Nie udzielono uprawnienia; blokada przy bezczynności pozostaje wyłączona."
   },
+  "lockSettingsNeedUnlock": {
+    "message": "Odblokuj hasłem głównym, aby zmienić ustawienia blokady. Nic nie zostało zmienione."
+  },
   "importTitle": {
     "message": "Import: dodawanie wpisów (totp.json oryginalnego rozszerzenia lub nieszyfrowany eksport CTA)"
   },
@@ -205,6 +208,9 @@
   },
   "errLocked": {
     "message": "Zablokowano. Odblokuj."
+  },
+  "errPasswordRequired": {
+    "message": "Ta czynność wymaga hasła głównego. Odblokuj hasłem."
   },
   "errConflict": {
     "message": "Dane zmieniły się w międzyczasie; lista została ponownie wczytana. Spróbuj ponownie."
@@ -1162,6 +1168,9 @@
   },
   "reason_duplicate": {
     "message": "to konto jest już zapisane (ten sam klucz, algorytm, liczba cyfr i okres); nie dodano nowego wpisu"
+  },
+  "reason_settings": {
+    "message": "nieprawidłowe ustawienia blokady"
   },
   "qrDuplicate": {
     "message": "To konto jest już zapisane jako „$NAME$” (ten sam klucz i te same ustawienia). Drugi wpis nie zostanie dodany; zapisane konto pozostaje bez zmian.",

@@ -159,6 +159,9 @@
   "idlePermissionDenied": {
     "message": "Permission not granted; the idle lock stays off."
   },
+  "lockSettingsNeedUnlock": {
+    "message": "Unlock with your master password to change the lock settings. Nothing was changed."
+  },
   "importTitle": {
     "message": "Import: add entries (original extension totp.json or CTA unencrypted export)"
   },
@@ -205,6 +208,9 @@
   },
   "errLocked": {
     "message": "Locked. Please unlock."
+  },
+  "errPasswordRequired": {
+    "message": "This needs the master password. Unlock with your password."
   },
   "errConflict": {
     "message": "The data changed in the meantime; the list was reloaded. Please try again."
@@ -1162,6 +1168,9 @@
   },
   "reason_duplicate": {
     "message": "this account is already stored (same key, algorithm, digits and period); no new entry was added"
+  },
+  "reason_settings": {
+    "message": "invalid lock settings"
   },
   "qrDuplicate": {
     "message": "This account is already stored as “$NAME$” (same key and settings). No second entry will be added; the stored account stays unchanged.",

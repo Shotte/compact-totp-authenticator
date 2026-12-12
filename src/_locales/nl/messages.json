@@ -159,6 +159,9 @@
   "idlePermissionDenied": {
     "message": "Toestemming niet verleend; vergrendelen bij inactiviteit blijft uit."
   },
+  "lockSettingsNeedUnlock": {
+    "message": "Ontgrendel met je hoofdwachtwoord om de vergrendelingsinstellingen te wijzigen. Er is niets gewijzigd."
+  },
   "importTitle": {
     "message": "Importeren: items toevoegen (totp.json van de oorspronkelijke extensie of onversleutelde CTA-export)"
   },
@@ -205,6 +208,9 @@
   },
   "errLocked": {
     "message": "Vergrendeld. Ontgrendel eerst."
+  },
+  "errPasswordRequired": {
+    "message": "Hiervoor is het hoofdwachtwoord nodig. Ontgrendel met je wachtwoord."
   },
   "errConflict": {
     "message": "De gegevens zijn intussen gewijzigd; de lijst is opnieuw geladen. Probeer het opnieuw."
@@ -1162,6 +1168,9 @@
   },
   "reason_duplicate": {
     "message": "dit account is al opgeslagen (zelfde sleutel, algoritme, cijfers en interval); er is geen nieuw item toegevoegd"
+  },
+  "reason_settings": {
+    "message": "ongeldige vergrendelingsinstellingen"
   },
   "qrDuplicate": {
     "message": "Dit account is al opgeslagen als “$NAME$” (zelfde sleutel en instellingen). Er wordt geen tweede item toegevoegd; het opgeslagen account blijft ongewijzigd.",

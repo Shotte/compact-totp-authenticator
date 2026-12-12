@@ -432,11 +432,30 @@ async function saveSettings(next, where = "appearanceStatus") {
 // C3.4: the idle lock needs the optional "idle" permission. permissions.request() must run
 // directly in the user's change handler; a denied or revoked permission switches it off.
 const IDLE = { permissions: ["idle"] };
-function idlePermission(checkbox) {
-  if (checkbox.checked) return browser.permissions.request(IDLE).catch(() => false);
-  return browser.permissions.remove(IDLE).catch(() => true).then(() => true);
+// 1.2 (S2 §5): the lock settings are written only through the background, into the vault, in a
+// password session. storage.local keeps a display copy that is never enforced.
+const SECURITY_FIELDS = ["autoLockMinutes", "idleLock", "idleLockMinutes"];
+const pickSecurity = (s) => Object.fromEntries(SECURITY_FIELDS.map((k) => [k, s[k]]));
+async function saveSecurity(name, where) {
+  const next = pickSecurity(readSettingsForm());
+  // The permission request must run in the user's change handler; it is given back only after
+  // the vault no longer asks for the idle lock, so a failed save never weakens the lock.
+  if (name === "idleLock" && next.idleLock && !(await browser.permissions.request(IDLE).catch(() => false))) {
+    fillSettingsForm(settings);
+    say(t("idlePermissionDenied"), "error", where);
+    return;
+  }
+  try { await call("setSecuritySettings", next); }
+  catch (e) {
+    fillSettingsForm(settings);
+    say(e.code === "locked" ? t("lockSettingsNeedUnlock") : errorText(e), "error", where);
+    return;
+  }
+  if (name === "idleLock" && !next.idleLock) await browser.permissions.remove(IDLE).catch(() => {});
+  settings = { ...settings, ...next };
+  fillSettingsForm(settings);
+  say(t("saved"), "ok", where);
 }
-
 // Language choices (R1.9): "automatic" plus every bundled locale, named in its own language.
 function fillLanguageChoices() {
   const sel = $("settingsForm").elements.language;
@@ -445,6 +464,8 @@ function fillLanguageChoices() {
 
 async function initSettings() {
   settings = await loadSettings(browser.storage.local);
+  // The enforced values (vault), when a session is open; otherwise the plain copy.
+  try { settings = { ...settings, ...pickSecurity(await call("getSecuritySettings")) }; } catch { /* locked */ }
   if (settings.idleLock && !(await browser.permissions.contains(IDLE))) {
     settings = { ...settings, idleLock: false };
     await browser.storage.local.set({ settings });
@@ -459,14 +480,12 @@ async function initSettings() {
   document.addEventListener("input", (ev) => { if (ofForm(ev.target)) showAppearance(readSettingsForm()); }); // live preview while dragging
   document.addEventListener("change", async (ev) => {
     if (!ofForm(ev.target)) return;
-    const denied = ev.target.name === "idleLock" && !(await idlePermission(ev.target));
-    if (denied) ev.target.checked = false;
+    if (SECURITY_FIELDS.includes(ev.target.name)) { await saveSecurity(ev.target.name, areaOf(ev.target)); return; }
     const next = readSettingsForm();
     fillSettingsForm(next); // normalizes rejected values
     const where = areaOf(ev.target);
     const languageChanged = next.language !== settings.language;
     await saveSettings(next, where);
-    if (denied) say(t("idlePermissionDenied"), "error", where);
     // The new language applies to every page opened from now on; this page reloads in it (tab kept in the hash).
     if (languageChanged) location.reload();
   });

@@ -159,6 +159,9 @@
   "idlePermissionDenied": {
     "message": "Autorizzazione non concessa; il blocco per inattività resta disattivato."
   },
+  "lockSettingsNeedUnlock": {
+    "message": "Sblocca con la password principale per modificare le impostazioni di blocco. Non è stato modificato nulla."
+  },
   "importTitle": {
     "message": "Importazione: aggiungere voci (totp.json dell'estensione originale o esportazione CTA non crittografata)"
   },
@@ -205,6 +208,9 @@
   },
   "errLocked": {
     "message": "Bloccato. Sbloccare per continuare."
+  },
+  "errPasswordRequired": {
+    "message": "Questa azione richiede la password principale. Sblocca con la tua password."
   },
   "errConflict": {
     "message": "I dati sono stati modificati nel frattempo; l'elenco è stato ricaricato. Riprovare."
@@ -1162,6 +1168,9 @@
   },
   "reason_duplicate": {
     "message": "questo account è già salvato (stessa chiave, algoritmo, cifre e intervallo); non è stata aggiunta alcuna nuova voce"
+  },
+  "reason_settings": {
+    "message": "impostazioni di blocco non valide"
   },
   "qrDuplicate": {
     "message": "Questo account è già salvato come «$NAME$» (stessa chiave e stesse impostazioni). Non verrà aggiunta una seconda voce; l'account salvato resta invariato.",

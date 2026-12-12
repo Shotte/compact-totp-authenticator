@@ -46,6 +46,8 @@ The settings page has four tabs:
   without activity (adjustable), when you click the lock button, and when Firefox
   restarts. Optionally it also locks when the computer is idle: settings → General → "Also lock when
   the computer is idle". This asks for the browser's optional "idle" permission.
+  From 1.2 these lock settings are stored inside the encrypted vault, so they can only be changed
+  while CTA is unlocked with the master password.
 - **Copy a code:** click a row, or select it with Tab and press Enter or Space. A green
   check mark confirms the copy.
 - **Manage accounts:** add, edit, delete and reorder accounts in the settings tab "2FA entries". The

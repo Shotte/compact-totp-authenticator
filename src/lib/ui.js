@@ -4,7 +4,7 @@ import { createI18n } from "./i18n.js";
 import { loadSettings } from "./settings.js";
 
 // Commands that change nothing: safe to send again (C4 review, decision 3).
-const REPEATABLE = new Set(["status", "getCodes", "listAccounts", "importPreview", "lock"]);
+const REPEATABLE = new Set(["status", "getCodes", "listAccounts", "importPreview", "lock", "getSecuritySettings", "bioRequest"]);
 
 // Calls the background. Throws an Error whose .code is locked|conflict|invalid|malformed|
 // unknown|internal. A message that reaches no listener (event page restarting) is sent
@@ -92,6 +92,7 @@ export function errorText(e) {
     const reason = msg(key) || e.reason;
     return t("errInvalid", [reason]);
   }
+  if (e.code === "locked" && e.reason === "password-required") return t("errPasswordRequired");
   const key = { locked: "errLocked", conflict: "errConflict", malformed: "errMalformed", unknown: "errUnknown" }[e.code];
   return t(key ?? "errInternal");
 }
