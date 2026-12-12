@@ -22,6 +22,8 @@ pushed to GitHub. The backup never accepts direct changes; there is no bidirecti
   specifically authorized merge may be performed after all required checks and safeguards have
   passed (for example `gh pr merge <n> --merge --match-head-commit <sha>`). The authorization
   covers only the named PR and does not carry over to other PRs.
+- Every PR that adds or changes user-facing behaviour answers the UX acceptance gate in its
+  description (§UX principles and UX acceptance gate). A green CI run is not UX acceptance.
 
 ## Project management on GitHub (mandatory, standing owner policy since 2026-12-09)
 
@@ -104,6 +106,47 @@ Supported platform: **Firefox for desktop only** (Windows, macOS, Linux; Firefox
   before review and their evidence is committed under `docs/evidence/`.
 - No signing credentials exist in the repository or in CI. Mozilla signing is not
   automated yet (see [RELEASE.md](RELEASE.md)).
+
+## UX principles and UX acceptance gate (mandatory, owner decision 2026-12-10)
+
+Permanent standard from the owner decision "CTA 1.2.0 — Mandatory UX and Simplicity Principles". It
+applies to every new feature and every PR, on Firefox desktop, Firefox for Android, Chrome and
+Edge, by people and agents alike.
+
+### Principles
+
+1. **Keep CTA's defining experience.** A very compact account list: name on the left, TOTP code on
+   the right, click or tap copies.
+2. **Keep the everyday popup uncluttered.** New functionality does not add clutter there.
+3. **Progressive disclosure.** Advanced or rarely used functions appear only when they are needed.
+4. **Organize, do not accumulate.** Related functions are grouped logically instead of adding many
+   independent settings, buttons or tabs.
+5. **Automatic over configurable.** Prefer sensible automatic behaviour to a new option.
+6. **Consistent across platforms.** The same concepts on all four browsers, following each
+   platform's interaction patterns (mouse and keyboard on desktop, touch on Android).
+7. **Few, solid formats.** Import and export support only widely used, technically reliable,
+   security-reviewed formats, not every conceivable one.
+8. **No surprises after an update.** Existing defaults stay; an update causes no unexpected UI
+   change.
+
+### UX acceptance gate
+
+Every PR that adds or changes user-facing behaviour answers these questions in its description:
+
+- [ ] Are purpose and operation self-explanatory?
+- [ ] Does it avoid unnecessary controls, clicks and dialogs?
+- [ ] Does the everyday popup stay compact (nothing added, or the minimum, with the reason)?
+- [ ] Is it intuitive on desktop and on Android?
+- [ ] Could it be part of an existing workflow instead of a new UI section, and if not, why?
+- [ ] Are existing defaults and the post-update UI unchanged (principle 8)?
+
+Rules:
+- **Technical CI success alone never implies UX acceptance.**
+- **Owner visual acceptance** is a gate for every feature that materially changes the UX: a new
+  visible control in the popup, a new settings section or tab, a new dialog or flow, or a changed
+  default.
+- For such features, a **focused UI proposal** (ASCII mockups are enough) is prepared and agreed
+  with the owner **before** implementation.
 
 ## Localization (mandatory, from 1.1 on)
 
