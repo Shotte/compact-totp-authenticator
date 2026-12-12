@@ -45,7 +45,7 @@ export function flags(authData) {
 
 // Report entries: only whitelisted, non-secret fields (no salt, no PRF output, no credential id).
 const ALLOWED = ["at", "step", "ok", "error", "errorName", "detail", "prfEnabled", "prfOnCreate", "prfOnGet", "fp", "sameAsEnrolled", "decryptOk",
-  "uv", "up", "backupEligible", "backedUp", "origin", "rpId", "env", "permission", "expectation", "durationMs"];
+  "uv", "up", "backupEligible", "backedUp", "origin", "rpId", "env", "permission", "expectation", "durationMs", "target", "rpMode"];
 export function sanitize(entry) {
   const out = {};
   for (const k of ALLOWED) if (entry[k] !== undefined) out[k] = entry[k];
