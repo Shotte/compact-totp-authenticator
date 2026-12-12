@@ -1,4 +1,5 @@
-import { call, t, localize, loadLanguage, applyAppearance, followSystemScheme, errorText } from "../lib/ui.js";
+import { call, t, localize, loadLanguage, uiLanguage, applyAppearance, followSystemScheme, errorText } from "../lib/ui.js";
+import { biometricSupported, RP_ORIGINS, unlockPageFirst, autoStart } from "../lib/biometric.js";
 import { loadSettings } from "../lib/settings.js";
 import { sortForView, matchesSite } from "../lib/accounts.js";
 import { methodOrder } from "../lib/scan.js";
@@ -15,7 +16,18 @@ let settings, tabUrl = null, codes = [], timer = null, refreshing = false;
 // Locked view variants: "unlock" (password form), "setup" (no vault yet) and "recover"
 // (damaged vault; recovery needs explicit confirmation in the settings page).
 let lockedMode = "unlock";
-function showLocked(mode = lockedMode, message = "") {
+let bioReady = false; // enrolled, validated platform and host permission granted (1.2)
+const unlockPage = () => browser.runtime.getURL("unlock/unlock.html");
+// `onOpen` is passed only by init(): the device prompt may start by itself only when a freshly
+// opened popup finds CTA locked, never when the user locks it or the session ends (§1a, D-2).
+function showLocked(mode = lockedMode, message = "", { onOpen = false } = {}) {
+  // Android, biometrics enrolled: the unlock page is the locked view; the password form shows
+  // only after the user chose it there (docs/S3-UI-PROPOSAL-1.2.md §1a).
+  if (mode === "unlock" && unlockPageFirst({ android: android(), bioReady, hash: location.hash })) {
+    const fresh = onOpen && autoStart({ hash: location.hash, navType: performance.getEntriesByType?.("navigation")[0]?.type, visibility: document.visibilityState });
+    location.replace(unlockPage() + (fresh ? "" : "#manual"));
+    return;
+  }
   clearInterval(timer);
   timer = null;
   codes = [];
@@ -24,6 +36,7 @@ function showLocked(mode = lockedMode, message = "") {
   $("unlocked").hidden = true;
   $("locked").hidden = false;
   $("unlockForm").hidden = mode !== "unlock";
+  $("bioBtn").hidden = !(mode === "unlock" && bioReady);
   $("openOptions").hidden = mode === "unlock";
   $("openOptions").textContent = t(mode === "setup" ? "setupButton" : "openRecovery");
   $("lockedMsg").textContent = message || (mode === "setup" ? t("notInitialized") : mode === "recover" ? t("recoverableText") : "");
@@ -69,7 +82,13 @@ async function refresh() {
   if (refreshing) return;
   refreshing = true;
   try {
-    codes = (await call("getCodes")).codes;
+    const r = await call("getCodes");
+    codes = r.codes;
+    // Biometric session: codes only, with the time of the copy (never a claim that it is current).
+    $("viewOnly").hidden = r.level !== "biometric";
+    if (r.level === "biometric") {
+      $("viewOnly").textContent = t("bioViewOnly", [new Date(r.asOf).toLocaleString(uiLanguage().replace("_", "-"), { dateStyle: "short", timeStyle: "short" })]);
+    }
     render();
   } catch (e) {
     if (e.code === "locked") showLocked();
@@ -299,12 +318,18 @@ async function init() {
     $(id).addEventListener("cancel", () => { $("scanMsg").textContent = t("scanPickCancelled"); }); // the choice stays usable
   }
 
+  $("bioBtn").addEventListener("click", async () => {
+    if (android()) { location.replace(unlockPage()); return; }
+    await browser.tabs.create({ url: unlockPage() });
+    window.close();
+  });
   const st = await call("status");
+  bioReady = st.bioEnrolled && await biometricSupported() && await browser.permissions.contains(RP_ORIGINS).catch(() => false);
   if (st.unlocked) {
     await call("activity").catch(() => {}); // opening the popup is user activity
     await showUnlocked();
   } else {
-    showLocked(st.initialized ? "unlock" : "setup");
+    showLocked(st.initialized ? "unlock" : "setup", "", { onOpen: true });
   }
 }
 

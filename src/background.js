@@ -1,15 +1,16 @@
 // Event page wiring. All logic lives in lib/service.js. This is the only file that hands
 // browser.storage.session to code; pages never read it (they would receive the key).
 import { createService } from "./lib/service.js";
-import { loadSettings } from "./lib/settings.js";
 import { session } from "./platform/index.js";
 import { MAX_URI_LENGTH } from "./lib/otpauth.js";
 import { createScanSources } from "./lib/scan-source.js";
+import { RP_ID } from "./lib/codeview.js";
 
 const service = createService({
   session,
   local: browser.storage.local,
   alarms: browser.alarms,
+  onPolicy: () => configureIdle(), // a session start or a security change can change the interval
 });
 
 // Belt and braces: session storage is memory-only, but never trust it across restarts.
@@ -38,13 +39,17 @@ function watchIdle() {
 }
 async function configureIdle() {
   if (!browser.idle) return;
-  const { idleLockMinutes } = await loadSettings(browser.storage.local);
+  const { idleLockMinutes } = await service.effectiveSecurity(); // 1.2: the enforced values (S2 §5)
   browser.idle.setDetectionInterval(idleLockMinutes * 60);
 }
 watchIdle();
 configureIdle();
 browser.permissions.onAdded.addListener((p) => {
   if (p.permissions?.includes("idle")) { watchIdle(); configureIdle(); }
+});
+// 1.2: revoking the passkey host permission ends a biometric session (S2 §7).
+browser.permissions.onRemoved.addListener((p) => {
+  if (p.origins?.some((o) => o.includes(RP_ID))) service.onBioPermissionRemoved();
 });
 
 // QR scan from the screen (1.1, docs/QR-SCAN-1.1.md): the popup asks for a capture of the

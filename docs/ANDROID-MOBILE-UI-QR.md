@@ -139,7 +139,7 @@ Portrait                         Landscape
 - rejections: `hotp`, unknown algorithms, missing or invalid secret, oversize input (more than
   2 KB);
 - `otpauth-migration://` (Google Authenticator export) is out of scope for 1.1 and belongs to
-  R4.2.
+  R4.2 (placed in 1.2.0 on 2026-12-10, subject to the F0 assessment, #105).
 
 **Preview before writing:**
 - The decoded data is shown as name (editable), issuer, account, algorithm, digits and period.
