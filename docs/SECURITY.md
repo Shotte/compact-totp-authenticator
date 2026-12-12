@@ -1132,7 +1132,13 @@ Design and decisions: `docs/S2-ARCHITECTURE-1.2.md` (approved 2026-12-10). Imple
 - **Automatic prompt on Android (UX-S3-02).** On a fresh, visible open, the unlock page starts
   `credentials.get()` without a click. Firefox requires a focused document for this, not user
   activation, and every unlock still needs the user's verification. A reload, a restored tab,
-  locking in place (`#manual`) or a cancel never starts it again.
+  locking in place (`#manual`) or a cancel never starts it again. Only the popup's opening call
+  (`showLocked(..., { onOpen: true })`) may start it. A defect found with 1.1.0.7 let the lock
+  icon start it after an unlocked open. It never skipped user verification, but it broke
+  the rule, so it is fixed and covered by a regression test.
+- **Two prompts at enrolment on Android.** Samsung Pass returns no PRF result from `create()`
+  (S0, `prfOnCreate=false`), so `createPasskey` asks once more with `get()`. Providers that
+  return PRF on creation need one prompt.
 - **Settings in a biometric session (D-10a).** The settings page disables the lock settings
   (auto-lock, idle lock and its minutes), with a note, whenever no password session is open. The
   background still refuses `setSecuritySettings` below level "password". Sorting, language and

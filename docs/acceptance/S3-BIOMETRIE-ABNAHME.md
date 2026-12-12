@@ -39,6 +39,39 @@ Pakets ist bestanden (`docs/evidence/1.2-s3/ANDROID-TEST-1.1.0.7.md`).
 
 Bereits mit 1.1.0.6 bestanden und nur im Durchlauf mitzuprüfen: C-3b, D-5, D-7, D-10.
 
+### Ergebnis 1.1.0.7 (vom Eigentümer gemeldet, 2026-12-12)
+
+Gerät: Galaxy S24 Ultra, Firefox Beta, Samsung Pass. Die Werte sind vom Eigentümer gemeldet, nicht automatisch erfasst. Einzelwerte je Schritt wurden nicht übermittelt.
+
+| Punkt | Ergebnis |
+|---|---|
+| **UX-S3-01** (Hinweis vor der Berechtigungsabfrage, Berechtigung nach Fehlschlag wieder entfernt) | **PASS**, am Gerät bestätigt |
+| **UX-S3-02**, Layout-Variante A (Abfrage beim Öffnen, „Erneut versuchen“ unten, Passwort getrennt in der Mitte) | **PASS**, am Gerät bestätigt. Der Eigentümer hat Variante A abgenommen |
+| **D-10a** (Sperr-Einstellungen in der Biometrie-Sitzung ausgegraut) | **PASS**, am Gerät bestätigt |
+| Übrige durchgeführte Punkte | PASS, wie gemeldet |
+| D-2 (Sperren über das Schloss ohne Abfrage) | **Abweichung:** Samsung Pass fragte sofort. Ursache und Korrektur siehe unten |
+| C-4 (Einrichten) | Bestanden, mit **zwei** Fingerabdruck-Abfragen. Bewertung siehe unten |
+| **F** (maximale Schriftgröße) | **Mit 1.1.0.7 nicht wiederholt.** Bestanden mit 1.1.0.6, also mit der alten Entsperr-Oberfläche. Die neu gestaltete Entsperrseite ist bei maximaler Schrift **nicht am Gerät geprüft** |
+| **H** (Konten und Einstellungen bleiben erhalten) | **Mit 1.1.0.7 nicht wiederholt.** Bestanden mit 1.1.0.6. Für 1.1.0.7 nicht direkt belegt |
+| G (Aufräumen) | Erledigt. Test-Add-on und Samsung-Pass-Testzugang sind entfernt, es sind keine Reste übrig |
+
+**D-2, sofortige Abfrage nach dem Schloss:**
+- Ursache: Ein Zustandsfehler im Popup, kein Sicherheitsfehler.
+  - Das Popup merkte sich beim Laden, dass es frisch geöffnet wurde.
+  - Diese Markierung wurde nur verbraucht, wenn das Popup gesperrt öffnete.
+  - Öffnete es entsperrt, zum Beispiel direkt nach dem biometrischen Entsperren, blieb die Markierung stehen. Das spätere Antippen des Schlosses startete dann die Abfrage.
+- Sicherheit: Jede Abfrage braucht weiterhin den Fingerabdruck und öffnet nur die Codeansicht. Es wurde nichts umgangen und nichts geschwächt.
+- Korrektur in `popup.js`: Nur der erste Aufruf beim Öffnen darf die Abfrage starten (`showLocked(..., { onOpen: true })`). Das Schloss und ein Sitzungsende nie.
+- Ein Regressionstest ist ergänzt.
+- Die Korrektur ist **nicht** in einem signierten Build. Am Gerät ist D-2 erst mit dem nächsten Android-Build prüfbar.
+
+**C-4, zwei Fingerabdruck-Abfragen beim Einrichten:**
+- Das ist so vorgesehen und durch Samsung Pass bedingt.
+- Die erste Abfrage legt den Passkey an (`create()`).
+- Samsung Pass liefert dabei kein PRF-Ergebnis; das ist seit S0 belegt (`prfOnCreate=false`). CTA holt es deshalb mit einer zweiten Abfrage (`get()`). Ohne PRF-Ergebnis lässt sich der biometrische Schlüssel nicht ableiten.
+- Ein Anbieter, der PRF schon beim Anlegen liefert, kommt mit einer Abfrage aus; der Code nutzt das automatisch.
+- Kein Fehler, keine Änderung.
+
 ## A. Vorbereitung
 
 1. **Signierter Android-Test-Build** aus dem Branch: eigene Test-ID, Name

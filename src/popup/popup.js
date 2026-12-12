@@ -17,18 +17,17 @@ let settings, tabUrl = null, codes = [], timer = null, refreshing = false;
 // (damaged vault; recovery needs explicit confirmation in the settings page).
 let lockedMode = "unlock";
 let bioReady = false; // enrolled, validated platform and host permission granted (1.2)
-// Only the first locked view of a freshly opened popup may start the device prompt (§1a).
-let promptOnOpen = autoStart({ hash: location.hash, navType: performance.getEntriesByType?.("navigation")[0]?.type, visibility: document.visibilityState });
 const unlockPage = () => browser.runtime.getURL("unlock/unlock.html");
-function showLocked(mode = lockedMode, message = "") {
+// `onOpen` is passed only by init(): the device prompt may start by itself only when a freshly
+// opened popup finds CTA locked, never when the user locks it or the session ends (§1a, D-2).
+function showLocked(mode = lockedMode, message = "", { onOpen = false } = {}) {
   // Android, biometrics enrolled: the unlock page is the locked view; the password form shows
   // only after the user chose it there (docs/S3-UI-PROPOSAL-1.2.md §1a).
   if (mode === "unlock" && unlockPageFirst({ android: android(), bioReady, hash: location.hash })) {
-    location.replace(unlockPage() + (promptOnOpen ? "" : "#manual"));
-    promptOnOpen = false;
+    const fresh = onOpen && autoStart({ hash: location.hash, navType: performance.getEntriesByType?.("navigation")[0]?.type, visibility: document.visibilityState });
+    location.replace(unlockPage() + (fresh ? "" : "#manual"));
     return;
   }
-  promptOnOpen = false;
   clearInterval(timer);
   timer = null;
   codes = [];
@@ -316,7 +315,7 @@ async function init() {
     await call("activity").catch(() => {}); // opening the popup is user activity
     await showUnlocked();
   } else {
-    showLocked(st.initialized ? "unlock" : "setup");
+    showLocked(st.initialized ? "unlock" : "setup", "", { onOpen: true });
   }
 }
 

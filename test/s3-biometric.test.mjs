@@ -498,8 +498,15 @@ test("unlock page: no silent retry; cancel and failure offer retry and the passw
   assert.match(src, /back\(true\)/, "the fallback opens the password form (#password)");
   assert.match(src, /\$\("retry"\)\.hidden = \$\("usePassword"\)\.hidden = true;/, "no competing action while the prompt runs");
   const popup = readFileSync(new URL("../src/popup/popup.js", import.meta.url), "utf8");
-  assert.match(popup, /promptOnOpen \? "" : "#manual"/, "locking in place never starts the prompt");
-  assert.match(popup, /promptOnOpen = false;/);
+  assert.match(popup, /fresh \? "" : "#manual"/);
+  assert.match(popup, /const fresh = onOpen && autoStart\(/, "only an opening popup may start the prompt");
+  // Regression (1.1.0.7, owner report): the lock icon started the prompt when the popup had been
+  // opened unlocked. Only init() may pass onOpen; the lock button and session ends never do.
+  const onOpenCalls = [...popup.matchAll(/showLocked\([^)]*onOpen: true/g)];
+  assert.equal(onOpenCalls.length, 1, "exactly one caller passes onOpen");
+  const init = popup.slice(popup.lastIndexOf("async function init("));
+  assert.match(init, /showLocked\(st\.initialized \? "unlock" : "setup", "", \{ onOpen: true \}\)/);
+  assert.match(popup, /\$\("lock"\)\.addEventListener\("click", async \(\) => \{ await call\("lock"\); showLocked\("unlock"\); \}\)/, "lock in place: no onOpen");
 });
 
 test("unlock page layout (Android): the password fallback is spatially separated from the retry button", () => {
