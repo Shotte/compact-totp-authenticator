@@ -833,6 +833,12 @@
   "tabGeneral": {
     "message": "Allgemein"
   },
+  "tabSecurity": {
+    "message": "Sicherheit"
+  },
+  "lockSectionTitle": {
+    "message": "Sperren und Entsperren"
+  },
   "lockedHint": {
     "message": "Der Tresor ist gesperrt oder noch nicht eingerichtet. Entsperre ihn oben mit deinem Master-Passwort oder lege dort eines fest."
   },

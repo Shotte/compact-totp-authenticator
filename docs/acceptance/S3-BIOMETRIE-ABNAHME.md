@@ -86,7 +86,7 @@ Gerät: Galaxy S24 Ultra, Firefox Beta, Samsung Pass. Die Werte sind vom Eigent�
    | Bäckerei Müller | `GEZDGNBVGY3TQOJQ` |
    | Łódź Bank | `KRUGKIDROVUWG2ZA` |
 
-4. **Sperr-Einstellungen vorher setzen** (Einstellungen → Allgemein): automatische Sperre
+4. **Sperr-Einstellungen vorher setzen** (Einstellungen → Sicherheit): automatische Sperre
    **10 Minuten**, Leerlauf-Sperre **an**. Notiere die Werte; Abschnitt H prüft, dass sie
    erhalten bleiben.
 
@@ -95,7 +95,7 @@ Gerät: Galaxy S24 Ultra, Firefox Beta, Samsung Pass. Die Werte sind vom Eigent�
 | Nr. | Schritt | Erwartet |
 |---|---|---|
 | B-1 | CTA sperren und öffnen | Wie in 1.1: Passwortfeld und „Entsperren“. **Kein** Biometrie-Knopf |
-| B-2 | Einstellungen → Allgemein, entsperrt | Unter der Leerlauf-Sperre steht **ein** Kästchen „Mit Fingerabdruck oder Gerätesperre öffnen (nur Codes ansehen)“ mit einem Erklärsatz. Kein neuer Reiter |
+| B-2 | Einstellungen → Sicherheit, entsperrt | Unter der Leerlauf-Sperre steht **ein** Kästchen „Mit Fingerabdruck oder Gerätesperre öffnen (nur Codes ansehen)“ mit einem Erklärsatz. Kein neuer Reiter |
 | B-3 | Einstellungen, gesperrt | Das Kästchen ist nicht zu sehen |
 
 ## C. Einrichten
@@ -128,7 +128,7 @@ Gerät: Galaxy S24 Ultra, Firefox Beta, Samsung Pass. Die Werte sind vom Eigent�
 | D-9b | Dann CTA über das Add-on-Menü öffnen | Die Abfrage startet einmal von selbst und funktioniert; die Codes stimmen |
 | D-10 | In der Biometrie-Sitzung: Einstellungen → Einträge (bearbeiten, löschen, verschieben), Export, Import, Passwort ändern, Sperr-Einstellungen | Nichts davon ist ohne Master-Passwort möglich; überall erscheint das Passwortfeld bzw. „Dafür ist das Master-Passwort nötig …“ |
 | D-7b | Mit Passwort entsperren, dann sperren (Schloss) | Das Passwortfeld bleibt (Wahl gilt für diese Seite); „Mit Biometrie öffnen“ darüber führt zurück |
-| D-10a | In der Biometrie-Sitzung: Einstellungen → Allgemein | Automatische Sperre, Leerlauf-Sperre und deren Minuten sind **ausgegraut**, darüber steht „Die Sperr-Einstellungen lassen sich nur nach dem Entsperren mit dem Master-Passwort ändern.“ Der Biometrie-Schalter ist nicht zu sehen. Sortierung, Sprache und Darstellung bleiben änderbar und wirken sofort |
+| D-10a | In der Biometrie-Sitzung: Einstellungen → Sicherheit | Automatische Sperre, Leerlauf-Sperre und deren Minuten sind **ausgegraut**, darüber steht „Die Sperr-Einstellungen lassen sich nur nach dem Entsperren mit dem Master-Passwort ändern.“ Der Biometrie-Schalter ist nicht zu sehen. Sortierung, Sprache und Darstellung bleiben änderbar und wirken sofort |
 | D-11 | Dort das Master-Passwort eingeben | Volle Verwaltung wie gewohnt; die Fußzeile „Nur Codes“ verschwindet im Popup |
 | D-12 | Optional, wenn Firefox (Release) installiert ist und Add-ons aus Dateien erlaubt: D-1, D-6 und D-9 dort wiederholen | Wie in Beta. Klappt der automatische Start nicht, bitte notieren (Release ist bisher `not_tested`) |
 
@@ -138,7 +138,7 @@ Gerät: Galaxy S24 Ultra, Firefox Beta, Samsung Pass. Die Werte sind vom Eigent�
 |---|---|---|
 | E-1 | Firefox → Add-ons → CTA (Test) → Berechtigungen → `compact-totp-auth.github.io` ausschalten | – |
 | E-2 | CTA gesperrt öffnen | Kein Biometrie-Knopf; das Passwort funktioniert |
-| E-3 | Mit dem Passwort entsperren, Einstellungen → Allgemein | Das Kästchen ist aus. Der Hinweis lautet „Die Berechtigung für die Biometrie wurde entzogen … Das Entsperren mit dem Passwort funktioniert wie bisher.“ Es kommt **keine** Berechtigungsabfrage von selbst |
+| E-3 | Mit dem Passwort entsperren, Einstellungen → Sicherheit | Das Kästchen ist aus. Der Hinweis lautet „Die Berechtigung für die Biometrie wurde entzogen … Das Entsperren mit dem Passwort funktioniert wie bisher.“ Es kommt **keine** Berechtigungsabfrage von selbst |
 | E-4 | Kästchen an, Passwort eingeben | Neu einrichten wie in C-4 |
 | E-5 | Kästchen aus, Passwort eingeben | „Biometrie ausgeschaltet.“ Danach zeigt die Sperrseite keinen Biometrie-Knopf mehr |
 
@@ -153,7 +153,7 @@ Gerät: Galaxy S24 Ultra, Firefox Beta, Samsung Pass. Die Werte sind vom Eigent�
 | Nr. | Schritt | Erwartet |
 |---|---|---|
 | H-1 | Nach E-5 mit dem Passwort entsperren | Alle drei Konten in der Reihenfolge von A-3, Codes stimmen |
-| H-2 | Einstellungen → Allgemein | Automatische Sperre weiterhin 10 Minuten, Leerlauf-Sperre an (Werte aus A-4) |
+| H-2 | Einstellungen → Sicherheit | Automatische Sperre weiterhin 10 Minuten, Leerlauf-Sperre an (Werte aus A-4) |
 
 ## G. Aufräumen
 

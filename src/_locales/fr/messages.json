@@ -833,6 +833,12 @@
   "tabGeneral": {
     "message": "Général"
   },
+  "tabSecurity": {
+    "message": "Sécurité"
+  },
+  "lockSectionTitle": {
+    "message": "Verrouillage et déverrouillage"
+  },
   "lockedHint": {
     "message": "Le coffre est verrouillé ou pas encore configuré. Déverrouillez-le ci-dessus avec votre mot de passe principal, ou créez-en un au même endroit."
   },

@@ -833,6 +833,12 @@
   "tabGeneral": {
     "message": "Geral"
   },
+  "tabSecurity": {
+    "message": "Segurança"
+  },
+  "lockSectionTitle": {
+    "message": "Bloqueio e desbloqueio"
+  },
   "lockedHint": {
     "message": "O cofre está bloqueado ou ainda não foi configurado. Desbloqueie-o acima com sua senha mestra ou defina uma ali."
   },

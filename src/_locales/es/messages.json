@@ -833,6 +833,12 @@
   "tabGeneral": {
     "message": "General"
   },
+  "tabSecurity": {
+    "message": "Seguridad"
+  },
+  "lockSectionTitle": {
+    "message": "Bloqueo y desbloqueo"
+  },
   "lockedHint": {
     "message": "La bóveda está bloqueada o aún no está configurada. Desbloquéela arriba con su contraseña maestra o cree una allí."
   },

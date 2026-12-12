@@ -1,0 +1,78 @@
+// Options tabs after the 1.2 Security tab (owner decision 2026-12-12): exactly one new tab, every
+// earlier tab and control kept, and the order 2FA entries, General, Security, Appearance, QR scanner.
+// The fixture is the options page before the change (main ce8be21) and is the inventory baseline.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const read = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
+const now = read("../src/options/options.html");
+const before = read("./fixtures/options-1.2-before-security-tab.html");
+const js = read("../src/options/options.js");
+const LOCALES = ["de", "en", "es", "fr", "it", "nl", "pl", "pt_BR"];
+
+const tabs = (html) => [...html.matchAll(/role="tab" id="tab-(\w+)" aria-controls="panel-(\w+)" data-tab="(\w+)" data-i18n="(\w+)"/g)]
+  .map(([, id, panel, data, key]) => ({ id, panel, data, key }));
+const ids = (html) => [...html.matchAll(/\sid="([\w-]+)"/g)].map((m) => m[1]);
+const names = (html) => [...html.matchAll(/<(?:input|select|textarea)\b[^>]*\sname="(\w+)"[^>]*>/g)].map((m) => m[1]).sort();
+// The tab panel that holds an element with the given id or form-control name.
+function panelOf(html, needle) {
+  const at = html.indexOf(needle);
+  assert.ok(at > 0, needle);
+  const open = [...html.slice(0, at).matchAll(/<div role="tabpanel" id="panel-(\w+)"/g)].pop();
+  return open?.[1];
+}
+
+test("tab order: 2FA entries, General, Security, Appearance, QR scanner; the panels follow it", () => {
+  const t = tabs(now);
+  assert.deepEqual(t.map((x) => x.id), ["entries", "general", "security", "appearance", "scanner"]);
+  for (const x of t) assert.ok(x.id === x.panel && x.id === x.data, x.id);
+  assert.match(js, /const TABS = \["entries", "general", "security", "appearance", "scanner"\];/);
+  const panels = [...now.matchAll(/<div role="tabpanel" id="panel-(\w+)" aria-labelledby="tab-(\w+)"/g)];
+  assert.deepEqual(panels.map((m) => m[1]), t.map((x) => x.id));
+  for (const m of panels) assert.equal(m[1], m[2]);
+});
+
+test("every earlier tab is kept with its label; exactly one tab is new", () => {
+  const old = tabs(before), cur = tabs(now);
+  for (const o of old) assert.ok(cur.some((c) => c.id === o.id && c.key === o.key), `tab ${o.id} kept (${o.key})`);
+  assert.deepEqual(cur.filter((c) => !old.some((o) => o.id === c.id)).map((c) => c.id), ["security"]);
+  assert.ok(cur.find((c) => c.id === "entries"), "the 2FA entries tab stays");
+});
+
+test("no control or element is lost or duplicated", () => {
+  assert.deepEqual(names(now), names(before), "same form controls, same counts");
+  const cur = ids(now);
+  for (const id of ids(before)) assert.ok(cur.includes(id), `#${id} kept`);
+  const dup = cur.filter((id, i) => cur.indexOf(id) !== i);
+  assert.deepEqual(dup, [], "ids stay unique");
+  assert.deepEqual(cur.filter((id) => !ids(before).includes(id)).sort(), ["behaviorSettings", "lockStatus", "panel-security", "tab-security"]);
+});
+
+test("controls sit in their intended tab", () => {
+  const where = {
+    entries: ['id="accountForm"', 'id="accounts"', 'id="qrImport"'],
+    general: ['name="language"', 'name="sort"', 'id="importFile"', 'id="exportForm"', 'id="restoreSection"', 'id="previousBox"'],
+    security: ['name="autoLockMinutes"', 'name="idleLock"', 'name="idleLockMinutes"', 'id="lockSettingsLocked"', 'id="bioSetting"', 'id="bioForm"', 'id="changeForm"'],
+    appearance: ['name="theme"', 'name="fontSize"', 'name="rowHeight"', 'id="resetAppearance"'],
+    scanner: ['name="scanMethod"', 'name="scanCameraId"', 'name="scanCloseCapture"', 'name="scanVibrate"'],
+  };
+  for (const [panel, needles] of Object.entries(where)) for (const n of needles) assert.equal(panelOf(now, n), panel, n);
+});
+
+test("the Security tab label and section title exist in all 8 locales", () => {
+  for (const l of LOCALES) {
+    const m = JSON.parse(read(`../src/_locales/${l}/messages.json`));
+    for (const k of ["tabSecurity", "lockSectionTitle", "tabEntries", "tabGeneral", "tabAppearance", "tabScanner"]) assert.ok(m[k]?.message, `${l}/${k}`);
+    assert.doesNotMatch(m.tabSecurity.message, /neu|new/i, "no 'new' marker in the label");
+  }
+  assert.equal(JSON.parse(read("../src/_locales/de/messages.json")).tabSecurity.message, "Sicherheit");
+  assert.equal(JSON.parse(read("../src/_locales/en/messages.json")).tabSecurity.message, "Security");
+});
+
+test("lock settings keep their authorization: disabled with a note outside a password session", () => {
+  const sec = now.slice(now.indexOf('id="panel-security"'), now.indexOf('id="panel-appearance"'));
+  assert.ok(sec.indexOf('id="lockSettingsLocked"') < sec.indexOf('name="autoLockMinutes"'));
+  assert.match(js, /f\.autoLockMinutes\.disabled = f\.idleLock\.disabled = !securityEditable;/);
+  assert.match(js, /SECURITY_FIELDS = \["autoLockMinutes", "idleLock", "idleLockMinutes"\]/);
+});

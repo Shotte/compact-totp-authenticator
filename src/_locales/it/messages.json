@@ -833,6 +833,12 @@
   "tabGeneral": {
     "message": "Generale"
   },
+  "tabSecurity": {
+    "message": "Sicurezza"
+  },
+  "lockSectionTitle": {
+    "message": "Blocco e sblocco"
+  },
   "lockedHint": {
     "message": "La cassaforte è bloccata o non ancora configurata. Sbloccarla qui sopra con la password principale oppure impostarne una."
   },
