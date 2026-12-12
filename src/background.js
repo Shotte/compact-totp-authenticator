@@ -2,7 +2,7 @@
 // browser.storage.session to code; pages never read it (they would receive the key).
 import { createService } from "./lib/service.js";
 import { session } from "./platform/index.js";
-import { MAX_URI_LENGTH } from "./lib/otpauth.js";
+import { MAX_URI_LENGTH, MAX_MIGRATION_URI_LENGTH, isMigrationUri } from "./lib/otpauth.js";
 import { createScanSources } from "./lib/scan-source.js";
 import { RP_ID } from "./lib/codeview.js";
 
@@ -79,10 +79,10 @@ async function scanCapture() {
 const sources = createScanSources({ tabs: browser.tabs, store: browser.storage.session });
 const rememberSource = (page, tab) => sources.remember(page, tab);
 // Android: the popup picked and decoded an image itself (the overlay keeps the file, device test
-// 2026-12-01) and hands over only the otpauth link, under the same one-time 60 s rule; the options
+// 2026-12-01) and hands over only the otpauth (or otpauth-migration) link, under the same one-time 60 s rule; the options
 // page shows the masked preview and the explicit confirmation. Validated again there.
 async function scanHold(text) {
-  if (typeof text !== "string" || !text || text.length > MAX_URI_LENGTH) return { ok: false, error: "invalid", reason: "otpauth-format" };
+  if (typeof text !== "string" || !text || text.length > (isMigrationUri(text) ? MAX_MIGRATION_URI_LENGTH : MAX_URI_LENGTH)) return { ok: false, error: "invalid", reason: "otpauth-format" };
   const [tab] = await browser.tabs.query({ active: true, lastFocusedWindow: true });
   dropCapture();
   pendingCapture = { text };

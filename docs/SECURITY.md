@@ -1020,6 +1020,23 @@ Implementation: `planImport` in [`legacy.js`](../src/lib/legacy.js) and `importP
 - **After success** the page tells the user to delete the unencrypted file.
 - **Generated names.** Unnamed rows get an editable placeholder ("Ohne Namen 1", "Unnamed
   1", …) marked as a generated name in the preview; importing without editing it is allowed.
+- **Text formats (F1, 1.2, #105).** A text file whose first non-blank line is an `otpauth://` or
+  `otpauth-migration://` URI is parsed by `src/lib/import-formats.js` into the same rows: one URI
+  per line, each `otpauth://` line through `parseOtpauth` (limits of §15.1), each Google
+  Authenticator migration line through a hand-written, bounded protobuf decoder (migration URI ≤
+  4096 characters, at most 100 accounts, secret ≤ 128 bytes, name and issuer ≤ 512 bytes each,
+  varints ≤ 10 bytes, lengths checked, two message levels only, unknown fields skipped, malformed
+  input refused as one `invalid` row). Ordinary `otpauth://` URIs keep the 2048-character limit. HOTP, unknown OTP types, MD5 and unknown
+  digit counts are `invalid` rows with a reason; no parameter is guessed. Gate, binding, limits and
+  the post-import notice are unchanged. Assessment: [F0-IMPORT-FORMATS-1.2.md](F0-IMPORT-FORMATS-1.2.md).
+- **Scanned Google Authenticator export (1.2, #105).** A QR code that decodes to an
+  `otpauth-migration://` URI, from any existing scan route (live camera, screen region, photo,
+  image file, pasted link, or the Android popup's held link), opens this import preview instead of
+  the single-account preview. The page keeps the decoded text as a `Blob` in place of the `File`
+  reference, under the same lifetime as a scanned account (§15): it is dropped on apply, cancel,
+  the next preview, a lock (`showLocked`) and with the page. Gate, binding, hash check and the
+  fresh master password are unchanged. The popup's one-time held link (`scanHold`) accepts a
+  migration URI up to 4096 characters, an ordinary one up to 2048.
 - **Not in C5:** merging an encrypted `cta-export` into a non-empty vault (approved in
   principle, issue #17; restore stays "empty vault only", §13.4); importing the legacy
   colour settings.
