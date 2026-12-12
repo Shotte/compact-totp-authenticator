@@ -422,10 +422,16 @@ function showAppearance(s) {
     ? t("rowRaised", [String(px)]) : t("rowEffectiveNote", [String(px)]);
 }
 
+// A lock-setting save writes the storage.local display copy in the background after the vault
+// commit. Other settings are written only after it, or the two read-modify-writes can overwrite
+// each other (lost update, e.g. a language choice reverted; #112).
+// The reverse order holds too: a lock-setting save starts only after a pending page write.
+let securityWrite = null, plainWrite = null;
 async function saveSettings(next, where = "appearanceStatus") {
+  await securityWrite?.catch(() => {});
   settings = next;
   showAppearance(settings);
-  await browser.storage.local.set({ settings });
+  await (plainWrite = browser.storage.local.set({ settings }));
   say(t("saved"), "ok", where);
 }
 
@@ -445,7 +451,8 @@ async function saveSecurity(name, where) {
     say(t("idlePermissionDenied"), "error", where);
     return;
   }
-  try { await call("setSecuritySettings", next); }
+  await plainWrite?.catch(() => {}); // after the permission request, which needs the user's click
+  try { await (securityWrite = call("setSecuritySettings", next)); }
   catch (e) {
     fillSettingsForm(settings);
     say(e.code === "locked" ? t("lockSettingsNeedUnlock") : errorText(e), "error", where);
