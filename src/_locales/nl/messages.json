@@ -20,6 +20,9 @@
   "noAccounts": {
     "message": "Geen 2FA-items"
   },
+  "entriesLabel": {
+    "message": "2FA-items"
+  },
   "copyCode": {
     "message": "Code voor $NAME$ kopiëren",
     "placeholders": {

@@ -621,6 +621,37 @@ try {
         { start, second, enterCopies, third, spaceCopies, lastRow, scanBtn, lockBtn, settingsBtn, writes });
     }
 
+    // B8-6 (#46, R3.3): Up/Down move between rows, Home/End jump, no wrap-around, the focused row
+    // stays visible in the scrolled list, Enter still copies it, Tab still walks every row.
+    {
+      await open(pop, "popup/popup.html");
+      await waitFor(pop, `document.body.dataset.rendered === "100"`);
+      const keys = (...vals) => call("input.performActions", { context: pop, actions: [{ type: "key", id: "kb6",
+        actions: vals.flatMap((v) => [{ type: "keyDown", value: v }, { type: "keyUp", value: v }]) }] });
+      const TAB = "\uE004", ENTER = "\uE007", UP = "\uE013", DOWN = "\uE015", HOME = "\uE011", END = "\uE010";
+      const where = () => evalJson(pop, `async () => { const a = document.activeElement, rows = [...document.querySelectorAll("#list .row")];
+        const l = document.getElementById("list").getBoundingClientRect(), r = a.getBoundingClientRect();
+        return { row: rows.indexOf(a), visible: a.matches(":focus-visible"), inView: r.top >= l.top - 1 && r.bottom <= l.bottom + 1 }; }`);
+      await keys(TAB); const first = await where();
+      await keys(DOWN, DOWN); const down2 = await where();
+      await keys(UP); const up1 = await where();
+      await keys(END); const end = await where();
+      await keys(DOWN); const noWrapEnd = await where();
+      await keys(HOME); const home = await where();
+      await keys(UP); const noWrapHome = await where();
+      await keys(TAB); const tabNext = await where();
+      await evalJson(pop, `async () => { window.__writes = []; const orig = navigator.clipboard.writeText.bind(navigator.clipboard);
+        navigator.clipboard.writeText = (s) => { window.__writes.push(s); return orig(s); }; return true; }`);
+      await keys(DOWN, ENTER);
+      const copied = (await waitFor(pop, `document.querySelectorAll("#list .row")[2].dataset.copied === "ok"`, 2000)) &&
+        (await evalJson(pop, `async () => window.__writes.length === 1 && window.__writes[0] === document.querySelectorAll("#list .row")[2].querySelector(".code").textContent`));
+      const label = await evalJson(pop, `async () => document.getElementById("list").getAttribute("aria-label")`);
+      record("B8-6", "arrow keys (#46): Down/Up move one row, End/Home jump, no wrap-around, focused row visible and focus-visible, Tab still walks rows, Enter copies the arrow-focused row, list has an accessible name",
+        first.row === 0 && down2.row === 2 && up1.row === 1 && end.row === 99 && end.inView && noWrapEnd.row === 99 && home.row === 0 && home.inView &&
+        noWrapHome.row === 0 && tabNext.row === 1 && [down2, end, home].every((w) => w.visible) && copied && !!label,
+        { first, down2, up1, end, noWrapEnd, home, noWrapHome, tabNext, copied, label });
+    }
+
     // B8-5 (issue #3): the rows are rebuilt when the codes expire (every 30 s); the keyboard
     // focus must stay on the same entry, otherwise keyboard users lose their place.
     {

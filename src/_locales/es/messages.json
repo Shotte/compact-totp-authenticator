@@ -20,6 +20,9 @@
   "noAccounts": {
     "message": "Sin entradas 2FA"
   },
+  "entriesLabel": {
+    "message": "Entradas 2FA"
+  },
   "copyCode": {
     "message": "Copiar código de $NAME$",
     "placeholders": {

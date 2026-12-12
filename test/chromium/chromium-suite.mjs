@@ -112,7 +112,7 @@ async function click(page, selector) {
     await br.cdp("Input.dispatchMouseEvent", { type, x: r.x, y: r.y, button: "left", clickCount: 1 }, page.sessionId);
   }
 }
-const KEYS = { Tab: [9, "\t"], Enter: [13, "\r"] };
+const KEYS = { Tab: [9, "\t"], Enter: [13, "\r"], ArrowDown: [40, ""], ArrowUp: [38, ""], Home: [36, ""], End: [35, ""] };
 async function key(page, name, shift = false) {
   const [code, text] = KEYS[name];
   await br.cdp("Input.dispatchKeyEvent", { type: "keyDown", key: name, code: name, windowsVirtualKeyCode: code, text, unmodifiedText: text, modifiers: shift ? 8 : 0 }, page.sessionId);
@@ -308,6 +308,23 @@ try {
     const focusVisible = await pop.ev(`document.activeElement.matches(":focus-visible")`);
     record("B8-4", "keyboard only: first Tab lands on a row (list not a tab stop), Tab walks the rows, Enter copies the focused row, focus visible",
       first.inRow && first.index === 0 && !first.listIsStop && second === 1 && copied && focusVisible, { first, second, copied, focusVisible });
+  }
+
+  // B8-6 (#46): arrow keys move between rows, Home/End jump, no wrap-around
+  {
+    await openPopup();
+    await waitFor(pop, `document.body.dataset.rendered === "25"`);
+    const row = () => pop.ev(`[...document.querySelectorAll("#list .row")].indexOf(document.activeElement)`);
+    await key(pop, "Tab"); const first = await row();
+    await key(pop, "ArrowDown"); await key(pop, "ArrowDown"); const down2 = await row();
+    await key(pop, "ArrowUp"); const up1 = await row();
+    await key(pop, "End"); const end = await row();
+    await key(pop, "ArrowDown"); const noWrapEnd = await row();
+    await key(pop, "Home"); const home = await row();
+    await key(pop, "ArrowUp"); const noWrapHome = await row();
+    record("B8-6", "arrow keys (#46): Down/Up move one row, End/Home jump, no wrap-around",
+      first === 0 && down2 === 2 && up1 === 1 && end === 24 && noWrapEnd === 24 && home === 0 && noWrapHome === 0,
+      { first, down2, up1, end, noWrapEnd, home, noWrapHome });
   }
 
   // B7: themes in the real popup (explicit light/dark; auto follows the emulated color scheme)
