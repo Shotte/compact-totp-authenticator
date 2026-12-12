@@ -33,7 +33,13 @@ test("page: ordinary settings are saved only after a pending lock-setting save h
   const save = js.slice(js.indexOf("async function saveSettings("), js.indexOf("\n}\n", js.indexOf("async function saveSettings(")));
   assert.ok(save.indexOf("await securityWrite") >= 0 && save.indexOf("await securityWrite") < save.indexOf("storage.local.set"));
   assert.match(js, /await \(securityWrite = call\("setSecuritySettings", next\)\)/);
-  // The idle permission request stays the first await of the change handler (user activation).
+  assert.match(save, /await \(plainWrite = browser\.storage\.local\.set\(\{ settings \}\)\)/);
+  // A lock-setting save waits for a pending page write, but only after the idle permission
+  // request, which must stay the first await of the change handler (user activation).
   const sec = js.slice(js.indexOf("async function saveSecurity("));
-  assert.ok(sec.indexOf("permissions.request(IDLE)") < sec.indexOf("securityWrite"));
+  assert.ok(sec.indexOf("permissions.request(IDLE)") < sec.indexOf("await plainWrite"));
+  assert.ok(sec.indexOf("await plainWrite") < sec.indexOf("securityWrite = call"));
+  // Waiting never rethrows: a failed earlier save cannot block or break the next one.
+  assert.match(js, /await securityWrite\?\.catch\(\(\) => \{\}\)/);
+  assert.match(js, /await plainWrite\?\.catch\(\(\) => \{\}\)/);
 });
