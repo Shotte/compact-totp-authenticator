@@ -122,6 +122,12 @@ jobs:
       - name: Settings reflow at large text (G-13)
         if: always() && matrix.firefox == 'release'
         run: node test/browser/options-scale.mjs
+      # #100: the font-size setting scales the Android popup rows (12/16/20 px, 100 % and 200 %
+      # text, 412 and 320 CSS px; touch targets >= 48 px; desktop unchanged). Needs the privileged
+      # chrome scope for text-only zoom, so release builds only (about 1 min).
+      - name: Popup font scale (Android layout, #100)
+        if: always() && matrix.firefox == 'release'
+        run: node test/browser/popup-font-scale.mjs
       # C6.2 / 1.1: upgrade from the released 1.0.0 source (tag v1.0.0) to the current src/
       # through the AddonManager update path. Needs a Firefox that honours
       # xpinstall.signatures.required=false (ESR); not a signed-update test.

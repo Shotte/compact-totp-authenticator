@@ -123,3 +123,21 @@ test("row heights: auto scales; fixed heights never clip text", () => {
     for (const r of ROW_HEIGHTS) assert.ok(rowHeightPx(f, r) >= Math.ceil(f * 1.25) + 2, `${f}px/${r}`);
   }
 });
+
+test("#100: the font-size setting scales the Android popup rows (font scale, touch target, default kept)", async () => {
+  const { readFileSync } = await import("node:fs");
+  globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {} });
+  const { applyAppearance } = await import("../src/lib/ui.js");
+  for (const [fontSize, scale] of [[12, "0.75"], [16, "1"], [20, "1.25"]]) {
+    const props = {};
+    applyAppearance({ ...DEFAULT_SETTINGS, fontSize }, { style: { setProperty: (k, v) => { props[k] = v; } }, dataset: {} });
+    assert.equal(props["--font-scale"], scale, `font ${fontSize}`);
+    assert.equal(props["--font-size"], `${fontSize}px`, "desktop font unchanged");
+  }
+  const css = readFileSync(new URL("../src/popup/mobile.css", import.meta.url), "utf8");
+  const rule = (sel) => new RegExp(`:root\\[data-platform="android"\\] ${sel.replace(".", "\\.")} \\{([^}]*)\\}`).exec(css)?.[1] ?? "";
+  assert.match(rule(".rows"), /font-size: calc\(1\.05rem \* var\(--font-scale, 1\)\)/, "names: 1.05 rem at the default, scaled");
+  assert.match(rule(".row"), /min-height: max\(48px, calc\(64px \* var\(--font-scale, 1\)\)\)/, "row: 64 px at the default, never below 48 px");
+  assert.match(rule(".code"), /calc\(1\.6rem \* min\(var\(--font-scale, 1\), 1\)\)/, "code: 1.6 rem at the default; shrinks, never grows past it");
+  assert.match(rule(".code"), /calc\(\(100vw - 72px\) \/ 5\.5\)/, "code keeps the narrow-screen cap");
+});

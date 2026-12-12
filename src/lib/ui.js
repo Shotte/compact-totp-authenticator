@@ -75,6 +75,9 @@ export function applyAppearance(settings, root = document.documentElement) {
   root.style.setProperty("--font-size", `${settings.fontSize}px`);
   root.style.setProperty("--line-height", `${lineHeightPx(settings.fontSize)}px`);
   root.style.setProperty("--row-height", `${rowHeightPx(settings.fontSize, settings.rowHeight)}px`);
+  // Android rows (popup/mobile.css) are sized in rem so they follow the system text size; this
+  // factor makes the font-size setting scale them too (16 px = 1 = the 1.1.0 layout, #100).
+  root.style.setProperty("--font-scale", String(settings.fontSize / 16));
   root.style.colorScheme = tokens.scheme;
   root.dataset.theme = tokens.mode;
   return tokens;
