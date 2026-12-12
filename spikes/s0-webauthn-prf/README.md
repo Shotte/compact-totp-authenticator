@@ -35,3 +35,14 @@ an RP ID covered by `host_permissions` (bug 1956484).
 **Local check** (desktop Firefox 161, temporary install, no prompt), 2026-12-03:
 - the environment reports `extension:prf: true` and a platform authenticator;
 - both scope tests give `SecurityError`.
+
+## S1 extension (2026-12-10)
+
+The same spike now also covers phase S1, the desktop and Chromium PRF matrix:
+- `--target chromium` builds a Chrome/Edge manifest;
+- `--optional-host` requests the RP domain at run time;
+- step 2b revokes the permission;
+- steps 4b/5b enrol with the extension's own origin (Chromium only).
+
+Evidence: `docs/evidence/s1-prf/S1-SMOKE.md`. Owner procedure (German):
+`docs/acceptance/S1-BIOMETRIE-MATRIX.md`.

@@ -159,6 +159,83 @@
   "idlePermissionDenied": {
     "message": "Permission not granted; the idle lock stays off."
   },
+  "lockSettingsNeedUnlock": {
+    "message": "Unlock with your master password to change the lock settings. Nothing was changed."
+  },
+  "lockSettingsLocked": {
+    "message": "The lock settings can only be changed after unlocking with the master password."
+  },
+  "bioUnlockButton": {
+    "message": "Unlock with biometrics"
+  },
+  "bioViewOnly": {
+    "message": "Codes only · as of $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "bioUnlockTitle": {
+    "message": "Biometric unlock"
+  },
+  "bioUnlocking": {
+    "message": "Confirm with your fingerprint or device lock…"
+  },
+  "bioCancelled": {
+    "message": "Cancelled. Nothing was changed."
+  },
+  "bioUnavailable": {
+    "message": "Biometric unlock is unavailable. Unlock with your password."
+  },
+  "bioRetry": {
+    "message": "Try again"
+  },
+  "bioUsePassword": {
+    "message": "Unlock with password"
+  },
+  "bioDone": {
+    "message": "Unlocked for viewing codes. Open CTA from the toolbar icon."
+  },
+  "bioSetting": {
+    "message": "Open with fingerprint or device lock (view codes only)"
+  },
+  "bioSettingNote": {
+    "message": "Managing entries, settings and exports still needs the master password. If the passkey syncs to your other devices, the code view can be opened there too."
+  },
+  "bioConfirm": {
+    "message": "Confirm"
+  },
+  "bioWorking": {
+    "message": "Checking the master password…"
+  },
+  "bioWrongPassword": {
+    "message": "The master password is wrong. Nothing was changed."
+  },
+  "bioEnabledDone": {
+    "message": "Biometric unlock is set up."
+  },
+  "bioDisabledDone": {
+    "message": "Biometric unlock is turned off."
+  },
+  "bioPermissionDenied": {
+    "message": "Permission not granted; biometric unlock stays off."
+  },
+  "bioPermissionRevoked": {
+    "message": "The permission for biometric unlock was removed, so it is off. Unlocking with your password works as before. Tick the box to set it up again."
+  },
+  "bioPermNoteTitle": {
+    "message": "About device unlock"
+  },
+  "bioPermNote": {
+    "message": "Firefox will now ask for a permission for compact-totp-auth.github.io. This address only identifies your passkey. CTA never connects to this website and sends no account data to it."
+  },
+  "bioNeedsSetup": {
+    "message": "Biometric unlock needs to be set up again. Unlocking with your password works as before."
+  },
+  "bioNoPrf": {
+    "message": "This passkey does not support the required extension (PRF); biometric unlock stays off."
+  },
   "importTitle": {
     "message": "Import: add entries (original extension totp.json or CTA unencrypted export)"
   },
@@ -205,6 +282,9 @@
   },
   "errLocked": {
     "message": "Locked. Please unlock."
+  },
+  "errPasswordRequired": {
+    "message": "This needs the master password. Unlock with your password."
   },
   "errConflict": {
     "message": "The data changed in the meantime; the list was reloaded. Please try again."
@@ -1162,6 +1242,15 @@
   },
   "reason_duplicate": {
     "message": "this account is already stored (same key, algorithm, digits and period); no new entry was added"
+  },
+  "reason_settings": {
+    "message": "invalid lock settings"
+  },
+  "reason_bio_failed": {
+    "message": "biometric data not accepted"
+  },
+  "reason_bio_data": {
+    "message": "incomplete biometric data"
   },
   "qrDuplicate": {
     "message": "This account is already stored as “$NAME$” (same key and settings). No second entry will be added; the stored account stays unchanged.",

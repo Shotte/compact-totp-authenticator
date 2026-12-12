@@ -13,6 +13,8 @@
 <body>
   <section id="locked" hidden>
     <p class="title" data-i18n="lockedTitle"></p>
+    <!-- 1.2: shown only after biometric enrolment, on validated platforms (G-S3-6). -->
+    <button id="bioBtn" type="button" data-i18n="bioUnlockButton" hidden></button>
     <form id="unlockForm" autocomplete="off" hidden>
       <label class="sr-only" for="password" data-i18n="passwordLabel"></label>
       <input id="password" type="password" required maxlength="1024" autocomplete="current-password"
@@ -27,6 +29,7 @@
     <ul id="list" class="rows" tabindex="-1"></ul>
     <footer>
       <span id="ticker" data-i18n-attr="title:secondsLeft"></span>
+      <span id="viewOnly" hidden></span>
       <button id="scan" class="icon-btn" type="button" data-i18n-attr="title:scanQr;aria-label:scanQr">
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5V2h3M11 2h3v3M14 11v3h-3M5 14H2v-3" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="5.5" y="5.5" width="5" height="5" fill="currentColor"/></svg>
       </button>
