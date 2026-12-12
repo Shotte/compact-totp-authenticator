@@ -8,6 +8,37 @@ Prüft die Oberfläche aus `docs/S3-UI-PROPOSAL-1.2.md` am echten Gerät: S3 Tei
   vorliegen.
 - **Nur Testdaten.** Niemals den echten Tresor oder das echte Firefox-Profil verwenden.
 
+## Gezielter Lauf mit Test-Build 1.1.0.7
+
+Paket: `feae06850b60468da691-1.1.0.7.xpi`, SHA-256
+`119545a9f62c3d2f110ff821b72d0510ae1108215e4064f03dba1e45093bf6e8`. Die Prüfung des signierten
+Pakets ist bestanden (`docs/evidence/1.2-s3/ANDROID-TEST-1.1.0.7.md`).
+
+**Sauberer Start (wichtig für die Berechtigungs-Tests):**
+1. In Firefox Beta: Add-ons → „Compact TOTP Authenticator (Android-Test)“ 1.1.0.6 →
+   **Entfernen**. Das löscht den Test-Tresor und die Berechtigung. Die echte CTA 1.1.0 nicht
+   anfassen.
+2. In Samsung Pass bzw. der Passkey-Verwaltung den Passkey für `compact-totp-auth.github.io`
+   löschen.
+3. 1.1.0.7 per USB nach `Download/` kopieren und installieren (Menü → Add-ons → Zahnrad →
+   „Add-on aus Datei installieren“). Die Add-on-Liste zeigt 1.1.0.7.
+4. Abschnitt A durchführen (Testpasswort, drei Testkonten, 10 Minuten, Leerlauf-Sperre an).
+
+**Reihenfolge, Schwerpunkte zuerst:**
+
+| Block | Punkte | Befund |
+|---|---|---|
+| 1 | C-1 (Hinweis vor der Abfrage), C-3 (Berechtigung ablehnen), C-3b, **C-3c** (Berechtigung danach wieder aus), **C-3d** (Fingerabdruck abbrechen → Berechtigung wieder aus), C-4 | UX-S3-01, Fehlerfälle beim Einrichten |
+| 2 | **D-1** (Abfrage startet beim Öffnen, kein Passwort sichtbar), **D-2** (nur gesperrt, keine Abfrage von selbst), D-3, D-4 | UX-S3-02 |
+| 3 | **D-6, D-6b, D-6c** (Abbruch, Knöpfe getrennt, Einhand-Bedienung, keine Wiederholung von selbst), D-7, D-7b | UX-S3-02 |
+| 4 | D-8, **D-9, D-9b** (Neustart: keine Abfrage von selbst, dann einmal beim Öffnen) | Sitzung |
+| 5 | **D-10a** (Sperr-Einstellungen ausgegraut, Hinweis, Sortierung und Sprache änderbar), D-10, D-11 | D-10a |
+| 6 | E (Berechtigung entziehen, Ausschalten), H (Konten und Einstellungen erhalten) | Berechtigung, Sitzung |
+| 7 | F (maximale Schriftgröße) für die Entsperrseite, G (Aufräumen) | Layout |
+| optional | D-12 (Firefox Release) | Machbarkeit |
+
+Bereits mit 1.1.0.6 bestanden und nur im Durchlauf mitzuprüfen: C-3b, D-5, D-7, D-10.
+
 ## A. Vorbereitung
 
 1. **Signierter Android-Test-Build** aus dem Branch: eigene Test-ID, Name

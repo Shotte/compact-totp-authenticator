@@ -1,10 +1,10 @@
-# S3 biometric Android test build 1.1.0.7: candidate (unsigned)
+# S3 biometric Android test build 1.1.0.7: provenance and verification
 
 This is an isolated device-test build for the S3 biometric code view (#61, PR #110). It contains
 fixes for UX-S3-01 (the permission note, and removing the permission after a failed enrolment),
 UX-S3-02 (biometric-first unlock on Android) and D-10a (lock settings disabled outside a password
 session). It is not a release candidate and is never
-distributed publicly. **Signing is not authorized yet.**
+distributed publicly.
 
 | Item | Value |
 |---|---|
@@ -16,4 +16,31 @@ distributed publicly. **Signing is not authorized yet.**
 | Manifest | Version `1.1.0.7`, test ID, no `update_url`. Permissions `storage`, `alarms`, `activeTab`; optional `idle`; the only optional host permission is `https://compact-totp-auth.github.io/*`. No `host_permissions`, no content scripts |
 | Changes since 1.1.0.6 (same 54-file set) | `_locales/*/messages.json` (2 new keys), `lib/biometric.js`, `manifest.json` (version), `options/options.html`, `options/options.js`, `popup/popup.js`, `unlock/unlock.{css,html,js}` |
 | Tests | `npm test` 392/392, lint 0/0/0 (local); CI run 48975665048 on `1c4fb04`: 13/13 jobs green |
-| Signing | Pending separate owner authorization |
+| Signing | AMO unlisted. The owner ran it on 2026-12-12 after explicit authorization; `web-ext` exit 0 |
+| Signed XPI | `dist/android-test-signed/feae06850b60468da691-1.1.0.7.xpi` in `_cta-android-test-1c4fb04`, 324162 bytes |
+| Signed XPI SHA-256 | `119545a9f62c3d2f110ff821b72d0510ae1108215e4064f03dba1e45093bf6e8` (matches the owner's value) |
+
+## Verification of the signed XPI (2026-12-12)
+
+Compared against the independent build in `_cta-android-test-1c4fb04-b`, not the directory that
+was uploaded.
+
+| Gate | Result |
+|---|---|
+| SHA-256 equals the owner-reported hash | PASS |
+| All 54 reference files present and byte-identical (manifest compared as parsed JSON) | PASS |
+| No extra files besides the AMO signature files in `META-INF/` | PASS |
+| Signature files present (`mozilla.rsa`, `mozilla.sf`, `manifest.mf`, `cose.sig`, `cose.manifest`) | PASS |
+| `META-INF/manifest.mf` lists every file with a matching SHA-256 digest | PASS |
+| `mozilla.sf` digest of `manifest.mf` matches (`Xn3mI5A2…l2D4=`) | PASS |
+| PKCS#7 signature over `mozilla.sf` valid (`openssl smime -verify -noverify`) | PASS |
+| Signer certificate: `CN={51e386f1-3428-4a4a-9485-4ce1605e9c78}`, OU=Production, issued by `signingca1.addons.mozilla.org`, chained to `root-ca-production-amo` | PASS |
+| Version `1.1.0.7`, test ID, test name | PASS |
+| No `update_url` | PASS |
+| Permissions `storage`, `alarms`, `activeTab`; optional `idle`; the only optional host permission is `https://compact-totp-auth.github.io/*`; no `host_permissions`, no content scripts | PASS |
+
+**Limit:** the chain was not validated against Firefox's built-in AMO root (`-noverify`). Firefox
+checks it at installation, and the device acceptance covers that step.
+
+**Result:** the signed XPI is the validated candidate plus Mozilla's signature files. It is
+approved for installation on the test device.
