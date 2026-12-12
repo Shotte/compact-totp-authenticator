@@ -129,3 +129,46 @@ test("settings: backupReminder defaults to on and accepts only booleans", () => 
   assert.equal(validateSettings({ backupReminder: false }).backupReminder, false);
   for (const v of ["false", 0, null, {}]) assert.equal(validateSettings({ backupReminder: v }).backupReminder, true);
 });
+
+test("after a confirmed backup: unchanged stays quiet, a later change is due only from day 30", async () => {
+  const env = await vault(2);
+  const { backup } = ok(await encrypted(env));
+  assert.ok(await recordBackup(env.local, backup));
+  const info = await env.info();
+  const due = (revision, now) => backupReminderDue({ enabled: true, info, revision, count: 3, now });
+  assert.equal(due(backup.revision, backup.exportedAt + 365 * DAY), false, "no change since the backup: never due");
+  const [extra] = syntheticAccounts(3).slice(2);
+  const { revision } = ok(await env.call("addAccount", { revision: env.revision, account: extra }));
+  assert.equal(due(revision, backup.exportedAt + BACKUP_REMINDER_MS - 1), false, "changed, but younger than 30 days");
+  assert.equal(due(revision, backup.exportedAt + BACKUP_REMINDER_MS), true, "changed and 30 days old");
+});
+
+// Page wiring (options.js): the confirmation line belongs to exactly one export. Static checks,
+// because the page needs a browser; the browser behaviour is in the acceptance list (A-5c to A-5e).
+test("page: a new export attempt and a lock drop the confirmation; only a held mark is recorded", async () => {
+  const { readFileSync } = await import("node:fs");
+  const src = readFileSync(new URL("../src/options/options.js", import.meta.url), "utf8");
+  const body = (name) => { const i = src.indexOf(`function ${name}(`); assert.ok(i >= 0, name); return src.slice(i, src.indexOf("\n}\n", i)); };
+  const exp = body("submitExport");
+  assert.ok(exp.indexOf("dropBackupConfirm()") >= 0 && exp.indexOf("dropBackupConfirm()") < exp.indexOf('call("exportVault"'),
+    "the old line is gone before the next export runs, so a failed or plain export cannot leave it");
+  assert.match(body("showLocked"), /dropBackupConfirm\(\)/, "a lock drops the line");
+  const conf = body("confirmBackup");
+  assert.ok(conf.indexOf("if (!mark) return") >= 0 && conf.indexOf("if (!mark) return") < conf.indexOf("recordBackup("), "no mark, no record");
+  assert.match(conf, /t\("backupRecorded"\)/);
+  assert.equal(src.split("recordBackup(").length - 1, 1, "the page records a backup in confirmBackup only");
+});
+
+test("locales: the approved confirmation wording in all eight languages", async () => {
+  const { readFileSync } = await import("node:fs");
+  const msg = (l) => JSON.parse(readFileSync(new URL(`../src/_locales/${l}/messages.json`, import.meta.url), "utf8"));
+  const de = msg("de"), en = msg("en");
+  assert.equal(de.backupConfirmQuestion.message, "Hast du die Sicherungsdatei an einem sicheren Ort gespeichert?");
+  assert.equal(de.backupConfirmButton.message, "Ja, gespeichert");
+  assert.equal(de.backupRecorded.message, "Sicherung vermerkt");
+  assert.equal(en.backupConfirmButton.message, "Yes, saved");
+  for (const l of ["de", "en", "fr", "es", "pt_BR", "nl", "pl", "it"]) {
+    const m = msg(l);
+    for (const k of ["backupConfirmQuestion", "backupConfirmButton", "backupRecorded"]) assert.ok(m[k]?.message?.trim(), `${l} ${k}`);
+  }
+});

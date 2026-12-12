@@ -113,7 +113,7 @@
             <div id="captureStage"><div id="captureView"><img id="captureImage" draggable="false" alt="" data-i18n-attr="alt:scanCaptureAlt"><div id="captureSelection" hidden></div></div><button type="button" id="captureReset" data-i18n="scanCaptureReset" hidden></button></div>
           </div>
           <label class="qr-uri" id="qrUriLabel"><span data-i18n="qrPasteLabel"></span>
-            <input id="qrUri" type="text" inputmode="url" autocomplete="off" spellcheck="false" maxlength="2048" placeholder="otpauth://totp/…"></label>
+            <input id="qrUri" type="text" inputmode="url" autocomplete="off" spellcheck="false" maxlength="4096" placeholder="otpauth://totp/…"></label>
           <div class="actions"><button type="button" id="qrRead" data-i18n="qrRead"></button></div>
           <p id="qrStatus" class="status" role="status"></p>
           <div class="actions" id="scanBackRow" hidden><button type="button" id="scanBackToPage" data-i18n="scanBackToPage"></button></div>
@@ -282,11 +282,25 @@
             <option value="revalpha" data-i18n="sortRevalpha"></option>
           </select></label>
         <p class="note" data-i18n="sortNote"></p>
+        <p id="lockSettingsLocked" class="note" data-i18n="lockSettingsLocked"></p>
         <label><span data-i18n="autoLock"></span><input form="settingsForm" name="autoLockMinutes" type="number" min="1" max="240"></label>
         <label class="check"><input form="settingsForm" name="idleLock" type="checkbox"><span data-i18n="idleLock"></span></label>
         <label><span data-i18n="idleLockMinutes"></span><input form="settingsForm" name="idleLockMinutes" type="number" min="1" max="60"></label>
         <p class="note" data-i18n="idleLockNote"></p>
         <p id="behaviorStatus" class="status" role="status"></p>
+        <!-- 1.2: biometric code view. Only in a password session on validated platforms (G-S3-6). -->
+        <div id="bioSetting" data-status="bioStatus" hidden>
+          <label class="check"><input id="bioEnabled" type="checkbox"><span data-i18n="bioSetting"></span></label>
+          <p class="note" data-i18n="bioSettingNote"></p>
+          <form id="bioForm" class="auth" autocomplete="off" hidden>
+            <p id="bioPermNote" class="note" hidden><strong data-i18n="bioPermNoteTitle"></strong><br><span data-i18n="bioPermNote"></span></p>
+            <label><span data-i18n="currentPassword"></span>
+              <input name="masterPassword" type="password" required maxlength="1024" autocomplete="current-password"></label>
+            <div class="actions"><button type="submit" class="primary" data-i18n="bioConfirm"></button>
+              <button id="bioCancel" type="button" data-i18n="cancel"></button></div>
+          </form>
+          <p id="bioStatus" class="status" role="status"></p>
+        </div>
       </section>
 
       <p class="note locked-only" data-i18n="lockedHint" hidden></p>
@@ -313,9 +327,9 @@
 
       <div class="needs-vault" hidden>
         <section>
-          <h2 data-i18n="importTitle"></h2>
+          <h2 id="importTitle" data-i18n="importTitle" tabindex="-1"></h2>
           <p class="note" data-i18n="importPreviewNote"></p>
-          <input id="importFile" type="file" accept=".json,application/json">
+          <input id="importFile" type="file" accept=".json,.txt,application/json,text/plain">
           <p id="importSummary"></p>
           <table id="preview" hidden>
             <thead><tr><th data-i18n="colName"></th><th data-i18n="colSite"></th><th data-i18n="colStatus"></th></tr></thead>

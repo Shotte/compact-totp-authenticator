@@ -79,7 +79,8 @@ export function updateAccount(list, id, patch) {
   const old = list[i];
   const secret = patch.secret ? normalizeSecret(patch.secret) : old.secret;
   const next = [...list];
-  next[i] = { id, ...normalizeMeta(patch, old), secret };
+  // 1.2: the favorite flag (S2 §2) is kept; only setFavorite changes it.
+  next[i] = { id, ...normalizeMeta(patch, old), secret, ...(old.favorite === true ? { favorite: true } : {}) };
   return next;
 }
 
@@ -125,6 +126,15 @@ export function sortForView(items, order) {
   if (order === "alpha") return [...items].sort((a, b) => collator.compare(a.name, b.name));
   if (order === "revalpha") return [...items].sort((a, b) => collator.compare(b.name, a.name));
   return [...items];
+}
+
+// Popup search (A-U1): case- and diacritic-insensitive substring match on the stored name, which
+// holds issuer and account. Letters without a Unicode decomposition (Polish ł and others) are mapped.
+const FOLD = { ł: "l", đ: "d", ø: "o", ß: "ss", æ: "ae", œ: "oe" };
+const fold = (s) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[łđøßæœ]/g, (c) => FOLD[c]);
+export function matchesQuery(name, query) {
+  const q = fold(query.trim());
+  return !q || fold(name).includes(q);
 }
 
 // Matches "example.com", "https://example.com/x" etc. against the tab's hostname,

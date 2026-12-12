@@ -20,6 +20,23 @@
   "noAccounts": {
     "message": "Aucune entrée 2FA"
   },
+  "entriesLabel": {
+    "message": "Entrées 2FA"
+  },
+  "searchAccounts": {
+    "message": "Rechercher des entrées"
+  },
+  "noMatches": {
+    "message": "Aucune entrée correspondante"
+  },
+  "searchCount": {
+    "message": "Entrées correspondantes : $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
   "copyCode": {
     "message": "Copier le code de $NAME$",
     "placeholders": {
@@ -159,11 +176,88 @@
   "idlePermissionDenied": {
     "message": "Autorisation non accordée ; le verrouillage en cas d'inactivité reste désactivé."
   },
+  "lockSettingsNeedUnlock": {
+    "message": "Déverrouillez avec votre mot de passe principal pour modifier les réglages de verrouillage. Rien n'a été modifié."
+  },
+  "lockSettingsLocked": {
+    "message": "Les réglages de verrouillage ne peuvent être modifiés qu'après un déverrouillage avec le mot de passe principal."
+  },
+  "bioUnlockButton": {
+    "message": "Déverrouiller par biométrie"
+  },
+  "bioViewOnly": {
+    "message": "Codes uniquement · état du $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "bioUnlockTitle": {
+    "message": "Déverrouillage biométrique"
+  },
+  "bioUnlocking": {
+    "message": "Confirmez avec votre empreinte digitale ou le verrouillage de l'appareil…"
+  },
+  "bioCancelled": {
+    "message": "Annulé. Rien n'a été modifié."
+  },
+  "bioUnavailable": {
+    "message": "Le déverrouillage biométrique n'est pas disponible. Déverrouillez avec votre mot de passe."
+  },
+  "bioRetry": {
+    "message": "Réessayer"
+  },
+  "bioUsePassword": {
+    "message": "Déverrouiller avec le mot de passe"
+  },
+  "bioDone": {
+    "message": "Déverrouillé pour consulter les codes. Ouvrez CTA depuis l'icône de la barre d'outils."
+  },
+  "bioSetting": {
+    "message": "Ouvrir avec l'empreinte digitale ou le verrouillage de l'appareil (consultation des codes uniquement)"
+  },
+  "bioSettingNote": {
+    "message": "La gestion des entrées, des réglages et des exportations nécessite toujours le mot de passe principal. Si la clé d'accès est synchronisée avec vos autres appareils, l'affichage des codes peut aussi y être ouvert."
+  },
+  "bioConfirm": {
+    "message": "Confirmer"
+  },
+  "bioWorking": {
+    "message": "Vérification du mot de passe principal…"
+  },
+  "bioWrongPassword": {
+    "message": "Le mot de passe principal est incorrect. Rien n'a été modifié."
+  },
+  "bioEnabledDone": {
+    "message": "Le déverrouillage biométrique est configuré."
+  },
+  "bioDisabledDone": {
+    "message": "Le déverrouillage biométrique est désactivé."
+  },
+  "bioPermissionDenied": {
+    "message": "Autorisation refusée ; le déverrouillage biométrique reste désactivé."
+  },
+  "bioPermissionRevoked": {
+    "message": "L'autorisation du déverrouillage biométrique a été retirée ; il est donc désactivé. Le déverrouillage par mot de passe fonctionne comme avant. Cochez la case pour le configurer à nouveau."
+  },
+  "bioPermNoteTitle": {
+    "message": "À propos du déverrouillage par l'appareil"
+  },
+  "bioPermNote": {
+    "message": "Firefox va demander une autorisation pour compact-totp-auth.github.io. Cette adresse sert uniquement à identifier votre clé d'accès. CTA ne se connecte jamais à ce site et ne lui transmet aucune donnée de compte."
+  },
+  "bioNeedsSetup": {
+    "message": "Le déverrouillage biométrique doit être configuré à nouveau. Le déverrouillage par mot de passe fonctionne comme avant."
+  },
+  "bioNoPrf": {
+    "message": "Cette clé d'accès ne prend pas en charge l'extension requise (PRF) ; le déverrouillage biométrique reste désactivé."
+  },
   "importTitle": {
-    "message": "Importer : ajouter des entrées (totp.json de l'extension d'origine ou export CTA non chiffré)"
+    "message": "Importer : ajouter des entrées depuis un fichier"
   },
   "importPreviewNote": {
-    "message": "Choisissez un fichier pour voir un aperçu. Rien n'est enregistré avant votre confirmation avec votre mot de passe principal. Les entrées 2FA existantes ne sont jamais modifiées ; les doublons sont ignorés ; les entrées portant le même nom sont conservées."
+    "message": "Formats pris en charge : totp.json de l'extension d'origine, l'export CTA non chiffré et les fichiers texte contenant des liens otpauth:// ou des exports Google Authenticator (otpauth-migration://), un par ligne. Choisissez un fichier pour voir un aperçu. Rien n'est enregistré avant votre confirmation avec votre mot de passe principal. Les entrées 2FA existantes ne sont jamais modifiées ; les doublons sont ignorés ; les entrées portant le même nom sont conservées."
   },
   "importApply": {
     "message": "Importer"
@@ -205,6 +299,9 @@
   },
   "errLocked": {
     "message": "Verrouillé. Veuillez déverrouiller."
+  },
+  "errPasswordRequired": {
+    "message": "Cette action nécessite le mot de passe principal. Déverrouillez avec votre mot de passe."
   },
   "errConflict": {
     "message": "Les données ont changé entre-temps ; la liste a été rechargée. Veuillez réessayer."
@@ -571,6 +668,20 @@
   },
   "importCancelled": {
     "message": "Importation annulée. Rien n'a été enregistré."
+  },
+  "importScanned": {
+    "message": "Export Google Authenticator scanné. Vérifiez les comptes ci-dessous et confirmez avec votre mot de passe principal."
+  },
+  "importScannedBatch": {
+    "message": "Export Google Authenticator scanné (code QR $PART$ sur $TOTAL$). Vérifiez les comptes ci-dessous, confirmez avec votre mot de passe principal, puis scannez le code QR suivant.",
+    "placeholders": {
+      "part": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
   },
   "reason_import_name": {
     "message": "chaque entrée sans nom doit recevoir un nom"
@@ -1163,6 +1274,15 @@
   "reason_duplicate": {
     "message": "ce compte est déjà enregistré (même clé, algorithme, chiffres et période) ; aucune nouvelle entrée n'a été ajoutée"
   },
+  "reason_settings": {
+    "message": "réglages de verrouillage non valides"
+  },
+  "reason_bio_failed": {
+    "message": "données biométriques non acceptées"
+  },
+  "reason_bio_data": {
+    "message": "données biométriques incomplètes"
+  },
   "qrDuplicate": {
     "message": "Ce compte est déjà enregistré sous « $NAME$ » (même clé et mêmes paramètres). Aucune deuxième entrée ne sera ajoutée ; le compte enregistré reste inchangé.",
     "placeholders": {
@@ -1219,9 +1339,12 @@
     "message": "Me rappeler quand une sauvegarde chiffrée est due (aucune sauvegarde, ou plus de 30 jours avec des modifications depuis)"
   },
   "backupConfirmQuestion": {
-    "message": "Avez-vous enregistré le fichier de sauvegarde ?"
+    "message": "Avez-vous enregistré le fichier de sauvegarde dans un endroit sûr ?"
   },
   "backupConfirmButton": {
-    "message": "Enregistré"
+    "message": "Oui, enregistré"
+  },
+  "backupRecorded": {
+    "message": "Sauvegarde notée"
   }
 }

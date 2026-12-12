@@ -150,7 +150,7 @@ Session record in `storage.session`:
 ## 6. Vault format (version 1)
 
 `storage.local` keys: `vault` (current), `vault_backup` (previous revision, see §7),
-`settings` (plaintext, no secrets), `backupInfo` (backup reminder metadata, §16.1).
+`settings` (plaintext, no secrets), `backupInfo` (backup reminder metadata, §17).
 
 ```json
 {
@@ -674,7 +674,7 @@ Implemented in [`src/lib/export.js`](../src/lib/export.js) (formats) and
    and an `<a download>` element (no `downloads` permission), removes the element and
    revokes the URL right after the click. Password fields are cleared after every
    attempt. The export writes nothing to storage; the backup reminder metadata is written
-   only when the user confirms the save of an encrypted export (§16.1).
+   only when the user confirms the save of an encrypted export (§17).
 
 Export password: separate from the master password by default (approved decision). The
 option "use my master password" is explicit and not recommended in the UI.
@@ -1021,6 +1021,23 @@ Implementation: `planImport` in [`legacy.js`](../src/lib/legacy.js) and `importP
 - **After success** the page tells the user to delete the unencrypted file.
 - **Generated names.** Unnamed rows get an editable placeholder ("Ohne Namen 1", "Unnamed
   1", …) marked as a generated name in the preview; importing without editing it is allowed.
+- **Text formats (F1, 1.2, #105).** A text file whose first non-blank line is an `otpauth://` or
+  `otpauth-migration://` URI is parsed by `src/lib/import-formats.js` into the same rows: one URI
+  per line, each `otpauth://` line through `parseOtpauth` (limits of §15.1), each Google
+  Authenticator migration line through a hand-written, bounded protobuf decoder (migration URI ≤
+  4096 characters, at most 100 accounts, secret ≤ 128 bytes, name and issuer ≤ 512 bytes each,
+  varints ≤ 10 bytes, lengths checked, two message levels only, unknown fields skipped, malformed
+  input refused as one `invalid` row). Ordinary `otpauth://` URIs keep the 2048-character limit. HOTP, unknown OTP types, MD5 and unknown
+  digit counts are `invalid` rows with a reason; no parameter is guessed. Gate, binding, limits and
+  the post-import notice are unchanged. Assessment: [F0-IMPORT-FORMATS-1.2.md](F0-IMPORT-FORMATS-1.2.md).
+- **Scanned Google Authenticator export (1.2, #105).** A QR code that decodes to an
+  `otpauth-migration://` URI, from any existing scan route (live camera, screen region, photo,
+  image file, pasted link, or the Android popup's held link), opens this import preview instead of
+  the single-account preview. The page keeps the decoded text as a `Blob` in place of the `File`
+  reference, under the same lifetime as a scanned account (§15): it is dropped on apply, cancel,
+  the next preview, a lock (`showLocked`) and with the page. Gate, binding, hash check and the
+  fresh master password are unchanged. The popup's one-time held link (`scanHold`) accepts a
+  migration URI up to 4096 characters, an ordinary one up to 2048.
 - **Not in C5:** merging an encrypted `cta-export` into a non-empty vault (approved in
   principle, issue #17; restore stays "empty vault only", §13.4); importing the legacy
   colour settings.
@@ -1096,9 +1113,73 @@ Firefox for Android and Chromium use the same vault record and the same PBKDF2 p
 - The extension name in browser menus always follows the browser language. This is a WebExtension
   limit.
 
-## 16. Additions in 1.2
+## 16. Biometric code view (1.2)
 
-### 16.1 Backup reminder (R4.4, #106; owner decisions D-K1, D-K2, D-P1)
+Design and decisions: `docs/S2-ARCHITECTURE-1.2.md` (approved 2026-12-10). Implementation:
+`src/lib/codeview.js`, `src/lib/service.js`, `src/lib/biometric.js`, `src/unlock/`. Tests:
+`test/s3-biometric.test.mjs` (R-1 to R-10 and the upgrade gate).
+
+- **Read-only by construction.**
+  - A biometric session holds only K_cv, which is non-extractable and decrypt-only. It has no
+    vault key and no signing key.
+  - Every administrative command is refused (`password-required`). The default for any new
+    command is the password level.
+- **Trust anchor.** The SHA-256 of the code-view signing key is bound into the AAD of every
+  wrapped key and stored in the password-protected vault. A swapped key, signature, store or wrap
+  fails closed: biometrics become unavailable and the password path is unaffected.
+- **Security settings** (auto-lock, idle lock) are authoritative inside the vault once written.
+  The plain copy in `storage.local` is display-only and cannot weaken them. A vault without
+  them (1.1 rewrote it after a downgrade) gives exactly the 1.1 behaviour, with biometrics off.
+- **Synced passkeys (D-B5).** If the passkey provider syncs the passkey (Google, Samsung, Apple),
+  anyone who passes user verification on another device holding it, **and** has a copy of this
+  browser profile's code-view records, can read codes, though not administer. Without the profile
+  copy the passkey alone yields nothing. The enrolment text states this.
+- **Enrolment order.** The settings page checks the master password (`bioCheck`, no state
+  change) before it asks the provider to create a passkey, so a mistyped password creates
+  none. A passkey can still be left unused at the provider when enrolment fails *after* the
+  passkey exists (the session locks during the dialog, a storage write fails). CTA then stores
+  nothing and the vault keeps no anchor; the next enrolment creates and anchors a new passkey.
+  An extension cannot delete passkeys at the provider; the user removes unused ones in the
+  provider's passkey manager.
+- **Host permission (UX-S3-01).** Firefox lets an extension use an RP ID only while it holds a
+  host permission for it (`ExtensionCanClaimRpId`, a local check; confirmed on the device by
+  S0-3/R-4). CTA never uses the permission for requests: `src/` contains no network call and no
+  content script. The enrolment form explains the prompt before it appears. A failed or
+  cancelled attempt removes the permission only if that attempt granted it
+  (`enrolBiometric`). Whether a passkey provider contacts the RP domain is not verified.
+- **Automatic prompt on Android (UX-S3-02).** On a fresh, visible open, the unlock page starts
+  `credentials.get()` without a click. Firefox requires a focused document for this, not user
+  activation, and every unlock still needs the user's verification. A reload, a restored tab,
+  locking in place (`#manual`) or a cancel never starts it again. Only the popup's opening call
+  (`showLocked(..., { onOpen: true })`) may start it. A defect found with 1.1.0.7 let the lock
+  icon start it after an unlocked open. It never skipped user verification, but it broke
+  the rule, so it is fixed and covered by a regression test.
+- **Two prompts at enrolment on Android.** Samsung Pass returns no PRF result from `create()`
+  (S0, `prfOnCreate=false`), so `createPasskey` asks once more with `get()`. Providers that
+  return PRF on creation need one prompt.
+- **Settings in a biometric session (D-10a).** The settings page disables the lock settings
+  (auto-lock, idle lock and its minutes), with a note, whenever no password session is open. The
+  background still refuses `setSecuritySettings` below level "password". Sorting, language and
+  appearance are display preferences in `storage.local`, never in the vault, and stay usable.
+  Manual ordering changes the vault (`moveAccount`) and needs the password.
+- **Stale code view.** The biometric view shows the copy made at the last password-session
+  change. It cannot know whether the vault changed since, so it always shows "as of <time>" and
+  never writes.
+- **Rollback limit.** Restoring *all* storage records together to an older, genuinely signed state
+  shows older codes and settings in a biometric session. This is not detected, just as a vault
+  rollback is out of scope since 1.1 (§7). Restored values are ones the user had set themselves.
+- **PRF output.** The 32 bytes pass once from the unlock or settings page to the background over
+  extension messaging and are overwritten after use. JavaScript cannot guarantee that no other
+  copy exists in memory (residual risk). They are never stored (R-9).
+- **Permission.** The optional host permission `https://compact-totp-auth.github.io/*` exists
+  only because Firefox accepts a WebAuthn RP ID from an extension page only when a host permission
+  covers it. It is requested on the user's enrolment click and never silently. Revoking it ends a
+  biometric session; password unlock is unaffected. CTA makes no network request to that domain.
+- **Platforms (G-S3-6).** The option is offered only where real-device validation passed:
+  currently Firefox for Android. Desktop Firefox waits for the S1 matrix. The Chromium package
+  carries no host permission until decision D-B9.
+
+## 17. Backup reminder (1.2; R4.4, #106; owner decisions D-K1, D-K2, D-P1)
 
 - **State:** `storage.local` `backupInfo = { exportedAt, revision }`: the time (ms since the
   epoch) and the vault revision of the last **verified encrypted** export **whose save the user
@@ -1109,8 +1190,11 @@ Firefox for Android and Chromium use the same vault record and the same PBKDF2 p
   file. Plain and legacy exports, rejected inputs, a wrong master password, a failed self-check
   and a lock during the export return no mark.
 - **Confirmation:** after handing the file to the browser the options page shows one line in
-  the same section, "Did you save the backup file?" with a single "Saved" button. Only that
+  the same section, "Did you save the backup file in a safe place?" with a single "Yes, saved"
+  button (wording approved by the owner 2026-12-12); the feedback is "Backup recorded". Only that
   click writes the mark (`recordBackup`, [`backup-reminder.js`](../src/lib/backup-reminder.js)).
+  The line belongs to exactly one export: the next export attempt (any kind, also a failed one)
+  and a lock drop it, so it can never acknowledge another file.
   Ignoring it, reloading or closing the page records nothing and leaves the reminder as it was.
   The mark keeps the revision of the exported state, so a late confirmation after a vault change
   never covers the newer state, and an older mark never replaces a newer record. The page writes

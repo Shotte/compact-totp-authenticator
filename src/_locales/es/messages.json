@@ -20,6 +20,23 @@
   "noAccounts": {
     "message": "Sin entradas 2FA"
   },
+  "entriesLabel": {
+    "message": "Entradas 2FA"
+  },
+  "searchAccounts": {
+    "message": "Buscar entradas"
+  },
+  "noMatches": {
+    "message": "No hay entradas coincidentes"
+  },
+  "searchCount": {
+    "message": "Entradas coincidentes: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
   "copyCode": {
     "message": "Copiar código de $NAME$",
     "placeholders": {
@@ -159,11 +176,88 @@
   "idlePermissionDenied": {
     "message": "Permiso no concedido; el bloqueo por inactividad sigue desactivado."
   },
+  "lockSettingsNeedUnlock": {
+    "message": "Desbloquee con su contraseña maestra para cambiar los ajustes de bloqueo. No se ha cambiado nada."
+  },
+  "lockSettingsLocked": {
+    "message": "Los ajustes de bloqueo solo pueden cambiarse después de desbloquear con la contraseña maestra."
+  },
+  "bioUnlockButton": {
+    "message": "Desbloquear con biometría"
+  },
+  "bioViewOnly": {
+    "message": "Solo códigos · a fecha de $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "bioUnlockTitle": {
+    "message": "Desbloqueo biométrico"
+  },
+  "bioUnlocking": {
+    "message": "Confirme con su huella digital o el bloqueo del dispositivo…"
+  },
+  "bioCancelled": {
+    "message": "Cancelado. No se ha cambiado nada."
+  },
+  "bioUnavailable": {
+    "message": "El desbloqueo biométrico no está disponible. Desbloquee con su contraseña."
+  },
+  "bioRetry": {
+    "message": "Reintentar"
+  },
+  "bioUsePassword": {
+    "message": "Desbloquear con contraseña"
+  },
+  "bioDone": {
+    "message": "Desbloqueado para ver los códigos. Abra CTA desde el icono de la barra de herramientas."
+  },
+  "bioSetting": {
+    "message": "Abrir con huella digital o bloqueo del dispositivo (solo ver códigos)"
+  },
+  "bioSettingNote": {
+    "message": "Gestionar entradas, ajustes y exportaciones sigue requiriendo la contraseña maestra. Si la llave de acceso se sincroniza con sus otros dispositivos, la vista de códigos también puede abrirse en ellos."
+  },
+  "bioConfirm": {
+    "message": "Confirmar"
+  },
+  "bioWorking": {
+    "message": "Comprobando la contraseña maestra…"
+  },
+  "bioWrongPassword": {
+    "message": "La contraseña maestra es incorrecta. No se ha cambiado nada."
+  },
+  "bioEnabledDone": {
+    "message": "El desbloqueo biométrico está configurado."
+  },
+  "bioDisabledDone": {
+    "message": "El desbloqueo biométrico está desactivado."
+  },
+  "bioPermissionDenied": {
+    "message": "Permiso no concedido; el desbloqueo biométrico sigue desactivado."
+  },
+  "bioPermissionRevoked": {
+    "message": "Se retiró el permiso del desbloqueo biométrico, por lo que está desactivado. El desbloqueo con contraseña funciona como antes. Marque la casilla para configurarlo de nuevo."
+  },
+  "bioPermNoteTitle": {
+    "message": "Acerca del desbloqueo con el dispositivo"
+  },
+  "bioPermNote": {
+    "message": "Firefox va a solicitar un permiso para compact-totp-auth.github.io. Esta dirección solo sirve para identificar su llave de acceso. CTA nunca se conecta a este sitio web ni le envía datos de sus cuentas."
+  },
+  "bioNeedsSetup": {
+    "message": "Hay que volver a configurar el desbloqueo biométrico. El desbloqueo con contraseña funciona como antes."
+  },
+  "bioNoPrf": {
+    "message": "Esta llave de acceso no admite la extensión necesaria (PRF); el desbloqueo biométrico sigue desactivado."
+  },
   "importTitle": {
-    "message": "Importar: añadir entradas (totp.json de la extensión original o exportación CTA sin cifrar)"
+    "message": "Importar: añadir entradas desde un archivo"
   },
   "importPreviewNote": {
-    "message": "Elija un archivo para ver una vista previa. No se guarda nada hasta que lo confirme con su contraseña maestra. Las entradas 2FA existentes nunca se modifican; los duplicados se omiten; las entradas con el mismo nombre se conservan."
+    "message": "Compatibles: totp.json de la extensión original, la exportación CTA sin cifrar y archivos de texto con enlaces otpauth:// o exportaciones de Google Authenticator (otpauth-migration://), uno por línea. Elija un archivo para ver una vista previa. No se guarda nada hasta que lo confirme con su contraseña maestra. Las entradas 2FA existentes nunca se modifican; los duplicados se omiten; las entradas con el mismo nombre se conservan."
   },
   "importApply": {
     "message": "Importar"
@@ -205,6 +299,9 @@
   },
   "errLocked": {
     "message": "Bloqueado. Desbloquee primero."
+  },
+  "errPasswordRequired": {
+    "message": "Esta acción requiere la contraseña maestra. Desbloquee con su contraseña."
   },
   "errConflict": {
     "message": "Los datos han cambiado entretanto; la lista se ha recargado. Inténtelo de nuevo."
@@ -571,6 +668,20 @@
   },
   "importCancelled": {
     "message": "Importación cancelada. No se ha guardado nada."
+  },
+  "importScanned": {
+    "message": "Exportación de Google Authenticator escaneada. Revise las cuentas de abajo y confirme con su contraseña maestra."
+  },
+  "importScannedBatch": {
+    "message": "Exportación de Google Authenticator escaneada (código QR $PART$ de $TOTAL$). Revise las cuentas de abajo, confirme con su contraseña maestra y luego escanee el siguiente código QR.",
+    "placeholders": {
+      "part": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
   },
   "reason_import_name": {
     "message": "cada entrada sin nombre necesita un nombre"
@@ -1163,6 +1274,15 @@
   "reason_duplicate": {
     "message": "esta cuenta ya está guardada (misma clave, algoritmo, dígitos e intervalo); no se añadió ninguna entrada nueva"
   },
+  "reason_settings": {
+    "message": "ajustes de bloqueo no válidos"
+  },
+  "reason_bio_failed": {
+    "message": "datos biométricos no aceptados"
+  },
+  "reason_bio_data": {
+    "message": "datos biométricos incompletos"
+  },
   "qrDuplicate": {
     "message": "Esta cuenta ya está guardada como «$NAME$» (misma clave y ajustes). No se añadirá una segunda entrada; la cuenta guardada no cambia.",
     "placeholders": {
@@ -1219,9 +1339,12 @@
     "message": "Recordarme cuando toque una copia de seguridad cifrada (aún no hay ninguna, o tiene más de 30 días y hubo cambios desde entonces)"
   },
   "backupConfirmQuestion": {
-    "message": "¿Has guardado el archivo de copia de seguridad?"
+    "message": "¿Has guardado el archivo de copia de seguridad en un lugar seguro?"
   },
   "backupConfirmButton": {
-    "message": "Guardado"
+    "message": "Sí, guardado"
+  },
+  "backupRecorded": {
+    "message": "Copia de seguridad registrada"
   }
 }

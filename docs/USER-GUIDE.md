@@ -46,8 +46,23 @@ The settings page has four tabs:
   without activity (adjustable), when you click the lock button, and when Firefox
   restarts. Optionally it also locks when the computer is idle: settings → General → "Also lock when
   the computer is idle". This asks for the browser's optional "idle" permission.
+  From 1.2 these lock settings are stored inside the encrypted vault, so they can only be changed
+  while CTA is unlocked with the master password.
+- **Biometric unlock (1.2, optional):** settings → General → "Open with fingerprint or device
+  lock (view codes only)". Confirm with the master password; the browser then asks for a
+  permission and your device creates a passkey. Afterwards the locked popup shows "Unlock with
+  biometrics". This opens the codes only, marked "Codes only · as of <time>". Adding, editing,
+  importing, exporting and changing settings still need the master password; entering it turns
+  the session into a full one. Turn the box off (with the master password) to remove it. If the
+  passkey syncs to your other devices through your passkey provider, the code view can be opened
+  there too. Offered only where it has been tested on real devices, currently Firefox for
+  Android.
 - **Copy a code:** click a row, or select it with Tab and press Enter or Space. A green
-  check mark confirms the copy.
+  check mark confirms the copy. 1.2: in the popup list, the Up and Down arrow keys move between
+  rows, Home and End jump to the first and last row.
+- **Search (1.2):** click the magnifier in the popup footer, or start typing while a row has the
+  focus. The list shows only entries whose name contains the text; upper and lower case and accents
+  are ignored. Escape clears the search. The search text is never stored.
 - **Manage accounts:** add, edit, delete and reorder accounts in the settings tab "2FA entries". The
   secret key is never shown again after saving. Short keys (under 16 characters) are
   accepted with a warning.
@@ -87,7 +102,7 @@ without one.
 - **Backup reminder:** the same section shows a short note when an encrypted backup is due:
   you have entries but never made an encrypted export, or your last one is older than 30 days
   and the vault has changed since. After an encrypted export the section asks "Did you save
-  the backup file?": click "Saved" only once the file is really saved. Only that confirmation
+  the backup file in a safe place?": click "Yes, saved" only once the file is really saved. Only that confirmation
   counts as a backup and clears the note; if you ignore it, the note stays.
   Unencrypted exports do not count. Untick "Remind me when an encrypted backup is due" in the
   same section to turn it off. The popup never shows it.

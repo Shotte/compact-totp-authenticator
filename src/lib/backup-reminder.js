@@ -1,7 +1,7 @@
 // Backup reminder (R4.4, #106; owner decisions D-K1, D-K2). storage.local "backupInfo" holds
 // only the time (ms) and vault revision of the last verified encrypted export whose save the
 // user confirmed: no secret, no name, no count. It is unauthenticated on purpose: changing or
-// deleting it can only hide or show the reminder, never touch the vault (docs/SECURITY.md §16.1).
+// deleting it can only hide or show the reminder, never touch the vault (docs/SECURITY.md §17).
 export const BACKUP_REMINDER_MS = 30 * 24 * 60 * 60 * 1000;
 
 export function validBackupInfo(x) {
