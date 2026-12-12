@@ -48,6 +48,15 @@ The settings page has four tabs:
   the computer is idle". This asks for the browser's optional "idle" permission.
   From 1.2 these lock settings are stored inside the encrypted vault, so they can only be changed
   while CTA is unlocked with the master password.
+- **Biometric unlock (1.2, optional):** settings → General → "Open with fingerprint or device
+  lock (view codes only)". Confirm with the master password; the browser then asks for a
+  permission and your device creates a passkey. Afterwards the locked popup shows "Unlock with
+  biometrics". This opens the codes only, marked "Codes only · as of <time>". Adding, editing,
+  importing, exporting and changing settings still need the master password; entering it turns
+  the session into a full one. Turn the box off (with the master password) to remove it. If the
+  passkey syncs to your other devices through your passkey provider, the code view can be opened
+  there too. Offered only where it has been tested on real devices, currently Firefox for
+  Android.
 - **Copy a code:** click a row, or select it with Tab and press Enter or Space. A green
   check mark confirms the copy.
 - **Manage accounts:** add, edit, delete and reorder accounts in the settings tab "2FA entries". The

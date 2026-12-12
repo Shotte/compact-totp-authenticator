@@ -833,6 +833,12 @@ export function createService({ session, local, alarms, now = Date.now,
         : { enrolled: false, rpId: cv.RP_ID };
     },
 
+    // Checks the master password before the page creates a passkey, so a typo leaves no
+    // orphan passkey at the provider. No state change; bioEnrol checks the password again.
+    bioCheck({ masterPassword }) {
+      return exclusive(async () => { await authorizeSensitive(masterPassword); return { ok: true }; });
+    },
+
     // Enrolment (S2 §1.1): password session plus the fresh master password. The page has run
     // the WebAuthn ceremony and sends the credential id, its PRF salt and the PRF output.
     bioEnrol({ masterPassword, credentialId, prfSalt, prf, backupEligible, backedUp }) {
@@ -936,6 +942,7 @@ export function createService({ session, local, alarms, now = Date.now,
     bioEnrol: (m) => ({ masterPassword: str(m.masterPassword), credentialId: str(m.credentialId), prfSalt: str(m.prfSalt),
       prf: str(m.prf), backupEligible: m.backupEligible === true, backedUp: m.backedUp === true }),
     bioUnlock: (m) => ({ prf: str(m.prf) }),
+    bioCheck: (m) => ({ masterPassword: str(m.masterPassword) }),
     bioDisable: (m) => ({ masterPassword: str(m.masterPassword) }),
     restorePrevious: (m) => ({ masterPassword: str(m.masterPassword), confirmed: m.confirmed === true }),
     discardPrevious: (m) => ({ masterPassword: str(m.masterPassword), confirmed: m.confirmed === true }),

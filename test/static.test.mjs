@@ -23,7 +23,9 @@ test("manifest: MV3, approved ID, minimal permissions, no remote surface", () =>
   assert.deepEqual(m.browser_specific_settings.gecko_android, { strict_min_version: "142.0" }, "1.1 (D-2): desktop and Android; data_collection_permissions needs Android 142");
   assert.equal(m.browser_specific_settings.gecko.strict_min_version, "140.0");
   assert.deepEqual([...m.permissions].sort(), ["activeTab", "alarms", "storage"]);
-  assert.deepEqual(m.optional_permissions, ["idle"], "C3.4: only the optional idle lock; no host permissions");
+  assert.deepEqual(m.optional_permissions, ["idle"], "C3.4: only the optional idle lock");
+  // 1.2 (S2 §7, owner decision 2026-12-03): the passkey RP ID, requested only on enrolment.
+  assert.deepEqual(m.optional_host_permissions, ["https://compact-totp-auth.github.io/*"], "only the RP ID, optional");
   for (const k of ["host_permissions", "content_scripts", "web_accessible_resources",
     "externally_connectable", "content_security_policy", "update_url"]) {
     assert.equal(k in m, false, k);

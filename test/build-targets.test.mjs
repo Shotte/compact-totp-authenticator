@@ -32,6 +32,7 @@ test("build: Firefox is src/ byte for byte; Chromium is derived; two runs are id
     const src = JSON.parse(readFileSync(join(root, "src/manifest.json"), "utf8"));
     const m = JSON.parse(readFileSync(join(c, "manifest.json"), "utf8"));
     assert.equal("browser_specific_settings" in m, false);
+    assert.equal("optional_host_permissions" in m, false, "no passkey host permission until D-B9");
     assert.equal(m.minimum_chrome_version, "148");
     assert.deepEqual(m.background, { service_worker: "background.js", type: "module" });
     for (const k of ["name", "version", "permissions", "optional_permissions", "options_ui", "commands", "default_locale", "manifest_version"]) {
@@ -73,7 +74,7 @@ test("android-test target: own add-on ID and name, gecko_android, otherwise the 
   assert.equal(m.browser_specific_settings.gecko_android.strict_min_version, ANDROID_MIN_VERSION);
   assert.match(m.name, /Android-Test/);
   assert.equal(m.version, `${src.version}.${ANDROID_TEST_BUILD}`, "distinct test version");
-  assert.ok(ANDROID_TEST_BUILD >= 5, "1.0.0, 1.0.0.2, 1.0.0.3 and 1.0.0.4 are already signed for the test ID");
+  assert.ok(ANDROID_TEST_BUILD >= 6, "1.0.0 and 1.0.0.2 to 1.0.0.5 are already signed for the test ID");
   assert.equal(src.version, "1.1.0", "production version unchanged");
   assert.deepEqual(m.permissions, src.permissions, "no extra permissions");
   assert.equal(src.browser_specific_settings.gecko.id, "{f587432b-b553-483e-b08d-4feac6378113}", "src/ unchanged");

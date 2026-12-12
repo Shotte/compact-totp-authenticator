@@ -100,12 +100,15 @@ test("bundled locales: every selectable language has its messages.json, and ever
 
 // RC3: the Chrome/Edge package ships the same _locales, so no message may name Firefox unless it is
 // shown only on Firefox for Android. The single exception is the camera-app hint on the "Take a
-// photo" card, which is hidden by default and offered only on Android (lib/scan.js).
+// photo" card, which is hidden by default and offered only on Android (lib/scan.js). The 1.2
+// biometric permission note (UX-S3-01) appears only where biometricSupported() is true, which is
+// never in the Chromium build (lib/biometric.js), and it describes Firefox's own prompt.
 test("platform wording: no message names Firefox except the Android-only camera-app hint", async () => {
   const ANDROID_ONLY = ["scanUsePhotoSub"];
+  const BIOMETRIC_ONLY = ["bioPermNote"]; // inside #bioForm, which only biometricSupported() reveals
   for (const l of LOCALES) {
     for (const [k, v] of Object.entries(locale(l))) {
-      if (!ANDROID_ONLY.includes(k)) assert.doesNotMatch(v.message, /firefox/i, `${l}/${k}`);
+      if (![...ANDROID_ONLY, ...BIOMETRIC_ONLY].includes(k)) assert.doesNotMatch(v.message, /firefox/i, `${l}/${k}`);
     }
   }
   for (const f of ["options/options.html", "popup/popup.html"]) {
@@ -117,6 +120,12 @@ test("platform wording: no message names Firefox except the Android-only camera-
       for (const b of uses) assert.match(b.slice(0, b.indexOf(">")), /data-method="photo"[^>]*\bhidden\b/, `${f}: ${k} only on the hidden photo card`);
     }
     for (const k of ANDROID_ONLY) assert.equal(html.split(`data-i18n="${k}"`).length - 1, buttons.filter((b) => b.includes(`data-i18n="${k}"`)).length, `${f}: ${k} only inside buttons`);
+  }
+  const options = readFileSync(join(SRC, "options/options.html"), "utf8");
+  const bioForm = options.slice(options.indexOf('<form id="bioForm"'), options.indexOf("</form>", options.indexOf('<form id="bioForm"')));
+  for (const k of BIOMETRIC_ONLY) {
+    assert.equal(options.split(`data-i18n="${k}"`).length - 1, 1, k);
+    assert.ok(bioForm.includes(`data-i18n="${k}"`), `${k} only inside the biometric enrolment form`);
   }
   const { methodOrder } = await import("../src/lib/scan.js");
   for (const context of ["popup", "page"]) {
