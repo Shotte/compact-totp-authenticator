@@ -58,7 +58,8 @@ async function openPopup() {
       const t = (await br.targets()).find((x) => !before.has(x.targetId) && x.url.endsWith("/popup/popup.html"));
       if (t) {
         const sessionId = await br.attach(t.targetId);
-        popup = { targetId: t.targetId, sessionId, ev: (e) => br.evaluate(sessionId, e) };
+        popup = { targetId: t.targetId, sessionId, ev: (e) => br.evaluate(sessionId, e), openedMs: br.elapsed() };
+        await br.cdp("Runtime.enable", {}, sessionId).catch(() => {}); // #115: popup exceptions in the diagnostics
         if (attempt > 1) (results.popupRetries ??= []).push({ attempt, lastError });
         return popup;
       }
@@ -69,28 +70,65 @@ async function openPopup() {
   }
   throw new Error(`toolbar popup did not open after 3 attempts (${lastError})`);
 }
-async function popupState(want) {
+// #115: a "pending" result says why. Each poll is either a page state or a failed evaluation;
+// the last snapshot holds only UI state (never input values), and the popup itself asks the
+// background for its status (timed), to tell a stalled page from stalled messaging.
+const SNAPSHOT = `(() => {
+  const u = document.getElementById("unlocked"), l = document.getElementById("locked"), f = document.getElementById("unlockForm");
+  const state = u && !u.hidden && document.querySelectorAll("#list li").length ? "unlocked" : l && !l.hidden && f && !f.hidden ? "locked" : "pending";
+  return { state, readyState: document.readyState, bodyState: document.body?.dataset.state ?? null, bodyLocked: document.body?.dataset.locked ?? null,
+    unlockedHidden: u?.hidden ?? null, lockedHidden: l?.hidden ?? null, formHidden: f?.hidden ?? null, rows: document.querySelectorAll("#list li").length,
+    lockedMsg: document.getElementById("lockedMsg")?.textContent ?? null, unlockBtnDisabled: document.getElementById("unlockBtn")?.disabled ?? null,
+    hash: location.hash, visibility: document.visibilityState, hasFocus: document.hasFocus() }; })()`;
+// The popup's own round trip to the background (status only: no secret in the answer).
+async function popupProbe() {
+  const t1 = Date.now();
+  let snapshot = null, selfStatus;
+  try { snapshot = await popup.ev(SNAPSHOT); } catch (e) { snapshot = { error: String(e.message).slice(0, 200) }; }
+  try {
+    const r = await popup.ev(`browser.runtime.sendMessage({ cmd: "status" }).then((r) => ({ ok: r?.ok, unlocked: r?.result?.unlocked, initialized: r?.result?.initialized, level: r?.result?.level ?? null }))`);
+    selfStatus = { ...r, ms: Date.now() - t1 };
+  } catch (e) { selfStatus = { error: String(e.message).slice(0, 200), ms: Date.now() - t1 }; }
+  return { snapshot, selfStatus };
+}
+results.popupPending = [];
+let lastPopupDiag = null;
+async function popupState(want, label = "") {
+  const t0 = br.elapsed(), counts = { unlocked: 0, locked: 0, pending: 0, evalError: 0 };
+  let snap = null, evalError = null;
   for (let i = 0; i < 80; i++) {
-    const s = await popup.ev(`(() => {
-      const u = document.getElementById("unlocked"), l = document.getElementById("locked"), f = document.getElementById("unlockForm");
-      if (u && !u.hidden && document.querySelectorAll("#list li").length) return "unlocked";
-      if (l && !l.hidden && f && !f.hidden) return "locked";
-      return "pending"; })()`).catch(() => "pending");
-    if (s !== "pending" && (!want || s === want || i >= 79)) return s;
+    let s;
+    try { snap = await popup.ev(SNAPSHOT); s = snap.state; } catch (e) { s = "pending"; counts.evalError++; evalError = String(e.message).slice(0, 200); counts.pending--; }
+    counts[s]++;
+    if (s !== "pending" && (!want || s === want || i >= 79)) { lastPopupDiag = null; return s; }
     await sleep(100);
   }
+  const { selfStatus } = await popupProbe();
+  const kind = counts.evalError && !counts.pending ? "evaluation-failed" : counts.evalError ? "mixed" : "page-pending";
+  lastPopupDiag = { label, want: want ?? null, kind, counts, evalError, snapshot: snap, selfStatus, popupOpenedMs: popup.openedMs, pollStartMs: t0, pollEndMs: br.elapsed(),
+    popupEvents: br.events().filter((e) => e.sessionId === popup.sessionId && e.ms >= (popup.openedMs ?? 0) - 1000) };
+  results.popupPending.push(lastPopupDiag);
+  console.log(`DIAG       popup pending (${label}): ${JSON.stringify(lastPopupDiag)}`);
   return "pending";
 }
 async function closePopup() { if (popup) { await br.cdp("Target.closeTarget", { targetId: popup.targetId }).catch(() => {}); popup = null; await sleep(300); } }
-async function unlockInPopup() {
+let lastUnlockTiming = null;
+async function unlockInPopup(label = "unlock") {
   await openPopup();
-  if (await popupState() !== "locked") throw new Error("expected the unlock form");
+  if (await popupState(undefined, `${label}: before submit`) !== "locked") throw new Error("expected the unlock form");
+  const baseline = label === "K0" ? await popupProbe() : null; // #115: reference round trip while locked
+  const submitAt = Date.now();
   await popup.ev(`(() => { const i = document.getElementById("password"); i.value = ${JSON.stringify(PW)}; i.dispatchEvent(new Event("input", { bubbles: true })); document.getElementById("unlockForm").requestSubmit(); return true; })()`);
-  const s = await popupState("unlocked"); // waits through PBKDF2
+  const s = await popupState("unlocked", `${label}: after submit`); // waits through PBKDF2
+  // #115: the session's last activity relative to the submit (same clock); an upper bound for the
+  // background unlock, since a later getCodes may refresh it.
+  const session = await opt.ev(`browser.storage.session.get("session").then((o) => o.session ? { lastActivity: o.session.lastActivity, level: o.session.level } : null)`).catch(() => null);
+  lastUnlockTiming = { state: s, popupStateMs: Date.now() - submitAt, sessionLastActivityAfterSubmitMs: session?.lastActivity ? session.lastActivity - submitAt : null, sessionLevel: session?.level ?? null, ...(baseline ? { baselineStatusMs: baseline.selfStatus.ms, baselineStatusOk: baseline.selfStatus.ok ?? false } : {}) };
+  if (s !== "unlocked" && lastPopupDiag) lastPopupDiag.unlockTiming = lastUnlockTiming;
   await closePopup();
   return s;
 }
-async function reopenState() { await openPopup(); const s = await popupState(); await closePopup(); return s; }
+async function reopenState(label = "reopen") { await openPopup(); const s = await popupState(undefined, label); await closePopup(); return s; }
 async function keepaliveStats() {
   const sw = (await br.targets()).find((t) => t.type === "service_worker" && t.url.startsWith(`chrome-extension://${br.extensionId}/`));
   if (!sw) return { worker: "not running" };
@@ -136,10 +174,10 @@ try {
   await msg("lock");
 
   // K0: what storage.session holds while unlocked: markers only, never a key.
-  const s0 = await unlockInPopup();
+  const s0 = await unlockInPopup("K0");
   const raw = await sessionRaw();
   record("K0", "unlock in the real popup; storage.session holds only JSON metadata with a key marker",
-    s0 === "unlocked" && /"\$memKey"/.test(raw) && !/"kty"|"k":/.test(raw) ? "PASS" : "FAIL", { popup: s0, session: raw.replace(/"(id|generation)":"[^"]*"/g, '"$1":"…"').slice(0, 220) });
+    s0 === "unlocked" && /"\$memKey"/.test(raw) && !/"kty"|"k":/.test(raw) ? "PASS" : "FAIL", { popup: s0, session: raw.replace(/"(id|generation)":"[^"]*"/g, '"$1":"…"').slice(0, 220), timing: lastUnlockTiming, ...(s0 === "pending" ? { diag: lastPopupDiag } : {}) });
 
   // P1–P2: reopen after 20 s and 90 s (5 min auto-lock).
   await sleep(20_000);
@@ -255,9 +293,9 @@ try {
   const blocked = await (async () => { try { await newOptionsPage(); return false; } catch { return true; } })();
   if (blocked) notTested("P9", "extension reload: locked, vault still initialized", `harness: the DevTools-loaded extension is blocked after reload (${reloadMethod}); manual check`);
   else {
-    const sReload = await reopenState();
+    const sReload = await reopenState("P9");
     const stReload = (await msg("status")).result;
-    record("P9", "extension reload: locked, vault still initialized", sReload === "locked" && stReload.initialized === true && stReload.unlocked === false ? "PASS" : "FAIL", { state: sReload, status: stReload, reloadMethod });
+    record("P9", "extension reload: locked, vault still initialized", sReload === "locked" && stReload.initialized === true && stReload.unlocked === false ? "PASS" : "FAIL", { state: sReload, status: stReload, reloadMethod, ...(sReload === "pending" ? { diag: lastPopupDiag } : {}) });
   }
 
 
