@@ -1,6 +1,6 @@
 // Options tabs after the 1.2 Security tab (owner decision 2026-12-12): exactly one new tab, every
 // earlier tab and control kept, and the order 2FA entries, General, Security, Appearance, QR scanner.
-// The fixture is the options page before the change (main ce8be21) and is the inventory baseline.
+// The fixture is the options page before the change (main b3fcead, after #101, #103, #104 and #109) and is the inventory baseline.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
