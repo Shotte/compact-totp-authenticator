@@ -23,6 +23,20 @@
   "entriesLabel": {
     "message": "Voci 2FA"
   },
+  "searchAccounts": {
+    "message": "Cerca voci"
+  },
+  "noMatches": {
+    "message": "Nessuna voce corrispondente"
+  },
+  "searchCount": {
+    "message": "Voci corrispondenti: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
   "copyCode": {
     "message": "Copia il codice per $NAME$",
     "placeholders": {

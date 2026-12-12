@@ -23,6 +23,20 @@
   "entriesLabel": {
     "message": "2FA entries"
   },
+  "searchAccounts": {
+    "message": "Search entries"
+  },
+  "noMatches": {
+    "message": "No matching entries"
+  },
+  "searchCount": {
+    "message": "Matching entries: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
   "copyCode": {
     "message": "Copy code for $NAME$",
     "placeholders": {

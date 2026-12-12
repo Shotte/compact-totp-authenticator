@@ -23,6 +23,20 @@
   "entriesLabel": {
     "message": "2FA-items"
   },
+  "searchAccounts": {
+    "message": "Items zoeken"
+  },
+  "noMatches": {
+    "message": "Geen overeenkomende items"
+  },
+  "searchCount": {
+    "message": "Overeenkomende items: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
   "copyCode": {
     "message": "Code voor $NAME$ kopiëren",
     "placeholders": {

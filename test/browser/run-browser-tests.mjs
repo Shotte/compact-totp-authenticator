@@ -611,14 +611,15 @@ try {
       await keys(TAB); const third = await where();
       await keys(SPACE); const spaceCopies = await copiedRow(2);
       await keys(...Array(97).fill(TAB)); const lastRow = await where();
-      await keys(TAB); const scanBtn = await where(); // 1.1: the scan button comes first in the footer
+      await keys(TAB); const searchBtn = await where(); // 1.2 U1: the search button comes first in the footer
+      await keys(TAB); const scanBtn = await where();
       await keys(TAB); const lockBtn = await where();
       await keys(TAB); const settingsBtn = await where();
       const writes = await evalJson(pop, `async () => window.__writes.length`);
-      record("B8-4", "keyboard only (issue #3, supporting evidence): first Tab lands on a row (list not a tab stop), Tab walks the rows, Enter and Space copy the focused row once each, Tab reaches scan, lock and settings",
-        start.row === 0 && second.row === 1 && enterCopies && third.row === 2 && spaceCopies && lastRow.row === 99 && scanBtn.id === "scan" && scanBtn.focusVisible && lockBtn.id === "lock" &&
+      record("B8-4", "keyboard only (issue #3, supporting evidence): first Tab lands on a row (list not a tab stop), Tab walks the rows, Enter and Space copy the focused row once each, Tab reaches search, scan, lock and settings",
+        start.row === 0 && second.row === 1 && enterCopies && third.row === 2 && spaceCopies && lastRow.row === 99 && searchBtn.id === "searchBtn" && scanBtn.id === "scan" && scanBtn.focusVisible && lockBtn.id === "lock" &&
         settingsBtn.id === "settings" && lockBtn.focusVisible && settingsBtn.focusVisible && writes === 2,
-        { start, second, enterCopies, third, spaceCopies, lastRow, scanBtn, lockBtn, settingsBtn, writes });
+        { start, second, enterCopies, third, spaceCopies, lastRow, searchBtn, scanBtn, lockBtn, settingsBtn, writes });
     }
 
     // B8-6 (#46, R3.3): Up/Down move between rows, Home/End jump, no wrap-around, the focused row
@@ -650,6 +651,45 @@ try {
         first.row === 0 && down2.row === 2 && up1.row === 1 && end.row === 99 && end.inView && noWrapEnd.row === 99 && home.row === 0 && home.inView &&
         noWrapHome.row === 0 && tabNext.row === 1 && [down2, end, home].every((w) => w.visible) && copied && !!label,
         { first, down2, up1, end, noWrapEnd, home, noWrapHome, tabNext, copied, label });
+    }
+
+    // B8-7 (1.2 U1, A-U1): popup search. Hidden by default (compact UI unchanged), filters as the user
+    // types, says when nothing matches, Escape clears it, type-to-search from a row, Down/Up between
+    // field and list, the query never reaches storage.
+    {
+      await open(pop, "popup/popup.html");
+      await waitFor(pop, `document.body.dataset.rendered === "100"`);
+      const keys = (...vals) => call("input.performActions", { context: pop, actions: [{ type: "key", id: "kb7",
+        actions: vals.flatMap((v) => [{ type: "keyDown", value: v }, { type: "keyUp", value: v }]) }] });
+      const typeText = (text) => keys(...[...text]);
+      const TAB = "\uE004", ESC = "\uE00C", UP = "\uE013", DOWN = "\uE015";
+      const view = () => evalJson(pop, `async () => { const f = document.getElementById("search"), a = document.activeElement;
+        return { fieldShown: !f.hidden, value: f.value, focusField: a === f, row: [...document.querySelectorAll("#list .row")].indexOf(a),
+          rows: document.querySelectorAll("#list .row").length, empty: document.querySelector("#list .empty")?.textContent ?? null,
+          names: [...document.querySelectorAll("#list .row .name")].map((n) => n.textContent),
+          announce: document.getElementById("announce").textContent, expanded: document.getElementById("searchBtn").getAttribute("aria-expanded"),
+          height: document.documentElement.scrollHeight }; }`);
+      const initial = await view();
+      const names = initial.names;
+      const q = (() => { for (const name of names) { const c = name.slice(-4).trim(); const k = names.filter((x) => x.toLowerCase().includes(c.toLowerCase())).length; if (c.length >= 2 && !/\s/.test(c[0]) && k > 0 && k < 100) return c; } return names[0]; })(); // the tail of a name that matches a real subset of the list
+      const expected = initial.names.filter((n) => n.toLowerCase().includes(q.toLowerCase())).length;
+      await clickAt(pop, "#searchBtn"); const opened = await view();
+      await typeText(q.toUpperCase()); const filtered = await view();
+      await typeText("~~~"); const none = await view();
+      await keys(ESC); const cleared = await view();
+      await keys(TAB); await typeText(q.slice(0, 1)); const typeAhead = await view();
+      await keys(DOWN); const toList = await view();
+      await keys(UP); const toField = await view();
+      const stored = await evalJson(opt, `async () => JSON.stringify(await browser.storage.local.get(null)) + JSON.stringify(await browser.storage.session.get(null).catch(() => ({})))`);
+      record("B8-7", "popup search (A-U1): hidden by default, filters case-insensitively while typing with a count announcement, empty result says so, Escape clears and returns to the list, type-to-search from a row, Down/Up between field and list, popup stays under 600 px, query not stored",
+        !initial.fieldShown && initial.rows === 100 && opened.fieldShown && opened.focusField && opened.expanded === "true" &&
+        filtered.rows === expected && expected > 0 && expected < 100 && filtered.announce.includes(String(expected)) && filtered.height <= 600 &&
+        none.rows === 0 && !!none.empty && cleared.fieldShown === false && cleared.rows === 100 && cleared.row === 0 && cleared.expanded === "false" &&
+        typeAhead.fieldShown && typeAhead.focusField && typeAhead.value === q.slice(0, 1) && toList.row === 0 && toField.focusField &&
+        !stored.includes(q.toUpperCase() + "~~~") && !stored.includes(JSON.stringify(q.toUpperCase())),
+        { q, expected, initial: { ...initial, names: undefined }, opened: { ...opened, names: undefined }, filtered: { ...filtered, names: undefined },
+          none: { ...none, names: undefined }, cleared: { ...cleared, names: undefined }, typeAhead: { ...typeAhead, names: undefined },
+          toList: { ...toList, names: undefined }, toField: { ...toField, names: undefined } });
     }
 
     // B8-5 (issue #3): the rows are rebuilt when the codes expire (every 30 s); the keyboard
