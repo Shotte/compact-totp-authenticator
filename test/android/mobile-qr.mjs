@@ -294,18 +294,21 @@ export async function mobileQrChecks(h) {
     outcomes[label] = { preview: v.preview, error: v.statusKind === "error" };
   }
   // A Google Authenticator export goes to the import preview in the General tab (F1, #105); a
-  // broken one is refused there, with nothing written. Back to the scanner tab for the rest.
+  // broken one shows only an invalid row there, "Apply" stays disabled and nothing is written.
+  // Cancel that preview and return to the entries tab (QR import) for the rest.
   await evalIn(ctx, `Promise.resolve(document.getElementById("qrUri").value = "otpauth-migration://offline?data=AAAA").then(() => true)`);
   await click("qrRead");
   let mig;
   for (let i = 0; i < 60; i++) {
-    mig = await evalIn(ctx, `Promise.resolve({ kind: document.getElementById("importStatus").dataset.kind ?? null, general: !document.getElementById("panel-general").hidden,
+    mig = await evalIn(ctx, `Promise.resolve({ general: !document.getElementById("panel-general").hidden, importShown: !document.getElementById("importCancel").hidden,
+      applyDisabled: document.getElementById("importApply").disabled, summary: document.getElementById("importSummary").textContent,
       preview: !document.getElementById("qrPreview").hidden })`);
-    if (mig.kind === "error") break;
+    if (mig.general && mig.importShown) break;
     await sleep(250);
   }
-  outcomes.migration = { preview: mig.preview, error: mig.kind === "error" && mig.general };
-  await click("tab-scanner");
+  outcomes.migration = { preview: mig.preview, error: mig.general && mig.importShown && mig.applyDisabled, summary: mig.summary };
+  await click("importCancel");
+  await click("tab-entries");
   await pickImage(Array.from({ length: 21 }, () => Array(21).fill(0))); // blank image: no QR code
   let v = await waitView((x) => x.statusKind === "error" || x.preview);
   outcomes.blank = { preview: v.preview, error: v.statusKind === "error" };
@@ -318,7 +321,7 @@ export async function mobileQrChecks(h) {
   await pickFile(`new File(["not an image"], "note.txt", { type: "text/plain" })`);
   v = await waitView((x) => x.statusKind === "error" || x.preview);
   outcomes.text = { preview: v.preview, error: v.statusKind === "error" };
-  record("Q-reject", "unsupported schemes (hotp, https), a broken otpauth-migration export (refused in the import preview), missing secret, image without QR, malformed, oversized and non-image files are refused; nothing written",
+  record("Q-reject", "unsupported schemes (hotp, https), a broken otpauth-migration export (import preview with only an invalid row, Apply disabled), missing secret, image without QR, malformed, oversized and non-image files are refused; nothing written",
     Object.values(outcomes).every((o) => o.error && !o.preview) && (await count()) === n2, { outcomes, accounts: await count() });
 
   // Q-storage: no plaintext secret or otpauth link in extension storage after the imports.
