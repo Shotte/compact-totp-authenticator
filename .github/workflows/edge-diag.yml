@@ -1,0 +1,75 @@
+# #115: focused diagnostic runs of the Chromium session-key checks (test/chromium/chromium-check.mjs)
+# in Edge on Windows, to measure and explain the intermittent "popup pending" state (K0, P9).
+# Manual only (workflow_dispatch), never on pull requests or pushes, and NOT a required check.
+# Synthetic data only; the results hold UI state, timings and sanitized popup errors, never a
+# password, secret, code or vault content. Only GitHub-owned actions, pinned to commit SHAs.
+name: Edge popup diagnostics (#115)
+
+on:
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: "Parallel runs (1-20)"
+        default: "10"
+      quick:
+        description: "Skip the 90 s / 1 min / 3 min auto-lock periods (K0 and P9 still run)"
+        type: boolean
+        default: true
+      browser:
+        description: "edge (default) or chrome (comparison)"
+        default: edge
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      runs: ${{ steps.r.outputs.runs }}
+    steps:
+      - id: r
+        env:
+          RUNS: ${{ inputs.runs }}
+        run: |
+          n=$(( RUNS > 0 && RUNS <= 20 ? RUNS : 10 ))
+          echo "runs=[$(seq -s, 1 "$n")]" >> "$GITHUB_OUTPUT"
+
+  edge:
+    name: ${{ inputs.browser }} diagnostic run ${{ matrix.run }}
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix:
+        run: ${{ fromJSON(needs.plan.outputs.runs) }}
+    runs-on: windows-latest
+    timeout-minutes: 35
+    env:
+      RESULTS_DIR: diag-results
+      BIN: ${{ inputs.browser == 'chrome' && 'C:/Program Files/Google/Chrome/Application/chrome.exe' || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Browser version
+        shell: pwsh
+        run: (Get-Item $env:BIN).VersionInfo.ProductVersion
+      - name: Chromium session-key checks with popup diagnostics
+        shell: bash
+        env:
+          QUICK: ${{ inputs.quick && '--quick' || '' }}
+        run: node test/chromium/chromium-check.mjs "$BIN" $QUICK
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: diag-${{ inputs.browser }}-${{ matrix.run }}
+          path: diag-results/
+          retention-days: 14
+          if-no-files-found: warn
