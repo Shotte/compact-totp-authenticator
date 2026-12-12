@@ -1,6 +1,8 @@
-// Parser and import plan for the original extension's totp.json and CTA's own unencrypted
-// cta-plain v1 export (C5). Pure: never writes anything. Pages import only the size limit.
+// Parser and import plan for the original extension's totp.json, CTA's own unencrypted
+// cta-plain v1 export (C5) and text lists of otpauth:// / otpauth-migration:// URIs (F1,
+// import-formats.js). Pure: never writes anything. Pages import only the size limit.
 import { checkSecret, addAccount, InputError } from "./accounts.js";
+import { isUriList, parseUriList } from "./import-formats.js";
 
 export const MAX_IMPORT_BYTES = 1_000_000;
 export const MAX_IMPORT_ENTRIES = 1000;
@@ -20,6 +22,11 @@ const isPlainObject = (v) => v !== null && typeof v === "object" && !Array.isArr
 export function parseLegacy(text) {
   if (typeof text !== "string") throw new ImportError("type");
   if (text.length > MAX_IMPORT_BYTES) throw new ImportError("too-large");
+  if (isUriList(text)) {
+    const entries = parseUriList(text, MAX_IMPORT_ENTRIES);
+    if (entries.length > MAX_IMPORT_ENTRIES) throw new ImportError("too-many");
+    return { format: "otpauth", entries };
+  }
   let data;
   try { data = JSON.parse(text); } catch { throw new ImportError("json"); }
   if (!isPlainObject(data)) throw new ImportError("structure");
@@ -63,7 +70,7 @@ export function planImport(text, existing) {
   const rows = entries.map((e, index) => {
     const row = { index, name: typeof e.name === "string" ? e.name.trim().slice(0, 100) : "",
       url: typeof e.url === "string" ? e.url.slice(0, 200) : "", warnings: [] };
-    if (e.invalid) return { ...row, status: "invalid", reason: "entry" };
+    if (e.invalid) return { ...row, status: "invalid", reason: e.reason ?? "entry" };
     if (e.name !== undefined && e.name !== null && typeof e.name !== "string") return { ...row, status: "invalid", reason: "name" };
     if (typeof e.key !== "string") return { ...row, status: "invalid", reason: "secret-format" };
     const params = e.params ?? LEGACY_PARAMS;

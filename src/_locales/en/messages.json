@@ -20,6 +20,23 @@
   "noAccounts": {
     "message": "No 2FA entries"
   },
+  "entriesLabel": {
+    "message": "2FA entries"
+  },
+  "searchAccounts": {
+    "message": "Search entries"
+  },
+  "noMatches": {
+    "message": "No matching entries"
+  },
+  "searchCount": {
+    "message": "Matching entries: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
   "copyCode": {
     "message": "Copy code for $NAME$",
     "placeholders": {
@@ -237,10 +254,10 @@
     "message": "This passkey does not support the required extension (PRF); biometric unlock stays off."
   },
   "importTitle": {
-    "message": "Import: add entries (original extension totp.json or CTA unencrypted export)"
+    "message": "Import: add entries from a file"
   },
   "importPreviewNote": {
-    "message": "Choose a file to see a preview. Nothing is saved until you confirm with your master password. Existing 2FA entries are never changed; duplicates are skipped; entries with the same name are kept."
+    "message": "Supported: totp.json of the original extension, the CTA unencrypted export, and text files with otpauth:// links or Google Authenticator exports (otpauth-migration://), one per line. Choose a file to see a preview. Nothing is saved until you confirm with your master password. Existing 2FA entries are never changed; duplicates are skipped; entries with the same name are kept."
   },
   "importApply": {
     "message": "Import"
@@ -651,6 +668,20 @@
   },
   "importCancelled": {
     "message": "Import cancelled. Nothing was saved."
+  },
+  "importScanned": {
+    "message": "Google Authenticator export scanned. Check the accounts below and confirm with your master password."
+  },
+  "importScannedBatch": {
+    "message": "Google Authenticator export scanned (QR code $PART$ of $TOTAL$). Check the accounts below and confirm with your master password, then scan the next QR code.",
+    "placeholders": {
+      "part": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
   },
   "reason_import_name": {
     "message": "every entry without a name needs a name"
