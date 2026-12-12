@@ -221,6 +221,12 @@
   "bioPermissionRevoked": {
     "message": "De toestemming voor biometrisch ontgrendelen is ingetrokken, daarom staat het uit. Ontgrendelen met je wachtwoord werkt zoals voorheen. Vink het vakje aan om het opnieuw in te stellen."
   },
+  "bioPermNoteTitle": {
+    "message": "Over ontgrendelen met je apparaat"
+  },
+  "bioPermNote": {
+    "message": "Firefox vraagt zo om een toestemming voor compact-totp-auth.github.io. Dit adres dient alleen om je passkey te herkennen. CTA maakt nooit verbinding met deze website en stuurt er geen accountgegevens naartoe."
+  },
   "bioNeedsSetup": {
     "message": "Biometrisch ontgrendelen moet opnieuw worden ingesteld. Ontgrendelen met je wachtwoord werkt zoals voorheen."
   },

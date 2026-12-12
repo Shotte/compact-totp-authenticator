@@ -221,6 +221,12 @@
   "bioPermissionRevoked": {
     "message": "The permission for biometric unlock was removed, so it is off. Unlocking with your password works as before. Tick the box to set it up again."
   },
+  "bioPermNoteTitle": {
+    "message": "About device unlock"
+  },
+  "bioPermNote": {
+    "message": "Firefox will now ask for a permission for compact-totp-auth.github.io. This address only identifies your passkey. CTA never connects to this website and sends no account data to it."
+  },
   "bioNeedsSetup": {
     "message": "Biometric unlock needs to be set up again. Unlocking with your password works as before."
   },

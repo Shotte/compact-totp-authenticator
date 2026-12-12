@@ -41,8 +41,11 @@ access, no analytics and no telemetry.
   - If your passkey provider syncs passkeys between your devices (for example Google, Samsung or
     Apple), that sync is done by the provider, not by the extension.
   - It needs the optional permission for `compact-totp-auth.github.io`, requested only when you
-    turn the feature on. That domain is the passkey's identifier; the extension sends no request
-    to it.
+    turn the feature on. Firefox allows an add-on to use a passkey domain only with this
+    permission. The domain is the passkey's identifier. Neither the extension nor Firefox's check
+    connects to it, and the extension sends no account data there. Whether your passkey provider
+    contacts it is up to the provider and has not been verified. If setup fails or is cancelled,
+    a permission granted for that attempt is removed again.
 
 ## Exports
 

@@ -9,6 +9,7 @@ import { createVaultStore, openVault } from "../src/lib/vault.js";
 import { deriveKey } from "../src/lib/kdf.js";
 import { toB64 } from "../src/lib/crypto.js";
 import { readFileSync } from "node:fs";
+import { enrolBiometric, unlockPageFirst, autoStart } from "../src/lib/biometric.js";
 import { syntheticSecret } from "./helpers/fixtures.mjs";
 import { fakeArea, fakeAlarms, clock } from "./helpers/fakes.mjs";
 
@@ -399,13 +400,117 @@ test("upgrade gate: 1.1.0 strict settings survive enrolment; later plaintext tam
 const CV = ["cv_store", "cv_wrap_pw", "cv_wrap_bio", "cv_sign"];
 const noRecords = (env) => { for (const k of CV) assert.equal(env.local.map.has(k), false, k); };
 
-test("enrolment order: the page checks the master password before it creates a passkey", () => {
+// Enrolment sequence (src/lib/biometric.js enrolBiometric, UX-S3-01). Every step is recorded.
+function enrolSteps({ granted = true, checkFails = false, createFails = null, enrolFails = false } = {}) {
+  const log = [];
+  return {
+    log,
+    deps: {
+      request: async () => { log.push("request"); return granted; },
+      check: async () => { log.push("check"); if (checkFails) throw Object.assign(new Error("wrong"), { reason: "current-password" }); },
+      create: async () => { log.push("create"); if (createFails) throw createFails; return { credentialId: "c" }; },
+      enrol: async (c) => { log.push(`enrol:${c.credentialId}`); if (enrolFails) throw new Error("store"); },
+      remove: async () => { log.push("remove"); },
+    },
+  };
+}
+
+test("enrolment: the permission request is the first, synchronous step of the click", () => {
+  const { log, deps } = enrolSteps();
+  const pending = enrolBiometric({ hadPermission: false, ...deps });
+  assert.deepEqual(log, ["request"], "requested before the first await, so user activation is kept");
+  return pending;
+});
+
+test("enrolment success: request, password check, passkey, enrolment; the permission stays", async () => {
+  const { log, deps } = enrolSteps();
+  assert.deepEqual(await enrolBiometric({ hadPermission: false, ...deps }), { result: "done" });
+  assert.deepEqual(log, ["request", "check", "create", "enrol:c"]);
+});
+
+test("enrolment, wrong password: no passkey, and a newly granted permission is removed", async () => {
+  const { log, deps } = enrolSteps({ checkFails: true });
+  await assert.rejects(enrolBiometric({ hadPermission: false, ...deps }), (e) => e.reason === "current-password");
+  assert.deepEqual(log, ["request", "check", "remove"]);
+});
+
+test("enrolment, cancelled or failed passkey creation: newly granted permission removed", async () => {
+  for (const failure of [Object.assign(new Error("x"), { name: "NotAllowedError" }), Object.assign(new Error("y"), { reason: "no-prf" })]) {
+    const { log, deps } = enrolSteps({ createFails: failure });
+    const r = await enrolBiometric({ hadPermission: false, ...deps });
+    assert.equal(r.result, "ceremony");
+    assert.equal(r.error, failure);
+    assert.deepEqual(log, ["request", "check", "create", "remove"]);
+  }
+});
+
+test("enrolment, failed vault write: newly granted permission removed", async () => {
+  const { log, deps } = enrolSteps({ enrolFails: true });
+  await assert.rejects(enrolBiometric({ hadPermission: false, ...deps }));
+  assert.deepEqual(log, ["request", "check", "create", "enrol:c", "remove"]);
+});
+
+test("enrolment: a permission that existed before is never revoked on failure", async () => {
+  for (const opts of [{ checkFails: true }, { createFails: new Error("x") }, { enrolFails: true }]) {
+    const { log, deps } = enrolSteps(opts);
+    await enrolBiometric({ hadPermission: true, ...deps }).catch(() => {});
+    assert.equal(log.includes("remove"), false, JSON.stringify(opts));
+  }
+});
+
+test("enrolment, permission refused: nothing else runs", async () => {
+  const { log, deps } = enrolSteps({ granted: false });
+  assert.deepEqual(await enrolBiometric({ hadPermission: false, ...deps }), { result: "denied" });
+  assert.deepEqual(log, ["request"]);
+});
+
+test("options page uses enrolBiometric and shows the permission note only before a new prompt", () => {
   const src = readFileSync(new URL("../src/options/options.js", import.meta.url), "utf8");
   const form = src.slice(src.indexOf('passwordForm("bioForm"'));
-  const at = (s) => { const i = form.indexOf(s); assert.ok(i > 0, s); return i; };
-  assert.ok(at("permissions.request(RP_ORIGINS)") < at('call("bioCheck"'), "permission request stays the first await");
-  assert.ok(at('call("bioCheck"') < at("createPasskey()"), "no passkey before the password is verified");
-  assert.ok(at("createPasskey()") < at('call("bioEnrol"'));
+  assert.ok(form.indexOf("enrolBiometric(") > 0 && form.indexOf("enrolBiometric(") < form.indexOf('call("bioCheck"'));
+  assert.match(src, /\$\("bioPermNote"\)\.hidden = had;/);
+  const html = readFileSync(new URL("../src/options/options.html", import.meta.url), "utf8");
+  const bioForm = html.slice(html.indexOf('id="bioForm"'), html.indexOf("</form>", html.indexOf('id="bioForm"')));
+  assert.match(bioForm, /id="bioPermNote"[^>]*hidden/, "the note lives inside the enrolment form, hidden by default");
+});
+
+// Android biometric-first unlock (docs/S3-UI-PROPOSAL-1.2.md §1a).
+test("unlock page first: only on Android with a ready enrolment, never after choosing the password", () => {
+  assert.equal(unlockPageFirst({ android: true, bioReady: true, hash: "" }), true);
+  assert.equal(unlockPageFirst({ android: true, bioReady: true, hash: "#password" }), false);
+  assert.equal(unlockPageFirst({ android: true, bioReady: false, hash: "" }), false, "not enrolled or permission revoked");
+  assert.equal(unlockPageFirst({ android: false, bioReady: true, hash: "" }), false, "desktop unchanged");
+});
+
+test("automatic prompt only on a fresh, visible open; never on reload, restore, hidden or #manual", () => {
+  assert.equal(autoStart({ hash: "", navType: "navigate", visibility: "visible" }), true);
+  assert.equal(autoStart({ hash: "", navType: undefined, visibility: "visible" }), true);
+  for (const navType of ["reload", "back_forward", "prerender"]) assert.equal(autoStart({ hash: "", navType, visibility: "visible" }), false, navType);
+  assert.equal(autoStart({ hash: "", navType: "navigate", visibility: "hidden" }), false);
+  assert.equal(autoStart({ hash: "#manual", navType: "navigate", visibility: "visible" }), false, "locked in place");
+});
+
+test("unlock page: no silent retry; cancel and failure offer retry and the password", () => {
+  const src = readFileSync(new URL("../src/unlock/unlock.js", import.meta.url), "utf8");
+  assert.equal((src.match(/\brun\(\);/g) || []).length, 1, "run() is started once, by autoStart; retry only by click");
+  assert.match(src, /addEventListener\("click", run\)/);
+  assert.doesNotMatch(src, /addEventListener\("(focus|visibilitychange|pageshow)"/, "no prompt on focus or tab return");
+  assert.match(src, /back\(true\)/, "the fallback opens the password form (#password)");
+  assert.match(src, /\$\("retry"\)\.hidden = \$\("usePassword"\)\.hidden = true;/, "no competing action while the prompt runs");
+  const popup = readFileSync(new URL("../src/popup/popup.js", import.meta.url), "utf8");
+  assert.match(popup, /promptOnOpen \? "" : "#manual"/, "locking in place never starts the prompt");
+  assert.match(popup, /promptOnOpen = false;/);
+});
+
+test("unlock page layout (Android): the password fallback is spatially separated from the retry button", () => {
+  const css = readFileSync(new URL("../src/unlock/unlock.css", import.meta.url), "utf8");
+  const rule = (sel) => (css.match(new RegExp(`:root\\[data-platform="android"\\] ${sel} \\{([^}]*)\\}`)) || [])[1] || "";
+  assert.match(rule("#retry"), /margin-top: auto/, "retry sits at the bottom, within thumb reach");
+  assert.match(rule("#usePassword"), /order: 1/);
+  assert.match(rule("#retry"), /order: 2/);
+  const gap = rule("#usePassword").match(/margin: [\d.]+rem 0 ([\d.]+)rem/);
+  assert.ok(gap && Number(gap[1]) >= 4, "at least 4rem between the fallback and the primary button");
+  assert.match(rule("button"), /min-height: 48px/, "touch targets");
 });
 
 test("bioCheck: a wrong password is refused with no state change; the right one changes nothing either", async () => {

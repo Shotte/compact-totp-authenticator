@@ -4,7 +4,7 @@ import { loadSettings, validateSettings, DEFAULT_SETTINGS, APPEARANCE_KEYS } fro
 import { rowHeightPx, contrast, TEXT_CONTRAST } from "../lib/appearance.js";
 import { MAX_IMPORT_BYTES } from "../lib/legacy.js";
 import { legacyCompatibility, secretWarnings } from "../lib/accounts.js";
-import { biometricSupported, createPasskey, RP_ORIGINS } from "../lib/biometric.js";
+import { biometricSupported, createPasskey, enrolBiometric, RP_ORIGINS } from "../lib/biometric.js";
 import { setupQrImport, clearQr, scanFromHash, resumeScan, showCapabilities } from "./qr-import.js";
 
 const $ = (id) => document.getElementById(id);
@@ -109,6 +109,7 @@ async function showLocked(mode) {
 // 1.2 biometric setting (docs/S3-UI-PROPOSAL-1.2.md §3). Shown only in a password session on a
 // validated platform. A revoked host permission keeps password unlock and is explained here;
 // it is never re-requested without the user's click.
+let bioHadPermission = true; // set when the enrolment form opens (UX-S3-01)
 async function showBiometric() {
   const box = $("bioSetting");
   box.hidden = !(await biometricSupported());
@@ -807,6 +808,11 @@ async function init() {
     const on = ev.target.checked;
     ev.target.checked = !on;
     $("bioForm").dataset.intent = on ? "on" : "off";
+    // UX-S3-01: explain Firefox's site-access prompt before it appears; remember whether the
+    // permission existed, so a failed attempt removes only what it added itself.
+    $("bioPermNote").hidden = true;
+    bioHadPermission = true;
+    if (on) browser.permissions.contains(RP_ORIGINS).catch(() => false).then((had) => { bioHadPermission = had; $("bioPermNote").hidden = had; });
     $("bioForm").hidden = false;
     say("", "ok", "bioStatus");
     $("bioForm").elements.masterPassword.focus();
@@ -814,13 +820,21 @@ async function init() {
   $("bioCancel").addEventListener("click", () => { $("bioForm").hidden = true; $("bioForm").reset(); });
   passwordForm("bioForm", async ({ masterPassword }, where) => {
     if ($("bioForm").dataset.intent === "on") {
-      // permissions.request() must be the first await of the user's submit.
-      if (!(await browser.permissions.request(RP_ORIGINS).catch(() => false))) { say(t("bioPermissionDenied"), "error", where); return; }
-      await call("bioCheck", { masterPassword }); // a wrong password stops here, before any passkey exists
-      let ceremony;
-      try { ceremony = await createPasskey(); }
-      catch (e) { say(e?.reason === "no-prf" ? t("bioNoPrf") : e?.name === "NotAllowedError" ? t("bioCancelled") : t("bioUnavailable"), "error", where); return; }
-      await call("bioEnrol", { masterPassword, ...ceremony });
+      // permissions.request() must be the first await of the user's submit (enrolBiometric calls it first).
+      const r = await enrolBiometric({
+        hadPermission: bioHadPermission,
+        request: () => browser.permissions.request(RP_ORIGINS).catch(() => false),
+        check: () => call("bioCheck", { masterPassword }), // a wrong password stops here, before any passkey exists
+        create: createPasskey,
+        enrol: (ceremony) => call("bioEnrol", { masterPassword, ...ceremony }),
+        remove: () => browser.permissions.remove(RP_ORIGINS).catch(() => {}),
+      });
+      if (r.result === "denied") { say(t("bioPermissionDenied"), "error", where); return; }
+      if (r.result === "ceremony") {
+        const e = r.error;
+        say(e?.reason === "no-prf" ? t("bioNoPrf") : e?.name === "NotAllowedError" ? t("bioCancelled") : t("bioUnavailable"), "error", where);
+        return;
+      }
       await showBiometric();
       say(t("bioEnabledDone"), "ok", where);
     } else {

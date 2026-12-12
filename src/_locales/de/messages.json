@@ -221,6 +221,12 @@
   "bioPermissionRevoked": {
     "message": "Die Berechtigung für die Biometrie wurde entzogen, deshalb ist sie aus. Das Entsperren mit dem Passwort funktioniert wie bisher. Zum erneuten Einrichten das Kästchen aktivieren."
   },
+  "bioPermNoteTitle": {
+    "message": "Hinweis zur Geräteentsperrung"
+  },
+  "bioPermNote": {
+    "message": "Firefox wird gleich eine Berechtigung für compact-totp-auth.github.io anfordern. Diese Adresse dient zur Zuordnung deines Passkeys. CTA stellt keine Verbindung zu dieser Website her und überträgt keine Kontodaten dorthin."
+  },
   "bioNeedsSetup": {
     "message": "Die Biometrie muss neu eingerichtet werden. Das Entsperren mit dem Passwort funktioniert wie bisher."
   },

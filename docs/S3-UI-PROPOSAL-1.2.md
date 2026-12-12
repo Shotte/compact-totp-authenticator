@@ -38,10 +38,99 @@ browser without validated PRF, it looks exactly like 1.1.
   during WebAuthn (bug 2026687). After success the tab closes itself. Where the browser allows it
   (`action.openPopup`), the popup reopens; otherwise the user opens it again with one click.
 - **Android:** the popup is a full page, so the button moves to the unlock page and the
-  fingerprint prompt appears. No extra tab is visible.
+  fingerprint prompt appears. No extra tab is visible. **Superseded by §1a** after the owner's
+  device review.
 - **Cancel or failure:** the user returns to this view with one line, for example
   "Biometrie nicht verfügbar – bitte mit dem Passwort entsperren." Nothing is retried
   automatically.
+
+### 1a. Android redesign (UX-S3-02, owner review 2026-12-12: functional PASS, UX not accepted)
+
+The owner found the button above the password field awkward for one-handed use. Biometrics should
+be the primary unlock method on Android, and the password the fallback.
+
+**Feasibility: can the prompt start automatically without a fresh user gesture?**
+- **Firefox Beta for Android: yes, shown on the device.** Today's unlock page already calls
+  `navigator.credentials.get()` (PRF) from its load handler, with no click inside that page
+  (`src/unlock/unlock.js`, `init()` → `run()`). User activation does not carry over from the
+  popup into a newly opened page. Checklist D-2/D-3 nevertheless passed on the S24 Ultra with
+  Samsung Pass: the fingerprint prompt appeared and the code list opened.
+- Firefox asks for a focused, visible document for WebAuthn, not for transient activation.
+  This is the browser rule, not a bypass. The S2 model is unchanged: the ceremony still runs only
+  in the unlock page (D-B4), and every unlock still needs the user's fingerprint or device lock.
+- **Firefox Release for Android: not tested** (`not_tested`). It is part of the new acceptance
+  run (§1a checklist delta).
+
+**Proposed flow (Android only; desktop unchanged until S1 validates desktop biometrics):**
+
+1. The user opens CTA while it is locked, biometrics are enrolled and the permission is granted.
+   The popup page replaces itself with the unlock page (`location.replace`, no new tab). The
+   fingerprint prompt starts at once.
+2. On success the code list appears immediately. This is today's behaviour.
+3. **Spatial separation (owner requirement, 2026-12-12).** The fallback is never next to or
+   directly below the primary action:
+   - while the prompt runs, the device prompt is the only action. The page shows only the
+     fingerprint mark, the title and one status line. There is no password field and no
+     password button (owner refinement 2026-12-12, which supersedes the owner mock-up with a
+     visible fallback);
+   - after a cancel or failure, "Erneut versuchen" appears at the **bottom**, within thumb reach;
+     the fallback stays in the middle, at least 5rem away from it;
+   - all buttons are full width with a 48px touch target.
+
+```
+┌──────────────────────────────┐
+│                              │
+│            (👆)              │
+│     Mit Biometrie öffnen     │
+│  Abgebrochen. Es wurde       │
+│  nichts geändert.            │
+│                              │
+│  [ Mit Passwort entsperren ] │  ← fallback, middle
+│                              │
+│         (≥ 5rem gap)         │
+│                              │
+│  [    Erneut versuchen    ]  │  ← primary, bottom
+└──────────────────────────────┘
+```
+
+4. "Mit Passwort entsperren" opens the normal locked view with the password field focused, without
+   starting biometrics again (`popup.html#password`). The biometric button stays there as the
+   way back.
+5. **No automatic repeat.** The prompt starts automatically only when the user has just opened
+   CTA: a fresh navigation (`navigate`, not `reload` or `back_forward`) of a visible page. A
+   restored tab, a reload, returning to the tab, focus changes and the `#password` fallback never
+   start it. After a cancel only the explicit "Erneut versuchen" starts it again.
+6. There is no new setting, no new permanent control and no intermediate screen. Without
+   enrolment, or without the permission, the locked view stays exactly as in 1.1.
+
+**Without an automatic start** (reload, restored tab, locked in place with `#manual`, or if the
+automatic start proves unreliable on Release), the same page shows "Mit Biometrie öffnen" at the
+bottom in place of "Erneut versuchen". The layout is the same.
+
+**Implemented** on `feat/s3-biometric-ui`. The changes are `src/unlock/*`, `popup.js`
+(`showLocked`) and `lib/biometric.js` (`unlockPageFirst`, `autoStart`). The tests are in
+`test/s3-biometric.test.mjs`. There are no new strings, settings or permissions. The owner's
+mock-up title "Mit Geräteauthentifizierung entsperren" is not used: the existing title is kept to
+avoid new strings.
+
+**Automated tests for the implementation (state transitions):**
+
+| Case | Expected |
+|---|---|
+| Locked, enrolled, Android, fresh open | Redirect to the unlock page, one `get()` call |
+| Success | `bioUnlock` called once, popup with the code list, level `biometric` |
+| Cancel (`NotAllowedError`) | No second `get()`, buttons "Erneut versuchen" and "Mit Master-Passwort" visible |
+| Failure (no PRF, `bioUnlock` refused) | Same as cancel, with the "unavailable" text, no retry |
+| "Mit Master-Passwort" | Password form visible and focused, no redirect, no `get()` |
+| Reload, `back_forward`, hidden page | No automatic `get()` |
+| Not enrolled, permission revoked, desktop | Locked view unchanged (1.1 layout), no redirect |
+| Lock in a biometric session, then reopen | Locked again; automatic start only on the next fresh open |
+| Browser restart (session gone) | Locked; the first open starts the prompt once |
+
+**Checklist delta** (`docs/acceptance/S3-BIOMETRIE-ABNAHME.md`, D): D-1/D-2 become "Opening CTA
+starts the fingerprint prompt directly". D-6/D-7 check the buttons at the bottom and the password
+fallback. New items cover one-handed reach, reload or tab switching with no repeated prompt, and
+the same steps on Firefox Release.
 
 ## 2. Popup, biometric session (codes only)
 
@@ -82,8 +171,13 @@ Automatisch sperren nach [15] Minuten
 
 **Turning it on**, in one flow with no extra page:
 1. An inline field asks for the master password ("Master-Passwort bestätigen"), with an OK button.
-2. The browser asks for the permission for `compact-totp-auth.github.io` (needed by the WebAuthn
-   RP ID; no network access is made).
+2. The browser asks for the permission for `compact-totp-auth.github.io`, which the WebAuthn RP
+   ID needs. **UX-S3-01:** if the permission is not granted yet, the enrolment form first shows a
+   short note in the form itself: "Hinweis zur Geräteentsperrung: Firefox wird gleich eine
+   Berechtigung für compact-totp-auth.github.io anfordern. Diese Adresse dient zur Zuordnung deines
+   Passkeys. CTA stellt keine Verbindung zu dieser Website her und überträgt keine Kontodaten
+   dorthin." If the password check, the passkey creation or the enrolment fails or is cancelled,
+   the permission is removed again, but only if this attempt granted it.
 3. The system prompt creates the passkey.
 4. The status line says "Biometrie eingerichtet."
 

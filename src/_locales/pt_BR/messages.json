@@ -221,6 +221,12 @@
   "bioPermissionRevoked": {
     "message": "A permissão do desbloqueio biométrico foi removida, por isso ele está desativado. O desbloqueio com senha funciona como antes. Marque a caixa para configurá-lo novamente."
   },
+  "bioPermNoteTitle": {
+    "message": "Sobre o desbloqueio pelo dispositivo"
+  },
+  "bioPermNote": {
+    "message": "O Firefox vai solicitar uma permissão para compact-totp-auth.github.io. Esse endereço serve apenas para identificar sua chave de acesso. O CTA nunca se conecta a esse site e não envia dados das suas contas para ele."
+  },
   "bioNeedsSetup": {
     "message": "O desbloqueio biométrico precisa ser configurado novamente. O desbloqueio com senha funciona como antes."
   },

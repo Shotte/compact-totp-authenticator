@@ -22,6 +22,32 @@ export async function biometricSupported() {
   return true;
 }
 
+// Android biometric-first unlock (docs/S3-UI-PROPOSAL-1.2.md §1a). The locked popup hands over
+// to the unlock page unless the user chose the password ("#password").
+export const unlockPageFirst = ({ android, bioReady, hash }) => android && bioReady && hash !== "#password";
+// The prompt starts by itself only when the user has just opened the page: never on a reload,
+// a restored or revisited tab, a hidden page, or "#manual" (the popup was locked in place).
+export const autoStart = ({ hash, navType, visibility }) =>
+  hash !== "#manual" && (navType === undefined || navType === "navigate") && visibility === "visible";
+
+// Enrolment order (S3, UX-S3-01): permission (must be the first await of the click), password
+// check, passkey, enrolment. A failed or cancelled attempt removes the host permission only if
+// this attempt added it; a permission the user granted before is never revoked here.
+export async function enrolBiometric({ hadPermission, request, check, create, enrol, remove }) {
+  if (!(await request())) return { result: "denied" };
+  let done = false;
+  try {
+    await check();
+    let ceremony;
+    try { ceremony = await create(); } catch (error) { return { result: "ceremony", error }; }
+    await enrol(ceremony);
+    done = true;
+    return { result: "done" };
+  } finally {
+    if (!done && !hadPermission) await remove();
+  }
+}
+
 const rnd = (n) => crypto.getRandomValues(new Uint8Array(n));
 const b64u = {
   encode: (buf) => toB64(new Uint8Array(buf)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""),

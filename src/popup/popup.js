@@ -1,5 +1,5 @@
 import { call, t, localize, loadLanguage, uiLanguage, applyAppearance, followSystemScheme, errorText } from "../lib/ui.js";
-import { biometricSupported, RP_ORIGINS } from "../lib/biometric.js";
+import { biometricSupported, RP_ORIGINS, unlockPageFirst, autoStart } from "../lib/biometric.js";
 import { loadSettings } from "../lib/settings.js";
 import { sortForView, matchesSite } from "../lib/accounts.js";
 import { methodOrder } from "../lib/scan.js";
@@ -17,7 +17,18 @@ let settings, tabUrl = null, codes = [], timer = null, refreshing = false;
 // (damaged vault; recovery needs explicit confirmation in the settings page).
 let lockedMode = "unlock";
 let bioReady = false; // enrolled, validated platform and host permission granted (1.2)
+// Only the first locked view of a freshly opened popup may start the device prompt (§1a).
+let promptOnOpen = autoStart({ hash: location.hash, navType: performance.getEntriesByType?.("navigation")[0]?.type, visibility: document.visibilityState });
+const unlockPage = () => browser.runtime.getURL("unlock/unlock.html");
 function showLocked(mode = lockedMode, message = "") {
+  // Android, biometrics enrolled: the unlock page is the locked view; the password form shows
+  // only after the user chose it there (docs/S3-UI-PROPOSAL-1.2.md §1a).
+  if (mode === "unlock" && unlockPageFirst({ android: android(), bioReady, hash: location.hash })) {
+    location.replace(unlockPage() + (promptOnOpen ? "" : "#manual"));
+    promptOnOpen = false;
+    return;
+  }
+  promptOnOpen = false;
   clearInterval(timer);
   timer = null;
   codes = [];
@@ -295,7 +306,8 @@ async function init() {
   }
 
   $("bioBtn").addEventListener("click", async () => {
-    await browser.tabs.create({ url: browser.runtime.getURL("unlock/unlock.html") });
+    if (android()) { location.replace(unlockPage()); return; }
+    await browser.tabs.create({ url: unlockPage() });
     window.close();
   });
   const st = await call("status");

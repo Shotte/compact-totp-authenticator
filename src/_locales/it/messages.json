@@ -221,6 +221,12 @@
   "bioPermissionRevoked": {
     "message": "L'autorizzazione per lo sblocco biometrico è stata revocata, quindi è disattivato. Lo sblocco con la password funziona come prima. Seleziona la casella per configurarlo di nuovo."
   },
+  "bioPermNoteTitle": {
+    "message": "Informazioni sullo sblocco con il dispositivo"
+  },
+  "bioPermNote": {
+    "message": "Firefox chiederà a breve un'autorizzazione per compact-totp-auth.github.io. Questo indirizzo serve solo a identificare la tua passkey. CTA non si collega mai a questo sito e non gli invia alcun dato degli account."
+  },
   "bioNeedsSetup": {
     "message": "Lo sblocco biometrico deve essere configurato di nuovo. Lo sblocco con la password funziona come prima."
   },

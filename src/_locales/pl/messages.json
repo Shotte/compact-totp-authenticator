@@ -221,6 +221,12 @@
   "bioPermissionRevoked": {
     "message": "Uprawnienie do odblokowania biometrycznego zostało cofnięte, więc jest ono wyłączone. Odblokowanie hasłem działa jak dotąd. Zaznacz pole, aby skonfigurować je ponownie."
   },
+  "bioPermNoteTitle": {
+    "message": "Informacja o odblokowaniu urządzeniem"
+  },
+  "bioPermNote": {
+    "message": "Firefox za chwilę poprosi o uprawnienie dla compact-totp-auth.github.io. Ten adres służy wyłącznie do identyfikacji klucza dostępu. CTA nigdy nie łączy się z tą witryną i nie przesyła do niej żadnych danych kont."
+  },
   "bioNeedsSetup": {
     "message": "Odblokowanie biometryczne trzeba skonfigurować ponownie. Odblokowanie hasłem działa jak dotąd."
   },

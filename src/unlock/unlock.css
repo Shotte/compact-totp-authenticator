@@ -4,4 +4,17 @@ main { max-width: 26rem; margin: 3rem auto; padding: 0 1rem; }
 h1 { font-size: 1.15rem; margin: 0 0 .75rem; }
 .actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
 button { font: inherit; min-height: 2.4rem; padding: 0 1rem; }
-:root[data-platform="android"] button { min-height: 48px; font-size: 1rem; }
+.mark { display: none; }
+
+/* Android, biometric first (docs/S3-UI-PROPOSAL-1.2.md §1a): the device prompt is the primary
+   action; "Erneut versuchen" sits at the bottom within thumb reach; the password fallback stays
+   in the middle, far from it, so a one-handed tap cannot hit it by accident. */
+:root[data-platform="android"] main {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  box-sizing: border-box; min-height: 100vh; min-height: 100dvh; margin: 0 auto; padding: 18vh 1.25rem 1.5rem;
+}
+:root[data-platform="android"] .mark { display: block; margin-bottom: 1rem; }
+:root[data-platform="android"] .actions { display: contents; }
+:root[data-platform="android"] button { box-sizing: border-box; min-height: 48px; font-size: 1rem; width: 100%; }
+:root[data-platform="android"] #usePassword { order: 1; margin: 2.5rem 0 5rem; } /* 5rem: minimum gap to the retry button */
+:root[data-platform="android"] #retry { order: 2; margin-top: auto; border-color: var(--fg); font-weight: 600; }

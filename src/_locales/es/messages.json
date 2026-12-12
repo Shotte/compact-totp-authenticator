@@ -221,6 +221,12 @@
   "bioPermissionRevoked": {
     "message": "Se retiró el permiso del desbloqueo biométrico, por lo que está desactivado. El desbloqueo con contraseña funciona como antes. Marque la casilla para configurarlo de nuevo."
   },
+  "bioPermNoteTitle": {
+    "message": "Acerca del desbloqueo con el dispositivo"
+  },
+  "bioPermNote": {
+    "message": "Firefox va a solicitar un permiso para compact-totp-auth.github.io. Esta dirección solo sirve para identificar su llave de acceso. CTA nunca se conecta a este sitio web ni le envía datos de sus cuentas."
+  },
   "bioNeedsSetup": {
     "message": "Hay que volver a configurar el desbloqueo biométrico. El desbloqueo con contraseña funciona como antes."
   },

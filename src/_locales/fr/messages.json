@@ -221,6 +221,12 @@
   "bioPermissionRevoked": {
     "message": "L'autorisation du déverrouillage biométrique a été retirée ; il est donc désactivé. Le déverrouillage par mot de passe fonctionne comme avant. Cochez la case pour le configurer à nouveau."
   },
+  "bioPermNoteTitle": {
+    "message": "À propos du déverrouillage par l'appareil"
+  },
+  "bioPermNote": {
+    "message": "Firefox va demander une autorisation pour compact-totp-auth.github.io. Cette adresse sert uniquement à identifier votre clé d'accès. CTA ne se connecte jamais à ce site et ne lui transmet aucune donnée de compte."
+  },
   "bioNeedsSetup": {
     "message": "Le déverrouillage biométrique doit être configuré à nouveau. Le déverrouillage par mot de passe fonctionne comme avant."
   },

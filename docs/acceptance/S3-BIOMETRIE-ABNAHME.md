@@ -38,27 +38,34 @@ Prüft die Oberfläche aus `docs/S3-UI-PROPOSAL-1.2.md` am echten Gerät: S3 Tei
 
 | Nr. | Schritt | Erwartet |
 |---|---|---|
-| C-1 | Kästchen antippen | Das Kästchen bleibt zunächst aus. Darunter erscheint das Feld „Aktuelles Passwort“ mit „Bestätigen“ und „Abbrechen“ |
+| C-1 | Kästchen antippen | Das Kästchen bleibt zunächst aus. Darunter erscheint **zuerst der „Hinweis zur Geräteentsperrung“** („Firefox wird gleich eine Berechtigung für compact-totp-auth.github.io anfordern …“), dann das Feld „Aktuelles Passwort“ mit „Bestätigen“ und „Abbrechen“ (UX-S3-01) |
 | C-2 | „Abbrechen“ | Das Feld verschwindet, es wurde nichts geändert |
 | C-3 | Erneut antippen, Passwort eingeben, „Bestätigen“, die Berechtigung **ablehnen** | „Berechtigung nicht erteilt; die Biometrie bleibt aus.“ Das Kästchen bleibt aus |
 | C-3b | Erneut, ein **falsches** Passwort, „Bestätigen“, Berechtigung zulassen | Sofort „Das Master-Passwort ist falsch. Es wurde nichts geändert.“ **Keine** Fingerabdruck-Abfrage, es wird also kein Passkey angelegt. Das Kästchen bleibt aus |
-| C-4 | Richtiges Passwort, „Bestätigen“ | Firefox fragt nach der Berechtigung für `compact-totp-auth.github.io` → zulassen. Dann fragt der Passkey-Anbieter nach dem Fingerabdruck → bestätigen. Es erscheint „Biometrie eingerichtet.“, und das Kästchen ist an |
+| C-3c | Firefox-Menü → Add-ons → CTA (Android-Test) → Berechtigungen | Der Zugriff auf `compact-totp-auth.github.io` ist **wieder aus** (dieser Versuch hatte ihn erteilt) |
+| C-3d | Erneut, richtiges Passwort, Berechtigung zulassen, die Fingerabdruck-Abfrage **abbrechen** | „Abgebrochen. Es wurde nichts geändert.“ Kästchen aus; in den Add-on-Berechtigungen ist der Zugriff wieder aus |
+| C-4 | Richtiges Passwort, „Bestätigen“ | Der Hinweis zur Geräteentsperrung ist zu sehen. Firefox fragt nach der Berechtigung für `compact-totp-auth.github.io` → zulassen. Dann fragt der Passkey-Anbieter nach dem Fingerabdruck → bestätigen. Es erscheint „Biometrie eingerichtet.“, und das Kästchen ist an |
 
 ## D. Entsperren mit Biometrie
 
 | Nr. | Schritt | Erwartet |
 |---|---|---|
-| D-1 | CTA sperren und öffnen | Oben steht „Mit Biometrie öffnen“, darunter wie bisher das Passwortfeld |
-| D-2 | „Mit Biometrie öffnen“ | Eine CTA-Seite „Mit Biometrie öffnen“ zeigt „Bestätige mit Fingerabdruck …“, dann kommt die Fingerabdruck-Abfrage |
+| D-1 | CTA sperren (Schloss), dann den Tab schließen und CTA über das Add-on-Menü **neu öffnen** | Die Fingerabdruck-Abfrage startet **sofort von selbst**. Dahinter: Fingerabdruck-Symbol, „Mit Biometrie öffnen“, „Bestätige mit Fingerabdruck …“. **Kein** Passwortfeld und **kein** Passwort-Knopf |
+| D-2 | Nur CTA sperren (Schloss), ohne neu zu öffnen | Die Seite „Mit Biometrie öffnen“ erscheint **ohne** Abfrage, mit „Mit Biometrie öffnen“ **unten** und „Mit Passwort entsperren“ in der Mitte. Unten antippen startet die Abfrage |
 | D-3 | Fingerabdruck bestätigen | Die Codeliste erscheint, kompakt wie immer. In der Fußzeile steht klein „Nur Codes · Stand <Datum Uhrzeit>“ |
 | D-4 | Einen Code antippen | Er wird kopiert, wie gewohnt |
 | D-5 | Zahnrad (Einstellungen) | Die Einstellungsseite zeigt das Passwortfeld und „Dafür ist das Master-Passwort nötig …“. Nach dem Passwort ist alles normal bedienbar |
-| D-6 | Sperren, „Mit Biometrie öffnen“, Abfrage **abbrechen** | „Abgebrochen. Es wurde nichts geändert.“ mit „Erneut versuchen“ und „Mit Passwort entsperren“ |
-| D-7 | „Mit Passwort entsperren“ | Die normale Sperrseite mit dem Passwortfeld |
+| D-6 | CTA neu öffnen, Abfrage **abbrechen** | „Abgebrochen. Es wurde nichts geändert.“ „Erneut versuchen“ steht **unten** (mit dem Daumen erreichbar), „Mit Passwort entsperren“ deutlich getrennt in der Mitte. Es kommt **keine** neue Abfrage von selbst |
+| D-6b | Einhändig mit dem Daumen „Erneut versuchen“ antippen, mehrmals | Trifft jedes Mal „Erneut versuchen“, nie versehentlich „Mit Passwort entsperren“. Die Abfrage startet erst nach dem Antippen |
+| D-6c | Während der Seite: zu einer anderen App wechseln und zurück, Seite neu laden | Keine Abfrage von selbst |
+| D-7 | „Mit Passwort entsperren“ | Die normale Sperrseite mit dem Passwortfeld (erst jetzt sichtbar) und darüber „Mit Biometrie öffnen“ als Rückweg |
 | D-8 | Dreimal hintereinander per Fingerabdruck öffnen | Klappt jedes Mal |
-| D-9 | Firefox ganz schließen (aus den letzten Apps wischen), neu starten, CTA öffnen | Gesperrt. „Mit Biometrie öffnen“ ist da und funktioniert; die Codes stimmen |
+| D-9 | Firefox ganz schließen (aus den letzten Apps wischen), neu starten | Beim Start der App erscheint **keine** Abfrage von selbst, auch nicht durch einen wiederhergestellten CTA-Tab |
+| D-9b | Dann CTA über das Add-on-Menü öffnen | Die Abfrage startet einmal von selbst und funktioniert; die Codes stimmen |
 | D-10 | In der Biometrie-Sitzung: Einstellungen → Einträge (bearbeiten, löschen, verschieben), Export, Import, Passwort ändern, Sperr-Einstellungen | Nichts davon ist ohne Master-Passwort möglich; überall erscheint das Passwortfeld bzw. „Dafür ist das Master-Passwort nötig …“ |
+| D-7b | Mit Passwort entsperren, dann sperren (Schloss) | Das Passwortfeld bleibt (Wahl gilt für diese Seite); „Mit Biometrie öffnen“ darüber führt zurück |
 | D-11 | Dort das Master-Passwort eingeben | Volle Verwaltung wie gewohnt; die Fußzeile „Nur Codes“ verschwindet im Popup |
+| D-12 | Optional, wenn Firefox (Release) installiert ist und Add-ons aus Dateien erlaubt: D-1, D-6 und D-9 dort wiederholen | Wie in Beta. Klappt der automatische Start nicht, bitte notieren (Release ist bisher `not_tested`) |
 
 ## E. Berechtigung entziehen und Ausschalten
 
@@ -99,3 +106,11 @@ Passkey-Verwaltung des Anbieters löschen, zum Beispiel Samsung Pass oder Google
 | F | | |
 | H | | |
 | Gesamteindruck (kompakt, verständlich) | | |
+
+**Vorlauf mit Test-Build 1.1.0.6** (vom Eigentümer gemeldet, 2026-12-12):
+- C-3b PASS.
+- Biometrisches Entsperren funktional PASS (Galaxy S24 Ultra, Firefox Beta, Samsung Pass).
+- UX nicht abgenommen:
+  - **UX-S3-01:** Berechtigungsabfrage ohne Erklärung.
+  - **UX-S3-02:** Biometrie-Knopf über dem Passwortfeld, für Einhandbedienung ungünstig.
+- Beides ist in 1.1.0.7 umgesetzt; abzunehmen sind C-1, C-3c, C-3d, C-4 und D-1 bis D-9b.

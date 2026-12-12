@@ -1123,6 +1123,16 @@ Design and decisions: `docs/S2-ARCHITECTURE-1.2.md` (approved 2026-12-10). Imple
   nothing and the vault keeps no anchor; the next enrolment creates and anchors a new passkey.
   An extension cannot delete passkeys at the provider; the user removes unused ones in the
   provider's passkey manager.
+- **Host permission (UX-S3-01).** Firefox lets an extension use an RP ID only while it holds a
+  host permission for it (`ExtensionCanClaimRpId`, a local check; confirmed on the device by
+  S0-3/R-4). CTA never uses the permission for requests: `src/` contains no network call and no
+  content script. The enrolment form explains the prompt before it appears. A failed or
+  cancelled attempt removes the permission only if that attempt granted it
+  (`enrolBiometric`). Whether a passkey provider contacts the RP domain is not verified.
+- **Automatic prompt on Android (UX-S3-02).** On a fresh, visible open, the unlock page starts
+  `credentials.get()` without a click. Firefox requires a focused document for this, not user
+  activation, and every unlock still needs the user's verification. A reload, a restored tab,
+  locking in place (`#manual`) or a cancel never starts it again.
 - **Stale code view.** The biometric view shows the copy made at the last password-session
   change. It cannot know whether the vault changed since, so it always shows "as of <time>" and
   never writes.

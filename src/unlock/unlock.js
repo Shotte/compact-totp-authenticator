@@ -5,7 +5,7 @@
 import { call, t, localize, loadLanguage, applyAppearance } from "../lib/ui.js";
 import { loadSettings } from "../lib/settings.js";
 import { toB64 } from "../lib/crypto.js";
-import { getPrf, RP_ORIGINS } from "../lib/biometric.js";
+import { getPrf, RP_ORIGINS, autoStart } from "../lib/biometric.js";
 
 const $ = (id) => document.getElementById(id);
 let android = false;
@@ -15,23 +15,25 @@ async function closeTab() {
   if (tab?.id !== undefined) await browser.tabs.remove(tab.id).catch(() => window.close());
   else window.close();
 }
-// Android: the popup is a page, so this tab becomes it. Desktop: reopen the popup where the
-// browser allows it, then close this tab.
-async function back() {
-  if (android) { location.replace(browser.runtime.getURL("popup/popup.html")); return; }
+// Android: the popup is a page, so this tab becomes it; "#password" opens its password form
+// without sending the user back here. Desktop: reopen the popup where the browser allows it,
+// then close this tab.
+async function back(password = false) {
+  if (android) { location.replace(browser.runtime.getURL("popup/popup.html") + (password ? "#password" : "")); return; }
   await browser.action.openPopup?.().catch(() => {});
   await closeTab();
 }
 
-function fail(text) {
+function fail(text, label = "bioRetry") {
   $("status").textContent = text;
+  $("retry").textContent = t(label);
   $("retry").hidden = false;
   $("usePassword").hidden = false;
   $("retry").focus();
 }
 
 async function run() {
-  $("retry").hidden = $("usePassword").hidden = true;
+  $("retry").hidden = $("usePassword").hidden = true; // only the device prompt while it runs (§1a)
   $("status").textContent = t("bioUnlocking");
   let prf;
   try {
@@ -57,8 +59,10 @@ async function init() {
   localize();
   applyAppearance(await loadSettings(browser.storage.local));
   $("retry").addEventListener("click", run);
-  $("usePassword").addEventListener("click", back);
-  run();
+  $("usePassword").addEventListener("click", () => back(true));
+  const navType = performance.getEntriesByType?.("navigation")[0]?.type;
+  if (autoStart({ hash: location.hash, navType, visibility: document.visibilityState })) run();
+  else fail("", "bioUnlockButton"); // one tap starts it; nothing runs unasked
 }
 
 init();
