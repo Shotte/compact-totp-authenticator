@@ -39,7 +39,8 @@ export async function deriveKey(password, kdf) {
   if (!isValidKdf(kdf)) throw new VaultError("header");
   return crypto.subtle.deriveKey(
     { name: "PBKDF2", hash: kdf.hash, iterations: kdf.iterations, salt: fromB64(kdf.salt) },
-    await passwordKey(password), { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+    await passwordKey(password), { name: "AES-GCM", length: 256 }, false,
+    ["encrypt", "decrypt", "wrapKey", "unwrapKey"]); // 1.2: wraps K_cv and K_sign (S2 §1); same key bits
 }
 
 // Test hook for published PBKDF2 vectors; same import path as deriveKey, arbitrary salt.

@@ -5,6 +5,7 @@ import { rowHeightPx, contrast, TEXT_CONTRAST } from "../lib/appearance.js";
 import { MAX_IMPORT_BYTES } from "../lib/legacy.js";
 import { decodeMigrationUri } from "../lib/import-formats.js";
 import { legacyCompatibility, secretWarnings } from "../lib/accounts.js";
+import { biometricSupported, createPasskey, enrolBiometric, RP_ORIGINS } from "../lib/biometric.js";
 import { setupQrImport, clearQr, scanFromHash, resumeScan, showCapabilities } from "./qr-import.js";
 
 const $ = (id) => document.getElementById(id);
@@ -84,7 +85,8 @@ async function run(fn, where = "message") {
 
 // Locked view: "setup" (no vault), "unlock" or "recover" (explicit, confirmed restore).
 async function showLocked(mode) {
-  if (!mode) mode = (await call("status")).initialized ? "unlock" : "setup";
+  let biometric = false; // a biometric session (1.2) reaches this page: administration needs the password
+  if (!mode) { const st = await call("status"); mode = st.initialized ? "unlock" : "setup"; biometric = st.level === "biometric"; }
   state = { revision: 0, accounts: [] };
   $("accounts").tBodies[0].replaceChildren();
   clearImport();
@@ -99,8 +101,31 @@ async function showLocked(mode) {
     $(id).reset();
   }
   resetForm();
+  $("bioSetting").hidden = true;
+  setSecurityEditable(false);
   document.body.dataset.state = "locked";
   document.body.dataset.locked = mode;
+  if (biometric) say(t("errPasswordRequired"));
+}
+
+// 1.2 biometric setting (docs/S3-UI-PROPOSAL-1.2.md §3). Shown only in a password session on a
+// validated platform. A revoked host permission keeps password unlock and is explained here;
+// it is never re-requested without the user's click.
+let bioHadPermission = true; // set when the enrolment form opens (UX-S3-01)
+async function showBiometric() {
+  const box = $("bioSetting");
+  box.hidden = !(await biometricSupported());
+  if (box.hidden) return;
+  let sec;
+  try { sec = await call("getSecuritySettings"); } catch { box.hidden = true; return; }
+  // The display copy may be older than the vault: show the enforced values.
+  settings = { ...settings, ...pickSecurity(sec) };
+  fillSettingsForm(settings);
+  const permitted = await browser.permissions.contains(RP_ORIGINS).catch(() => false);
+  $("bioEnabled").checked = sec.biometric.enrolled && sec.biometric.active && permitted;
+  $("bioForm").hidden = true;
+  if (sec.biometric.enrolled && !permitted) say(t("bioPermissionRevoked"), "error", "bioStatus");
+  else if (sec.biometric.enrolled && !sec.biometric.active) say(t("bioNeedsSetup"), "error", "bioStatus");
 }
 
 // Password forms: inputs are cleared after every attempt; progress shown while PBKDF2 runs.
@@ -147,8 +172,10 @@ async function refresh(clearMessage = true) {
   $("lockedView").hidden = true;
   showVault(true);
   $("lockBtn").hidden = false;
+  setSecurityEditable(true);
   renderAccounts();
   updateExportForm();
+  await showBiometric();
   await showPrevious(); // before the state flips, so "unlocked" means the page is complete
   document.body.dataset.state = "unlocked";
   await resumeScan(); // a scan started from the popup while the vault was locked
@@ -398,7 +425,10 @@ function fillSettingsForm(s) {
   f.autoLockMinutes.value = String(s.autoLockMinutes);
   f.idleLock.checked = s.idleLock;
   f.idleLockMinutes.value = String(s.idleLockMinutes);
-  f.idleLockMinutes.disabled = !s.idleLock;
+  // D-10a: the lock settings are editable only in a password session; the background enforces
+  // the same rule (setSecuritySettings needs level "password").
+  f.autoLockMinutes.disabled = f.idleLock.disabled = !securityEditable;
+  f.idleLockMinutes.disabled = !securityEditable || !s.idleLock;
   f.scanMethod.value = s.scanMethod;
   f.language.value = s.language;
   f.scanCameraId.value = s.scanCameraId;
@@ -443,21 +473,54 @@ function showAppearance(s) {
     ? t("rowRaised", [String(px)]) : t("rowEffectiveNote", [String(px)]);
 }
 
+let securityEditable = false; // true only while a password session is open (D-10a)
+function setSecurityEditable(on) {
+  securityEditable = on;
+  $("lockSettingsLocked").hidden = on;
+  if (settings) fillSettingsForm(settings);
+}
+
+// A lock-setting save writes the storage.local display copy in the background after the vault
+// commit. Other settings are written only after it, or the two read-modify-writes can overwrite
+// each other (lost update, e.g. a language choice reverted; #112).
+// The reverse order holds too: a lock-setting save starts only after a pending page write.
+let securityWrite = null, plainWrite = null;
 async function saveSettings(next, where = "appearanceStatus") {
+  await securityWrite?.catch(() => {});
   settings = next;
   showAppearance(settings);
-  await browser.storage.local.set({ settings });
+  await (plainWrite = browser.storage.local.set({ settings }));
   say(t("saved"), "ok", where);
 }
 
 // C3.4: the idle lock needs the optional "idle" permission. permissions.request() must run
 // directly in the user's change handler; a denied or revoked permission switches it off.
 const IDLE = { permissions: ["idle"] };
-function idlePermission(checkbox) {
-  if (checkbox.checked) return browser.permissions.request(IDLE).catch(() => false);
-  return browser.permissions.remove(IDLE).catch(() => true).then(() => true);
+// 1.2 (S2 §5): the lock settings are written only through the background, into the vault, in a
+// password session. storage.local keeps a display copy that is never enforced.
+const SECURITY_FIELDS = ["autoLockMinutes", "idleLock", "idleLockMinutes"];
+const pickSecurity = (s) => Object.fromEntries(SECURITY_FIELDS.map((k) => [k, s[k]]));
+async function saveSecurity(name, where) {
+  const next = pickSecurity(readSettingsForm());
+  // The permission request must run in the user's change handler; it is given back only after
+  // the vault no longer asks for the idle lock, so a failed save never weakens the lock.
+  if (name === "idleLock" && next.idleLock && !(await browser.permissions.request(IDLE).catch(() => false))) {
+    fillSettingsForm(settings);
+    say(t("idlePermissionDenied"), "error", where);
+    return;
+  }
+  await plainWrite?.catch(() => {}); // after the permission request, which needs the user's click
+  try { await (securityWrite = call("setSecuritySettings", next)); }
+  catch (e) {
+    fillSettingsForm(settings);
+    say(e.code === "locked" ? t("lockSettingsNeedUnlock") : errorText(e), "error", where);
+    return;
+  }
+  if (name === "idleLock" && !next.idleLock) await browser.permissions.remove(IDLE).catch(() => {});
+  settings = { ...settings, ...next };
+  fillSettingsForm(settings);
+  say(t("saved"), "ok", where);
 }
-
 // Language choices (R1.9): "automatic" plus every bundled locale, named in its own language.
 function fillLanguageChoices() {
   const sel = $("settingsForm").elements.language;
@@ -466,6 +529,8 @@ function fillLanguageChoices() {
 
 async function initSettings() {
   settings = await loadSettings(browser.storage.local);
+  // The enforced values (vault), when a session is open; otherwise the plain copy.
+  try { settings = { ...settings, ...pickSecurity(await call("getSecuritySettings")) }; } catch { /* locked */ }
   if (settings.idleLock && !(await browser.permissions.contains(IDLE))) {
     settings = { ...settings, idleLock: false };
     await browser.storage.local.set({ settings });
@@ -480,14 +545,12 @@ async function initSettings() {
   document.addEventListener("input", (ev) => { if (ofForm(ev.target)) showAppearance(readSettingsForm()); }); // live preview while dragging
   document.addEventListener("change", async (ev) => {
     if (!ofForm(ev.target)) return;
-    const denied = ev.target.name === "idleLock" && !(await idlePermission(ev.target));
-    if (denied) ev.target.checked = false;
+    if (SECURITY_FIELDS.includes(ev.target.name)) { await saveSecurity(ev.target.name, areaOf(ev.target)); return; }
     const next = readSettingsForm();
     fillSettingsForm(next); // normalizes rejected values
     const where = areaOf(ev.target);
     const languageChanged = next.language !== settings.language;
     await saveSettings(next, where);
-    if (denied) say(t("idlePermissionDenied"), "error", where);
     // The new language applies to every page opened from now on; this page reloads in it (tab kept in the hash).
     if (languageChanged) location.reload();
   });
@@ -780,6 +843,47 @@ async function init() {
     say(t("importCancelled"), "ok", "importStatus");
   });
   $("lockBtn").addEventListener("click", async () => { await call("lock"); await showLocked("unlock"); });
+  // The checkbox only opens the confirmation; the state changes after the master password.
+  $("bioEnabled").addEventListener("change", (ev) => {
+    const on = ev.target.checked;
+    ev.target.checked = !on;
+    $("bioForm").dataset.intent = on ? "on" : "off";
+    // UX-S3-01: explain Firefox's site-access prompt before it appears; remember whether the
+    // permission existed, so a failed attempt removes only what it added itself.
+    $("bioPermNote").hidden = true;
+    bioHadPermission = true;
+    if (on) browser.permissions.contains(RP_ORIGINS).catch(() => false).then((had) => { bioHadPermission = had; $("bioPermNote").hidden = had; });
+    $("bioForm").hidden = false;
+    say("", "ok", "bioStatus");
+    $("bioForm").elements.masterPassword.focus();
+  });
+  $("bioCancel").addEventListener("click", () => { $("bioForm").hidden = true; $("bioForm").reset(); });
+  passwordForm("bioForm", async ({ masterPassword }, where) => {
+    if ($("bioForm").dataset.intent === "on") {
+      // permissions.request() must be the first await of the user's submit (enrolBiometric calls it first).
+      const r = await enrolBiometric({
+        hadPermission: bioHadPermission,
+        request: () => browser.permissions.request(RP_ORIGINS).catch(() => false),
+        check: () => call("bioCheck", { masterPassword }), // a wrong password stops here, before any passkey exists
+        create: createPasskey,
+        enrol: (ceremony) => call("bioEnrol", { masterPassword, ...ceremony }),
+        remove: () => browser.permissions.remove(RP_ORIGINS).catch(() => {}),
+      });
+      if (r.result === "denied") { say(t("bioPermissionDenied"), "error", where); return; }
+      if (r.result === "ceremony") {
+        const e = r.error;
+        say(e?.reason === "no-prf" ? t("bioNoPrf") : e?.name === "NotAllowedError" ? t("bioCancelled") : t("bioUnavailable"), "error", where);
+        return;
+      }
+      await showBiometric();
+      say(t("bioEnabledDone"), "ok", where);
+    } else {
+      await call("bioDisable", { masterPassword });
+      await browser.permissions.remove(RP_ORIGINS).catch(() => {});
+      await showBiometric();
+      say(t("bioDisabledDone"), "ok", where);
+    }
+  }, { progress: "bioWorking", errors: { "current-password": "bioWrongPassword" } });
   passwordForm("setupForm", async ({ password, confirm }) => {
     await call("setup", { password, confirm });
     await refresh(false);

@@ -20,6 +20,23 @@
   "noAccounts": {
     "message": "Nessuna voce 2FA"
   },
+  "entriesLabel": {
+    "message": "Voci 2FA"
+  },
+  "searchAccounts": {
+    "message": "Cerca voci"
+  },
+  "noMatches": {
+    "message": "Nessuna voce corrispondente"
+  },
+  "searchCount": {
+    "message": "Voci corrispondenti: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
   "copyCode": {
     "message": "Copia il codice per $NAME$",
     "placeholders": {
@@ -159,6 +176,83 @@
   "idlePermissionDenied": {
     "message": "Autorizzazione non concessa; il blocco per inattività resta disattivato."
   },
+  "lockSettingsNeedUnlock": {
+    "message": "Sblocca con la password principale per modificare le impostazioni di blocco. Non è stato modificato nulla."
+  },
+  "lockSettingsLocked": {
+    "message": "Le impostazioni di blocco si possono modificare solo dopo lo sblocco con la password principale."
+  },
+  "bioUnlockButton": {
+    "message": "Sblocca con la biometria"
+  },
+  "bioViewOnly": {
+    "message": "Solo codici · aggiornati al $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "bioUnlockTitle": {
+    "message": "Sblocco biometrico"
+  },
+  "bioUnlocking": {
+    "message": "Conferma con l'impronta digitale o il blocco del dispositivo…"
+  },
+  "bioCancelled": {
+    "message": "Annullato. Non è stato modificato nulla."
+  },
+  "bioUnavailable": {
+    "message": "Lo sblocco biometrico non è disponibile. Sblocca con la password."
+  },
+  "bioRetry": {
+    "message": "Riprova"
+  },
+  "bioUsePassword": {
+    "message": "Sblocca con la password"
+  },
+  "bioDone": {
+    "message": "Sbloccato per visualizzare i codici. Apri CTA dall'icona nella barra degli strumenti."
+  },
+  "bioSetting": {
+    "message": "Apri con impronta digitale o blocco del dispositivo (solo visualizzazione dei codici)"
+  },
+  "bioSettingNote": {
+    "message": "La gestione di voci, impostazioni ed esportazioni richiede sempre la password principale. Se la passkey è sincronizzata con gli altri tuoi dispositivi, la vista dei codici può essere aperta anche lì."
+  },
+  "bioConfirm": {
+    "message": "Conferma"
+  },
+  "bioWorking": {
+    "message": "Verifica della password principale…"
+  },
+  "bioWrongPassword": {
+    "message": "La password principale è errata. Non è stato modificato nulla."
+  },
+  "bioEnabledDone": {
+    "message": "Lo sblocco biometrico è configurato."
+  },
+  "bioDisabledDone": {
+    "message": "Lo sblocco biometrico è disattivato."
+  },
+  "bioPermissionDenied": {
+    "message": "Autorizzazione non concessa; lo sblocco biometrico resta disattivato."
+  },
+  "bioPermissionRevoked": {
+    "message": "L'autorizzazione per lo sblocco biometrico è stata revocata, quindi è disattivato. Lo sblocco con la password funziona come prima. Seleziona la casella per configurarlo di nuovo."
+  },
+  "bioPermNoteTitle": {
+    "message": "Informazioni sullo sblocco con il dispositivo"
+  },
+  "bioPermNote": {
+    "message": "Firefox chiederà a breve un'autorizzazione per compact-totp-auth.github.io. Questo indirizzo serve solo a identificare la tua passkey. CTA non si collega mai a questo sito e non gli invia alcun dato degli account."
+  },
+  "bioNeedsSetup": {
+    "message": "Lo sblocco biometrico deve essere configurato di nuovo. Lo sblocco con la password funziona come prima."
+  },
+  "bioNoPrf": {
+    "message": "Questa passkey non supporta l'estensione richiesta (PRF); lo sblocco biometrico resta disattivato."
+  },
   "importTitle": {
     "message": "Importazione: aggiungere voci da un file"
   },
@@ -205,6 +299,9 @@
   },
   "errLocked": {
     "message": "Bloccato. Sbloccare per continuare."
+  },
+  "errPasswordRequired": {
+    "message": "Questa azione richiede la password principale. Sblocca con la tua password."
   },
   "errConflict": {
     "message": "I dati sono stati modificati nel frattempo; l'elenco è stato ricaricato. Riprovare."
@@ -1176,6 +1273,15 @@
   },
   "reason_duplicate": {
     "message": "questo account è già salvato (stessa chiave, algoritmo, cifre e intervallo); non è stata aggiunta alcuna nuova voce"
+  },
+  "reason_settings": {
+    "message": "impostazioni di blocco non valide"
+  },
+  "reason_bio_failed": {
+    "message": "dati biometrici non accettati"
+  },
+  "reason_bio_data": {
+    "message": "dati biometrici incompleti"
   },
   "qrDuplicate": {
     "message": "Questo account è già salvato come «$NAME$» (stessa chiave e stesse impostazioni). Non verrà aggiunta una seconda voce; l'account salvato resta invariato.",

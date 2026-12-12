@@ -1,6 +1,7 @@
-import { call, t, localize, loadLanguage, applyAppearance, followSystemScheme, errorText } from "../lib/ui.js";
+import { call, t, localize, loadLanguage, uiLanguage, applyAppearance, followSystemScheme, errorText } from "../lib/ui.js";
+import { biometricSupported, RP_ORIGINS, unlockPageFirst, autoStart } from "../lib/biometric.js";
 import { loadSettings } from "../lib/settings.js";
-import { sortForView, matchesSite } from "../lib/accounts.js";
+import { sortForView, matchesSite, matchesQuery } from "../lib/accounts.js";
 import { methodOrder } from "../lib/scan.js";
 import { decodeInWorker } from "../lib/qr.js";
 import { parseOtpauth, isMigrationUri } from "../lib/otpauth.js";
@@ -10,20 +11,33 @@ const $ = (id) => document.getElementById(id);
 const platformReady = browser.runtime.getPlatformInfo()
   .then((p) => { document.documentElement.dataset.platform = p.os === "android" ? "android" : "desktop"; })
   .catch(() => { document.documentElement.dataset.platform = "desktop"; });
-let settings, tabUrl = null, codes = [], timer = null, refreshing = false;
+let settings, tabUrl = null, codes = [], timer = null, refreshing = false, query = "";
 
 // Locked view variants: "unlock" (password form), "setup" (no vault yet) and "recover"
 // (damaged vault; recovery needs explicit confirmation in the settings page).
 let lockedMode = "unlock";
-function showLocked(mode = lockedMode, message = "") {
+let bioReady = false; // enrolled, validated platform and host permission granted (1.2)
+const unlockPage = () => browser.runtime.getURL("unlock/unlock.html");
+// `onOpen` is passed only by init(): the device prompt may start by itself only when a freshly
+// opened popup finds CTA locked, never when the user locks it or the session ends (§1a, D-2).
+function showLocked(mode = lockedMode, message = "", { onOpen = false } = {}) {
+  // Android, biometrics enrolled: the unlock page is the locked view; the password form shows
+  // only after the user chose it there (docs/S3-UI-PROPOSAL-1.2.md §1a).
+  if (mode === "unlock" && unlockPageFirst({ android: android(), bioReady, hash: location.hash })) {
+    const fresh = onOpen && autoStart({ hash: location.hash, navType: performance.getEntriesByType?.("navigation")[0]?.type, visibility: document.visibilityState });
+    location.replace(unlockPage() + (fresh ? "" : "#manual"));
+    return;
+  }
   clearInterval(timer);
   timer = null;
   codes = [];
+  resetSearch();
   lockedMode = mode;
   $("list").replaceChildren();
   $("unlocked").hidden = true;
   $("locked").hidden = false;
   $("unlockForm").hidden = mode !== "unlock";
+  $("bioBtn").hidden = !(mode === "unlock" && bioReady);
   $("openOptions").hidden = mode === "unlock";
   $("openOptions").textContent = t(mode === "setup" ? "setupButton" : "openRecovery");
   $("lockedMsg").textContent = message || (mode === "setup" ? t("notInitialized") : mode === "recover" ? t("recoverableText") : "");
@@ -69,7 +83,13 @@ async function refresh() {
   if (refreshing) return;
   refreshing = true;
   try {
-    codes = (await call("getCodes")).codes;
+    const r = await call("getCodes");
+    codes = r.codes;
+    // Biometric session: codes only, with the time of the copy (never a claim that it is current).
+    $("viewOnly").hidden = r.level !== "biometric";
+    if (r.level === "biometric") {
+      $("viewOnly").textContent = t("bioViewOnly", [new Date(r.asOf).toLocaleString(uiLanguage().replace("_", "-"), { dateStyle: "short", timeStyle: "short" })]);
+    }
     render();
   } catch (e) {
     if (e.code === "locked") showLocked();
@@ -88,17 +108,18 @@ function span(cls, text = "") {
 }
 
 function render() {
-  if (!codes.length) {
+  const shown = sortForView(codes, settings.sort).filter((c) => matchesQuery(c.name, query));
+  if (!shown.length) {
     const li = document.createElement("li");
     li.className = "empty";
-    li.textContent = t("noAccounts");
+    li.textContent = t(codes.length ? "noMatches" : "noAccounts");
     $("list").replaceChildren(li);
   } else {
     // The rows are rebuilt when codes expire (every period); keep the keyboard focus on the
     // same entry so that keyboard users do not lose their place (issue #3).
     const active = document.activeElement;
     const focusedId = active?.classList?.contains("row") ? active.dataset.id : null;
-    $("list").replaceChildren(...sortForView(codes, settings.sort).map((c) => {
+    $("list").replaceChildren(...shown.map((c) => {
       const li = document.createElement("li");
       if (matchesSite(c.url, tabUrl)) li.className = "current";
       const btn = document.createElement("button");
@@ -119,6 +140,58 @@ function render() {
     if (focusedId) [...$("list").querySelectorAll(".row")].find((b) => b.dataset.id === focusedId)?.focus({ preventScroll: true });
   }
   document.body.dataset.rendered = String(codes.length);
+}
+
+// #46 (R3.3): Up and Down move the focus between rows, Home and End jump to the first and last
+// row, without wrap-around. Every row stays a Tab stop as accepted in #3 (B8-4): the rows are
+// independent buttons in a list, not a composite widget, so no roving tabindex and no listbox role.
+function moveFocus(e) {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  const rows = [...$("list").querySelectorAll(".row")];
+  const i = rows.indexOf(document.activeElement);
+  // Type-to-search (A-U1): a printable key on a row (Shift allowed, Space still copies) opens the
+  // search with that character.
+  if (i >= 0 && e.key.length === 1 && e.key !== " ") { e.preventDefault(); openSearch($("search").value + e.key); return; }
+  if (e.shiftKey) return;
+  const to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: rows.length - 1 }[e.key];
+  if (i < 0 || to === undefined) return;
+  if (to < 0 && !$("search").hidden) { e.preventDefault(); $("search").focus(); return; } // Up from the first row
+  e.preventDefault(); // no extra list scrolling; focus() scrolls the row into view
+  rows[Math.max(0, Math.min(rows.length - 1, to))].focus();
+}
+
+// Popup search (1.2 U1, A-U1). In memory only: the query lives in this page and is dropped on
+// close and lock. The list is filtered on every render, so the 30-second refresh keeps the filter.
+function setQuery(value) {
+  query = value;
+  render();
+  $("announce").textContent = query.trim() ? t("searchCount", [String($("list").querySelectorAll(".row").length)]) : "";
+}
+function openSearch(value = "") {
+  const input = $("search");
+  input.hidden = false;
+  $("unlocked").dataset.searching = "1";
+  $("searchBtn").setAttribute("aria-expanded", "true");
+  input.value = value;
+  setQuery(value);
+  input.focus();
+}
+function resetSearch() {
+  $("search").value = "";
+  $("search").hidden = true;
+  delete $("unlocked").dataset.searching;
+  $("searchBtn").setAttribute("aria-expanded", "false");
+  query = "";
+}
+function closeSearch() {
+  resetSearch();
+  render();
+  $("announce").textContent = "";
+  ($("list").querySelector(".row") ?? $("searchBtn")).focus();
+}
+function searchKeys(e) {
+  if (e.key === "Escape") { e.preventDefault(); closeSearch(); }
+  else if (e.key === "ArrowDown") { const first = $("list").querySelector(".row"); if (first) { e.preventDefault(); first.focus(); } }
 }
 
 // One handler on the row button; name, code, free space and icon are inert children
@@ -271,6 +344,10 @@ async function init() {
   catch { tabUrl = null; }
 
   $("unlockForm").addEventListener("submit", unlock);
+  $("list").addEventListener("keydown", moveFocus);
+  $("searchBtn").addEventListener("click", () => { if ($("search").hidden) openSearch(); else closeSearch(); });
+  $("search").addEventListener("input", () => setQuery($("search").value));
+  $("search").addEventListener("keydown", searchKeys);
   $("lock").addEventListener("click", async () => { await call("lock"); showLocked("unlock"); });
   const openOptions = () => { browser.runtime.openOptionsPage(); window.close(); };
   $("settings").addEventListener("click", openOptions);
@@ -285,12 +362,18 @@ async function init() {
     $(id).addEventListener("cancel", () => { $("scanMsg").textContent = t("scanPickCancelled"); }); // the choice stays usable
   }
 
+  $("bioBtn").addEventListener("click", async () => {
+    if (android()) { location.replace(unlockPage()); return; }
+    await browser.tabs.create({ url: unlockPage() });
+    window.close();
+  });
   const st = await call("status");
+  bioReady = st.bioEnrolled && await biometricSupported() && await browser.permissions.contains(RP_ORIGINS).catch(() => false);
   if (st.unlocked) {
     await call("activity").catch(() => {}); // opening the popup is user activity
     await showUnlocked();
   } else {
-    showLocked(st.initialized ? "unlock" : "setup");
+    showLocked(st.initialized ? "unlock" : "setup", "", { onOpen: true });
   }
 }
 
