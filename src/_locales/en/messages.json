@@ -162,6 +162,9 @@
   "lockSettingsNeedUnlock": {
     "message": "Unlock with your master password to change the lock settings. Nothing was changed."
   },
+  "lockSettingsLocked": {
+    "message": "The lock settings can only be changed after unlocking with the master password."
+  },
   "bioUnlockButton": {
     "message": "Unlock with biometrics"
   },

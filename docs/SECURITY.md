@@ -1133,6 +1133,11 @@ Design and decisions: `docs/S2-ARCHITECTURE-1.2.md` (approved 2026-12-10). Imple
   `credentials.get()` without a click. Firefox requires a focused document for this, not user
   activation, and every unlock still needs the user's verification. A reload, a restored tab,
   locking in place (`#manual`) or a cancel never starts it again.
+- **Settings in a biometric session (D-10a).** The settings page disables the lock settings
+  (auto-lock, idle lock and its minutes), with a note, whenever no password session is open. The
+  background still refuses `setSecuritySettings` below level "password". Sorting, language and
+  appearance are display preferences in `storage.local`, never in the vault, and stay usable.
+  Manual ordering changes the vault (`moveAccount`) and needs the password.
 - **Stale code view.** The biometric view shows the copy made at the last password-session
   change. It cannot know whether the vault changed since, so it always shows "as of <time>" and
   never writes.

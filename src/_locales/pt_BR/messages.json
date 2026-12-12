@@ -162,6 +162,9 @@
   "lockSettingsNeedUnlock": {
     "message": "Desbloqueie com sua senha mestra para alterar as configurações de bloqueio. Nada foi alterado."
   },
+  "lockSettingsLocked": {
+    "message": "As configurações de bloqueio só podem ser alteradas após desbloquear com a senha mestra."
+  },
   "bioUnlockButton": {
     "message": "Desbloquear com biometria"
   },

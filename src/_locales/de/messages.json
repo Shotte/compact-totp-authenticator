@@ -162,6 +162,9 @@
   "lockSettingsNeedUnlock": {
     "message": "Entsperre mit deinem Master-Passwort, um die Sperr-Einstellungen zu ändern. Es wurde nichts geändert."
   },
+  "lockSettingsLocked": {
+    "message": "Die Sperr-Einstellungen lassen sich nur nach dem Entsperren mit dem Master-Passwort ändern."
+  },
   "bioUnlockButton": {
     "message": "Mit Biometrie öffnen"
   },

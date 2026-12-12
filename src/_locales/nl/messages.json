@@ -162,6 +162,9 @@
   "lockSettingsNeedUnlock": {
     "message": "Ontgrendel met je hoofdwachtwoord om de vergrendelingsinstellingen te wijzigen. Er is niets gewijzigd."
   },
+  "lockSettingsLocked": {
+    "message": "De vergrendelingsinstellingen kunnen alleen worden gewijzigd na ontgrendelen met het hoofdwachtwoord."
+  },
   "bioUnlockButton": {
     "message": "Ontgrendelen met biometrie"
   },

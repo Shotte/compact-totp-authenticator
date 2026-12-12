@@ -574,3 +574,42 @@ test("partial failure: the vault commit fails after the records were written; re
   ok(await env.call("bioEnrol", { masterPassword: PW, credentialId: "Y3JlZC00", prfSalt: b64(rnd(32)), prf: b64(rnd(32)) }));
   assert.equal(ok(await env.call("status")).bioEnrolled, true);
 });
+
+// D-10a: in a biometric session every protected setting and every vault change is refused by the
+// background, whatever the page shows; presentation preferences never reach the vault.
+test("D-10a backend: a biometric session cannot change lock settings, order, enrolment or entries", async () => {
+  const env = await enrolled();
+  const list = ok(await env.call("listAccounts"));
+  const vaultBefore = JSON.stringify((await env.local.get("vault")).vault);
+  await bioSession(env);
+  const id = list.accounts[2].id, revision = list.revision;
+  for (const [cmd, args] of [
+    ["setSecuritySettings", { autoLockMinutes: 240, idleLock: false, idleLockMinutes: 60 }],
+    ["moveAccount", { id, toIndex: 0, revision }],
+    ["updateAccount", { id, revision, patch: { name: "x" } }],
+    ["deleteAccount", { id, revision }],
+    ["bioCheck", { masterPassword: PW }],
+    ["bioEnrol", { masterPassword: PW, credentialId: "eA", prfSalt: b64(rnd(32)), prf: b64(rnd(32)) }],
+    ["bioDisable", { masterPassword: PW }],
+  ]) assert.equal(err(await env.call(cmd, args)), "locked:password-required", cmd);
+  assert.equal(JSON.stringify((await env.local.get("vault")).vault), vaultBefore, "vault unchanged");
+  assert.equal(ok(await env.call("status")).level, "biometric", "the session stays a biometric one");
+});
+
+test("D-10a page: lock settings are disabled with a note outside a password session; sorting stays a view preference", () => {
+  const js = readFileSync(new URL("../src/options/options.js", import.meta.url), "utf8");
+  const html = readFileSync(new URL("../src/options/options.html", import.meta.url), "utf8");
+  assert.match(js, /f\.autoLockMinutes\.disabled = f\.idleLock\.disabled = !securityEditable;/);
+  assert.match(js, /f\.idleLockMinutes\.disabled = !securityEditable \|\| !s\.idleLock;/);
+  assert.match(js, /let securityEditable = false;/, "disabled until a password session is shown");
+  const locked = js.slice(js.indexOf("async function showLocked("), js.indexOf("\n}\n", js.indexOf("async function showLocked(")));
+  assert.match(locked, /setSecurityEditable\(false\)/, "locked and biometric sessions disable them");
+  const unlocked = js.slice(js.indexOf("async function refresh("), js.indexOf("\n}\n", js.indexOf("async function refresh(")));
+  assert.match(unlocked, /setSecurityEditable\(true\)/, "only after listAccounts succeeded (a password-level command)");
+  const lockSection = html.slice(html.indexOf('<section id="lockSettings">'), html.indexOf("</section>", html.indexOf('<section id="lockSettings">')));
+  assert.match(lockSection, /id="lockSettingsLocked"[^>]*data-i18n="lockSettingsLocked"/);
+  assert.ok(lockSection.indexOf('id="lockSettingsLocked"') < lockSection.indexOf('name="autoLockMinutes"'), "the note precedes the fields");
+  // Sorting is a display preference (storage.local, never the vault); manual order is moveAccount (password).
+  assert.doesNotMatch(js, /\bsort\.disabled\b/, "the sort choice stays usable");
+  assert.ok(!["sort", "language"].some((k) => /SECURITY_FIELDS = \[[^\]]*"/.test(js) && js.match(/SECURITY_FIELDS = \[([^\]]*)\]/)[1].includes(`"${k}"`)));
+});

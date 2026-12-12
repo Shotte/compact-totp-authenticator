@@ -64,6 +64,7 @@ Prüft die Oberfläche aus `docs/S3-UI-PROPOSAL-1.2.md` am echten Gerät: S3 Tei
 | D-9b | Dann CTA über das Add-on-Menü öffnen | Die Abfrage startet einmal von selbst und funktioniert; die Codes stimmen |
 | D-10 | In der Biometrie-Sitzung: Einstellungen → Einträge (bearbeiten, löschen, verschieben), Export, Import, Passwort ändern, Sperr-Einstellungen | Nichts davon ist ohne Master-Passwort möglich; überall erscheint das Passwortfeld bzw. „Dafür ist das Master-Passwort nötig …“ |
 | D-7b | Mit Passwort entsperren, dann sperren (Schloss) | Das Passwortfeld bleibt (Wahl gilt für diese Seite); „Mit Biometrie öffnen“ darüber führt zurück |
+| D-10a | In der Biometrie-Sitzung: Einstellungen → Allgemein | Automatische Sperre, Leerlauf-Sperre und deren Minuten sind **ausgegraut**, darüber steht „Die Sperr-Einstellungen lassen sich nur nach dem Entsperren mit dem Master-Passwort ändern.“ Der Biometrie-Schalter ist nicht zu sehen. Sortierung, Sprache und Darstellung bleiben änderbar und wirken sofort |
 | D-11 | Dort das Master-Passwort eingeben | Volle Verwaltung wie gewohnt; die Fußzeile „Nur Codes“ verschwindet im Popup |
 | D-12 | Optional, wenn Firefox (Release) installiert ist und Add-ons aus Dateien erlaubt: D-1, D-6 und D-9 dort wiederholen | Wie in Beta. Klappt der automatische Start nicht, bitte notieren (Release ist bisher `not_tested`) |
 
@@ -113,4 +114,6 @@ Passkey-Verwaltung des Anbieters löschen, zum Beispiel Samsung Pass oder Google
 - UX nicht abgenommen:
   - **UX-S3-01:** Berechtigungsabfrage ohne Erklärung.
   - **UX-S3-02:** Biometrie-Knopf über dem Passwortfeld, für Einhandbedienung ungünstig.
-- Beides ist in 1.1.0.7 umgesetzt; abzunehmen sind C-1, C-3c, C-3d, C-4 und D-1 bis D-9b.
+- D-7 Passwort-Ausweg nach Abbruch PASS.
+- D-10 Verwaltung, Import und Export bleiben geschützt (PASS). Befund **D-10a**: Die Sperrdauer ließ sich zuerst ändern und wurde erst beim Speichern abgelehnt.
+- Alle drei Befunde sind in 1.1.0.7 umgesetzt; abzunehmen sind C-1, C-3c, C-3d, C-4, D-1 bis D-9b und D-10a.

@@ -162,6 +162,9 @@
   "lockSettingsNeedUnlock": {
     "message": "Sblocca con la password principale per modificare le impostazioni di blocco. Non è stato modificato nulla."
   },
+  "lockSettingsLocked": {
+    "message": "Le impostazioni di blocco si possono modificare solo dopo lo sblocco con la password principale."
+  },
   "bioUnlockButton": {
     "message": "Sblocca con la biometria"
   },

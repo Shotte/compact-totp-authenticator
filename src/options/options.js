@@ -101,6 +101,7 @@ async function showLocked(mode) {
   }
   resetForm();
   $("bioSetting").hidden = true;
+  setSecurityEditable(false);
   document.body.dataset.state = "locked";
   document.body.dataset.locked = mode;
   if (biometric) say(t("errPasswordRequired"));
@@ -170,6 +171,7 @@ async function refresh(clearMessage = true) {
   $("lockedView").hidden = true;
   showVault(true);
   $("lockBtn").hidden = false;
+  setSecurityEditable(true);
   renderAccounts();
   updateExportForm();
   await showBiometric();
@@ -402,7 +404,10 @@ function fillSettingsForm(s) {
   f.autoLockMinutes.value = String(s.autoLockMinutes);
   f.idleLock.checked = s.idleLock;
   f.idleLockMinutes.value = String(s.idleLockMinutes);
-  f.idleLockMinutes.disabled = !s.idleLock;
+  // D-10a: the lock settings are editable only in a password session; the background enforces
+  // the same rule (setSecuritySettings needs level "password").
+  f.autoLockMinutes.disabled = f.idleLock.disabled = !securityEditable;
+  f.idleLockMinutes.disabled = !securityEditable || !s.idleLock;
   f.scanMethod.value = s.scanMethod;
   f.language.value = s.language;
   f.scanCameraId.value = s.scanCameraId;
@@ -445,6 +450,13 @@ function showAppearance(s) {
   $("rowNote").hidden = false;
   $("rowNote").textContent = s.rowHeight !== "auto" && px !== s.rowHeight
     ? t("rowRaised", [String(px)]) : t("rowEffectiveNote", [String(px)]);
+}
+
+let securityEditable = false; // true only while a password session is open (D-10a)
+function setSecurityEditable(on) {
+  securityEditable = on;
+  $("lockSettingsLocked").hidden = on;
+  if (settings) fillSettingsForm(settings);
 }
 
 async function saveSettings(next, where = "appearanceStatus") {

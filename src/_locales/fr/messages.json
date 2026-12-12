@@ -162,6 +162,9 @@
   "lockSettingsNeedUnlock": {
     "message": "Déverrouillez avec votre mot de passe principal pour modifier les réglages de verrouillage. Rien n'a été modifié."
   },
+  "lockSettingsLocked": {
+    "message": "Les réglages de verrouillage ne peuvent être modifiés qu'après un déverrouillage avec le mot de passe principal."
+  },
   "bioUnlockButton": {
     "message": "Déverrouiller par biométrie"
   },

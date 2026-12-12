@@ -162,6 +162,9 @@
   "lockSettingsNeedUnlock": {
     "message": "Odblokuj hasłem głównym, aby zmienić ustawienia blokady. Nic nie zostało zmienione."
   },
+  "lockSettingsLocked": {
+    "message": "Ustawienia blokady można zmienić dopiero po odblokowaniu hasłem głównym."
+  },
   "bioUnlockButton": {
     "message": "Odblokuj biometrią"
   },

@@ -162,6 +162,9 @@
   "lockSettingsNeedUnlock": {
     "message": "Desbloquee con su contraseña maestra para cambiar los ajustes de bloqueo. No se ha cambiado nada."
   },
+  "lockSettingsLocked": {
+    "message": "Los ajustes de bloqueo solo pueden cambiarse después de desbloquear con la contraseña maestra."
+  },
   "bioUnlockButton": {
     "message": "Desbloquear con biometría"
   },
