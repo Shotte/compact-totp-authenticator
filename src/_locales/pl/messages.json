@@ -864,6 +864,12 @@
   "tabGeneral": {
     "message": "Ogólne"
   },
+  "tabSecurity": {
+    "message": "Bezpieczeństwo"
+  },
+  "lockSectionTitle": {
+    "message": "Blokowanie i odblokowywanie"
+  },
   "lockedHint": {
     "message": "Sejf jest zablokowany lub jeszcze nieskonfigurowany. Odblokuj go powyżej hasłem głównym albo ustaw je tam."
   },

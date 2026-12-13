@@ -41,7 +41,7 @@ function reveal(focusEl, viewEl = focusEl) {
 // End). The selected tab lives in the location hash, so re-rendering, saving, importing or an
 // error never switches it; a fresh page opens on "2FA entries". Leaving a tab clears its
 // password fields: no password survives a tab switch.
-const TABS = ["entries", "appearance", "scanner", "general"];
+const TABS = ["entries", "general", "security", "appearance", "scanner"];
 const currentTab = () => TABS.find((t) => $(`tab-${t}`).getAttribute("aria-selected") === "true");
 function selectTab(name, { focus = false } = {}) {
   if (!TABS.includes(name)) name = "entries";

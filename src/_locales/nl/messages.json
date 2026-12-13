@@ -864,6 +864,12 @@
   "tabGeneral": {
     "message": "Algemeen"
   },
+  "tabSecurity": {
+    "message": "Beveiliging"
+  },
+  "lockSectionTitle": {
+    "message": "Vergrendelen en ontgrendelen"
+  },
   "lockedHint": {
     "message": "De kluis is vergrendeld of nog niet ingesteld. Ontgrendel hem hierboven met je hoofdwachtwoord, of stel daar een hoofdwachtwoord in."
   },

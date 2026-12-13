@@ -33,7 +33,18 @@ export async function waitForLockRelease(profile, timeoutMs, file = "lockfile") 
 // files such as downloads.htm), target and worker lifecycle. Bounded ring buffer, no payloads.
 const KEPT_EVENTS = new Set(["Browser.downloadWillBegin", "Browser.downloadProgress", "Target.targetCreated", "Target.targetDestroyed",
   "Target.targetCrashed", "Target.detachedFromTarget", "Inspector.detached", "Inspector.targetCrashed"]);
-function keepEvent(log, t0, { method, params = {} }) {
+// #115: page exceptions and console errors of attached extension pages (Runtime must be enabled
+// on that session). Only a shortened, sanitized message: digit runs and Base32-like runs are
+// masked, so no TOTP code or secret can end up in the results.
+const sanitize = (text) => String(text ?? "").slice(0, 240).replace(/\d{4,}/g, "#").replace(/[A-Z2-7]{16,}/g, "<b32>");
+function keepEvent(log, t0, { method, params = {}, sessionId }) {
+  if (method === "Runtime.exceptionThrown") {
+    const d = params.exceptionDetails ?? {};
+    log.push({ ms: Date.now() - t0, method, sessionId, text: sanitize(d.exception?.description ?? d.text), url: d.url?.replace(/^chrome-extension:\/\/[^/]+/, "") });
+  } else if (method === "Runtime.consoleAPICalled" && (params.type === "error" || params.type === "warning" || params.type === "assert")) {
+    log.push({ ms: Date.now() - t0, method, sessionId, type: params.type, text: sanitize((params.args ?? []).map((a) => a.value ?? a.description ?? a.type).join(" ")) });
+  }
+  if (log.length > 300) log.splice(0, log.length - 300);
   if (!KEPT_EVENTS.has(method)) return;
   if (method === "Browser.downloadProgress" && params.state === "inProgress") return;
   const info = params.targetInfo ?? {};

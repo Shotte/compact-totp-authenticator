@@ -49,9 +49,10 @@
     <!-- Options tabs (#21, WAI-ARIA tabs pattern). The tab state is kept in the location hash. -->
     <div id="tabs" role="tablist" data-i18n-attr="aria-label:tabsLabel">
       <button type="button" role="tab" id="tab-entries" aria-controls="panel-entries" data-tab="entries" data-i18n="tabEntries"></button>
+      <button type="button" role="tab" id="tab-general" aria-controls="panel-general" data-tab="general" data-i18n="tabGeneral"></button>
+      <button type="button" role="tab" id="tab-security" aria-controls="panel-security" data-tab="security" data-i18n="tabSecurity"></button>
       <button type="button" role="tab" id="tab-appearance" aria-controls="panel-appearance" data-tab="appearance" data-i18n="tabAppearance"></button>
       <button type="button" role="tab" id="tab-scanner" aria-controls="panel-scanner" data-tab="scanner" data-i18n="tabScanner"></button>
-      <button type="button" role="tab" id="tab-general" aria-controls="panel-general" data-tab="general" data-i18n="tabGeneral"></button>
     </div>
 
     <div role="tabpanel" id="panel-entries" aria-labelledby="tab-entries" tabindex="0">
@@ -169,100 +170,6 @@
       </div>
     </div>
 
-    <div role="tabpanel" id="panel-appearance" aria-labelledby="tab-appearance" tabindex="0" hidden>
-      <form id="settingsForm">
-        <section id="appearance">
-          <h2 data-i18n="appearance"></h2>
-          <p class="caption" data-i18n="previewLabel"></p>
-          <!-- Static sample rows (no account data), styled exactly like the popup. -->
-          <div class="preview" aria-hidden="true">
-            <ul class="rows" id="appearancePreview">
-              <li><div class="row"><span class="name" data-i18n="previewName1"></span><span class="code">719041</span><span class="icon"><svg viewBox="0 0 16 16"><rect x="5.5" y="5.5" width="8.5" height="8.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 10.5V3a1 1 0 0 1 1-1h7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span></div></li>
-              <li class="current"><div class="row"><span class="name" data-i18n="previewName2"></span><span class="code">226358</span><span class="icon"><svg viewBox="0 0 16 16"><rect x="5.5" y="5.5" width="8.5" height="8.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 10.5V3a1 1 0 0 1 1-1h7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span></div></li>
-              <li><div class="row"><span class="name" data-i18n="previewName3"></span><span class="code">46801892</span><span class="icon"><svg viewBox="0 0 16 16"><rect x="5.5" y="5.5" width="8.5" height="8.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 10.5V3a1 1 0 0 1 1-1h7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span></div></li>
-            </ul>
-          </div>
-
-          <fieldset>
-            <legend data-i18n="colorScheme"></legend>
-            <div class="segmented">
-              <label><input type="radio" name="theme" value="auto"><span data-i18n="themeAuto"></span></label>
-              <label><input type="radio" name="theme" value="light"><span data-i18n="themeLight"></span></label>
-              <label><input type="radio" name="theme" value="dark"><span data-i18n="themeDark"></span></label>
-            </div>
-          </fieldset>
-
-          <fieldset class="plain">
-            <label class="check"><input type="checkbox" name="customColors"><span data-i18n="customColors"></span></label>
-            <div class="colors">
-              <label><span data-i18n="colorFg"></span><input name="fg" type="color"></label>
-              <label><span data-i18n="colorBg"></span><input name="bg" type="color"></label>
-            </div>
-            <p id="contrastNote" class="note warning" hidden></p>
-          </fieldset>
-
-          <div class="slider">
-            <label for="fontSize" data-i18n="fontSize"></label>
-            <output id="fontSizeOut" for="fontSize"></output>
-            <input id="fontSize" name="fontSize" type="range" min="12" max="20" step="1">
-          </div>
-
-          <fieldset class="radios">
-            <legend data-i18n="rowHeight"></legend>
-            <label><input type="radio" name="rowHeight" value="auto"><span data-i18n="rowAuto"></span><span class="eff note"></span></label>
-            <label><input type="radio" name="rowHeight" value="22"><span data-i18n="row22"></span><span class="eff note"></span></label>
-            <label><input type="radio" name="rowHeight" value="25"><span data-i18n="row25"></span><span class="eff note"></span></label>
-            <label><input type="radio" name="rowHeight" value="30"><span data-i18n="row30"></span><span class="eff note"></span></label>
-          </fieldset>
-          <p id="rowNote" class="note" hidden></p>
-
-          <button id="resetAppearance" type="button" data-i18n="resetAppearance"></button>
-          <p id="appearanceStatus" class="status" role="status"></p>
-        </section>
-      </form>
-    </div>
-
-    <!-- 1.1: QR scanner settings (docs/QR-SCAN-1.1.md). Fields belong to settingsForm. -->
-    <div role="tabpanel" id="panel-scanner" aria-labelledby="tab-scanner" tabindex="0" hidden>
-      <section id="scannerSettings">
-        <h2 data-i18n="scanPreferredMethod"></h2>
-        <fieldset class="radios" id="scanMethodGroup">
-          <legend class="sr-only" data-i18n="scanPreferredMethod"></legend>
-          <label><input form="settingsForm" type="radio" name="scanMethod" value="auto"><span data-i18n="scanMethodAuto"></span></label>
-          <label><input form="settingsForm" type="radio" name="scanMethod" value="camera"><span data-i18n="scanMethodCamera"></span></label>
-          <label><input form="settingsForm" type="radio" name="scanMethod" value="screen"><span data-i18n="scanMethodScreen"></span></label>
-          <label><input form="settingsForm" type="radio" name="scanMethod" value="image"><span data-i18n="scanMethodImage"></span></label>
-          <label><input form="settingsForm" type="radio" name="scanMethod" value="ask"><span data-i18n="scanMethodAsk"></span></label>
-        </fieldset>
-        <p class="note" id="scanMethodNote" data-i18n="scanMethodNote"></p>
-        <p class="note" id="scanMethodAndroid" data-i18n="scanMethodAndroidNote" hidden></p>
-
-        <h2 data-i18n="scanCameraTitle"></h2>
-        <label><span data-i18n="scanCameraLabel"></span>
-          <select form="settingsForm" name="scanCameraId" id="scanCameraSelect">
-            <option value="" data-i18n="scanCameraDefault"></option>
-          </select></label>
-        <p class="note" data-i18n="scanCameraNote"></p>
-
-        <h2 data-i18n="scanCapabilitiesTitle"></h2>
-        <dl id="scanCapabilities" class="qr-fields">
-          <dt data-i18n="scanCapCamera"></dt><dd id="capCamera"></dd>
-          <dt data-i18n="scanCapScreen"></dt><dd id="capScreen"></dd>
-          <dt data-i18n="scanCapImage"></dt><dd id="capImage"></dd>
-          <dt data-i18n="scanCapLink"></dt><dd id="capLink"></dd>
-        </dl>
-        <div class="actions">
-          <button type="button" id="scanRetryCamera" data-i18n="scanRetryCamera"></button>
-        </div>
-        <p class="note" data-i18n="scanScreenNote"></p>
-
-        <h2 data-i18n="scanBehaviorTitle"></h2>
-        <label class="check"><input form="settingsForm" type="checkbox" name="scanCloseCapture"><span data-i18n="scanCloseCapture"></span></label>
-        <label class="check" id="scanVibrateRow"><input form="settingsForm" type="checkbox" name="scanVibrate"><span data-i18n="scanVibrate"></span></label>
-        <p id="scannerStatus" class="status" role="status"></p>
-      </section>
-    </div>
-
     <div role="tabpanel" id="panel-general" aria-labelledby="tab-general" tabindex="0" hidden>
       <section id="languageSettings">
         <h2 data-i18n="languageTitle"></h2>
@@ -273,7 +180,7 @@
         <p class="note" data-i18n="languageNote"></p>
         <p id="languageStatus" class="status" role="status"></p>
       </section>
-      <section id="lockSettings">
+      <section id="behaviorSettings">
         <h2 data-i18n="behavior"></h2>
         <label><span data-i18n="sortOrder"></span>
           <select form="settingsForm" name="sort">
@@ -282,48 +189,10 @@
             <option value="revalpha" data-i18n="sortRevalpha"></option>
           </select></label>
         <p class="note" data-i18n="sortNote"></p>
-        <p id="lockSettingsLocked" class="note" data-i18n="lockSettingsLocked"></p>
-        <label><span data-i18n="autoLock"></span><input form="settingsForm" name="autoLockMinutes" type="number" min="1" max="240"></label>
-        <label class="check"><input form="settingsForm" name="idleLock" type="checkbox"><span data-i18n="idleLock"></span></label>
-        <label><span data-i18n="idleLockMinutes"></span><input form="settingsForm" name="idleLockMinutes" type="number" min="1" max="60"></label>
-        <p class="note" data-i18n="idleLockNote"></p>
         <p id="behaviorStatus" class="status" role="status"></p>
-        <!-- 1.2: biometric code view. Only in a password session on validated platforms (G-S3-6). -->
-        <div id="bioSetting" data-status="bioStatus" hidden>
-          <label class="check"><input id="bioEnabled" type="checkbox"><span data-i18n="bioSetting"></span></label>
-          <p class="note" data-i18n="bioSettingNote"></p>
-          <form id="bioForm" class="auth" autocomplete="off" hidden>
-            <p id="bioPermNote" class="note" hidden><strong data-i18n="bioPermNoteTitle"></strong><br><span data-i18n="bioPermNote"></span></p>
-            <label><span data-i18n="currentPassword"></span>
-              <input name="masterPassword" type="password" required maxlength="1024" autocomplete="current-password"></label>
-            <div class="actions"><button type="submit" class="primary" data-i18n="bioConfirm"></button>
-              <button id="bioCancel" type="button" data-i18n="cancel"></button></div>
-          </form>
-          <p id="bioStatus" class="status" role="status"></p>
-        </div>
       </section>
 
       <p class="note locked-only" data-i18n="lockedHint" hidden></p>
-      <div class="needs-vault" hidden>
-        <section>
-          <h2 data-i18n="changePasswordTitle"></h2>
-          <form id="changeForm" class="auth" autocomplete="off">
-            <label><span data-i18n="currentPassword"></span>
-              <input name="current" type="password" required maxlength="1024" autocomplete="current-password"></label>
-            <label><span data-i18n="newPassword"></span>
-              <input name="next" type="password" required minlength="12" maxlength="1024" autocomplete="new-password"></label>
-            <label><span data-i18n="confirmPassword"></span>
-              <input name="confirm" type="password" required minlength="12" maxlength="1024" autocomplete="new-password"></label>
-            <p class="note" data-i18n="changePasswordNote"></p>
-            <div id="changePrevious" class="notice" hidden>
-              <p id="changePreviousText"></p>
-              <label class="check"><input name="discardPrevious" type="checkbox"><span data-i18n="changePreviousConfirm"></span></label>
-            </div>
-            <div class="actions"><button type="submit" data-i18n="changePasswordButton"></button></div>
-          </form>
-          <p id="passwordStatus" class="status" role="status"></p>
-        </section>
-      </div>
 
       <div class="needs-vault" hidden>
         <section>
@@ -440,6 +309,148 @@
         </section>
       </div>
     </div>
+
+    <div role="tabpanel" id="panel-security" aria-labelledby="tab-security" tabindex="0" hidden>
+      <section id="lockSettings">
+        <h2 data-i18n="lockSectionTitle"></h2>
+        <p id="lockSettingsLocked" class="note" data-i18n="lockSettingsLocked"></p>
+        <label><span data-i18n="autoLock"></span><input form="settingsForm" name="autoLockMinutes" type="number" min="1" max="240"></label>
+        <label class="check"><input form="settingsForm" name="idleLock" type="checkbox"><span data-i18n="idleLock"></span></label>
+        <label><span data-i18n="idleLockMinutes"></span><input form="settingsForm" name="idleLockMinutes" type="number" min="1" max="60"></label>
+        <p class="note" data-i18n="idleLockNote"></p>
+        <p id="lockStatus" class="status" role="status"></p>
+        <!-- 1.2: biometric code view. Only in a password session on validated platforms (G-S3-6). -->
+        <div id="bioSetting" data-status="bioStatus" hidden>
+          <label class="check"><input id="bioEnabled" type="checkbox"><span data-i18n="bioSetting"></span></label>
+          <p class="note" data-i18n="bioSettingNote"></p>
+          <form id="bioForm" class="auth" autocomplete="off" hidden>
+            <p id="bioPermNote" class="note" hidden><strong data-i18n="bioPermNoteTitle"></strong><br><span data-i18n="bioPermNote"></span></p>
+            <label><span data-i18n="currentPassword"></span>
+              <input name="masterPassword" type="password" required maxlength="1024" autocomplete="current-password"></label>
+            <div class="actions"><button type="submit" class="primary" data-i18n="bioConfirm"></button>
+              <button id="bioCancel" type="button" data-i18n="cancel"></button></div>
+          </form>
+          <p id="bioStatus" class="status" role="status"></p>
+        </div>
+      </section>
+
+      <p class="note locked-only" data-i18n="lockedHint" hidden></p>
+      <div class="needs-vault" hidden>
+        <section>
+          <h2 data-i18n="changePasswordTitle"></h2>
+          <form id="changeForm" class="auth" autocomplete="off">
+            <label><span data-i18n="currentPassword"></span>
+              <input name="current" type="password" required maxlength="1024" autocomplete="current-password"></label>
+            <label><span data-i18n="newPassword"></span>
+              <input name="next" type="password" required minlength="12" maxlength="1024" autocomplete="new-password"></label>
+            <label><span data-i18n="confirmPassword"></span>
+              <input name="confirm" type="password" required minlength="12" maxlength="1024" autocomplete="new-password"></label>
+            <p class="note" data-i18n="changePasswordNote"></p>
+            <div id="changePrevious" class="notice" hidden>
+              <p id="changePreviousText"></p>
+              <label class="check"><input name="discardPrevious" type="checkbox"><span data-i18n="changePreviousConfirm"></span></label>
+            </div>
+            <div class="actions"><button type="submit" data-i18n="changePasswordButton"></button></div>
+          </form>
+          <p id="passwordStatus" class="status" role="status"></p>
+        </section>
+      </div>
+    </div>
+
+    <div role="tabpanel" id="panel-appearance" aria-labelledby="tab-appearance" tabindex="0" hidden>
+      <form id="settingsForm">
+        <section id="appearance">
+          <h2 data-i18n="appearance"></h2>
+          <p class="caption" data-i18n="previewLabel"></p>
+          <!-- Static sample rows (no account data), styled exactly like the popup. -->
+          <div class="preview" aria-hidden="true">
+            <ul class="rows" id="appearancePreview">
+              <li><div class="row"><span class="name" data-i18n="previewName1"></span><span class="code">719041</span><span class="icon"><svg viewBox="0 0 16 16"><rect x="5.5" y="5.5" width="8.5" height="8.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 10.5V3a1 1 0 0 1 1-1h7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span></div></li>
+              <li class="current"><div class="row"><span class="name" data-i18n="previewName2"></span><span class="code">226358</span><span class="icon"><svg viewBox="0 0 16 16"><rect x="5.5" y="5.5" width="8.5" height="8.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 10.5V3a1 1 0 0 1 1-1h7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span></div></li>
+              <li><div class="row"><span class="name" data-i18n="previewName3"></span><span class="code">46801892</span><span class="icon"><svg viewBox="0 0 16 16"><rect x="5.5" y="5.5" width="8.5" height="8.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 10.5V3a1 1 0 0 1 1-1h7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span></div></li>
+            </ul>
+          </div>
+
+          <fieldset>
+            <legend data-i18n="colorScheme"></legend>
+            <div class="segmented">
+              <label><input type="radio" name="theme" value="auto"><span data-i18n="themeAuto"></span></label>
+              <label><input type="radio" name="theme" value="light"><span data-i18n="themeLight"></span></label>
+              <label><input type="radio" name="theme" value="dark"><span data-i18n="themeDark"></span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="plain">
+            <label class="check"><input type="checkbox" name="customColors"><span data-i18n="customColors"></span></label>
+            <div class="colors">
+              <label><span data-i18n="colorFg"></span><input name="fg" type="color"></label>
+              <label><span data-i18n="colorBg"></span><input name="bg" type="color"></label>
+            </div>
+            <p id="contrastNote" class="note warning" hidden></p>
+          </fieldset>
+
+          <div class="slider">
+            <label for="fontSize" data-i18n="fontSize"></label>
+            <output id="fontSizeOut" for="fontSize"></output>
+            <input id="fontSize" name="fontSize" type="range" min="12" max="20" step="1">
+          </div>
+
+          <fieldset class="radios">
+            <legend data-i18n="rowHeight"></legend>
+            <label><input type="radio" name="rowHeight" value="auto"><span data-i18n="rowAuto"></span><span class="eff note"></span></label>
+            <label><input type="radio" name="rowHeight" value="22"><span data-i18n="row22"></span><span class="eff note"></span></label>
+            <label><input type="radio" name="rowHeight" value="25"><span data-i18n="row25"></span><span class="eff note"></span></label>
+            <label><input type="radio" name="rowHeight" value="30"><span data-i18n="row30"></span><span class="eff note"></span></label>
+          </fieldset>
+          <p id="rowNote" class="note" hidden></p>
+
+          <button id="resetAppearance" type="button" data-i18n="resetAppearance"></button>
+          <p id="appearanceStatus" class="status" role="status"></p>
+        </section>
+      </form>
+    </div>
+
+    <!-- 1.1: QR scanner settings (docs/QR-SCAN-1.1.md). Fields belong to settingsForm. -->
+    <div role="tabpanel" id="panel-scanner" aria-labelledby="tab-scanner" tabindex="0" hidden>
+      <section id="scannerSettings">
+        <h2 data-i18n="scanPreferredMethod"></h2>
+        <fieldset class="radios" id="scanMethodGroup">
+          <legend class="sr-only" data-i18n="scanPreferredMethod"></legend>
+          <label><input form="settingsForm" type="radio" name="scanMethod" value="auto"><span data-i18n="scanMethodAuto"></span></label>
+          <label><input form="settingsForm" type="radio" name="scanMethod" value="camera"><span data-i18n="scanMethodCamera"></span></label>
+          <label><input form="settingsForm" type="radio" name="scanMethod" value="screen"><span data-i18n="scanMethodScreen"></span></label>
+          <label><input form="settingsForm" type="radio" name="scanMethod" value="image"><span data-i18n="scanMethodImage"></span></label>
+          <label><input form="settingsForm" type="radio" name="scanMethod" value="ask"><span data-i18n="scanMethodAsk"></span></label>
+        </fieldset>
+        <p class="note" id="scanMethodNote" data-i18n="scanMethodNote"></p>
+        <p class="note" id="scanMethodAndroid" data-i18n="scanMethodAndroidNote" hidden></p>
+
+        <h2 data-i18n="scanCameraTitle"></h2>
+        <label><span data-i18n="scanCameraLabel"></span>
+          <select form="settingsForm" name="scanCameraId" id="scanCameraSelect">
+            <option value="" data-i18n="scanCameraDefault"></option>
+          </select></label>
+        <p class="note" data-i18n="scanCameraNote"></p>
+
+        <h2 data-i18n="scanCapabilitiesTitle"></h2>
+        <dl id="scanCapabilities" class="qr-fields">
+          <dt data-i18n="scanCapCamera"></dt><dd id="capCamera"></dd>
+          <dt data-i18n="scanCapScreen"></dt><dd id="capScreen"></dd>
+          <dt data-i18n="scanCapImage"></dt><dd id="capImage"></dd>
+          <dt data-i18n="scanCapLink"></dt><dd id="capLink"></dd>
+        </dl>
+        <div class="actions">
+          <button type="button" id="scanRetryCamera" data-i18n="scanRetryCamera"></button>
+        </div>
+        <p class="note" data-i18n="scanScreenNote"></p>
+
+        <h2 data-i18n="scanBehaviorTitle"></h2>
+        <label class="check"><input form="settingsForm" type="checkbox" name="scanCloseCapture"><span data-i18n="scanCloseCapture"></span></label>
+        <label class="check" id="scanVibrateRow"><input form="settingsForm" type="checkbox" name="scanVibrate"><span data-i18n="scanVibrate"></span></label>
+        <p id="scannerStatus" class="status" role="status"></p>
+      </section>
+    </div>
+
   </main>
 </body>
 </html>
