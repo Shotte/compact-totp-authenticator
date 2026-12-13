@@ -36,9 +36,12 @@ export function gate(results, critical) {
   const errors = results.checks.filter((c) => c.verdict === "ERROR").map((c) => c.id);
   const criticalNotTested = critical.filter((id) => byId.get(id)?.verdict === "NOT_TESTED");
   const criticalMissing = critical.filter((id) => !byId.has(id));
+  // #115: RECOVERED = passed only after the popup target was lost and the popup reopened. It does
+  // not fail the run, but it is listed apart and never counted as a first-attempt PASS.
+  const recovered = results.checks.filter((c) => c.verdict === "RECOVERED").map((c) => c.id);
   const pass = !failures.length && !errors.length && !criticalNotTested.length && !criticalMissing.length;
-  return { pass, critical, failures, errors, criticalNotTested, criticalMissing,
-    rule: "FAIL, ERROR, or a critical check that is NOT_TESTED or missing fails the run" };
+  return { pass, critical, failures, errors, criticalNotTested, criticalMissing, recovered,
+    rule: "FAIL, ERROR, or a critical check that is NOT_TESTED or missing fails the run; RECOVERED is reported separately" };
 }
 
 // Failure diagnostics (#75). Every probe has a short deadline, so a browser that no longer
