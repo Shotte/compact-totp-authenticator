@@ -864,6 +864,12 @@
   "tabGeneral": {
     "message": "General"
   },
+  "tabSecurity": {
+    "message": "Security"
+  },
+  "lockSectionTitle": {
+    "message": "Locking and unlocking"
+  },
   "lockedHint": {
     "message": "The vault is locked or not set up yet. Unlock it above with your master password, or set one there."
   },

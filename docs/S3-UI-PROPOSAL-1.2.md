@@ -155,7 +155,7 @@ mode and the age of the data, with no extra button:
 - **"Stand" shows the time of the last change made with the password session.** It is always shown
   in this mode, because the biometric session cannot check freshness (S2 §6).
 
-## 3. Settings → General → lock section
+## 3. Settings → Security → lock section (moved from General in 1.2, owner decision 2026-12-12)
 
 One checkbox below the idle lock, with one explanatory sentence. It is hidden on browsers without
 validated support.

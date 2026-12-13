@@ -359,7 +359,7 @@ export async function scaleChecks(h) {
       await sleep(4000);
       await reload();
       const views = {};
-      for (const tab of ["tab-entries", "tab-appearance", "tab-scanner", "tab-general"]) {
+      for (const tab of ["tab-entries", "tab-general", "tab-security", "tab-appearance", "tab-scanner"]) {
         await evalIn(ctx, `Promise.resolve((() => { document.getElementById(${JSON.stringify(tab)}).click(); document.querySelectorAll("details").forEach((d) => { d.open = true; }); return true; })())`);
         await sleep(300);
         views[tab.replace("tab-", "")] = await evalIn(ctx, `(${REFLOW})()`);
