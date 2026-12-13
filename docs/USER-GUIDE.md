@@ -33,22 +33,25 @@ browsers ask for the same permissions.
    least 12 characters, entered twice. **Remember it:** without it, your accounts cannot
    be recovered (see §5).
 
-The settings page has four tabs:
+The settings page has five tabs:
 - **2FA entries**: the list, add, edit, delete, reorder, and QR import;
+- **General**: language, popup sorting, import, export, restore and previous vault state;
+- **Security** (1.2): automatic lock, idle lock, biometric unlock and changing the master password.
+  The lock settings can only be changed while CTA is unlocked with the master password;
 - **Appearance**: preview, theme, colors, font size, row height;
-- **QR Scanner** (1.1): preferred scan method, camera, capabilities;
-- **General**: language, popup sorting, automatic lock and idle lock, master password, import,
-  export, restore and previous vault state. While the vault is locked, the setup or unlock form appears above the tabs.
+- **QR Scanner** (1.1): preferred scan method, camera, capabilities.
+
+While the vault is locked, the setup or unlock form appears above the tabs.
 
 ## 2. Daily use
 
 - **Unlock:** enter the master password in the popup. CTA locks again after 15 minutes
   without activity (adjustable), when you click the lock button, and when Firefox
-  restarts. Optionally it also locks when the computer is idle: settings → General → "Also lock when
+  restarts. Optionally it also locks when the computer is idle: settings → Security → "Also lock when
   the computer is idle". This asks for the browser's optional "idle" permission.
   From 1.2 these lock settings are stored inside the encrypted vault, so they can only be changed
   while CTA is unlocked with the master password.
-- **Biometric unlock (1.2, optional):** settings → General → "Open with fingerprint or device
+- **Biometric unlock (1.2, optional):** settings → Security → "Open with fingerprint or device
   lock (view codes only)". Confirm with the master password; the browser then asks for a
   permission and your device creates a passkey. Afterwards the locked popup shows "Unlock with
   biometrics". This opens the codes only, marked "Codes only · as of <time>". Adding, editing,
