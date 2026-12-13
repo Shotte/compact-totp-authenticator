@@ -5,6 +5,7 @@ import { rowHeightPx, contrast, TEXT_CONTRAST } from "../lib/appearance.js";
 import { MAX_IMPORT_BYTES } from "../lib/legacy.js";
 import { decodeMigrationUri } from "../lib/import-formats.js";
 import { legacyCompatibility, secretWarnings } from "../lib/accounts.js";
+import { backupReminderDue, validBackupInfo, recordBackup } from "../lib/backup-reminder.js";
 import { biometricSupported, createPasskey, enrolBiometric, RP_ORIGINS } from "../lib/biometric.js";
 import { setupQrImport, clearQr, scanFromHash, resumeScan, showCapabilities } from "./qr-import.js";
 
@@ -92,6 +93,7 @@ async function showLocked(mode) {
   clearImport();
   clearQr();
   clearReplace();
+  dropBackupConfirm();
   $("previousBox").hidden = true;
   $("lockedView").hidden = false;
   showVault(false);
@@ -175,6 +177,7 @@ async function refresh(clearMessage = true) {
   setSecurityEditable(true);
   renderAccounts();
   updateExportForm();
+  await showBackupReminder();
   await showBiometric();
   await showPrevious(); // before the state flips, so "unlocked" means the page is complete
   document.body.dataset.state = "unlocked";
@@ -434,6 +437,7 @@ function fillSettingsForm(s) {
   f.scanCameraId.value = s.scanCameraId;
   f.scanVibrate.checked = s.scanVibrate;
   f.scanCloseCapture.checked = s.scanCloseCapture;
+  f.backupReminder.checked = s.backupReminder;
 }
 
 function readSettingsForm() {
@@ -443,7 +447,8 @@ function readSettingsForm() {
     bg: f.bg.value, fontSize: Number(f.fontSize.value), rowHeight: f.rowHeight.value, sort: f.sort.value,
     autoLockMinutes: Number(f.autoLockMinutes.value), idleLock: f.idleLock.checked,
     idleLockMinutes: Number(f.idleLockMinutes.value), scanMethod: f.scanMethod.value, scanCameraId: f.scanCameraId.value,
-    scanVibrate: f.scanVibrate.checked, scanCloseCapture: f.scanCloseCapture.checked, language: f.language.value });
+    scanVibrate: f.scanVibrate.checked, scanCloseCapture: f.scanCloseCapture.checked, language: f.language.value,
+    backupReminder: f.backupReminder.checked });
 }
 
 // The options page follows only the theme (auto, light, dark). Custom colors, font size and
@@ -551,6 +556,7 @@ async function initSettings() {
     const where = areaOf(ev.target);
     const languageChanged = next.language !== settings.language;
     await saveSettings(next, where);
+    await showBackupReminder();
     // The new language applies to every page opened from now on; this page reloads in it (tab kept in the hash).
     if (languageChanged) location.reload();
   });
@@ -600,10 +606,44 @@ function updateExportForm() {
   $("exportButton").disabled = blocked;
 }
 
+// Backup reminder (#106): the background records the last verified encrypted export in
+// storage.local "backupInfo"; the page only reads it and decides with the shown vault state.
+async function showBackupReminder() {
+  const { backupInfo } = await browser.storage.local.get("backupInfo");
+  const due = backupReminderDue({ enabled: settings.backupReminder, info: backupInfo,
+    revision: state.revision, count: state.accounts.length, now: Date.now() });
+  $("backupReminder").hidden = !due;
+  if (due) {
+    const last = validBackupInfo(backupInfo);
+    $("backupReminder").textContent = last ? t("backupReminderDue", [when(last.exportedAt)]) : t("backupReminderNever");
+  }
+}
+
+// Mark of the last encrypted export on this page; recorded only when the user confirms the save.
+// The line belongs to exactly one export: a new export attempt (of any kind, even a failed one)
+// and a lock drop it, so it can never acknowledge another file or a newer state.
+let backupMark;
+function dropBackupConfirm() {
+  backupMark = undefined;
+  $("backupConfirm").hidden = true;
+}
+async function confirmBackup() {
+  const mark = backupMark;
+  dropBackupConfirm();
+  if (!mark) return;
+  await recordBackup(browser.storage.local, mark);
+  await showBackupReminder();
+  say(t("backupRecorded"), "ok", "exportStatus");
+}
+
 async function submitExport({ kind, password, exportPassword, confirm, useMasterPassword, confirmed }, where) {
+  dropBackupConfirm();
   const r = await call("exportVault", { kind, password, exportPassword, confirm, useMasterPassword, confirmed });
   download(r.fileName, r.text);
+  backupMark = r.backup; // only an encrypted export offers the save confirmation
+  $("backupConfirm").hidden = !backupMark;
   $("exportForm").elements.confirmed.checked = false;
+  await showBackupReminder();
   say(t(kind === "encrypted" ? "exportDone" : "exportPlainDone", [String(r.count)]), "ok", where);
 }
 
@@ -936,6 +976,7 @@ async function init() {
   });
   window.addEventListener("pagehide", () => clearReplace(true)); // best effort; the token dies with the page anyway
   $("exportForm").addEventListener("change", updateExportForm);
+  $("backupConfirmButton").addEventListener("click", confirmBackup);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(false); });
   await refresh();
   await scanFromHash(scanRequest);
