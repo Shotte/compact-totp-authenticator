@@ -78,6 +78,9 @@
   "moveDown": {
     "message": "Descendre"
   },
+  "favorite": {
+    "message": "Afficher en haut comme favori"
+  },
   "edit": {
     "message": "Modifier"
   },
@@ -737,7 +740,7 @@
     "message": "La sauvegarde n'a pas pu être déchiffrée : le mot de passe d'export est incorrect ou le fichier est endommagé. Rien n'a été restauré."
   },
   "sortNote": {
-    "message": "Le tri s'applique à l'affichage dans la fenêtre popup. Le tableau des entrées 2FA ici conserve votre ordre manuel."
+    "message": "Le tri s'applique à l'affichage dans la fenêtre popup. Le tableau des entrées 2FA ici conserve votre ordre manuel. Les favoris (★) sont toujours en haut."
   },
   "replaceCheck": {
     "message": "Vérifier"

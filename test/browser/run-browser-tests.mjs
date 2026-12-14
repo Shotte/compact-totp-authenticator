@@ -781,14 +781,14 @@ try {
     // refresh() renders the rows and then awaits showPrevious(); the form is cleared after that,
     // so wait for it (CI run 46531039436 read the field in that gap). Still a FAIL if it stays set.
     const secretCleared = await waitFor(opt, `document.getElementById("accountForm").elements.secret.value === ""`);
-    await evalJson(opt, `async () => { document.querySelectorAll("#accounts td.actions")[0].children[2].click();
+    await evalJson(opt, `async () => { document.querySelectorAll("#accounts td.actions")[0].children[3].click(); // 1.2 U1: star, ↑, ↓, edit, delete
       const f = document.getElementById("accountForm").elements; f.name.value = "UI Renamed";
       document.getElementById("accountForm").requestSubmit(); }`);
     const renamed = await waitFor(opt, `document.querySelector("#accounts td.name").textContent === "UI Renamed"`);
-    await evalJson(opt, `async () => document.querySelectorAll("#accounts td.actions")[0].children[1].click()`);
+    await evalJson(opt, `async () => document.querySelectorAll("#accounts td.actions")[0].children[2].click()`);
     const moved = await waitFor(opt, `document.querySelectorAll("#accounts td.name")[1].textContent === "UI Renamed"`);
     await evalJson(opt, `async () => { window.confirm = () => true; // test harness: auto-confirm
-      document.querySelectorAll("#accounts td.actions")[3].children[3].click(); }`);
+      document.querySelectorAll("#accounts td.actions")[3].children[4].click(); }`);
     const deleted = await waitFor(opt, "document.querySelectorAll('#accounts tbody tr').length === 3");
     const after = await names();
     const stale = await msg(opt, "deleteAccount", { id: "fixture-1", revision: 1 });
@@ -2513,7 +2513,7 @@ try {
       const rows = [...document.querySelectorAll("#accounts td.actions")].map((td) => { const b = [...td.querySelectorAll("button")].map((x) => x.getBoundingClientRect());
         return { buttons: b.length, oneLine: b.every((r) => Math.abs(r.top - b[0].top) < 2), right: Math.round(b.at(-1).right) }; });
       return { overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth, rows: rows.length,
-        oneLine: rows.every((r) => r.oneLine && r.buttons === 4), aligned: new Set(rows.map((r) => r.right)).size === 1,
+        oneLine: rows.every((r) => r.oneLine && r.buttons === 5), aligned: new Set(rows.map((r) => r.right)).size === 1,
         names: [...document.querySelectorAll("#accounts tr:first-child td.actions button")].map((b) => b.getAttribute("aria-label")) }; }`);
     for (const [w, h, zooms, wrapAllowed] of [[1024, 768, [1, 1.5, 2], false], [1280, 800, [1, 1.5, 2], false], [1920, 1080, [1, 2], false], [480, 800, [1], false], [360, 740, [1], true]]) {
       const ctx = await sized(w, h, "entries");
@@ -2527,10 +2527,10 @@ try {
       await call("browsingContext.close", { context: ctx });
     }
     const names = layout[0].names;
-    const [up, down] = await evalJson(opt, `async () => ["moveUp", "moveDown"].map((k) => browser.i18n.getMessage(k))`); // UI language of the run (de locally, en in CI)
-    record("F3-1", "account rows with websites, long URLs and long names: the four actions stay on one line and right-aligned in every row at 1024/1280/1920 px and 100-200 % zoom and at 480 px; no horizontal overflow (360 px may wrap); move buttons are named per entry",
+    const [fav, up, down] = await evalJson(opt, `async () => ["favorite", "moveUp", "moveDown"].map((k) => browser.i18n.getMessage(k))`); // UI language of the run (de locally, en in CI)
+    record("F3-1", "account rows with websites, long URLs and long names: the five actions (1.2 U1: star, ↑, ↓, edit, delete) stay on one line and right-aligned in every row at 1024/1280/1920 px and 100-200 % zoom and at 480 px; no horizontal overflow (360 px may wrap); move buttons are named per entry",
       layout.every((l) => l.overflow <= 0 && l.rows === 4 && (l.wrapAllowed || (l.oneLine && l.aligned))) &&
-      names[0] === `${up}: Kurz` && names[1] === `${down}: Kurz`, { layout, names });
+      names[0] === `${fav}: Kurz` && names[1] === `${up}: Kurz` && names[2] === `${down}: Kurz`, { layout, names });
   }
 
   // C6.3/C6.5: release checks that can run without a person (issues #2–#6 stay open; these

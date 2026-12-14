@@ -78,6 +78,9 @@
   "moveDown": {
     "message": "W dół"
   },
+  "favorite": {
+    "message": "Pokaż na górze jako ulubione"
+  },
   "edit": {
     "message": "Edytuj"
   },
@@ -737,7 +740,7 @@
     "message": "Nie udało się odszyfrować kopii zapasowej: hasło eksportu jest nieprawidłowe lub plik jest uszkodzony. Nic nie zostało przywrócone."
   },
   "sortNote": {
-    "message": "Sortowanie dotyczy widoku w oknie podręcznym. Tabela wpisów 2FA tutaj zachowuje Twoją ręczną kolejność."
+    "message": "Sortowanie dotyczy widoku w oknie podręcznym. Tabela wpisów 2FA tutaj zachowuje Twoją ręczną kolejność. Ulubione (★) są zawsze na górze."
   },
   "replaceCheck": {
     "message": "Sprawdź kopię"
