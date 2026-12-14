@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-12-01T10:36:04.364Z",
+  "startedAt": "2026-12-14T16:13:57.281Z",
   "suite": "qr-screen-desktop",
   "checks": [
     {
@@ -32,14 +32,19 @@
     },
     {
       "id": "SD-3",
-      "name": "Escape cancels the selection: overlay removed, capture gone, no preview, nothing stored",
+      "name": "Escape cancels the selection in a tab opened only for it (#85): that tab closes, the source page is shown again, the user's own options tab stays, nothing stored",
       "verdict": "PASS",
       "details": {
-        "hidden": true,
-        "imageGone": true,
-        "preview": false,
-        "status": "Bildschirmausschnitt abgebrochen. Es wurde nichts gespeichert."
+        "closed": true,
+        "sourceVisible": true,
+        "optionsTabKept": true
       }
+    },
+    {
+      "id": "SD-3b",
+      "name": "Escape in a regular options tab keeps the tab open and stores nothing",
+      "verdict": "PASS",
+      "details": {}
     },
     {
       "id": "SD-4",
@@ -47,20 +52,20 @@
       "verdict": "PASS",
       "details": {
         "overlay": true,
-        "status": "In der Auswahl wurde kein QR-Code gefunden. Ziehe einen neuen Rahmen oder scanne die ganze Aufnahme.",
+        "status": "In der Auswahl wurde kein QR-Code gefunden. Ziehe den Rahmen um den ganzen Code, mit etwas Rand, oder scanne die ganze Aufnahme.",
         "kind": "error"
       }
     },
     {
       "id": "SD-5",
-      "name": "a browser page (about:robots) cannot be captured: refused with a reason, no capture page",
-      "verdict": "FAIL",
+      "name": "browser page (about:robots) with the test build's host permission",
+      "verdict": "INFO",
       "details": {
         "activeUrl": "about:robots",
-        "ok": true,
+        "captured": true,
         "reason": null,
-        "tabsBefore5": 7,
-        "tabsAfter5": 8
+        "tabsOpened": 1,
+        "note": "shipped refusal path: QS-3"
       }
     },
     {
@@ -68,7 +73,7 @@
       "name": "no secret, otpauth link or capture image in extension storage",
       "verdict": "PASS",
       "details": {
-        "size": 824
+        "size": 838
       }
     },
     {
@@ -81,11 +86,11 @@
     }
   ],
   "browser": "Session already started",
-  "firefox": "161.0",
+  "firefox": "162.0",
   "geometry": {
     "x": 0,
     "y": 50.30000305175781,
-    "w": 1263,
+    "w": 1246,
     "nw": 1280,
     "pageWidth": 1280,
     "capture": {
@@ -95,5 +100,5 @@
       }
     }
   },
-  "finishedAt": "2026-12-01T10:36:12.261Z"
+  "finishedAt": "2026-12-14T16:14:06.182Z"
 }
