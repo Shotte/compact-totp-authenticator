@@ -1985,8 +1985,10 @@ try {
             ux.contrast[name] = { ...m, ratio: tc(m) };
             await checkBackup(uniName, EXP); // UX-1 in this theme: the message and the preview heading
             const vm = await evalJson(opt, `async () => { const st = document.getElementById("restoreStatus"), h = ${hex}, r = st.getBoundingClientRect(), t = document.getElementById("preview").getBoundingClientRect(); // BR1: the selection follows the message
-              return { color: h(getComputedStyle(st).color), bg: h(getComputedStyle(document.body).backgroundColor), box: { x: r.x - 8, y: r.y - 8, w: Math.max(r.width, 300) + 16, h: t.bottom - r.top + 16 } }; }`);
+              return { color: h(getComputedStyle(st).color), bg: h(getComputedStyle(document.body).backgroundColor), box: { x: r.x - 8, y: r.y - 8, w: Math.max(r.width, 300) + 16, h: Math.max(t.bottom, r.bottom) - r.top + 16 },
+                previewShown: !document.getElementById("preview").hidden, text: st.textContent }; }`);
             ux.contrast[name].verified = tc(vm);
+            ux.contrast[name].afterCheck = { previewShown: vm.previewShown, text: vm.text };
             const vs = await call("browsingContext.captureScreenshot", { context: opt, clip: { type: "box", x: Math.max(0, vm.box.x), y: Math.max(0, vm.box.y), width: vm.box.w, height: vm.box.h } });
             writeFileSync(join(OUT, `ux-verified-${name}.png`), Buffer.from(vs.data, "base64"));
             await msg(opt, "replaceCancel");
