@@ -524,6 +524,12 @@
   "exportLegacy": {
     "message": "Nieszyfrowany totp.json dla oryginalnego rozszerzenia"
   },
+  "exportUris": {
+    "message": "Niezaszyfrowana lista linków otpauth dla innych aplikacji uwierzytelniających"
+  },
+  "exportUrisNote": {
+    "message": "Służy do przeniesienia do innej aplikacji i nie jest pełną kopią zapasową CTA: ulubione, kolejność i strona internetowa nie są uwzględniane. Kopię zapasową CTA rób za pomocą zaszyfrowanego pliku."
+  },
   "exportEncryptedNote": {
     "message": "Plik jest chroniony własnym hasłem eksportu. Bez tego hasła nie da się go otworzyć, dlatego przechowuj hasło w bezpiecznym miejscu, oddzielnie od pliku."
   },

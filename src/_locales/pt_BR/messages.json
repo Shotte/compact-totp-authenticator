@@ -524,6 +524,12 @@
   "exportLegacy": {
     "message": "totp.json não criptografado para a extensão original"
   },
+  "exportUris": {
+    "message": "Lista de links otpauth não criptografada para outros aplicativos autenticadores"
+  },
+  "exportUrisNote": {
+    "message": "Serve para migrar para outro aplicativo e não é um backup completo do CTA: favoritos, ordem e site não são incluídos. Faça o backup do CTA com o arquivo criptografado."
+  },
   "exportEncryptedNote": {
     "message": "O arquivo é protegido por uma senha de exportação própria. Sem essa senha ele não pode ser aberto; por isso, guarde a senha em local seguro e separado do arquivo."
   },

@@ -524,6 +524,12 @@
   "exportLegacy": {
     "message": "Unverschlüsselte totp.json für die Originalerweiterung"
   },
+  "exportUris": {
+    "message": "Unverschlüsselte otpauth-Linkliste für andere Authenticator-Apps"
+  },
+  "exportUrisNote": {
+    "message": "Dient dem Umzug in eine andere App und ist keine vollständige CTA-Sicherung: Favoriten, Reihenfolge und Website sind nicht enthalten. Sichere CTA mit der verschlüsselten Datei."
+  },
   "exportEncryptedNote": {
     "message": "Die Datei ist mit einem eigenen Export-Passwort geschützt. Ohne dieses Passwort lässt sie sich nicht öffnen – bewahre das Passwort sicher und getrennt von der Datei auf."
   },

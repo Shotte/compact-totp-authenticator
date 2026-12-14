@@ -524,6 +524,12 @@
   "exportLegacy": {
     "message": "Unencrypted totp.json for the original extension"
   },
+  "exportUris": {
+    "message": "Unencrypted otpauth link list for other authenticator apps"
+  },
+  "exportUrisNote": {
+    "message": "For moving to another app, not a complete CTA backup: favorites, order and website are not included. Back up CTA with the encrypted file."
+  },
   "exportEncryptedNote": {
     "message": "The file is protected by its own export password. Without that password it cannot be opened, so store the password safely and separately from the file."
   },

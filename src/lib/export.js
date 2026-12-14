@@ -99,4 +99,25 @@ export function legacyExport(accounts) {
   return { otp_list: accounts.map((a) => ({ name: a.name, key: a.secret, url: a.url })) };
 }
 
+// F2 (#105, owner approval 2026-12-14): one otpauth://totp link per line, for moving accounts to
+// another authenticator app. Not a CTA backup: the site URL (and, from 1.2, favorites and order)
+// are not part of the link format. The label is chosen so that CTA's own import (labelName in
+// otpauth.js) gives back the same name: "Issuer (account)" becomes "Issuer:account" with an
+// issuer parameter; any other name containing ":" gets an empty issuer before its first colon.
+const ALGO_PARAM = { "SHA-1": "SHA1", "SHA-256": "SHA256", "SHA-512": "SHA512" };
+export function uriLabel(name) {
+  const m = /^([^:]+) \((.+)\)$/.exec(name);
+  if (m && m[1].trim() === m[1] && m[2].trim() === m[2] && m[1] !== m[2]) {
+    return { label: `${encodeURIComponent(m[1])}:${encodeURIComponent(m[2])}`, issuer: m[1] };
+  }
+  return { label: (name.includes(":") ? ":" : "") + encodeURIComponent(name), issuer: null };
+}
+export function uriListExport(accounts) {
+  return accounts.map((a) => {
+    const { label, issuer } = uriLabel(a.name);
+    const q = new URLSearchParams({ secret: a.secret, ...(issuer ? { issuer } : {}), algorithm: ALGO_PARAM[a.algorithm], digits: String(a.digits), period: String(a.period) });
+    return `otpauth://totp/${label}?${q.toString().replace(/\+/g, "%20")}`;
+  }).join("\n") + "\n";
+}
+
 export const sameAccounts = (a, b) => JSON.stringify(portable(a)) === JSON.stringify(portable(b));
