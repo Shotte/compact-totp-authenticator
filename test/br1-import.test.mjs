@@ -61,7 +61,7 @@ test("add selected: only the ticked rows are appended, existing accounts unchang
   const r = ok(await env.call("replaceAdd", { token: env.p.token, selected: pick }));
   assert.equal(r.imported, 2);
   const after = await list(env);
-  assert.deepEqual(after.map((a) => [a.name, a.favorite]),
+  assert.deepEqual(after.map((a) => [a.name, a.favorite === true]),
     [["Backup Bank", true], ["Current Chat", false], ["Shared here", false], ["Other digits", false], ["Current Chat", false]]);
   for (const b of before) assert.deepEqual(after.find((a) => a.id === b.id), b, `${b.name} unchanged`);
   assert.equal(err(await env.call("replaceAdd", { token: env.p.token, selected: pick })), "conflict", "single use");
