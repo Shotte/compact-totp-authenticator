@@ -62,7 +62,7 @@ const EXPECTED = {
   updateAccount: "password", deleteAccount: "password", moveAccount: "password", setFavorite: "password", exportVault: "password",
   importExport: "password", replacePreview: "password", replaceApply: "password", replaceCancel: "password",
   previousStatus: "password", restorePrevious: "password", discardPrevious: "password", importPreview: "password",
-  importApply: "password", importCancel: "password", setSecuritySettings: "password", bioCheck: "password",
+  importApply: "password", importCancel: "password", replaceAdd: "password", setSecuritySettings: "password", bioCheck: "password",
   bioEnrol: "password", bioDisable: "password",
 };
 
@@ -245,6 +245,12 @@ test("R-5: every write path keeps vault.security and the favorite flag, and refr
   ok(await env.call("addAccount", { revision: await rev(), account: { name: "Account 6", secret: SECRETS[5] } }));
   const rp = ok(await env.call("replacePreview", { text: exp.text, password: EXPORT_PW, masterPassword: PW }));
   ok(await env.call("replaceApply", { token: rp.token })); await check("replace");
+  { // BR1: adding from a checked backup is a vault write too
+    const extra = ok(await env.call("exportVault", { password: PW, kind: "encrypted", exportPassword: EXPORT_PW, confirm: EXPORT_PW }));
+    ok(await env.call("deleteAccount", { id: ok(await env.call("listAccounts")).accounts.at(-1).id, revision: await rev() }));
+    const ap = ok(await env.call("replacePreview", { text: extra.text, password: EXPORT_PW, masterPassword: PW }));
+    ok(await env.call("replaceAdd", { token: ap.token, selected: ap.rows.filter((r) => r.status === "new").map((r) => r.index) })); await check("add from backup");
+  }
   ok(await env.call("restorePrevious", { masterPassword: PW, confirmed: true })); await check("restore previous");
   ok(await env.call("changePassword", { current: PW, next: PW2, confirm: PW2, discardPrevious: true }));
   assert.deepEqual((await env.payload(PW2)).security, security, "change password: security kept");
