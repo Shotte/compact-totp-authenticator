@@ -81,7 +81,9 @@ test("service: setFavorite reorders the vault, getCodes carries the flag, a cros
   ok(await env.call("setFavorite", { id: l.accounts[2].id, favorite: true, revision: l.revision }));
   l = await list(env);
   assert.deepEqual(names(l.accounts), ["Beta", "Gamma", "Alpha"]);
-  assert.deepEqual(l.accounts.map((a) => a.favorite), [true, false, false]);
+  // the flag only where set: the 1.1 shape of every other account stays the same
+  assert.deepEqual(l.accounts.map((a) => a.favorite), [true, undefined, undefined]);
+  assert.equal("favorite" in l.accounts[1], false);
   assert.equal(err(await env.call("moveAccount", { id: l.accounts[2].id, toIndex: 0, revision: l.revision })), "invalid:index");
   assert.equal(err(await env.call("setFavorite", { id: l.accounts[0].id, favorite: 1, revision: l.revision })), "invalid:favorite");
   const codes = ok(await env.call("getCodes")).codes;
@@ -95,7 +97,7 @@ test("service: setFavorite reorders the vault, getCodes carries the flag, a cros
   ok(await env.call("setFavorite", { id: l.accounts[0].id, favorite: false, revision: l.revision }));
   const rp = ok(await env.call("replacePreview", { text: exp.text, password: EXPORT_PW, masterPassword: PW }));
   ok(await env.call("replaceApply", { token: rp.token }));
-  assert.deepEqual((await list(env)).accounts.map((a) => [a.name, a.favorite]), [["Beta", true], ["Gamma", false], ["Alpha", false]]);
+  assert.deepEqual((await list(env)).accounts.map((a) => [a.name, a.favorite]), [["Beta", true], ["Gamma", undefined], ["Alpha", undefined]]);
   const { vault } = await env.local.get("vault");
   assert.equal((await openVault(await deriveKey(PW, vault.kdf), vault)).accounts[0].favorite, true, "stored in the vault");
 });
@@ -109,7 +111,7 @@ test("service: a biometric session sees favorites read-only and cannot change th
   ok(await env.call("lock"));
   assert.equal(ok(await env.call("bioUnlock", { prf: toB64(prf) })).level, "biometric");
   const codes = ok(await env.call("getCodes")).codes;
-  assert.deepEqual(codes.map((c) => [c.name, c.favorite]), [["Alpha", true], ["Gamma", false], ["Beta", false]]);
+  assert.deepEqual(codes.map((c) => [c.name, c.favorite]), [["Alpha", true], ["Gamma", undefined], ["Beta", undefined]]);
   for (const [cmd, args] of [["setFavorite", { id: codes[1].id, favorite: true, revision: l.revision + 1 }], ["moveAccount", { id: codes[2].id, toIndex: 1, revision: l.revision + 1 }]]) {
     assert.equal(err(await env.call(cmd, args)), "locked:password-required", cmd);
   }
@@ -119,8 +121,8 @@ test("options page: the star is a toggle with aria-pressed, arrows stop at the b
   const js = readFileSync(new URL("../src/options/options.js", import.meta.url), "utf8");
   assert.match(js, /mutate\("setFavorite", \{ id: a\.id, favorite: !a\.favorite \}/);
   assert.match(js, /star\.setAttribute\("aria-pressed"/);
-  assert.match(js, /list\[i - 1\]\.favorite !== a\.favorite/);
-  assert.match(js, /list\[i \+ 1\]\.favorite !== a\.favorite/);
+  assert.match(js, /!list\[i - 1\]\.favorite !== !a\.favorite/);
+  assert.match(js, /!list\[i \+ 1\]\.favorite !== !a\.favorite/);
   for (const l of ["de", "en", "es", "fr", "it", "nl", "pl", "pt_BR"]) {
     const m = JSON.parse(readFileSync(new URL(`../src/_locales/${l}/messages.json`, import.meta.url), "utf8"));
     assert.ok(m.favorite?.message, l);
