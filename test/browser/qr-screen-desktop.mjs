@@ -3,7 +3,8 @@
 // with host_permissions <all_urls> added in a temporary directory; it is never shipped. The real
 // activeTab path is NOT_TESTED here and part of the manual check. Synthetic data only.
 // Checks: capture of the active tab, frozen capture with selection, offline decode, masked
-// preview, explicit confirm stores the account, cancel and Escape store nothing, the capture is
+// preview, explicit confirm stores the account, cancel and Escape store nothing (Escape in a
+// scan-only tab closes it and shows the source page, #85), the capture is
 // handed out once and leaves the page, nothing secret in storage.
 import { createServer } from "node:http";
 import { cpSync, mkdtempSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
@@ -105,9 +106,18 @@ try {
   // SD-3: Escape cancels; nothing stored, overlay removed.
   const run2 = await captureRun();
   await call("input.performActions", { context: run2.cap, actions: [{ type: "key", id: "kb", actions: [{ type: "keyDown", value: "\uE00C" }, { type: "keyUp", value: "\uE00C" }] }] });
-  await waitFor(run2.cap, `document.getElementById("captureOverlay").hidden`);
-  const c2 = await ev(run2.cap, `Promise.resolve({ hidden: document.getElementById("captureOverlay").hidden, imageGone: !document.getElementById("captureImage").getAttribute("src"), preview: !document.getElementById("qrPreview").hidden, status: document.getElementById("qrStatus").textContent })`);
-  record("SD-3", "Escape cancels the selection: overlay removed, capture gone, no preview, nothing stored", c2.hidden && c2.imageGone && !c2.preview && (await accounts()).length === n0 + 1, c2);
+  // #85: the tab was opened only for this selection, so Escape closes it and shows the source page.
+  const contexts = async () => (await call("browsingContext.getTree", {})).contexts.map((c) => c.context);
+  let closed = false;
+  for (let i = 0; i < 40 && !closed; i++) { await sleep(150); closed = !(await contexts()).includes(run2.cap); }
+  const c2 = { closed, sourceVisible: await ev(pageTab, `Promise.resolve(document.visibilityState === "visible")`), optionsTabKept: (await contexts()).includes(opt) };
+  record("SD-3", "Escape cancels the selection in a tab opened only for it (#85): that tab closes, the source page is shown again, the user's own options tab stays, nothing stored",
+    c2.closed && c2.sourceVisible && c2.optionsTabKept && (await accounts()).length === n0 + 1, c2);
+
+  // SD-3b: in a regular options tab (opened by the user, not for a scan) Escape changes nothing.
+  await call("input.performActions", { context: opt, actions: [{ type: "key", id: "kb", actions: [{ type: "keyDown", value: "\uE00C" }, { type: "keyUp", value: "\uE00C" }] }] });
+  await sleep(500);
+  record("SD-3b", "Escape in a regular options tab keeps the tab open and stores nothing", (await contexts()).includes(opt) && (await accounts()).length === n0 + 1, {});
 
   // SD-4: a selection without a QR code reports it and keeps the overlay; Cancel then ends it.
   const run3 = await captureRun();
