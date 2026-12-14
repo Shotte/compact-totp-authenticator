@@ -89,13 +89,31 @@ export function deleteAccount(list, id) {
   return list.filter((a) => a.id !== id);
 }
 
+// U1: favorites form a block at the start of the list; a move stays inside its block.
+const isFav = (a) => a?.favorite === true;
 export function moveAccount(list, id, toIndex) {
   const from = indexOf(list, id);
   if (!Number.isInteger(toIndex) || toIndex < 0 || toIndex >= list.length) throw new InputError("index");
+  if (isFav(list[toIndex]) !== isFav(list[from])) throw new InputError("index");
   const next = [...list];
   next.splice(toIndex, 0, next.splice(from, 1)[0]);
   return next;
 }
+
+// U1 (A-U2, D-U1): mark or unmark a favorite. A new favorite goes to the end of the favorites
+// block, a removed one to the start of the other accounts, so the stored order stays grouped.
+export function setFavorite(list, id, favorite) {
+  if (typeof favorite !== "boolean") throw new InputError("favorite");
+  const old = list[indexOf(list, id)];
+  const { favorite: _drop, ...rest } = old;
+  const entry = favorite ? { ...rest, favorite: true } : rest;
+  const others = list.filter((a) => a.id !== id);
+  const at = others.filter(isFav).length;
+  return [...others.slice(0, at), entry, ...others.slice(at)];
+}
+
+// Favorites first, the rest after; the relative order inside each block is kept (stable).
+export const groupFavorites = (list) => [...list.filter(isFav), ...list.filter((a) => !isFav(a))];
 
 function indexOf(list, id) {
   const i = list.findIndex((a) => a.id === id);
@@ -117,15 +135,16 @@ export function legacyCompatibility(accounts) {
 }
 
 // The only account shape that may leave the background.
-export function publicView({ id, name, url, algorithm, digits, period }) {
-  return { id, name, url, algorithm, digits, period };
+export function publicView({ id, name, url, algorithm, digits, period, favorite }) {
+  return { id, name, url, algorithm, digits, period, favorite: favorite === true };
 }
 
 const collator = new Intl.Collator(undefined, { sensitivity: "base", numeric: true });
+// U1: favorites always come first; the sort setting applies inside each block.
 export function sortForView(items, order) {
-  if (order === "alpha") return [...items].sort((a, b) => collator.compare(a.name, b.name));
-  if (order === "revalpha") return [...items].sort((a, b) => collator.compare(b.name, a.name));
-  return [...items];
+  const sort = (list) => order === "alpha" ? list.sort((a, b) => collator.compare(a.name, b.name))
+    : order === "revalpha" ? list.sort((a, b) => collator.compare(b.name, a.name)) : list;
+  return [...sort(items.filter(isFav)), ...sort(items.filter((a) => !isFav(a)))];
 }
 
 // Popup search (A-U1): case- and diacritic-insensitive substring match on the stored name, which

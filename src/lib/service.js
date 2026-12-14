@@ -531,7 +531,7 @@ export function createService({ session, local, alarms, now = Date.now,
       const codes = await Promise.all(accounts.map(async (a) => {
         const { code, validUntil } = await totp(decodeBase32(a.secret),
           { time, period: a.period, digits: a.digits, algorithm: a.algorithm });
-        return { id: a.id, name: a.name, url: a.url, period: a.period, code, validUntil };
+        return { id: a.id, name: a.name, url: a.url, period: a.period, favorite: a.favorite === true, code, validUntil };
       }));
       await recheck(ctx);
       return bio ? { revision, codes, level: "biometric", asOf } : { revision, codes, level: "password" };
@@ -566,6 +566,10 @@ export function createService({ session, local, alarms, now = Date.now,
     },
     moveAccount({ id, toIndex, revision }) {
       return mutate(revision, (list) => acc.moveAccount(list, id, toIndex));
+    },
+    // U1: password session only (default level), like every vault write (S2 §3, R-7).
+    setFavorite({ id, favorite, revision }) {
+      return mutate(revision, (list) => acc.setFavorite(list, id, favorite));
     },
 
     // Export (C4): valid session + fresh master password (authorizeSensitive) for every
@@ -928,6 +932,7 @@ export function createService({ session, local, alarms, now = Date.now,
     updateAccount: (m) => ({ id: id(m), patch: m.patch, revision: rev(m) }),
     deleteAccount: (m) => ({ id: id(m), revision: rev(m) }),
     moveAccount: (m) => ({ id: id(m), toIndex: m.toIndex, revision: rev(m) }),
+    setFavorite: (m) => ({ id: id(m), favorite: m.favorite, revision: rev(m) }),
     exportVault: (m) => ({ password: str(m.password), kind: str(m.kind), exportPassword: str(m.exportPassword),
       confirm: str(m.confirm), useMasterPassword: m.useMasterPassword === true, confirmed: m.confirmed === true }),
     importExport: (m) => {

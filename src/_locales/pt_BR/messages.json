@@ -78,6 +78,9 @@
   "moveDown": {
     "message": "Descer"
   },
+  "favorite": {
+    "message": "Mostrar no topo como favorito"
+  },
   "edit": {
     "message": "Editar"
   },
@@ -737,7 +740,7 @@
     "message": "Não foi possível descriptografar o backup: a senha de exportação está incorreta ou o arquivo está danificado. Nada foi restaurado."
   },
   "sortNote": {
-    "message": "A ordenação vale para a exibição no pop-up. A tabela de entradas 2FA aqui mantém sua ordem manual."
+    "message": "A ordenação vale para a exibição no pop-up. A tabela de entradas 2FA aqui mantém sua ordem manual. Os favoritos (★) sempre aparecem no topo."
   },
   "replaceCheck": {
     "message": "Verificar backup"
