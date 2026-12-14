@@ -274,7 +274,8 @@ try {
     const expectedBody = n === 1 ? 56 : 591;
     m.expectedBodyHeight = expectedBody;
     const pass = rendered && m.rows === n && m.rowHeights.length === 1 && m.rowHeights[0] === 25 &&
-      m.bodyHeight === expectedBody && m.bodyWidth === 270 && m.docScrollWidth <= 270 && m.bodyHeight <= 600 && m.lastRowReachable &&
+      // 1.2 U2: the width follows the longest name, 270-360 px (popup-width.mjs checks the rule in detail).
+      m.bodyHeight === expectedBody && m.bodyWidth >= 270 && m.bodyWidth <= 360 && m.docScrollWidth <= m.bodyWidth && m.bodyHeight <= 600 && m.lastRowReachable &&
       m.footerVisible && /monospace/.test(m.fontFamily) && m.codesOk && ms < 3000;
     record(`B3-${n}`, `popup layout with ${n} account(s)`, pass, m);
     if (n === 25) {
@@ -344,7 +345,7 @@ try {
       const label = `${c.fontSize}px/${c.rowHeight}/${c.customColors ? (c.fg === "#777777" ? "custom-low-contrast" : "custom") : c.theme}`;
       record(`B7-${label}`, `appearance ${label} with 100 accounts`, m.rows === 100 && m.rowHeights.length === 1 &&
         m.rowHeights[0] === m.expectedRowHeight && m.nameFont === `${c.fontSize}px` && m.codeFont === `${c.fontSize}px` &&
-        m.bodyWidth === 270 && m.docScrollWidth <= 270 && m.bodyHeight <= 600 && m.issues.length === 0 &&
+        m.bodyWidth >= 270 && m.bodyWidth <= 360 && m.docScrollWidth <= m.bodyWidth && m.bodyHeight <= 600 && m.issues.length === 0 &&
         m.lastRowVisible && m.footerVisible && m.contrast >= 4.5, { settings: c, ...m });
       if ([["12", "auto"], ["20", "30"]].some(([f, r]) => String(c.fontSize) === f && String(c.rowHeight) === r) ||
         c.fg === "#777777") {
@@ -882,7 +883,7 @@ try {
           scrollable: list.scrollHeight > list.clientHeight };`);
       record("B3-real-1", "real toolbar popup: 25 accounts, 25 px rows, within Firefox max 800×600",
         opened && geo.rows === 25 && geo.rowHeights.length === 1 && geo.rowHeights[0] === 25 &&
-        geo.inner[0] === 270 && geo.inner[0] <= 800 && geo.inner[1] <= 600 && panel.panelState === "open" &&
+        geo.inner[0] >= 270 && geo.inner[0] <= 360 && geo.inner[1] <= 600 && panel.panelState === "open" && // 1.2 U2 width range
         panel.w === geo.inner[0] && panel.h === geo.inner[1] && geo.scrollable, { geo, panel, toolbarInput });
       record("B3-real-2", "active-site highlight after a real toolbar click (activeTab)",
         JSON.stringify(geo.current) === JSON.stringify(["Local Test Site"]), { highlighted: geo.current });
