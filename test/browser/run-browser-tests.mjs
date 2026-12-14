@@ -1992,7 +1992,7 @@ try {
             const vs = await call("browsingContext.captureScreenshot", { context: opt, clip: { type: "box", x: Math.max(0, vm.box.x), y: Math.max(0, vm.box.y), width: vm.box.w, height: vm.box.h } });
             writeFileSync(join(OUT, `ux-verified-${name}.png`), Buffer.from(vs.data, "base64"));
             await msg(opt, "replaceCancel");
-            const box = await evalJson(opt, `async () => { const r = document.getElementById("previousBox").getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; }`);
+            const box = await evalJson(opt, `async () => { const b = document.getElementById("previousBox"); b.scrollIntoView({ block: "center" }); const r = b.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; }`);
             const shot = await call("browsingContext.captureScreenshot", { context: opt, clip: { type: "box", x: box.x, y: box.y, width: box.w, height: box.h } });
             writeFileSync(join(OUT, `ux-previous-age-${name}.png`), Buffer.from(shot.data, "base64"));
           }
