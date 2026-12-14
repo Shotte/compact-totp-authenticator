@@ -531,7 +531,7 @@ export function createService({ session, local, alarms, now = Date.now,
       const codes = await Promise.all(accounts.map(async (a) => {
         const { code, validUntil } = await totp(decodeBase32(a.secret),
           { time, period: a.period, digits: a.digits, algorithm: a.algorithm });
-        return { id: a.id, name: a.name, url: a.url, period: a.period, favorite: a.favorite === true, code, validUntil };
+        return { id: a.id, name: a.name, url: a.url, period: a.period, ...(a.favorite === true ? { favorite: true } : {}), code, validUntil };
       }));
       await recheck(ctx);
       return bio ? { revision, codes, level: "biometric", asOf } : { revision, codes, level: "password" };

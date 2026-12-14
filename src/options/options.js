@@ -209,11 +209,11 @@ function renderAccounts() {
     const actions = cell("actions", "");
     // U1: favorites are the first block; ↑/↓ stay inside a block (the service enforces it too).
     const star = button("favorite", a.name, () => mutate("setFavorite", { id: a.id, favorite: !a.favorite }, undefined, "listStatus"), false, a.favorite ? "★" : "☆");
-    star.setAttribute("aria-pressed", String(a.favorite));
+    star.setAttribute("aria-pressed", String(a.favorite === true));
     if (a.favorite && list[i + 1] && !list[i + 1].favorite) tr.className = "fav-last";
     actions.append(star,
-      button("moveUp", a.name, () => move(a, i - 1), i === 0 || list[i - 1].favorite !== a.favorite, "↑"),
-      button("moveDown", a.name, () => move(a, i + 1), i === list.length - 1 || list[i + 1].favorite !== a.favorite, "↓"),
+      button("moveUp", a.name, () => move(a, i - 1), i === 0 || !list[i - 1].favorite !== !a.favorite, "↑"),
+      button("moveDown", a.name, () => move(a, i + 1), i === list.length - 1 || !list[i + 1].favorite !== !a.favorite, "↓"),
       button("edit", a.name, () => edit(a)),
       button("delete", a.name, () => remove(a)));
     tr.append(cell("name", a.name), cell("site", a.url), cell("type", `${a.algorithm} · ${a.digits} · ${a.period}s`), actions);

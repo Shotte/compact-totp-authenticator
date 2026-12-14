@@ -136,7 +136,8 @@ export function legacyCompatibility(accounts) {
 
 // The only account shape that may leave the background.
 export function publicView({ id, name, url, algorithm, digits, period, favorite }) {
-  return { id, name, url, algorithm, digits, period, favorite: favorite === true };
+  // the flag only when set: the 1.1 shape stays unchanged for every other account
+  return { id, name, url, algorithm, digits, period, ...(favorite === true ? { favorite: true } : {}) };
 }
 
 const collator = new Intl.Collator(undefined, { sensitivity: "base", numeric: true });
