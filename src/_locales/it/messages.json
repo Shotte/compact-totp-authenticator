@@ -78,6 +78,9 @@
   "moveDown": {
     "message": "Giù"
   },
+  "favorite": {
+    "message": "Mostra in alto come preferito"
+  },
   "edit": {
     "message": "Modifica"
   },
@@ -737,7 +740,7 @@
     "message": "Non è stato possibile decrittografare il backup: la password di esportazione è errata o il file è danneggiato. Non è stato ripristinato nulla."
   },
   "sortNote": {
-    "message": "L'ordinamento vale per la visualizzazione nel popup. La tabella delle voci 2FA qui mantiene l'ordine manuale."
+    "message": "L'ordinamento vale per la visualizzazione nel popup. La tabella delle voci 2FA qui mantiene l'ordine manuale. I preferiti (★) sono sempre in alto."
   },
   "replaceCheck": {
     "message": "Verifica backup"

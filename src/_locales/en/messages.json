@@ -78,6 +78,9 @@
   "moveDown": {
     "message": "Down"
   },
+  "favorite": {
+    "message": "Show at the top as favorite"
+  },
   "edit": {
     "message": "Edit"
   },
@@ -737,7 +740,7 @@
     "message": "The backup could not be decrypted: the export password is wrong or the file is damaged. Nothing was restored."
   },
   "sortNote": {
-    "message": "Sorting applies to the popup display. The table of 2FA entries here keeps your manual order."
+    "message": "Sorting applies to the popup display. The table of 2FA entries here keeps your manual order. Favorites (★) always come first."
   },
   "replaceCheck": {
     "message": "Check backup"

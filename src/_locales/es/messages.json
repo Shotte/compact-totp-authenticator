@@ -78,6 +78,9 @@
   "moveDown": {
     "message": "Bajar"
   },
+  "favorite": {
+    "message": "Mostrar arriba como favorito"
+  },
   "edit": {
     "message": "Editar"
   },
@@ -737,7 +740,7 @@
     "message": "No se pudo descifrar la copia de seguridad: la contraseña de exportación es incorrecta o el archivo está dañado. No se ha restaurado nada."
   },
   "sortNote": {
-    "message": "El orden se aplica a la vista del popup. La tabla de entradas 2FA de aquí mantiene su orden manual."
+    "message": "El orden se aplica a la vista del popup. La tabla de entradas 2FA de aquí mantiene su orden manual. Los favoritos (★) siempre aparecen arriba."
   },
   "replaceCheck": {
     "message": "Comprobar copia"

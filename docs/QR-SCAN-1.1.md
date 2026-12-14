@@ -35,7 +35,8 @@ Popup "Scan QR code"
   ├─ screen: background captureVisibleTab (activeTab grant of the popup gesture)
   │          → image held in background memory (one-time, 60 s expiry) → options page
   │            #scan=screen takes it once → selection overlay on the frozen capture
-  │            (drag a rectangle, Enter/"whole capture", Escape cancels) → crop in device
+  │            (drag a rectangle, Enter/"whole capture", Escape cancels;
+  │            in a tab opened only for the scan, cancel closes it and shows the source page, #85) → crop in device
   │            pixels → jsQR → masked preview → explicit "Add account"
   ├─ camera: options page #scan=camera → live dialog (video, jsQR on frames ~4/s) → stop
   │          tracks on hit/cancel/pagehide/hidden → masked preview
