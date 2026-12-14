@@ -146,7 +146,8 @@ try {
   evidence.install = await call("webExtension.install", { extensionData: { type: "path", path: join(root, "src") } });
   let opt = (await call("browsingContext.create", { type: "tab" })).context;
   let pop = (await call("browsingContext.create", { type: "tab" })).context;
-  await call("browsingContext.setViewport", { context: pop, viewport: { width: 270, height: 600 } });
+  // U2: the popup is 270–360 px wide (the body sets it); the tab emulating it allows the maximum.
+  await call("browsingContext.setViewport", { context: pop, viewport: { width: 360, height: 600 } });
   // Harness capability: privileged chrome-scope evaluation (used to flip Firefox prefs at
   // runtime). Not available in Firefox ESR 140; dependent checks are then NOT_TESTED.
   let chromeTop = (await call("browsingContext.getTree", { "moz:scope": "chrome" })).contexts[0]?.context;
@@ -207,7 +208,7 @@ try {
     await call("webExtension.install", { extensionData: { type: "path", path: join(root, "src") } });
     opt = (await call("browsingContext.create", { type: "tab" })).context;
     pop = (await call("browsingContext.create", { type: "tab" })).context;
-    await call("browsingContext.setViewport", { context: pop, viewport: { width: 270, height: 600 } });
+    await call("browsingContext.setViewport", { context: pop, viewport: { width: 360, height: 600 } });
     chromeTop = (await call("browsingContext.getTree", { "moz:scope": "chrome" })).contexts[0]?.context;
     guardTop = CHROME_OK ? chromeTop : null;
     await open(opt, "options/options.html");
@@ -257,7 +258,7 @@ try {
       const cs = getComputedStyle(rows[0]);
       const out = { rows: rows.length, rowHeights: [...new Set(rows.map((r) => r.getBoundingClientRect().height))],
         bodyWidth: document.body.getBoundingClientRect().width, bodyHeight: document.body.getBoundingClientRect().height,
-        docScrollWidth: document.documentElement.scrollWidth, listClientHeight: list.clientHeight,
+        bodyScrollWidth: document.body.scrollWidth, listClientHeight: list.clientHeight,
         listScrollHeight: list.scrollHeight, fontFamily: cs.fontFamily, fontSize: cs.fontSize,
         codesOk: [...document.querySelectorAll("#list .code")].every((c) => /^\\d{6,8}$/.test(c.textContent)),
         ticker: document.getElementById("ticker").textContent };
@@ -275,7 +276,7 @@ try {
     m.expectedBodyHeight = expectedBody;
     const pass = rendered && m.rows === n && m.rowHeights.length === 1 && m.rowHeights[0] === 25 &&
       // 1.2 U2: the width follows the longest name, 270-360 px (popup-width.mjs checks the rule in detail).
-      m.bodyHeight === expectedBody && m.bodyWidth >= 270 && m.bodyWidth <= 360 && m.docScrollWidth <= m.bodyWidth && m.bodyHeight <= 600 && m.lastRowReachable &&
+      m.bodyHeight === expectedBody && m.bodyWidth >= 270 && m.bodyWidth <= 360 && m.bodyScrollWidth <= m.bodyWidth && m.bodyHeight <= 600 && m.lastRowReachable &&
       m.footerVisible && /monospace/.test(m.fontFamily) && m.codesOk && ms < 3000;
     record(`B3-${n}`, `popup layout with ${n} account(s)`, pass, m);
     if (n === 25) {
@@ -285,7 +286,7 @@ try {
         await waitFor(pop, `document.body.dataset.rendered === "25"`);
         const h = Math.ceil(m.bodyHeight);
         const shot = await call("browsingContext.captureScreenshot", { context: pop,
-          clip: { type: "box", x: 0, y: 0, width: 270, height: h } });
+          clip: { type: "box", x: 0, y: 0, width: Math.ceil(m.bodyWidth), height: h } });
         mkdirSync(OUT, { recursive: true });
         writeFileSync(join(OUT, `popup-25-accounts-${theme}-de.png`), Buffer.from(shot.data, "base64"));
       }
@@ -334,7 +335,7 @@ try {
         return { rows: rows.length, rowHeights: [...new Set(rows.map((r) => r.getBoundingClientRect().height))],
           nameFont: px(name), codeFont: px(rows[0].querySelector(".code")),
           bodyWidth: document.body.getBoundingClientRect().width, bodyHeight: document.body.getBoundingClientRect().height,
-          docScrollWidth: document.documentElement.scrollWidth, issues,
+          bodyScrollWidth: document.body.scrollWidth, issues,
           lastRowVisible: la.top >= lr.top - 0.5 && la.bottom <= lr.bottom + 0.5,
           footerVisible: f.top >= lr.bottom - 1 && f.bottom <= innerHeight + 0.5,
           fg: getComputedStyle(name).color, bg: getComputedStyle(document.body).backgroundColor,
@@ -345,13 +346,13 @@ try {
       const label = `${c.fontSize}px/${c.rowHeight}/${c.customColors ? (c.fg === "#777777" ? "custom-low-contrast" : "custom") : c.theme}`;
       record(`B7-${label}`, `appearance ${label} with 100 accounts`, m.rows === 100 && m.rowHeights.length === 1 &&
         m.rowHeights[0] === m.expectedRowHeight && m.nameFont === `${c.fontSize}px` && m.codeFont === `${c.fontSize}px` &&
-        m.bodyWidth >= 270 && m.bodyWidth <= 360 && m.docScrollWidth <= m.bodyWidth && m.bodyHeight <= 600 && m.issues.length === 0 &&
+        m.bodyWidth >= 270 && m.bodyWidth <= 360 && m.bodyScrollWidth <= m.bodyWidth && m.bodyHeight <= 600 && m.issues.length === 0 &&
         m.lastRowVisible && m.footerVisible && m.contrast >= 4.5, { settings: c, ...m });
       if ([["12", "auto"], ["20", "30"]].some(([f, r]) => String(c.fontSize) === f && String(c.rowHeight) === r) ||
         c.fg === "#777777") {
         await evalJson(pop, `async () => { document.getElementById("list").scrollTop = 0; }`);
         const h = Math.ceil(m.bodyHeight);
-        const shot = await call("browsingContext.captureScreenshot", { context: pop, clip: { type: "box", x: 0, y: 0, width: 270, height: h } });
+        const shot = await call("browsingContext.captureScreenshot", { context: pop, clip: { type: "box", x: 0, y: 0, width: Math.ceil(m.bodyWidth), height: h } });
         writeFileSync(join(OUT, `popup-appearance-${label.replace(/\//g, "-")}.png`), Buffer.from(shot.data, "base64"));
       }
     }
