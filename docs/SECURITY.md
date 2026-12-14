@@ -182,7 +182,9 @@ Implemented in C1: [`src/lib/vault.js`](../src/lib/vault.js), tests in
   ciphertexts (tested). Expected volume is a few thousand saves per key over its lifetime,
   far below the SP 800-38D limit of 2^32 random-IV encryptions; the key changes with every
   password change (C2).
-- **Plaintext payload:** `{ "accounts": [ { id, name, secret, url, algorithm, digits, period } ] }`.
+- **Plaintext payload:** `{ "accounts": [ { id, name, secret, url, algorithm, digits, period, favorite? } ] }`.
+  `favorite: true` (1.2, U1) marks a favorite; favorites form a block at the start of the list,
+  and moves never cross its border. Changing it is a vault write (password session only, S2 §3).
   Names and URLs are encrypted too.
 - **Encrypted export** (`format: "cta-export"`): same cipher and KDF rules with its own salt
   and IV and its own header and AAD; specified in §13.
@@ -650,7 +652,10 @@ Implemented in [`src/lib/export.js`](../src/lib/export.js) (formats) and
 - **Payload** (inside the ciphertext only):
   `{ type: "cta-accounts", version: 1, exportedAt, accounts: [ { name, secret, url,
   algorithm, digits, period } ] }`. Array order is the account order. The vault-internal
-  `id` is not exported; restore assigns new ids. No account count, names or dates appear in
+  `id` is not exported; restore assigns new ids. **1.2 (U1):** a favorite account also carries
+  `favorite: true`; the key is absent otherwise, so an export without favorites keeps the 1.1
+  shape. CTA 1.1.x rejects a file with a favorite as malformed (exact shape); restore it with
+  1.2 or later. On restore, favorites are listed first. Plaintext exports never carry it. No account count, names or dates appear in
   the clear.
 - **Payload validation:** exact shape, and every account must pass the same validation as
   manual entry. A file with one invalid account is rejected as a whole.

@@ -78,6 +78,9 @@
   "moveDown": {
     "message": "Omlaag"
   },
+  "favorite": {
+    "message": "Bovenaan tonen als favoriet"
+  },
   "edit": {
     "message": "Bewerken"
   },
@@ -743,7 +746,7 @@
     "message": "De back-up kon niet worden ontsleuteld: het exportwachtwoord is onjuist of het bestand is beschadigd. Er is niets hersteld."
   },
   "sortNote": {
-    "message": "De sortering geldt voor de weergave in de pop-up. De tabel met 2FA-items hier behoudt je handmatige volgorde."
+    "message": "De sortering geldt voor de weergave in de pop-up. De tabel met 2FA-items hier behoudt je handmatige volgorde. Favorieten (★) staan altijd bovenaan."
   },
   "replaceCheck": {
     "message": "Back-up controleren"

@@ -146,7 +146,8 @@ try {
   evidence.install = await call("webExtension.install", { extensionData: { type: "path", path: join(root, "src") } });
   let opt = (await call("browsingContext.create", { type: "tab" })).context;
   let pop = (await call("browsingContext.create", { type: "tab" })).context;
-  await call("browsingContext.setViewport", { context: pop, viewport: { width: 270, height: 600 } });
+  // U2: the popup is 270–360 px wide (the body sets it); the tab emulating it allows the maximum.
+  await call("browsingContext.setViewport", { context: pop, viewport: { width: 360, height: 600 } });
   // Harness capability: privileged chrome-scope evaluation (used to flip Firefox prefs at
   // runtime). Not available in Firefox ESR 140; dependent checks are then NOT_TESTED.
   let chromeTop = (await call("browsingContext.getTree", { "moz:scope": "chrome" })).contexts[0]?.context;
@@ -207,7 +208,7 @@ try {
     await call("webExtension.install", { extensionData: { type: "path", path: join(root, "src") } });
     opt = (await call("browsingContext.create", { type: "tab" })).context;
     pop = (await call("browsingContext.create", { type: "tab" })).context;
-    await call("browsingContext.setViewport", { context: pop, viewport: { width: 270, height: 600 } });
+    await call("browsingContext.setViewport", { context: pop, viewport: { width: 360, height: 600 } });
     chromeTop = (await call("browsingContext.getTree", { "moz:scope": "chrome" })).contexts[0]?.context;
     guardTop = CHROME_OK ? chromeTop : null;
     await open(opt, "options/options.html");
@@ -257,7 +258,7 @@ try {
       const cs = getComputedStyle(rows[0]);
       const out = { rows: rows.length, rowHeights: [...new Set(rows.map((r) => r.getBoundingClientRect().height))],
         bodyWidth: document.body.getBoundingClientRect().width, bodyHeight: document.body.getBoundingClientRect().height,
-        docScrollWidth: document.documentElement.scrollWidth, listClientHeight: list.clientHeight,
+        bodyScrollWidth: document.body.scrollWidth, listClientHeight: list.clientHeight,
         listScrollHeight: list.scrollHeight, fontFamily: cs.fontFamily, fontSize: cs.fontSize,
         codesOk: [...document.querySelectorAll("#list .code")].every((c) => /^\\d{6,8}$/.test(c.textContent)),
         ticker: document.getElementById("ticker").textContent };
@@ -274,7 +275,8 @@ try {
     const expectedBody = n === 1 ? 56 : 591;
     m.expectedBodyHeight = expectedBody;
     const pass = rendered && m.rows === n && m.rowHeights.length === 1 && m.rowHeights[0] === 25 &&
-      m.bodyHeight === expectedBody && m.bodyWidth === 270 && m.docScrollWidth <= 270 && m.bodyHeight <= 600 && m.lastRowReachable &&
+      // 1.2 U2: the width follows the longest name, 270-360 px (popup-width.mjs checks the rule in detail).
+      m.bodyHeight === expectedBody && m.bodyWidth >= 270 && m.bodyWidth <= 360 && m.bodyScrollWidth <= m.bodyWidth && m.bodyHeight <= 600 && m.lastRowReachable &&
       m.footerVisible && /monospace/.test(m.fontFamily) && m.codesOk && ms < 3000;
     record(`B3-${n}`, `popup layout with ${n} account(s)`, pass, m);
     if (n === 25) {
@@ -284,7 +286,7 @@ try {
         await waitFor(pop, `document.body.dataset.rendered === "25"`);
         const h = Math.ceil(m.bodyHeight);
         const shot = await call("browsingContext.captureScreenshot", { context: pop,
-          clip: { type: "box", x: 0, y: 0, width: 270, height: h } });
+          clip: { type: "box", x: 0, y: 0, width: Math.ceil(m.bodyWidth), height: h } });
         mkdirSync(OUT, { recursive: true });
         writeFileSync(join(OUT, `popup-25-accounts-${theme}-de.png`), Buffer.from(shot.data, "base64"));
       }
@@ -333,7 +335,7 @@ try {
         return { rows: rows.length, rowHeights: [...new Set(rows.map((r) => r.getBoundingClientRect().height))],
           nameFont: px(name), codeFont: px(rows[0].querySelector(".code")),
           bodyWidth: document.body.getBoundingClientRect().width, bodyHeight: document.body.getBoundingClientRect().height,
-          docScrollWidth: document.documentElement.scrollWidth, issues,
+          bodyScrollWidth: document.body.scrollWidth, issues,
           lastRowVisible: la.top >= lr.top - 0.5 && la.bottom <= lr.bottom + 0.5,
           footerVisible: f.top >= lr.bottom - 1 && f.bottom <= innerHeight + 0.5,
           fg: getComputedStyle(name).color, bg: getComputedStyle(document.body).backgroundColor,
@@ -344,13 +346,13 @@ try {
       const label = `${c.fontSize}px/${c.rowHeight}/${c.customColors ? (c.fg === "#777777" ? "custom-low-contrast" : "custom") : c.theme}`;
       record(`B7-${label}`, `appearance ${label} with 100 accounts`, m.rows === 100 && m.rowHeights.length === 1 &&
         m.rowHeights[0] === m.expectedRowHeight && m.nameFont === `${c.fontSize}px` && m.codeFont === `${c.fontSize}px` &&
-        m.bodyWidth === 270 && m.docScrollWidth <= 270 && m.bodyHeight <= 600 && m.issues.length === 0 &&
+        m.bodyWidth >= 270 && m.bodyWidth <= 360 && m.bodyScrollWidth <= m.bodyWidth && m.bodyHeight <= 600 && m.issues.length === 0 &&
         m.lastRowVisible && m.footerVisible && m.contrast >= 4.5, { settings: c, ...m });
       if ([["12", "auto"], ["20", "30"]].some(([f, r]) => String(c.fontSize) === f && String(c.rowHeight) === r) ||
         c.fg === "#777777") {
         await evalJson(pop, `async () => { document.getElementById("list").scrollTop = 0; }`);
         const h = Math.ceil(m.bodyHeight);
-        const shot = await call("browsingContext.captureScreenshot", { context: pop, clip: { type: "box", x: 0, y: 0, width: 270, height: h } });
+        const shot = await call("browsingContext.captureScreenshot", { context: pop, clip: { type: "box", x: 0, y: 0, width: Math.ceil(m.bodyWidth), height: h } });
         writeFileSync(join(OUT, `popup-appearance-${label.replace(/\//g, "-")}.png`), Buffer.from(shot.data, "base64"));
       }
     }
@@ -781,14 +783,14 @@ try {
     // refresh() renders the rows and then awaits showPrevious(); the form is cleared after that,
     // so wait for it (CI run 46531039436 read the field in that gap). Still a FAIL if it stays set.
     const secretCleared = await waitFor(opt, `document.getElementById("accountForm").elements.secret.value === ""`);
-    await evalJson(opt, `async () => { document.querySelectorAll("#accounts td.actions")[0].children[2].click();
+    await evalJson(opt, `async () => { document.querySelectorAll("#accounts td.actions")[0].children[3].click(); // 1.2 U1: star, ↑, ↓, edit, delete
       const f = document.getElementById("accountForm").elements; f.name.value = "UI Renamed";
       document.getElementById("accountForm").requestSubmit(); }`);
     const renamed = await waitFor(opt, `document.querySelector("#accounts td.name").textContent === "UI Renamed"`);
-    await evalJson(opt, `async () => document.querySelectorAll("#accounts td.actions")[0].children[1].click()`);
+    await evalJson(opt, `async () => document.querySelectorAll("#accounts td.actions")[0].children[2].click()`);
     const moved = await waitFor(opt, `document.querySelectorAll("#accounts td.name")[1].textContent === "UI Renamed"`);
     await evalJson(opt, `async () => { window.confirm = () => true; // test harness: auto-confirm
-      document.querySelectorAll("#accounts td.actions")[3].children[3].click(); }`);
+      document.querySelectorAll("#accounts td.actions")[3].children[4].click(); }`);
     const deleted = await waitFor(opt, "document.querySelectorAll('#accounts tbody tr').length === 3");
     const after = await names();
     const stale = await msg(opt, "deleteAccount", { id: "fixture-1", revision: 1 });
@@ -882,7 +884,7 @@ try {
           scrollable: list.scrollHeight > list.clientHeight };`);
       record("B3-real-1", "real toolbar popup: 25 accounts, 25 px rows, within Firefox max 800×600",
         opened && geo.rows === 25 && geo.rowHeights.length === 1 && geo.rowHeights[0] === 25 &&
-        geo.inner[0] === 270 && geo.inner[0] <= 800 && geo.inner[1] <= 600 && panel.panelState === "open" &&
+        geo.inner[0] >= 270 && geo.inner[0] <= 360 && geo.inner[1] <= 600 && panel.panelState === "open" && // 1.2 U2 width range
         panel.w === geo.inner[0] && panel.h === geo.inner[1] && geo.scrollable, { geo, panel, toolbarInput });
       record("B3-real-2", "active-site highlight after a real toolbar click (activeTab)",
         JSON.stringify(geo.current) === JSON.stringify(["Local Test Site"]), { highlighted: geo.current });
@@ -2513,7 +2515,7 @@ try {
       const rows = [...document.querySelectorAll("#accounts td.actions")].map((td) => { const b = [...td.querySelectorAll("button")].map((x) => x.getBoundingClientRect());
         return { buttons: b.length, oneLine: b.every((r) => Math.abs(r.top - b[0].top) < 2), right: Math.round(b.at(-1).right) }; });
       return { overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth, rows: rows.length,
-        oneLine: rows.every((r) => r.oneLine && r.buttons === 4), aligned: new Set(rows.map((r) => r.right)).size === 1,
+        oneLine: rows.every((r) => r.oneLine && r.buttons === 5), aligned: new Set(rows.map((r) => r.right)).size === 1,
         names: [...document.querySelectorAll("#accounts tr:first-child td.actions button")].map((b) => b.getAttribute("aria-label")) }; }`);
     for (const [w, h, zooms, wrapAllowed] of [[1024, 768, [1, 1.5, 2], false], [1280, 800, [1, 1.5, 2], false], [1920, 1080, [1, 2], false], [480, 800, [1], false], [360, 740, [1], true]]) {
       const ctx = await sized(w, h, "entries");
@@ -2527,10 +2529,10 @@ try {
       await call("browsingContext.close", { context: ctx });
     }
     const names = layout[0].names;
-    const [up, down] = await evalJson(opt, `async () => ["moveUp", "moveDown"].map((k) => browser.i18n.getMessage(k))`); // UI language of the run (de locally, en in CI)
-    record("F3-1", "account rows with websites, long URLs and long names: the four actions stay on one line and right-aligned in every row at 1024/1280/1920 px and 100-200 % zoom and at 480 px; no horizontal overflow (360 px may wrap); move buttons are named per entry",
+    const [fav, up, down] = await evalJson(opt, `async () => ["favorite", "moveUp", "moveDown"].map((k) => browser.i18n.getMessage(k))`); // UI language of the run (de locally, en in CI)
+    record("F3-1", "account rows with websites, long URLs and long names: the five actions (1.2 U1: star, ↑, ↓, edit, delete) stay on one line and right-aligned in every row at 1024/1280/1920 px and 100-200 % zoom and at 480 px; no horizontal overflow (360 px may wrap); move buttons are named per entry",
       layout.every((l) => l.overflow <= 0 && l.rows === 4 && (l.wrapAllowed || (l.oneLine && l.aligned))) &&
-      names[0] === `${up}: Kurz` && names[1] === `${down}: Kurz`, { layout, names });
+      names[0] === `${fav}: Kurz` && names[1] === `${up}: Kurz` && names[2] === `${down}: Kurz`, { layout, names });
   }
 
   // C6.3/C6.5: release checks that can run without a person (issues #2–#6 stay open; these

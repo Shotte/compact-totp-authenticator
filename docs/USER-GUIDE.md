@@ -66,9 +66,17 @@ While the vault is locked, the setup or unlock form appears above the tabs.
 - **Search (1.2):** click the magnifier in the popup footer, or start typing while a row has the
   focus. The list shows only entries whose name contains the text; upper and lower case and accents
   are ignored. Escape clears the search. The search text is never stored.
+- **Popup width (1.2):** on the desktop the popup becomes wider by itself when an account name
+  does not fit, up to 360 px; it never changes while you search. Longer names end in "…" and are
+  shown in full as the tooltip. There is no setting for it. Android is unchanged.
 - **Manage accounts:** add, edit, delete and reorder accounts in the settings tab "2FA entries". The
   secret key is never shown again after saving. Short keys (under 16 characters) are
   accepted with a warning.
+- **Favorites (1.2):** click the star ☆ next to an account in "2FA entries" to show it at the top.
+  Favorites come first in the popup, without any mark there; the chosen sorting applies within the
+  favorites and within the other accounts. ↑/↓ move an account within its group. Changing
+  favorites or the order needs a password unlock. The encrypted backup keeps favorites; CTA 1.1
+  cannot read a backup that contains favorites.
 
 - **Add an account from a QR code (1.1):** popup → "Scan QR code", or Settings → 2FA entries →
   "Import QR code". On the desktop, the popup button starts the method chosen in Settings → QR

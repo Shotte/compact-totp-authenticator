@@ -7,7 +7,7 @@
 // totp.json      the original extension's format; produced only if no information is lost.
 import { encryptJson, decryptJson } from "./crypto.js";
 import { isValidKdf, b64Len, exactKeys, MAX_CIPHERTEXT_LENGTH } from "./vault.js";
-import { addAccount, legacyCompatibility, InputError } from "./accounts.js";
+import { addAccount, groupFavorites, legacyCompatibility, InputError } from "./accounts.js";
 
 export const EXPORT_FORMAT = "cta-export";
 export const PLAIN_FORMAT = "cta-plain";
@@ -23,8 +23,11 @@ export class ExportError extends Error {
 }
 
 // Portable account: every field except the vault-internal id. Order is the list order.
-export const portable = (accounts) => accounts.map((a) =>
-  ({ name: a.name, secret: a.secret, url: a.url, algorithm: a.algorithm, digits: a.digits, period: a.period }));
+// U1 (S2 §10): the encrypted cta-export also carries "favorite": true, only where it is set, so a
+// file without favorites keeps exactly the 1.1 shape. Plaintext exports never carry it (D-I1 (c)).
+export const portable = (accounts, { favorites = false } = {}) => accounts.map((a) =>
+  ({ name: a.name, secret: a.secret, url: a.url, algorithm: a.algorithm, digits: a.digits, period: a.period,
+    ...(favorites && a.favorite === true ? { favorite: true } : {}) }));
 
 // Header fields that matter for security are authenticated; the format string makes a
 // vault and an export mutually unreadable. The IV is authenticated by GCM itself.
@@ -56,21 +59,25 @@ export function parseExport(text) {
 function validatePayload(p) {
   const ok = exactKeys(p, ["type", "version", "exportedAt", "accounts"]) && p.type === PAYLOAD_TYPE &&
     p.version === EXPORT_VERSION && typeof p.exportedAt === "string" && Array.isArray(p.accounts) &&
-    p.accounts.every((a) => exactKeys(a, ACCOUNT_KEYS));
+    p.accounts.every((a) => exactKeys(a, a.favorite === true ? [...ACCOUNT_KEYS, "favorite"] : ACCOUNT_KEYS));
   if (!ok) throw new ExportError("payload");
   try { accountsFromPortable(p.accounts); } catch { throw new ExportError("payload"); }
   return p;
 }
 
 // Portable accounts → vault accounts with new ids, validated, order preserved.
+// Favorites keep their flag and are grouped first (U1), whatever order the file has.
 export function accountsFromPortable(list, newId = () => crypto.randomUUID()) {
   let out = [];
-  for (const a of list) out = addAccount(out, a, newId());
-  return out;
+  for (const a of list) {
+    out = addAccount(out, a, newId());
+    if (a.favorite === true) out[out.length - 1] = { ...out[out.length - 1], favorite: true };
+  }
+  return groupFavorites(out);
 }
 
 export async function sealExport(key, kdf, accounts, exportedAt) {
-  const payload = validatePayload({ type: PAYLOAD_TYPE, version: EXPORT_VERSION, exportedAt, accounts: portable(accounts) });
+  const payload = validatePayload({ type: PAYLOAD_TYPE, version: EXPORT_VERSION, exportedAt, accounts: portable(accounts, { favorites: true }) });
   const head = { format: EXPORT_FORMAT, version: EXPORT_VERSION,
     kdf: { name: "PBKDF2", hash: "SHA-256", iterations: kdf.iterations, salt: kdf.salt } };
   const { iv, ct } = await encryptJson(key, payload, aad({ ...head, cipher: { name: "AES-GCM", tagLength: 128 } }));
@@ -120,4 +127,4 @@ export function uriListExport(accounts) {
   }).join("\n") + "\n";
 }
 
-export const sameAccounts = (a, b) => JSON.stringify(portable(a)) === JSON.stringify(portable(b));
+export const sameAccounts = (a, b) => JSON.stringify(portable(a, { favorites: true })) === JSON.stringify(portable(b, { favorites: true }));

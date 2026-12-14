@@ -59,7 +59,7 @@ const EXPECTED = {
   status: "none", setup: "none", unlock: "none", restore: "none", bioRequest: "none", bioUnlock: "none",
   lock: "any", activity: "any", getCodes: "biometric", getSecuritySettings: "biometric",
   changePassword: "password", listAccounts: "password", findAccount: "password", addAccount: "password",
-  updateAccount: "password", deleteAccount: "password", moveAccount: "password", exportVault: "password",
+  updateAccount: "password", deleteAccount: "password", moveAccount: "password", setFavorite: "password", exportVault: "password",
   importExport: "password", replacePreview: "password", replaceApply: "password", replaceCancel: "password",
   previousStatus: "password", restorePrevious: "password", discardPrevious: "password", importPreview: "password",
   importApply: "password", importCancel: "password", setSecuritySettings: "password", bioCheck: "password",
@@ -217,15 +217,10 @@ test("R-4: without vault.security (1.1 rewrote the vault) the 1.1 behaviour appl
 test("R-5: every write path keeps vault.security and the favorite flag, and refreshes the code-view store", async () => {
   const env = await enrolled(3);
   ok(await env.call("setSecuritySettings", { autoLockMinutes: 7, idleLock: false, idleLockMinutes: 5 }));
-  // Mark a favorite directly in the vault (the favorites UI is a separate package).
+  // U1: mark the first account as a favorite through its command (a vault write itself).
   {
-    const { vault } = await env.local.get("vault");
-    const key = await deriveKey(PW, vault.kdf);
-    const p = await openVault(key, vault);
-    p.accounts[0].favorite = true;
-    await createVaultStore(env.local).commit(key, p, { expectedRevision: vault.revision });
-    ok(await env.call("lock"));
-    ok(await env.call("unlock", { password: PW }));
+    const l = ok(await env.call("listAccounts"));
+    ok(await env.call("setFavorite", { id: l.accounts[0].id, favorite: true, revision: l.revision }));
   }
   const security = (await env.payload()).security;
   const rev = async () => ok(await env.call("listAccounts")).revision;
@@ -233,7 +228,7 @@ test("R-5: every write path keeps vault.security and the favorite flag, and refr
     const p = await env.payload(pw);
     assert.deepEqual(p.security, security, `${label}: security kept`);
     const fav = p.accounts.find((a) => a.name === "Account 1 edited" || a.name === "Account 1");
-    if (fav && label !== "replace") assert.equal(fav.favorite, true, `${label}: favorite kept`);
+    if (fav) assert.equal(fav.favorite, true, `${label}: favorite kept`); // U1: the encrypted export carries it
     const { cv_store } = await env.local.get("cv_store");
     assert.equal(cv_store.vaultRevision, (await env.local.get("vault")).vault.revision, `${label}: code-view store refreshed`);
   };
@@ -292,7 +287,7 @@ test("R-7: a biometric session cannot change settings, export or list secrets", 
     ["bioDisable", { masterPassword: PW }], ["changePassword", { current: PW, next: PW2, confirm: PW2 }]]) {
     assert.equal(err(await env.call(cmd, args)), "locked:password-required", cmd);
   }
-  assert.equal(err(await env.call("setFavorite", { id: "x" })), "invalid:cmd", "setFavorite comes with the favorites package");
+  assert.equal(err(await env.call("setFavorite", { id: "x", favorite: true, revision: 1 })), "locked:password-required", "setFavorite (U1)");
 });
 
 test("R-8 (service part): revoking the host permission ends a biometric session, not a password session", async () => {

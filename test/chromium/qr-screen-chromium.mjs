@@ -98,9 +98,19 @@ try {
   const run2 = await captureRun();
   await br.cdp("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 }, run2.cap.sessionId);
   await br.cdp("Input.dispatchKeyEvent", { type: "keyUp", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 }, run2.cap.sessionId);
-  await waitFor(run2.cap, `document.getElementById("captureOverlay").hidden`);
-  const c2 = await run2.cap.ev(`({ hidden: document.getElementById("captureOverlay").hidden, imageGone: !document.getElementById("captureImage").getAttribute("src"), preview: !document.getElementById("qrPreview").hidden })`);
-  record("SC-3", "Escape cancels: overlay removed, capture gone, no preview, nothing stored", c2.hidden && c2.imageGone && !c2.preview && (await accounts()).length === n0 + 1, c2);
+  // #85: the tab was opened only for this selection, so Escape closes it and shows the source page.
+  const ids = async () => (await br.targets()).map((t) => t.targetId);
+  let closed = false;
+  for (let i = 0; i < 40 && !closed; i++) { await sleep(150); closed = !(await ids()).includes(run2.cap.targetId); }
+  const pageSession = await br.attach(pageId);
+  const c2 = { closed, sourceVisible: await br.evaluate(pageSession, `document.visibilityState === "visible"`), optionsTabKept: (await ids()).includes(opt.targetId) };
+  record("SC-3", "Escape cancels the selection in a tab opened only for it (#85): that tab closes, the source page is shown again, the user's own options tab stays, nothing stored",
+    c2.closed && c2.sourceVisible && c2.optionsTabKept && (await accounts()).length === n0 + 1, c2);
+  // SC-3b: in a regular options tab (opened by the user, not for a scan) Escape changes nothing.
+  await br.cdp("Target.activateTarget", { targetId: opt.targetId });
+  for (const type of ["keyDown", "keyUp"]) await br.cdp("Input.dispatchKeyEvent", { type, key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 }, opt.sessionId);
+  await sleep(500);
+  record("SC-3b", "Escape in a regular options tab keeps the tab open and stores nothing", (await ids()).includes(opt.targetId) && (await accounts()).length === n0 + 1, {});
 
   const dump = await opt.ev(`Promise.all([browser.storage.local.get(null), browser.storage.session.get(null)]).then(([l, s]) => JSON.stringify([l, Object.keys(s)]))`);
   record("SC-4", "no secret, otpauth link or capture image in extension storage", !dump.includes(SECRET) && !dump.includes("otpauth") && !dump.includes("data:image"), { size: dump.length });

@@ -78,6 +78,9 @@
   "moveDown": {
     "message": "Runter"
   },
+  "favorite": {
+    "message": "Als Favorit oben anzeigen"
+  },
   "edit": {
     "message": "Bearbeiten"
   },
@@ -743,7 +746,7 @@
     "message": "Die Sicherung ließ sich nicht entschlüsseln: Das Export-Passwort ist falsch oder die Datei ist beschädigt. Es wurde nichts wiederhergestellt."
   },
   "sortNote": {
-    "message": "Die Sortierung gilt für die Anzeige im Popup. Die Tabelle der 2FA-Einträge hier behält deine manuelle Reihenfolge."
+    "message": "Die Sortierung gilt für die Anzeige im Popup. Die Tabelle der 2FA-Einträge hier behält deine manuelle Reihenfolge. Favoriten (★) stehen immer oben."
   },
   "replaceCheck": {
     "message": "Sicherung prüfen"
