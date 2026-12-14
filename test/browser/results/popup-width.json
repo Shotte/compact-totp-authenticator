@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-12-14T16:23:15.752Z",
+  "startedAt": "2026-12-14T17:11:03.793Z",
   "firefox": "C:/Program Files/Mozilla Firefox/firefox.exe",
   "platform": "win32",
   "runs": [
@@ -42,30 +42,30 @@
       "set": "medium",
       "byFont": {
         "12": {
-          "width": 278,
+          "width": 270,
           "truncated": 0,
           "overflowX": false,
-          "searching": 278,
+          "searching": 270,
           "android": {
             "width": 1280,
             "viewport": 1280
           }
         },
         "16": {
-          "width": 352,
+          "width": 291,
           "truncated": 0,
           "overflowX": false,
-          "searching": 352,
+          "searching": 291,
           "android": {
             "width": 1280,
             "viewport": 1280
           }
         },
         "20": {
-          "width": 360,
-          "truncated": 1,
+          "width": 350,
+          "truncated": 0,
           "overflowX": false,
-          "searching": 360,
+          "searching": 350,
           "android": {
             "width": 1280,
             "viewport": 1280

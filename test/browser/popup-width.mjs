@@ -18,7 +18,7 @@ const EXT_ID = "{f587432b-b553-483e-b08d-4feac6378113}", UUID = "6f1c2a7e-0b5d-4
 const BASE = `moz-extension://${UUID}/`, PW = "popup width master password";
 const SETS = {
   short: ["Mail", "GitHub", "Bank"],
-  medium: ["Mail", "Nextcloud (team@example.de)"],
+  medium: ["Mail", "Nextcloud (tm@ex.org)"],
   long: ["Mail", "Ein sehr langer Kontoname für Rechnungswesen und Buchhaltung (test@example.org)"],
 };
 
