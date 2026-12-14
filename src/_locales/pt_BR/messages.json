@@ -257,13 +257,13 @@
     "message": "Esta chave de acesso não oferece suporte à extensão necessária (PRF); o desbloqueio biométrico continua desativado."
   },
   "importTitle": {
-    "message": "Importar: adicionar entradas de um arquivo"
+    "message": "Importar e restaurar"
   },
   "importPreviewNote": {
-    "message": "Compatíveis: totp.json da extensão original, a exportação CTA não criptografada e arquivos de texto com links otpauth:// ou exportações do Google Authenticator (otpauth-migration://), um por linha. Escolha um arquivo para ver uma prévia. Nada é salvo até você confirmar com sua senha mestra. Entradas 2FA existentes nunca são alteradas; duplicatas são ignoradas; entradas com o mesmo nome são mantidas."
+    "message": "Escolha um backup criptografado do CTA ou um arquivo não criptografado; depois marque as entradas a adicionar. Compatíveis: totp.json da extensão original, a exportação CTA não criptografada e arquivos de texto com links otpauth:// ou exportações do Google Authenticator (otpauth-migration://), um por linha. Escolha um arquivo para ver uma prévia. Nada é salvo até você confirmar com sua senha mestra. Entradas 2FA existentes nunca são alteradas; duplicatas são ignoradas; entradas com o mesmo nome são mantidas."
   },
   "importApply": {
-    "message": "Importar"
+    "message": "Adicionar selecionadas"
   },
   "importCounts": {
     "message": "$NEW$ novas, $DUP$ duplicatas, $CONFLICT$ conflitos de nome, $NONAME$ sem nome, $INVALID$ inválidas",
@@ -578,26 +578,6 @@
       }
     }
   },
-  "restoreExportTitle": {
-    "message": "Restaurar: substituir o cofre por um backup criptografado"
-  },
-  "restoreExportNote": {
-    "message": "Ao contrário da importação, isto não adiciona nada: suas entradas 2FA atuais são totalmente substituídas pelo backup. Você digita a senha de exportação e sua senha mestra uma vez; o CTA verifica o backup e mostra o que mudaria. Seu estado atual é mantido como uma cópia criptografada, e sua senha mestra continua a mesma."
-  },
-  "exportFile": {
-    "message": "Arquivo de backup"
-  },
-  "restoreExportButton": {
-    "message": "Restaurar"
-  },
-  "restoreExportDone": {
-    "message": "$COUNT$ entradas 2FA restauradas.",
-    "placeholders": {
-      "count": {
-        "content": "$1"
-      }
-    }
-  },
   "reason_export_password_same": {
     "message": "a senha de exportação deve ser diferente da senha mestra (ou escolha a opção da senha mestra)"
   },
@@ -893,14 +873,6 @@
       },
       "both": {
         "content": "$3"
-      }
-    }
-  },
-  "restorePreviewEmpty": {
-    "message": "Seu cofre está vazio. O backup contém $COUNT$ entradas 2FA.",
-    "placeholders": {
-      "count": {
-        "content": "$1"
       }
     }
   },
@@ -1355,5 +1327,50 @@
   },
   "backupRecorded": {
     "message": "Backup registrado"
+  },
+  "importEncryptedNote": {
+    "message": "Backup criptografado do CTA. Digite a senha de exportação dele e sua senha mestra; o CTA verifica o arquivo e depois mostra as entradas para seleção."
+  },
+  "importSelectAll": {
+    "message": "Selecionar tudo"
+  },
+  "statusConflict": {
+    "message": "Mesma chave com outras configurações (não adicionada)"
+  },
+  "importConflictCount": {
+    "message": "$COUNT$ conflitos (mesma chave, outras configurações)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "importNotSelected": {
+    "message": "não selecionada"
+  },
+  "replaceSwitch": {
+    "message": "Em vez disso, substituir todo o cofre por este backup …"
+  },
+  "replaceWarning": {
+    "message": "Substituir todo o cofre: todas as entradas 2FA atuais são substituídas pelas do backup. Entradas que existem só no seu cofre deixarão de estar nele; ficarão apenas na única cópia criptografada mantida."
+  },
+  "importBackupDone": {
+    "message": "$COUNT$ entradas 2FA adicionadas do backup.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "importBackupDoneSkipped": {
+    "message": "$IMPORTED$ entradas 2FA adicionadas do backup, $SKIPPED$ não adicionadas (motivos na lista abaixo).",
+    "placeholders": {
+      "imported": {
+        "content": "$1"
+      },
+      "skipped": {
+        "content": "$2"
+      }
+    }
   }
 }

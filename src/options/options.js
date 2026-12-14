@@ -300,17 +300,33 @@ function clearImport() {
   $("importSkipped").hidden = true;
   $("importSkippedList").replaceChildren();
   $("importApply").disabled = true;
+  $("importApply").hidden = true; // shown with a preview only
   $("importCancel").hidden = true;
   $("importMasterLabel").hidden = true;
   $("importMasterPassword").value = "";
+  $("replaceSwitchBox").hidden = true;
 }
 
-function previewFile() {
+// BR3: one file field. An encrypted CTA backup first needs its two passwords (the check form);
+// every other file goes straight to the import preview.
+async function previewFile() {
   const input = $("importFile");
   const file = input.files[0];
+  clearReplace(true);
+  $("restoreExportForm").hidden = true;
+  say("", "ok", "restoreStatus");
+  if (file && file.size <= MAX_IMPORT_BYTES && await isBackup(file)) {
+    clearImport();
+    say("", "ok", "importStatus");
+    $("restoreExportForm").hidden = false;
+    $("restoreExportForm").elements.password.focus();
+    return true;
+  }
   input.value = "";
   return previewImport(file);
 }
+// "cta-export" is EXPORT_FORMAT; that module stays out of pages (background-only).
+const isBackup = async (file) => { try { return JSON.parse(await file.text())?.format === "cta-export"; } catch { return false; } };
 
 // otpauth-migration QR code from any scan route (F1, #105): one QR code is one self-contained
 // batch; its position ("2 of 3") is shown when the export has several.
@@ -333,8 +349,17 @@ async function previewImport(file) {
   const p = await run(() => call("importPreview", { text }), "importStatus");
   if (!p) return false;
   say("", "ok", "importStatus");
+  showPlan(p, { revision: p.revision, fileHash: p.fileHash, file });
+  $("importMasterLabel").hidden = false;
+  return true;
+}
+
+// The selection preview of a plaintext file or a checked backup (BR1): one checkbox per
+// importable row, all ticked; duplicates, conflicts and invalid rows cannot be chosen (D-I1).
+const IMPORTABLE = ["new", "name-conflict", "needs-name"];
+function showPlan(p, plan) {
   const label = { new: "statusNew", duplicate: "statusDuplicate", "name-conflict": "statusNameConflict",
-    "needs-name": "statusNeedsName", invalid: "statusInvalid" };
+    "needs-name": "statusNeedsName", invalid: "statusInvalid", conflict: "statusConflict" };
   let unnamed = 0;
   const nameInputs = [];
   $("preview").tBodies[0].replaceChildren(...p.rows.map((r) => {
@@ -359,30 +384,53 @@ async function previewImport(file) {
       hint.textContent = t("importGeneratedName");
       name.replaceChildren(field, " ", hint);
     }
-    tr.append(name, cell("site", r.url), st);
+    const pick = document.createElement("td");
+    if (IMPORTABLE.includes(r.status)) {
+      const box = document.createElement("input");
+      box.type = "checkbox";
+      box.checked = true;
+      box.dataset.index = String(r.index);
+      box.setAttribute("aria-label", r.name || t("importNameLabel"));
+      pick.append(box);
+    }
+    tr.append(pick, name, cell("site", r.url), st);
     return tr;
   }));
   const c = p.counts;
   $("importSummary").textContent = t("importCounts", [String(c.new ?? 0), String(c.duplicate ?? 0),
-    String(c["name-conflict"] ?? 0), String(c["needs-name"] ?? 0), String(c.invalid ?? 0)]);
+    String(c["name-conflict"] ?? 0), String(c["needs-name"] ?? 0), String(c.invalid ?? 0)])
+    + (c.conflict ? `, ${t("importConflictCount", [String(c.conflict)])}` : "");
   // Skipped rows with their reasons (names and reasons only), reported again after the apply.
-  const skipped = p.rows.filter((r) => r.status === "duplicate" || r.status === "invalid").map((r) => ({
+  const skipped = p.rows.filter((r) => !IMPORTABLE.includes(r.status)).map((r) => ({
     name: r.name || "—",
-    why: r.status === "duplicate" ? t("statusDuplicate")
+    why: r.status !== "invalid" ? t(label[r.status])
       : `${t("statusInvalid")}${r.reason ? `: ${msg(`reason_${r.reason.replace(/-/g, "_")}`) || r.reason}` : ""}`,
   }));
-  importPlan = { revision: p.revision, fileHash: p.fileHash, nameInputs, file, skipped };
+  importPlan = { ...plan, nameInputs, skipped };
+  $("importSelectAll").checked = true;
   $("preview").hidden = false;
+  $("importApply").hidden = false;
   $("importCancel").hidden = false;
-  $("importMasterLabel").hidden = false;
-  $("importApply").disabled = !((c.new ?? 0) + (c["name-conflict"] ?? 0) + (c["needs-name"] ?? 0));
-  return true;
+  updateSelection();
+}
+const picked = () => [...$("preview").tBodies[0].querySelectorAll("input[type=checkbox]")];
+function updateSelection() {
+  const boxes = picked();
+  $("importApply").disabled = !boxes.some((b) => b.checked);
+  $("importSelectAll").checked = boxes.length > 0 && boxes.every((b) => b.checked);
+  $("importSelectAll").disabled = !boxes.length;
 }
 
 async function applyImport() {
   if (!importPlan) return;
-  const { revision, fileHash, nameInputs, file, skipped } = importPlan;
+  const { revision, fileHash, nameInputs, file, token, skipped: notImportable } = importPlan;
   const names = Object.fromEntries(nameInputs.map((f) => [f.dataset.index, f.value]));
+  const boxes = picked();
+  const selected = boxes.filter((b) => b.checked).map((b) => Number(b.dataset.index));
+  // unticked rows are reported like skipped ones: never silent
+  const unticked = boxes.filter((b) => !b.checked).map((b) => ({ name: b.getAttribute("aria-label"), why: t("importNotSelected") }));
+  const skipped = [...notImportable, ...unticked];
+  if (token) { await addFromBackup(token, selected, names, skipped); return; }
   const masterPassword = $("importMasterPassword").value;
   $("importMasterPassword").value = ""; // never kept in the page longer than needed
   $("importApply").disabled = true;
@@ -390,7 +438,7 @@ async function applyImport() {
   let text;
   try { text = await file.text(); } catch { clearImport(); say(t("importReread"), "error", "importStatus"); return; }
   let r;
-  try { r = await call("importApply", { revision, fileHash, text, names, masterPassword }); } catch (e) {
+  try { r = await call("importApply", { revision, fileHash, text, names, masterPassword, selected }); } catch (e) {
     // Only a fixable input error (e.g. a missing name) keeps this preview; anything else
     // (conflict, lock, unknown outcome) needs a new preview of the current vault.
     if (e.code === "invalid") $("importApply").disabled = false; else clearImport();
@@ -399,10 +447,15 @@ async function applyImport() {
     say(errorText(e), "error", "importStatus");
     return;
   }
+  await importDone(r, skipped);
+}
+
+// backup: from an encrypted backup, so no advice to delete a plaintext file.
+async function importDone(r, skipped, backup = false) {
   clearImport();
   const done = skipped.length
-    ? t("importDoneSkipped", [String(r.imported), String(skipped.length)])
-    : t("importDone", [String(r.imported)]);
+    ? t(backup ? "importBackupDoneSkipped" : "importDoneSkipped", [String(r.imported), String(skipped.length)])
+    : t(backup ? "importBackupDone" : "importDone", [String(r.imported)]);
   if (r.locked) { await showLocked(); say(`${done} ${t("errLocked")}`); return; }
   state.revision = r.revision;
   await refresh(false);
@@ -669,6 +722,7 @@ function clearReplace(tellService = false) {
   if (tellService && replacePlan) call("replaceCancel").catch(() => {});
   replacePlan = null;
   clearTimeout(replaceTimer);
+  if (importPlan?.token) clearImport(); // the backup selection uses the same token
   if ($("replaceDialog").open) $("replaceDialog").close();
   $("replacePreview").hidden = true;
   for (const id of ["replaceLoseList", "replaceGainList"]) $(id).replaceChildren();
@@ -715,49 +769,76 @@ async function checkReplace(ev) {
   }
 }
 
+// BR1 + BR3: after the check, the default is the selection ("add selected"); replacing the whole
+// vault is prepared here too but shown only through the secondary link, and never for an empty
+// vault (adding everything is the restore there).
 function showReplacePreview(p) {
   const populated = p.currentCount > 0;
-  replacePlan = { token: p.token, expiresAt: p.expiresAt, populated, currentCount: p.currentCount, backupCount: p.backupCount };
-  $("replaceSummary").textContent = populated
-    ? t("replaceCounts", [String(p.currentCount), String(p.backupCount), String(p.inBoth)])
-    : t("restorePreviewEmpty", [String(p.backupCount)]);
-  $("replaceLoseIntro").hidden = $("replaceLoseList").hidden = !populated;
-  if (populated) {
-    $("replaceLoseIntro").textContent = p.onlyCurrent.count ? t("replaceLoseIntro", [String(p.onlyCurrent.count)]) : t("replaceLoseNone");
-    listItems($("replaceLoseList"), p.onlyCurrent.names, p.onlyCurrent.count);
-  }
-  $("replaceGainIntro").hidden = $("replaceGainList").hidden = !(populated && p.onlyBackup.count);
-  if (populated && p.onlyBackup.count) {
+  replacePlan = { token: p.token, expiresAt: p.expiresAt, currentCount: p.currentCount, backupCount: p.backupCount };
+  $("replaceSummary").textContent = t("replaceCounts", [String(p.currentCount), String(p.backupCount), String(p.inBoth)]);
+  $("replaceLoseIntro").textContent = p.onlyCurrent.count ? t("replaceLoseIntro", [String(p.onlyCurrent.count)]) : t("replaceLoseNone");
+  listItems($("replaceLoseList"), p.onlyCurrent.names, p.onlyCurrent.count);
+  $("replaceGainIntro").hidden = $("replaceGainList").hidden = !p.onlyBackup.count;
+  if (p.onlyBackup.count) {
     $("replaceGainIntro").textContent = t("replaceGainIntro", [String(p.onlyBackup.count)]);
     listItems($("replaceGainList"), p.onlyBackup.names, p.onlyBackup.count);
   }
-  $("replaceKeepNote").hidden = !populated;
   $("replaceKeepNote").textContent = t("replaceKeepsCopy");
-  $("replaceOverwritesCopy").hidden = !(populated && p.keptCopy.exists); // exactly one kept copy (review B)
-  if (populated && p.keptCopy.exists) $("replaceOverwritesCopy").textContent = t("replaceOverwritesCopy", [when(p.keptCopy.replacedAt)]);
-  $("replaceButton").textContent = t(populated ? "replaceNow" : "restoreExportButton");
-  $("replacePreview").hidden = false;
-  say(t("replaceVerified"), "ok", "restoreStatus"); // UX-1: the only message; it sits right above the preview
+  $("replaceOverwritesCopy").hidden = !p.keptCopy.exists; // exactly one kept copy (review B)
+  if (p.keptCopy.exists) $("replaceOverwritesCopy").textContent = t("replaceOverwritesCopy", [when(p.keptCopy.replacedAt)]);
+  $("replaceButton").textContent = t("replaceNow");
+  showPlan(p, { token: p.token });
+  $("replaceSwitchBox").hidden = !populated;
+  say(t("replaceVerified"), "ok", "restoreStatus"); // UX-1: the only message; it sits right above the selection
   replaceTimer = setTimeout(replaceExpired, Math.max(0, p.expiresAt - Date.now()));
+  $("importApply").focus({ preventScroll: true });
+  $("restoreStatus").scrollIntoView({ block: "start" });
+}
+
+// BR3: the secondary path. The selection goes away; the replacement preview shows what is lost first.
+function switchToReplace() {
+  if (!replacePlan) return;
+  if (Date.now() >= replacePlan.expiresAt) { replaceExpired(); return; }
+  clearImport(); // the token stays in replacePlan
+  $("replacePreview").hidden = false;
   $("replacePreviewTitle").focus({ preventScroll: true });
   $("restoreStatus").scrollIntoView({ block: "start" }); // message and preview heading both in view
+}
+
+const resetBackupFile = () => { $("importFile").value = ""; $("restoreExportForm").hidden = true; };
+
+// BR1: appends the ticked accounts of the checked backup (D-I1); the token is single use.
+async function addFromBackup(token, selected, names, skipped) {
+  if (!replacePlan) return;
+  if (Date.now() >= replacePlan.expiresAt) { replaceExpired(); return; }
+  clearReplace(); // the token is gone from the page now
+  say(t("importing"), "progress", "importStatus");
+  let r;
+  try { r = await call("replaceAdd", { token, selected, names }); }
+  catch (e) {
+    if (e.code === "locked") { await showLocked(); say(t("lockedDuringAction"), "error"); return; }
+    say(e.reason === "replace-expired" ? t("replaceExpired") : errorText(e), "error", "importStatus");
+    if (e.code === "unknown") await refresh(false).catch(() => {}); // show what storage holds
+    reveal($("importTitle"), $("importStatus"));
+    return;
+  }
+  resetBackupFile();
+  await importDone(r, skipped, true);
 }
 
 function replaceExpired() {
   if (!replacePlan) return;
   clearReplace(true);
   say(t("replaceExpired"), "error", "restoreStatus");
-  reveal($("restoreTitle"), $("restoreStatus"));
+  reveal($("importTitle"), $("restoreStatus"));
 }
 
 const when = (ms) => new Date(ms).toLocaleString(uiLanguage());
 
-// "Replace vault now": the one confirmation for a populated vault; an empty vault loses
-// nothing and is restored directly.
+// "Replace vault now": the one confirmation (only reachable for a populated vault).
 function askReplace() {
   if (!replacePlan) return;
   if (Date.now() >= replacePlan.expiresAt) { replaceExpired(); return; }
-  if (!replacePlan.populated) { applyReplace(); return; }
   $("replaceDialogText").textContent = t("replaceDialogText", [String(replacePlan.currentCount), String(replacePlan.backupCount)]);
   $("replaceDialog").showModal(); // focus starts on Cancel (autofocus)
 }
@@ -765,7 +846,7 @@ function askReplace() {
 async function applyReplace() {
   if (!replacePlan) return;
   if (Date.now() >= replacePlan.expiresAt) { replaceExpired(); return; }
-  const { token, populated } = replacePlan;
+  const { token } = replacePlan;
   clearReplace(); // the token is single use: gone from the page now
   say(t("replacing"), "progress", "restoreStatus");
   let r;
@@ -775,14 +856,15 @@ async function applyReplace() {
     const key = { "replace-expired": "replaceExpired", "replace-failed": "replaceFailed", conflict: "replaceConflict" }[e.reason ?? e.code];
     say(key ? t(key) : errorText(e), "error", "restoreStatus");
     if (e.code === "unknown") await refresh(false).catch(() => {}); // show what storage holds
-    reveal($("restoreTitle"), $("restoreStatus"));
+    reveal($("importTitle"), $("restoreStatus"));
     return;
   }
-  const done = populated ? t("replaceDone", [String(r.replaced), String(r.previous)]) : t("restoreExportDone", [String(r.replaced)]);
+  const done = t("replaceDone", [String(r.replaced), String(r.previous)]);
+  resetBackupFile();
   if (r.locked) { await showLocked(); say(`${done} ${t("errLocked")}`); return; }
   await refresh(false);
   say(done, "ok", "restoreStatus");
-  reveal($("restoreTitle"), $("restoreStatus"));
+  reveal($("importTitle"), $("restoreStatus"));
 }
 
 let previousInfo = null; // what the box shows: time and count of the kept copy
@@ -832,7 +914,7 @@ async function runPrevious(action) {
       f.masterPassword.value = "";
       await showPrevious(); // the box closes: the message falls back to the section's status
       say(t("previousDiscarded"), "ok", "previousStatus");
-      reveal($("restoreTitle"), $("restoreStatus"));
+      reveal($("importTitle"), $("restoreStatus"));
       return;
     }
     const r = await call("restorePrevious", args);
@@ -882,9 +964,17 @@ async function init() {
   $("cancelEdit").addEventListener("click", resetForm);
   $("importFile").addEventListener("change", previewFile);
   $("importApply").addEventListener("click", applyImport);
+  $("importSelectAll").addEventListener("change", (ev) => {
+    for (const b of picked()) b.checked = ev.target.checked;
+    updateSelection();
+  });
+  $("preview").tBodies[0].addEventListener("change", (ev) => { if (ev.target.type === "checkbox") updateSelection(); });
+  $("replaceSwitch").addEventListener("click", switchToReplace);
   $("importCancel").addEventListener("click", async () => {
+    const backup = !!importPlan?.token;
     clearImport();
-    await call("importCancel").catch(() => {});
+    if (backup) { clearReplace(true); resetBackupFile(); say("", "ok", "restoreStatus"); }
+    else await call("importCancel").catch(() => {});
     say(t("importCancelled"), "ok", "importStatus");
   });
   $("lockBtn").addEventListener("click", async () => { await call("lock"); await showLocked("unlock"); });
@@ -977,7 +1067,7 @@ async function init() {
   $("replaceCancel").addEventListener("click", () => {
     clearReplace(true);
     say(t("replaceCancelled"), "ok", "restoreStatus");
-    reveal($("restoreTitle"), $("restoreStatus"));
+    reveal($("importTitle"), $("restoreStatus"));
   });
   window.addEventListener("pagehide", () => clearReplace(true)); // best effort; the token dies with the page anyway
   $("exportForm").addEventListener("change", updateExportForm);

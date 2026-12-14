@@ -43,14 +43,18 @@ test("every earlier tab is kept with its label; exactly one tab is new", () => {
 // Added after the Security tab by the backup reminder (#111, #106): one checkbox and the
 // confirmation line, all in the existing "Export and backup" section of the General tab.
 const BACKUP_IDS = ["backupConfirm", "backupConfirmButton", "backupReminder"], BACKUP_NAMES = ["backupReminder"];
+// BR1 + BR3 (#17): one "Import and restore" section; the restore heading is gone (its form moved
+// in there, its file field became the shared #importFile), plus the selection and the replace link.
+const BR3_REMOVED = ["restoreTitle"], BR3_IDS = ["importSelectAll", "replaceSwitch", "replaceSwitchBox"];
 
 test("no control or element is lost or duplicated", () => {
   assert.deepEqual(names(now), [...names(before), ...BACKUP_NAMES].sort(), "same form controls, same counts (plus the backup reminder)");
   const cur = ids(now);
-  for (const id of ids(before)) assert.ok(cur.includes(id), `#${id} kept`);
+  for (const id of ids(before).filter((x) => !BR3_REMOVED.includes(x))) assert.ok(cur.includes(id), `#${id} kept`);
+  for (const id of BR3_REMOVED) assert.ok(!cur.includes(id), `#${id} removed on purpose`);
   const dup = cur.filter((id, i) => cur.indexOf(id) !== i);
   assert.deepEqual(dup, [], "ids stay unique");
-  assert.deepEqual(cur.filter((id) => !ids(before).includes(id)).sort(), ["behaviorSettings", "lockStatus", "panel-security", "tab-security", ...BACKUP_IDS].sort());
+  assert.deepEqual(cur.filter((id) => !ids(before).includes(id)).sort(), ["behaviorSettings", "lockStatus", "panel-security", "tab-security", ...BACKUP_IDS, ...BR3_IDS].sort());
 });
 
 test("the backup reminder and its confirmation stay in the Export and backup section (General)", () => {

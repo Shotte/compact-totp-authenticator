@@ -198,18 +198,55 @@
         <section>
           <h2 id="importTitle" data-i18n="importTitle" tabindex="-1"></h2>
           <p class="note" data-i18n="importPreviewNote"></p>
-          <input id="importFile" type="file" accept=".json,.txt,application/json,text/plain">
+          <!-- BR3: the one file field; it also belongs to the backup check form below. -->
+          <input id="importFile" form="restoreExportForm" name="file" type="file" accept=".json,.txt,application/json,text/plain">
+          <!-- #25 V2: an encrypted CTA backup is checked once with the export and the master password. -->
+          <form id="restoreExportForm" class="auth" autocomplete="off" hidden>
+            <p class="note" data-i18n="importEncryptedNote"></p>
+            <label><span data-i18n="exportPassword"></span>
+              <input name="password" type="password" required maxlength="1024" autocomplete="off" aria-describedby="restoreStatus"></label>
+            <label><span data-i18n="currentPassword"></span>
+              <input name="masterPassword" type="password" required maxlength="1024" autocomplete="current-password" aria-describedby="restoreStatus"></label>
+            <div class="actions"><button type="submit" class="primary" data-i18n="replaceCheck"></button></div>
+            <p class="note" data-i18n="replaceCheckNote"></p>
+          </form>
+          <!-- The one status of this operation: errors of the check and the final result. -->
+          <p id="restoreStatus" class="status" role="status"></p>
           <p id="importSummary"></p>
           <table id="preview" hidden>
-            <thead><tr><th data-i18n="colName"></th><th data-i18n="colSite"></th><th data-i18n="colStatus"></th></tr></thead>
+            <thead><tr><th><input id="importSelectAll" type="checkbox" checked data-i18n-attr="aria-label:importSelectAll"></th><th data-i18n="colName"></th><th data-i18n="colSite"></th><th data-i18n="colStatus"></th></tr></thead>
             <tbody></tbody>
           </table>
           <label id="importMasterLabel" hidden><span data-i18n="currentPassword"></span>
             <input id="importMasterPassword" type="password" maxlength="1024" autocomplete="current-password"></label>
-          <button id="importApply" type="button" data-i18n="importApply" disabled></button>
+          <button id="importApply" type="button" data-i18n="importApply" disabled hidden></button>
           <button id="importCancel" type="button" data-i18n="importCancel" hidden></button>
           <p id="importStatus" class="status" role="status"></p>
           <details id="importSkipped" hidden><summary id="importSkippedSummary"></summary><ul id="importSkippedList"></ul></details>
+          <!-- BR3 (owner decision BR3-a): replacing the whole vault is the secondary path. -->
+          <p id="replaceSwitchBox" hidden><button id="replaceSwitch" type="button" class="link" data-i18n="replaceSwitch"></button></p>
+          <!-- Preview: what the replacement changes; the token stays in the page script only. -->
+          <div id="replacePreview" data-status="restoreStatus" hidden>
+            <!-- BR3: the full replacement, reached only through the link; its consequences come first. -->
+            <p class="warning" data-i18n="replaceWarning"></p>
+            <h3 id="replacePreviewTitle" data-i18n="replacePreviewTitle" tabindex="-1"></h3>
+            <p id="replaceSummary"></p>
+            <p id="replaceLoseIntro"></p>
+            <ul id="replaceLoseList"></ul>
+            <p id="replaceGainIntro"></p>
+            <ul id="replaceGainList"></ul>
+            <p id="replaceKeepNote"></p>
+            <p id="replaceOverwritesCopy" hidden></p>
+            <div class="actions"><button id="replaceButton" type="button" class="primary"></button>
+              <button id="replaceCancel" type="button" data-i18n="cancel"></button></div>
+          </div>
+          <!-- The one confirmation of a destructive replacement (operator decision 3). -->
+          <dialog id="replaceDialog" role="alertdialog" aria-labelledby="replaceDialogTitle" aria-describedby="replaceDialogText">
+            <h3 id="replaceDialogTitle" data-i18n="replaceDialogTitle"></h3>
+            <p id="replaceDialogText"></p>
+            <div class="actions"><button id="replaceDialogCancel" type="button" data-i18n="cancel" autofocus></button>
+              <button id="replaceDialogConfirm" type="button" class="danger" data-i18n="replaceDialogConfirm"></button></div>
+          </dialog>
         </section>
 
         <section>
@@ -250,41 +287,6 @@
         </section>
 
         <section id="restoreSection">
-          <h2 id="restoreTitle" data-i18n="restoreExportTitle" tabindex="-1"></h2>
-          <p class="note" data-i18n="restoreExportNote"></p>
-          <!-- #25 V2: one check with the file, the export password and the master password. -->
-          <form id="restoreExportForm" class="auth" autocomplete="off">
-            <label><span data-i18n="exportFile"></span>
-              <input name="file" type="file" accept=".json,application/json" required></label>
-            <label><span data-i18n="exportPassword"></span>
-              <input name="password" type="password" required maxlength="1024" autocomplete="off" aria-describedby="restoreStatus"></label>
-            <label><span data-i18n="currentPassword"></span>
-              <input name="masterPassword" type="password" required maxlength="1024" autocomplete="current-password" aria-describedby="restoreStatus"></label>
-            <div class="actions"><button type="submit" class="primary" data-i18n="replaceCheck"></button></div>
-            <p class="note" data-i18n="replaceCheckNote"></p>
-          </form>
-          <!-- The one status of this operation: errors of the check and the final result. -->
-          <p id="restoreStatus" class="status" role="status"></p>
-          <!-- Preview: what the replacement changes; the token stays in the page script only. -->
-          <div id="replacePreview" data-status="restoreStatus" hidden>
-            <h3 id="replacePreviewTitle" data-i18n="replacePreviewTitle" tabindex="-1"></h3>
-            <p id="replaceSummary"></p>
-            <p id="replaceLoseIntro"></p>
-            <ul id="replaceLoseList"></ul>
-            <p id="replaceGainIntro"></p>
-            <ul id="replaceGainList"></ul>
-            <p id="replaceKeepNote"></p>
-            <p id="replaceOverwritesCopy" hidden></p>
-            <div class="actions"><button id="replaceButton" type="button" class="primary"></button>
-              <button id="replaceCancel" type="button" data-i18n="cancel"></button></div>
-          </div>
-          <!-- The one confirmation of a destructive replacement (operator decision 3). -->
-          <dialog id="replaceDialog" role="alertdialog" aria-labelledby="replaceDialogTitle" aria-describedby="replaceDialogText">
-            <h3 id="replaceDialogTitle" data-i18n="replaceDialogTitle"></h3>
-            <p id="replaceDialogText"></p>
-            <div class="actions"><button id="replaceDialogCancel" type="button" data-i18n="cancel" autofocus></button>
-              <button id="replaceDialogConfirm" type="button" class="danger" data-i18n="replaceDialogConfirm"></button></div>
-          </dialog>
           <!-- The kept copy of the vault before the last replacement. -->
           <div id="previousBox" data-status="previousStatus" hidden>
             <h3 data-i18n="previousTitle"></h3>

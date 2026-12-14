@@ -257,13 +257,13 @@
     "message": "Questa passkey non supporta l'estensione richiesta (PRF); lo sblocco biometrico resta disattivato."
   },
   "importTitle": {
-    "message": "Importazione: aggiungere voci da un file"
+    "message": "Importa e ripristina"
   },
   "importPreviewNote": {
-    "message": "Supportati: totp.json dell'estensione originale, l'esportazione CTA non crittografata e file di testo con link otpauth:// o esportazioni di Google Authenticator (otpauth-migration://), uno per riga. Scegliere un file per vedere un'anteprima. Nulla viene salvato prima della conferma con la password principale. Le voci 2FA esistenti non vengono mai modificate; i duplicati vengono saltati; le voci con lo stesso nome vengono mantenute."
+    "message": "Scegli un backup CTA cifrato o un file non cifrato; poi seleziona le voci da aggiungere. Supportati: totp.json dell'estensione originale, l'esportazione CTA non crittografata e file di testo con link otpauth:// o esportazioni di Google Authenticator (otpauth-migration://), uno per riga. Scegliere un file per vedere un'anteprima. Nulla viene salvato prima della conferma con la password principale. Le voci 2FA esistenti non vengono mai modificate; i duplicati vengono saltati; le voci con lo stesso nome vengono mantenute."
   },
   "importApply": {
-    "message": "Importa"
+    "message": "Aggiungi selezionate"
   },
   "importCounts": {
     "message": "$NEW$ nuove, $DUP$ duplicati, $CONFLICT$ conflitti di nome, $NONAME$ senza nome, $INVALID$ non valide",
@@ -578,26 +578,6 @@
       }
     }
   },
-  "restoreExportTitle": {
-    "message": "Ripristino: sostituire la cassaforte con un backup crittografato"
-  },
-  "restoreExportNote": {
-    "message": "A differenza dell'importazione, questa operazione non aggiunge nulla: le voci 2FA attuali vengono sostituite completamente dal backup. La password di esportazione e la password principale vanno inserite una volta; CTA verifica il backup e mostra cosa cambierebbe. Lo stato attuale viene conservato come copia crittografata e la password principale resta invariata."
-  },
-  "exportFile": {
-    "message": "File di backup"
-  },
-  "restoreExportButton": {
-    "message": "Ripristina"
-  },
-  "restoreExportDone": {
-    "message": "$COUNT$ voci 2FA ripristinate.",
-    "placeholders": {
-      "count": {
-        "content": "$1"
-      }
-    }
-  },
   "reason_export_password_same": {
     "message": "la password di esportazione deve essere diversa dalla password principale (oppure scegliere l'opzione della password principale)"
   },
@@ -893,14 +873,6 @@
       },
       "both": {
         "content": "$3"
-      }
-    }
-  },
-  "restorePreviewEmpty": {
-    "message": "La cassaforte è vuota. Il backup contiene $COUNT$ voci 2FA.",
-    "placeholders": {
-      "count": {
-        "content": "$1"
       }
     }
   },
@@ -1355,5 +1327,50 @@
   },
   "backupRecorded": {
     "message": "Backup registrato"
+  },
+  "importEncryptedNote": {
+    "message": "Backup CTA cifrato. Inserisci la sua password di esportazione e la tua password principale; CTA verifica il file e poi mostra le voci da selezionare."
+  },
+  "importSelectAll": {
+    "message": "Seleziona tutto"
+  },
+  "statusConflict": {
+    "message": "Stessa chiave con altre impostazioni (non aggiunta)"
+  },
+  "importConflictCount": {
+    "message": "$COUNT$ conflitti (stessa chiave, altre impostazioni)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "importNotSelected": {
+    "message": "non selezionata"
+  },
+  "replaceSwitch": {
+    "message": "Sostituisci invece l'intera cassaforte con questo backup …"
+  },
+  "replaceWarning": {
+    "message": "Sostituire l'intera cassaforte: tutte le voci 2FA attuali vengono sostituite da quelle del backup. Le voci presenti solo nella tua cassaforte non ci saranno più; resteranno solo nell'unica copia cifrata conservata."
+  },
+  "importBackupDone": {
+    "message": "$COUNT$ voci 2FA aggiunte dal backup.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "importBackupDoneSkipped": {
+    "message": "$IMPORTED$ voci 2FA aggiunte dal backup, $SKIPPED$ non aggiunte (motivi nell'elenco sotto).",
+    "placeholders": {
+      "imported": {
+        "content": "$1"
+      },
+      "skipped": {
+        "content": "$2"
+      }
+    }
   }
 }
