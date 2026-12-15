@@ -1,6 +1,7 @@
 /* Original measurements: 270 px wide. Row typography and height: ../rows.css. */
 html, body { margin: 0; }
-body { width: 270px; font-family: monospace; overflow: hidden; }
+/* U2 (A-U4): --popup-width is set once per opening by fitWidth() in popup.js, 270–360 px. */
+body { width: var(--popup-width, 270px); font-family: monospace; overflow: hidden; }
 button { font: inherit; color: inherit; }
 
 /* Firefox caps popups at 600 px; list + 6 px padding + 25 px footer stay below it. */

@@ -66,6 +66,9 @@ While the vault is locked, the setup or unlock form appears above the tabs.
 - **Search (1.2):** click the magnifier in the popup footer, or start typing while a row has the
   focus. The list shows only entries whose name contains the text; upper and lower case and accents
   are ignored. Escape clears the search. The search text is never stored.
+- **Popup width (1.2):** on the desktop the popup becomes wider by itself when an account name
+  does not fit, up to 360 px; it never changes while you search. Longer names end in "…" and are
+  shown in full as the tooltip. There is no setting for it. Android is unchanged.
 - **Manage accounts:** add, edit, delete and reorder accounts in the settings tab "2FA entries". The
   secret key is never shown again after saving. Short keys (under 16 characters) are
   accepted with a warning.
