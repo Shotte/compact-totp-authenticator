@@ -20,6 +20,9 @@ const OUT = process.env.RESULTS_DIR ? resolve(process.env.RESULTS_DIR) : join(ro
 mkdirSync(OUT, { recursive: true });
 const qrcode = createRequire(import.meta.url)("qrcode-generator");
 const SECRET = syntheticSecret(52), PW = "Synthetic-Chromium-Screen-2026";
+const SECRET_FAIL = syntheticSecret(55), SECRET_OFF = syntheticSecret(56); // one QR code per add, or the second is a duplicate
+const SECRET_REG = syntheticSecret(58);
+const SECRETS = [SECRET, SECRET_FAIL, SECRET_OFF, SECRET_REG];
 const results = { startedAt: new Date().toISOString(), suite: "qr-screen-chromium", checks: [] };
 const record = (id, name, pass, details = {}) => { const verdict = pass ? "PASS" : "FAIL"; results.checks.push({ id, name, verdict, details }); console.log(`${verdict.padEnd(10)} ${id} ${name} ${JSON.stringify(details).slice(0, 400)}`); };
 const notTested = (id, name, why) => { results.checks.push({ id, name, verdict: "NOT_TESTED", details: { why } }); console.log(`NOT_TESTED ${id} ${name} (${why})`); };
@@ -33,9 +36,10 @@ const m = JSON.parse(readFileSync(join(EXT, "manifest.json"), "utf8"));
 m.host_permissions = ["<all_urls>"];
 writeFileSync(join(EXT, "manifest.json"), JSON.stringify(m, null, 2));
 
-const q = qrcode(0, "M"); q.addData(`otpauth://totp/Chromium%20Screen:qr%40example.test?secret=${SECRET}&issuer=Chromium%20Screen`); q.make();
-const html = `<!doctype html><meta charset="utf-8"><title>Synthetic QR</title><body style="margin:0;background:#fff">
-<p style="font:16px sans-serif;margin:20px">Synthetic enrollment page</p><img alt="synthetic QR" src="${q.createDataURL(6, 4)}" style="position:absolute;left:420px;top:160px;width:240px;image-rendering:pixelated"></body>`;
+const qrHtml = (secret, issuer) => { const q = qrcode(0, "M"); q.addData(`otpauth://totp/${encodeURIComponent(issuer)}:qr%40example.test?secret=${secret}&issuer=${encodeURIComponent(issuer)}`); q.make();
+  return `<!doctype html><meta charset="utf-8"><title>Synthetic QR</title><body style="margin:0;background:#fff">
+<p style="font:16px sans-serif;margin:20px">Synthetic enrollment page</p><img alt="synthetic QR" src="${q.createDataURL(6, 4)}" style="position:absolute;left:420px;top:160px;width:240px;image-rendering:pixelated"></body>`; };
+let html = qrHtml(SECRET, "Chromium Screen");
 const server = createServer((req, res) => { res.setHeader("content-type", "text/html; charset=utf-8"); res.end(html); });
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const PAGE = `http://127.0.0.1:${server.address().port}/qr.html`;
@@ -86,31 +90,95 @@ try {
   const p1 = await run1.cap.ev(`({ name: document.getElementById("qrName").value, masked: !/[A-Z2-7]{4}/.test(document.getElementById("qrSecretValue").textContent),
     overlayHidden: document.getElementById("captureOverlay").hidden, imageGone: !document.getElementById("captureImage").getAttribute("src") })`);
   const n0 = (await accounts()).length;
+  const ids = async () => (await br.targets()).map((t) => t.targetId);
+  const closes = async (id) => { for (let i = 0; i < 40; i++) { await sleep(150); if (!(await ids()).includes(id)) return true; } return false; };
+  const pageSession = await br.attach(pageId);
+  const sourceVisible = () => br.evaluate(pageSession, `document.visibilityState === "visible"`);
   await run1.cap.ev(`document.getElementById("qrAdd").click(), true`);
-  await waitFor(run1.cap, `document.getElementById("qrPreview").hidden`);
+  // scanCloseCapture (default on): the tab was opened only for this scan, so it closes after the save.
+  const c1 = { closed: await closes(run1.cap.targetId), sourceVisible: await sourceVisible(), optionsTabKept: (await ids()).includes(opt.targetId) };
   const stored = (await accounts()).find((a) => a.name === "Chromium Screen (qr@example.test)");
   record("SC-1", `${br.version}: capture of the active tab, rectangle drawn by mouse, offline decode, masked preview, explicit confirm stores exactly that account, capture leaves the page`,
     run1.r.ok && p1.name === "Chromium Screen (qr@example.test)" && p1.masked && p1.overlayHidden && p1.imageGone && !!stored && (await accounts()).length === n0 + 1,
     { capture: run1.r, geometry: { ...geo, pageWidth }, preview: p1, stored: !!stored });
+  record("SC-1a", "scanCloseCapture on (default): after the saved add the scan-only tab closes, the source page is shown, the user's own options tab stays",
+    c1.closed && c1.sourceVisible && c1.optionsTabKept, c1);
   const once = await msg("scanTake");
   record("SC-2", "the capture is handed out once", once.ok === false && once.reason === "screen-expired", { reason: once.reason });
+
+  // Next QR code on the source page, select it in a fresh capture, wait for the preview.
+  async function scanNext(secret, issuer) {
+    html = qrHtml(secret, issuer);
+    await br.evaluate(pageSession, "location.reload(), true");
+    await sleep(800);
+    const run = await captureRun();
+    if (!run.cap) return run;
+    await mouse(run.cap, "mousePressed", x1, y1);
+    for (let s = 1; s <= 5; s++) await mouse(run.cap, "mouseMoved", Math.round(x1 + (x2 - x1) * s / 5), Math.round(y1 + (y2 - y1) * s / 5));
+    await mouse(run.cap, "mouseReleased", x2, y2);
+    await run.cap.ev(`document.getElementById("captureScan").click(), true`);
+    run.preview = await waitFor(run.cap, `!document.getElementById("qrPreview").hidden`);
+    return run;
+  }
+
+  // SC-1c: the save fails (empty name): the tab stays with the error, nothing stored, even with the setting on.
+  const runF = await scanNext(SECRET_FAIL, "Chromium Fail");
+  await runF.cap.ev(`document.getElementById("qrName").value = "", document.getElementById("qrAdd").click(), true`);
+  await waitFor(runF.cap, `document.getElementById("qrStatus").dataset.kind === "error"`);
+  await sleep(1000);
+  const cF = { preview: runF.preview, kept: (await ids()).includes(runF.cap.targetId), error: await runF.cap.ev(`document.getElementById("qrStatus").dataset.kind ?? null`) };
+  record("SC-1c", "a failed save (empty name) keeps the scan-only tab open with its error and stores nothing, also with scanCloseCapture on",
+    cF.preview && cF.kept && cF.error === "error" && (await accounts()).length === n0 + 1, cF);
+  await br.cdp("Target.closeTarget", { targetId: runF.cap.targetId });
+
+  // SC-1d: an options tab the user opened (not for a scan) stays after a saved add, with the setting on.
+  const reg = await br.openTab("options/options.html");
+  const regUnlocked = await waitFor(reg, `document.body.dataset.state === "unlocked"`);
+  await reg.ev(`document.getElementById("qrUri").value = ${JSON.stringify(`otpauth://totp/Chromium%20Regular:qr%40example.test?secret=${SECRET_REG}&issuer=Chromium%20Regular`)}, document.getElementById("qrRead").click(), true`);
+  const regPreview = await waitFor(reg, `!document.getElementById("qrPreview").hidden`);
+  await reg.ev(`document.getElementById("qrAdd").click(), true`);
+  await waitFor(reg, `document.getElementById("qrPreview").hidden`);
+  await sleep(1000);
+  const cR = { unlocked: regUnlocked, preview: regPreview, kept: (await ids()).includes(reg.targetId), stored: (await accounts()).some((a) => a.name === "Chromium Regular (qr@example.test)") };
+  record("SC-1d", "a regular options tab (opened by the user) stays open after a saved add, also with scanCloseCapture on", cR.unlocked && cR.preview && cR.kept && cR.stored && (await accounts()).length === n0 + 2, cR);
+  await br.cdp("Target.closeTarget", { targetId: reg.targetId });
+
+  // SC-1b: the user turns scanCloseCapture off in the QR Scanner tab: the tab stays after the saved add.
+  await opt.ev(`document.getElementById("settingsForm").elements.scanCloseCapture.click(), true`);
+  const off = await waitFor(opt, `browser.storage.local.get("settings").then(({ settings }) => settings?.scanCloseCapture === false)`);
+  const runO = await scanNext(SECRET_OFF, "Chromium Keep");
+  await runO.cap.ev(`document.getElementById("qrAdd").click(), true`);
+  await waitFor(runO.cap, `document.getElementById("qrPreview").hidden`);
+  await sleep(1000);
+  const cO = { off, preview: runO.preview, kept: (await ids()).includes(runO.cap.targetId), stored: (await accounts()).some((a) => a.name === "Chromium Keep (qr@example.test)") };
+  record("SC-1b", "scanCloseCapture off: the saved add keeps the scan-only tab open", cO.off && cO.preview && cO.kept && cO.stored && (await accounts()).length === n0 + 3, cO);
+  await br.cdp("Target.closeTarget", { targetId: runO.cap.targetId });
 
   const run2 = await captureRun();
   await br.cdp("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 }, run2.cap.sessionId);
   await br.cdp("Input.dispatchKeyEvent", { type: "keyUp", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 }, run2.cap.sessionId);
-  await waitFor(run2.cap, `document.getElementById("captureOverlay").hidden`);
-  const c2 = await run2.cap.ev(`({ hidden: document.getElementById("captureOverlay").hidden, imageGone: !document.getElementById("captureImage").getAttribute("src"), preview: !document.getElementById("qrPreview").hidden })`);
-  record("SC-3", "Escape cancels: overlay removed, capture gone, no preview, nothing stored", c2.hidden && c2.imageGone && !c2.preview && (await accounts()).length === n0 + 1, c2);
+  // #85: the tab was opened only for this selection, so Escape closes it and shows the source page
+  // (independent of scanCloseCapture, which is off here).
+  let closed = false;
+  for (let i = 0; i < 40 && !closed; i++) { await sleep(150); closed = !(await ids()).includes(run2.cap.targetId); }
+  const c2 = { closed, sourceVisible: await sourceVisible(), optionsTabKept: (await ids()).includes(opt.targetId) };
+  record("SC-3", "Escape cancels the selection in a tab opened only for it (#85): that tab closes, the source page is shown again, the user's own options tab stays, nothing stored",
+    c2.closed && c2.sourceVisible && c2.optionsTabKept && (await accounts()).length === n0 + 3, c2);
+  // SC-3b: in a regular options tab (opened by the user, not for a scan) Escape changes nothing.
+  await br.cdp("Target.activateTarget", { targetId: opt.targetId });
+  for (const type of ["keyDown", "keyUp"]) await br.cdp("Input.dispatchKeyEvent", { type, key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 }, opt.sessionId);
+  await sleep(500);
+  record("SC-3b", "Escape in a regular options tab keeps the tab open and stores nothing", (await ids()).includes(opt.targetId) && (await accounts()).length === n0 + 3, {});
 
   const dump = await opt.ev(`Promise.all([browser.storage.local.get(null), browser.storage.session.get(null)]).then(([l, s]) => JSON.stringify([l, Object.keys(s)]))`);
-  record("SC-4", "no secret, otpauth link or capture image in extension storage", !dump.includes(SECRET) && !dump.includes("otpauth") && !dump.includes("data:image"), { size: dump.length });
+  record("SC-4", "no secret, otpauth link or capture image in extension storage", SECRETS.every((x) => !dump.includes(x)) && !dump.includes("otpauth") && !dump.includes("data:image"), { size: dump.length });
   notTested("SC-real", "activeTab grant from a real toolbar click", "automation cannot click the toolbar; manual check with the shipped build");
 } catch (e) {
   results.checks.push({ id: "ERR", name: "harness error", verdict: "ERROR", details: { message: e.message } });
   console.log("ERROR", e.message);
 } finally {
   results.finishedAt = new Date().toISOString();
-  if (JSON.stringify(results).includes(SECRET)) results.checks.push({ id: "SC-nolog", name: "no secret in the results", verdict: "FAIL", details: {} });
+  if (SECRETS.some((x) => JSON.stringify(results).includes(x))) results.checks.push({ id: "SC-nolog", name: "no secret in the results", verdict: "FAIL", details: {} });
   const name = (results.browser ?? "unknown").replace(/[^A-Za-z0-9.]+/g, "-").toLowerCase();
   writeFileSync(join(OUT, `qr-screen-${name}.json`), JSON.stringify(results, null, 2) + "\n");
   server.close();

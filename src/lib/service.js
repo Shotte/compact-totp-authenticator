@@ -8,11 +8,11 @@ import { totp } from "./totp.js";
 import { MAX_URI_LENGTH } from "./otpauth.js";
 import { decodeBase32 } from "./base32.js";
 import * as acc from "./accounts.js";
-import { planImport, MAX_IMPORT_BYTES, MAX_IMPORT_ENTRIES } from "./legacy.js";
+import { planImport, planEntries, MAX_IMPORT_BYTES, MAX_IMPORT_ENTRIES } from "./legacy.js";
 import { loadSettings, validateSettings } from "./settings.js";
 import { createVaultStore, validateVault, isValidKdf, VaultError } from "./vault.js";
 import { deriveKey, newKdf, checkNewPassword, normalizePassword, MAX_PASSWORD_LENGTH } from "./kdf.js";
-import { parseExport, sealExport, openExport, plainExport, legacyExport, accountsFromPortable, sameAccounts,
+import { parseExport, sealExport, openExport, plainExport, legacyExport, uriListExport, accountsFromPortable, sameAccounts,
   MAX_EXPORT_BYTES } from "./export.js";
 import { newAesKey, encryptJson, decryptJson, toB64, fromB64 } from "./crypto.js";
 import * as cv from "./codeview.js";
@@ -371,6 +371,27 @@ export function createService({ session, local, alarms, now = Date.now,
     return accountsFromPortable(payload.accounts, randomId);
   }
 
+  // BR1: the decrypted backup accounts as import entries (background only).
+  const backupEntries = (incoming) => incoming.map((a) => ({ name: a.name, key: a.secret, url: a.url,
+    params: { algorithm: a.algorithm, digits: a.digits, period: a.period }, ...(a.favorite === true ? { favorite: true } : {}) }));
+  // BR1 (A-R1): appends the chosen candidates of a plan; selected: the row indexes the user ticked
+  // (undefined = every importable row, the 1.1 behaviour of importApply). Names for rows without
+  // one come from the page and are validated like manual entry. Favorites stay grouped first.
+  function appendSelected(accounts, candidates, selected, names) {
+    const chosen = selected === undefined ? candidates : candidates.filter((c) => selected.has(c.index));
+    if (!chosen.length) throw new acc.InputError("import-nothing");
+    let next = accounts;
+    for (const c of chosen) {
+      const { index, needsName, favorite, ...fields } = c;
+      const name = needsName ? names[index] : fields.name;
+      if (needsName && (typeof name !== "string" || !name.trim())) throw new acc.InputError("import-name");
+      next = acc.addAccount(next, { ...fields, name }, randomId()); // validated like manual entry
+      if (favorite) next[next.length - 1] = { ...next[next.length - 1], favorite: true };
+    }
+    if (next.length > MAX_IMPORT_ENTRIES) throw new acc.InputError("import-too-many");
+    return { next: acc.groupFavorites(next), imported: chosen.length };
+  }
+
   // What a replacement changes, without secrets: counts and names. Identity is the
   // normalized secret, as for duplicates in the import (the name never proves identity).
   const LIST_MAX = 20;
@@ -531,7 +552,7 @@ export function createService({ session, local, alarms, now = Date.now,
       const codes = await Promise.all(accounts.map(async (a) => {
         const { code, validUntil } = await totp(decodeBase32(a.secret),
           { time, period: a.period, digits: a.digits, algorithm: a.algorithm });
-        return { id: a.id, name: a.name, url: a.url, period: a.period, code, validUntil };
+        return { id: a.id, name: a.name, url: a.url, period: a.period, ...(a.favorite === true ? { favorite: true } : {}), code, validUntil };
       }));
       await recheck(ctx);
       return bio ? { revision, codes, level: "biometric", asOf } : { revision, codes, level: "password" };
@@ -567,6 +588,10 @@ export function createService({ session, local, alarms, now = Date.now,
     moveAccount({ id, toIndex, revision }) {
       return mutate(revision, (list) => acc.moveAccount(list, id, toIndex));
     },
+    // U1: password session only (default level), like every vault write (S2 §3, R-7).
+    setFavorite({ id, favorite, revision }) {
+      return mutate(revision, (list) => acc.setFavorite(list, id, favorite));
+    },
 
     // Export (C4): valid session + fresh master password (authorizeSensitive) for every
     // export. "encrypted" needs a NEW export password (confirmed, different from the master
@@ -583,7 +608,7 @@ export function createService({ session, local, alarms, now = Date.now,
               throw new acc.InputError("export-password-same");
             }
           }
-        } else if (kind === "plain" || kind === "legacy") {
+        } else if (kind === "plain" || kind === "legacy" || kind === "uris") {
           if (confirmed !== true) throw new acc.InputError("confirmation");
         } else throw new acc.InputError("kind");
         const auth = await authorizeSensitive(password);
@@ -604,6 +629,8 @@ export function createService({ session, local, alarms, now = Date.now,
           file = { name: `cta-export-${exportedAt.slice(0, 10)}.json`, text };
         } else if (kind === "plain") {
           file = { name: `cta-plaintext-${exportedAt.slice(0, 10)}.json`, text: JSON.stringify(plainExport(accounts, exportedAt), null, 2) };
+        } else if (kind === "uris") {
+          file = { name: `cta-otpauth-links-${exportedAt.slice(0, 10)}.txt`, text: uriListExport(accounts) };
         } else {
           file = { name: "totp.json", text: JSON.stringify(legacyExport(accounts), null, 2) };
         }
@@ -671,7 +698,8 @@ export function createService({ session, local, alarms, now = Date.now,
         await session.set({ session: { ...cur, replaceKey }, pendingReplace: pending }); // no await since the epoch check
         await alarms.create("replace-expiry", { when: pending.expiresAt });
         const { vault_previous: kept } = await local.get("vault_previous");
-        return { token, expiresAt: pending.expiresAt, revision, ...replaceSummary(accounts, incoming),
+        const { rows, counts } = planEntries(backupEntries(incoming), accounts); // BR1 selection preview, no secrets
+        return { token, expiresAt: pending.expiresAt, revision, rows, counts, ...replaceSummary(accounts, incoming),
           keptCopy: kept ? { exists: true, replacedAt: kept.replacedAt } : { exists: false } };
       });
     },
@@ -700,6 +728,36 @@ export function createService({ session, local, alarms, now = Date.now,
         const t = now(); // once more right before the write: the work above takes time
         if (!(pending.createdAt <= t && t < pending.expiresAt)) throw new acc.InputError("replace-expired");
         return replaceContents({ ctx, key: ctx.s.key, payload: current.payload }, next, pending.revision);
+      });
+    },
+
+    // BR1 (#17): instead of replacing, append the ticked accounts of the checked backup. Same
+    // token rules as replaceApply (single use, same session and key generation, not expired,
+    // sealed copy opens, vault still at the checked revision); the master password and the
+    // export password were verified by the check (D-I2). Append-only: existing accounts are
+    // never changed; duplicates and conflicts are never importable (D-I1).
+    replaceAdd({ token, selected, names }) {
+      return exclusive(async () => {
+        const ctx = await requireSession();
+        const raw = (await session.get("pendingReplace")).pendingReplace ?? null;
+        const pending = await loadReplace();
+        const key = ctx.s.replaceKey;
+        await dropReplace();
+        if (raw && !pending) throw new acc.InputError("replace-expired");
+        if (!pending || !key || pending.sessionId !== ctx.s.id || pending.generation !== ctx.s.generation
+          || typeof token !== "string" || await sha256(token) !== pending.tokenHash) throw new ConflictError();
+        let incoming;
+        try { incoming = await decryptJson(key, pending.staged, replaceAad(pending)); } catch { throw new ConflictError(); }
+        if (!Array.isArray(incoming) || incoming.length !== pending.backupCount || incoming.length > MAX_IMPORT_ENTRIES) throw new ConflictError();
+        await recheck(ctx);
+        const current = await readVault(ctx); // another writer may have changed the vault
+        if (current.revision !== pending.revision) throw new ConflictError();
+        const { candidates } = planEntries(backupEntries(incoming), current.accounts);
+        const { next, imported } = appendSelected(current.accounts, candidates, selected, names);
+        const t = now(); // once more right before the write: the work above takes time
+        if (!(pending.createdAt <= t && t < pending.expiresAt)) throw new acc.InputError("replace-expired");
+        const r = await commitAccounts(ctx, ctx.s.key, next, pending.revision, current.payload);
+        return { ...r, imported };
       });
     },
 
@@ -764,7 +822,7 @@ export function createService({ session, local, alarms, now = Date.now,
     // compare-and-set in commitAccounts. Wrong password, lock, expiry, other file or a
     // changed vault abort without writing. Duplicates and invalid rows are skipped; existing
     // accounts are never changed.
-    importApply({ revision, fileHash, text, names, masterPassword }) {
+    importApply({ revision, fileHash, text, names, masterPassword, selected }) {
       return exclusive(async () => {
         try {
           const auth = await authorizeSensitive(masterPassword);
@@ -774,21 +832,13 @@ export function createService({ session, local, alarms, now = Date.now,
           if (await sha256(text) !== pending.fileHash) throw new ConflictError(); // not the previewed file
           const { accounts } = auth.payload;
           const { candidates } = planImport(text, accounts);
-          let next = accounts;
-          for (const c of candidates) {
-            const { index, needsName, ...fields } = c;
-            const name = needsName ? names[index] : fields.name;
-            if (needsName && (typeof name !== "string" || !name.trim())) throw new acc.InputError("import-name");
-            next = acc.addAccount(next, { ...fields, name }, randomId()); // validated like manual entry
-          }
-          if (!candidates.length) throw new acc.InputError("import-nothing");
-          if (next.length > MAX_IMPORT_ENTRIES) throw new acc.InputError("import-too-many");
+          const { next, imported } = appendSelected(accounts, candidates, selected, names);
           await recheck(auth.ctx);
           const current = await readVault(auth.ctx); // another writer may have changed the vault
           if (current.revision !== revision) throw new ConflictError();
           await dropPending();
           const r = await commitAccounts(auth.ctx, auth.key, next, revision, auth.payload);
-          return { ...r, imported: candidates.length };
+          return { ...r, imported };
         } catch (e) {
           // A fixable input (wrong password, missing name) keeps the preview; anything else
           // (conflict, lock, unknown outcome) makes it stale.
@@ -928,6 +978,7 @@ export function createService({ session, local, alarms, now = Date.now,
     updateAccount: (m) => ({ id: id(m), patch: m.patch, revision: rev(m) }),
     deleteAccount: (m) => ({ id: id(m), revision: rev(m) }),
     moveAccount: (m) => ({ id: id(m), toIndex: m.toIndex, revision: rev(m) }),
+    setFavorite: (m) => ({ id: id(m), favorite: m.favorite, revision: rev(m) }),
     exportVault: (m) => ({ password: str(m.password), kind: str(m.kind), exportPassword: str(m.exportPassword),
       confirm: str(m.confirm), useMasterPassword: m.useMasterPassword === true, confirmed: m.confirmed === true }),
     importExport: (m) => {
@@ -943,6 +994,7 @@ export function createService({ session, local, alarms, now = Date.now,
       return { text: m.text, password: str(m.password), masterPassword: str(m.masterPassword) };
     },
     replaceApply: (m) => ({ token: str(m.token) }),
+    replaceAdd: (m) => ({ token: str(m.token), selected: selection(m), names: importNames(m) }),
     setSecuritySettings: (m) => ({ autoLockMinutes: m.autoLockMinutes, idleLock: m.idleLock, idleLockMinutes: m.idleLockMinutes }),
     bioEnrol: (m) => ({ masterPassword: str(m.masterPassword), credentialId: str(m.credentialId), prfSalt: str(m.prfSalt),
       prf: str(m.prf), backupEligible: m.backupEligible === true, backedUp: m.backedUp === true }),
@@ -959,9 +1011,22 @@ export function createService({ session, local, alarms, now = Date.now,
       }
       if (typeof m.text !== "string" || m.text.length > MAX_IMPORT_BYTES) throw new acc.InputError("text");
       return { revision: rev(m), fileHash: m.fileHash, text: m.text, names: Object.assign(Object.create(null), names),
-        masterPassword: str(m.masterPassword) };
+        masterPassword: str(m.masterPassword), selected: selection(m) };
     },
   };
+  // BR1: the ticked row indexes; absent = all importable rows (1.1 callers).
+  function selection(m) {
+    if (m.selected === undefined) return undefined;
+    if (!Array.isArray(m.selected) || m.selected.length > MAX_IMPORT_ENTRIES || !m.selected.every((i) => Number.isInteger(i) && i >= 0)) {
+      throw new acc.InputError("import-selection");
+    }
+    return new Set(m.selected);
+  }
+  function importNames(m) {
+    const names = m.names ?? {};
+    if (typeof names !== "object" || Array.isArray(names) || Object.values(names).some((v) => typeof v !== "string")) throw new acc.InputError("import-name");
+    return Object.assign(Object.create(null), names);
+  }
   function rev(m) {
     if (!Number.isInteger(m.revision)) throw new acc.InputError("revision");
     return m.revision;

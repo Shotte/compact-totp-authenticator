@@ -78,6 +78,9 @@
   "moveDown": {
     "message": "Runter"
   },
+  "favorite": {
+    "message": "Als Favorit oben anzeigen"
+  },
   "edit": {
     "message": "Bearbeiten"
   },
@@ -254,13 +257,13 @@
     "message": "Dieser Passkey unterstützt die nötige Erweiterung (PRF) nicht; die Biometrie bleibt aus."
   },
   "importTitle": {
-    "message": "Import: Einträge aus einer Datei hinzufügen"
+    "message": "Import und Wiederherstellen"
   },
   "importPreviewNote": {
-    "message": "Unterstützt: totp.json der Originalerweiterung, der unverschlüsselte CTA-Export und Textdateien mit otpauth://-Links oder Google-Authenticator-Exporten (otpauth-migration://), einer pro Zeile. Datei wählen, um eine Vorschau zu sehen. Gespeichert wird erst nach Bestätigung mit deinem Master-Passwort. Vorhandene 2FA-Einträge werden nie geändert; Duplikate werden übersprungen; Einträge mit gleichem Namen bleiben erhalten."
+    "message": "Wähle eine verschlüsselte CTA-Sicherung oder eine unverschlüsselte Datei; danach hakst du die Einträge an, die hinzukommen sollen. Unterstützt: totp.json der Originalerweiterung, der unverschlüsselte CTA-Export und Textdateien mit otpauth://-Links oder Google-Authenticator-Exporten (otpauth-migration://), einer pro Zeile. Datei wählen, um eine Vorschau zu sehen. Gespeichert wird erst nach Bestätigung mit deinem Master-Passwort. Vorhandene 2FA-Einträge werden nie geändert; Duplikate werden übersprungen; Einträge mit gleichem Namen bleiben erhalten."
   },
   "importApply": {
-    "message": "Importieren"
+    "message": "Ausgewählte hinzufügen"
   },
   "importCounts": {
     "message": "$NEW$ neu, $DUP$ Duplikate, $CONFLICT$ Namenskonflikte, $NONAME$ ohne Namen, $INVALID$ ungültig",
@@ -524,6 +527,12 @@
   "exportLegacy": {
     "message": "Unverschlüsselte totp.json für die Originalerweiterung"
   },
+  "exportUris": {
+    "message": "Unverschlüsselte otpauth-Linkliste für andere Authenticator-Apps"
+  },
+  "exportUrisNote": {
+    "message": "Dient dem Umzug in eine andere App und ist keine vollständige CTA-Sicherung: Favoriten, Reihenfolge und Website sind nicht enthalten. Sichere CTA mit der verschlüsselten Datei."
+  },
   "exportEncryptedNote": {
     "message": "Die Datei ist mit einem eigenen Export-Passwort geschützt. Ohne dieses Passwort lässt sie sich nicht öffnen – bewahre das Passwort sicher und getrennt von der Datei auf."
   },
@@ -569,26 +578,6 @@
   },
   "exportPlainDone": {
     "message": "Unverschlüsselte Datei erstellt ($COUNT$ 2FA-Einträge) und an den Browser zum Speichern übergeben. Prüfe in den Downloads des Browsers, ob sie gespeichert wurde, und lösche die Datei, sobald du sie nicht mehr brauchst.",
-    "placeholders": {
-      "count": {
-        "content": "$1"
-      }
-    }
-  },
-  "restoreExportTitle": {
-    "message": "Wiederherstellen: Tresor durch eine verschlüsselte Sicherung ersetzen"
-  },
-  "restoreExportNote": {
-    "message": "Anders als der Import ergänzt das nichts: Deine aktuellen 2FA-Einträge werden vollständig durch die Sicherung ersetzt. Du gibst Export-Passwort und Master-Passwort einmal ein; CTA prüft die Sicherung und zeigt dir, was sich ändern würde. Dein jetziger Stand bleibt als verschlüsselte Kopie erhalten, dein Master-Passwort bleibt dasselbe."
-  },
-  "exportFile": {
-    "message": "Sicherungsdatei"
-  },
-  "restoreExportButton": {
-    "message": "Wiederherstellen"
-  },
-  "restoreExportDone": {
-    "message": "$COUNT$ 2FA-Einträge wiederhergestellt.",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -737,7 +726,7 @@
     "message": "Die Sicherung ließ sich nicht entschlüsseln: Das Export-Passwort ist falsch oder die Datei ist beschädigt. Es wurde nichts wiederhergestellt."
   },
   "sortNote": {
-    "message": "Die Sortierung gilt für die Anzeige im Popup. Die Tabelle der 2FA-Einträge hier behält deine manuelle Reihenfolge."
+    "message": "Die Sortierung gilt für die Anzeige im Popup. Die Tabelle der 2FA-Einträge hier behält deine manuelle Reihenfolge. Favoriten (★) stehen immer oben."
   },
   "replaceCheck": {
     "message": "Sicherung prüfen"
@@ -890,14 +879,6 @@
       },
       "both": {
         "content": "$3"
-      }
-    }
-  },
-  "restorePreviewEmpty": {
-    "message": "Dein Tresor ist leer. Die Sicherung enthält $COUNT$ 2FA-Einträge.",
-    "placeholders": {
-      "count": {
-        "content": "$1"
       }
     }
   },
@@ -1352,5 +1333,50 @@
   },
   "backupRecorded": {
     "message": "Sicherung vermerkt"
+  },
+  "importEncryptedNote": {
+    "message": "Verschlüsselte CTA-Sicherung. Gib ihr Export-Passwort und dein Master-Passwort ein; CTA prüft die Datei und zeigt dir dann ihre Einträge zur Auswahl."
+  },
+  "importSelectAll": {
+    "message": "Alle auswählen"
+  },
+  "statusConflict": {
+    "message": "Gleicher Schlüssel mit anderen Einstellungen (wird nicht hinzugefügt)"
+  },
+  "importConflictCount": {
+    "message": "$COUNT$ Konflikte (gleicher Schlüssel, andere Einstellungen)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "importNotSelected": {
+    "message": "nicht ausgewählt"
+  },
+  "replaceSwitch": {
+    "message": "Stattdessen den ganzen Tresor durch diese Sicherung ersetzen …"
+  },
+  "replaceWarning": {
+    "message": "Ganzen Tresor ersetzen: Alle aktuellen 2FA-Einträge werden durch die der Sicherung ersetzt. Einträge, die es nur in deinem Tresor gibt, sind danach nicht mehr darin; sie stehen nur noch in der einen aufbewahrten verschlüsselten Kopie."
+  },
+  "importBackupDone": {
+    "message": "$COUNT$ 2FA-Einträge aus der Sicherung hinzugefügt.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "importBackupDoneSkipped": {
+    "message": "$IMPORTED$ 2FA-Einträge aus der Sicherung hinzugefügt, $SKIPPED$ nicht hinzugefügt (Gründe in der Liste unten).",
+    "placeholders": {
+      "imported": {
+        "content": "$1"
+      },
+      "skipped": {
+        "content": "$2"
+      }
+    }
   }
 }

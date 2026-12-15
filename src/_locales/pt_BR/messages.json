@@ -78,6 +78,9 @@
   "moveDown": {
     "message": "Descer"
   },
+  "favorite": {
+    "message": "Mostrar no topo como favorito"
+  },
   "edit": {
     "message": "Editar"
   },
@@ -254,13 +257,13 @@
     "message": "Esta chave de acesso não oferece suporte à extensão necessária (PRF); o desbloqueio biométrico continua desativado."
   },
   "importTitle": {
-    "message": "Importar: adicionar entradas de um arquivo"
+    "message": "Importar e restaurar"
   },
   "importPreviewNote": {
-    "message": "Compatíveis: totp.json da extensão original, a exportação CTA não criptografada e arquivos de texto com links otpauth:// ou exportações do Google Authenticator (otpauth-migration://), um por linha. Escolha um arquivo para ver uma prévia. Nada é salvo até você confirmar com sua senha mestra. Entradas 2FA existentes nunca são alteradas; duplicatas são ignoradas; entradas com o mesmo nome são mantidas."
+    "message": "Escolha um backup criptografado do CTA ou um arquivo não criptografado; depois marque as entradas a adicionar. Compatíveis: totp.json da extensão original, a exportação CTA não criptografada e arquivos de texto com links otpauth:// ou exportações do Google Authenticator (otpauth-migration://), um por linha. Escolha um arquivo para ver uma prévia. Nada é salvo até você confirmar com sua senha mestra. Entradas 2FA existentes nunca são alteradas; duplicatas são ignoradas; entradas com o mesmo nome são mantidas."
   },
   "importApply": {
-    "message": "Importar"
+    "message": "Adicionar selecionadas"
   },
   "importCounts": {
     "message": "$NEW$ novas, $DUP$ duplicatas, $CONFLICT$ conflitos de nome, $NONAME$ sem nome, $INVALID$ inválidas",
@@ -524,6 +527,12 @@
   "exportLegacy": {
     "message": "totp.json não criptografado para a extensão original"
   },
+  "exportUris": {
+    "message": "Lista de links otpauth não criptografada para outros aplicativos autenticadores"
+  },
+  "exportUrisNote": {
+    "message": "Serve para migrar para outro aplicativo e não é um backup completo do CTA: favoritos, ordem e site não são incluídos. Faça o backup do CTA com o arquivo criptografado."
+  },
   "exportEncryptedNote": {
     "message": "O arquivo é protegido por uma senha de exportação própria. Sem essa senha ele não pode ser aberto; por isso, guarde a senha em local seguro e separado do arquivo."
   },
@@ -569,26 +578,6 @@
   },
   "exportPlainDone": {
     "message": "Arquivo não criptografado criado ($COUNT$ entradas 2FA) e entregue ao navegador para salvar. Confira os downloads do navegador para confirmar que ele foi salvo e exclua o arquivo assim que não precisar mais dele.",
-    "placeholders": {
-      "count": {
-        "content": "$1"
-      }
-    }
-  },
-  "restoreExportTitle": {
-    "message": "Restaurar: substituir o cofre por um backup criptografado"
-  },
-  "restoreExportNote": {
-    "message": "Ao contrário da importação, isto não adiciona nada: suas entradas 2FA atuais são totalmente substituídas pelo backup. Você digita a senha de exportação e sua senha mestra uma vez; o CTA verifica o backup e mostra o que mudaria. Seu estado atual é mantido como uma cópia criptografada, e sua senha mestra continua a mesma."
-  },
-  "exportFile": {
-    "message": "Arquivo de backup"
-  },
-  "restoreExportButton": {
-    "message": "Restaurar"
-  },
-  "restoreExportDone": {
-    "message": "$COUNT$ entradas 2FA restauradas.",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -737,7 +726,7 @@
     "message": "Não foi possível descriptografar o backup: a senha de exportação está incorreta ou o arquivo está danificado. Nada foi restaurado."
   },
   "sortNote": {
-    "message": "A ordenação vale para a exibição no pop-up. A tabela de entradas 2FA aqui mantém sua ordem manual."
+    "message": "A ordenação vale para a exibição no pop-up. A tabela de entradas 2FA aqui mantém sua ordem manual. Os favoritos (★) sempre aparecem no topo."
   },
   "replaceCheck": {
     "message": "Verificar backup"
@@ -890,14 +879,6 @@
       },
       "both": {
         "content": "$3"
-      }
-    }
-  },
-  "restorePreviewEmpty": {
-    "message": "Seu cofre está vazio. O backup contém $COUNT$ entradas 2FA.",
-    "placeholders": {
-      "count": {
-        "content": "$1"
       }
     }
   },
@@ -1352,5 +1333,50 @@
   },
   "backupRecorded": {
     "message": "Backup registrado"
+  },
+  "importEncryptedNote": {
+    "message": "Backup criptografado do CTA. Digite a senha de exportação dele e sua senha mestra; o CTA verifica o arquivo e depois mostra as entradas para seleção."
+  },
+  "importSelectAll": {
+    "message": "Selecionar tudo"
+  },
+  "statusConflict": {
+    "message": "Mesma chave com outras configurações (não adicionada)"
+  },
+  "importConflictCount": {
+    "message": "$COUNT$ conflitos (mesma chave, outras configurações)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "importNotSelected": {
+    "message": "não selecionada"
+  },
+  "replaceSwitch": {
+    "message": "Em vez disso, substituir todo o cofre por este backup …"
+  },
+  "replaceWarning": {
+    "message": "Substituir todo o cofre: todas as entradas 2FA atuais são substituídas pelas do backup. Entradas que existem só no seu cofre deixarão de estar nele; ficarão apenas na única cópia criptografada mantida."
+  },
+  "importBackupDone": {
+    "message": "$COUNT$ entradas 2FA adicionadas do backup.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "importBackupDoneSkipped": {
+    "message": "$IMPORTED$ entradas 2FA adicionadas do backup, $SKIPPED$ não adicionadas (motivos na lista abaixo).",
+    "placeholders": {
+      "imported": {
+        "content": "$1"
+      },
+      "skipped": {
+        "content": "$2"
+      }
+    }
   }
 }

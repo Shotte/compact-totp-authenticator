@@ -78,6 +78,9 @@
   "moveDown": {
     "message": "Descendre"
   },
+  "favorite": {
+    "message": "Afficher en haut comme favori"
+  },
   "edit": {
     "message": "Modifier"
   },
@@ -254,13 +257,13 @@
     "message": "Cette clé d'accès ne prend pas en charge l'extension requise (PRF) ; le déverrouillage biométrique reste désactivé."
   },
   "importTitle": {
-    "message": "Importer : ajouter des entrées depuis un fichier"
+    "message": "Importer et restaurer"
   },
   "importPreviewNote": {
-    "message": "Formats pris en charge : totp.json de l'extension d'origine, l'export CTA non chiffré et les fichiers texte contenant des liens otpauth:// ou des exports Google Authenticator (otpauth-migration://), un par ligne. Choisissez un fichier pour voir un aperçu. Rien n'est enregistré avant votre confirmation avec votre mot de passe principal. Les entrées 2FA existantes ne sont jamais modifiées ; les doublons sont ignorés ; les entrées portant le même nom sont conservées."
+    "message": "Choisissez une sauvegarde CTA chiffrée ou un fichier non chiffré ; cochez ensuite les entrées à ajouter. Formats pris en charge : totp.json de l'extension d'origine, l'export CTA non chiffré et les fichiers texte contenant des liens otpauth:// ou des exports Google Authenticator (otpauth-migration://), un par ligne. Choisissez un fichier pour voir un aperçu. Rien n'est enregistré avant votre confirmation avec votre mot de passe principal. Les entrées 2FA existantes ne sont jamais modifiées ; les doublons sont ignorés ; les entrées portant le même nom sont conservées."
   },
   "importApply": {
-    "message": "Importer"
+    "message": "Ajouter la sélection"
   },
   "importCounts": {
     "message": "$NEW$ nouvelles, $DUP$ doublons, $CONFLICT$ conflits de nom, $NONAME$ sans nom, $INVALID$ non valides",
@@ -524,6 +527,12 @@
   "exportLegacy": {
     "message": "totp.json non chiffré pour l'extension d'origine"
   },
+  "exportUris": {
+    "message": "Liste de liens otpauth non chiffrée pour d'autres applications d'authentification"
+  },
+  "exportUrisNote": {
+    "message": "Sert à passer à une autre application et n'est pas une sauvegarde CTA complète : les favoris, l'ordre et le site web ne sont pas inclus. Sauvegardez CTA avec le fichier chiffré."
+  },
   "exportEncryptedNote": {
     "message": "Le fichier est protégé par son propre mot de passe d'export. Sans ce mot de passe, il ne peut pas être ouvert : conservez donc ce mot de passe en lieu sûr et séparément du fichier."
   },
@@ -569,26 +578,6 @@
   },
   "exportPlainDone": {
     "message": "Fichier non chiffré créé ($COUNT$ entrées 2FA) et transmis au navigateur pour l'enregistrement. Vérifiez les téléchargements du navigateur pour confirmer qu'il a été enregistré, et supprimez le fichier dès que vous n'en avez plus besoin.",
-    "placeholders": {
-      "count": {
-        "content": "$1"
-      }
-    }
-  },
-  "restoreExportTitle": {
-    "message": "Restaurer : remplacer le coffre par une sauvegarde chiffrée"
-  },
-  "restoreExportNote": {
-    "message": "Contrairement à l'importation, rien n'est ajouté : vos entrées 2FA actuelles sont entièrement remplacées par la sauvegarde. Vous saisissez une fois le mot de passe d'export et votre mot de passe principal ; CTA vérifie la sauvegarde et montre ce qui changerait. Votre état actuel est conservé sous forme de copie chiffrée, et votre mot de passe principal reste le même."
-  },
-  "exportFile": {
-    "message": "Sauvegarde"
-  },
-  "restoreExportButton": {
-    "message": "Restaurer"
-  },
-  "restoreExportDone": {
-    "message": "$COUNT$ entrées 2FA restaurées.",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -737,7 +726,7 @@
     "message": "La sauvegarde n'a pas pu être déchiffrée : le mot de passe d'export est incorrect ou le fichier est endommagé. Rien n'a été restauré."
   },
   "sortNote": {
-    "message": "Le tri s'applique à l'affichage dans la fenêtre popup. Le tableau des entrées 2FA ici conserve votre ordre manuel."
+    "message": "Le tri s'applique à l'affichage dans la fenêtre popup. Le tableau des entrées 2FA ici conserve votre ordre manuel. Les favoris (★) sont toujours en haut."
   },
   "replaceCheck": {
     "message": "Vérifier"
@@ -890,14 +879,6 @@
       },
       "both": {
         "content": "$3"
-      }
-    }
-  },
-  "restorePreviewEmpty": {
-    "message": "Votre coffre est vide. La sauvegarde contient $COUNT$ entrées 2FA.",
-    "placeholders": {
-      "count": {
-        "content": "$1"
       }
     }
   },
@@ -1352,5 +1333,50 @@
   },
   "backupRecorded": {
     "message": "Sauvegarde notée"
+  },
+  "importEncryptedNote": {
+    "message": "Sauvegarde CTA chiffrée. Saisissez son mot de passe d'exportation et votre mot de passe principal ; CTA vérifie le fichier puis affiche ses entrées pour la sélection."
+  },
+  "importSelectAll": {
+    "message": "Tout sélectionner"
+  },
+  "statusConflict": {
+    "message": "Même clé avec d'autres paramètres (non ajoutée)"
+  },
+  "importConflictCount": {
+    "message": "$COUNT$ conflits (même clé, autres paramètres)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "importNotSelected": {
+    "message": "non sélectionnée"
+  },
+  "replaceSwitch": {
+    "message": "Remplacer plutôt tout le coffre par cette sauvegarde …"
+  },
+  "replaceWarning": {
+    "message": "Remplacer tout le coffre : toutes les entrées 2FA actuelles sont remplacées par celles de la sauvegarde. Les entrées qui n'existent que dans votre coffre n'y seront plus ; elles ne resteront que dans l'unique copie chiffrée conservée."
+  },
+  "importBackupDone": {
+    "message": "$COUNT$ entrées 2FA ajoutées depuis la sauvegarde.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "importBackupDoneSkipped": {
+    "message": "$IMPORTED$ entrées 2FA ajoutées depuis la sauvegarde, $SKIPPED$ non ajoutées (raisons dans la liste ci-dessous).",
+    "placeholders": {
+      "imported": {
+        "content": "$1"
+      },
+      "skipped": {
+        "content": "$2"
+      }
+    }
   }
 }

@@ -128,6 +128,11 @@ jobs:
       - name: Popup font scale (Android layout, #100)
         if: always() && matrix.firefox == 'release'
         run: node test/browser/popup-font-scale.mjs
+      # U2 (A-U4): the desktop popup widens once per opening for long names, 270-360 px; no change
+      # while searching; Android layout unchanged (about 1 min).
+      - name: Popup width (U2)
+        if: always()
+        run: node test/browser/popup-width.mjs
       # C6.2 / 1.1: upgrade from the released 1.0.0 source (tag v1.0.0) to the current src/
       # through the AddonManager update path. Needs a Firefox that honours
       # xpinstall.signatures.required=false (ESR); not a signed-update test.

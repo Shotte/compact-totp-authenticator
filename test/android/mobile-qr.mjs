@@ -151,11 +151,11 @@ export async function mobileQrChecks(h) {
     const longestWordPx = probe.getBoundingClientRect().width; probe.remove();
     const tops = [...cell.closest("tr").querySelectorAll("td.actions button")].map((x) => Math.round(x.getBoundingClientRect().top));
     return { found: true, cellWidth: Math.round(cell.getBoundingClientRect().width), longestWordPx: Math.round(longestWordPx), longestWordChars: words,
-      buttonsOneLine: tops.length === 4 && Math.max(...tops) - Math.min(...tops) <= 2,
+      buttonsOneLine: tops.length === 5 && Math.max(...tops) - Math.min(...tops) <= 2,
       overflowX: document.documentElement.scrollWidth > innerWidth };
   })())`);
   await screenshot(ctx, "mobile-options-long-name.png");
-  record("M-table", "account table on Android: the long name wraps at words on full width, the four buttons stay in one line, no horizontal scrolling",
+  record("M-table", "account table on Android: the long name wraps at words on full width, the five buttons (favorite, edit, delete, up, down) stay in one line, no horizontal scrolling",
     table.found && table.cellWidth >= table.longestWordPx && table.buttonsOneLine && !table.overflowX, table);
 
   // Q-camera-blocked (owner decision 2026-12-01): on Firefox for Android the live camera is shown as

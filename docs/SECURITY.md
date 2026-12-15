@@ -182,7 +182,9 @@ Implemented in C1: [`src/lib/vault.js`](../src/lib/vault.js), tests in
   ciphertexts (tested). Expected volume is a few thousand saves per key over its lifetime,
   far below the SP 800-38D limit of 2^32 random-IV encryptions; the key changes with every
   password change (C2).
-- **Plaintext payload:** `{ "accounts": [ { id, name, secret, url, algorithm, digits, period } ] }`.
+- **Plaintext payload:** `{ "accounts": [ { id, name, secret, url, algorithm, digits, period, favorite? } ] }`.
+  `favorite: true` (1.2, U1) marks a favorite; favorites form a block at the start of the list,
+  and moves never cross its border. Changing it is a vault write (password session only, S2 §3).
   Names and URLs are encrypted too.
 - **Encrypted export** (`format: "cta-export"`): same cipher and KDF rules with its own salt
   and IV and its own header and AAD; specified in §13.
@@ -650,7 +652,10 @@ Implemented in [`src/lib/export.js`](../src/lib/export.js) (formats) and
 - **Payload** (inside the ciphertext only):
   `{ type: "cta-accounts", version: 1, exportedAt, accounts: [ { name, secret, url,
   algorithm, digits, period } ] }`. Array order is the account order. The vault-internal
-  `id` is not exported; restore assigns new ids. No account count, names or dates appear in
+  `id` is not exported; restore assigns new ids. **1.2 (U1):** a favorite account also carries
+  `favorite: true`; the key is absent otherwise, so an export without favorites keeps the 1.1
+  shape. CTA 1.1.x rejects a file with a favorite as malformed (exact shape); restore it with
+  1.2 or later. On restore, favorites are listed first. Plaintext exports never carry it. No account count, names or dates appear in
   the clear.
 - **Payload validation:** exact shape, and every account must pass the same validation as
   manual entry. A file with one invalid account is rejected as a whole.
@@ -689,7 +694,15 @@ option "use my master password" is explicit and not recommended in the UI.
   incompatible account with the parameter that cannot be expressed and disables the
   button; the background refuses again (`legacy-incompatible`). A lossy legacy file is
   never produced.
-- Both need the fresh master password, a separate warning and the explicit confirmation
+- **otpauth link list (1.2, F2, #105, owner approval 2026-12-14):** `cta-otpauth-links-<date>.txt`,
+  one `otpauth://totp/<label>?secret=…[&issuer=…]&algorithm=…&digits=…&period=…` per line, for
+  moving to another authenticator app (D-F4: the only additional format; no QR export). Not a
+  backup: the site URL, favorites and order are lost, and the page says so. The label is chosen
+  so that CTA's own import returns the same name ("Issuer (account)" → `Issuer:account` plus
+  `issuer`; another name with ":" gets an empty issuer). It never counts as a backup (§17).
+  Compatibility with other apps is claimed only where `docs/acceptance/F2-LINKLISTE-1.2.md` B
+  records a PASS.
+- All three need the fresh master password, a separate warning and the explicit confirmation
   checkbox. The text exists only in the message response and the Blob; no copy is kept.
 
 ### 7.6 Write outcomes (C4 review, decision 1)
@@ -907,6 +920,40 @@ Tests:
 - browser checks R-1, R-2 (real hard termination), R-3 (real event-page suspension, lock,
   cancel, another file, leaving the page, expiry, another tab), F2-2, F3-3, C4-4, and N4
   (native Open dialog).
+
+### 13.4b Selective add from an encrypted backup (BR1 + BR3, #17, 1.2)
+
+Owner decisions D-I1, D-I2 and BR3-a (docs/PLAN-1.2-1.3.md §2.4, docs/UI-PROPOSAL-1.2-LOCAL.md §3).
+
+- **One entry point.** The options page has one section "Import and restore" with one file
+  field. An encrypted `cta-export` file shows the check form (export password and master
+  password); any other file goes to the import preview of §14. The page only reads the
+  `format` field to choose the path; it never decrypts.
+- **The check is unchanged** (`replacePreview`, §13.4a): fresh master password, bounded parsing,
+  sealed copy under `replaceKey`, single-use token, 180 s, dropped by every lock or session end.
+  It now also returns the import plan of the backup (`planEntries`): name, site and status per
+  row, no secrets.
+- **Default: add selected (`replaceAdd`).** Same token rules as `replaceApply` (single use, same
+  session and key generation, not expired, the sealed copy opens, vault still at the checked
+  revision, expiry checked again right before the write). The plan is computed again in the
+  background from the sealed copy and the current vault; the page sends only row indexes
+  (`selected`, at most 1,000 non-negative integers) and names for unnamed rows. Append-only:
+  existing accounts are never changed. Rows with the same normalized secret and the same
+  parameters are `duplicate`; the same secret with a different algorithm, digits or period is
+  `conflict`; neither can be selected or imported. The 1,000-entry limit applies to the result.
+  Favorites from the backup are kept and appended at the end of the favorites block.
+- **Full replacement** stays the §13.4a flow. It is reached only through the secondary link
+  under the selection and only for a populated vault; its preview starts with a warning that
+  every current entry is replaced and that entries only in the vault remain only in the one
+  kept copy. An empty vault has no replacement path: adding every entry is the restore.
+- **Plaintext imports** (§14) get the same per-row selection; `importApply` takes the optional
+  `selected` list (absent = every importable row, the 1.1 behaviour).
+- **Authorization:** `replaceAdd` is password level (S2 §3); a biometric session cannot reach it.
+
+Tests: `test/br1-import.test.mjs` (statuses, partial selection with favorites, duplicates and
+conflicts never importable, malformed selection, wrong passwords, concurrent write, expiry and
+lock, password level, 1,000 limit, plaintext selection); `test/s3-biometric.test.mjs` R-1 and R-5;
+browser checks C4-4, R-1, R-3, F2-2, F3-3 and the Chromium R-1 go through the new section.
 
 ### 13.5 Download status with the current permissions
 

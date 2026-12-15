@@ -9,6 +9,8 @@ import { resolve, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { launchFirefox, sleep } from "./bidi.mjs";
 import { createMsg, guardSources } from "./delivery.mjs";
+import { clickProbe, clickDiagnostic, isOutOfBounds } from "./click-diag.mjs";
+import { colorProbe, b7Colors } from "./color-diag.mjs";
 import { startOsInput } from "./os-input.mjs";
 import { readBindings, conflicts, pressNative, LAYOUTS, opensPopupOnly } from "./shortcuts.mjs";
 import { syntheticAccounts, syntheticSecret, exportRoundTripAccounts } from "../helpers/fixtures.mjs";
@@ -128,15 +130,30 @@ async function showTabOf(ctx, selector) { // options tabs (#21): select the tab 
   await evalJson(ctx, `async () => { const p = document.querySelector(${JSON.stringify(selector)})?.closest("[role=tabpanel]");
     if (p?.hidden) document.getElementById(p.getAttribute("aria-labelledby")).click(); }`);
 }
+const probe = (ctx, selector, phase) => evalJson(ctx, `async () => (${clickProbe})(${JSON.stringify(selector)}, ${JSON.stringify(phase)})`)
+  .catch((e) => ({ phase, error: String(e.message).slice(0, 200) }));
 async function clickAt(ctx, selector) { // trusted input → transient user activation
   // Options tabs (#21): like a user, first select the tab that holds the target.
-  await evalJson(ctx, `async () => { const SEL = ${JSON.stringify(selector)}; const el = document.querySelector(SEL); const panel = el?.closest("[role=tabpanel]"); if (panel?.hidden) document.getElementById(panel.getAttribute("aria-labelledby")).click();
-    document.querySelector(SEL)?.scrollIntoView({ block: "center" }); }`);
+  await evalJson(ctx, `async () => { const SEL = ${JSON.stringify(selector)}; const el = document.querySelector(SEL); const panel = el?.closest("[role=tabpanel]"); if (panel?.hidden) document.getElementById(panel.getAttribute("aria-labelledby")).click(); }`);
+  // Diagnostics for a click outside the viewport (run 49422869034): state before and after the
+  // scroll, kept only if the click fails; the failure itself is unchanged (no retry, no delay).
+  const before = await probe(ctx, selector, "before");
+  await evalJson(ctx, `async () => { document.querySelector(${JSON.stringify(selector)})?.scrollIntoView({ block: "center" }); }`);
+  const afterScroll = await probe(ctx, selector, "after-scroll");
   const el = await node(ctx, selector);
-  await call("input.performActions", { context: ctx, actions: [{ type: "pointer", id: "mouse",
-    parameters: { pointerType: "mouse" }, actions: [
-      { type: "pointerMove", x: 0, y: 0, origin: { type: "element", element: el } },
-      { type: "pointerDown", button: 0 }, { type: "pointerUp", button: 0 }] }] });
+  try {
+    await call("input.performActions", { context: ctx, actions: [{ type: "pointer", id: "mouse",
+      parameters: { pointerType: "mouse" }, actions: [
+        { type: "pointerMove", x: 0, y: 0, origin: { type: "element", element: el } },
+        { type: "pointerDown", button: 0 }, { type: "pointerUp", button: 0 }] }] });
+  } catch (e) {
+    if (isOutOfBounds(e)) {
+      const d = clickDiagnostic(selector, e, [before, afterScroll, await probe(ctx, selector, "at-failure")]);
+      (evidence.clickDiagnostics ??= []).push(d);
+      console.log(`DIAG       clickAt ${selector} out of view: ${JSON.stringify(d)}`);
+    }
+    throw e;
+  }
 }
 
 const evidence = { startedAt: new Date().toISOString() };
@@ -146,7 +163,8 @@ try {
   evidence.install = await call("webExtension.install", { extensionData: { type: "path", path: join(root, "src") } });
   let opt = (await call("browsingContext.create", { type: "tab" })).context;
   let pop = (await call("browsingContext.create", { type: "tab" })).context;
-  await call("browsingContext.setViewport", { context: pop, viewport: { width: 270, height: 600 } });
+  // U2: the popup is 270–360 px wide (the body sets it); the tab emulating it allows the maximum.
+  await call("browsingContext.setViewport", { context: pop, viewport: { width: 360, height: 600 } });
   // Harness capability: privileged chrome-scope evaluation (used to flip Firefox prefs at
   // runtime). Not available in Firefox ESR 140; dependent checks are then NOT_TESTED.
   let chromeTop = (await call("browsingContext.getTree", { "moz:scope": "chrome" })).contexts[0]?.context;
@@ -207,7 +225,7 @@ try {
     await call("webExtension.install", { extensionData: { type: "path", path: join(root, "src") } });
     opt = (await call("browsingContext.create", { type: "tab" })).context;
     pop = (await call("browsingContext.create", { type: "tab" })).context;
-    await call("browsingContext.setViewport", { context: pop, viewport: { width: 270, height: 600 } });
+    await call("browsingContext.setViewport", { context: pop, viewport: { width: 360, height: 600 } });
     chromeTop = (await call("browsingContext.getTree", { "moz:scope": "chrome" })).contexts[0]?.context;
     guardTop = CHROME_OK ? chromeTop : null;
     await open(opt, "options/options.html");
@@ -257,7 +275,7 @@ try {
       const cs = getComputedStyle(rows[0]);
       const out = { rows: rows.length, rowHeights: [...new Set(rows.map((r) => r.getBoundingClientRect().height))],
         bodyWidth: document.body.getBoundingClientRect().width, bodyHeight: document.body.getBoundingClientRect().height,
-        docScrollWidth: document.documentElement.scrollWidth, listClientHeight: list.clientHeight,
+        bodyScrollWidth: document.body.scrollWidth, listClientHeight: list.clientHeight,
         listScrollHeight: list.scrollHeight, fontFamily: cs.fontFamily, fontSize: cs.fontSize,
         codesOk: [...document.querySelectorAll("#list .code")].every((c) => /^\\d{6,8}$/.test(c.textContent)),
         ticker: document.getElementById("ticker").textContent };
@@ -274,7 +292,8 @@ try {
     const expectedBody = n === 1 ? 56 : 591;
     m.expectedBodyHeight = expectedBody;
     const pass = rendered && m.rows === n && m.rowHeights.length === 1 && m.rowHeights[0] === 25 &&
-      m.bodyHeight === expectedBody && m.bodyWidth === 270 && m.docScrollWidth <= 270 && m.bodyHeight <= 600 && m.lastRowReachable &&
+      // 1.2 U2: the width follows the longest name, 270-360 px (popup-width.mjs checks the rule in detail).
+      m.bodyHeight === expectedBody && m.bodyWidth >= 270 && m.bodyWidth <= 360 && m.bodyScrollWidth <= m.bodyWidth && m.bodyHeight <= 600 && m.lastRowReachable &&
       m.footerVisible && /monospace/.test(m.fontFamily) && m.codesOk && ms < 3000;
     record(`B3-${n}`, `popup layout with ${n} account(s)`, pass, m);
     if (n === 25) {
@@ -284,7 +303,7 @@ try {
         await waitFor(pop, `document.body.dataset.rendered === "25"`);
         const h = Math.ceil(m.bodyHeight);
         const shot = await call("browsingContext.captureScreenshot", { context: pop,
-          clip: { type: "box", x: 0, y: 0, width: 270, height: h } });
+          clip: { type: "box", x: 0, y: 0, width: Math.ceil(m.bodyWidth), height: h } });
         mkdirSync(OUT, { recursive: true });
         writeFileSync(join(OUT, `popup-25-accounts-${theme}-de.png`), Buffer.from(shot.data, "base64"));
       }
@@ -333,24 +352,28 @@ try {
         return { rows: rows.length, rowHeights: [...new Set(rows.map((r) => r.getBoundingClientRect().height))],
           nameFont: px(name), codeFont: px(rows[0].querySelector(".code")),
           bodyWidth: document.body.getBoundingClientRect().width, bodyHeight: document.body.getBoundingClientRect().height,
-          docScrollWidth: document.documentElement.scrollWidth, issues,
+          bodyScrollWidth: document.body.scrollWidth, issues,
           lastRowVisible: la.top >= lr.top - 0.5 && la.bottom <= lr.bottom + 0.5,
           footerVisible: f.top >= lr.bottom - 1 && f.bottom <= innerHeight + 0.5,
-          fg: getComputedStyle(name).color, bg: getComputedStyle(document.body).backgroundColor,
+          // #126: both contrast colors with the element state, read the same way (color-diag.mjs).
+          fgProbe: (${colorProbe})("#list .row .name", "color"), bgProbe: (${colorProbe})("body", "background-color"),
           mode: document.documentElement.dataset.theme }; }`);
-      const toHex = (rgb) => "#" + rgb.match(/\d+/g).slice(0, 3).map((v) => Number(v).toString(16).padStart(2, "0")).join("");
-      m.contrast = Math.round(contrast(toHex(m.fg), toHex(m.bg)) * 100) / 100;
+      // #126: an unusable computed color is a FAIL with its raw value and element state, never a
+      // crash and never a substituted color.
+      const colors = b7Colors(m.fgProbe, m.bgProbe);
+      if (colors.failure) { m.colorFailure = colors.failure; console.log(`DIAG       B7 color (#126): ${JSON.stringify(colors.failure)}`); }
+      else Object.assign(m, { fg: colors.fg, bg: colors.bg, contrast: Math.round(contrast(colors.fg, colors.bg) * 100) / 100 });
       m.expectedRowHeight = rowHeightPx(c.fontSize, c.rowHeight);
       const label = `${c.fontSize}px/${c.rowHeight}/${c.customColors ? (c.fg === "#777777" ? "custom-low-contrast" : "custom") : c.theme}`;
       record(`B7-${label}`, `appearance ${label} with 100 accounts`, m.rows === 100 && m.rowHeights.length === 1 &&
         m.rowHeights[0] === m.expectedRowHeight && m.nameFont === `${c.fontSize}px` && m.codeFont === `${c.fontSize}px` &&
-        m.bodyWidth === 270 && m.docScrollWidth <= 270 && m.bodyHeight <= 600 && m.issues.length === 0 &&
-        m.lastRowVisible && m.footerVisible && m.contrast >= 4.5, { settings: c, ...m });
+        m.bodyWidth >= 270 && m.bodyWidth <= 360 && m.bodyScrollWidth <= m.bodyWidth && m.bodyHeight <= 600 && m.issues.length === 0 &&
+        m.lastRowVisible && m.footerVisible && !m.colorFailure && m.contrast >= 4.5, { settings: c, ...m });
       if ([["12", "auto"], ["20", "30"]].some(([f, r]) => String(c.fontSize) === f && String(c.rowHeight) === r) ||
         c.fg === "#777777") {
         await evalJson(pop, `async () => { document.getElementById("list").scrollTop = 0; }`);
         const h = Math.ceil(m.bodyHeight);
-        const shot = await call("browsingContext.captureScreenshot", { context: pop, clip: { type: "box", x: 0, y: 0, width: 270, height: h } });
+        const shot = await call("browsingContext.captureScreenshot", { context: pop, clip: { type: "box", x: 0, y: 0, width: Math.ceil(m.bodyWidth), height: h } });
         writeFileSync(join(OUT, `popup-appearance-${label.replace(/\//g, "-")}.png`), Buffer.from(shot.data, "base64"));
       }
     }
@@ -781,14 +804,14 @@ try {
     // refresh() renders the rows and then awaits showPrevious(); the form is cleared after that,
     // so wait for it (CI run 46531039436 read the field in that gap). Still a FAIL if it stays set.
     const secretCleared = await waitFor(opt, `document.getElementById("accountForm").elements.secret.value === ""`);
-    await evalJson(opt, `async () => { document.querySelectorAll("#accounts td.actions")[0].children[2].click();
+    await evalJson(opt, `async () => { document.querySelectorAll("#accounts td.actions")[0].children[3].click(); // 1.2 U1: star, ↑, ↓, edit, delete
       const f = document.getElementById("accountForm").elements; f.name.value = "UI Renamed";
       document.getElementById("accountForm").requestSubmit(); }`);
     const renamed = await waitFor(opt, `document.querySelector("#accounts td.name").textContent === "UI Renamed"`);
-    await evalJson(opt, `async () => document.querySelectorAll("#accounts td.actions")[0].children[1].click()`);
+    await evalJson(opt, `async () => document.querySelectorAll("#accounts td.actions")[0].children[2].click()`);
     const moved = await waitFor(opt, `document.querySelectorAll("#accounts td.name")[1].textContent === "UI Renamed"`);
     await evalJson(opt, `async () => { window.confirm = () => true; // test harness: auto-confirm
-      document.querySelectorAll("#accounts td.actions")[3].children[3].click(); }`);
+      document.querySelectorAll("#accounts td.actions")[3].children[4].click(); }`);
     const deleted = await waitFor(opt, "document.querySelectorAll('#accounts tbody tr').length === 3");
     const after = await names();
     const stale = await msg(opt, "deleteAccount", { id: "fixture-1", revision: 1 });
@@ -882,7 +905,7 @@ try {
           scrollable: list.scrollHeight > list.clientHeight };`);
       record("B3-real-1", "real toolbar popup: 25 accounts, 25 px rows, within Firefox max 800×600",
         opened && geo.rows === 25 && geo.rowHeights.length === 1 && geo.rowHeights[0] === 25 &&
-        geo.inner[0] === 270 && geo.inner[0] <= 800 && geo.inner[1] <= 600 && panel.panelState === "open" &&
+        geo.inner[0] >= 270 && geo.inner[0] <= 360 && geo.inner[1] <= 600 && panel.panelState === "open" && // 1.2 U2 width range
         panel.w === geo.inner[0] && panel.h === geo.inner[1] && geo.scrollable, { geo, panel, toolbarInput });
       record("B3-real-2", "active-site highlight after a real toolbar click (activeTab)",
         JSON.stringify(geo.current) === JSON.stringify(["Local Test Site"]), { highlighted: geo.current });
@@ -1638,9 +1661,12 @@ try {
     const uniName = "Sicherung – Ünïcödé ✓ 日本.json";
     // #25 V2: one check (file, export password, master password) → preview → "Replace vault
     // now" → one confirmation dialog for a populated vault → result.
+    // BR3: the one file field (#importFile) belongs to the check form; choosing a backup shows the form.
     const setBackup = (name, password, masterPassword, block = "center") => evalJson(opt, `async () => { const dt = new DataTransfer();
         dt.items.add(new File([${JSON.stringify(exportText)}], ${JSON.stringify(name)}, { type: "application/json" }));
-        const f = document.getElementById("restoreExportForm").elements; f.file.files = dt.files;
+        const form = document.getElementById("restoreExportForm"), f = form.elements; f.file.files = dt.files;
+        f.file.dispatchEvent(new Event("change", { bubbles: true }));
+        for (let i = 0; i < 100 && form.hidden; i++) await new Promise((r) => setTimeout(r, 20));
         f.password.value = ${JSON.stringify(password)}; f.masterPassword.value = ${JSON.stringify(masterPassword)};
         document.querySelector("#restoreExportForm button").scrollIntoView({ block: ${JSON.stringify(block)} }); }`);
     const checkBackup = async (name, password, masterPassword = PW2, block = "center") => {
@@ -1659,9 +1685,22 @@ try {
       await clickAt(opt, "#previousDialogConfirm");
       return settle();
     };
+    // BR3: after the check a populated vault offers the replacement through the secondary link.
+    const toReplace = async () => {
+      if (await evalJson(opt, `async () => document.getElementById("replaceSwitchBox").hidden`)) return false;
+      await evalJson(opt, `async () => document.getElementById("replaceSwitch").scrollIntoView({ block: "center" })`);
+      await clickAt(opt, "#replaceSwitch");
+      return true;
+    };
+    // A full restore: an empty vault adds every entry of the backup (BR1), a populated one replaces.
     const restoreVia = async (name, password, masterPassword = PW2) => {
       const step1 = await checkBackup(name, password, masterPassword);
-      if (await evalJson(opt, `async () => document.getElementById("replacePreview").hidden`)) return step1;
+      if (!await toReplace()) {
+        if (await evalJson(opt, `async () => document.getElementById("importApply").hidden`)) return step1;
+        await evalJson(opt, `async () => document.getElementById("importApply").scrollIntoView({ block: "center" })`);
+        await clickAt(opt, "#importApply");
+        return settle();
+      }
       await evalJson(opt, `async () => document.getElementById("replaceButton").scrollIntoView({ block: "center" })`);
       await clickAt(opt, "#replaceButton");
       if (await evalJson(opt, `async () => document.getElementById("replaceDialog").open`)) await clickAt(opt, "#replaceDialogConfirm");
@@ -1729,6 +1768,7 @@ try {
       await open(opt, "options/options.html");
       await waitFor(opt, "document.body.dataset.state === 'unlocked'");
       const check = await checkBackup(uniName, EXP);
+      await toReplace();
       await waitFor(opt, `(() => { const r = document.getElementById("replacePreviewTitle").getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; })()`, 3000);
       // F3-3 V2: the preview is the answer: in view, focused, no other message, no password kept
       const shown = await evalJson(opt, `async () => { const h = document.getElementById("replacePreviewTitle"), r = h.getBoundingClientRect(), f = document.getElementById("restoreExportForm").elements;
@@ -1745,7 +1785,7 @@ try {
           button: document.getElementById("replaceButton").textContent, checkboxes: document.querySelectorAll("#replacePreview input").length }; }`);
       { // evidence screenshot: the preview (synthetic names only)
         await showTabOf(opt, "#restoreStatus");
-        const box = await evalJson(opt, `async () => { const s = document.getElementById("restoreSection"); s.scrollIntoView();
+        const box = await evalJson(opt, `async () => { const s = document.getElementById("importTitle").closest("section"); s.scrollIntoView();
           const r = s.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; }`);
         const shot = await call("browsingContext.captureScreenshot", { context: opt, clip: { type: "box", x: box.x, y: box.y, width: box.w, height: box.h } });
         writeFileSync(join(OUT, "replace-preview-de.png"), Buffer.from(shot.data, "base64"));
@@ -1792,7 +1832,7 @@ try {
         shown.verified.kind === "ok" && shown.verified.inView && shown.verified.above && shown.alerts === 0 && shown.passwordsEmpty && shown.file === 1 &&
         dialog.open && dialog.modal && dialog.role === "alertdialog" && dialog.focus === "replaceDialogCancel" && dialog.labelled.length > 0 && /2/.test(dialog.described) &&
         escaped.focus === "replaceButton" && escaped.previewShown &&
-        done.focus === "restoreTitle" && done.inView && same(done.filled, ["restoreStatus"]) && done.previewHidden &&
+        done.focus === "importTitle" && done.inView && same(done.filled, ["restoreStatus"]) && done.previewHidden &&
         done.text.includes(String(expected.length)) && done.text.includes("2") && done.passwordHint.shown && done.passwordHint.className === "notice" &&
         back.area === "previousStatus", { shown, dialog, escaped, done, back });
 
@@ -1823,13 +1863,13 @@ try {
           await checkBackup(uniName, EXP); return pendingState(); };
         await vaultWith(local3, PW2);
         out.cancel = { before: await uiCheck() };
-        await evalJson(opt, `async () => document.getElementById("replaceCancel").scrollIntoView({ block: "center" })`);
-        await clickAt(opt, "#replaceCancel");
+        await evalJson(opt, `async () => document.getElementById("importCancel").scrollIntoView({ block: "center" })`);
+        await clickAt(opt, "#importCancel");
         await sleep(300);
         out.cancel.after = await pendingState();
         out.file = { before: await uiCheck() };
         await evalJson(opt, `async () => { const dt = new DataTransfer(); dt.items.add(new File(["{}"], "andere.json", { type: "application/json" }));
-          const i = document.querySelector("#restoreExportForm input[type=file]"); i.files = dt.files; i.dispatchEvent(new Event("input", { bubbles: true })); }`);
+          const i = document.getElementById("importFile"); i.files = dt.files; i.dispatchEvent(new Event("change", { bubbles: true })); }`);
         await sleep(300);
         out.file.after = await pendingState();
         out.file.previewHidden = await evalJson(opt, `async () => document.getElementById("replacePreview").hidden`);
@@ -1849,6 +1889,7 @@ try {
         out.concurrent = { before: await uiCheck() };
         const rev2 = (await msg(opt, "listAccounts")).result.revision;
         await msg(opt, "addAccount", { revision: rev2, account: { name: "Anderer Tab", secret: syntheticSecret(931) } });
+        await toReplace();
         await evalJson(opt, `async () => document.getElementById("replaceButton").scrollIntoView({ block: "center" })`);
         await clickAt(opt, "#replaceButton");
         if (await evalJson(opt, `async () => document.getElementById("replaceDialog").open`)) await clickAt(opt, "#replaceDialogConfirm");
@@ -1935,7 +1976,7 @@ try {
         const ux = {};
         await checkBackup(uniName, EXP);
         const stat = () => evalJson(opt, `async () => ({ text: document.getElementById("restoreStatus").textContent, kind: document.getElementById("restoreStatus").dataset.kind ?? null,
-          previewHidden: document.getElementById("replacePreview").hidden })`);
+          previewHidden: document.getElementById("preview").hidden })`); // BR1: after the check the selection is the preview
         ux.checked = await stat();
         await evalJson(opt, `async () => { const f = document.getElementById("restoreExportForm").elements.password; f.value = "x"; f.dispatchEvent(new Event("input", { bubbles: true })); }`);
         ux.edited = await stat();
@@ -1966,13 +2007,15 @@ try {
               return { color: h(getComputedStyle(a).color), bg: h(getComputedStyle(document.body).backgroundColor) }; }`);
             ux.contrast[name] = { ...m, ratio: tc(m) };
             await checkBackup(uniName, EXP); // UX-1 in this theme: the message and the preview heading
-            const vm = await evalJson(opt, `async () => { const st = document.getElementById("restoreStatus"), h = ${hex}, r = st.getBoundingClientRect(), t = document.getElementById("replacePreviewTitle").getBoundingClientRect();
-              return { color: h(getComputedStyle(st).color), bg: h(getComputedStyle(document.body).backgroundColor), box: { x: r.x - 8, y: r.y - 8, w: Math.max(r.width, 300) + 16, h: t.bottom - r.top + 16 } }; }`);
+            const vm = await evalJson(opt, `async () => { const st = document.getElementById("restoreStatus"), h = ${hex}, r = st.getBoundingClientRect(), t = document.getElementById("preview").getBoundingClientRect(); // BR1: the selection follows the message
+              return { color: h(getComputedStyle(st).color), bg: h(getComputedStyle(document.body).backgroundColor), box: { x: r.x - 8, y: r.y - 8, w: Math.max(r.width, 300) + 16, h: Math.max(t.bottom, r.bottom) - r.top + 16 },
+                previewShown: !document.getElementById("preview").hidden, text: st.textContent }; }`);
             ux.contrast[name].verified = tc(vm);
+            ux.contrast[name].afterCheck = { previewShown: vm.previewShown, text: vm.text };
             const vs = await call("browsingContext.captureScreenshot", { context: opt, clip: { type: "box", x: Math.max(0, vm.box.x), y: Math.max(0, vm.box.y), width: vm.box.w, height: vm.box.h } });
             writeFileSync(join(OUT, `ux-verified-${name}.png`), Buffer.from(vs.data, "base64"));
             await msg(opt, "replaceCancel");
-            const box = await evalJson(opt, `async () => { const r = document.getElementById("previousBox").getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; }`);
+            const box = await evalJson(opt, `async () => { const b = document.getElementById("previousBox"); b.scrollIntoView({ block: "center" }); const r = b.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; }`);
             const shot = await call("browsingContext.captureScreenshot", { context: opt, clip: { type: "box", x: box.x, y: box.y, width: box.w, height: box.h } });
             writeFileSync(join(OUT, `ux-previous-age-${name}.png`), Buffer.from(shot.data, "base64"));
           }
@@ -2513,7 +2556,7 @@ try {
       const rows = [...document.querySelectorAll("#accounts td.actions")].map((td) => { const b = [...td.querySelectorAll("button")].map((x) => x.getBoundingClientRect());
         return { buttons: b.length, oneLine: b.every((r) => Math.abs(r.top - b[0].top) < 2), right: Math.round(b.at(-1).right) }; });
       return { overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth, rows: rows.length,
-        oneLine: rows.every((r) => r.oneLine && r.buttons === 4), aligned: new Set(rows.map((r) => r.right)).size === 1,
+        oneLine: rows.every((r) => r.oneLine && r.buttons === 5), aligned: new Set(rows.map((r) => r.right)).size === 1,
         names: [...document.querySelectorAll("#accounts tr:first-child td.actions button")].map((b) => b.getAttribute("aria-label")) }; }`);
     for (const [w, h, zooms, wrapAllowed] of [[1024, 768, [1, 1.5, 2], false], [1280, 800, [1, 1.5, 2], false], [1920, 1080, [1, 2], false], [480, 800, [1], false], [360, 740, [1], true]]) {
       const ctx = await sized(w, h, "entries");
@@ -2527,10 +2570,10 @@ try {
       await call("browsingContext.close", { context: ctx });
     }
     const names = layout[0].names;
-    const [up, down] = await evalJson(opt, `async () => ["moveUp", "moveDown"].map((k) => browser.i18n.getMessage(k))`); // UI language of the run (de locally, en in CI)
-    record("F3-1", "account rows with websites, long URLs and long names: the four actions stay on one line and right-aligned in every row at 1024/1280/1920 px and 100-200 % zoom and at 480 px; no horizontal overflow (360 px may wrap); move buttons are named per entry",
+    const [fav, up, down] = await evalJson(opt, `async () => ["favorite", "moveUp", "moveDown"].map((k) => browser.i18n.getMessage(k))`); // UI language of the run (de locally, en in CI)
+    record("F3-1", "account rows with websites, long URLs and long names: the five actions (1.2 U1: star, ↑, ↓, edit, delete) stay on one line and right-aligned in every row at 1024/1280/1920 px and 100-200 % zoom and at 480 px; no horizontal overflow (360 px may wrap); move buttons are named per entry",
       layout.every((l) => l.overflow <= 0 && l.rows === 4 && (l.wrapAllowed || (l.oneLine && l.aligned))) &&
-      names[0] === `${up}: Kurz` && names[1] === `${down}: Kurz`, { layout, names });
+      names[0] === `${fav}: Kurz` && names[1] === `${up}: Kurz` && names[2] === `${down}: Kurz`, { layout, names });
   }
 
   // C6.3/C6.5: release checks that can run without a person (issues #2–#6 stay open; these

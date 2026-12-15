@@ -66,9 +66,17 @@ While the vault is locked, the setup or unlock form appears above the tabs.
 - **Search (1.2):** click the magnifier in the popup footer, or start typing while a row has the
   focus. The list shows only entries whose name contains the text; upper and lower case and accents
   are ignored. Escape clears the search. The search text is never stored.
+- **Popup width (1.2):** on the desktop the popup becomes wider by itself when an account name
+  does not fit, up to 360 px; it never changes while you search. Longer names end in "…" and are
+  shown in full as the tooltip. There is no setting for it. Android is unchanged.
 - **Manage accounts:** add, edit, delete and reorder accounts in the settings tab "2FA entries". The
   secret key is never shown again after saving. Short keys (under 16 characters) are
   accepted with a warning.
+- **Favorites (1.2):** click the star ☆ next to an account in "2FA entries" to show it at the top.
+  Favorites come first in the popup, without any mark there; the chosen sorting applies within the
+  favorites and within the other accounts. ↑/↓ move an account within its group. Changing
+  favorites or the order needs a password unlock. The encrypted backup keeps favorites; CTA 1.1
+  cannot read a backup that contains favorites.
 
 - **Add an account from a QR code (1.1):** popup → "Scan QR code", or Settings → 2FA entries →
   "Import QR code". On the desktop, the popup button starts the method chosen in Settings → QR
@@ -113,30 +121,38 @@ without one.
   extension, only when no information would be lost) are available after a warning and
   confirmation. These files contain your secret keys in plain text. Store them offline
   and delete them when no longer needed.
+- **otpauth link list (1.2):** an unencrypted text file with one `otpauth://` link per account,
+  for moving to another authenticator app. It is not a CTA backup: website, favorites and order
+  are not included. Same warning, confirmation and master password as above.
 
 ## 4. Migration and restore
 
 - **From the original extension:** export `totp.json` there, then in CTA open Settings →
-  General → Import and choose the file. The preview shows each entry:
+  General → Import and restore and choose the file. The preview shows each entry:
   - new, or name exists (both imported);
   - duplicate (skipped);
   - invalid (skipped, with a reason);
   - no name: an editable generated name such as "Unnamed 1".
 
-  Enter your master password and click Import. Existing accounts are never changed.
+  Untick entries you do not want, enter your master password and click "Add selected".
+  Existing accounts are never changed.
   Afterwards, delete `totp.json`: it contains your keys in plain text. Details:
   [MIGRATION.md](MIGRATION.md).
 - **CTA unencrypted export:** same import, with every parameter kept.
-- **Restore an encrypted export** (new computer, new profile): set up CTA with a master
-  password, then Settings → General → "Restore: replace the vault with an encrypted backup".
-  Unlike the import, this replaces all current entries. Choose the file, enter its export
-  password and your master password once, and click "Check backup" (nothing changes yet).
-  The preview shows what would change. "Replace vault now" asks once for confirmation; an
-  empty vault is restored directly. The check stays valid for at most 3 minutes and ends
-  with any lock. The previous vault state is kept as an encrypted copy that you can restore
-  or discard in the same section: enter your master password once and click "Restore
-  previous vault" (swaps the two states, nothing is lost) or "Delete previous vault state"
-  (irreversible). One dialog asks for confirmation; Cancel is preselected.
+- **Restore or add from an encrypted export** (new computer, new profile, or a few entries
+  back): set up CTA with a master password, then Settings → General → "Import and restore" and
+  choose the file. For an encrypted backup CTA asks for its export password and your master
+  password once; "Check backup" changes nothing yet. The preview lists every entry with a
+  checkbox: "Add selected" appends the ticked entries and never changes existing ones.
+  Entries that are already present, or have the same key with other settings, cannot be
+  ticked. For an empty vault, adding everything is the restore. The check stays valid for at
+  most 3 minutes and ends with any lock.
+- **Replace the whole vault** instead: below the preview, "Replace the whole vault with this
+  backup instead …" shows what would be lost and asks once for confirmation. The previous
+  vault state is kept as an encrypted copy that you can restore or discard in the same tab:
+  enter your master password once and click "Restore previous vault" (swaps the two states,
+  nothing is lost) or "Delete previous vault state" (irreversible). One dialog asks for
+  confirmation; Cancel is preselected.
 
 ## 5. Updates and recovery
 

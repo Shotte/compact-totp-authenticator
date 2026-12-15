@@ -1,0 +1,402 @@
+{
+  "startedAt": "2026-12-14T16:23:29.692Z",
+  "firefox": "C:/Program Files/Mozilla Firefox/firefox.exe",
+  "platform": "win32",
+  "runs": [
+    {
+      "scale": 100,
+      "width": 412,
+      "layout": "android",
+      "byFont": {
+        "12": {
+          "platform": "android",
+          "rows": 3,
+          "nameFont": 12.6,
+          "codeFont": 19.2,
+          "rowHeights": [
+            58.4,
+            74.8,
+            58.4
+          ],
+          "overflowX": false,
+          "code8Right": 362,
+          "viewport": 412
+        },
+        "16": {
+          "platform": "android",
+          "rows": 3,
+          "nameFont": 16.8,
+          "codeFont": 25.6,
+          "rowHeights": [
+            71.6,
+            93.4,
+            71.6
+          ],
+          "overflowX": false,
+          "code8Right": 362,
+          "viewport": 412
+        },
+        "20": {
+          "platform": "android",
+          "rows": 3,
+          "nameFont": 21,
+          "codeFont": 25.6,
+          "rowHeights": [
+            80,
+            104.3,
+            80
+          ],
+          "overflowX": false,
+          "code8Right": 362,
+          "viewport": 412
+        }
+      }
+    },
+    {
+      "scale": 100,
+      "width": 412,
+      "layout": "desktop",
+      "byFont": {
+        "12": {
+          "platform": "desktop",
+          "rows": 3,
+          "nameFont": 12,
+          "codeFont": 12,
+          "rowHeights": [
+            19,
+            19,
+            19
+          ],
+          "overflowX": false,
+          "code8Right": 327,
+          "viewport": 412
+        },
+        "16": {
+          "platform": "desktop",
+          "rows": 3,
+          "nameFont": 16,
+          "codeFont": 16,
+          "rowHeights": [
+            25,
+            25,
+            25
+          ],
+          "overflowX": false,
+          "code8Right": 327,
+          "viewport": 412
+        },
+        "20": {
+          "platform": "desktop",
+          "rows": 3,
+          "nameFont": 20,
+          "codeFont": 20,
+          "rowHeights": [
+            31,
+            31,
+            31
+          ],
+          "overflowX": false,
+          "code8Right": 327,
+          "viewport": 412
+        }
+      }
+    },
+    {
+      "scale": 100,
+      "width": 320,
+      "layout": "android",
+      "byFont": {
+        "12": {
+          "platform": "android",
+          "rows": 3,
+          "nameFont": 12.6,
+          "codeFont": 19.2,
+          "rowHeights": [
+            58.4,
+            74.8,
+            58.4
+          ],
+          "overflowX": false,
+          "code8Right": 270,
+          "viewport": 320
+        },
+        "16": {
+          "platform": "android",
+          "rows": 3,
+          "nameFont": 16.8,
+          "codeFont": 25.6,
+          "rowHeights": [
+            71.6,
+            93.4,
+            71.6
+          ],
+          "overflowX": false,
+          "code8Right": 270,
+          "viewport": 320
+        },
+        "20": {
+          "platform": "android",
+          "rows": 3,
+          "nameFont": 21,
+          "codeFont": 25.6,
+          "rowHeights": [
+            80,
+            104.3,
+            80
+          ],
+          "overflowX": false,
+          "code8Right": 270,
+          "viewport": 320
+        }
+      }
+    },
+    {
+      "scale": 100,
+      "width": 320,
+      "layout": "desktop",
+      "byFont": {
+        "12": {
+          "platform": "desktop",
+          "rows": 3,
+          "nameFont": 12,
+          "codeFont": 12,
+          "rowHeights": [
+            19,
+            19,
+            19
+          ],
+          "overflowX": true,
+          "code8Right": 327,
+          "viewport": 320
+        },
+        "16": {
+          "platform": "desktop",
+          "rows": 3,
+          "nameFont": 16,
+          "codeFont": 16,
+          "rowHeights": [
+            25,
+            25,
+            25
+          ],
+          "overflowX": true,
+          "code8Right": 327,
+          "viewport": 320
+        },
+        "20": {
+          "platform": "desktop",
+          "rows": 3,
+          "nameFont": 20,
+          "codeFont": 20,
+          "rowHeights": [
+            31,
+            31,
+            31
+          ],
+          "overflowX": true,
+          "code8Right": 327,
+          "viewport": 320
+        }
+      }
+    },
+    {
+      "scale": 200,
+      "width": 412,
+      "layout": "android",
+      "byFont": {
+        "12": {
+          "platform": "android",
+          "rows": 3,
+          "nameFont": 25.2,
+          "codeFont": 38.4,
+          "rowHeights": [
+            97.9,
+            130.6,
+            97.9
+          ],
+          "overflowX": false,
+          "code8Right": 362,
+          "viewport": 412
+        },
+        "16": {
+          "platform": "android",
+          "rows": 3,
+          "nameFont": 33.6,
+          "codeFont": 51.2,
+          "rowHeights": [
+            124.1,
+            167.8,
+            124.1
+          ],
+          "overflowX": false,
+          "code8Right": 362,
+          "viewport": 412
+        },
+        "20": {
+          "platform": "android",
+          "rows": 3,
+          "nameFont": 42,
+          "codeFont": 51.2,
+          "rowHeights": [
+            135,
+            189.6,
+            135
+          ],
+          "overflowX": false,
+          "code8Right": 362,
+          "viewport": 412
+        }
+      }
+    },
+    {
+      "scale": 200,
+      "width": 412,
+      "layout": "desktop",
+      "byFont": {
+        "12": {
+          "platform": "desktop",
+          "rows": 3,
+          "nameFont": 24,
+          "codeFont": 24,
+          "rowHeights": [
+            19,
+            19,
+            19
+          ],
+          "overflowX": false,
+          "code8Right": 319,
+          "viewport": 412
+        },
+        "16": {
+          "platform": "desktop",
+          "rows": 3,
+          "nameFont": 32,
+          "codeFont": 32,
+          "rowHeights": [
+            25,
+            25,
+            25
+          ],
+          "overflowX": false,
+          "code8Right": 319,
+          "viewport": 412
+        },
+        "20": {
+          "platform": "desktop",
+          "rows": 3,
+          "nameFont": 40,
+          "codeFont": 40,
+          "rowHeights": [
+            31,
+            31,
+            31
+          ],
+          "overflowX": false,
+          "code8Right": 319,
+          "viewport": 412
+        }
+      }
+    },
+    {
+      "scale": 200,
+      "width": 320,
+      "layout": "android",
+      "byFont": {
+        "12": {
+          "platform": "android",
+          "rows": 3,
+          "nameFont": 25.2,
+          "codeFont": 38.4,
+          "rowHeights": [
+            97.9,
+            130.6,
+            97.9
+          ],
+          "overflowX": false,
+          "code8Right": 270,
+          "viewport": 320
+        },
+        "16": {
+          "platform": "android",
+          "rows": 3,
+          "nameFont": 33.6,
+          "codeFont": 51.2,
+          "rowHeights": [
+            124.1,
+            167.8,
+            124.1
+          ],
+          "overflowX": false,
+          "code8Right": 270,
+          "viewport": 320
+        },
+        "20": {
+          "platform": "android",
+          "rows": 3,
+          "nameFont": 42,
+          "codeFont": 51.2,
+          "rowHeights": [
+            135,
+            189.6,
+            135
+          ],
+          "overflowX": false,
+          "code8Right": 270,
+          "viewport": 320
+        }
+      }
+    },
+    {
+      "scale": 200,
+      "width": 320,
+      "layout": "desktop",
+      "byFont": {
+        "12": {
+          "platform": "desktop",
+          "rows": 3,
+          "nameFont": 24,
+          "codeFont": 24,
+          "rowHeights": [
+            19,
+            19,
+            19
+          ],
+          "overflowX": true,
+          "code8Right": 319,
+          "viewport": 320
+        },
+        "16": {
+          "platform": "desktop",
+          "rows": 3,
+          "nameFont": 32,
+          "codeFont": 32,
+          "rowHeights": [
+            25,
+            25,
+            25
+          ],
+          "overflowX": true,
+          "code8Right": 319,
+          "viewport": 320
+        },
+        "20": {
+          "platform": "desktop",
+          "rows": 3,
+          "nameFont": 40,
+          "codeFont": 40,
+          "rowHeights": [
+            31,
+            31,
+            31
+          ],
+          "overflowX": true,
+          "code8Right": 319,
+          "viewport": 320
+        }
+      }
+    }
+  ],
+  "problems": [],
+  "browserVersion": "162.0",
+  "verdict": "PASS"
+}

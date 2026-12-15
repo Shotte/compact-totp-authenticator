@@ -41,6 +41,8 @@ button { cursor: pointer; background: var(--hover); }
 button:hover:not(:disabled) { background: var(--active); }
 button:disabled { opacity: .55; cursor: not-allowed; }
 button.primary { border-color: var(--fg); }
+/* BR3: the secondary "replace the whole vault" path looks like a link, not like an equal button. */
+button.link, button.link:hover:not(:disabled) { border: 0; background: none; padding: 0; color: inherit; text-decoration: underline; font-size: .9em; }
 :focus-visible { outline: 2px solid var(--fg); outline-offset: 1px; }
 
 table { width: 100%; border-collapse: collapse; }
@@ -52,6 +54,7 @@ td.type { font-family: monospace; white-space: nowrap; color: var(--muted); }
 td.actions { display: table-cell; width: 1%; white-space: nowrap; text-align: right; } /* not the flex .actions of forms */
 td.actions button { padding: 4px 8px; margin: 2px 0 2px 4px; }
 td.actions button.move { min-width: 2.2em; padding: 4px 6px; }
+tr.fav-last td { border-bottom: 2px solid var(--muted); } /* U1: end of the favorites block */
 td.site { color: var(--muted); }
 
 #accountForm label, #settingsForm section > label, .colors label, .auth label:not(.check) {
@@ -150,6 +153,7 @@ legend { padding: 0; margin-bottom: 6px; }
 :root[data-platform="android"] #accounts thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 :root[data-platform="android"] #accounts tr { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; padding: 8px 0; border-bottom: 1px solid var(--line); }
 :root[data-platform="android"] #accounts td { border: 0; padding: 0 6px; }
+:root[data-platform="android"] #accounts tr.fav-last { border-bottom: 2px solid var(--muted); }
 :root[data-platform="android"] #accounts td.name { flex: 1 1 100%; overflow-wrap: anywhere; hyphens: auto; } /* full row width: a word breaks only if it alone is wider (G-13) */
 :root[data-platform="android"] #accounts td.site { flex: 1 1 100%; }
 :root[data-platform="android"] #accounts td.site:empty, :root[data-platform="android"] #accounts td.type { display: none; }

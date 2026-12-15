@@ -78,6 +78,9 @@
   "moveDown": {
     "message": "Omlaag"
   },
+  "favorite": {
+    "message": "Bovenaan tonen als favoriet"
+  },
   "edit": {
     "message": "Bewerken"
   },
@@ -254,13 +257,13 @@
     "message": "Deze passkey ondersteunt de vereiste extensie (PRF) niet; biometrisch ontgrendelen blijft uit."
   },
   "importTitle": {
-    "message": "Importeren: items uit een bestand toevoegen"
+    "message": "Importeren en herstellen"
   },
   "importPreviewNote": {
-    "message": "Ondersteund: totp.json van de oorspronkelijke extensie, de onversleutelde CTA-export en tekstbestanden met otpauth://-links of Google Authenticator-exports (otpauth-migration://), één per regel. Kies een bestand om een voorbeeld te zien. Er wordt pas iets opgeslagen nadat je bevestigt met je hoofdwachtwoord. Bestaande 2FA-items worden nooit gewijzigd; duplicaten worden overgeslagen; items met dezelfde naam blijven behouden."
+    "message": "Kies een versleutelde CTA-back-up of een onversleuteld bestand; vink daarna de items aan die je wilt toevoegen. Ondersteund: totp.json van de oorspronkelijke extensie, de onversleutelde CTA-export en tekstbestanden met otpauth://-links of Google Authenticator-exports (otpauth-migration://), één per regel. Kies een bestand om een voorbeeld te zien. Er wordt pas iets opgeslagen nadat je bevestigt met je hoofdwachtwoord. Bestaande 2FA-items worden nooit gewijzigd; duplicaten worden overgeslagen; items met dezelfde naam blijven behouden."
   },
   "importApply": {
-    "message": "Importeren"
+    "message": "Selectie toevoegen"
   },
   "importCounts": {
     "message": "$NEW$ nieuw, $DUP$ duplicaten, $CONFLICT$ naamconflicten, $NONAME$ zonder naam, $INVALID$ ongeldig",
@@ -524,6 +527,12 @@
   "exportLegacy": {
     "message": "Onversleutelde totp.json voor de oorspronkelijke extensie"
   },
+  "exportUris": {
+    "message": "Onversleutelde otpauth-linklijst voor andere authenticator-apps"
+  },
+  "exportUrisNote": {
+    "message": "Bedoeld om naar een andere app over te stappen, geen volledige CTA-back-up: favorieten, volgorde en website zijn niet inbegrepen. Maak een back-up van CTA met het versleutelde bestand."
+  },
   "exportEncryptedNote": {
     "message": "Het bestand is beveiligd met een eigen exportwachtwoord. Zonder dat wachtwoord kan het niet worden geopend, dus bewaar het wachtwoord veilig en gescheiden van het bestand."
   },
@@ -569,26 +578,6 @@
   },
   "exportPlainDone": {
     "message": "Onversleuteld bestand gemaakt ($COUNT$ 2FA-items) en aan de browser doorgegeven om op te slaan. Controleer in de downloads van de browser of het is opgeslagen, en verwijder het bestand zodra je het niet meer nodig hebt.",
-    "placeholders": {
-      "count": {
-        "content": "$1"
-      }
-    }
-  },
-  "restoreExportTitle": {
-    "message": "Herstellen: kluis vervangen door een versleutelde back-up"
-  },
-  "restoreExportNote": {
-    "message": "Anders dan bij importeren wordt er niets toegevoegd: je huidige 2FA-items worden volledig vervangen door de back-up. Je voert het exportwachtwoord en je hoofdwachtwoord één keer in; CTA controleert de back-up en laat zien wat er zou veranderen. Je huidige stand blijft bewaard als versleutelde kopie en je hoofdwachtwoord blijft hetzelfde."
-  },
-  "exportFile": {
-    "message": "Back-upbestand"
-  },
-  "restoreExportButton": {
-    "message": "Herstellen"
-  },
-  "restoreExportDone": {
-    "message": "$COUNT$ 2FA-items hersteld.",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -737,7 +726,7 @@
     "message": "De back-up kon niet worden ontsleuteld: het exportwachtwoord is onjuist of het bestand is beschadigd. Er is niets hersteld."
   },
   "sortNote": {
-    "message": "De sortering geldt voor de weergave in de pop-up. De tabel met 2FA-items hier behoudt je handmatige volgorde."
+    "message": "De sortering geldt voor de weergave in de pop-up. De tabel met 2FA-items hier behoudt je handmatige volgorde. Favorieten (★) staan altijd bovenaan."
   },
   "replaceCheck": {
     "message": "Back-up controleren"
@@ -890,14 +879,6 @@
       },
       "both": {
         "content": "$3"
-      }
-    }
-  },
-  "restorePreviewEmpty": {
-    "message": "Je kluis is leeg. De back-up bevat $COUNT$ 2FA-items.",
-    "placeholders": {
-      "count": {
-        "content": "$1"
       }
     }
   },
@@ -1352,5 +1333,50 @@
   },
   "backupRecorded": {
     "message": "Back-up genoteerd"
+  },
+  "importEncryptedNote": {
+    "message": "Versleutelde CTA-back-up. Voer het exportwachtwoord en je hoofdwachtwoord in; CTA controleert het bestand en toont daarna de items om te kiezen."
+  },
+  "importSelectAll": {
+    "message": "Alles selecteren"
+  },
+  "statusConflict": {
+    "message": "Zelfde sleutel met andere instellingen (niet toegevoegd)"
+  },
+  "importConflictCount": {
+    "message": "$COUNT$ conflicten (zelfde sleutel, andere instellingen)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "importNotSelected": {
+    "message": "niet geselecteerd"
+  },
+  "replaceSwitch": {
+    "message": "In plaats daarvan de hele kluis door deze back-up vervangen …"
+  },
+  "replaceWarning": {
+    "message": "Hele kluis vervangen: alle huidige 2FA-items worden vervangen door die uit de back-up. Items die alleen in je kluis staan, staan er daarna niet meer in; ze blijven alleen in de ene bewaarde versleutelde kopie."
+  },
+  "importBackupDone": {
+    "message": "$COUNT$ 2FA-items uit de back-up toegevoegd.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "importBackupDoneSkipped": {
+    "message": "$IMPORTED$ 2FA-items uit de back-up toegevoegd, $SKIPPED$ niet toegevoegd (redenen in de lijst hieronder).",
+    "placeholders": {
+      "imported": {
+        "content": "$1"
+      },
+      "skipped": {
+        "content": "$2"
+      }
+    }
   }
 }
