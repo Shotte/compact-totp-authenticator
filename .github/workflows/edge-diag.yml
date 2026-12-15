@@ -22,6 +22,10 @@ on:
         description: "Self-test: close the popup target right after the K0 submit (expects K0 RECOVERED)"
         type: boolean
         default: false
+      suite_self_test:
+        description: "Self-test of the B3-real-1 recovery: run chromium-suite.mjs instead, closing the popup before B3-real-1 (expects B3-real-1 RECOVERED)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -65,11 +69,18 @@ jobs:
         shell: pwsh
         run: (Get-Item $env:BIN).VersionInfo.ProductVersion
       - name: Chromium session-key checks with popup diagnostics
+        if: ${{ !inputs.suite_self_test }}
         shell: bash
         env:
           QUICK: ${{ inputs.quick && '--quick' || '' }}
           CTA_SIMULATE_POPUP_LOSS: ${{ inputs.simulate_loss && 'K0' || '' }}
         run: node test/chromium/chromium-check.mjs "$BIN" $QUICK
+      - name: Chromium suite with a simulated popup loss before B3-real-1
+        if: ${{ inputs.suite_self_test }}
+        shell: bash
+        env:
+          CTA_SIMULATE_POPUP_LOSS: B3-real-1
+        run: node test/chromium/chromium-suite.mjs "$BIN"
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
