@@ -9,6 +9,8 @@ import { resolve, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { launchFirefox, sleep } from "./bidi.mjs";
 import { createMsg, guardSources } from "./delivery.mjs";
+import { clickProbe, clickDiagnostic, isOutOfBounds } from "./click-diag.mjs";
+import { colorProbe, b7Colors } from "./color-diag.mjs";
 import { startOsInput } from "./os-input.mjs";
 import { readBindings, conflicts, pressNative, LAYOUTS, opensPopupOnly } from "./shortcuts.mjs";
 import { syntheticAccounts, syntheticSecret, exportRoundTripAccounts } from "../helpers/fixtures.mjs";
@@ -128,15 +130,30 @@ async function showTabOf(ctx, selector) { // options tabs (#21): select the tab 
   await evalJson(ctx, `async () => { const p = document.querySelector(${JSON.stringify(selector)})?.closest("[role=tabpanel]");
     if (p?.hidden) document.getElementById(p.getAttribute("aria-labelledby")).click(); }`);
 }
+const probe = (ctx, selector, phase) => evalJson(ctx, `async () => (${clickProbe})(${JSON.stringify(selector)}, ${JSON.stringify(phase)})`)
+  .catch((e) => ({ phase, error: String(e.message).slice(0, 200) }));
 async function clickAt(ctx, selector) { // trusted input → transient user activation
   // Options tabs (#21): like a user, first select the tab that holds the target.
-  await evalJson(ctx, `async () => { const SEL = ${JSON.stringify(selector)}; const el = document.querySelector(SEL); const panel = el?.closest("[role=tabpanel]"); if (panel?.hidden) document.getElementById(panel.getAttribute("aria-labelledby")).click();
-    document.querySelector(SEL)?.scrollIntoView({ block: "center" }); }`);
+  await evalJson(ctx, `async () => { const SEL = ${JSON.stringify(selector)}; const el = document.querySelector(SEL); const panel = el?.closest("[role=tabpanel]"); if (panel?.hidden) document.getElementById(panel.getAttribute("aria-labelledby")).click(); }`);
+  // Diagnostics for a click outside the viewport (run 49422869034): state before and after the
+  // scroll, kept only if the click fails; the failure itself is unchanged (no retry, no delay).
+  const before = await probe(ctx, selector, "before");
+  await evalJson(ctx, `async () => { document.querySelector(${JSON.stringify(selector)})?.scrollIntoView({ block: "center" }); }`);
+  const afterScroll = await probe(ctx, selector, "after-scroll");
   const el = await node(ctx, selector);
-  await call("input.performActions", { context: ctx, actions: [{ type: "pointer", id: "mouse",
-    parameters: { pointerType: "mouse" }, actions: [
-      { type: "pointerMove", x: 0, y: 0, origin: { type: "element", element: el } },
-      { type: "pointerDown", button: 0 }, { type: "pointerUp", button: 0 }] }] });
+  try {
+    await call("input.performActions", { context: ctx, actions: [{ type: "pointer", id: "mouse",
+      parameters: { pointerType: "mouse" }, actions: [
+        { type: "pointerMove", x: 0, y: 0, origin: { type: "element", element: el } },
+        { type: "pointerDown", button: 0 }, { type: "pointerUp", button: 0 }] }] });
+  } catch (e) {
+    if (isOutOfBounds(e)) {
+      const d = clickDiagnostic(selector, e, [before, afterScroll, await probe(ctx, selector, "at-failure")]);
+      (evidence.clickDiagnostics ??= []).push(d);
+      console.log(`DIAG       clickAt ${selector} out of view: ${JSON.stringify(d)}`);
+    }
+    throw e;
+  }
 }
 
 const evidence = { startedAt: new Date().toISOString() };
@@ -338,16 +355,20 @@ try {
           bodyScrollWidth: document.body.scrollWidth, issues,
           lastRowVisible: la.top >= lr.top - 0.5 && la.bottom <= lr.bottom + 0.5,
           footerVisible: f.top >= lr.bottom - 1 && f.bottom <= innerHeight + 0.5,
-          fg: getComputedStyle(name).color, bg: getComputedStyle(document.body).backgroundColor,
+          // #126: both contrast colors with the element state, read the same way (color-diag.mjs).
+          fgProbe: (${colorProbe})("#list .row .name", "color"), bgProbe: (${colorProbe})("body", "background-color"),
           mode: document.documentElement.dataset.theme }; }`);
-      const toHex = (rgb) => "#" + rgb.match(/\d+/g).slice(0, 3).map((v) => Number(v).toString(16).padStart(2, "0")).join("");
-      m.contrast = Math.round(contrast(toHex(m.fg), toHex(m.bg)) * 100) / 100;
+      // #126: an unusable computed color is a FAIL with its raw value and element state, never a
+      // crash and never a substituted color.
+      const colors = b7Colors(m.fgProbe, m.bgProbe);
+      if (colors.failure) { m.colorFailure = colors.failure; console.log(`DIAG       B7 color (#126): ${JSON.stringify(colors.failure)}`); }
+      else Object.assign(m, { fg: colors.fg, bg: colors.bg, contrast: Math.round(contrast(colors.fg, colors.bg) * 100) / 100 });
       m.expectedRowHeight = rowHeightPx(c.fontSize, c.rowHeight);
       const label = `${c.fontSize}px/${c.rowHeight}/${c.customColors ? (c.fg === "#777777" ? "custom-low-contrast" : "custom") : c.theme}`;
       record(`B7-${label}`, `appearance ${label} with 100 accounts`, m.rows === 100 && m.rowHeights.length === 1 &&
         m.rowHeights[0] === m.expectedRowHeight && m.nameFont === `${c.fontSize}px` && m.codeFont === `${c.fontSize}px` &&
         m.bodyWidth >= 270 && m.bodyWidth <= 360 && m.bodyScrollWidth <= m.bodyWidth && m.bodyHeight <= 600 && m.issues.length === 0 &&
-        m.lastRowVisible && m.footerVisible && m.contrast >= 4.5, { settings: c, ...m });
+        m.lastRowVisible && m.footerVisible && !m.colorFailure && m.contrast >= 4.5, { settings: c, ...m });
       if ([["12", "auto"], ["20", "30"]].some(([f, r]) => String(c.fontSize) === f && String(c.rowHeight) === r) ||
         c.fg === "#777777") {
         await evalJson(pop, `async () => { document.getElementById("list").scrollTop = 0; }`);
