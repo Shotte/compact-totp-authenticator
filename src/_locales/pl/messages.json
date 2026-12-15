@@ -257,13 +257,13 @@
     "message": "Ten klucz dostępu nie obsługuje wymaganego rozszerzenia (PRF); odblokowanie biometryczne pozostaje wyłączone."
   },
   "importTitle": {
-    "message": "Import: dodawanie wpisów z pliku"
+    "message": "Import i przywracanie"
   },
   "importPreviewNote": {
-    "message": "Obsługiwane: totp.json oryginalnego rozszerzenia, nieszyfrowany eksport CTA oraz pliki tekstowe z linkami otpauth:// lub eksportami Google Authenticator (otpauth-migration://), jeden w wierszu. Wybierz plik, aby zobaczyć podgląd. Nic nie zostanie zapisane, dopóki nie potwierdzisz hasłem głównym. Istniejące wpisy 2FA nigdy nie są zmieniane; duplikaty są pomijane; wpisy o tej samej nazwie zostają zachowane."
+    "message": "Wybierz zaszyfrowaną kopię zapasową CTA lub niezaszyfrowany plik; następnie zaznacz wpisy do dodania. Obsługiwane: totp.json oryginalnego rozszerzenia, nieszyfrowany eksport CTA oraz pliki tekstowe z linkami otpauth:// lub eksportami Google Authenticator (otpauth-migration://), jeden w wierszu. Wybierz plik, aby zobaczyć podgląd. Nic nie zostanie zapisane, dopóki nie potwierdzisz hasłem głównym. Istniejące wpisy 2FA nigdy nie są zmieniane; duplikaty są pomijane; wpisy o tej samej nazwie zostają zachowane."
   },
   "importApply": {
-    "message": "Importuj"
+    "message": "Dodaj zaznaczone"
   },
   "importCounts": {
     "message": "Nowe: $NEW$, duplikaty: $DUP$, konflikty nazw: $CONFLICT$, bez nazwy: $NONAME$, nieprawidłowe: $INVALID$",
@@ -584,26 +584,6 @@
       }
     }
   },
-  "restoreExportTitle": {
-    "message": "Przywracanie: zastąp sejf zaszyfrowaną kopią zapasową"
-  },
-  "restoreExportNote": {
-    "message": "W przeciwieństwie do importu nic nie zostaje dodane: Twoje bieżące wpisy 2FA zostaną całkowicie zastąpione kopią zapasową. Hasło eksportu i hasło główne wpisujesz jeden raz; CTA sprawdza kopię zapasową i pokazuje, co by się zmieniło. Twój bieżący stan zostaje zachowany jako zaszyfrowana kopia, a hasło główne pozostaje bez zmian."
-  },
-  "exportFile": {
-    "message": "Plik kopii"
-  },
-  "restoreExportButton": {
-    "message": "Przywróć"
-  },
-  "restoreExportDone": {
-    "message": "Przywrócono wpisy 2FA (liczba: $COUNT$).",
-    "placeholders": {
-      "count": {
-        "content": "$1"
-      }
-    }
-  },
   "reason_export_password_same": {
     "message": "hasło eksportu musi różnić się od hasła głównego (lub wybierz opcję hasła głównego)"
   },
@@ -899,14 +879,6 @@
       },
       "both": {
         "content": "$3"
-      }
-    }
-  },
-  "restorePreviewEmpty": {
-    "message": "Twój sejf jest pusty. Kopia zapasowa zawiera wpisy 2FA (liczba: $COUNT$).",
-    "placeholders": {
-      "count": {
-        "content": "$1"
       }
     }
   },
@@ -1361,5 +1333,50 @@
   },
   "backupRecorded": {
     "message": "Odnotowano kopię zapasową"
+  },
+  "importEncryptedNote": {
+    "message": "Zaszyfrowana kopia zapasowa CTA. Wpisz jej hasło eksportu i swoje hasło główne; CTA sprawdzi plik, a potem pokaże jego wpisy do wyboru."
+  },
+  "importSelectAll": {
+    "message": "Zaznacz wszystko"
+  },
+  "statusConflict": {
+    "message": "Ten sam klucz z innymi ustawieniami (nie zostanie dodany)"
+  },
+  "importConflictCount": {
+    "message": "Konflikty: $COUNT$ (ten sam klucz, inne ustawienia)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "importNotSelected": {
+    "message": "nie zaznaczono"
+  },
+  "replaceSwitch": {
+    "message": "Zamiast tego zastąp cały sejf tą kopią zapasową …"
+  },
+  "replaceWarning": {
+    "message": "Zastąpienie całego sejfu: wszystkie obecne wpisy 2FA zostaną zastąpione wpisami z kopii zapasowej. Wpisów, które są tylko w twoim sejfie, nie będzie już w nim; pozostaną tylko w jednej zachowanej zaszyfrowanej kopii."
+  },
+  "importBackupDone": {
+    "message": "Dodano wpisy 2FA z kopii zapasowej: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "importBackupDoneSkipped": {
+    "message": "Dodano wpisy 2FA z kopii zapasowej: $IMPORTED$, nie dodano: $SKIPPED$ (powody na liście poniżej).",
+    "placeholders": {
+      "imported": {
+        "content": "$1"
+      },
+      "skipped": {
+        "content": "$2"
+      }
+    }
   }
 }

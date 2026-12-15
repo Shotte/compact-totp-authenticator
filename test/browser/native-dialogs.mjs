@@ -167,16 +167,20 @@ try {
   let revN4 = 1;
   for (const account of localN4) revN4 = (await msg(opt, "addAccount", { revision: revN4, account })).result.revision;
   await open();
-  await evalJson(opt, `async () => document.querySelector("#restoreExportForm input[type=file]").scrollIntoView({ block: "center" })`);
-  await clickAt(opt, "#restoreExportForm input[type=file]");
+  await evalJson(opt, `async () => document.getElementById("importFile").scrollIntoView({ block: "center" })`);
+  await clickAt(opt, "#importFile"); // BR3: the one file field
   const pick = uia("open", join(SAVE, savedName));
   await sleep(800);
-  const picked = await evalJson(opt, `async () => document.querySelector("#restoreExportForm input[type=file]").files[0]?.name ?? null`);
+  const picked = await evalJson(opt, `async () => document.getElementById("importFile").files[0]?.name ?? null`);
+  for (let i = 0; i < 50 && await evalJson(opt, `async () => document.getElementById("restoreExportForm").hidden`); i++) await sleep(100);
   await evalJson(opt, `async () => { const f = document.getElementById("restoreExportForm").elements;
     f.password.value = ${JSON.stringify(EXP)}; f.masterPassword.value = ${JSON.stringify(PW2)};
     document.querySelector("#restoreExportForm button").scrollIntoView({ block: "center" }); }`);
   await clickAt(opt, "#restoreExportForm button"); // check: file, export password, master password
   await sleep(2500);
+  await evalJson(opt, `async () => document.getElementById("replaceSwitch").scrollIntoView({ block: "center" })`);
+  await clickAt(opt, "#replaceSwitch"); // BR3: the secondary path to the full replacement
+  await sleep(300);
   const preview4 = await evalJson(opt, `async () => ({ shown: !document.getElementById("replacePreview").hidden,
     summary: document.getElementById("replaceSummary").textContent,
     lose: [...document.querySelectorAll("#replaceLoseList li")].map((li) => li.textContent),

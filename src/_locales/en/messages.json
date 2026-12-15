@@ -257,13 +257,13 @@
     "message": "This passkey does not support the required extension (PRF); biometric unlock stays off."
   },
   "importTitle": {
-    "message": "Import: add entries from a file"
+    "message": "Import and restore"
   },
   "importPreviewNote": {
-    "message": "Supported: totp.json of the original extension, the CTA unencrypted export, and text files with otpauth:// links or Google Authenticator exports (otpauth-migration://), one per line. Choose a file to see a preview. Nothing is saved until you confirm with your master password. Existing 2FA entries are never changed; duplicates are skipped; entries with the same name are kept."
+    "message": "Choose an encrypted CTA backup or an unencrypted file; you then tick the entries to add. Supported: totp.json of the original extension, the CTA unencrypted export, and text files with otpauth:// links or Google Authenticator exports (otpauth-migration://), one per line. Choose a file to see a preview. Nothing is saved until you confirm with your master password. Existing 2FA entries are never changed; duplicates are skipped; entries with the same name are kept."
   },
   "importApply": {
-    "message": "Import"
+    "message": "Add selected"
   },
   "importCounts": {
     "message": "$NEW$ new, $DUP$ duplicates, $CONFLICT$ name conflicts, $NONAME$ without a name, $INVALID$ invalid",
@@ -584,26 +584,6 @@
       }
     }
   },
-  "restoreExportTitle": {
-    "message": "Restore: replace the vault with an encrypted backup"
-  },
-  "restoreExportNote": {
-    "message": "Unlike the import, this adds nothing: your current 2FA entries are completely replaced by the backup. You enter the export password and your master password once; CTA checks the backup and shows what would change. Your current state is kept as an encrypted copy, and your master password stays the same."
-  },
-  "exportFile": {
-    "message": "Backup file"
-  },
-  "restoreExportButton": {
-    "message": "Restore"
-  },
-  "restoreExportDone": {
-    "message": "$COUNT$ 2FA entries restored.",
-    "placeholders": {
-      "count": {
-        "content": "$1"
-      }
-    }
-  },
   "reason_export_password_same": {
     "message": "the export password must differ from the master password (or choose the master-password option)"
   },
@@ -899,14 +879,6 @@
       },
       "both": {
         "content": "$3"
-      }
-    }
-  },
-  "restorePreviewEmpty": {
-    "message": "Your vault is empty. The backup holds $COUNT$ 2FA entries.",
-    "placeholders": {
-      "count": {
-        "content": "$1"
       }
     }
   },
@@ -1361,5 +1333,50 @@
   },
   "backupRecorded": {
     "message": "Backup recorded"
+  },
+  "importEncryptedNote": {
+    "message": "Encrypted CTA backup. Enter its export password and your master password; CTA checks the file and then shows its entries for selection."
+  },
+  "importSelectAll": {
+    "message": "Select all"
+  },
+  "statusConflict": {
+    "message": "Same key with different settings (not added)"
+  },
+  "importConflictCount": {
+    "message": "$COUNT$ conflicts (same key, different settings)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "importNotSelected": {
+    "message": "not selected"
+  },
+  "replaceSwitch": {
+    "message": "Replace the whole vault with this backup instead …"
+  },
+  "replaceWarning": {
+    "message": "Replacing the whole vault: all current 2FA entries are replaced by those of the backup. Entries that exist only in your vault are then no longer in it; they remain only in the one kept encrypted copy."
+  },
+  "importBackupDone": {
+    "message": "$COUNT$ 2FA entries added from the backup.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "importBackupDoneSkipped": {
+    "message": "$IMPORTED$ 2FA entries added from the backup, $SKIPPED$ not added (reasons in the list below).",
+    "placeholders": {
+      "imported": {
+        "content": "$1"
+      },
+      "skipped": {
+        "content": "$2"
+      }
+    }
   }
 }

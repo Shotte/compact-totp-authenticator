@@ -128,26 +128,31 @@ without one.
 ## 4. Migration and restore
 
 - **From the original extension:** export `totp.json` there, then in CTA open Settings →
-  General → Import and choose the file. The preview shows each entry:
+  General → Import and restore and choose the file. The preview shows each entry:
   - new, or name exists (both imported);
   - duplicate (skipped);
   - invalid (skipped, with a reason);
   - no name: an editable generated name such as "Unnamed 1".
 
-  Enter your master password and click Import. Existing accounts are never changed.
+  Untick entries you do not want, enter your master password and click "Add selected".
+  Existing accounts are never changed.
   Afterwards, delete `totp.json`: it contains your keys in plain text. Details:
   [MIGRATION.md](MIGRATION.md).
 - **CTA unencrypted export:** same import, with every parameter kept.
-- **Restore an encrypted export** (new computer, new profile): set up CTA with a master
-  password, then Settings → General → "Restore: replace the vault with an encrypted backup".
-  Unlike the import, this replaces all current entries. Choose the file, enter its export
-  password and your master password once, and click "Check backup" (nothing changes yet).
-  The preview shows what would change. "Replace vault now" asks once for confirmation; an
-  empty vault is restored directly. The check stays valid for at most 3 minutes and ends
-  with any lock. The previous vault state is kept as an encrypted copy that you can restore
-  or discard in the same section: enter your master password once and click "Restore
-  previous vault" (swaps the two states, nothing is lost) or "Delete previous vault state"
-  (irreversible). One dialog asks for confirmation; Cancel is preselected.
+- **Restore or add from an encrypted export** (new computer, new profile, or a few entries
+  back): set up CTA with a master password, then Settings → General → "Import and restore" and
+  choose the file. For an encrypted backup CTA asks for its export password and your master
+  password once; "Check backup" changes nothing yet. The preview lists every entry with a
+  checkbox: "Add selected" appends the ticked entries and never changes existing ones.
+  Entries that are already present, or have the same key with other settings, cannot be
+  ticked. For an empty vault, adding everything is the restore. The check stays valid for at
+  most 3 minutes and ends with any lock.
+- **Replace the whole vault** instead: below the preview, "Replace the whole vault with this
+  backup instead …" shows what would be lost and asks once for confirmation. The previous
+  vault state is kept as an encrypted copy that you can restore or discard in the same tab:
+  enter your master password once and click "Restore previous vault" (swaps the two states,
+  nothing is lost) or "Delete previous vault state" (irreversible). One dialog asks for
+  confirmation; Cancel is preselected.
 
 ## 5. Updates and recovery
 

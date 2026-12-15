@@ -41,6 +41,8 @@ button { cursor: pointer; background: var(--hover); }
 button:hover:not(:disabled) { background: var(--active); }
 button:disabled { opacity: .55; cursor: not-allowed; }
 button.primary { border-color: var(--fg); }
+/* BR3: the secondary "replace the whole vault" path looks like a link, not like an equal button. */
+button.link, button.link:hover:not(:disabled) { border: 0; background: none; padding: 0; color: inherit; text-decoration: underline; font-size: .9em; }
 :focus-visible { outline: 2px solid var(--fg); outline-offset: 1px; }
 
 table { width: 100%; border-collapse: collapse; }

@@ -60,11 +60,20 @@ const PLACEHOLDER = "-"; // validates the other fields of a row whose name is st
 
 // existing: decrypted vault accounts (background only). Returns the preview rows (no
 // secrets) and, separately, the candidates to append (with secrets; background only).
-// status: new | name-conflict | needs-name (importable) | duplicate | invalid (skipped).
+// status: new | name-conflict | needs-name (importable) | duplicate | conflict | invalid (skipped).
 // warnings: ["short-secret"]. Validation is the same as manual entry (addAccount).
 export function planImport(text, existing) {
   const { format, entries } = parseLegacy(text);
+  return { format, ...planEntries(entries, existing) };
+}
+
+// BR1 (#17, D-I1): the same plan for entries from any source, also the decrypted accounts of an
+// encrypted cta-export (background only). The same secret with the same parameters is a
+// duplicate; with other parameters it is a conflict. Both are skipped, never merged. A
+// favorite flag (only a cta-export carries one) stays on the candidate.
+export function planEntries(entries, existing) {
   const secrets = new Set(existing.map((a) => a.secret));
+  const paramsOf = new Map(existing.map((a) => [a.secret, `${a.algorithm}|${a.digits}|${a.period}`]));
   const names = new Map(existing.map((a) => [a.name.trim().toLowerCase(), a.secret]));
   const candidates = [];
   const rows = entries.map((e, index) => {
@@ -85,8 +94,12 @@ export function planImport(text, existing) {
       if (err instanceof InputError) return { ...row, status: "invalid", reason: err.reason };
       throw err;
     }
-    if (secrets.has(account.secret)) return { ...row, status: "duplicate" };
+    if (secrets.has(account.secret)) {
+      const same = paramsOf.get(account.secret) === `${account.algorithm}|${account.digits}|${account.period}`;
+      return { ...row, status: same ? "duplicate" : "conflict" };
+    }
     secrets.add(account.secret);
+    paramsOf.set(account.secret, `${account.algorithm}|${account.digits}|${account.period}`);
     let status = "needs-name"; // an empty name is never dropped silently; the user names it
     if (name) {
       const key = name.toLowerCase();
@@ -94,12 +107,12 @@ export function planImport(text, existing) {
       names.set(key, account.secret);
     }
     const { id, ...fields } = account;
-    candidates.push({ index, needsName: !name, ...fields, name });
+    candidates.push({ index, needsName: !name, ...fields, name, ...(e.favorite === true ? { favorite: true } : {}) });
     return { ...row, algorithm: account.algorithm, digits: account.digits, period: account.period, status };
   });
   const counts = {};
   for (const r of rows) counts[r.status] = (counts[r.status] ?? 0) + 1;
-  return { format, rows, counts, candidates };
+  return { rows, counts, candidates };
 }
 
 // The preview as pages see it: no candidates, no secrets.

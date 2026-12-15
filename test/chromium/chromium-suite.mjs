@@ -470,10 +470,15 @@ try {
     await optionsPage();
     await waitFor(opt, "document.body.dataset.state === 'unlocked'");
     await opt.ev(`document.getElementById("tab-general").click(), true`);
-    await setFile(opt, "#restoreExportForm input[name=file]", exportFile);
+    // BR3: the one file field; a backup shows the check form, then "add selected" is the default
+    // and the replacement is the secondary link.
+    await setFile(opt, "#importFile", exportFile);
+    await waitFor(opt, `!document.getElementById("restoreExportForm").hidden`, 10000);
     await fill(opt, "restoreExportForm", { password: EXP, masterPassword: PW });
     await submit(opt, "restoreExportForm");
-    const preview = await waitFor(opt, `!document.getElementById("replacePreview").hidden`, 20000);
+    const selection = await waitFor(opt, `!document.getElementById("replaceSwitchBox").hidden && !document.getElementById("preview").hidden`, 20000);
+    await click(opt, "#replaceSwitch");
+    const preview = selection && await waitFor(opt, `!document.getElementById("replacePreview").hidden`, 4000);
     const summary = await opt.ev(`document.getElementById("replaceSummary").textContent`);
     await click(opt, "#replaceButton");
     const dialog = await waitFor(opt, `document.getElementById("replaceDialog").open`, 4000);

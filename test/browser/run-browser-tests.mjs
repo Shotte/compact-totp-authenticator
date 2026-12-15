@@ -1661,9 +1661,12 @@ try {
     const uniName = "Sicherung – Ünïcödé ✓ 日本.json";
     // #25 V2: one check (file, export password, master password) → preview → "Replace vault
     // now" → one confirmation dialog for a populated vault → result.
+    // BR3: the one file field (#importFile) belongs to the check form; choosing a backup shows the form.
     const setBackup = (name, password, masterPassword, block = "center") => evalJson(opt, `async () => { const dt = new DataTransfer();
         dt.items.add(new File([${JSON.stringify(exportText)}], ${JSON.stringify(name)}, { type: "application/json" }));
-        const f = document.getElementById("restoreExportForm").elements; f.file.files = dt.files;
+        const form = document.getElementById("restoreExportForm"), f = form.elements; f.file.files = dt.files;
+        f.file.dispatchEvent(new Event("change", { bubbles: true }));
+        for (let i = 0; i < 100 && form.hidden; i++) await new Promise((r) => setTimeout(r, 20));
         f.password.value = ${JSON.stringify(password)}; f.masterPassword.value = ${JSON.stringify(masterPassword)};
         document.querySelector("#restoreExportForm button").scrollIntoView({ block: ${JSON.stringify(block)} }); }`);
     const checkBackup = async (name, password, masterPassword = PW2, block = "center") => {
@@ -1682,9 +1685,22 @@ try {
       await clickAt(opt, "#previousDialogConfirm");
       return settle();
     };
+    // BR3: after the check a populated vault offers the replacement through the secondary link.
+    const toReplace = async () => {
+      if (await evalJson(opt, `async () => document.getElementById("replaceSwitchBox").hidden`)) return false;
+      await evalJson(opt, `async () => document.getElementById("replaceSwitch").scrollIntoView({ block: "center" })`);
+      await clickAt(opt, "#replaceSwitch");
+      return true;
+    };
+    // A full restore: an empty vault adds every entry of the backup (BR1), a populated one replaces.
     const restoreVia = async (name, password, masterPassword = PW2) => {
       const step1 = await checkBackup(name, password, masterPassword);
-      if (await evalJson(opt, `async () => document.getElementById("replacePreview").hidden`)) return step1;
+      if (!await toReplace()) {
+        if (await evalJson(opt, `async () => document.getElementById("importApply").hidden`)) return step1;
+        await evalJson(opt, `async () => document.getElementById("importApply").scrollIntoView({ block: "center" })`);
+        await clickAt(opt, "#importApply");
+        return settle();
+      }
       await evalJson(opt, `async () => document.getElementById("replaceButton").scrollIntoView({ block: "center" })`);
       await clickAt(opt, "#replaceButton");
       if (await evalJson(opt, `async () => document.getElementById("replaceDialog").open`)) await clickAt(opt, "#replaceDialogConfirm");
@@ -1752,6 +1768,7 @@ try {
       await open(opt, "options/options.html");
       await waitFor(opt, "document.body.dataset.state === 'unlocked'");
       const check = await checkBackup(uniName, EXP);
+      await toReplace();
       await waitFor(opt, `(() => { const r = document.getElementById("replacePreviewTitle").getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; })()`, 3000);
       // F3-3 V2: the preview is the answer: in view, focused, no other message, no password kept
       const shown = await evalJson(opt, `async () => { const h = document.getElementById("replacePreviewTitle"), r = h.getBoundingClientRect(), f = document.getElementById("restoreExportForm").elements;
@@ -1768,7 +1785,7 @@ try {
           button: document.getElementById("replaceButton").textContent, checkboxes: document.querySelectorAll("#replacePreview input").length }; }`);
       { // evidence screenshot: the preview (synthetic names only)
         await showTabOf(opt, "#restoreStatus");
-        const box = await evalJson(opt, `async () => { const s = document.getElementById("restoreSection"); s.scrollIntoView();
+        const box = await evalJson(opt, `async () => { const s = document.getElementById("importTitle").closest("section"); s.scrollIntoView();
           const r = s.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; }`);
         const shot = await call("browsingContext.captureScreenshot", { context: opt, clip: { type: "box", x: box.x, y: box.y, width: box.w, height: box.h } });
         writeFileSync(join(OUT, "replace-preview-de.png"), Buffer.from(shot.data, "base64"));
@@ -1815,7 +1832,7 @@ try {
         shown.verified.kind === "ok" && shown.verified.inView && shown.verified.above && shown.alerts === 0 && shown.passwordsEmpty && shown.file === 1 &&
         dialog.open && dialog.modal && dialog.role === "alertdialog" && dialog.focus === "replaceDialogCancel" && dialog.labelled.length > 0 && /2/.test(dialog.described) &&
         escaped.focus === "replaceButton" && escaped.previewShown &&
-        done.focus === "restoreTitle" && done.inView && same(done.filled, ["restoreStatus"]) && done.previewHidden &&
+        done.focus === "importTitle" && done.inView && same(done.filled, ["restoreStatus"]) && done.previewHidden &&
         done.text.includes(String(expected.length)) && done.text.includes("2") && done.passwordHint.shown && done.passwordHint.className === "notice" &&
         back.area === "previousStatus", { shown, dialog, escaped, done, back });
 
@@ -1846,13 +1863,13 @@ try {
           await checkBackup(uniName, EXP); return pendingState(); };
         await vaultWith(local3, PW2);
         out.cancel = { before: await uiCheck() };
-        await evalJson(opt, `async () => document.getElementById("replaceCancel").scrollIntoView({ block: "center" })`);
-        await clickAt(opt, "#replaceCancel");
+        await evalJson(opt, `async () => document.getElementById("importCancel").scrollIntoView({ block: "center" })`);
+        await clickAt(opt, "#importCancel");
         await sleep(300);
         out.cancel.after = await pendingState();
         out.file = { before: await uiCheck() };
         await evalJson(opt, `async () => { const dt = new DataTransfer(); dt.items.add(new File(["{}"], "andere.json", { type: "application/json" }));
-          const i = document.querySelector("#restoreExportForm input[type=file]"); i.files = dt.files; i.dispatchEvent(new Event("input", { bubbles: true })); }`);
+          const i = document.getElementById("importFile"); i.files = dt.files; i.dispatchEvent(new Event("change", { bubbles: true })); }`);
         await sleep(300);
         out.file.after = await pendingState();
         out.file.previewHidden = await evalJson(opt, `async () => document.getElementById("replacePreview").hidden`);
@@ -1872,6 +1889,7 @@ try {
         out.concurrent = { before: await uiCheck() };
         const rev2 = (await msg(opt, "listAccounts")).result.revision;
         await msg(opt, "addAccount", { revision: rev2, account: { name: "Anderer Tab", secret: syntheticSecret(931) } });
+        await toReplace();
         await evalJson(opt, `async () => document.getElementById("replaceButton").scrollIntoView({ block: "center" })`);
         await clickAt(opt, "#replaceButton");
         if (await evalJson(opt, `async () => document.getElementById("replaceDialog").open`)) await clickAt(opt, "#replaceDialogConfirm");
@@ -1958,7 +1976,7 @@ try {
         const ux = {};
         await checkBackup(uniName, EXP);
         const stat = () => evalJson(opt, `async () => ({ text: document.getElementById("restoreStatus").textContent, kind: document.getElementById("restoreStatus").dataset.kind ?? null,
-          previewHidden: document.getElementById("replacePreview").hidden })`);
+          previewHidden: document.getElementById("preview").hidden })`); // BR1: after the check the selection is the preview
         ux.checked = await stat();
         await evalJson(opt, `async () => { const f = document.getElementById("restoreExportForm").elements.password; f.value = "x"; f.dispatchEvent(new Event("input", { bubbles: true })); }`);
         ux.edited = await stat();
@@ -1989,13 +2007,15 @@ try {
               return { color: h(getComputedStyle(a).color), bg: h(getComputedStyle(document.body).backgroundColor) }; }`);
             ux.contrast[name] = { ...m, ratio: tc(m) };
             await checkBackup(uniName, EXP); // UX-1 in this theme: the message and the preview heading
-            const vm = await evalJson(opt, `async () => { const st = document.getElementById("restoreStatus"), h = ${hex}, r = st.getBoundingClientRect(), t = document.getElementById("replacePreviewTitle").getBoundingClientRect();
-              return { color: h(getComputedStyle(st).color), bg: h(getComputedStyle(document.body).backgroundColor), box: { x: r.x - 8, y: r.y - 8, w: Math.max(r.width, 300) + 16, h: t.bottom - r.top + 16 } }; }`);
+            const vm = await evalJson(opt, `async () => { const st = document.getElementById("restoreStatus"), h = ${hex}, r = st.getBoundingClientRect(), t = document.getElementById("preview").getBoundingClientRect(); // BR1: the selection follows the message
+              return { color: h(getComputedStyle(st).color), bg: h(getComputedStyle(document.body).backgroundColor), box: { x: r.x - 8, y: r.y - 8, w: Math.max(r.width, 300) + 16, h: Math.max(t.bottom, r.bottom) - r.top + 16 },
+                previewShown: !document.getElementById("preview").hidden, text: st.textContent }; }`);
             ux.contrast[name].verified = tc(vm);
+            ux.contrast[name].afterCheck = { previewShown: vm.previewShown, text: vm.text };
             const vs = await call("browsingContext.captureScreenshot", { context: opt, clip: { type: "box", x: Math.max(0, vm.box.x), y: Math.max(0, vm.box.y), width: vm.box.w, height: vm.box.h } });
             writeFileSync(join(OUT, `ux-verified-${name}.png`), Buffer.from(vs.data, "base64"));
             await msg(opt, "replaceCancel");
-            const box = await evalJson(opt, `async () => { const r = document.getElementById("previousBox").getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; }`);
+            const box = await evalJson(opt, `async () => { const b = document.getElementById("previousBox"); b.scrollIntoView({ block: "center" }); const r = b.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; }`);
             const shot = await call("browsingContext.captureScreenshot", { context: opt, clip: { type: "box", x: box.x, y: box.y, width: box.w, height: box.h } });
             writeFileSync(join(OUT, `ux-previous-age-${name}.png`), Buffer.from(shot.data, "base64"));
           }

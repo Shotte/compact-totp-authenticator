@@ -33,10 +33,15 @@ test("preview classifies every fixture entry and leaks no secret", () => {
 });
 
 test("duplicates are detected against existing accounts", () => {
-  const existing = [{ name: "Other", secret: syntheticSecret(102) }, { name: "Padded Key", secret: syntheticSecret(999) }];
+  const P = { algorithm: "SHA-1", digits: 6, period: 30 }; // vault accounts always carry them
+  const existing = [{ name: "Other", secret: syntheticSecret(102), ...P }, { name: "Padded Key", secret: syntheticSecret(999), ...P }];
   const p = previewImport(LEGACY, existing);
   assert.equal(p.rows[1].status, "duplicate", "normalized lowercase/spaced key matches existing");
   assert.equal(p.rows[2].status, "name-conflict");
+  // BR1 (D-I1 a): the same secret with other parameters is a conflict, never a merge.
+  const c = previewImport(LEGACY, [{ name: "Other", secret: syntheticSecret(102), algorithm: "SHA-256", digits: 6, period: 30 }]);
+  assert.equal(c.rows[1].status, "conflict");
+  assert.equal(c.counts.conflict, 1);
 });
 
 test("pre-1.0.4 flat format", () => {
