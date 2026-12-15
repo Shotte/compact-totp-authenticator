@@ -14,7 +14,7 @@ import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual as same } from "node:util";
 import { launchChromium, sleep } from "./cdp.mjs";
-import { environment, gate, diagnostics, pageState, dirListing, within, popupCheckVerdict, lockRaceProblems } from "./report.mjs";
+import { environment, gate, diagnostics, pageState, dirListing, within, popupCheckVerdict, lockRaceProblems, withPopupRecovery, recoveryVerdict } from "./report.mjs";
 import { downloadsSince, checkExport, checkNoExport } from "./downloads.mjs";
 import { syntheticAccounts, syntheticSecret, exportRoundTripAccounts } from "../helpers/fixtures.mjs";
 import { parseExport, openExport } from "../../src/lib/export.js";
@@ -39,13 +39,17 @@ let reopensSeen = 0;
 // Diagnostics only: read the current popup session directly, never through the reopening wrapper.
 const popupState = () => (pop ? pageState({ ev: (e) => br.evaluate(pop.sessionId, e) }) : { error: "no popup" });
 const reopensDuringCheck = () => { const n = (results.popupReopens?.length ?? 0) - reopensSeen; reopensSeen += n; return n; };
-const record = (id, name, pass, details = {}) => { const verdict = pass ? "PASS" : "FAIL"; const reopened = reopensDuringCheck(); if (reopened) details = { ...details, popupReopenedDuringCheck: reopened }; results.checks.push({ id, name, verdict, details }); console.log(`${verdict.padEnd(10)} ${id} ${name}`); if (!pass) console.log("           ", JSON.stringify(details).slice(0, 400)); };
+// pass: true/false, or a verdict string (RECOVERED, #115).
+const record = (id, name, pass, details = {}) => { const verdict = typeof pass === "string" ? pass : pass ? "PASS" : "FAIL"; const reopened = reopensDuringCheck(); if (reopened) details = { ...details, popupReopenedDuringCheck: reopened }; results.checks.push({ id, name, verdict, details }); console.log(`${verdict.padEnd(10)} ${id} ${name}`); if (!pass) console.log("           ", JSON.stringify(details).slice(0, 400)); };
 const notTested = (id, name, why) => { const reopened = reopensDuringCheck(); results.checks.push({ id, name, verdict: "NOT_TESTED", details: { why, ...(reopened ? { popupReopenedDuringCheck: reopened } : {}) } }); console.log(`NOT_TESTED ${id} ${name} (${why})`); };
 const platformDiff = (id, name, why) => { results.checks.push({ id, name, verdict: "PLATFORM_DIFFERENCE", details: { why } }); console.log(`PLATFORM   ${id} ${name} (${why})`); };
 
 if (spawnSync(process.execPath, [join(root, "scripts/build-targets.mjs"), "chromium"]).status !== 0) throw new Error("build failed");
 
 let br, opt, pop = null;
+// #115 self-test only: CTA_SIMULATE_POPUP_LOSS=B3-real-1 closes the popup target once right before
+// the B3-real-1 measurement (expects B3-real-1 RECOVERED). Never set in ci.yml.
+const SIMULATE_LOSS = process.env.CTA_SIMULATE_POPUP_LOSS || null;
 const msg = (cmd, args = {}) => opt.ev(`browser.runtime.sendMessage(${JSON.stringify({ cmd, ...args })})`);
 const okr = (r, what) => { if (!r.ok) throw new Error(`${what}: ${JSON.stringify(r)}`); return r.result; };
 async function waitFor(page, cond, timeout = 8000) {
@@ -219,12 +223,33 @@ try {
   await seed(syntheticAccounts(25));
   await openPopup();
   {
-    const ok = await waitFor(pop, `document.body.dataset.rendered === "25"`, 8000);
-    const m = await pop.ev(`(() => { const rows = [...document.querySelectorAll("#list li")]; const h = rows.map((r) => Math.round(r.getBoundingClientRect().height));
-      return { rows: rows.length, heights: [...new Set(h)], width: document.documentElement.getBoundingClientRect().width, height: document.documentElement.getBoundingClientRect().height, inner: [innerWidth, innerHeight] }; })()`);
+    // #115: reads go to the current popup session directly (no silent reopen by the pop.ev wrapper).
+    // A documented popup-target loss is recovered once (withPopupRecovery) and the check is then
+    // RECOVERED, never PASS; a second loss, a popup that never gets ready or a wrong layout is FAIL.
+    const direct = { ev: (e) => pop.ev(e, false) };
+    const lostId = pop.targetId;
+    const READY = `document.body.dataset.rendered === "25" && document.querySelectorAll("#list li").length === 25`;
+    const { value, recovery } = await withPopupRecovery({
+      read: async () => {
+        const ready = await waitFor(direct, READY, 8000);
+        if (SIMULATE_LOSS === "B3-real-1" && !results.simulatedPopupLoss) { results.simulatedPopupLoss = "B3-real-1"; await br.cdp("Target.closeTarget", { targetId: pop.targetId }).catch(() => {}); await sleep(300); }
+        const m = await direct.ev(`(() => { const rows = [...document.querySelectorAll("#list li")]; const h = rows.map((r) => Math.round(r.getBoundingClientRect().height));
+          return { rows: rows.length, heights: [...new Set(h)], width: document.documentElement.getBoundingClientRect().width, height: document.documentElement.getBoundingClientRect().height, inner: [innerWidth, innerHeight] }; })()`);
+        return { ready, ...m };
+      },
+      targetGone: async () => !(await br.targets().catch(() => [])).some((t) => t.targetId === lostId),
+      reopen: async () => { pop = null; await openPopup(); },
+      // Ready = all 25 accounts rendered in a popup with a real viewport. Run 49389205985 measured a
+      // reopened popup before the browser had given it a window: a 25 × 25 viewport and no rows.
+      ready: async () => { const t0 = Date.now(); const ok = await waitFor(direct, `${READY} && innerWidth > 100 && innerHeight > 100`, 8000); return { ok, ms: Date.now() - t0 }; },
+    });
+    const m = value ?? {};
+    const pass = !!value && m.ready && m.rows === 25 && m.heights.length === 1 && m.heights[0] === 25 && m.inner[0] <= 800 && m.inner[1] <= 600;
     record("B3-real-1", "real toolbar popup: 25 accounts, 25 px rows, within the Chromium popup limit of 800 × 600",
-      ok && m.rows === 25 && m.heights.length === 1 && m.heights[0] === 25 && m.inner[0] <= 800 && m.inner[1] <= 600, m);
-    await pop.ev(`document.querySelector("#list li:last-child").scrollIntoView(), true`);
+      recoveryVerdict(pass, recovery), recovery ? { ...m, popupLoss: recovery } : m);
+    if (recovery) (results.popupLosses ??= []).push({ check: "B3-real-1", ok: recovery.ok });
+    if (!pop) await openPopup(); // after a failed recovery B3-real-3 still measures a fresh popup
+    await pop.ev(`document.querySelector("#list li:last-child")?.scrollIntoView(), true`);
     const s = await pop.ev(`(() => { const last = document.querySelector("#list li:last-child").getBoundingClientRect(), foot = document.querySelector("footer").getBoundingClientRect();
       return { lastVisible: last.bottom <= foot.top + 1 && last.top >= 0, footerVisible: foot.bottom <= innerHeight + 1 && foot.height > 0 }; })()`);
     record("B3-real-3", "real popup: list scrolls to the last account; footer stays visible", s.lastVisible && s.footerVisible, s);
@@ -906,6 +931,6 @@ try {
   await br?.close();
   rmSync(DL, { recursive: true, force: true });
   const count = (v) => results.checks.filter((c) => c.verdict === v).length;
-  console.log(`\n${count("PASS")} PASS, ${count("FAIL") + count("ERROR")} FAIL/ERROR, ${count("NOT_TESTED")} NOT_TESTED, ${count("PLATFORM_DIFFERENCE")} PLATFORM_DIFFERENCE; gate ${results.gate.pass ? "PASS" : "FAIL"} (critical not tested: ${results.gate.criticalNotTested.join(", ") || "none"}, missing: ${results.gate.criticalMissing.join(", ") || "none"}); environment: ${results.environment.label}`);
+  console.log(`\n${count("PASS")} PASS, ${count("RECOVERED")} RECOVERED (popup target lost, reopened), ${count("FAIL") + count("ERROR")} FAIL/ERROR, ${count("NOT_TESTED")} NOT_TESTED, ${count("PLATFORM_DIFFERENCE")} PLATFORM_DIFFERENCE; gate ${results.gate.pass ? "PASS" : "FAIL"} (critical not tested: ${results.gate.criticalNotTested.join(", ") || "none"}, missing: ${results.gate.criticalMissing.join(", ") || "none"}); environment: ${results.environment.label}`);
   process.exitCode = results.gate.pass ? 0 : 1;
 }

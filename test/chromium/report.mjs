@@ -132,3 +132,30 @@ export function lockRaceProblems(races, expectedStages) {
   }
   return problems;
 }
+
+// #115: documented loss of the popup target. Only these DevTools messages count, and only when the
+// lost target is also gone from the browser's target list (checked by the caller's targetGone).
+export const POPUP_LOSS = /Session with given id not found|No target with given id|Target closed|Inspected target navigated or closed/;
+
+// Runs read() once. On a documented popup loss it reopens the popup exactly once, waits until
+// ready() confirms the new popup (a condition, not a fixed sleep) and runs read() again on the new
+// popup. A second loss, a failed reopen or a popup that never gets ready is a failed recovery.
+// Any other error is rethrown unchanged.
+export async function withPopupRecovery({ read, targetGone, reopen, ready }) {
+  try { return { value: await read(), recovery: null }; } catch (e) {
+    const error = String(e?.message ?? e).slice(0, 200);
+    if (!POPUP_LOSS.test(error) || !(await targetGone())) throw e;
+    const loss = { error, at: new Date().toISOString() };
+    try {
+      await reopen();
+      const readiness = await ready();
+      if (!readiness.ok) return { value: null, recovery: { loss, ok: false, readiness } };
+      return { value: await read(), recovery: { loss, ok: true, readiness } };
+    } catch (e2) {
+      return { value: null, recovery: { loss, ok: false, error: String(e2?.message ?? e2).slice(0, 200) } };
+    }
+  }
+}
+
+// A check that passed only after a recovery is RECOVERED, never PASS; a failed recovery is FAIL.
+export const recoveryVerdict = (pass, recovery) => (!pass || (recovery && !recovery.ok) ? "FAIL" : recovery ? "RECOVERED" : "PASS");
