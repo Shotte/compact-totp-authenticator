@@ -694,7 +694,15 @@ option "use my master password" is explicit and not recommended in the UI.
   incompatible account with the parameter that cannot be expressed and disables the
   button; the background refuses again (`legacy-incompatible`). A lossy legacy file is
   never produced.
-- Both need the fresh master password, a separate warning and the explicit confirmation
+- **otpauth link list (1.2, F2, #105, owner approval 2026-12-14):** `cta-otpauth-links-<date>.txt`,
+  one `otpauth://totp/<label>?secret=…[&issuer=…]&algorithm=…&digits=…&period=…` per line, for
+  moving to another authenticator app (D-F4: the only additional format; no QR export). Not a
+  backup: the site URL, favorites and order are lost, and the page says so. The label is chosen
+  so that CTA's own import returns the same name ("Issuer (account)" → `Issuer:account` plus
+  `issuer`; another name with ":" gets an empty issuer). It never counts as a backup (§17).
+  Compatibility with other apps is claimed only where `docs/acceptance/F2-LINKLISTE-1.2.md` B
+  records a PASS.
+- All three need the fresh master password, a separate warning and the explicit confirmation
   checkbox. The text exists only in the message response and the Blob; no copy is kept.
 
 ### 7.6 Write outcomes (C4 review, decision 1)

@@ -9,6 +9,8 @@ import { resolve, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { launchFirefox, sleep } from "./bidi.mjs";
 import { createMsg, guardSources } from "./delivery.mjs";
+import { clickProbe, clickDiagnostic, isOutOfBounds } from "./click-diag.mjs";
+import { colorProbe, b7Colors } from "./color-diag.mjs";
 import { startOsInput } from "./os-input.mjs";
 import { readBindings, conflicts, pressNative, LAYOUTS, opensPopupOnly } from "./shortcuts.mjs";
 import { syntheticAccounts, syntheticSecret, exportRoundTripAccounts } from "../helpers/fixtures.mjs";
@@ -128,15 +130,30 @@ async function showTabOf(ctx, selector) { // options tabs (#21): select the tab 
   await evalJson(ctx, `async () => { const p = document.querySelector(${JSON.stringify(selector)})?.closest("[role=tabpanel]");
     if (p?.hidden) document.getElementById(p.getAttribute("aria-labelledby")).click(); }`);
 }
+const probe = (ctx, selector, phase) => evalJson(ctx, `async () => (${clickProbe})(${JSON.stringify(selector)}, ${JSON.stringify(phase)})`)
+  .catch((e) => ({ phase, error: String(e.message).slice(0, 200) }));
 async function clickAt(ctx, selector) { // trusted input → transient user activation
   // Options tabs (#21): like a user, first select the tab that holds the target.
-  await evalJson(ctx, `async () => { const SEL = ${JSON.stringify(selector)}; const el = document.querySelector(SEL); const panel = el?.closest("[role=tabpanel]"); if (panel?.hidden) document.getElementById(panel.getAttribute("aria-labelledby")).click();
-    document.querySelector(SEL)?.scrollIntoView({ block: "center" }); }`);
+  await evalJson(ctx, `async () => { const SEL = ${JSON.stringify(selector)}; const el = document.querySelector(SEL); const panel = el?.closest("[role=tabpanel]"); if (panel?.hidden) document.getElementById(panel.getAttribute("aria-labelledby")).click(); }`);
+  // Diagnostics for a click outside the viewport (run 49422869034): state before and after the
+  // scroll, kept only if the click fails; the failure itself is unchanged (no retry, no delay).
+  const before = await probe(ctx, selector, "before");
+  await evalJson(ctx, `async () => { document.querySelector(${JSON.stringify(selector)})?.scrollIntoView({ block: "center" }); }`);
+  const afterScroll = await probe(ctx, selector, "after-scroll");
   const el = await node(ctx, selector);
-  await call("input.performActions", { context: ctx, actions: [{ type: "pointer", id: "mouse",
-    parameters: { pointerType: "mouse" }, actions: [
-      { type: "pointerMove", x: 0, y: 0, origin: { type: "element", element: el } },
-      { type: "pointerDown", button: 0 }, { type: "pointerUp", button: 0 }] }] });
+  try {
+    await call("input.performActions", { context: ctx, actions: [{ type: "pointer", id: "mouse",
+      parameters: { pointerType: "mouse" }, actions: [
+        { type: "pointerMove", x: 0, y: 0, origin: { type: "element", element: el } },
+        { type: "pointerDown", button: 0 }, { type: "pointerUp", button: 0 }] }] });
+  } catch (e) {
+    if (isOutOfBounds(e)) {
+      const d = clickDiagnostic(selector, e, [before, afterScroll, await probe(ctx, selector, "at-failure")]);
+      (evidence.clickDiagnostics ??= []).push(d);
+      console.log(`DIAG       clickAt ${selector} out of view: ${JSON.stringify(d)}`);
+    }
+    throw e;
+  }
 }
 
 const evidence = { startedAt: new Date().toISOString() };
@@ -146,7 +163,8 @@ try {
   evidence.install = await call("webExtension.install", { extensionData: { type: "path", path: join(root, "src") } });
   let opt = (await call("browsingContext.create", { type: "tab" })).context;
   let pop = (await call("browsingContext.create", { type: "tab" })).context;
-  await call("browsingContext.setViewport", { context: pop, viewport: { width: 270, height: 600 } });
+  // U2: the popup is 270–360 px wide (the body sets it); the tab emulating it allows the maximum.
+  await call("browsingContext.setViewport", { context: pop, viewport: { width: 360, height: 600 } });
   // Harness capability: privileged chrome-scope evaluation (used to flip Firefox prefs at
   // runtime). Not available in Firefox ESR 140; dependent checks are then NOT_TESTED.
   let chromeTop = (await call("browsingContext.getTree", { "moz:scope": "chrome" })).contexts[0]?.context;
@@ -207,7 +225,7 @@ try {
     await call("webExtension.install", { extensionData: { type: "path", path: join(root, "src") } });
     opt = (await call("browsingContext.create", { type: "tab" })).context;
     pop = (await call("browsingContext.create", { type: "tab" })).context;
-    await call("browsingContext.setViewport", { context: pop, viewport: { width: 270, height: 600 } });
+    await call("browsingContext.setViewport", { context: pop, viewport: { width: 360, height: 600 } });
     chromeTop = (await call("browsingContext.getTree", { "moz:scope": "chrome" })).contexts[0]?.context;
     guardTop = CHROME_OK ? chromeTop : null;
     await open(opt, "options/options.html");
@@ -257,7 +275,7 @@ try {
       const cs = getComputedStyle(rows[0]);
       const out = { rows: rows.length, rowHeights: [...new Set(rows.map((r) => r.getBoundingClientRect().height))],
         bodyWidth: document.body.getBoundingClientRect().width, bodyHeight: document.body.getBoundingClientRect().height,
-        docScrollWidth: document.documentElement.scrollWidth, listClientHeight: list.clientHeight,
+        bodyScrollWidth: document.body.scrollWidth, listClientHeight: list.clientHeight,
         listScrollHeight: list.scrollHeight, fontFamily: cs.fontFamily, fontSize: cs.fontSize,
         codesOk: [...document.querySelectorAll("#list .code")].every((c) => /^\\d{6,8}$/.test(c.textContent)),
         ticker: document.getElementById("ticker").textContent };
@@ -274,7 +292,8 @@ try {
     const expectedBody = n === 1 ? 56 : 591;
     m.expectedBodyHeight = expectedBody;
     const pass = rendered && m.rows === n && m.rowHeights.length === 1 && m.rowHeights[0] === 25 &&
-      m.bodyHeight === expectedBody && m.bodyWidth === 270 && m.docScrollWidth <= 270 && m.bodyHeight <= 600 && m.lastRowReachable &&
+      // 1.2 U2: the width follows the longest name, 270-360 px (popup-width.mjs checks the rule in detail).
+      m.bodyHeight === expectedBody && m.bodyWidth >= 270 && m.bodyWidth <= 360 && m.bodyScrollWidth <= m.bodyWidth && m.bodyHeight <= 600 && m.lastRowReachable &&
       m.footerVisible && /monospace/.test(m.fontFamily) && m.codesOk && ms < 3000;
     record(`B3-${n}`, `popup layout with ${n} account(s)`, pass, m);
     if (n === 25) {
@@ -284,7 +303,7 @@ try {
         await waitFor(pop, `document.body.dataset.rendered === "25"`);
         const h = Math.ceil(m.bodyHeight);
         const shot = await call("browsingContext.captureScreenshot", { context: pop,
-          clip: { type: "box", x: 0, y: 0, width: 270, height: h } });
+          clip: { type: "box", x: 0, y: 0, width: Math.ceil(m.bodyWidth), height: h } });
         mkdirSync(OUT, { recursive: true });
         writeFileSync(join(OUT, `popup-25-accounts-${theme}-de.png`), Buffer.from(shot.data, "base64"));
       }
@@ -333,24 +352,28 @@ try {
         return { rows: rows.length, rowHeights: [...new Set(rows.map((r) => r.getBoundingClientRect().height))],
           nameFont: px(name), codeFont: px(rows[0].querySelector(".code")),
           bodyWidth: document.body.getBoundingClientRect().width, bodyHeight: document.body.getBoundingClientRect().height,
-          docScrollWidth: document.documentElement.scrollWidth, issues,
+          bodyScrollWidth: document.body.scrollWidth, issues,
           lastRowVisible: la.top >= lr.top - 0.5 && la.bottom <= lr.bottom + 0.5,
           footerVisible: f.top >= lr.bottom - 1 && f.bottom <= innerHeight + 0.5,
-          fg: getComputedStyle(name).color, bg: getComputedStyle(document.body).backgroundColor,
+          // #126: both contrast colors with the element state, read the same way (color-diag.mjs).
+          fgProbe: (${colorProbe})("#list .row .name", "color"), bgProbe: (${colorProbe})("body", "background-color"),
           mode: document.documentElement.dataset.theme }; }`);
-      const toHex = (rgb) => "#" + rgb.match(/\d+/g).slice(0, 3).map((v) => Number(v).toString(16).padStart(2, "0")).join("");
-      m.contrast = Math.round(contrast(toHex(m.fg), toHex(m.bg)) * 100) / 100;
+      // #126: an unusable computed color is a FAIL with its raw value and element state, never a
+      // crash and never a substituted color.
+      const colors = b7Colors(m.fgProbe, m.bgProbe);
+      if (colors.failure) { m.colorFailure = colors.failure; console.log(`DIAG       B7 color (#126): ${JSON.stringify(colors.failure)}`); }
+      else Object.assign(m, { fg: colors.fg, bg: colors.bg, contrast: Math.round(contrast(colors.fg, colors.bg) * 100) / 100 });
       m.expectedRowHeight = rowHeightPx(c.fontSize, c.rowHeight);
       const label = `${c.fontSize}px/${c.rowHeight}/${c.customColors ? (c.fg === "#777777" ? "custom-low-contrast" : "custom") : c.theme}`;
       record(`B7-${label}`, `appearance ${label} with 100 accounts`, m.rows === 100 && m.rowHeights.length === 1 &&
         m.rowHeights[0] === m.expectedRowHeight && m.nameFont === `${c.fontSize}px` && m.codeFont === `${c.fontSize}px` &&
-        m.bodyWidth === 270 && m.docScrollWidth <= 270 && m.bodyHeight <= 600 && m.issues.length === 0 &&
-        m.lastRowVisible && m.footerVisible && m.contrast >= 4.5, { settings: c, ...m });
+        m.bodyWidth >= 270 && m.bodyWidth <= 360 && m.bodyScrollWidth <= m.bodyWidth && m.bodyHeight <= 600 && m.issues.length === 0 &&
+        m.lastRowVisible && m.footerVisible && !m.colorFailure && m.contrast >= 4.5, { settings: c, ...m });
       if ([["12", "auto"], ["20", "30"]].some(([f, r]) => String(c.fontSize) === f && String(c.rowHeight) === r) ||
         c.fg === "#777777") {
         await evalJson(pop, `async () => { document.getElementById("list").scrollTop = 0; }`);
         const h = Math.ceil(m.bodyHeight);
-        const shot = await call("browsingContext.captureScreenshot", { context: pop, clip: { type: "box", x: 0, y: 0, width: 270, height: h } });
+        const shot = await call("browsingContext.captureScreenshot", { context: pop, clip: { type: "box", x: 0, y: 0, width: Math.ceil(m.bodyWidth), height: h } });
         writeFileSync(join(OUT, `popup-appearance-${label.replace(/\//g, "-")}.png`), Buffer.from(shot.data, "base64"));
       }
     }
@@ -882,7 +905,7 @@ try {
           scrollable: list.scrollHeight > list.clientHeight };`);
       record("B3-real-1", "real toolbar popup: 25 accounts, 25 px rows, within Firefox max 800×600",
         opened && geo.rows === 25 && geo.rowHeights.length === 1 && geo.rowHeights[0] === 25 &&
-        geo.inner[0] === 270 && geo.inner[0] <= 800 && geo.inner[1] <= 600 && panel.panelState === "open" &&
+        geo.inner[0] >= 270 && geo.inner[0] <= 360 && geo.inner[1] <= 600 && panel.panelState === "open" && // 1.2 U2 width range
         panel.w === geo.inner[0] && panel.h === geo.inner[1] && geo.scrollable, { geo, panel, toolbarInput });
       record("B3-real-2", "active-site highlight after a real toolbar click (activeTab)",
         JSON.stringify(geo.current) === JSON.stringify(["Local Test Site"]), { highlighted: geo.current });

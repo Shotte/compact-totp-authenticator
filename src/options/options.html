@@ -259,6 +259,7 @@
               <label><input type="radio" name="kind" value="encrypted" checked><span data-i18n="exportEncrypted"></span></label>
               <label><input type="radio" name="kind" value="plain"><span data-i18n="exportPlain"></span></label>
               <label><input type="radio" name="kind" value="legacy"><span data-i18n="exportLegacy"></span></label>
+              <label><input type="radio" name="kind" value="uris"><span data-i18n="exportUris"></span></label>
             </fieldset>
             <div id="exportEncryptedFields">
               <p class="note" data-i18n="exportEncryptedNote"></p>
@@ -270,6 +271,8 @@
             </div>
             <div id="exportPlainFields" hidden>
               <p class="warning" data-i18n="exportPlainWarning"></p>
+              <!-- F2 (#105): an interoperability export, not a complete CTA backup. -->
+              <p id="exportUrisNote" class="note" data-i18n="exportUrisNote" hidden></p>
               <div id="legacyReport" hidden>
                 <p id="legacyStatus"></p>
                 <ul id="legacyList"></ul>

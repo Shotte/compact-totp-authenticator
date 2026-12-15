@@ -651,6 +651,7 @@ function updateExportForm() {
   f.confirmed.required = !encrypted;
   let blocked = false;
   $("legacyReport").hidden = kind !== "legacy";
+  $("exportUrisNote").hidden = kind !== "uris";
   if (kind === "legacy") {
     const c = legacyCompatibility(state.accounts);
     blocked = !c.compatible;

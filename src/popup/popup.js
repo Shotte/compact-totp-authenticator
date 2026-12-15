@@ -12,6 +12,7 @@ const platformReady = browser.runtime.getPlatformInfo()
   .then((p) => { document.documentElement.dataset.platform = p.os === "android" ? "android" : "desktop"; })
   .catch(() => { document.documentElement.dataset.platform = "desktop"; });
 let settings, tabUrl = null, codes = [], timer = null, refreshing = false, query = "";
+let widthFitted = false; // U2: fitWidth() runs once per opening
 
 // Locked view variants: "unlock" (password form), "setup" (no vault yet) and "recover"
 // (damaged vault; recovery needs explicit confirmation in the settings page).
@@ -138,8 +139,20 @@ function render() {
       return li;
     }));
     if (focusedId) [...$("list").querySelectorAll(".row")].find((b) => b.dataset.id === focusedId)?.focus({ preventScroll: true });
+    if (!widthFitted && !query) fitWidth();
   }
   document.body.dataset.rendered = String(codes.length);
+}
+
+// U2 (A-U4, owner approval 2026-12-14): once per opening, widen the desktop popup just enough for
+// the longest name, from 270 px (today's width) up to 360 px; longer names still end in "…".
+// Never while searching or on a code refresh, so the popup does not jump. The Android layout
+// ignores the variable (mobile.css, full-width overlay).
+const POPUP_WIDTH = { min: 270, max: 360 };
+function fitWidth() {
+  widthFitted = true;
+  const over = Math.max(0, ...[...$("list").querySelectorAll(".row .name")].map((n) => n.scrollWidth - n.clientWidth));
+  if (over > 0) document.documentElement.style.setProperty("--popup-width", `${Math.min(POPUP_WIDTH.max, POPUP_WIDTH.min + Math.ceil(over))}px`);
 }
 
 // #46 (R3.3): Up and Down move the focus between rows, Home and End jump to the first and last

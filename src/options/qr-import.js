@@ -12,6 +12,8 @@ import { runScreenScan } from "./scan-screen.js";
 
 const $ = (id) => document.getElementById(id);
 let pending = null, shown = false, deps = null, live = null, queued = null, decoding = null;
+// #85: this desktop tab was opened only for a screen-region selection (#scan=screen).
+let scanOnlyTab = false;
 
 const masked = (secret) => "•".repeat(Math.min(secret.length, 16));
 const grouped = (secret) => secret.replace(/(.{4})/g, "$1 ").trim();
@@ -169,8 +171,26 @@ async function recapture() {
 async function screenFromCapture(image) {
   clearQr();
   const text = await runScreenScan({ image, read: await loadQrReader(), onMiss: () => status("scanNoQrInSelection"), t: deps.t });
-  if (text === null) { status("scanCaptureCancelled", "ok"); return; }
+  const closeOnCancel = scanOnlyTab;
+  scanOnlyTab = false; // only the first selection of a scan-only tab closes it
+  if (text === null) {
+    if (closeOnCancel && await returnToSource()) return;
+    status("scanCaptureCancelled", "ok");
+    return;
+  }
   fromText(text);
+}
+
+// #85 (owner decision 2026-12-10): cancelling the selection in a tab opened only for it returns
+// to the web page it came from and closes the tab. Nothing was imported. If the source page is
+// gone, the tab stays with today's status.
+async function returnToSource() {
+  try {
+    await deps.call("scanShowSource");
+    const tab = await browser.tabs.getCurrent();
+    await browser.tabs.remove(tab.id);
+    return true;
+  } catch { return false; }
 }
 
 // --- Capabilities and the scanner tab -------------------------------------------------------
@@ -239,6 +259,7 @@ function groupManualForm(t) {
 export async function scanFromHash(hash) {
   const m = /^#scan=(camera|photo|screen|image|link|ask|held)$/.exec(hash)?.[1];
   if (!m) return;
+  scanOnlyTab = m === "screen" && !deps.android; // Android keeps the tab: it offers another selection
   let taken = {};
   if (m === "screen" || m === "held") {
     try { taken = await deps.call("scanTake", { kind: m }); }
