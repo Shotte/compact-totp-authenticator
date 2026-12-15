@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 import { launchFirefox, sleep } from "./bidi.mjs";
 import { createMsg, guardSources } from "./delivery.mjs";
 import { clickProbe, clickDiagnostic, isOutOfBounds } from "./click-diag.mjs";
+import { colorProbe, b7Colors } from "./color-diag.mjs";
 import { startOsInput } from "./os-input.mjs";
 import { readBindings, conflicts, pressNative, LAYOUTS, opensPopupOnly } from "./shortcuts.mjs";
 import { syntheticAccounts, syntheticSecret, exportRoundTripAccounts } from "../helpers/fixtures.mjs";
@@ -354,16 +355,20 @@ try {
           bodyScrollWidth: document.body.scrollWidth, issues,
           lastRowVisible: la.top >= lr.top - 0.5 && la.bottom <= lr.bottom + 0.5,
           footerVisible: f.top >= lr.bottom - 1 && f.bottom <= innerHeight + 0.5,
-          fg: getComputedStyle(name).color, bg: getComputedStyle(document.body).backgroundColor,
+          // #126: both contrast colors with the element state, read the same way (color-diag.mjs).
+          fgProbe: (${colorProbe})("#list .row .name", "color"), bgProbe: (${colorProbe})("body", "background-color"),
           mode: document.documentElement.dataset.theme }; }`);
-      const toHex = (rgb) => "#" + rgb.match(/\d+/g).slice(0, 3).map((v) => Number(v).toString(16).padStart(2, "0")).join("");
-      m.contrast = Math.round(contrast(toHex(m.fg), toHex(m.bg)) * 100) / 100;
+      // #126: an unusable computed color is a FAIL with its raw value and element state, never a
+      // crash and never a substituted color.
+      const colors = b7Colors(m.fgProbe, m.bgProbe);
+      if (colors.failure) { m.colorFailure = colors.failure; console.log(`DIAG       B7 color (#126): ${JSON.stringify(colors.failure)}`); }
+      else Object.assign(m, { fg: colors.fg, bg: colors.bg, contrast: Math.round(contrast(colors.fg, colors.bg) * 100) / 100 });
       m.expectedRowHeight = rowHeightPx(c.fontSize, c.rowHeight);
       const label = `${c.fontSize}px/${c.rowHeight}/${c.customColors ? (c.fg === "#777777" ? "custom-low-contrast" : "custom") : c.theme}`;
       record(`B7-${label}`, `appearance ${label} with 100 accounts`, m.rows === 100 && m.rowHeights.length === 1 &&
         m.rowHeights[0] === m.expectedRowHeight && m.nameFont === `${c.fontSize}px` && m.codeFont === `${c.fontSize}px` &&
         m.bodyWidth >= 270 && m.bodyWidth <= 360 && m.bodyScrollWidth <= m.bodyWidth && m.bodyHeight <= 600 && m.issues.length === 0 &&
-        m.lastRowVisible && m.footerVisible && m.contrast >= 4.5, { settings: c, ...m });
+        m.lastRowVisible && m.footerVisible && !m.colorFailure && m.contrast >= 4.5, { settings: c, ...m });
       if ([["12", "auto"], ["20", "30"]].some(([f, r]) => String(c.fontSize) === f && String(c.rowHeight) === r) ||
         c.fg === "#777777") {
         await evalJson(pop, `async () => { document.getElementById("list").scrollTop = 0; }`);
