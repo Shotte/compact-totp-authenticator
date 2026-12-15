@@ -30,6 +30,12 @@ Existing features stay unchanged unless a focused improvement is needed. The rul
 every new package; in particular the new backup, import and export work adds **no permission and no
 network access** unless the owner decides otherwise (§2.4).
 
+**Owner decision 2026-12-14 ("Variant B"):** the integrated `main` `05ab281` is a development
+baseline, not the release candidate. U1 favorites and ordering, U2 popup sizing, BR1, BR3 and the
+F2 evaluation are completed before the 1.2.0 RC; F2 adds a format only if it brings real
+compatibility value. Desktop biometrics may be deferred while they stay unavailable on desktop.
+#85 is reviewed for inclusion before the RC. UI proposals: `docs/UI-PROPOSAL-1.2-LOCAL.md`.
+
 ## 1. Rules carried over from 1.0 and 1.1
 
 These apply to both releases:
