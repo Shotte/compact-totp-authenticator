@@ -67,10 +67,27 @@ name) and nothing else.
 
 ## Open points before signing
 
-1. **Android test version collision:** `ANDROID_TEST_BUILD` is still 7, so the package says
+1. **Android test version collision:** `ANDROID_TEST_BUILD` is still 7, so the package above says
    `1.1.0.7`. AMO already holds a signed `1.1.0.7` for the test ID (source `1c4fb04`) and accepts a
-   version only once. Signing this package needs a one-line change to `ANDROID_TEST_BUILD = 8`
-   (→ `1.1.0.8`) and a rebuild. Not done without approval.
+   version only once. **Superseded by `1.1.0.8` below (PR #132); do not sign the `1.1.0.7` package.**
 2. **Chromium version:** as for the 1.1 RCs, the Chromium package carries the `src/` version
    (`1.1.0`, the same number as the published store version). It is for unpacked local testing only.
 3. Signing, tagging, publication and store submission each need separate owner approval.
+
+## Android test package 1.1.0.8 (PR #132)
+
+Owner approval 2026-12-15: `ANDROID_TEST_BUILD` 7 → 8, two unsigned builds from the PR head.
+
+| Item | Value |
+|---|---|
+| Source | PR #132 head `c200909d4e557fe0e789b80819c9c92a04434e00` (= `4ca1fd7` + the build number; `src/` tree unchanged `ae6e65b`) |
+| Build | `node scripts/build-targets.mjs android-test --zip`, twice, in `C:\Workspace\_cta-1.2-rc1-atb8-a` and `-b` (fresh `npm ci --ignore-scripts` each, clean trees after the build) |
+| Package | `C:\Workspace\_cta-1.2-rc1-atb8-a\dist\targets\android-test.zip`, 1,074,908 bytes |
+| ZIP SHA-256 (both builds) | `14b5817a7c23b1ee37f5ce2ec1be4991d98a8a31ad052cfc848be199066f4a2e` |
+| File list | [`android-test-1.1.0.8.SHA256SUMS`](android-test-1.1.0.8.SHA256SUMS), 56 files; the list itself `39eb9a405b510ee28b4fb529e8ac1c8d10bedba0e0a11a6b9121734a02910287` in both builds |
+| Build a vs. b | `diff -r` of `dist/`: identical |
+| vs. RC1 package 1.1.0.7 | same 56 file names; 55 files byte-identical; `manifest.json` differs only in `"version": "1.1.0.7"` → `"1.1.0.8"` |
+| Manifest | name "Compact TOTP Authenticator (Android-Test)", ID `{51e386f1-3428-4a4a-9485-4ce1605e9c78}`, permissions storage, alarms, activeTab; optional idle; optional host `https://compact-totp-auth.github.io/*`; no host permissions; `gecko_android` 142.0; no `update_url` |
+| `check-release` | 27/30: only the three intended test-build deviations (four-part version, test ID, test name) |
+
+Signing (AMO unlisted, test ID) needs separate approval; the PR #132 merge as well.

@@ -18,7 +18,7 @@ Quelle `main` `4ca1fd7`, zwei unabhängige Builds, byte-gleich.
 |---|---|---|---|
 | Firefox Desktop | `C:\Workspace\_cta-1.2-rc1-a\dist\signing\1.1.90\source` | unsigniert | ohne Signatur nur als temporäres Add-on (Abschnitt 1). Für 1-U (Update) und Neustart braucht es die **unlisted Signatur** (eigene Freigabe) |
 | Chrome, Edge | `C:\Workspace\_cta-1.2-rc1-a\dist\targets\chromium` | unsigniert, Version 1.1.0 | „Entpackte Erweiterung laden“ in einem neuen Browserprofil |
-| Firefox Android | `C:\Workspace\_cta-1.2-rc1-a\dist\targets\android-test` | unsigniert, **noch 1.1.0.7** | erst nach Versionsanhebung auf 1.1.0.8 und unlisted Signatur (beides eigene Freigabe), siehe BUILD.md „Open points“ |
+| Firefox Android | `C:\Workspace\_cta-1.2-rc1-atb8-a\dist\targets\android-test.zip` | unsigniert, 1.1.0.8 (PR #132) | erst nach der unlisted Signatur (eigene Freigabe); das Paket 1.1.0.7 nicht verwenden |
 
 **Firefox Desktop, Wegwerfprofil (PowerShell):**
 
