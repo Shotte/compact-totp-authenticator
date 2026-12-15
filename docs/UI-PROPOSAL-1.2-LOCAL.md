@@ -1,8 +1,21 @@
 # UI proposals for the remaining CTA 1.2.0 local packages (U1, U2, BR1, BR3, F2, #85)
 
-Status: **proposal for owner review** (owner decision "Variant B", 2026-12-14). Nothing here is
-implemented. Each package gets its own PR after approval, and visual acceptance of the working UI
-remains a separate gate (DEVELOPMENT.md, UX principles).
+Status: **approved and implemented.** Written as a proposal under owner decision "Variant B"
+(2026-12-14); the owner approved the choices below on 2026-12-14, and every package is merged into
+`main`. Visual acceptance of the working UI remains a separate gate (DEVELOPMENT.md, UX
+principles): it is part of the 1.2.0 RC1 run, see `docs/acceptance/RC-1.2.0-ABNAHME.md` (PR #131).
+
+| Package | Owner decision 2026-12-14 | Implementation | Pending acceptance (RC checklist) |
+|---|---|---|---|
+| #85 Escape | close a scan-only tab and return to the source page | #119 (`a060ee2`) | 1-11, 2-5 |
+| U1 favorites | U1-a (1): no mark in the popup; star only in "2FA-Einträge"; groups keep the sort mode and the arrows | #120 (`7ffcea0`) | 1-2, 2-3, 3-6 (#60) |
+| U2 width | U2-a: automatic 270–360 px | #121 (`9bcdba8`) | 1-3, 2-1 (#60) |
+| F2 link list | F2-a: add the otpauth link list, exactly one extra plaintext format | #122 (`c66efe9`) | 1-7; **1-7B = F2 Part B, third-party interoperability, pending** (#105) |
+| BR1 + BR3 | BR3-a: "add selected" is the default, "replace the whole vault" a secondary link | #123 (`3a267d8`) | 1-6 = B-1 to B-11 (#17) |
+
+Follow-up found in the pre-RC audit: the QR Scanner checkbox `scanCloseCapture` was never read;
+owner option A (2026-12-15) gave it its function in #129 (`4ca1fd7`), RC checks 1-9, 1-10, 1-12.
+The sections below keep the proposal text as reviewed; the decision is noted after each choice.
 
 Baseline: `main` `05ab281`. Requirements: `docs/PLAN-1.2-1.3.md` §2.1 (A-U2, A-U3, A-U4, A-R1,
 A-R2, A-F3), decisions D-U1, D-U3, D-I1, D-I2, D-F4 (§2.4, §4.1), GUI review §2.5.
@@ -64,6 +77,8 @@ Rules:
 - (2) A thin separator line between the two blocks.
 - (3) A small muted ★ before the name (costs about 12 px of name width).
 
+**Decided 2026-12-14:** (1), no mark. Implemented in #120.
+
 Tests: `sortForView` (blocks × 3 sort modes, search keeps the order), move at block borders,
 biometric session refusal (backend and disabled UI), favorite survives lock, restart, update,
 password change, export/restore, `cv_store` contains the flag (R-5).
@@ -88,6 +103,8 @@ problem is width: at 270 px long names and larger font sizes end in "…".
   insufficient (GUI review §2.5).
 
 **Owner choice U2-a:** maximum width 360 px (recommended) or another value up to 400 px.
+
+**Decided 2026-12-14:** 270–360 px, automatic, no new setting. Implemented in #121.
 
 Tests: browser check with short, long and very long names at 12, 16 and 20 px font size (width,
 no horizontal scrollbar, ellipsis); Android check unchanged.
@@ -152,6 +169,9 @@ the General tab: Sprache, Verhalten, Import und Wiederherstellen, Export und Sic
 **Owner choice BR3-a:** confirm that "add selected" is the default for an encrypted backup and
 "replace the whole vault" is the secondary link (recommended), or show two equal buttons.
 
+**Decided 2026-12-14:** "Ausgewählte hinzufügen" is the default; "Ganzen Tresor ersetzen" is the
+secondary link with the existing safeguards. Implemented in #123.
+
 Tests (#17 list): wrong export password, wrong master password, lock or expiry during PBKDF2,
 concurrent write, stale preview, partial selection, 1,000-account limit, conflict rows not
 selectable, empty-vault path, replacement path unchanged (§13.4/§13.4a regression), no secret in the
@@ -181,11 +201,14 @@ legacy, and users have no lossless path to another app.
 
 **Owner choice F2-a:** add the otpauth link list (recommended), or close R4.3.
 
+**Decided 2026-12-14:** add it. Implemented in #122. Compatibility with other apps is **not**
+claimed until F2 Part B (`docs/acceptance/F2-LINKLISTE-1.2.md`, RC check 1-7B) records a PASS (#105).
+
 ## 5. #85 — Escape in the screen-region selection
 
 The owner decided on 2026-12-10: after cancelling, return to the originating view, which is option
-(b), "close the tab and return to the source page". This is not implemented yet. There is no
-separate 1.1.1 release, so the fix goes into 1.2.0.
+(b), "close the tab and return to the source page". Approved for 1.2.0 on 2026-12-14 and
+implemented in #119.
 
 Proposal: if the options tab was opened only for this scan (it carries the scan start in its
 address), Escape closes the tab, and the browser shows the source page again. Nothing is imported.
@@ -194,6 +217,9 @@ cancelled". Android has no screen-region selection, so nothing changes there. No
 approval is needed beyond the RC run.
 
 ## 6. Order and size
+
+Outcome: implemented in this order as #119, #120, #121, #122, #123 (the table above has the merge
+commits). The original plan:
 
 | Order | PR | Size | Gate before merge |
 |---|---|---|---|
