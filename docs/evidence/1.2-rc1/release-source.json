@@ -1,0 +1,11 @@
+{
+  "version": "1.1.90",
+  "updateUrl": null,
+  "channel": "unlisted",
+  "purpose": "release candidate (AMO unlisted, distributed to nobody)",
+  "sourceCommit": "4ca1fd73eafc05eb2c3f7c3145839751f8977420",
+  "sourceTree": "ae6e65b833f41cdad54f575c518f54b2e047e25a",
+  "srcHasUncommittedChanges": false,
+  "files": 56,
+  "preparedAt": "2026-12-15T20:25:52.173Z"
+}
