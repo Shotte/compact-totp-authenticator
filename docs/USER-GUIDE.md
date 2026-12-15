@@ -121,6 +121,9 @@ without one.
   extension, only when no information would be lost) are available after a warning and
   confirmation. These files contain your secret keys in plain text. Store them offline
   and delete them when no longer needed.
+- **otpauth link list (1.2):** an unencrypted text file with one `otpauth://` link per account,
+  for moving to another authenticator app. It is not a CTA backup: website, favorites and order
+  are not included. Same warning, confirmation and master password as above.
 
 ## 4. Migration and restore
 

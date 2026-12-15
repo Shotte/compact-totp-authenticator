@@ -527,6 +527,12 @@
   "exportLegacy": {
     "message": "Onversleutelde totp.json voor de oorspronkelijke extensie"
   },
+  "exportUris": {
+    "message": "Onversleutelde otpauth-linklijst voor andere authenticator-apps"
+  },
+  "exportUrisNote": {
+    "message": "Bedoeld om naar een andere app over te stappen, geen volledige CTA-back-up: favorieten, volgorde en website zijn niet inbegrepen. Maak een back-up van CTA met het versleutelde bestand."
+  },
   "exportEncryptedNote": {
     "message": "Het bestand is beveiligd met een eigen exportwachtwoord. Zonder dat wachtwoord kan het niet worden geopend, dus bewaar het wachtwoord veilig en gescheiden van het bestand."
   },

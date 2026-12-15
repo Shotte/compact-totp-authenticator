@@ -12,7 +12,7 @@ import { planImport, MAX_IMPORT_BYTES, MAX_IMPORT_ENTRIES } from "./legacy.js";
 import { loadSettings, validateSettings } from "./settings.js";
 import { createVaultStore, validateVault, isValidKdf, VaultError } from "./vault.js";
 import { deriveKey, newKdf, checkNewPassword, normalizePassword, MAX_PASSWORD_LENGTH } from "./kdf.js";
-import { parseExport, sealExport, openExport, plainExport, legacyExport, accountsFromPortable, sameAccounts,
+import { parseExport, sealExport, openExport, plainExport, legacyExport, uriListExport, accountsFromPortable, sameAccounts,
   MAX_EXPORT_BYTES } from "./export.js";
 import { newAesKey, encryptJson, decryptJson, toB64, fromB64 } from "./crypto.js";
 import * as cv from "./codeview.js";
@@ -587,7 +587,7 @@ export function createService({ session, local, alarms, now = Date.now,
               throw new acc.InputError("export-password-same");
             }
           }
-        } else if (kind === "plain" || kind === "legacy") {
+        } else if (kind === "plain" || kind === "legacy" || kind === "uris") {
           if (confirmed !== true) throw new acc.InputError("confirmation");
         } else throw new acc.InputError("kind");
         const auth = await authorizeSensitive(password);
@@ -608,6 +608,8 @@ export function createService({ session, local, alarms, now = Date.now,
           file = { name: `cta-export-${exportedAt.slice(0, 10)}.json`, text };
         } else if (kind === "plain") {
           file = { name: `cta-plaintext-${exportedAt.slice(0, 10)}.json`, text: JSON.stringify(plainExport(accounts, exportedAt), null, 2) };
+        } else if (kind === "uris") {
+          file = { name: `cta-otpauth-links-${exportedAt.slice(0, 10)}.txt`, text: uriListExport(accounts) };
         } else {
           file = { name: "totp.json", text: JSON.stringify(legacyExport(accounts), null, 2) };
         }
