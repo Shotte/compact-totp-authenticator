@@ -17,7 +17,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   scanCameraId: "",       // "" = environment-facing default
   scanCameraDenied: false, // camera refused once: not requested again until the user retries
   scanVibrate: true,      // short vibration on detection where supported (Android)
-  scanCloseCapture: true, // close the capture view after a screen-capture import
+  scanCloseCapture: true, // close a tab opened only for a screen scan after "Add account" saved its account
   language: "auto",       // auto (browser language) | de | en | es | fr | it | nl | pl | pt_BR (R1.9)
   backupReminder: true,   // #106: notice in the export area when an encrypted backup is due
 });

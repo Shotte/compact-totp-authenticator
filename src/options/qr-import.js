@@ -14,6 +14,10 @@ const $ = (id) => document.getElementById(id);
 let pending = null, shown = false, deps = null, live = null, queued = null, decoding = null;
 // #85: this desktop tab was opened only for a screen-region selection (#scan=screen).
 let scanOnlyTab = false;
+// The preview from that first selection: after "Add account" saves exactly this account, the tab
+// closes and the source page is shown, if the user keeps scanCloseCapture on. A later preview in
+// the same tab is another object, so it never closes the tab.
+let returnFor = null;
 
 const masked = (secret) => "•".repeat(Math.min(secret.length, 16));
 const grouped = (secret) => secret.replace(/(.{4})/g, "$1 ").trim();
@@ -179,11 +183,13 @@ async function screenFromCapture(image) {
     return;
   }
   fromText(text);
+  if (closeOnCancel) returnFor = pending; // null for a migration export or an unreadable link
 }
 
 // #85 (owner decision 2026-12-10): cancelling the selection in a tab opened only for it returns
 // to the web page it came from and closes the tab. Nothing was imported. If the source page is
-// gone, the tab stays with today's status.
+// gone, the tab stays with today's status. The same after a saved "Add account" when
+// scanCloseCapture is on (owner decision 2026-12-15, option A).
 async function returnToSource() {
   try {
     await deps.call("scanShowSource");
@@ -334,8 +340,10 @@ export function setupQrImport(d) {
     if (!pending) return;
     const { secret, algorithm, digits, period } = pending;
     const account = { name: $("qrName").value, url: "", secret, algorithm, digits, period };
+    const back = returnFor === pending && d.getSettings().scanCloseCapture;
     const ok = await d.mutate("addAccount", { account }, undefined, "qrStatus");
     if (ok) { clearQr(); delete document.body.dataset.qrPreview; }
+    if (ok && back) await returnToSource(); // source page gone: the tab stays with the saved status
   });
   for (const id of ["qrCameraInput", "qrImageInput"]) $(id).addEventListener("cancel", () => status("scanPickCancelled", "ok"));
   addEventListener("pagehide", () => { stopCamera(); decoding?.cancel(); clearQr(); });
