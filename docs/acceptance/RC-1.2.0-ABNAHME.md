@@ -60,6 +60,7 @@ Für den **QR-Scan** eine Seite mit einem synthetischen QR-Code, z. B.
 | 1-5 | Bildschirmleser (NVDA, falls vorhanden) | Liste, Suchfeld und Kopieren werden angesagt | #46 |
 | 1-6 | Import und Wiederherstellen | B-1 bis B-11 aus BR-IMPORT-WIEDERHERSTELLEN-1.2.md | #17 |
 | 1-7 | Export als Linkliste | F2-LINKLISTE-1.2.md, A-5 und Rundweg (exportieren, in leerem Tresor wieder einlesen) | #105 |
+| 1-7B | **F2 Teil B: fremde Apps** (offen) | F2-LINKLISTE-1.2.md Teil B: Testdatei `test/fixtures/otpauth-links-f2-synthetic.txt` in einer vom Owner gewählten App importieren, 3/3 Codes gleich. Bis dahin gilt **keine** App als kompatibel; ohne PASS bleibt die Kompatibilität unbestätigt (kein Blocker für die Funktion, aber offenes Kriterium in #105) | #105 |
 | 1-8 | Backup-Erinnerung | BACKUP-ERINNERUNG-1.2.md, A-1 bis A-10 | #106 |
 | 1-9 | **QR-Scan über das echte Symbol in der Symbolleiste** | QR-Testkarte öffnen, CTA-Symbol in der Symbolleiste anklicken, „Bildschirmausschnitt“, QR-Code einrahmen, „Konto hinzufügen“: der Scan-Tab schließt sich, die Testkarte ist wieder vorn, das Konto steht im Popup | #129, SD-real |
 | 1-10 | Dasselbe mit Haken aus (Einstellungen → QR-Scanner → „Erfassungsansicht nach dem Import schließen“) | Der Scan-Tab bleibt mit „Gespeichert“ offen | #129 |
@@ -67,7 +68,7 @@ Für den **QR-Scan** eine Seite mit einem synthetischen QR-Code, z. B.
 | 1-12 | Namen in der Vorschau leeren, „Konto hinzufügen“ | Fehlermeldung, Tab bleibt, nichts gespeichert | #129 |
 | 1-13 | Sprachen | Sprache nacheinander auf alle 8 stellen, Einstellungen und Popup ansehen: alles lesbar, nichts abgeschnitten. Die neuen Texte sind **KI-übersetzt**; geprüft wird die Darstellung, nicht die Sprachqualität | #94 |
 | 1-14 | Windows-Dialoge N4 | wird von Claude lokal mit `test/browser/native-dialogs.mjs` ausgeführt (sichtbare Fenster, etwa 5 Minuten, braucht den Fokus; vorher ankündigen) | N1–N4 |
-| 1-U | **Update von 1.1.0** (nur mit signiertem 1.1.90) | Wegwerfprofil: CTA 1.1.0 von AMO installieren, Tresor mit 3 Testkonten, automatische Sperre 10 Minuten, Leerlauf-Sperre an. Dann die signierte 1.1.90-XPI auf das Fenster ziehen. Erwartet: Konten, Reihenfolge und Sperr-Einstellungen unverändert, Entsperren mit demselben Passwort, alter verschlüsselter Export lässt sich einlesen | Update-Gate |
+| 1-U | **Update von 1.1.0** (nur mit signiertem 1.1.90) | Wegwerfprofil: CTA 1.1.0 von AMO installieren, Tresor mit 3 Testkonten, automatische Sperre 10 Minuten, Leerlauf-Sperre an. Dann die signierte 1.1.90-XPI auf das Fenster ziehen. Erwartet: Konten, Reihenfolge und Sperr-Einstellungen unverändert, Entsperren mit demselben Passwort, alter verschlüsselter Export lässt sich einlesen | Update-Gate, #86 |
 | 1-R | Neustart (nur mit signiertem 1.1.90) | Firefox schließen und öffnen: Tresor gesperrt, Daten vollständig | – |
 
 ## 2. Chrome und Edge
@@ -95,7 +96,7 @@ Erst mit dem signierten Android-Test-Build 1.1.0.8. Installation wie bei 1.1.0.7
 | 3-3 | D-12: D-1, D-6, D-9 in **Firefox Release** | wie Beta; Abweichungen notieren | S3 D-12 |
 | 3-4 | D-10, D-10a: Biometrie-Sitzung | Verwaltung, Import, Export, Sperr-Einstellungen nur mit Master-Passwort; Tab „Sicherheit“ ausgegraut mit Hinweis; Sortierung, Sprache, Darstellung änderbar | S3 |
 | 3-5 | F-1: maximale Android-Schriftgröße | Biometrie-Seite, Popup, Tab „Sicherheit“: nichts abgeschnitten | S3 F, #101 |
-| 3-6 | Favoriten, Schriftgröße in CTA klein/normal/groß | Favoriten oben; Kontonamen und Codes wachsen sichtbar mit, Zeilen bleiben antippbar | #60, #101 |
+| 3-6 | Favoriten, Schriftgröße in CTA klein/normal/groß, dabei Android-Schrift und Anzeigegröße auf Maximum | Favoriten oben; Kontonamen und Codes wachsen sichtbar mit, Zeilen bleiben antippbar, nichts scrollt seitlich | #60, #100 |
 | 3-7 | H: Daten bleiben erhalten | Nach Ausschalten der Biometrie und Browser-Neustart: Konten, Reihenfolge, Sperr-Einstellungen unverändert | S3 H |
 | 3-8 | Backup-Erinnerung B-1, B-2 | BACKUP-ERINNERUNG-1.2.md | #106 |
 | 3-9 | Aufräumen | Test-Build deinstallieren, Passkey für `compact-totp-auth.github.io` in Samsung Pass löschen | S3 G |
@@ -107,6 +108,15 @@ Erst mit dem signierten Android-Test-Build 1.1.0.8. Installation wie bei 1.1.0.7
 | 4-1 | Nach Entsperren nur per Biometrie | keine Verwaltung ohne Master-Passwort (3-4); auf dem Desktop gibt es keine Biometrie |
 | 4-2 | Sicherung von 1.1.0 in 1.2 einlesen | vollständig (aus 1-U oder einer 1.1.0-Testsicherung) |
 | 4-3 | Sicherung mit Favorit in CTA 1.1.0 einlesen | wird **abgelehnt** (bekannt und dokumentiert in SECURITY.md); ohne Favorit klappt es |
+
+## Was die Ergebnisse für die Issues abdecken
+
+| RC-Prüfung | Issue | Deckt ab | Deckt **nicht** ab |
+|---|---|---|---|
+| 3-6 (mit 3-5) | #100 | Kriterium 5 (S24 bei maximaler Schrift und Anzeigegröße: alle drei Einstellungen lesbar und antippbar). Kriterien 1–4 sind automatisch belegt (`test/browser/popup-font-scale.mjs`, CI) | – |
+| 1-U | #86 | Ob das leere Einstellungsfenster nach dem Update wieder auftritt (Beobachtung) und Kriterium 3 nur indirekt (U-9 ist der automatische Nachweis) | Kriterien 1 und 2 (Statusmeldung und Selbsterholung, wenn der Hintergrund spät antwortet): **nicht umgesetzt** auf `main`; ein unauffälliges 1-U schließt #86 nicht |
+| 1-7B | #105 | Kriterium „jedes Format: verlustfreier Rundweg“ für fremde Apps, je geprüfter App | andere Apps als die geprüfte |
+| 1-9 bis 1-12, 2-5 | #129 (gemergt) | Abnahme des echten Symbolleisten-Scans (SD-real/SC-real) | – |
 
 ## Bereits bestätigt, nicht wiederholen
 

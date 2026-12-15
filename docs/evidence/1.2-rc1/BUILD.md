@@ -90,4 +90,11 @@ Owner approval 2026-12-15: `ANDROID_TEST_BUILD` 7 → 8, two unsigned builds fro
 | Manifest | name "Compact TOTP Authenticator (Android-Test)", ID `{51e386f1-3428-4a4a-9485-4ce1605e9c78}`, permissions storage, alarms, activeTab; optional idle; optional host `https://compact-totp-auth.github.io/*`; no host permissions; `gecko_android` 142.0; no `update_url` |
 | `check-release` | 27/30: only the three intended test-build deviations (four-part version, test ID, test name) |
 
-Signing (AMO unlisted, test ID) needs separate approval; the PR #132 merge as well.
+**Merged** (owner approval 2026-12-15): PR #132 → `main` `f838216ea9eb3f6435204137b5bd5d0afd7f04b6`
+(parents `4ca1fd7`, `c200909`). The merge tree equals the reviewed head `c200909` (same root
+tree; `src/` `ae6e65b`, `scripts/build-targets.mjs` blob `ae48267`), so the package above is the
+build of `main` `f838216`. Main CI run 49651273880: 13/13 green.
+
+**Signing source** (after separate approval): `C:\Workspace\_cta-1.2-rc1-atb8-a\dist\targets\android-test`
+(56 files, list hash `39eb9a405b510ee28b4fb529e8ac1c8d10bedba0e0a11a6b9121734a02910287`); unsigned
+ZIP SHA-256 `14b5817a7c23b1ee37f5ce2ec1be4991d98a8a31ad052cfc848be199066f4a2e`.
