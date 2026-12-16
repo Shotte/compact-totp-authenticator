@@ -16,9 +16,9 @@ Quelle `main` `4ca1fd7`, zwei unabhängige Builds, byte-gleich.
 
 | Plattform | Paket | Status | Installation |
 |---|---|---|---|
-| Firefox Desktop | `C:\Workspace\_cta-1.2-rc1-a\dist\signing\1.1.90\source` | unsigniert | ohne Signatur nur als temporäres Add-on (Abschnitt 1). Für 1-U (Update) und Neustart braucht es die **unlisted Signatur** (eigene Freigabe) |
+| Firefox Desktop | `C:\Workspace\_cta-1.2-rc1-a\dist\signing\1.1.90\signed\compact_totp_authenticator-1.1.90.xpi` | **unlisted signiert und geprüft** (2026-12-16), SHA-256 `152291420f8d0bc0a0aa4cdc551b8a7bb34a30c0596001904a481bc49f226e2e` | XPI in ein Wegwerfprofil ziehen; für 1-U zuerst CTA 1.1.0 von AMO. Ohne Update reicht weiter das temporäre Add-on aus `…\1.1.90\source` |
 | Chrome, Edge | `C:\Workspace\_cta-1.2-rc1-a\dist\targets\chromium` | unsigniert, Version 1.1.0 | „Entpackte Erweiterung laden“ in einem neuen Browserprofil |
-| Firefox Android | `C:\Workspace\_cta-1.2-rc1-atb8-a\dist\targets\android-test.zip` | unsigniert, 1.1.0.8 (PR #132) | erst nach der unlisted Signatur (eigene Freigabe); das Paket 1.1.0.7 nicht verwenden |
+| Firefox Android | `C:\Workspace\_cta-1.2-rc1-atb8-a\dist\android-test-signed\feae06850b60468da691-1.1.0.8.xpi` | **unlisted signiert und geprüft** (2026-12-16), 1.1.0.8, SHA-256 `14dccfa8cf508589f7ad6cd498362649c679c395f0629a6420c25176a3fd895f` | per USB nach `Download/`, Firefox Beta: Menü → Add-ons → Zahnrad → „Add-on aus Datei installieren“; 1.1.0.7 nicht verwenden |
 
 **Firefox Desktop, Wegwerfprofil (PowerShell):**
 
@@ -87,7 +87,7 @@ Je einmal in Chrome und in Edge:
 
 ## 3. Firefox Android (Galaxy S24 Ultra)
 
-Erst mit dem signierten Android-Test-Build 1.1.0.8. Installation wie bei 1.1.0.7.
+Mit dem signierten Android-Test-Build 1.1.0.8 (Nachweis: `docs/evidence/1.2-rc1/BUILD.md`, „Signed packages“). Installation wie bei 1.1.0.7.
 
 | Nr. | Prüfung | Erwartet | Quelle |
 |---|---|---|---|
