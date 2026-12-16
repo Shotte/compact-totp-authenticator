@@ -3,8 +3,8 @@
 Status: **approved and implemented.** Written as a proposal under owner decision "Variant B"
 (2026-12-14); the owner approved the choices below on 2026-12-14, and every package is merged into
 `main`. Visual acceptance of the working UI remains a separate gate (DEVELOPMENT.md, UX
-principles): it is part of the 1.2.0 RC1 run, see `docs/acceptance/RC-1.2.0-ABNAHME.md` (PR #131);
-build evidence of the RC1 packages: `docs/evidence/1.2-rc1/BUILD.md`.
+principles): it is part of the 1.2.0 RC1 run, see [`docs/acceptance/RC-1.2.0-ABNAHME.md`](acceptance/RC-1.2.0-ABNAHME.md) (PR #131);
+build evidence of the RC1 packages: [`docs/evidence/1.2-rc1/BUILD.md`](evidence/1.2-rc1/BUILD.md).
 
 | Package | Owner decision 2026-12-14 | Implementation | Pending acceptance (RC checklist) |
 |---|---|---|---|
