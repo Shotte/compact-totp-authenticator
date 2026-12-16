@@ -131,9 +131,9 @@ Mit dem signierten Android-Test-Build 1.1.0.8 (Nachweis: `docs/evidence/1.2-rc1/
 
 | Abschnitt | Ergebnis | Bemerkung |
 |---|---|---|
-| 1 Firefox Desktop | | |
+| 1 Firefox Desktop | 1-U, 1-R: PASS (automatisch, signierte Pakete, 2026-12-16) | übrige Punkte offen; Nachweis `docs/evidence/1.2-rc1/ACCEPTANCE.md` |
 | 2 Chrome | | |
 | 2 Edge | | |
-| 3 Android | | |
+| 3 Android | PASS (von dir gemeldet, S24, 1.1.0.8, 2026-12-16) | 3-1 bis 3-9; Nachweis `docs/evidence/1.2-rc1/ACCEPTANCE.md` |
 | 4 Übergreifend | | |
 | Gesamteindruck (kompakt, verständlich) | | |

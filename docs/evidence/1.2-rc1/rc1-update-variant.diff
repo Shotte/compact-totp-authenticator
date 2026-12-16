@@ -1,0 +1,73 @@
+diff --git a/test/browser/update-test.mjs b/test/browser/rc1-update-scratch.mjs
+index 67a0828..a5a4c95 100644
+--- a/test/browser/update-test.mjs
++++ b/test/browser/rc1-update-scratch.mjs
+@@ -69,8 +69,11 @@ const BASE = `https://127.0.0.1:${PORT}`;
+ const UPDATE_URL = `${BASE}/updates.json`;
+ const EXT_ID = "{f587432b-b553-483e-b08d-4feac6378113}";
+ const PW = "update test passphrase 2026 ✓"; // synthetic
+-const ACCOUNTS = exportRoundTripAccounts();
+-const SETTINGS = { ...DEFAULT_SETTINGS, theme: "dark", fontSize: 14, rowHeight: 25, autoLockMinutes: 30 };
++const ACCOUNTS = exportRoundTripAccounts().slice(0, 3); // RC1 1-U: three synthetic accounts
++const { backupReminder: _br, ...DEFAULTS_110 } = DEFAULT_SETTINGS; // 1.1.0 has no backupReminder key
++const SETTINGS = { ...DEFAULTS_110, autoLockMinutes: 10, idleLock: true }; // RC1 1-U: 10 min, idle lock on
++const EXP0 = "RC1-Exportpasswort-2026"; // synthetic baseline export password
++let baseline = null, baselineOrder = null;
+ const SVC = "(typeof Services !== \"undefined\" ? Services : ChromeUtils.importESModule(\"resource://gre/modules/Services.sys.mjs\").Services)";
+ const AM = "ChromeUtils.importESModule(\"resource://gre/modules/AddonManager.sys.mjs\").AddonManager";
+ const SIGNED_MIN = 2; // AddonManager.SIGNEDSTATE_SIGNED
+@@ -260,6 +263,17 @@ try {
+   revision = (await msg("moveAccount", { id: ids.at(-1), toIndex: 0, revision })).result.revision; // non-default order
+   await evalIn(page, `async () => browser.storage.local.set({ settings: ${JSON.stringify(SETTINGS)} })`);
+   if (CUSTOM) await evalIn(page, `async () => browser.commands.update({ name: "_execute_action", shortcut: ${JSON.stringify(CUSTOM)} })`);
++  const grant = await evalIn(top, `async () => { const { ExtensionPermissions } = ChromeUtils.importESModule("resource://gre/modules/ExtensionPermissions.sys.mjs");
++    const { ExtensionParent } = ChromeUtils.importESModule("resource://gre/modules/ExtensionParent.sys.mjs");
++    const ext = ExtensionParent.GlobalManager.getExtension(${JSON.stringify(EXT_ID)}); // running extension: emits the change like permissions.request
++    await ExtensionPermissions.add(${JSON.stringify(EXT_ID)}, { permissions: ["idle"], origins: [] }, ext); return !!ext; }`);
++  let idleBefore = false; // the grant reaches the extension asynchronously
++  for (let i = 0; i < 40 && !idleBefore; i++) { idleBefore = await evalIn(page, `async () => browser.permissions.contains({ permissions: ["idle"] })`); if (!idleBefore) await sleep(100); }
++  baseline = (await msg("exportVault", { kind: "encrypted", password: PW, exportPassword: EXP0, confirm: EXP0 })).result;
++  baselineOrder = (await msg("listAccounts")).result.accounts.map((a) => a.name);
++  record("RC1-pre", "start state on 1.1.0: version exactly 1.1.0, three accounts in a recorded non-default order, auto-lock 10 min, idle lock on with the idle permission granted, encrypted baseline export made",
++    before.version === "1.1.0" && baselineOrder.length === 3 && grant === true && idleBefore === true && !!baseline?.text,
++    { version: before.version, order: baselineOrder, idlePermission: idleBefore, exportBytes: baseline?.text?.length ?? 0 });
+   const keyBefore = await shortcut();
+   const listBefore = (await msg("listAccounts")).result;
+   const storeBefore = await storageLocal();
+@@ -335,6 +349,17 @@ try {
+         unlocked: unlockedDom && { state: unlockedDom.state, table: unlockedDom.table, rows: unlockedDom.names.length, orderMatches: same(unlockedDom.names, wantNames) } });
+   }
+ 
++  {
++    const pol = await evalIn(page, `async () => { const { session: s } = await browser.storage.session.get("session");
++      return { security: s?.security ?? null, ttlMin: s ? Math.round((s.deadline - Date.now()) / 60000) : null, level: s?.level ?? null }; }`);
++    const st = (await storageLocal()).settings;
++    const idleAfter = await evalIn(page, `async () => browser.permissions.contains({ permissions: ["idle"] })`);
++    const eff = pol.security ?? { autoLockMinutes: st.autoLockMinutes, idleLock: st.idleLock, idleLockMinutes: st.idleLockMinutes };
++    record("RC1-lock", "after the update: effective auto-lock 10 min and idle lock on (no weakening), idle permission still granted",
++      eff.autoLockMinutes === 10 && eff.idleLock === true && idleAfter === true && pol.ttlMin !== null && pol.ttlMin <= 10,
++      { effective: eff, fromSession: !!pol.security, sessionMinutesLeft: pol.ttlMin, idlePermission: idleAfter });
++  }
++
+   // 6. Graceful browser restart with the updated permanent add-on (issue #4 behaviour).
+   const profile = ff.profile;
+   await ff.close({ keepProfile: true });
+@@ -385,6 +410,18 @@ try {
+     }
+   }
+ 
++  {
++    await msg("unlock", { password: PW }); // still unlocked from U-7; harmless
++    const p = (await msg("replacePreview", { text: baseline.text, password: EXP0, masterPassword: PW })).result;
++    const dupOnly = p?.counts && p.rows?.length === 3 && p.rows.every((r) => r.status === "duplicate");
++    const r = p?.token ? await msg("replaceApply", { token: p.token }) : { ok: false, error: "no preview" };
++    const order = (await msg("listAccounts")).result.accounts.map((a) => a.name);
++    const disc = await msg("discardPrevious", { masterPassword: PW, confirmed: true });
++    record("RC1-import", "baseline export from 1.1.0 read by 1.1.90: preview opens with the export password, all three accounts shown as already present, replacing restores exactly the recorded order",
++      !!p?.token && dupOnly && r.ok === true && same(order, baselineOrder) && disc.ok,
++      { rows: p?.rows?.map((x) => x.status), counts: p?.counts, allDuplicates: dupOnly, replaced: r.ok, order, discardedKeptCopy: disc.ok });
++  }
++
+   // U-8 (#25): restore or replace from an encrypted backup and the previous vault state, on the
+   // permanently installed (in signed mode: signed) updated version. Synthetic data only.
+   {
