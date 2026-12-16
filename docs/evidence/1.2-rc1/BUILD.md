@@ -98,3 +98,34 @@ build of `main` `f838216`. Main CI run 49651273880: 13/13 green.
 **Signing source** (after separate approval): `C:\Workspace\_cta-1.2-rc1-atb8-a\dist\targets\android-test`
 (56 files, list hash `39eb9a405b510ee28b4fb529e8ac1c8d10bedba0e0a11a6b9121734a02910287`); unsigned
 ZIP SHA-256 `14b5817a7c23b1ee37f5ce2ec1be4991d98a8a31ad052cfc848be199066f4a2e`.
+
+## Signed packages (AMO unlisted, 2026-12-16)
+
+Signed after separate owner approval for each package. The owner ran
+`web-ext sign --channel unlisted` locally (exit code 0 for both); no credentials passed through
+the repository or the agent. Pre-submission check: every source file matched its recorded
+checksum list (56/56 each), the 1.1.90 list hash was `88ab990f…13d8`, and the unsigned Android ZIP
+was `14b5817a…4a2e`.
+
+| | Android test 1.1.0.8 | Firefox desktop RC1 1.1.90 |
+|---|---|---|
+| Approved source | `_cta-1.2-rc1-atb8-a\dist\targets\android-test` (commit `c200909`, merged as `f838216`) | `_cta-1.2-rc1-a\dist\signing\1.1.90\source` (commit `4ca1fd7`, tree `src/` `ae6e65b`) |
+| Signed XPI | `dist\android-test-signed\feae06850b60468da691-1.1.0.8.xpi` | `dist\signing\1.1.90\signed\compact_totp_authenticator-1.1.90.xpi` |
+| XPI SHA-256 | `14dccfa8cf508589f7ad6cd498362649c679c395f0629a6420c25176a3fd895f` (344,220 bytes) | `152291420f8d0bc0a0aa4cdc551b8a7bb34a30c0596001904a481bc49f226e2e` (344,200 bytes) |
+| Payload | 56/56 files identical to `android-test-1.1.0.8.SHA256SUMS`; `manifest.json` differs only by the missing final newline | 56/56 identical to `firefox-1.1.90-source.SHA256SUMS`; same manifest newline difference |
+| Added files | only the five AMO signature files `META-INF/manifest.mf`, `mozilla.sf`, `mozilla.rsa`, `cose.manifest`, `cose.sig` | the same five |
+| Signature | PKCS#7 in `mozilla.rsa` verifies over `mozilla.sf`; `mozilla.sf` digest matches `manifest.mf`; `manifest.mf` digests match every file | the same; `manifest.mf` 58/58 entries match |
+| Signer certificate | CN `{51e386f1-3428-4a4a-9485-4ce1605e9c78}`, issued by `signingca1.addons.mozilla.org` under `root-ca-production-amo` | CN `{f587432b-b553-483e-b08d-4feac6378113}`, same issuer chain |
+| Manifest | version 1.1.0.8, test ID, test name, no `update_url` | version 1.1.90, production ID, no `update_url` |
+| Permissions | storage, alarms, activeTab; optional idle; optional host `https://compact-totp-auth.github.io/*` only; no host permissions, no content scripts | the same |
+| Checker | scratch verifier (as for 1.1.0.6/1.1.0.7): 10/10 PASS | `node scripts/verify-signed.mjs`: 6/6 OK |
+| Result | **PASS** | **PASS** |
+
+Notes:
+- AMO removes the final newline of `manifest.json` when signing; this is known since 1.1 RC3
+  (`docs/evidence/1.1-rc3/RC3.md`), so `manifest.json` is compared as parsed JSON.
+- `web-ext sign` writes an upload marker `.amo-upload-uuid` into the source directory after
+  submission. It is not part of the XPI and not part of the approved source; the verifier
+  excludes it from the reference set.
+- Firefox itself decides `signedState`; the desktop update test 1.1.0 → 1.1.90 (checklist 1-U)
+  and the S24 install (section 3) confirm acceptance of the signatures in the browser.
