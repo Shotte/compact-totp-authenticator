@@ -35,6 +35,9 @@ baseline, not the release candidate. U1 favorites and ordering, U2 popup sizing,
 F2 evaluation are completed before the 1.2.0 RC; F2 adds a format only if it brings real
 compatibility value. Desktop biometrics may be deferred while they stay unavailable on desktop.
 #85 is reviewed for inclusion before the RC. UI proposals: `docs/UI-PROPOSAL-1.2-LOCAL.md`.
+Status 2026-12-15: the approved packages are merged (#119–#123, #129); RC1 `1.1.90` is built,
+unsigned: build evidence [`docs/evidence/1.2-rc1/BUILD.md`](evidence/1.2-rc1/BUILD.md), acceptance checklist
+[`docs/acceptance/RC-1.2.0-ABNAHME.md`](acceptance/RC-1.2.0-ABNAHME.md).
 
 ## 1. Rules carried over from 1.0 and 1.1
 
