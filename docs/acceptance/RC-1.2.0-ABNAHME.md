@@ -131,9 +131,9 @@ Mit dem signierten Android-Test-Build 1.1.0.8 (Nachweis: `docs/evidence/1.2-rc1/
 
 | Abschnitt | Ergebnis | Bemerkung |
 |---|---|---|
-| 1 Firefox Desktop | 1-U, 1-R: PASS (automatisch, signierte Pakete, 2026-12-16) | übrige Punkte offen; Nachweis `docs/evidence/1.2-rc1/ACCEPTANCE.md` |
-| 2 Chrome | | |
-| 2 Edge | | |
+| 1 Firefox Desktop | automatisch PASS (2026-12-16/17): 1-1 bis 1-4, 1-6 B-1 bis B-9 und B-10 Reihenfolge, 1-7, 1-8, 1-9 bis 1-12 (echter Klick auf das Symbol), 1-13, 1-14 (N1–N5), 1-U, 1-R | offen: 1-5 NVDA (nicht installiert), B-10 Leertaste (Testwerkzeug), B-11 (Android), 1-7B fremde App; Nachweis `docs/evidence/1.2-rc1/ACCEPTANCE.md` |
+| 2 Chrome | automatisch PASS: 2-1 bis 2-4, 2-6 | offen: 2-5 echter Klick auf das Symbol |
+| 2 Edge | automatisch PASS: 2-1 bis 2-4, 2-6 | offen: 2-5, 2-7 (schnelles Öffnen/Schließen, #115) |
 | 3 Android | PASS (von dir gemeldet, S24, 1.1.0.8, 2026-12-16) | 3-1 bis 3-9; Nachweis `docs/evidence/1.2-rc1/ACCEPTANCE.md` |
-| 4 Übergreifend | | |
+| 4 Übergreifend | PASS: 4-1 (S24 3-4), 4-2 (aus 1-U), 4-3 | – |
 | Gesamteindruck (kompakt, verständlich) | | |

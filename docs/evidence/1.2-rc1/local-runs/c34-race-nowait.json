@@ -1,0 +1,471 @@
+{
+  "summary": {
+    "rounds": 20,
+    "asIntended": 20,
+    "minutesLost": 0,
+    "idleLockOff": 0,
+    "formMismatch": 0
+  },
+  "rounds": [
+    {
+      "i": 0,
+      "granted": "not-awaited",
+      "enforced": {
+        "idleLock": true,
+        "idleLockMinutes": 1
+      },
+      "display": {
+        "idleLock": true,
+        "idleLockMinutes": 1
+      },
+      "form": {
+        "idleLock": true,
+        "idleLockMinutes": "1",
+        "status": [
+          "Bereits gespeichert.",
+          "Gespeichert"
+        ]
+      },
+      "permission": true,
+      "outcome": "as-intended",
+      "formMatchesEnforced": true
+    },
+    {
+      "i": 1,
+      "granted": "not-awaited",
+      "enforced": {
+        "idleLock": true,
+        "idleLockMinutes": 1
+      },
+      "display": {
+        "idleLock": true,
+        "idleLockMinutes": 1
+      },
+      "form": {
+        "idleLock": true,
+        "idleLockMinutes": "1",
+        "status": [
+          "Bereits gespeichert.",
+          "Gespeichert"
+        ]
+      },
+      "permission": true,
+      "outcome": "as-intended",
+      "formMatchesEnforced": true
+    },
+    {
+      "i": 2,
+      "granted": "not-awaited",
+      "enforced": {
+        "idleLock": true,
+        "idleLockMinutes": 1
+      },
+      "display": {
+        "idleLock": true,
+        "idleLockMinutes": 1
+      },
+      "form": {
+        "idleLock": true,
+        "idleLockMinutes": "1",
+        "status": [
+          "Bereits gespeichert.",
+          "Gespeichert"
+        ]
+      },
+      "permission": true,
+      "outcome": "as-intended",
+      "formMatchesEnforced": true
+    },
+    {
+      "i": 3,
+      "granted": "not-awaited",
+      "enforced": {
+        "idleLock": true,
+        "idleLockMinutes": 1
+      },
+      "display": {
+        "idleLock": true,
+        "idleLockMinutes": 1
+      },
+      "form": {
+        "idleLock": true,
+        "idleLockMinutes": "1",
+        "status": [
+          "Bereits gespeichert.",
+          "Gespeichert"
+        ]
+      },
+      "permission": true,
+      "outcome": "as-intended",
+      "formMatchesEnforced": true
+    },
+    {
+      "i": 4,
+      "granted": "not-awaited",
+      "enforced": {
+        "idleLock": true,
+        "idleLockMinutes": 1
+      },
+      "display": {
+        "idleLock": true,
+        "idleLockMinutes": 1
+      },
+      "form": {
+        "idleLock": true,
+        "idleLockMinutes": "1",
+        "status": [
+          "Bereits gespeichert.",
+          "Gespeichert"
+        ]
+      },
+      "permission": true,
+      "outcome": "as-intended",
+      "formMatchesEnforced": true
+    },
+    {
+      "i": 5,
+      "granted": "not-awaited",
+      "enforced": {
+        "idleLock": true,
+        "idleLockMinutes": 1
+      },
+      "display": {
+        "idleLock": true,
+        "idleLockMinutes": 1
+      },
+      "form": {
+        "idleLock": true,
+        "idleLockMinutes": "1",
+        "status": [
+          "Bereits gespeichert.",
+          "Gespeichert"
+        ]
+      },
+      "permission": true,
+      "outcome": "as-intended",
+      "formMatchesEnforced": true
+    },
+    {
+      "i": 6,
+      "granted": "not-awaited",
+      "enforced": {
+        "idleLock": true,
+        "idleLockMinutes": 1
+      },
+      "display": {
+        "idleLock": true,
+        "idleLockMinutes": 1
+      },
+      "form": {
+        "idleLock": true,
+        "idleLockMinutes": "1",
+        "status": [
+          "Bereits gespeichert.",
+          "Gespeichert"
+        ]
+      },
+      "permission": true,
+      "outcome": "as-intended",
+      "formMatchesEnforced": true
+    },
+    {
+      "i": 7,
+      "granted": "not-awaited",
+      "enforced": {
+        "idleLock": true,
+        "idleLockMinutes": 1
+      },
+      "display": {
+        "idleLock": true,
+        "idleLockMinutes": 1
+      },
+      "form": {
+        "idleLock": true,
+        "idleLockMinutes": "1",
+        "status": [
+          "Bereits gespeichert.",
+          "Gespeichert"
+        ]
+      },
+      "permission": true,
+      "outcome": "as-intended",
+      "formMatchesEnforced": true
+    },
+    {
+      "i": 8,
+      "granted": "not-awaited",
+      "enforced": {
+        "idleLock": true,
+        "idleLockMinutes": 1
+      },
+      "display": {
+        "idleLock": true,
+        "idleLockMinutes": 1
+      },
+      "form": {
+        "idleLock": true,
+        "idleLockMinutes": "1",
+        "status": [
+          "Bereits gespeichert.",
+          "Gespeichert"
+        ]
+      },
+      "permission": true,
+      "outcome": "as-intended",
+      "formMatchesEnforced": true
+    },
+    {
+      "i": 9,
+      "granted": "not-awaited",
+      "enforced": {
+        "idleLock": true,
+        "idleLockMinutes": 1
+      },
+      "display": {
+        "idleLock": true,
+        "idleLockMinutes": 1
+      },
+      "form": {
+        "idleLock": true,
+        "idleLockMinutes": "1",
+        "status": [
+          "Bereits gespeichert.",
+          "Gespeichert"
+        ]
+      },
+      "permission": true,
+      "outcome": "as-intended",
+      "formMatchesEnforced": true
+    },
+    {
+      "i": 10,
+      "granted": "not-awaited",
+      "enforced": {
+        "idleLock": true,
+        "idleLockMinutes": 1
+      },
+      "display": {
+        "idleLock": true,
+        "idleLockMinutes": 1
+      },
+      "form": {
+        "idleLock": true,
+        "idleLockMinutes": "1",
+        "status": [
+          "Bereits gespeichert.",
+          "Gespeichert"
+        ]
+      },
+      "permission": true,
+      "outcome": "as-intended",
+      "formMatchesEnforced": true
+    },
+    {
+      "i": 11,
+      "granted": "not-awaited",
+      "enforced": {
+        "idleLock": true,
+        "idleLockMinutes": 1
+      },
+      "display": {
+        "idleLock": true,
+        "idleLockMinutes": 1
+      },
+      "form": {
+        "idleLock": true,
+        "idleLockMinutes": "1",
+        "status": [
+          "Bereits gespeichert.",
+          "Gespeichert"
+        ]
+      },
+      "permission": true,
+      "outcome": "as-intended",
+      "formMatchesEnforced": true
+    },
+    {
+      "i": 12,
+      "granted": "not-awaited",
+      "enforced": {
+        "idleLock": true,
+        "idleLockMinutes": 1
+      },
+      "display": {
+        "idleLock": true,
+        "idleLockMinutes": 1
+      },
+      "form": {
+        "idleLock": true,
+        "idleLockMinutes": "1",
+        "status": [
+          "Bereits gespeichert.",
+          "Gespeichert"
+        ]
+      },
+      "permission": true,
+      "outcome": "as-intended",
+      "formMatchesEnforced": true
+    },
+    {
+      "i": 13,
+      "granted": "not-awaited",
+      "enforced": {
+        "idleLock": true,
+        "idleLockMinutes": 1
+      },
+      "display": {
+        "idleLock": true,
+        "idleLockMinutes": 1
+      },
+      "form": {
+        "idleLock": true,
+        "idleLockMinutes": "1",
+        "status": [
+          "Bereits gespeichert.",
+          "Gespeichert"
+        ]
+      },
+      "permission": true,
+      "outcome": "as-intended",
+      "formMatchesEnforced": true
+    },
+    {
+      "i": 14,
+      "granted": "not-awaited",
+      "enforced": {
+        "idleLock": true,
+        "idleLockMinutes": 1
+      },
+      "display": {
+        "idleLock": true,
+        "idleLockMinutes": 1
+      },
+      "form": {
+        "idleLock": true,
+        "idleLockMinutes": "1",
+        "status": [
+          "Bereits gespeichert.",
+          "Gespeichert"
+        ]
+      },
+      "permission": true,
+      "outcome": "as-intended",
+      "formMatchesEnforced": true
+    },
+    {
+      "i": 15,
+      "granted": "not-awaited",
+      "enforced": {
+        "idleLock": true,
+        "idleLockMinutes": 1
+      },
+      "display": {
+        "idleLock": true,
+        "idleLockMinutes": 1
+      },
+      "form": {
+        "idleLock": true,
+        "idleLockMinutes": "1",
+        "status": [
+          "Bereits gespeichert.",
+          "Gespeichert"
+        ]
+      },
+      "permission": true,
+      "outcome": "as-intended",
+      "formMatchesEnforced": true
+    },
+    {
+      "i": 16,
+      "granted": "not-awaited",
+      "enforced": {
+        "idleLock": true,
+        "idleLockMinutes": 1
+      },
+      "display": {
+        "idleLock": true,
+        "idleLockMinutes": 1
+      },
+      "form": {
+        "idleLock": true,
+        "idleLockMinutes": "1",
+        "status": [
+          "Bereits gespeichert.",
+          "Gespeichert"
+        ]
+      },
+      "permission": true,
+      "outcome": "as-intended",
+      "formMatchesEnforced": true
+    },
+    {
+      "i": 17,
+      "granted": "not-awaited",
+      "enforced": {
+        "idleLock": true,
+        "idleLockMinutes": 1
+      },
+      "display": {
+        "idleLock": true,
+        "idleLockMinutes": 1
+      },
+      "form": {
+        "idleLock": true,
+        "idleLockMinutes": "1",
+        "status": [
+          "Bereits gespeichert.",
+          "Gespeichert"
+        ]
+      },
+      "permission": true,
+      "outcome": "as-intended",
+      "formMatchesEnforced": true
+    },
+    {
+      "i": 18,
+      "granted": "not-awaited",
+      "enforced": {
+        "idleLock": true,
+        "idleLockMinutes": 1
+      },
+      "display": {
+        "idleLock": true,
+        "idleLockMinutes": 1
+      },
+      "form": {
+        "idleLock": true,
+        "idleLockMinutes": "1",
+        "status": [
+          "Bereits gespeichert.",
+          "Gespeichert"
+        ]
+      },
+      "permission": true,
+      "outcome": "as-intended",
+      "formMatchesEnforced": true
+    },
+    {
+      "i": 19,
+      "granted": "not-awaited",
+      "enforced": {
+        "idleLock": true,
+        "idleLockMinutes": 1
+      },
+      "display": {
+        "idleLock": true,
+        "idleLockMinutes": 1
+      },
+      "form": {
+        "idleLock": true,
+        "idleLockMinutes": "1",
+        "status": [
+          "Bereits gespeichert.",
+          "Gespeichert"
+        ]
+      },
+      "permission": true,
+      "outcome": "as-intended",
+      "formMatchesEnforced": true
+    }
+  ]
+}

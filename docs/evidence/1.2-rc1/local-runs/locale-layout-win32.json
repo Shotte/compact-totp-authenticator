@@ -1,0 +1,2361 @@
+{
+  "startedAt": "2026-12-16T22:42:12.949Z",
+  "firefox": "C:/Program Files/Mozilla Firefox/firefox.exe",
+  "platform": "win32",
+  "locales": {
+    "de": {
+      "popup-desktop-locked": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "passwordLabel",
+            "text": "Master-Passwort",
+            "scrollWidth": 107,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "popup-desktop-list": {
+        "overflowX": 60,
+        "clipped": [
+          {
+            "key": "name",
+            "text": "Ein sehr langer Kontoname zur Prüfung der Zeilenumbrüche in ",
+            "scrollWidth": 607,
+            "clientWidth": 254
+          }
+        ],
+        "beyond": [
+          {
+            "key": "code",
+            "text": "973414",
+            "right": 327,
+            "viewport": 300
+          },
+          {
+            "key": "code",
+            "text": "860931",
+            "right": 327,
+            "viewport": 300
+          },
+          {
+            "key": "code",
+            "text": "472891",
+            "right": 327,
+            "viewport": 300
+          }
+        ]
+      },
+      "popup-desktop-chooser": {
+        "overflowX": 60,
+        "clipped": [],
+        "beyond": [
+          {
+            "key": "scanChooserTitle",
+            "text": "QR-Code scannen",
+            "right": 348,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseCamera",
+            "text": "Kamera verwenden",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseCameraSub",
+            "text": "QR-Code direkt erkennen",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseScreen",
+            "text": "Bildschirmausschnitt erfassen",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseScreenSub",
+            "text": "QR-Code auf der aktuellen Webseite auswählen",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseImage",
+            "text": "Bild auswählen",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseImageSub",
+            "text": "Screenshot oder Bilddatei importieren",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseLink",
+            "text": "Link einfügen",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseLinkSub",
+            "text": "otpauth://-Adresse verwenden",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanBack",
+            "text": "Zurück zu den Codes",
+            "right": 348,
+            "viewport": 300
+          }
+        ]
+      },
+      "popup-android-360-locked": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "passwordLabel",
+            "text": "Master-Passwort",
+            "scrollWidth": 117,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "popup-android-360-list": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-360-chooser": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-320-locked": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "passwordLabel",
+            "text": "Master-Passwort",
+            "scrollWidth": 117,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "popup-android-320-list": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-320-chooser": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-1024-entries": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "colActions",
+            "text": "Aktionen",
+            "scrollWidth": 60,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-1024-general": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-1024-security": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-1024-appearance": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "previewName3",
+            "text": "Platzhalter-Hosting mit langem Namen 03",
+            "scrollWidth": 343,
+            "clientWidth": 147
+          }
+        ],
+        "beyond": []
+      },
+      "options-1024-scanner": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "scanPreferredMethod",
+            "text": "Bevorzugte Scan-Methode",
+            "scrollWidth": 164,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-414-entries": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "colActions",
+            "text": "Aktionen",
+            "scrollWidth": 60,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-414-general": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-414-security": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-414-appearance": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "previewName3",
+            "text": "Platzhalter-Hosting mit langem Namen 03",
+            "scrollWidth": 343,
+            "clientWidth": 147
+          }
+        ],
+        "beyond": []
+      },
+      "options-414-scanner": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "scanPreferredMethod",
+            "text": "Bevorzugte Scan-Methode",
+            "scrollWidth": 164,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-360-entries": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "colActions",
+            "text": "Aktionen",
+            "scrollWidth": 60,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-360-general": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-360-security": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-360-appearance": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "previewName3",
+            "text": "Platzhalter-Hosting mit langem Namen 03",
+            "scrollWidth": 343,
+            "clientWidth": 147
+          }
+        ],
+        "beyond": []
+      },
+      "options-360-scanner": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "scanPreferredMethod",
+            "text": "Bevorzugte Scan-Methode",
+            "scrollWidth": 164,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      }
+    },
+    "en": {
+      "popup-desktop-locked": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "passwordLabel",
+            "text": "Master password",
+            "scrollWidth": 107,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "popup-desktop-list": {
+        "overflowX": 60,
+        "clipped": [
+          {
+            "key": "name",
+            "text": "Ein sehr langer Kontoname zur Prüfung der Zeilenumbrüche in ",
+            "scrollWidth": 607,
+            "clientWidth": 254
+          }
+        ],
+        "beyond": [
+          {
+            "key": "code",
+            "text": "973414",
+            "right": 327,
+            "viewport": 300
+          },
+          {
+            "key": "code",
+            "text": "860931",
+            "right": 327,
+            "viewport": 300
+          },
+          {
+            "key": "code",
+            "text": "472891",
+            "right": 327,
+            "viewport": 300
+          }
+        ]
+      },
+      "popup-desktop-chooser": {
+        "overflowX": 60,
+        "clipped": [],
+        "beyond": [
+          {
+            "key": "scanChooserTitle",
+            "text": "Scan QR code",
+            "right": 348,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseCamera",
+            "text": "Use the camera",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseCameraSub",
+            "text": "Recognise the QR code directly",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseScreen",
+            "text": "Capture a screen region",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseScreenSub",
+            "text": "Select the QR code on the current web page",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseImage",
+            "text": "Choose an image",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseImageSub",
+            "text": "Import a screenshot or image file",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseLink",
+            "text": "Paste a link",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseLinkSub",
+            "text": "Use an otpauth:// address",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanBack",
+            "text": "Back to the codes",
+            "right": 348,
+            "viewport": 300
+          }
+        ]
+      },
+      "popup-android-360-locked": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "passwordLabel",
+            "text": "Master password",
+            "scrollWidth": 120,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "popup-android-360-list": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-360-chooser": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-320-locked": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "passwordLabel",
+            "text": "Master password",
+            "scrollWidth": 120,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "popup-android-320-list": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-320-chooser": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-1024-entries": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "colActions",
+            "text": "Actions",
+            "scrollWidth": 49,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-1024-general": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-1024-security": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-1024-appearance": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "previewName3",
+            "text": "Placeholder Hosting with a long name 03",
+            "scrollWidth": 343,
+            "clientWidth": 147
+          }
+        ],
+        "beyond": []
+      },
+      "options-1024-scanner": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "scanPreferredMethod",
+            "text": "Preferred scanning method",
+            "scrollWidth": 168,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-414-entries": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "colActions",
+            "text": "Actions",
+            "scrollWidth": 49,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-414-general": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-414-security": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-414-appearance": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "previewName3",
+            "text": "Placeholder Hosting with a long name 03",
+            "scrollWidth": 343,
+            "clientWidth": 147
+          }
+        ],
+        "beyond": []
+      },
+      "options-414-scanner": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "scanPreferredMethod",
+            "text": "Preferred scanning method",
+            "scrollWidth": 168,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-360-entries": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "colActions",
+            "text": "Actions",
+            "scrollWidth": 49,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-360-general": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-360-security": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-360-appearance": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "previewName3",
+            "text": "Placeholder Hosting with a long name 03",
+            "scrollWidth": 343,
+            "clientWidth": 147
+          }
+        ],
+        "beyond": []
+      },
+      "options-360-scanner": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "scanPreferredMethod",
+            "text": "Preferred scanning method",
+            "scrollWidth": 168,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      }
+    },
+    "es": {
+      "popup-desktop-locked": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "passwordLabel",
+            "text": "Contraseña maestra",
+            "scrollWidth": 129,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "popup-desktop-list": {
+        "overflowX": 60,
+        "clipped": [
+          {
+            "key": "name",
+            "text": "Ein sehr langer Kontoname zur Prüfung der Zeilenumbrüche in ",
+            "scrollWidth": 607,
+            "clientWidth": 254
+          }
+        ],
+        "beyond": [
+          {
+            "key": "code",
+            "text": "973414",
+            "right": 327,
+            "viewport": 300
+          },
+          {
+            "key": "code",
+            "text": "860931",
+            "right": 327,
+            "viewport": 300
+          },
+          {
+            "key": "code",
+            "text": "472891",
+            "right": 327,
+            "viewport": 300
+          }
+        ]
+      },
+      "popup-desktop-chooser": {
+        "overflowX": 60,
+        "clipped": [],
+        "beyond": [
+          {
+            "key": "scanChooserTitle",
+            "text": "Escanear código QR",
+            "right": 348,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseCamera",
+            "text": "Usar la cámara",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseCameraSub",
+            "text": "Reconocer el código QR directamente",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseScreen",
+            "text": "Capturar zona de pantalla",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseScreenSub",
+            "text": "Seleccionar el código QR en la página web actual",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseImage",
+            "text": "Elegir una imagen",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseImageSub",
+            "text": "Importar una captura o un archivo de imagen",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseLink",
+            "text": "Pegar un enlace",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseLinkSub",
+            "text": "Usar una dirección otpauth://",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanBack",
+            "text": "Volver a los códigos",
+            "right": 348,
+            "viewport": 300
+          }
+        ]
+      },
+      "popup-android-360-locked": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "passwordLabel",
+            "text": "Contraseña maestra",
+            "scrollWidth": 140,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "popup-android-360-list": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-360-chooser": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-320-locked": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "passwordLabel",
+            "text": "Contraseña maestra",
+            "scrollWidth": 140,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "popup-android-320-list": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-320-chooser": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-1024-entries": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "colActions",
+            "text": "Acciones",
+            "scrollWidth": 58,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-1024-general": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-1024-security": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-1024-appearance": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "previewName3",
+            "text": "Hosting de ejemplo con un nombre largo 03",
+            "scrollWidth": 361,
+            "clientWidth": 147
+          }
+        ],
+        "beyond": []
+      },
+      "options-1024-scanner": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "scanPreferredMethod",
+            "text": "Método de escaneo preferido",
+            "scrollWidth": 183,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-414-entries": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "colActions",
+            "text": "Acciones",
+            "scrollWidth": 58,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-414-general": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-414-security": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-414-appearance": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "previewName3",
+            "text": "Hosting de ejemplo con un nombre largo 03",
+            "scrollWidth": 361,
+            "clientWidth": 147
+          }
+        ],
+        "beyond": []
+      },
+      "options-414-scanner": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "scanPreferredMethod",
+            "text": "Método de escaneo preferido",
+            "scrollWidth": 183,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-360-entries": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "colActions",
+            "text": "Acciones",
+            "scrollWidth": 58,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-360-general": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-360-security": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-360-appearance": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "previewName3",
+            "text": "Hosting de ejemplo con un nombre largo 03",
+            "scrollWidth": 361,
+            "clientWidth": 147
+          }
+        ],
+        "beyond": []
+      },
+      "options-360-scanner": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "scanPreferredMethod",
+            "text": "Método de escaneo preferido",
+            "scrollWidth": 183,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      }
+    },
+    "fr": {
+      "popup-desktop-locked": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "passwordLabel",
+            "text": "Mot de passe principal",
+            "scrollWidth": 157,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "popup-desktop-list": {
+        "overflowX": 60,
+        "clipped": [
+          {
+            "key": "name",
+            "text": "Ein sehr langer Kontoname zur Prüfung der Zeilenumbrüche in ",
+            "scrollWidth": 607,
+            "clientWidth": 254
+          }
+        ],
+        "beyond": [
+          {
+            "key": "code",
+            "text": "389102",
+            "right": 327,
+            "viewport": 300
+          },
+          {
+            "key": "code",
+            "text": "196293",
+            "right": 327,
+            "viewport": 300
+          },
+          {
+            "key": "code",
+            "text": "363531",
+            "right": 327,
+            "viewport": 300
+          }
+        ]
+      },
+      "popup-desktop-chooser": {
+        "overflowX": 60,
+        "clipped": [],
+        "beyond": [
+          {
+            "key": "scanChooserTitle",
+            "text": "Scanner un code QR",
+            "right": 348,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseCamera",
+            "text": "Utiliser la caméra",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseCameraSub",
+            "text": "Reconnaître directement le code QR",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseScreen",
+            "text": "Capturer une zone de l'écran",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseScreenSub",
+            "text": "Sélectionner le code QR sur la page web actuelle",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseImage",
+            "text": "Choisir une image",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseImageSub",
+            "text": "Importer une capture d'écran ou un fichier image",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseLink",
+            "text": "Coller un lien",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseLinkSub",
+            "text": "Utiliser une adresse otpauth://",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanBack",
+            "text": "Retour aux codes",
+            "right": 348,
+            "viewport": 300
+          }
+        ]
+      },
+      "popup-android-360-locked": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "passwordLabel",
+            "text": "Mot de passe principal",
+            "scrollWidth": 160,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "popup-android-360-list": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-360-chooser": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-320-locked": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "passwordLabel",
+            "text": "Mot de passe principal",
+            "scrollWidth": 160,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "popup-android-320-list": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-320-chooser": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-1024-entries": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "colActions",
+            "text": "Actions",
+            "scrollWidth": 49,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-1024-general": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-1024-security": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-1024-appearance": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "previewName3",
+            "text": "Hébergement Exemple au nom très long 03",
+            "scrollWidth": 343,
+            "clientWidth": 147
+          }
+        ],
+        "beyond": []
+      },
+      "options-1024-scanner": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "scanPreferredMethod",
+            "text": "Méthode de scan préférée",
+            "scrollWidth": 162,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-414-entries": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "colActions",
+            "text": "Actions",
+            "scrollWidth": 49,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-414-general": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-414-security": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-414-appearance": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "previewName3",
+            "text": "Hébergement Exemple au nom très long 03",
+            "scrollWidth": 343,
+            "clientWidth": 147
+          }
+        ],
+        "beyond": []
+      },
+      "options-414-scanner": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "scanPreferredMethod",
+            "text": "Méthode de scan préférée",
+            "scrollWidth": 162,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-360-entries": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "colActions",
+            "text": "Actions",
+            "scrollWidth": 49,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-360-general": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-360-security": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-360-appearance": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "previewName3",
+            "text": "Hébergement Exemple au nom très long 03",
+            "scrollWidth": 343,
+            "clientWidth": 147
+          }
+        ],
+        "beyond": []
+      },
+      "options-360-scanner": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "scanPreferredMethod",
+            "text": "Méthode de scan préférée",
+            "scrollWidth": 162,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      }
+    },
+    "it": {
+      "popup-desktop-locked": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "passwordLabel",
+            "text": "Password principale",
+            "scrollWidth": 136,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "popup-desktop-list": {
+        "overflowX": 60,
+        "clipped": [
+          {
+            "key": "name",
+            "text": "Ein sehr langer Kontoname zur Prüfung der Zeilenumbrüche in ",
+            "scrollWidth": 607,
+            "clientWidth": 254
+          }
+        ],
+        "beyond": [
+          {
+            "key": "code",
+            "text": "389102",
+            "right": 327,
+            "viewport": 300
+          },
+          {
+            "key": "code",
+            "text": "196293",
+            "right": 327,
+            "viewport": 300
+          },
+          {
+            "key": "code",
+            "text": "363531",
+            "right": 327,
+            "viewport": 300
+          }
+        ]
+      },
+      "popup-desktop-chooser": {
+        "overflowX": 60,
+        "clipped": [],
+        "beyond": [
+          {
+            "key": "scanChooserTitle",
+            "text": "Scansione codice QR",
+            "right": 348,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseCamera",
+            "text": "Usa la fotocamera",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseCameraSub",
+            "text": "Riconosci direttamente il codice QR",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseScreen",
+            "text": "Cattura un'area dello schermo",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseScreenSub",
+            "text": "Seleziona il codice QR nella pagina web attuale",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseImage",
+            "text": "Scegli un'immagine",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseImageSub",
+            "text": "Importa uno screenshot o un file immagine",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseLink",
+            "text": "Incolla un link",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseLinkSub",
+            "text": "Usa un indirizzo otpauth://",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanBack",
+            "text": "Torna ai codici",
+            "right": 348,
+            "viewport": 300
+          }
+        ]
+      },
+      "popup-android-360-locked": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "passwordLabel",
+            "text": "Password principale",
+            "scrollWidth": 139,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "popup-android-360-list": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-360-chooser": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-320-locked": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "passwordLabel",
+            "text": "Password principale",
+            "scrollWidth": 139,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "popup-android-320-list": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-320-chooser": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-1024-entries": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "colActions",
+            "text": "Azioni",
+            "scrollWidth": 42,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-1024-general": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-1024-security": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-1024-appearance": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "previewName3",
+            "text": "Hosting segnaposto con un nome lungo 03",
+            "scrollWidth": 343,
+            "clientWidth": 147
+          }
+        ],
+        "beyond": []
+      },
+      "options-1024-scanner": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "scanPreferredMethod",
+            "text": "Metodo di scansione preferito",
+            "scrollWidth": 186,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-414-entries": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "colActions",
+            "text": "Azioni",
+            "scrollWidth": 42,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-414-general": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-414-security": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-414-appearance": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "previewName3",
+            "text": "Hosting segnaposto con un nome lungo 03",
+            "scrollWidth": 343,
+            "clientWidth": 147
+          }
+        ],
+        "beyond": []
+      },
+      "options-414-scanner": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "scanPreferredMethod",
+            "text": "Metodo di scansione preferito",
+            "scrollWidth": 186,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-360-entries": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "colActions",
+            "text": "Azioni",
+            "scrollWidth": 42,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-360-general": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-360-security": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-360-appearance": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "previewName3",
+            "text": "Hosting segnaposto con un nome lungo 03",
+            "scrollWidth": 343,
+            "clientWidth": 147
+          }
+        ],
+        "beyond": []
+      },
+      "options-360-scanner": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "scanPreferredMethod",
+            "text": "Metodo di scansione preferito",
+            "scrollWidth": 186,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      }
+    },
+    "nl": {
+      "popup-desktop-locked": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "passwordLabel",
+            "text": "Hoofdwachtwoord",
+            "scrollWidth": 107,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "popup-desktop-list": {
+        "overflowX": 60,
+        "clipped": [
+          {
+            "key": "name",
+            "text": "Ein sehr langer Kontoname zur Prüfung der Zeilenumbrüche in ",
+            "scrollWidth": 607,
+            "clientWidth": 254
+          }
+        ],
+        "beyond": [
+          {
+            "key": "code",
+            "text": "389102",
+            "right": 327,
+            "viewport": 300
+          },
+          {
+            "key": "code",
+            "text": "196293",
+            "right": 327,
+            "viewport": 300
+          },
+          {
+            "key": "code",
+            "text": "363531",
+            "right": 327,
+            "viewport": 300
+          }
+        ]
+      },
+      "popup-desktop-chooser": {
+        "overflowX": 60,
+        "clipped": [],
+        "beyond": [
+          {
+            "key": "scanChooserTitle",
+            "text": "QR-code scannen",
+            "right": 348,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseCamera",
+            "text": "Camera gebruiken",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseCameraSub",
+            "text": "QR-code direct herkennen",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseScreen",
+            "text": "Schermgebied vastleggen",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseScreenSub",
+            "text": "Selecteer de QR-code op de huidige webpagina",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseImage",
+            "text": "Afbeelding kiezen",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseImageSub",
+            "text": "Een screenshot of afbeelding importeren",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseLink",
+            "text": "Link plakken",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseLinkSub",
+            "text": "Een otpauth://-adres gebruiken",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanBack",
+            "text": "Terug naar de codes",
+            "right": 348,
+            "viewport": 300
+          }
+        ]
+      },
+      "popup-android-360-locked": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "passwordLabel",
+            "text": "Hoofdwachtwoord",
+            "scrollWidth": 131,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "popup-android-360-list": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-360-chooser": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-320-locked": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "passwordLabel",
+            "text": "Hoofdwachtwoord",
+            "scrollWidth": 131,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "popup-android-320-list": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-320-chooser": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-1024-entries": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "colActions",
+            "text": "Acties",
+            "scrollWidth": 40,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-1024-general": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-1024-security": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-1024-appearance": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "previewName3",
+            "text": "Placeholder Hosting met een lange naam 03",
+            "scrollWidth": 361,
+            "clientWidth": 147
+          }
+        ],
+        "beyond": []
+      },
+      "options-1024-scanner": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "scanPreferredMethod",
+            "text": "Voorkeursmethode voor scannen",
+            "scrollWidth": 204,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-414-entries": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "colActions",
+            "text": "Acties",
+            "scrollWidth": 40,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-414-general": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-414-security": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-414-appearance": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "previewName3",
+            "text": "Placeholder Hosting met een lange naam 03",
+            "scrollWidth": 361,
+            "clientWidth": 147
+          }
+        ],
+        "beyond": []
+      },
+      "options-414-scanner": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "scanPreferredMethod",
+            "text": "Voorkeursmethode voor scannen",
+            "scrollWidth": 204,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-360-entries": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "colActions",
+            "text": "Acties",
+            "scrollWidth": 40,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-360-general": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-360-security": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-360-appearance": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "previewName3",
+            "text": "Placeholder Hosting met een lange naam 03",
+            "scrollWidth": 361,
+            "clientWidth": 147
+          }
+        ],
+        "beyond": []
+      },
+      "options-360-scanner": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "scanPreferredMethod",
+            "text": "Voorkeursmethode voor scannen",
+            "scrollWidth": 204,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      }
+    },
+    "pl": {
+      "popup-desktop-locked": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "passwordLabel",
+            "text": "Hasło główne",
+            "scrollWidth": 86,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "popup-desktop-list": {
+        "overflowX": 60,
+        "clipped": [
+          {
+            "key": "name",
+            "text": "Ein sehr langer Kontoname zur Prüfung der Zeilenumbrüche in ",
+            "scrollWidth": 607,
+            "clientWidth": 254
+          }
+        ],
+        "beyond": [
+          {
+            "key": "code",
+            "text": "389102",
+            "right": 327,
+            "viewport": 300
+          },
+          {
+            "key": "code",
+            "text": "196293",
+            "right": 327,
+            "viewport": 300
+          },
+          {
+            "key": "code",
+            "text": "363531",
+            "right": 327,
+            "viewport": 300
+          }
+        ]
+      },
+      "popup-desktop-chooser": {
+        "overflowX": 60,
+        "clipped": [],
+        "beyond": [
+          {
+            "key": "scanChooserTitle",
+            "text": "Skanuj kod QR",
+            "right": 348,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseCamera",
+            "text": "Użyj kamery",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseCameraSub",
+            "text": "Rozpoznaj kod QR bezpośrednio",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseScreen",
+            "text": "Zaznacz obszar ekranu",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseScreenSub",
+            "text": "Zaznacz kod QR na bieżącej stronie internetowej",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseImage",
+            "text": "Wybierz obraz",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseImageSub",
+            "text": "Importuj zrzut ekranu lub plik obrazu",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseLink",
+            "text": "Wklej link",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseLinkSub",
+            "text": "Użyj adresu otpauth://",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanBack",
+            "text": "Powrót do kodów",
+            "right": 348,
+            "viewport": 300
+          }
+        ]
+      },
+      "popup-android-360-locked": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "passwordLabel",
+            "text": "Hasło główne",
+            "scrollWidth": 97,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "popup-android-360-list": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-360-chooser": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-320-locked": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "passwordLabel",
+            "text": "Hasło główne",
+            "scrollWidth": 97,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "popup-android-320-list": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-320-chooser": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-1024-entries": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "colActions",
+            "text": "Akcje",
+            "scrollWidth": 36,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-1024-general": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-1024-security": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-1024-appearance": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "previewName3",
+            "text": "Hosting zastępczy z długą nazwą 03",
+            "scrollWidth": 299,
+            "clientWidth": 147
+          }
+        ],
+        "beyond": []
+      },
+      "options-1024-scanner": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "scanPreferredMethod",
+            "text": "Preferowana metoda skanowania",
+            "scrollWidth": 204,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-414-entries": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "colActions",
+            "text": "Akcje",
+            "scrollWidth": 36,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-414-general": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-414-security": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-414-appearance": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "previewName3",
+            "text": "Hosting zastępczy z długą nazwą 03",
+            "scrollWidth": 299,
+            "clientWidth": 147
+          }
+        ],
+        "beyond": []
+      },
+      "options-414-scanner": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "scanPreferredMethod",
+            "text": "Preferowana metoda skanowania",
+            "scrollWidth": 204,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-360-entries": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "colActions",
+            "text": "Akcje",
+            "scrollWidth": 36,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-360-general": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-360-security": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-360-appearance": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "previewName3",
+            "text": "Hosting zastępczy z długą nazwą 03",
+            "scrollWidth": 299,
+            "clientWidth": 147
+          }
+        ],
+        "beyond": []
+      },
+      "options-360-scanner": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "scanPreferredMethod",
+            "text": "Preferowana metoda skanowania",
+            "scrollWidth": 204,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      }
+    },
+    "pt_BR": {
+      "popup-desktop-locked": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "passwordLabel",
+            "text": "Senha mestra",
+            "scrollWidth": 86,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "popup-desktop-list": {
+        "overflowX": 60,
+        "clipped": [
+          {
+            "key": "name",
+            "text": "Ein sehr langer Kontoname zur Prüfung der Zeilenumbrüche in ",
+            "scrollWidth": 607,
+            "clientWidth": 254
+          }
+        ],
+        "beyond": [
+          {
+            "key": "code",
+            "text": "381282",
+            "right": 327,
+            "viewport": 300
+          },
+          {
+            "key": "code",
+            "text": "953127",
+            "right": 327,
+            "viewport": 300
+          },
+          {
+            "key": "code",
+            "text": "839251",
+            "right": 327,
+            "viewport": 300
+          }
+        ]
+      },
+      "popup-desktop-chooser": {
+        "overflowX": 60,
+        "clipped": [],
+        "beyond": [
+          {
+            "key": "scanChooserTitle",
+            "text": "Escanear código QR",
+            "right": 348,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseCamera",
+            "text": "Usar a câmera",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseCameraSub",
+            "text": "Reconhecer o código QR diretamente",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseScreen",
+            "text": "Capturar área da tela",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseScreenSub",
+            "text": "Selecionar o código QR na página atual",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseImage",
+            "text": "Escolher uma imagem",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseImageSub",
+            "text": "Importar uma captura de tela ou arquivo de imagem",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseLink",
+            "text": "Colar um link",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanUseLinkSub",
+            "text": "Usar um endereço otpauth://",
+            "right": 337,
+            "viewport": 300
+          },
+          {
+            "key": "scanBack",
+            "text": "Voltar aos códigos",
+            "right": 348,
+            "viewport": 300
+          }
+        ]
+      },
+      "popup-android-360-locked": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "passwordLabel",
+            "text": "Senha mestra",
+            "scrollWidth": 96,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "popup-android-360-list": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-360-chooser": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-320-locked": {
+        "overflowX": 0,
+        "clipped": [
+          {
+            "key": "passwordLabel",
+            "text": "Senha mestra",
+            "scrollWidth": 96,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "popup-android-320-list": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "popup-android-320-chooser": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-1024-entries": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "colActions",
+            "text": "Ações",
+            "scrollWidth": 39,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-1024-general": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-1024-security": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-1024-appearance": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "previewName3",
+            "text": "Hospedagem Fictícia com nome longo 03",
+            "scrollWidth": 326,
+            "clientWidth": 147
+          }
+        ],
+        "beyond": []
+      },
+      "options-1024-scanner": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "scanPreferredMethod",
+            "text": "Método de leitura preferido",
+            "scrollWidth": 172,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-414-entries": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "colActions",
+            "text": "Ações",
+            "scrollWidth": 39,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-414-general": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-414-security": {
+        "overflowX": 0,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-414-appearance": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "previewName3",
+            "text": "Hospedagem Fictícia com nome longo 03",
+            "scrollWidth": 326,
+            "clientWidth": 147
+          }
+        ],
+        "beyond": []
+      },
+      "options-414-scanner": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "scanPreferredMethod",
+            "text": "Método de leitura preferido",
+            "scrollWidth": 172,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-360-entries": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "colActions",
+            "text": "Ações",
+            "scrollWidth": 39,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      },
+      "options-360-general": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-360-security": {
+        "overflowX": -17,
+        "clipped": [],
+        "beyond": []
+      },
+      "options-360-appearance": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "previewName3",
+            "text": "Hospedagem Fictícia com nome longo 03",
+            "scrollWidth": 326,
+            "clientWidth": 147
+          }
+        ],
+        "beyond": []
+      },
+      "options-360-scanner": {
+        "overflowX": -17,
+        "clipped": [
+          {
+            "key": "scanPreferredMethod",
+            "text": "Método de leitura preferido",
+            "scrollWidth": 172,
+            "clientWidth": 1
+          }
+        ],
+        "beyond": []
+      }
+    }
+  },
+  "browserVersion": "162.0.1",
+  "beyondGerman": {
+    "en": [],
+    "es": [],
+    "fr": [],
+    "it": [],
+    "nl": [],
+    "pl": [],
+    "pt_BR": []
+  }
+}

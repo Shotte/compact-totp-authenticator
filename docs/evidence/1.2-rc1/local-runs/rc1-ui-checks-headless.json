@@ -1,0 +1,530 @@
+{
+  "startedAt": "2026-12-16T22:50:37.993Z",
+  "firefox": "release, headless",
+  "package": "1.1.90 signed",
+  "results": [
+    {
+      "id": "RC1-install",
+      "name": "signed 1.1.90 installed permanently (signature checks on)",
+      "verdict": "PASS",
+      "details": {
+        "version": "1.1.90",
+        "signedState": 2,
+        "uuid": "fdaa3096-5ade-46a1-a9c7-9b6dfb6f3023"
+      }
+    },
+    {
+      "id": "1-1-tabs",
+      "name": "options: exactly five tabs in the order 2FA-Einträge, Allgemein, Sicherheit, Darstellung, QR-Scanner",
+      "verdict": "PASS",
+      "details": {
+        "tabs": [
+          "2FA-Einträge",
+          "Allgemein",
+          "Sicherheit",
+          "Darstellung",
+          "QR-Scanner"
+        ]
+      }
+    },
+    {
+      "id": "A-1",
+      "name": "empty vault: no reminder; the reminder checkbox (on) sits below the export form",
+      "verdict": "PASS",
+      "details": {
+        "a1": {
+          "shown": false,
+          "text": "",
+          "question": false,
+          "status": ""
+        },
+        "a1box": {
+          "checked": true,
+          "after": true
+        },
+        "shot": "A-1.png"
+      }
+    },
+    {
+      "id": "A-2",
+      "name": "after the first entry: orange reminder line above the export form (no backup yet)",
+      "verdict": "PASS",
+      "details": {
+        "a2": {
+          "shown": true,
+          "text": "Es gibt noch keine verschlüsselte Sicherung. Erstelle unten eine, damit du deine 2FA-Einträge wiederherstellen kannst, falls dieses Browserprofil oder Gerät verloren geht.",
+          "question": false,
+          "status": ""
+        },
+        "shot": "A-2.png"
+      }
+    },
+    {
+      "id": "1-1-entries",
+      "name": "2FA-Einträge: every row has star, up, down, edit, delete",
+      "verdict": "PASS",
+      "details": {
+        "actions": [
+          "Als Favorit oben anzeigen",
+          "Hoch",
+          "Runter",
+          "Bearbeiten",
+          "Löschen"
+        ]
+      }
+    },
+    {
+      "id": "1-2",
+      "name": "favorite set by the star in 2FA-Einträge: first in the popup without star or separator; arrows stay inside the group (favorite cannot move down, first non-favorite cannot move up)",
+      "verdict": "PASS",
+      "details": {
+        "popup": {
+          "names": [
+            "BR Gamma",
+            "BR Alpha",
+            "BR Beta",
+            "BR Delta"
+          ],
+          "stars": false,
+          "separators": 0
+        },
+        "entries": [
+          {
+            "name": "BR Gamma",
+            "star": "★",
+            "up": false,
+            "down": false
+          },
+          {
+            "name": "BR Alpha",
+            "star": "☆",
+            "up": false,
+            "down": true
+          },
+          {
+            "name": "BR Beta",
+            "star": "☆",
+            "up": true,
+            "down": true
+          },
+          {
+            "name": "BR Delta",
+            "star": "☆",
+            "up": true,
+            "down": false
+          }
+        ],
+        "shotPopup": "1-2-popup.png",
+        "shotEntries": "1-2-entries.png"
+      }
+    },
+    {
+      "id": "A-3",
+      "name": "popup unchanged: no reminder, no banner",
+      "verdict": "PASS",
+      "details": {
+        "shot": "A-3.png"
+      }
+    },
+    {
+      "id": "A-4",
+      "name": "unencrypted export: reminder stays, no confirmation question",
+      "verdict": "PASS",
+      "details": {
+        "shown": true,
+        "text": "Es gibt noch keine verschlüsselte Sicherung. Erstelle unten eine, damit du deine 2FA-Einträge wiederherstellen kannst, falls dieses Browserprofil oder Gerät verloren geht.",
+        "question": false,
+        "status": "Unverschlüsselte Datei erstellt (4 2FA-Einträge) und an den Browser zum Speichern übergeben. Prüfe in den Downloads des Browsers, ob sie gespeichert wurde, und lösche die Datei, sobald du sie nicht mehr brauchst."
+      }
+    },
+    {
+      "id": "1-7-A5",
+      "name": "link list selected: note 'keine vollständige CTA-Sicherung' visible with the plaintext warning",
+      "verdict": "PASS",
+      "details": {
+        "note": true,
+        "text": "Dient dem Umzug in eine andere App und ist keine vollständige CTA-Sicherung: Favoriten, Reihenfolge und Website sind nicht enthalten. Sichere CTA mit der verschlüsselten Datei.",
+        "warning": true,
+        "shot": "1-7-A5.png"
+      }
+    },
+    {
+      "id": "1-7-A4",
+      "name": "link list export: no 'Ja, gespeichert' offer (not a backup)",
+      "verdict": "PASS",
+      "details": {
+        "shown": true,
+        "text": "Es gibt noch keine verschlüsselte Sicherung. Erstelle unten eine, damit du deine 2FA-Einträge wiederherstellen kannst, falls dieses Browserprofil oder Gerät verloren geht.",
+        "question": false,
+        "status": "Unverschlüsselte Datei erstellt (4 2FA-Einträge) und an den Browser zum Speichern übergeben. Prüfe in den Downloads des Browsers, ob sie gespeichert wurde, und lösche die Datei, sobald du sie nicht mehr brauchst."
+      }
+    },
+    {
+      "id": "A-5",
+      "name": "encrypted export (download started): question with 'Ja, gespeichert' under the form; reminder still shown",
+      "verdict": "PASS",
+      "details": {
+        "shown": true,
+        "text": "Es gibt noch keine verschlüsselte Sicherung. Erstelle unten eine, damit du deine 2FA-Einträge wiederherstellen kannst, falls dieses Browserprofil oder Gerät verloren geht.",
+        "question": true,
+        "status": "Verschlüsselter Export erstellt (4 2FA-Einträge) und an den Browser zum Speichern übergeben. Prüfe in den Downloads des Browsers, ob die Datei gespeichert wurde; wenn du den Speichern-Dialog abgebrochen hast, wurde keine Datei gespeichert.",
+        "file": "cta-export-2026-12-16.json",
+        "shot": "A-5.png"
+      }
+    },
+    {
+      "id": "A-5a",
+      "name": "reload: question gone, reminder stays (an ignored confirmation does not count)",
+      "verdict": "PASS",
+      "details": {
+        "shown": true,
+        "text": "Es gibt noch keine verschlüsselte Sicherung. Erstelle unten eine, damit du deine 2FA-Einträge wiederherstellen kannst, falls dieses Browserprofil oder Gerät verloren geht.",
+        "question": false,
+        "status": ""
+      }
+    },
+    {
+      "id": "A-5b",
+      "name": "export, then 'Ja, gespeichert': question and reminder gone, 'Sicherung vermerkt'",
+      "verdict": "PASS",
+      "details": {
+        "shown": false,
+        "text": "Es gibt noch keine verschlüsselte Sicherung. Erstelle unten eine, damit du deine 2FA-Einträge wiederherstellen kannst, falls dieses Browserprofil oder Gerät verloren geht.",
+        "question": false,
+        "status": "Sicherung vermerkt",
+        "shot": "A-5b.png"
+      }
+    },
+    {
+      "id": "A-5c",
+      "name": "question left open, then an unencrypted export: question gone and not offered again",
+      "verdict": "PASS",
+      "details": {
+        "shown": false,
+        "text": "Es gibt noch keine verschlüsselte Sicherung. Erstelle unten eine, damit du deine 2FA-Einträge wiederherstellen kannst, falls dieses Browserprofil oder Gerät verloren geht.",
+        "question": false,
+        "status": "Unverschlüsselte Datei erstellt (4 2FA-Einträge) und an den Browser zum Speichern übergeben. Prüfe in den Downloads des Browsers, ob sie gespeichert wurde, und lösche die Datei, sobald du sie nicht mehr brauchst."
+      }
+    },
+    {
+      "id": "A-5d",
+      "name": "question left open, then an encrypted export with a wrong master password: error, old question gone",
+      "verdict": "PASS",
+      "details": {
+        "shown": false,
+        "text": "Es gibt noch keine verschlüsselte Sicherung. Erstelle unten eine, damit du deine 2FA-Einträge wiederherstellen kannst, falls dieses Browserprofil oder Gerät verloren geht.",
+        "question": false,
+        "status": "Ungültige Eingabe: das aktuelle Passwort ist falsch"
+      }
+    },
+    {
+      "id": "A-5e",
+      "name": "question left open, lock and unlock: question gone",
+      "verdict": "PASS",
+      "details": {
+        "shown": false,
+        "text": "Es gibt noch keine verschlüsselte Sicherung. Erstelle unten eine, damit du deine 2FA-Einträge wiederherstellen kannst, falls dieses Browserprofil oder Gerät verloren geht.",
+        "question": false,
+        "status": ""
+      }
+    },
+    {
+      "id": "A-6",
+      "name": "new entry after a recorded backup: no reminder (backup younger than 30 days)",
+      "verdict": "PASS",
+      "details": {
+        "shown": false,
+        "text": "",
+        "question": false,
+        "status": ""
+      }
+    },
+    {
+      "id": "A-7",
+      "name": "backup older than 30 days and the vault changed since: reminder with the date",
+      "verdict": "PASS",
+      "details": {
+        "shown": true,
+        "text": "Deine letzte verschlüsselte Sicherung ist vom 15.11.2026, 23:50:15, und dein Tresor hat sich seitdem geändert. Erstelle unten eine neue verschlüsselte Sicherung.",
+        "question": false,
+        "status": "",
+        "shot": "A-7.png"
+      }
+    },
+    {
+      "id": "A-8",
+      "name": "checkbox off: reminder gone, 'Gespeichert'; after reload still off and gone",
+      "verdict": "PASS",
+      "details": {
+        "a8": {
+          "shown": false,
+          "text": "Deine letzte verschlüsselte Sicherung ist vom 15.11.2026, 23:50:15, und dein Tresor hat sich seitdem geändert. Erstelle unten eine neue verschlüsselte Sicherung.",
+          "question": false,
+          "status": "Gespeichert"
+        },
+        "a8r": {
+          "shown": false,
+          "text": "",
+          "question": false,
+          "status": "",
+          "checked": false
+        }
+      }
+    },
+    {
+      "id": "A-9",
+      "name": "checkbox on again: reminder back",
+      "verdict": "PASS",
+      "details": {
+        "shown": true,
+        "text": "Deine letzte verschlüsselte Sicherung ist vom 15.11.2026, 23:50:15, und dein Tresor hat sich seitdem geändert. Erstelle unten eine neue verschlüsselte Sicherung.",
+        "question": false,
+        "status": "Gespeichert"
+      }
+    },
+    {
+      "id": "C-4",
+      "name": "backup older than 30 days but vault unchanged since: no reminder",
+      "verdict": "PASS",
+      "details": {
+        "shown": false,
+        "text": "",
+        "question": false,
+        "status": ""
+      }
+    },
+    {
+      "id": "B-1",
+      "name": "Allgemein: one section 'Import und Wiederherstellen' with one file field; no separate restore section; previous vault state hidden while there is none",
+      "verdict": "PASS",
+      "details": {
+        "importSection": true,
+        "title": "Import und Wiederherstellen",
+        "separateRestoreTitle": [
+          "Sprache",
+          "Verhalten",
+          "Import und Wiederherstellen",
+          "Export und Sicherung"
+        ],
+        "previous": false,
+        "prep": [
+          "BR Alpha/6/true",
+          "BR Gamma/8/false"
+        ],
+        "shot": "B-1.png"
+      }
+    },
+    {
+      "id": "B-2",
+      "name": "backup file chosen: export password, master password and 'Sicherung prüfen', no preview yet",
+      "verdict": "PASS",
+      "details": {
+        "form": true,
+        "preview": false,
+        "shot": "B-2.png"
+      }
+    },
+    {
+      "id": "B-3",
+      "name": "wrong export password: own message under the button; only that field emptied; file stays chosen",
+      "verdict": "PASS",
+      "details": {
+        "status": "Die Sicherung ließ sich nicht entschlüsseln: Das Export-Passwort ist falsch oder die Datei ist beschädigt. Es wurde nichts wiederhergestellt.",
+        "exportPw": 0,
+        "masterPw": 21,
+        "file": 1,
+        "preview": false,
+        "shot": "B-3.png"
+      }
+    },
+    {
+      "id": "B-4",
+      "name": "correct passwords: green 'Sicherung erfolgreich geprüft'; Alpha duplicate without box, Beta new ticked, Gamma conflict (same key, other settings) without box, Delta new ticked",
+      "verdict": "PASS",
+      "details": {
+        "status": "Sicherung erfolgreich geprüft. Dein Tresor wurde noch nicht verändert.",
+        "rows": [
+          {
+            "name": "BR Alpha",
+            "status": "duplicate",
+            "label": "Duplikat (wird übersprungen)",
+            "box": null
+          },
+          {
+            "name": "BR Gamma",
+            "status": "conflict",
+            "label": "Gleicher Schlüssel mit anderen Einstellungen (wird nicht hinzugefügt)",
+            "box": null
+          },
+          {
+            "name": "BR Beta",
+            "status": "new",
+            "label": "Neu",
+            "box": true
+          },
+          {
+            "name": "BR Delta",
+            "status": "new",
+            "label": "Neu",
+            "box": true
+          }
+        ],
+        "shot": "B-4.png"
+      }
+    },
+    {
+      "id": "B-10",
+      "name": "keyboard: Tab reaches 'Alle auswählen', the boxes, 'Ausgewählte hinzufügen', 'Abbrechen' and the link in this order; Space toggles a box",
+      "verdict": "FAIL",
+      "details": {
+        "order": [
+          "importSelectAll",
+          "BR Beta",
+          "BR Delta",
+          "importApply",
+          "importCancel",
+          "replaceSwitch",
+          "INPUT"
+        ],
+        "space": [
+          true,
+          true,
+          true
+        ],
+        "focused": "BR Beta"
+      }
+    },
+    {
+      "id": "B-5",
+      "name": "Delta unticked, 'Ausgewählte hinzufügen': only Beta added; Alpha stays favorite, Gamma keeps 8 digits; message 1 added, 3 not added",
+      "verdict": "PASS",
+      "details": {
+        "status": "1 2FA-Einträge aus der Sicherung hinzugefügt, 3 nicht hinzugefügt (Gründe in der Liste unten).",
+        "list": [
+          "BR Alpha/6/true",
+          "BR Beta/6/false",
+          "BR Gamma/8/false"
+        ],
+        "shot": "B-5.png"
+      }
+    },
+    {
+      "id": "B-6",
+      "name": "checked again: below the table a small link 'Stattdessen den ganzen Tresor … ersetzen' styled as a link",
+      "verdict": "PASS",
+      "details": {
+        "link": true,
+        "below": true,
+        "cls": "link",
+        "underline": "underline",
+        "border": "none",
+        "bg": "rgba(0, 0, 0, 0)",
+        "text": "Stattdessen den ganzen Tresor durch diese Sicherung ersetzen …",
+        "beforeImport": {
+          "link": true,
+          "cls": "link",
+          "text": "Stattdessen den ganzen Tresor durch diese Sicherung ersetzen …"
+        },
+        "shot": "B-6.png"
+      }
+    },
+    {
+      "id": "B-7",
+      "name": "link: selection disappears; red replace warning first, then lose/gain/kept copy; 'Tresor jetzt ersetzen' opens exactly one dialog (cancelled here: nothing replaced)",
+      "verdict": "PASS",
+      "details": {
+        "selectionGone": true,
+        "first": "warning",
+        "kids": [
+          "warning",
+          "replacePreviewTitle",
+          "replaceSummary",
+          "replaceLoseIntro",
+          "replaceLoseList",
+          "replaceGainIntro",
+          "replaceGainList",
+          "replaceKeepNote",
+          "actions"
+        ],
+        "warning": "Ganzen Tresor ersetzen: Alle aktuellen 2FA-Einträge werden durch die der Sicherung ersetzt. Einträge, die es nur in deinem Tresor gibt, sind danach nicht mehr darin; sie stehen nur noch in der einen aufbewahrten verschlüsselten Kopie.",
+        "lose": "Diese 1 Einträge gibt es nur in deinem aktuellen Tresor; nach dem Ersetzen stehen sie nur noch in der aufbewahrten Kopie:",
+        "gain": "Nur in der Sicherung (2):",
+        "keep": "Vor dem Ersetzen wird dein jetziger Stand als verschlüsselte Kopie gespeichert und geprüft. Du kannst ihn danach unter „Vorheriger Tresorstand“ zurückholen, bis du die Kopie verwirfst, erneut ersetzt oder dein Master-Passwort änderst.",
+        "dialogs": [
+          "replaceDialog"
+        ],
+        "afterCancel": 3,
+        "shot": "B-7-dialog.png"
+      }
+    },
+    {
+      "id": "B-8",
+      "name": "after deleting all entries: no replace link, all four ticked, adding restores all four, Alpha favorite on top",
+      "verdict": "PASS",
+      "details": {
+        "rows": [
+          {
+            "name": "BR Alpha",
+            "status": "new",
+            "label": "Neu",
+            "box": true
+          },
+          {
+            "name": "BR Gamma",
+            "status": "new",
+            "label": "Neu",
+            "box": true
+          },
+          {
+            "name": "BR Beta",
+            "status": "new",
+            "label": "Neu",
+            "box": true
+          },
+          {
+            "name": "BR Delta",
+            "status": "new",
+            "label": "Neu",
+            "box": true
+          }
+        ],
+        "link": false,
+        "after": [
+          "BR Alpha/true",
+          "BR Gamma/false",
+          "BR Beta/false",
+          "BR Delta/false"
+        ],
+        "shot": "B-8.png"
+      }
+    },
+    {
+      "id": "B-9",
+      "name": "plaintext file: same table with boxes, master password field below the table; the unticked entry is not added",
+      "verdict": "PASS",
+      "details": {
+        "rows": 11,
+        "boxes": 6,
+        "masterBelow": true,
+        "untickedName": "Example Mail",
+        "added": 5,
+        "status": "5 2FA-Einträge importiert, 6 übersprungen (Gründe in der Liste darunter). Lösche die unverschlüsselte Datei jetzt: Sie enthält deine geheimen Schlüssel im Klartext.",
+        "shot": "B-9.png"
+      }
+    },
+    {
+      "id": "A-10",
+      "name": "English: reminder, checkbox, question 'Did you save the backup file in a safe place?' and 'Yes, saved'",
+      "verdict": "PASS",
+      "details": {
+        "shown": true,
+        "text": "Your last encrypted backup is from 11/15/2026, 11:50:34 PM, and your vault has changed since then. Create a new encrypted backup below.",
+        "question": true,
+        "status": "Encrypted export created (9 2FA entries) and handed to the browser for saving. Check the browser's downloads to confirm the file was saved; if you cancelled the save dialog, no file was saved.",
+        "box": "Remind me when an encrypted backup is due (no backup yet, or older than 30 days with changes since)",
+        "q": "Did you save the backup file in a safe place?Yes, saved",
+        "shot": "A-10.png"
+      }
+    }
+  ]
+}
