@@ -16,9 +16,9 @@ Quelle `main` `4ca1fd7`, zwei unabhängige Builds, byte-gleich.
 
 | Plattform | Paket | Status | Installation |
 |---|---|---|---|
-| Firefox Desktop | `C:\Workspace\_cta-1.2-rc1-a\dist\signing\1.1.90\source` | unsigniert | ohne Signatur nur als temporäres Add-on (Abschnitt 1). Für 1-U (Update) und Neustart braucht es die **unlisted Signatur** (eigene Freigabe) |
+| Firefox Desktop | `C:\Workspace\_cta-1.2-rc1-a\dist\signing\1.1.90\signed\compact_totp_authenticator-1.1.90.xpi` | **unlisted signiert und geprüft** (2026-12-16), SHA-256 `152291420f8d0bc0a0aa4cdc551b8a7bb34a30c0596001904a481bc49f226e2e` | XPI in ein Wegwerfprofil ziehen; für 1-U zuerst CTA 1.1.0 von AMO. Ohne Update reicht weiter das temporäre Add-on aus `…\1.1.90\source` |
 | Chrome, Edge | `C:\Workspace\_cta-1.2-rc1-a\dist\targets\chromium` | unsigniert, Version 1.1.0 | „Entpackte Erweiterung laden“ in einem neuen Browserprofil |
-| Firefox Android | `C:\Workspace\_cta-1.2-rc1-atb8-a\dist\targets\android-test.zip` | unsigniert, 1.1.0.8 (PR #132) | erst nach der unlisted Signatur (eigene Freigabe); das Paket 1.1.0.7 nicht verwenden |
+| Firefox Android | `C:\Workspace\_cta-1.2-rc1-atb8-a\dist\android-test-signed\feae06850b60468da691-1.1.0.8.xpi` | **unlisted signiert und geprüft** (2026-12-16), 1.1.0.8, SHA-256 `14dccfa8cf508589f7ad6cd498362649c679c395f0629a6420c25176a3fd895f` | per USB nach `Download/`, Firefox Beta: Menü → Add-ons → Zahnrad → „Add-on aus Datei installieren“; 1.1.0.7 nicht verwenden |
 
 **Firefox Desktop, Wegwerfprofil (PowerShell):**
 
@@ -87,7 +87,7 @@ Je einmal in Chrome und in Edge:
 
 ## 3. Firefox Android (Galaxy S24 Ultra)
 
-Erst mit dem signierten Android-Test-Build 1.1.0.8. Installation wie bei 1.1.0.7.
+Mit dem signierten Android-Test-Build 1.1.0.8 (Nachweis: `docs/evidence/1.2-rc1/BUILD.md`, „Signed packages“). Installation wie bei 1.1.0.7.
 
 | Nr. | Prüfung | Erwartet | Quelle |
 |---|---|---|---|
@@ -131,9 +131,9 @@ Erst mit dem signierten Android-Test-Build 1.1.0.8. Installation wie bei 1.1.0.7
 
 | Abschnitt | Ergebnis | Bemerkung |
 |---|---|---|
-| 1 Firefox Desktop | | |
-| 2 Chrome | | |
-| 2 Edge | | |
-| 3 Android | | |
-| 4 Übergreifend | | |
+| 1 Firefox Desktop | automatisch PASS (2026-12-16/17): 1-1 bis 1-4, 1-6 B-1 bis B-9 und B-10 Reihenfolge, 1-7, 1-8, 1-9 bis 1-12 (echter Klick auf das Symbol), 1-13, 1-14 (N1–N5), 1-U, 1-R | offen: 1-5 NVDA (nicht installiert), B-10 Leertaste (Testwerkzeug), B-11 (Android), 1-7B fremde App; Nachweis `docs/evidence/1.2-rc1/ACCEPTANCE.md` |
+| 2 Chrome | automatisch PASS: 2-1 bis 2-4, 2-6 | offen: 2-5 echter Klick auf das Symbol |
+| 2 Edge | automatisch PASS: 2-1 bis 2-4, 2-6 | offen: 2-5, 2-7 (schnelles Öffnen/Schließen, #115) |
+| 3 Android | PASS (von dir gemeldet, S24, 1.1.0.8, 2026-12-16) | 3-1 bis 3-9; Nachweis `docs/evidence/1.2-rc1/ACCEPTANCE.md` |
+| 4 Übergreifend | PASS: 4-1 (S24 3-4), 4-2 (aus 1-U), 4-3 | – |
 | Gesamteindruck (kompakt, verständlich) | | |

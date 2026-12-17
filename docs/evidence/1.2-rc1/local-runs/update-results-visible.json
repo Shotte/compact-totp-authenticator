@@ -1,0 +1,356 @@
+{
+  "startedAt": "2026-12-16T23:11:19.920Z",
+  "kind": "signed update (signature checks on) via install from file over the old version",
+  "browser": {
+    "version": "162.0.1",
+    "platform": "windows"
+  },
+  "tlsPreflight": {
+    "ok": true,
+    "status": 200
+  },
+  "packages": [
+    {
+      "version": "1.1.0",
+      "error": 0
+    },
+    {
+      "version": "1.1.90",
+      "error": 0
+    }
+  ],
+  "mode": "signed",
+  "versions": {
+    "old": "1.1.0",
+    "new": "1.1.90"
+  },
+  "results": [
+    {
+      "id": "U-1",
+      "name": "1.1.0 installed permanently (not a temporary add-on), signed, active",
+      "verdict": "PASS",
+      "details": {
+        "addon": {
+          "id": "{f587432b-b553-483e-b08d-4feac6378113}",
+          "version": "1.1.0",
+          "isActive": true,
+          "temporary": false,
+          "signedState": 2,
+          "scope": 1,
+          "uuid": "58aa8079-e4c4-47e8-a48c-29f5e90883a1"
+        }
+      }
+    },
+    {
+      "id": "RC1-pre",
+      "name": "start state on 1.1.0: version exactly 1.1.0, three accounts in a recorded non-default order, auto-lock 10 min, idle lock on with the idle permission granted, encrypted baseline export made",
+      "verdict": "PASS",
+      "details": {
+        "version": "1.1.0",
+        "order": [
+          "日本語のアカウント 3",
+          "Zeta – zuletzt 1",
+          "Ärger mit Ümläuten ✓ 2"
+        ],
+        "idlePermission": true,
+        "exportBytes": 995
+      }
+    },
+    {
+      "id": "U-2",
+      "name": "update installed from the file over the old version by AddonManager (as about:addons → Install Add-on From File)",
+      "verdict": "PASS",
+      "details": {
+        "update": {
+          "found": true,
+          "version": "1.1.90",
+          "state": 10
+        },
+        "addon": {
+          "id": "{f587432b-b553-483e-b08d-4feac6378113}",
+          "version": "1.1.90",
+          "isActive": true,
+          "temporary": false,
+          "signedState": 2,
+          "scope": 1,
+          "uuid": "58aa8079-e4c4-47e8-a48c-29f5e90883a1"
+        },
+        "updateRequests": 0,
+        "xpiRequests": 0
+      }
+    },
+    {
+      "id": "U-3",
+      "name": "extension ID and moz-extension UUID unchanged; still a permanent install",
+      "verdict": "PASS",
+      "details": {
+        "before": {
+          "id": "{f587432b-b553-483e-b08d-4feac6378113}",
+          "version": "1.1.0",
+          "isActive": true,
+          "temporary": false,
+          "signedState": 2,
+          "scope": 1,
+          "uuid": "58aa8079-e4c4-47e8-a48c-29f5e90883a1"
+        },
+        "after": {
+          "id": "{f587432b-b553-483e-b08d-4feac6378113}",
+          "version": "1.1.90",
+          "isActive": true,
+          "temporary": false,
+          "signedState": 2,
+          "scope": 1,
+          "uuid": "58aa8079-e4c4-47e8-a48c-29f5e90883a1"
+        }
+      }
+    },
+    {
+      "id": "U-4",
+      "name": "storage.local unchanged by the update: encrypted vault, backup and settings byte-identical, nothing reinitialized",
+      "verdict": "PASS",
+      "details": {
+        "keysBefore": [
+          "settings",
+          "vault",
+          "vault_backup"
+        ],
+        "keysAfter": [
+          "settings",
+          "vault",
+          "vault_backup"
+        ],
+        "vaultRevision": 5
+      }
+    },
+    {
+      "id": "U-5",
+      "name": "after the update: initialized, a wrong password is refused, the master password unlocks; accounts, order and revision unchanged",
+      "verdict": "PASS",
+      "details": {
+        "status": {
+          "initialized": true,
+          "unlocked": false,
+          "startedAt": 1797462682971,
+          "level": null,
+          "bioEnrolled": false
+        },
+        "wrongPassword": "invalid",
+        "unlock": true,
+        "accounts": 3
+      }
+    },
+    {
+      "id": "U-6",
+      "name": "TOTP codes after the update equal RFC 6238 codes computed outside Firefox; all secrets and parameters intact",
+      "verdict": "PASS",
+      "details": {
+        "ok": true,
+        "count": 3,
+        "mismatches": []
+      }
+    },
+    {
+      "id": "U-9",
+      "name": "settings page after the update: shows the unlock form (never the account table or the setup form) while locked, and all accounts in the stored order once unlocked",
+      "verdict": "PASS",
+      "details": {
+        "samples": 2,
+        "settled": {
+          "state": "locked",
+          "locked": "unlock",
+          "unlockForm": true,
+          "setupForm": false,
+          "table": false,
+          "hint": true,
+          "names": 0
+        },
+        "unlocked": {
+          "state": "unlocked",
+          "table": true,
+          "rows": 3,
+          "orderMatches": true
+        }
+      }
+    },
+    {
+      "id": "RC1-lock",
+      "name": "after the update: effective auto-lock 10 min and idle lock on (no weakening), idle permission still granted",
+      "verdict": "PASS",
+      "details": {
+        "effective": {
+          "autoLockMinutes": 10,
+          "idleLock": true,
+          "idleLockMinutes": 5
+        },
+        "fromSession": false,
+        "sessionMinutesLeft": 10,
+        "idlePermission": true
+      }
+    },
+    {
+      "id": "U-7",
+      "name": "browser restart after the update: the new version still installed and active, session locked with no key in storage.session, master password unlocks, data and settings intact",
+      "verdict": "PASS",
+      "details": {
+        "addon": {
+          "id": "{f587432b-b553-483e-b08d-4feac6378113}",
+          "version": "1.1.90",
+          "isActive": true,
+          "temporary": false,
+          "signedState": 2,
+          "scope": 1,
+          "uuid": "58aa8079-e4c4-47e8-a48c-29f5e90883a1"
+        },
+        "status": {
+          "initialized": true,
+          "unlocked": false,
+          "startedAt": 1797462687364,
+          "level": null,
+          "bioEnrolled": false
+        },
+        "sessionKeys": [],
+        "unlock": true
+      }
+    },
+    {
+      "id": "U-S1",
+      "name": "API level: the unchanged default Ctrl+Shift+2 of 1.1.0 becomes the new default Ctrl+Shift+2 after the update and stays after the restart",
+      "verdict": "PASS",
+      "details": {
+        "before": {
+          "default": "Ctrl+Shift+2",
+          "active": "Ctrl+Shift+2"
+        },
+        "afterUpdate": {
+          "default": "Ctrl+Shift+2",
+          "active": "Ctrl+Shift+2"
+        },
+        "afterRestart": {
+          "default": "Ctrl+Shift+2",
+          "active": "Ctrl+Shift+2"
+        }
+      }
+    },
+    {
+      "id": "U-S2",
+      "name": "real key event (German and US layout): Ctrl+Shift+2 opens the toolbar popup and nothing else",
+      "verdict": "PASS",
+      "details": {
+        "shortcut": "Ctrl+Shift+2",
+        "pressed": {
+          "de": {
+            "popup": true,
+            "menus": [],
+            "panels": [
+              "customizationui-widget-panel"
+            ],
+            "newTabs": 0,
+            "newWindows": 0,
+            "selectedTab": "moz-extension://58aa8079-e4c4-47e8-a48c-"
+          },
+          "us": {
+            "popup": true,
+            "menus": [],
+            "panels": [
+              "customizationui-widget-panel"
+            ],
+            "newTabs": 0,
+            "newWindows": 0,
+            "selectedTab": "moz-extension://58aa8079-e4c4-47e8-a48c-"
+          }
+        }
+      }
+    },
+    {
+      "id": "U-S3",
+      "name": "real key event: replaced shortcuts no longer open the popup",
+      "verdict": "NOT_TESTED",
+      "details": {
+        "reason": "old and new default are the same in this run"
+      }
+    },
+    {
+      "id": "RC1-import",
+      "name": "baseline export from 1.1.0 read by 1.1.90: preview opens with the export password, all three accounts shown as already present, replacing restores exactly the recorded order",
+      "verdict": "PASS",
+      "details": {
+        "rows": [
+          "duplicate",
+          "duplicate",
+          "duplicate"
+        ],
+        "counts": {
+          "duplicate": 3
+        },
+        "allDuplicates": true,
+        "replaced": true,
+        "order": [
+          "日本語のアカウント 3",
+          "Zeta – zuletzt 1",
+          "Ärger mit Ümläuten ✓ 2"
+        ],
+        "discardedKeptCopy": true
+      }
+    },
+    {
+      "id": "U-8",
+      "name": "replace from an encrypted backup on the updated permanent install: preview names the local-only entry, replacement restores the export state, previous vault kept and restorable, password change refused while it exists, discard works, the export password never opens the vault",
+      "verdict": "PASS",
+      "details": {
+        "preview": {
+          "backupCount": 3,
+          "currentCount": 4,
+          "onlyCurrent": {
+            "count": 1,
+            "names": [
+              "Neu nach Export"
+            ]
+          }
+        },
+        "replaced": {
+          "revision": 8,
+          "locked": false,
+          "replaced": 3,
+          "previous": 4,
+          "keptPrevious": true
+        },
+        "previousAfterReplace": {
+          "exists": true,
+          "replacedAt": 1797462691416,
+          "count": 4
+        },
+        "passwordChange": "previous-exists",
+        "exportPasswordOpens": false,
+        "masterOpens": true,
+        "afterRestore": 4,
+        "previousAfterRestore": {
+          "exists": true,
+          "replacedAt": 1797462691559,
+          "count": 3
+        },
+        "discarded": true,
+        "previousAfterDiscard": {
+          "exists": false
+        }
+      }
+    },
+    {
+      "id": "U-signed",
+      "name": "signed extension update 1.1.0 → 1.1.90 with signature checks on: U-1…U-7 all PASS",
+      "verdict": "PASS",
+      "details": {
+        "checks": [
+          "U-1:PASS",
+          "U-2:PASS",
+          "U-3:PASS",
+          "U-4:PASS",
+          "U-5:PASS",
+          "U-6:PASS",
+          "U-7:PASS"
+        ]
+      }
+    }
+  ],
+  "customShortcut": null,
+  "viaFile": true
+}

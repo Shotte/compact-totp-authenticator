@@ -1,0 +1,101 @@
+[
+  {
+    "id": "env",
+    "version": "1.1.90",
+    "signedState": 2,
+    "toolbarPlacementBefore": "nav-bar",
+    "firefox": "162.0.1"
+  },
+  {
+    "id": "1-9",
+    "name": "SD-real: real toolbar click + real popup clicks, screen region, add: scan tab closes, card in front, stored",
+    "verdict": "PASS",
+    "details": {
+      "input": [
+        "OK",
+        "OK",
+        "OK",
+        null
+      ],
+      "popup": true,
+      "shown": true,
+      "preview": true,
+      "closed": true,
+      "cardFront": true,
+      "stored": true
+    }
+  },
+  {
+    "id": "1-12",
+    "name": "empty name in the preview: error, tab stays, nothing stored",
+    "verdict": "PASS",
+    "details": {
+      "input": [
+        "OK",
+        "OK",
+        "OK",
+        null
+      ],
+      "popup": true,
+      "shown": true,
+      "preview": true,
+      "error": true,
+      "kept": true,
+      "count": 1
+    }
+  },
+  {
+    "id": "1-10",
+    "name": "setting off: the scan tab stays with the saved status",
+    "verdict": "PASS",
+    "details": {
+      "input": [
+        "OK",
+        "OK",
+        "OK",
+        null
+      ],
+      "popup": true,
+      "shown": true,
+      "off": true,
+      "preview": true,
+      "done": true,
+      "kept": true,
+      "status": "Gespeichert",
+      "stored": true
+    }
+  },
+  {
+    "id": "1-11",
+    "name": "Escape during the selection (real toolbar click), setting on and off: scan tab closes, card in front, nothing stored",
+    "verdict": "PASS",
+    "details": {
+      "on": {
+        "input": [
+          "OK",
+          "OK",
+          "OK",
+          null
+        ],
+        "popup": true,
+        "shown": true,
+        "closed": true,
+        "cardFront": true,
+        "count": 1
+      },
+      "off": {
+        "input": [
+          "OK",
+          "OK",
+          "OK",
+          null
+        ],
+        "popup": true,
+        "shown": true,
+        "closed": true,
+        "cardFront": true,
+        "count": 2
+      }
+    }
+  }
+]

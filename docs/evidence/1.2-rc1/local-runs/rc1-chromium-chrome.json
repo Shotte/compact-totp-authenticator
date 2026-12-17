@@ -1,0 +1,62 @@
+{
+  "browser": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  "extensionDir": "C:/Workspace/_cta-1.2-rc1-a/dist/targets/chromium",
+  "at": "2026-12-16T22:54:04.411Z",
+  "checks": [
+    {
+      "id": "2-3",
+      "name": "five tabs in order; star only in the entries tab; favorite first in the popup without star",
+      "verdict": "PASS",
+      "details": {
+        "version": "1.1.0",
+        "tabs": [
+          "tab-entries:2FA-Einträge",
+          "tab-general:Allgemein",
+          "tab-security:Sicherheit",
+          "tab-appearance:Darstellung",
+          "tab-scanner:QR-Scanner"
+        ],
+        "stars": [
+          "true",
+          "false",
+          "false",
+          "false"
+        ],
+        "popupRows": [
+          "RC1 Charlie040731",
+          "RC1 Alpha729635",
+          "RC1 Bravo292927"
+        ]
+      }
+    },
+    {
+      "id": "2-6",
+      "name": "no biometric switch on Chromium (security tab)",
+      "verdict": "PASS",
+      "details": {
+        "bioHidden": true,
+        "bioVisibleAnywhere": false
+      }
+    },
+    {
+      "id": "2-4",
+      "name": "encrypted export and link list each imported into a fresh profile: 3/3 accounts identical, codes equal RFC 6238",
+      "verdict": "PASS",
+      "details": {
+        "encrypted": {
+          "count": 3,
+          "bad": [],
+          "favorites": [
+            "RC1 Charlie"
+          ]
+        },
+        "linkList": {
+          "lines": 3,
+          "applied": true,
+          "count": 3,
+          "bad": []
+        }
+      }
+    }
+  ]
+}

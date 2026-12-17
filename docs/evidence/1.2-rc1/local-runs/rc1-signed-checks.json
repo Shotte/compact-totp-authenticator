@@ -1,0 +1,57 @@
+{
+  "startedAt": "2026-12-16T22:37:13.150Z",
+  "firefox": "release, headless",
+  "results": [
+    {
+      "id": "RC1-signed-new",
+      "name": "signed 1.1.90 installs permanently with signature checks on",
+      "verdict": "PASS",
+      "details": {
+        "version": "1.1.90",
+        "signedState": 2,
+        "temporary": false,
+        "uuid": "d7d8eec6-899a-4455-b02f-5843c7aa73b7"
+      }
+    },
+    {
+      "id": "1-7-export",
+      "name": "link list export: confirmation required, one otpauth:// URI per account, no CTA metadata (favorite, order, website)",
+      "verdict": "PASS",
+      "details": {
+        "lines": 3,
+        "withoutConfirmation": "invalid",
+        "favoriteFirst": true
+      }
+    },
+    {
+      "id": "1-7-roundtrip",
+      "name": "link list read back into an empty vault: 3 accounts, secrets and parameters identical, codes equal RFC 6238",
+      "verdict": "PASS",
+      "details": {
+        "emptyBefore": true,
+        "preview": [
+          "new",
+          "new",
+          "new"
+        ],
+        "imported": 3,
+        "codes": {
+          "count": 3,
+          "bad": []
+        },
+        "reinstall": "1.1.90"
+      }
+    },
+    {
+      "id": "4-3",
+      "name": "CTA 1.1.0 (signed) refuses a 1.2 backup with a favorite and writes nothing; the same backup without favorite restores completely",
+      "verdict": "PASS",
+      "details": {
+        "oldVersion": "1.1.0",
+        "refusedWith": "malformed",
+        "accountsAfterRefusal": 0,
+        "restored": 3
+      }
+    }
+  ]
+}
