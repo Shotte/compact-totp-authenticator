@@ -1,0 +1,345 @@
+{
+  "startedAt": "2026-12-17T16:51:45.077Z",
+  "rounds": [
+    {
+      "i": 0,
+      "before": {
+        "enforced": {
+          "autoLockMinutes": 15,
+          "idleLock": false,
+          "idleLockMinutes": 5
+        },
+        "display": {},
+        "form": {
+          "idleLock": false,
+          "idleLockMinutes": "5",
+          "disabled": false
+        },
+        "statusMessages": [],
+        "permission": false,
+        "session": {
+          "unlocked": true
+        }
+      },
+      "inputBox": [
+        "OK",
+        "OK"
+      ],
+      "prompt": null,
+      "granted": true,
+      "afterClick": {
+        "enforced": {
+          "autoLockMinutes": 15,
+          "idleLock": true,
+          "idleLockMinutes": 5
+        },
+        "display": {
+          "idleLock": true,
+          "idleLockMinutes": 5
+        },
+        "form": {
+          "idleLock": true,
+          "idleLockMinutes": "5",
+          "disabled": false
+        },
+        "statusMessages": [
+          {
+            "id": "lockStatus",
+            "kind": "ok",
+            "text": "Gespeichert"
+          }
+        ],
+        "permission": true,
+        "session": {
+          "unlocked": true
+        }
+      },
+      "afterMinutes": {
+        "enforced": {
+          "autoLockMinutes": 15,
+          "idleLock": true,
+          "idleLockMinutes": 1
+        },
+        "display": {
+          "idleLock": true,
+          "idleLockMinutes": 1
+        },
+        "form": {
+          "idleLock": true,
+          "idleLockMinutes": "1",
+          "disabled": false
+        },
+        "statusMessages": [
+          {
+            "id": "lockStatus",
+            "kind": "ok",
+            "text": "Gespeichert"
+          }
+        ],
+        "permission": true,
+        "session": {
+          "unlocked": true
+        }
+      },
+      "reopened": {
+        "enforced": {
+          "autoLockMinutes": 15,
+          "idleLock": true,
+          "idleLockMinutes": 1
+        },
+        "display": {
+          "idleLock": true,
+          "idleLockMinutes": 1
+        },
+        "form": {
+          "idleLock": true,
+          "idleLockMinutes": "1",
+          "disabled": false
+        },
+        "statusMessages": [],
+        "permission": true,
+        "session": {
+          "unlocked": true
+        }
+      },
+      "verdict": "PASS"
+    },
+    {
+      "i": 1,
+      "before": {
+        "enforced": {
+          "autoLockMinutes": 15,
+          "idleLock": false,
+          "idleLockMinutes": 5
+        },
+        "display": {
+          "idleLock": false,
+          "idleLockMinutes": 5
+        },
+        "form": {
+          "idleLock": false,
+          "idleLockMinutes": "5",
+          "disabled": false
+        },
+        "statusMessages": [],
+        "permission": false,
+        "session": {
+          "unlocked": true
+        }
+      },
+      "inputBox": [
+        "OK",
+        "OK"
+      ],
+      "prompt": null,
+      "granted": true,
+      "afterClick": {
+        "enforced": {
+          "autoLockMinutes": 15,
+          "idleLock": true,
+          "idleLockMinutes": 5
+        },
+        "display": {
+          "idleLock": true,
+          "idleLockMinutes": 5
+        },
+        "form": {
+          "idleLock": true,
+          "idleLockMinutes": "5",
+          "disabled": false
+        },
+        "statusMessages": [
+          {
+            "id": "lockStatus",
+            "kind": "ok",
+            "text": "Gespeichert"
+          }
+        ],
+        "permission": true,
+        "session": {
+          "unlocked": true
+        }
+      },
+      "afterMinutes": {
+        "enforced": {
+          "autoLockMinutes": 15,
+          "idleLock": true,
+          "idleLockMinutes": 1
+        },
+        "display": {
+          "idleLock": true,
+          "idleLockMinutes": 1
+        },
+        "form": {
+          "idleLock": true,
+          "idleLockMinutes": "1",
+          "disabled": false
+        },
+        "statusMessages": [
+          {
+            "id": "lockStatus",
+            "kind": "ok",
+            "text": "Gespeichert"
+          }
+        ],
+        "permission": true,
+        "session": {
+          "unlocked": true
+        }
+      },
+      "reopened": {
+        "enforced": {
+          "autoLockMinutes": 15,
+          "idleLock": true,
+          "idleLockMinutes": 1
+        },
+        "display": {
+          "idleLock": true,
+          "idleLockMinutes": 1
+        },
+        "form": {
+          "idleLock": true,
+          "idleLockMinutes": "1",
+          "disabled": false
+        },
+        "statusMessages": [],
+        "permission": true,
+        "session": {
+          "unlocked": true
+        }
+      },
+      "verdict": "PASS"
+    },
+    {
+      "i": 2,
+      "before": {
+        "enforced": {
+          "autoLockMinutes": 15,
+          "idleLock": false,
+          "idleLockMinutes": 5
+        },
+        "display": {
+          "idleLock": false,
+          "idleLockMinutes": 5
+        },
+        "form": {
+          "idleLock": false,
+          "idleLockMinutes": "5",
+          "disabled": false
+        },
+        "statusMessages": [],
+        "permission": false,
+        "session": {
+          "unlocked": true
+        }
+      },
+      "inputBox": [
+        "OK",
+        "OK"
+      ],
+      "prompt": null,
+      "granted": true,
+      "afterClick": {
+        "enforced": {
+          "autoLockMinutes": 15,
+          "idleLock": true,
+          "idleLockMinutes": 5
+        },
+        "display": {
+          "idleLock": true,
+          "idleLockMinutes": 5
+        },
+        "form": {
+          "idleLock": true,
+          "idleLockMinutes": "5",
+          "disabled": false
+        },
+        "statusMessages": [
+          {
+            "id": "lockStatus",
+            "kind": "ok",
+            "text": "Gespeichert"
+          }
+        ],
+        "permission": true,
+        "session": {
+          "unlocked": true
+        }
+      },
+      "afterMinutes": {
+        "enforced": {
+          "autoLockMinutes": 15,
+          "idleLock": true,
+          "idleLockMinutes": 1
+        },
+        "display": {
+          "idleLock": true,
+          "idleLockMinutes": 1
+        },
+        "form": {
+          "idleLock": true,
+          "idleLockMinutes": "1",
+          "disabled": false
+        },
+        "statusMessages": [
+          {
+            "id": "lockStatus",
+            "kind": "ok",
+            "text": "Gespeichert"
+          }
+        ],
+        "permission": true,
+        "session": {
+          "unlocked": true
+        }
+      },
+      "reopened": {
+        "enforced": {
+          "autoLockMinutes": 15,
+          "idleLock": true,
+          "idleLockMinutes": 1
+        },
+        "display": {
+          "idleLock": true,
+          "idleLockMinutes": 1
+        },
+        "form": {
+          "idleLock": true,
+          "idleLockMinutes": "1",
+          "disabled": false
+        },
+        "statusMessages": [],
+        "permission": true,
+        "session": {
+          "unlocked": true
+        }
+      },
+      "verdict": "PASS"
+    }
+  ],
+  "idle": {
+    "before": {
+      "autoLockMinutes": 15,
+      "idleLock": true,
+      "idleLockMinutes": 1
+    },
+    "sessionBefore": {
+      "unlocked": true
+    },
+    "locked": false,
+    "lockedAfterMs": null,
+    "sessionKeysAfter": [
+      "session"
+    ],
+    "secondsSinceLastRealInput": 53,
+    "verdict": "FAIL"
+  },
+  "install": {
+    "version": "1.1.90",
+    "signedState": 2,
+    "temporary": false,
+    "uuid": "7bbc2e67-40a5-4d9c-aeea-df69b95c33ed"
+  },
+  "firefox": "162.0.1",
+  "finishedAt": "2026-12-17T16:56:39.706Z"
+}

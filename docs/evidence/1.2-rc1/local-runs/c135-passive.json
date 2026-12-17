@@ -1,0 +1,406 @@
+{
+  "startedAt": "2026-12-17T17:10:22.318Z",
+  "rounds": [],
+  "idle": null,
+  "install": {
+    "version": "1.1.90",
+    "signedState": 2,
+    "temporary": false,
+    "uuid": "2ca105f1-5f40-4df6-86e5-c48029cec428"
+  },
+  "firefox": "162.0.1",
+  "grant": true,
+  "set": {
+    "ok": true,
+    "result": {
+      "revision": 3,
+      "locked": false
+    }
+  },
+  "configured": {
+    "enforced": {
+      "autoLockMinutes": 10,
+      "idleLock": true,
+      "idleLockMinutes": 1
+    },
+    "display": {
+      "idleLock": true,
+      "idleLockMinutes": 1
+    },
+    "form": {
+      "idleLock": true,
+      "idleLockMinutes": "1",
+      "disabled": false
+    },
+    "statusMessages": [],
+    "permission": true,
+    "session": {
+      "unlocked": true
+    }
+  },
+  "trace": [
+    {
+      "s": 10,
+      "winIdleS": 16,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 20,
+      "winIdleS": 0,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 31,
+      "winIdleS": 0,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 41,
+      "winIdleS": 0,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 51,
+      "winIdleS": 0,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 62,
+      "winIdleS": 0,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 72,
+      "winIdleS": 0,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 82,
+      "winIdleS": 0,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 92,
+      "winIdleS": 2,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 103,
+      "winIdleS": 6,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 113,
+      "winIdleS": 8,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 123,
+      "winIdleS": 0,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 134,
+      "winIdleS": 0,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 144,
+      "winIdleS": 0,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 154,
+      "winIdleS": 1,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 164,
+      "winIdleS": 8,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 175,
+      "winIdleS": 9,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 185,
+      "winIdleS": 0,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 195,
+      "winIdleS": 3,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 206,
+      "winIdleS": 3,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 216,
+      "winIdleS": 4,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 226,
+      "winIdleS": 0,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 236,
+      "winIdleS": 4,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 247,
+      "winIdleS": 0,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 257,
+      "winIdleS": 0,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 267,
+      "winIdleS": 0,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 278,
+      "winIdleS": 0,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 288,
+      "winIdleS": 0,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 298,
+      "winIdleS": 0,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 308,
+      "winIdleS": 0,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 319,
+      "winIdleS": 0,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 329,
+      "winIdleS": 0,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 339,
+      "winIdleS": 0,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 350,
+      "winIdleS": 0,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 360,
+      "winIdleS": 0,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 370,
+      "winIdleS": 0,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 380,
+      "winIdleS": 11,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 391,
+      "winIdleS": 1,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 401,
+      "winIdleS": 11,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 411,
+      "winIdleS": 0,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 422,
+      "winIdleS": 0,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 432,
+      "winIdleS": 2,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 442,
+      "winIdleS": 0,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 452,
+      "winIdleS": 0,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 463,
+      "winIdleS": 0,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 473,
+      "winIdleS": 0,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 483,
+      "winIdleS": 0,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 494,
+      "winIdleS": 0,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 504,
+      "winIdleS": 0,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 514,
+      "winIdleS": 3,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 524,
+      "winIdleS": 0,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 535,
+      "winIdleS": 2,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 545,
+      "winIdleS": 0,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 555,
+      "winIdleS": 0,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 566,
+      "winIdleS": 0,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 576,
+      "winIdleS": 0,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 586,
+      "winIdleS": 5,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 596,
+      "winIdleS": 0,
+      "q60": "active",
+      "unlocked": true
+    },
+    {
+      "s": 607,
+      "winIdleS": 0,
+      "q60": "active",
+      "unlocked": false
+    }
+  ],
+  "sessionKeysAfter": [],
+  "result": {
+    "firefoxReportedIdle": false,
+    "firstIdleAtS": null,
+    "locked": true,
+    "lockedAtS": 607,
+    "verdict": "NOT_TESTED (Firefox never reported idle)"
+  },
+  "finishedAt": "2026-12-17T17:20:40.355Z"
+}
