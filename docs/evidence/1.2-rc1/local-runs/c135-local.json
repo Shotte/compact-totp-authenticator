@@ -1,0 +1,145 @@
+{
+  "startedAt": "2026-12-17T20:34:47.838Z",
+  "profile": "C:/Users/Shotte/AppData/Local/Temp/cta-rc1-upd",
+  "phase": "done",
+  "firefox": "162.0.1",
+  "addon": {
+    "version": "1.1.90",
+    "signedState": 2,
+    "active": true
+  },
+  "addonInfo": {
+    "version": "1.1.90",
+    "signedState": 2,
+    "active": true
+  },
+  "precheck": {
+    "permission": true,
+    "enforced": {
+      "autoLockMinutes": 10,
+      "idleLock": true,
+      "idleLockMinutes": 1
+    },
+    "unlocked": true
+  },
+  "listener": "added",
+  "trace": [
+    {
+      "s": 5,
+      "winIdleS": 4,
+      "listener": "kept",
+      "q60": "active",
+      "events": 0,
+      "unlocked": true
+    },
+    {
+      "s": 10,
+      "winIdleS": 9,
+      "listener": "kept",
+      "q60": "active",
+      "events": 0,
+      "unlocked": true
+    },
+    {
+      "s": 16,
+      "winIdleS": 15,
+      "listener": "kept",
+      "q60": "active",
+      "events": 0,
+      "unlocked": true
+    },
+    {
+      "s": 21,
+      "winIdleS": 20,
+      "listener": "kept",
+      "q60": "active",
+      "events": 0,
+      "unlocked": true
+    },
+    {
+      "s": 26,
+      "winIdleS": 25,
+      "listener": "kept",
+      "q60": "active",
+      "events": 0,
+      "unlocked": true
+    },
+    {
+      "s": 32,
+      "winIdleS": 30,
+      "listener": "kept",
+      "q60": "active",
+      "events": 0,
+      "unlocked": true
+    },
+    {
+      "s": 37,
+      "winIdleS": 36,
+      "listener": "kept",
+      "q60": "active",
+      "events": 0,
+      "unlocked": true
+    },
+    {
+      "s": 42,
+      "winIdleS": 41,
+      "listener": "kept",
+      "q60": "active",
+      "events": 0,
+      "unlocked": true
+    },
+    {
+      "s": 47,
+      "winIdleS": 46,
+      "listener": "kept",
+      "q60": "active",
+      "events": 0,
+      "unlocked": true
+    },
+    {
+      "s": 53,
+      "winIdleS": 52,
+      "listener": "kept",
+      "q60": "active",
+      "events": 0,
+      "unlocked": true
+    },
+    {
+      "s": 58,
+      "winIdleS": 57,
+      "listener": "kept",
+      "q60": "active",
+      "events": 0,
+      "unlocked": true
+    },
+    {
+      "s": 63,
+      "winIdleS": 62,
+      "listener": "kept",
+      "q60": "idle",
+      "events": 1,
+      "unlocked": false
+    }
+  ],
+  "events": [
+    {
+      "state": "idle",
+      "at": 1797545313565,
+      "atS": 61
+    }
+  ],
+  "after": {
+    "permission": true,
+    "unlocked": false,
+    "sessionKeys": []
+  },
+  "result": {
+    "firefoxReportedIdle": true,
+    "firstIdleQueryS": 63,
+    "idleEventDelivered": true,
+    "lockedAtS": 63,
+    "maxWinIdleS": 62,
+    "verdict": "PASS"
+  },
+  "finishedAt": "2026-12-17T22:08:36.219Z"
+}
