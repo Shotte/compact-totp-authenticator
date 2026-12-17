@@ -159,6 +159,18 @@ C3-4 failed once on Windows Firefox in PR #134 CI (attempt 1, job 153855058529:
 `granted true, saved false`); the rerun passed, and 40 local rounds (`c34-race*.json`) did not
 reproduce it. Cause unknown; tracked as a release-relevant open finding, not as flaky.
 
+Windows check on request (2026-12-17), signed `1.1.90`, Firefox 162.0.1, fresh throwaway
+profile, visible, synthetic vault:
+
+| Check | Result | Evidence |
+|---|---|---|
+| Real mouse click on "Leerlauf-Sperre", minutes 1, Settings closed and reopened: status "Gespeichert", `idle` granted, form and enforced values `idleLock: true`, `idleLockMinutes: 1` | PASS 4/4 | [c135-real-run2.json](local-runs/c135-real-run2.json) (3 rounds), [c135-real-run3.json](local-runs/c135-real-run3.json) (1 round); a round in a first run was not delivered (a Remote Desktop window was in the foreground, the click tool refused) |
+| Firefox permission prompt for `idle` | not shown | the real click granted `idle` directly in every round; Firefox prompts only for optional permissions that carry a permission warning |
+| Lock on genuine Windows idle | **NOT_TESTED** | three passive waits (4, 8 and 10 min), no input from the test: Windows idle time never exceeded 16 s (`GetLastInputInfo`), `browser.idle.queryState(60)` was `active` throughout, so no idle lock was due. No other Windows session is available on this machine |
+| Timed auto-lock 10 min (same passive run, idle lock 1 min) | PASS | locked at 607 s with Firefox still `active`: the timed lock, not the idle lock ([c135-passive.json](local-runs/c135-passive.json)) |
+
+The original CI failure (`saved false`) did not recur; its cause is still unexplained.
+
 ### F2 part B (#105) — prepared, not run
 
 Fixture: `test/fixtures/otpauth-links-f2-synthetic.txt` (3 accounts: SHA-1/6/30, SHA-256/8/30,

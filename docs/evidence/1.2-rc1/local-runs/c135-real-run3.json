@@ -1,0 +1,464 @@
+{
+  "startedAt": "2026-12-17T16:57:09.048Z",
+  "rounds": [
+    {
+      "i": 0,
+      "before": {
+        "enforced": {
+          "autoLockMinutes": 15,
+          "idleLock": false,
+          "idleLockMinutes": 5
+        },
+        "display": {},
+        "form": {
+          "idleLock": false,
+          "idleLockMinutes": "5",
+          "disabled": false
+        },
+        "statusMessages": [],
+        "permission": false,
+        "session": {
+          "unlocked": true
+        }
+      },
+      "inputBox": [
+        "OK",
+        "OK"
+      ],
+      "prompt": null,
+      "granted": true,
+      "afterClick": {
+        "enforced": {
+          "autoLockMinutes": 15,
+          "idleLock": true,
+          "idleLockMinutes": 5
+        },
+        "display": {
+          "idleLock": true,
+          "idleLockMinutes": 5
+        },
+        "form": {
+          "idleLock": true,
+          "idleLockMinutes": "5",
+          "disabled": false
+        },
+        "statusMessages": [
+          {
+            "id": "lockStatus",
+            "kind": "ok",
+            "text": "Gespeichert"
+          }
+        ],
+        "permission": true,
+        "session": {
+          "unlocked": true
+        }
+      },
+      "afterMinutes": {
+        "enforced": {
+          "autoLockMinutes": 15,
+          "idleLock": true,
+          "idleLockMinutes": 1
+        },
+        "display": {
+          "idleLock": true,
+          "idleLockMinutes": 1
+        },
+        "form": {
+          "idleLock": true,
+          "idleLockMinutes": "1",
+          "disabled": false
+        },
+        "statusMessages": [
+          {
+            "id": "lockStatus",
+            "kind": "ok",
+            "text": "Gespeichert"
+          }
+        ],
+        "permission": true,
+        "session": {
+          "unlocked": true
+        }
+      },
+      "reopened": {
+        "enforced": {
+          "autoLockMinutes": 15,
+          "idleLock": true,
+          "idleLockMinutes": 1
+        },
+        "display": {
+          "idleLock": true,
+          "idleLockMinutes": 1
+        },
+        "form": {
+          "idleLock": true,
+          "idleLockMinutes": "1",
+          "disabled": false
+        },
+        "statusMessages": [],
+        "permission": true,
+        "session": {
+          "unlocked": true
+        }
+      },
+      "verdict": "PASS"
+    }
+  ],
+  "idle": {
+    "before": {
+      "autoLockMinutes": 15,
+      "idleLock": true,
+      "idleLockMinutes": 1
+    },
+    "sessionBefore": {
+      "unlocked": true
+    },
+    "locked": false,
+    "lockedAfterMs": null,
+    "sessionKeysAfter": [
+      "session"
+    ],
+    "secondsSinceLastRealInput": 24,
+    "verdict": "FAIL"
+  },
+  "install": {
+    "version": "1.1.90",
+    "signedState": 2,
+    "temporary": false,
+    "uuid": "a8852e48-2011-47db-846e-68b3e9680f56"
+  },
+  "firefox": "162.0.1",
+  "idleTrace": [
+    {
+      "s": 10,
+      "winIdleS": 1,
+      "q60": "active",
+      "q300": "active",
+      "unlocked": true
+    },
+    {
+      "s": 20,
+      "winIdleS": 0,
+      "q60": "active",
+      "q300": "active",
+      "unlocked": true
+    },
+    {
+      "s": 31,
+      "winIdleS": 1,
+      "q60": "active",
+      "q300": "active",
+      "unlocked": true
+    },
+    {
+      "s": 41,
+      "winIdleS": 1,
+      "q60": "active",
+      "q300": "active",
+      "unlocked": true
+    },
+    {
+      "s": 51,
+      "winIdleS": 0,
+      "q60": "active",
+      "q300": "active",
+      "unlocked": true
+    },
+    {
+      "s": 62,
+      "winIdleS": 0,
+      "q60": "active",
+      "q300": "active",
+      "unlocked": true
+    },
+    {
+      "s": 72,
+      "winIdleS": 0,
+      "q60": "active",
+      "q300": "active",
+      "unlocked": true
+    },
+    {
+      "s": 82,
+      "winIdleS": 0,
+      "q60": "active",
+      "q300": "active",
+      "unlocked": true
+    },
+    {
+      "s": 93,
+      "winIdleS": 0,
+      "q60": "active",
+      "q300": "active",
+      "unlocked": true
+    },
+    {
+      "s": 103,
+      "winIdleS": 0,
+      "q60": "active",
+      "q300": "active",
+      "unlocked": true
+    },
+    {
+      "s": 113,
+      "winIdleS": 0,
+      "q60": "active",
+      "q300": "active",
+      "unlocked": true
+    },
+    {
+      "s": 123,
+      "winIdleS": 2,
+      "q60": "active",
+      "q300": "active",
+      "unlocked": true
+    },
+    {
+      "s": 134,
+      "winIdleS": 0,
+      "q60": "active",
+      "q300": "active",
+      "unlocked": true
+    },
+    {
+      "s": 144,
+      "winIdleS": 0,
+      "q60": "active",
+      "q300": "active",
+      "unlocked": true
+    },
+    {
+      "s": 154,
+      "winIdleS": 1,
+      "q60": "active",
+      "q300": "active",
+      "unlocked": true
+    },
+    {
+      "s": 165,
+      "winIdleS": 0,
+      "q60": "active",
+      "q300": "active",
+      "unlocked": true
+    },
+    {
+      "s": 175,
+      "winIdleS": 0,
+      "q60": "active",
+      "q300": "active",
+      "unlocked": true
+    },
+    {
+      "s": 185,
+      "winIdleS": 0,
+      "q60": "active",
+      "q300": "active",
+      "unlocked": true
+    },
+    {
+      "s": 195,
+      "winIdleS": 0,
+      "q60": "active",
+      "q300": "active",
+      "unlocked": true
+    },
+    {
+      "s": 206,
+      "winIdleS": 0,
+      "q60": "active",
+      "q300": "active",
+      "unlocked": true
+    },
+    {
+      "s": 216,
+      "winIdleS": 0,
+      "q60": "active",
+      "q300": "active",
+      "unlocked": true
+    },
+    {
+      "s": 226,
+      "winIdleS": 0,
+      "q60": "active",
+      "q300": "active",
+      "unlocked": true
+    },
+    {
+      "s": 237,
+      "winIdleS": 0,
+      "q60": "active",
+      "q300": "active",
+      "unlocked": true
+    },
+    {
+      "s": 247,
+      "winIdleS": 0,
+      "q60": "active",
+      "q300": "active",
+      "unlocked": true
+    },
+    {
+      "s": 257,
+      "winIdleS": 3,
+      "q60": "active",
+      "q300": "active",
+      "unlocked": true
+    },
+    {
+      "s": 267,
+      "winIdleS": 2,
+      "q60": "active",
+      "q300": "active",
+      "unlocked": true
+    },
+    {
+      "s": 278,
+      "winIdleS": 0,
+      "q60": "active",
+      "q300": "active",
+      "unlocked": true
+    },
+    {
+      "s": 288,
+      "winIdleS": 0,
+      "q60": "active",
+      "q300": "active",
+      "unlocked": true
+    },
+    {
+      "s": 298,
+      "winIdleS": 0,
+      "q60": "active",
+      "q300": "active",
+      "unlocked": true
+    },
+    {
+      "s": 309,
+      "winIdleS": 0,
+      "q60": "active",
+      "q300": "active",
+      "unlocked": true
+    },
+    {
+      "s": 319,
+      "winIdleS": 1,
+      "q60": "active",
+      "q300": "active",
+      "unlocked": true
+    },
+    {
+      "s": 329,
+      "winIdleS": 0,
+      "q60": "active",
+      "q300": "active",
+      "unlocked": true
+    },
+    {
+      "s": 339,
+      "winIdleS": 0,
+      "q60": "active",
+      "q300": "active",
+      "unlocked": true
+    },
+    {
+      "s": 350,
+      "winIdleS": 0,
+      "q60": "active",
+      "q300": "active",
+      "unlocked": true
+    },
+    {
+      "s": 360,
+      "winIdleS": 5,
+      "q60": "active",
+      "q300": "active",
+      "unlocked": true
+    },
+    {
+      "s": 370,
+      "winIdleS": 0,
+      "q60": "active",
+      "q300": "active",
+      "unlocked": true
+    },
+    {
+      "s": 381,
+      "winIdleS": 0,
+      "q60": "active",
+      "q300": "active",
+      "unlocked": true
+    },
+    {
+      "s": 391,
+      "winIdleS": 1,
+      "q60": "active",
+      "q300": "active",
+      "unlocked": true
+    },
+    {
+      "s": 401,
+      "winIdleS": 1,
+      "q60": "active",
+      "q300": "active",
+      "unlocked": true
+    },
+    {
+      "s": 412,
+      "winIdleS": 2,
+      "q60": "active",
+      "q300": "active",
+      "unlocked": true
+    },
+    {
+      "s": 422,
+      "winIdleS": 3,
+      "q60": "active",
+      "q300": "active",
+      "unlocked": true
+    },
+    {
+      "s": 432,
+      "winIdleS": 0,
+      "q60": "active",
+      "q300": "active",
+      "unlocked": true
+    },
+    {
+      "s": 442,
+      "winIdleS": 0,
+      "q60": "active",
+      "q300": "active",
+      "unlocked": true
+    },
+    {
+      "s": 453,
+      "winIdleS": 3,
+      "q60": "active",
+      "q300": "active",
+      "unlocked": true
+    },
+    {
+      "s": 463,
+      "winIdleS": 0,
+      "q60": "active",
+      "q300": "active",
+      "unlocked": true
+    },
+    {
+      "s": 473,
+      "winIdleS": 1,
+      "q60": "active",
+      "q300": "active",
+      "unlocked": true
+    },
+    {
+      "s": 484,
+      "winIdleS": 0,
+      "q60": "active",
+      "q300": "active",
+      "unlocked": true
+    }
+  ],
+  "finishedAt": "2026-12-17T17:05:38.554Z"
+}
