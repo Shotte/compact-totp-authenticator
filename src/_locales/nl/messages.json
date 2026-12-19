@@ -1378,5 +1378,28 @@
         "content": "$2"
       }
     }
+  },
+  "resizeGrip": {
+    "message": "Sleep om het formaat te wijzigen"
+  },
+  "restoreAutoSize": {
+    "message": "Automatisch formaat herstellen"
+  },
+  "popupSizeAuto": {
+    "message": "Pop-upformaat: automatisch."
+  },
+  "popupSizeSaved": {
+    "message": "Pop-upformaat: $W$ px breed, lijst tot $H$ px hoog (ingesteld met de greep rechtsonder in de pop-up).",
+    "placeholders": {
+      "w": {
+        "content": "$1"
+      },
+      "h": {
+        "content": "$2"
+      }
+    }
+  },
+  "popupSizeRestored": {
+    "message": "Automatisch formaat hersteld."
   }
 }

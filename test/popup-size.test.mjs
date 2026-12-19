@@ -1,0 +1,22 @@
+// Prototype #140: saved desktop popup size. Defaults stay automatic; out-of-range or foreign
+// values fall back to automatic, so a stored value can never push the popup past 800 x 600.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { validateSettings, DEFAULT_SETTINGS, POPUP_SIZE, APPEARANCE_KEYS } from "../src/lib/settings.js";
+
+test("popup size defaults to automatic", () => {
+  assert.equal(DEFAULT_SETTINGS.popupWidth, "auto");
+  assert.equal(DEFAULT_SETTINGS.listMaxHeight, "auto");
+  assert.equal(validateSettings({}).popupWidth, "auto");
+});
+
+test("popup size accepts integers inside the bounds only", () => {
+  assert.deepEqual([420, 300].map((v, i) => validateSettings({ popupWidth: v, listMaxHeight: [300, 420][i] })).map((s) => [s.popupWidth, s.listMaxHeight]), [[420, 300], [300, 420]]);
+  for (const bad of [POPUP_SIZE.width.min - 1, POPUP_SIZE.width.max + 1, 400.5, "wide", null, -1]) assert.equal(validateSettings({ popupWidth: bad }).popupWidth, "auto", String(bad));
+  for (const bad of [POPUP_SIZE.list.min - 1, POPUP_SIZE.list.max + 1, "tall"]) assert.equal(validateSettings({ listMaxHeight: bad }).listMaxHeight, "auto", String(bad));
+  assert.ok(POPUP_SIZE.width.max <= 800 && POPUP_SIZE.list.max <= 600);
+});
+
+test("resetting the appearance keeps the popup size (it has its own restore action)", () => {
+  assert.ok(!APPEARANCE_KEYS.includes("popupWidth") && !APPEARANCE_KEYS.includes("listMaxHeight"));
+});

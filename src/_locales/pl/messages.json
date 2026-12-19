@@ -1378,5 +1378,28 @@
         "content": "$2"
       }
     }
+  },
+  "resizeGrip": {
+    "message": "Przeciągnij, aby zmienić rozmiar"
+  },
+  "restoreAutoSize": {
+    "message": "Przywróć automatyczny rozmiar"
+  },
+  "popupSizeAuto": {
+    "message": "Rozmiar okienka: automatyczny."
+  },
+  "popupSizeSaved": {
+    "message": "Rozmiar okienka: szerokość $W$ px, lista do $H$ px wysokości (ustawiony uchwytem w prawym dolnym rogu).",
+    "placeholders": {
+      "w": {
+        "content": "$1"
+      },
+      "h": {
+        "content": "$2"
+      }
+    }
+  },
+  "popupSizeRestored": {
+    "message": "Przywrócono automatyczny rozmiar."
   }
 }

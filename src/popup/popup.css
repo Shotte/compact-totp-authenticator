@@ -7,7 +7,7 @@ button { font: inherit; color: inherit; }
 /* Firefox caps popups at 600 px; list + 6 px padding + 25 px footer stay below it. */
 #list {
   list-style: none; margin: 0; padding: 6px 0 0;
-  max-height: 560px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+  max-height: var(--list-max, 560px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
 }
 footer {
   display: flex; align-items: center; gap: 2px; height: 24px;
@@ -69,4 +69,16 @@ footer {
 }
 #search[hidden] { display: none; }
 #search:focus-visible { outline: 2px solid var(--fg); outline-offset: -1px; }
-#unlocked[data-searching] #list { max-height: 530px; }
+#unlocked[data-searching] #list { max-height: calc(var(--list-max, 560px) - 30px); }
+
+/* Prototype #140: resize grip in the bottom-right corner (desktop only; hidden on Android). While
+   dragging, the list takes the full chosen height so the size is visible even for a short list;
+   afterwards the height is a ceiling again. */
+footer { position: relative; }
+#resizeGrip {
+  position: absolute; right: 0; bottom: 0; width: 12px; height: 12px; cursor: nwse-resize; touch-action: none;
+  background: linear-gradient(135deg, transparent 0 55%, var(--muted) 55% 62%, transparent 62% 72%, var(--muted) 72% 79%, transparent 79%);
+}
+:root[data-platform="android"] #resizeGrip { display: none; }
+body[data-resizing] #list { height: var(--list-max); max-height: none; }
+body[data-resizing] { user-select: none; }

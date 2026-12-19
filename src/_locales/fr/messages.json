@@ -1378,5 +1378,28 @@
         "content": "$2"
       }
     }
+  },
+  "resizeGrip": {
+    "message": "Faire glisser pour redimensionner"
+  },
+  "restoreAutoSize": {
+    "message": "Rétablir la taille automatique"
+  },
+  "popupSizeAuto": {
+    "message": "Taille de la fenêtre : automatique."
+  },
+  "popupSizeSaved": {
+    "message": "Taille de la fenêtre : $W$ px de large, liste jusqu'à $H$ px de haut (réglée avec la poignée en bas à droite).",
+    "placeholders": {
+      "w": {
+        "content": "$1"
+      },
+      "h": {
+        "content": "$2"
+      }
+    }
+  },
+  "popupSizeRestored": {
+    "message": "Taille automatique rétablie."
   }
 }

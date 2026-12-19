@@ -1378,5 +1378,28 @@
         "content": "$2"
       }
     }
+  },
+  "resizeGrip": {
+    "message": "Ziehen, um die Größe zu ändern"
+  },
+  "restoreAutoSize": {
+    "message": "Automatische Größe wiederherstellen"
+  },
+  "popupSizeAuto": {
+    "message": "Popup-Größe: automatisch."
+  },
+  "popupSizeSaved": {
+    "message": "Popup-Größe: $W$ px breit, Liste bis $H$ px hoch (eingestellt mit dem Griff unten rechts im Popup).",
+    "placeholders": {
+      "w": {
+        "content": "$1"
+      },
+      "h": {
+        "content": "$2"
+      }
+    }
+  },
+  "popupSizeRestored": {
+    "message": "Automatische Popup-Größe wiederhergestellt."
   }
 }

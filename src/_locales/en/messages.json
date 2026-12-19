@@ -1378,5 +1378,28 @@
         "content": "$2"
       }
     }
+  },
+  "resizeGrip": {
+    "message": "Drag to resize"
+  },
+  "restoreAutoSize": {
+    "message": "Restore automatic size"
+  },
+  "popupSizeAuto": {
+    "message": "Popup size: automatic."
+  },
+  "popupSizeSaved": {
+    "message": "Popup size: $W$ px wide, list up to $H$ px high (set with the grip in the popup's bottom-right corner).",
+    "placeholders": {
+      "w": {
+        "content": "$1"
+      },
+      "h": {
+        "content": "$2"
+      }
+    }
+  },
+  "popupSizeRestored": {
+    "message": "Automatic popup size restored."
   }
 }

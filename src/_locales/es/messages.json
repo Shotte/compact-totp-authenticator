@@ -1378,5 +1378,28 @@
         "content": "$2"
       }
     }
+  },
+  "resizeGrip": {
+    "message": "Arrastrar para cambiar el tamaño"
+  },
+  "restoreAutoSize": {
+    "message": "Restaurar tamaño automático"
+  },
+  "popupSizeAuto": {
+    "message": "Tamaño de la ventana emergente: automático."
+  },
+  "popupSizeSaved": {
+    "message": "Tamaño de la ventana emergente: $W$ px de ancho, lista de hasta $H$ px de alto (ajustado con el asa de la esquina inferior derecha).",
+    "placeholders": {
+      "w": {
+        "content": "$1"
+      },
+      "h": {
+        "content": "$2"
+      }
+    }
+  },
+  "popupSizeRestored": {
+    "message": "Tamaño automático restaurado."
   }
 }

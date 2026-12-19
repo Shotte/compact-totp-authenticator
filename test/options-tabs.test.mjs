@@ -48,6 +48,8 @@ const BACKUP_IDS = ["backupConfirm", "backupConfirmButton", "backupReminder"], B
 const BR3_REMOVED = ["restoreTitle"], BR3_IDS = ["importSelectAll", "replaceSwitch", "replaceSwitchBox"];
 // F2 (#105): the fourth export kind (one more "kind" radio) and its note, in the same section.
 const URIS_IDS = ["exportUrisNote"], URIS_NAMES = ["kind"];
+// Prototype #140: the saved popup size note and its restore action, in the Appearance tab.
+const SIZE_IDS = ["popupSize", "popupSizeNote", "restoreAutoSize"];
 
 test("no control or element is lost or duplicated", () => {
   assert.deepEqual(names(now), [...names(before), ...BACKUP_NAMES, ...URIS_NAMES].sort(), "same form controls, same counts (plus the backup reminder and the link-list export)");
@@ -56,7 +58,7 @@ test("no control or element is lost or duplicated", () => {
   for (const id of BR3_REMOVED) assert.ok(!cur.includes(id), `#${id} removed on purpose`);
   const dup = cur.filter((id, i) => cur.indexOf(id) !== i);
   assert.deepEqual(dup, [], "ids stay unique");
-  assert.deepEqual(cur.filter((id) => !ids(before).includes(id)).sort(), ["behaviorSettings", "lockStatus", "panel-security", "tab-security", ...BACKUP_IDS, ...URIS_IDS, ...BR3_IDS].sort());
+  assert.deepEqual(cur.filter((id) => !ids(before).includes(id)).sort(), ["behaviorSettings", "lockStatus", "panel-security", "tab-security", ...BACKUP_IDS, ...URIS_IDS, ...BR3_IDS, ...SIZE_IDS].sort());
 });
 
 test("the backup reminder and its confirmation stay in the Export and backup section (General)", () => {
@@ -73,7 +75,7 @@ test("controls sit in their intended tab", () => {
     entries: ['id="accountForm"', 'id="accounts"', 'id="qrImport"'],
     general: ['name="language"', 'name="sort"', 'id="importFile"', 'id="exportForm"', 'id="restoreSection"', 'id="previousBox"'],
     security: ['name="autoLockMinutes"', 'name="idleLock"', 'name="idleLockMinutes"', 'id="lockSettingsLocked"', 'id="bioSetting"', 'id="bioForm"', 'id="changeForm"'],
-    appearance: ['name="theme"', 'name="fontSize"', 'name="rowHeight"', 'id="resetAppearance"'],
+    appearance: ['name="theme"', 'name="fontSize"', 'name="rowHeight"', 'id="resetAppearance"', 'id="restoreAutoSize"'],
     scanner: ['name="scanMethod"', 'name="scanCameraId"', 'name="scanCloseCapture"', 'name="scanVibrate"'],
   };
   for (const [panel, needles] of Object.entries(where)) for (const n of needles) assert.equal(panelOf(now, n), panel, n);

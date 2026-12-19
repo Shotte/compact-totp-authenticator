@@ -1,6 +1,6 @@
 import { call, t, localize, loadLanguage, uiLanguage, applyAppearance, followSystemScheme, errorText } from "../lib/ui.js";
 import { biometricSupported, RP_ORIGINS, unlockPageFirst, autoStart } from "../lib/biometric.js";
-import { loadSettings } from "../lib/settings.js";
+import { loadSettings, validateSettings, POPUP_SIZE } from "../lib/settings.js";
 import { sortForView, matchesSite, matchesQuery } from "../lib/accounts.js";
 import { methodOrder } from "../lib/scan.js";
 import { decodeInWorker } from "../lib/qr.js";
@@ -151,6 +151,7 @@ function render() {
 const POPUP_WIDTH = { min: 270, max: 360 };
 function fitWidth() {
   widthFitted = true;
+  if (settings.popupWidth !== "auto") return; // a size chosen with the grip wins (prototype #140)
   const over = Math.max(0, ...[...$("list").querySelectorAll(".row .name")].map((n) => n.scrollWidth - n.clientWidth));
   if (over > 0) document.documentElement.style.setProperty("--popup-width", `${Math.min(POPUP_WIDTH.max, POPUP_WIDTH.min + Math.ceil(over))}px`);
 }
@@ -345,6 +346,52 @@ async function startScan() {
   await runScan(plan.order[0], plan);
 }
 
+// Prototype #140: desktop resize grip. Live resize while dragging; on release the width and the
+// list ceiling are saved in this profile's storage.local (never synced) and used on the next opening.
+const clamp = (v, b) => Math.round(Math.min(b.max, Math.max(b.min, v)));
+function applyPopupSize(s) {
+  const root = document.documentElement.style;
+  if (s.popupWidth !== "auto") root.setProperty("--popup-width", `${s.popupWidth}px`);
+  if (s.listMaxHeight !== "auto") root.setProperty("--list-max", `${s.listMaxHeight}px`);
+}
+function setupResize() {
+  applyPopupSize(settings);
+  const grip = $("resizeGrip");
+  let start = null;
+  grip.addEventListener("pointerdown", (ev) => {
+    if (ev.button !== 0) return;
+    ev.preventDefault();
+    grip.setPointerCapture(ev.pointerId);
+    const list = $("list");
+    // Height left for the list under the 600 px popup cap, given the footer and the search field.
+    const chrome = document.body.scrollHeight - list.offsetHeight;
+    start = { x: ev.screenX, y: ev.screenY, w: document.body.offsetWidth, h: list.offsetHeight,
+      hMax: Math.min(POPUP_SIZE.list.max, 600 - chrome) };
+    document.body.dataset.resizing = "";
+  });
+  grip.addEventListener("pointermove", (ev) => {
+    if (!start) return;
+    const w = clamp(start.w + ev.screenX - start.x, POPUP_SIZE.width);
+    const h = clamp(start.h + ev.screenY - start.y, { min: POPUP_SIZE.list.min, max: start.hMax });
+    document.documentElement.style.setProperty("--popup-width", `${w}px`);
+    document.documentElement.style.setProperty("--list-max", `${h}px`);
+    start.last = { w, h };
+  });
+  const end = async () => {
+    if (!start) return;
+    const last = start.last;
+    start = null;
+    delete document.body.dataset.resizing;
+    if (!last) return;
+    // Read-modify-write on the stored settings, so changes made elsewhere meanwhile are kept.
+    const { settings: stored } = await browser.storage.local.get("settings");
+    settings = validateSettings({ ...stored, popupWidth: last.w, listMaxHeight: last.h });
+    await browser.storage.local.set({ settings });
+  };
+  grip.addEventListener("pointerup", end);
+  grip.addEventListener("pointercancel", end);
+}
+
 async function init() {
   await platformReady;
   await loadLanguage();
@@ -352,6 +399,7 @@ async function init() {
   settings = await loadSettings(browser.storage.local);
   applyAppearance(settings);
   followSystemScheme(() => settings);
+  if (!android()) setupResize();
   // URL is only available when the user opened the popup (activeTab).
   try { tabUrl = (await browser.tabs.query({ active: true, currentWindow: true }))[0]?.url ?? null; }
   catch { tabUrl = null; }

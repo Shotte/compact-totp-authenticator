@@ -20,9 +20,15 @@ export const DEFAULT_SETTINGS = Object.freeze({
   scanCloseCapture: true, // close a tab opened only for a screen scan after "Add account" saved its account
   language: "auto",       // auto (browser language) | de | en | es | fr | it | nl | pl | pt_BR (R1.9)
   backupReminder: true,   // #106: notice in the export area when an encrypted backup is due
+  // Desktop popup size from the resize grip (prototype, #140). "auto" = automatic sizing; the
+  // list height is a ceiling, so a short list stays compact. Local to this profile, never synced.
+  popupWidth: "auto",     // auto | 270–780 px
+  listMaxHeight: "auto",  // auto | 120–560 px
 });
 export const FONT_SIZES = { min: 12, max: 20 };
 export const ROW_HEIGHTS = ["auto", 22, 25, 30];
+// Toolbar popups are capped at 800 x 600 CSS px (Firefox, Chrome, Edge); the list keeps room for the footer.
+export const POPUP_SIZE = { width: { min: 270, max: 780 }, list: { min: 120, max: 560 } };
 const COLOR = /^#[0-9a-f]{6}$/i;
 
 export function validateSettings(input = {}) {
@@ -46,6 +52,10 @@ export function validateSettings(input = {}) {
   if (typeof input.scanCameraId === "string" && input.scanCameraId.length <= 256 && /^[\w+/=.-]*$/.test(input.scanCameraId)) s.scanCameraId = input.scanCameraId;
   for (const k of ["scanCameraDenied", "scanVibrate", "scanCloseCapture", "backupReminder"]) if (typeof input[k] === "boolean") s[k] = input[k];
   if (LANGUAGE_PREFS.includes(input.language)) s.language = input.language;
+  for (const [k, b] of [["popupWidth", POPUP_SIZE.width], ["listMaxHeight", POPUP_SIZE.list]]) {
+    const v = Number(input[k]);
+    if (Number.isInteger(v) && v >= b.min && v <= b.max) s[k] = v;
+  }
   return s;
 }
 

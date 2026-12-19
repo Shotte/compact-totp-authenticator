@@ -590,6 +590,13 @@ function fillLanguageChoices() {
   for (const l of LOCALES) { const o = document.createElement("option"); o.value = l; o.lang = l.replace("_", "-"); o.textContent = LANGUAGE_NAMES[l]; sel.append(o); }
 }
 
+function showPopupSize() {
+  const auto = settings.popupWidth === "auto" && settings.listMaxHeight === "auto";
+  $("popupSizeNote").textContent = auto ? t("popupSizeAuto")
+    : t("popupSizeSaved", [String(settings.popupWidth === "auto" ? "–" : settings.popupWidth), String(settings.listMaxHeight === "auto" ? 560 : settings.listMaxHeight)]);
+  $("restoreAutoSize").disabled = auto;
+}
+
 async function initSettings() {
   settings = await loadSettings(browser.storage.local);
   // The enforced values (vault), when a session is open; otherwise the plain copy.
@@ -617,6 +624,20 @@ async function initSettings() {
     await showBackupReminder();
     // The new language applies to every page opened from now on; this page reloads in it (tab kept in the hash).
     if (languageChanged) location.reload();
+  });
+  // Prototype #140: the grip in the popup writes popupWidth/listMaxHeight; take them over here so a
+  // later save from this page does not overwrite them, and offer the way back to automatic sizing.
+  showPopupSize();
+  browser.storage.onChanged.addListener((changes, area) => {
+    const v = area === "local" && changes.settings?.newValue;
+    if (!v) return;
+    settings = { ...settings, popupWidth: validateSettings(v).popupWidth, listMaxHeight: validateSettings(v).listMaxHeight };
+    showPopupSize();
+  });
+  $("restoreAutoSize").addEventListener("click", async () => {
+    await saveSettings({ ...settings, popupWidth: "auto", listMaxHeight: "auto" });
+    showPopupSize();
+    say(t("popupSizeRestored"), "ok", "appearanceStatus");
   });
   $("resetAppearance").addEventListener("click", async () => {
     const next = { ...settings };

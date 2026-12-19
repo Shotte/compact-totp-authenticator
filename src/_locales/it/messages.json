@@ -1378,5 +1378,28 @@
         "content": "$2"
       }
     }
+  },
+  "resizeGrip": {
+    "message": "Trascina per ridimensionare"
+  },
+  "restoreAutoSize": {
+    "message": "Ripristina dimensione automatica"
+  },
+  "popupSizeAuto": {
+    "message": "Dimensione del popup: automatica."
+  },
+  "popupSizeSaved": {
+    "message": "Dimensione del popup: $W$ px di larghezza, elenco fino a $H$ px di altezza (impostata con la maniglia in basso a destra).",
+    "placeholders": {
+      "w": {
+        "content": "$1"
+      },
+      "h": {
+        "content": "$2"
+      }
+    }
+  },
+  "popupSizeRestored": {
+    "message": "Dimensione automatica ripristinata."
   }
 }

@@ -204,3 +204,6 @@ legend { padding: 0; margin-bottom: 6px; }
 #captureReset { position: absolute; top: 8px; right: 8px; z-index: 1; min-height: 44px; padding: 4px 12px; }
 #captureReset[hidden] { display: none; }
 :root[data-platform="android"] .scan-choice { min-height: 56px; }
+
+/* Prototype #140: the popup resize grip and its setting are desktop only. */
+:root[data-platform="android"] #popupSize { display: none; }
