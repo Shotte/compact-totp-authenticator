@@ -1,5 +1,13 @@
 # Chrome Web Store and Edge Add-ons listing for 1.1 (readiness, updated 2026-12-09)
 
+**Published (checked 2026-12-20):**
+- **Chrome Web Store:** item ID `nlhedlfeagijdbndopfnpgpggeogpoko`,
+  <https://chromewebstore.google.com/detail/nlhedlfeagijdbndopfnpgpggeogpoko>, public, version 1.1.0
+  (issue #97). The 1.2.0 update is tracked separately.
+- **Edge Add-ons:** Store ID `0RDC9CDXL95`; the public state is not confirmed yet (issue #98).
+
+The readiness notes below are the 2026-12-09 state before submission.
+
 Status (2026-12-09): **ready for submission, not submitted.**
 - CTA 1.1.0 is released on AMO.
 - Edge Add-ons (issue #98) and the Chrome Web Store (issue #97) each need a separate owner
