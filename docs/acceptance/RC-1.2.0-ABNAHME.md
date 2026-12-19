@@ -136,4 +136,5 @@ Mit dem signierten Android-Test-Build 1.1.0.8 (Nachweis: `docs/evidence/1.2-rc1/
 | 2 Edge | automatisch PASS: 2-1 bis 2-4, 2-6 | offen: 2-5, 2-7 (schnelles Öffnen/Schließen, #115) |
 | 3 Android | PASS (von dir gemeldet, S24, 1.1.0.8, 2026-12-16) | 3-1 bis 3-9; Nachweis `docs/evidence/1.2-rc1/ACCEPTANCE.md` |
 | 4 Übergreifend | PASS: 4-1 (S24 3-4), 4-2 (aus 1-U), 4-3 | – |
+| #135 Leerlauf-Sperre bei echtem Windows-Leerlauf (signiertes 1.1.90, Profil `cta-rc1-upd`) | PASS (2026-12-17, mit Logging) | Leerlauf-Sperre 1 min, automatische Sperre 10 min, Berechtigung `idle` erteilt; Firefox meldete `idle` nach 61 s, gesperrt spätestens nach 63 s; Logging-Seite „Fertig: PASS“, Popup verlangte erneut das Master-Passwort. #135 bleibt offen (ursprünglicher CI-Fehler ungeklärt) |
 | Gesamteindruck (kompakt, verständlich) | | bitte mitprüfen: Abstände im Tab „Darstellung“ (eine automatische Design-Prüfung meldete zu wenig Innenabstand am Formular; nicht untersucht, nicht geändert) |
