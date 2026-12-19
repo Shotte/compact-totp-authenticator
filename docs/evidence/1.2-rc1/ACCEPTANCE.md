@@ -186,3 +186,35 @@ for the owner's choice, none verified:
 
 A compatibility entry is made only after a real import and a 3/3 code comparison with CTA at
 the same time.
+
+## Release handover (RC1, as of 2026-12-19)
+
+Nothing is published or tagged, and no issue is closed. Each of these steps needs separate owner approval.
+
+**Open findings:**
+
+| Issue | Status | Release disposition |
+|---|---|---|
+| #135 | Lock on genuine Windows idle: PASS (owner's logged repeat, see above). The original C3-4 CI failure (`granted true, saved false`, job 153855058529) is unexplained. | open; a recurrence of failed saving or enforcement blocks publication |
+| #138 | F1-1 failed once in CI (PR #137, run 50170640107, job 154719741701: in the auto theme with a light scheme, the appearance preview showed the theme colors instead of the custom colors; the options page and popup were correct). The rerun (job 155223760477) passed, 114/121 and 0 failed. The cause is unresolved and the failure is not classified as flaky. | open; **non-blocking** (owner, preview-only mismatch). Re-assess if the popup or the saved settings are affected |
+
+**Remaining owner checks (usability judgment):**
+- Overall impression;
+- Appearance tab: spacing, and the dark-to-light transition (#138);
+- 1-5 NVDA (optional);
+- choice of the app for 1-7B.
+
+**Remaining technical checks (can be run by the agent on request):**
+- B-10 Space;
+- 2-5 in Chrome and Edge;
+- 2-7 in Edge;
+- B-11 on Android;
+- 1-7B once the app is chosen.
+
+**Open issue decisions (owner):**
+1. Milestone of #100 (and #84, #86, #93, #94).
+2. #60, criterion A-U3 (arrows or drag and drop).
+3. #61, desktop biometrics: a follow-up issue, or recorded as deferred.
+4. #46: Linux and real-key evidence.
+5. Closing criterion of #105.
+6. #130 to the backlog.
