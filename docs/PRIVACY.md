@@ -1,6 +1,6 @@
 # Privacy policy – Compact TOTP Authenticator
 
-This policy applies to Compact TOTP Authenticator 1.1.0 and later, for Firefox (desktop and
+This policy applies to Compact TOTP Authenticator 1.2.0 and later, for Firefox (desktop and
 Android), Chrome and Edge.
 
 ## Summary
@@ -31,7 +31,9 @@ access, no analytics and no telemetry.
   - Recapturing a page keeps, for the browser session only, the tab number and a one-way
     fingerprint (SHA-256) of the page address, never the address itself or the page content.
 - **Your language choice**, as a setting on your device.
-- **Biometric unlock (1.2, optional, Firefox for Android first):**
+- **Backup reminder (1.2):** the time of your last confirmed encrypted backup and the vault's
+  revision number at that time, stored on your device. No account data is part of it.
+- **Biometric unlock (1.2, optional, Firefox for Android only):**
   - Turning it on creates a passkey with your device's fingerprint or screen lock. The passkey
     and your biometric data are handled by the browser and the operating system; the extension
     never sees a fingerprint or a PIN.
@@ -69,8 +71,11 @@ Policy, including the Limited Use requirements.
 
 Questions: the project's issue tracker, https://github.com/Shotte/compact-totp-authenticator/issues
 
-Last updated: 1.1.0 (QR import, screen capture, Android, Chrome and Edge, language setting).
-Checked against the 1.1.0 source on 2026-12-09:
-- no network APIs in the extension or its bundled library;
-- no host permissions;
+Last updated: 1.2.0 (biometric unlock on Firefox for Android, backup reminder, link-list export).
+Checked against the 1.2.0 source (`src/` identical to release candidate RC1 `4ca1fd7`) on 2026-12-19:
+- no network APIs (`fetch`, `XMLHttpRequest`, `WebSocket`, `sendBeacon`) in the extension or its
+  bundled library;
+- required permissions unchanged (`storage`, `alarms`, `activeTab`); one optional host permission,
+  `https://compact-totp-auth.github.io/*`, Firefox only, requested only when biometric unlock is
+  turned on and used only as the passkey's identifier; the Chrome and Edge packages do not contain it;
 - `data_collection_permissions: none`.

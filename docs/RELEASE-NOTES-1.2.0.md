@@ -25,8 +25,11 @@ Status: **final text for the owner's release decision, not published.**
 **Biometric unlock on Firefox for Android (optional)**
 - Settings → Security → "Open with fingerprint or device lock (view codes only)". Setting it up
   needs your master password and creates a passkey on your device.
-- The locked popup then offers "Unlock with biometrics". This opens the codes only. Adding,
-  editing, importing, exporting and changing settings still need the master password.
+- The locked popup then offers "Unlock with biometrics". This opens the codes for viewing and
+  copying. Everything that changes the vault or its protection still needs the master password:
+  adding, editing, deleting and reordering entries, favorites, import, export and restore,
+  the Security settings, and changing the master password. Appearance and other display
+  settings (theme, colors, font size, language, sorting, QR scanner) stay changeable as before.
 - Turned off by default. If you never turn it on, nothing changes for you.
 
 **Import, backup and export**
@@ -65,10 +68,14 @@ Status: **final text for the owner's release decision, not published.**
 - Biometric unlock is available only on Firefox for Android. On desktop Firefox, Chrome and Edge
   the option is not shown.
 - An encrypted backup that contains favorites cannot be read by CTA 1.1.
-- Import from Google Authenticator exports and the link-list export have been tested with
-  synthetic data only, not yet with other authenticator apps.
-- New texts in French, Spanish, Italian, Brazilian Portuguese, Dutch and Polish are drafts until a
-  native-speaker review is done.
+- Google Authenticator import (`otpauth-migration://` export links): tested only with synthetic
+  test fixtures built to the known export format, not yet with a real export from the Google
+  Authenticator app.
+- The link-list export has not yet been imported into another authenticator app with matching
+  codes; no other app is named as compatible until that is done.
+- Translations: the texts new in 1.2 in French, Spanish, Italian, Brazilian Portuguese, Dutch and
+  Polish are machine-assisted drafts without a native-speaker or secondary review. The texts from
+  1.1 keep their status (machine-assisted secondary review, no native-speaker review).
 
 ## Deutsch
 
@@ -89,9 +96,12 @@ Status: **final text for the owner's release decision, not published.**
 **Entsperren per Biometrie unter Firefox für Android (optional)**
 - Einstellungen → Sicherheit → „Mit Fingerabdruck oder Gerätesperre öffnen (nur Codes ansehen)“.
   Zum Einrichten brauchst du dein Master-Passwort; dabei legt dein Gerät einen Passkey an.
-- Im gesperrten Popup erscheint danach „Mit Biometrie öffnen“. Damit siehst du nur die Codes.
-  Hinzufügen, Bearbeiten, Import, Export und Änderungen an Einstellungen brauchen weiterhin das
-  Master-Passwort.
+- Im gesperrten Popup erscheint danach „Mit Biometrie öffnen“. Damit kannst du die Codes ansehen
+  und kopieren. Alles, was den Tresor oder seinen Schutz verändert, braucht weiterhin das
+  Master-Passwort: Einträge hinzufügen, bearbeiten, löschen und umsortieren, Favoriten, Import,
+  Export und Wiederherstellen, die Sicherheitseinstellungen und das Ändern des Master-Passworts.
+  Darstellung und andere Anzeige-Einstellungen (Design, Farben, Schriftgröße, Sprache, Sortierung,
+  QR-Scanner) lassen sich wie bisher ändern.
 - Standardmäßig aus. Wer es nicht einschaltet, merkt keinen Unterschied.
 
 **Import, Sicherung und Export**
@@ -135,7 +145,12 @@ Status: **final text for the owner's release decision, not published.**
 - Entsperren per Biometrie gibt es nur unter Firefox für Android. In Firefox auf dem Desktop, in
   Chrome und in Edge wird die Option nicht angezeigt.
 - Eine verschlüsselte Sicherung mit Favoriten kann CTA 1.1 nicht lesen.
-- Der Import aus Google-Authenticator-Exporten und der Linklisten-Export sind bisher nur mit
-  synthetischen Testdaten geprüft, noch nicht mit anderen Authenticator-Apps.
-- Neue Texte auf Französisch, Spanisch, Italienisch, Portugiesisch (Brasilien), Niederländisch und
-  Polnisch sind Entwürfe bis zur Prüfung durch Muttersprachler.
+- Import aus dem Google Authenticator (Export-Links `otpauth-migration://`): nur mit synthetischen
+  Testdateien nach dem bekannten Exportformat geprüft, noch nicht mit einem echten Export aus der
+  Google-Authenticator-App.
+- Der Linklisten-Export wurde noch in keine andere Authenticator-App mit übereinstimmenden Codes
+  importiert; bis dahin wird keine App als kompatibel genannt.
+- Übersetzungen: Die in 1.2 neuen Texte auf Französisch, Spanisch, Italienisch, Portugiesisch
+  (Brasilien), Niederländisch und Polnisch sind maschinengestützte Entwürfe ohne Prüfung durch
+  Muttersprachler und ohne Zweitprüfung. Die Texte aus 1.1 behalten ihren Stand
+  (maschinengestützte Zweitprüfung, keine Prüfung durch Muttersprachler).

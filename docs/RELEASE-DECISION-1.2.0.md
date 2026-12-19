@@ -41,7 +41,7 @@ Related documents:
 | Signing and verification | RC1: `verify-signed` 6/6, signer chain `root-ca-production-amo` (BUILD.md). 1.2.0: not signed | PASS (RC1); 1.2.0 OPEN (owner approval) |
 | Permissions | storage, alarms, activeTab; optional `idle`. Against 1.1.0 the only addition is the **optional** host permission `https://compact-totp-auth.github.io/*` for biometric enrolment (approved S2 design, PR [#102](https://github.com/Shotte/compact-totp-authenticator/pull/102)); no required or host permission added (BUILD.md manifests; `git diff b961368 origin/main -- src/manifest.json`) | PASS (against the approved 1.2 design) |
 | Licensing | `check-release` checks `LICENSE` (MIT, both notices) and pins the hashes of `vendor/zxing/LICENSE*`; `LICENSE`, `src/LICENSE` and `src/vendor/` unchanged since the 1.1.0 release commit `b961368` | PASS |
-| Version PR, release notes, privacy, AMO texts | Version change prepared on `release/1.2.0` (uncommitted). Release notes, final `PRIVACY.md` and AMO listing for 1.2.0: not verified here | OPEN |
+| Version PR, release notes, privacy, AMO texts | PR #142 (version-only); [RELEASE-NOTES-1.2.0.md](RELEASE-NOTES-1.2.0.md), [PRIVACY.md](PRIVACY.md) (checked against the source 2026-12-19), [AMO-LISTING-1.2.0.md](AMO-LISTING-1.2.0.md): drafts for owner approval (decisions 16, 17) | OPEN |
 | Owner usability review | overall impression; Appearance spacing; #138 dark → light transition with Auto theme and custom colors (preview and popup separately) | OPEN |
 | Android emulator CI (informational) | not a required check; intermittent failures tracked in [#128](https://github.com/Shotte/compact-totp-authenticator/issues/128); device acceptance §3 PASS | informational |
 | Chrome Web Store, Edge Add-ons | separate decisions ([#97](https://github.com/Shotte/compact-totp-authenticator/issues/97), [#98](https://github.com/Shotte/compact-totp-authenticator/issues/98)); not part of the AMO release | not in scope |
@@ -99,12 +99,14 @@ Release-level decisions:
 8. Confirm #138 as non-blocking after the visual review.
 9. Confirm #140 is not in 1.2.0.
 10. Milestone of the CI-reliability issues #115, #126, #128 (proposal: off 1.2.0, open).
-11. Merge of the 1.2.0 version PR (after the remaining checks and decisions above).
-12. AMO listed signing of 1.2.0, then `verify-signed` and the installed check (RELEASE-VERIFY-1.2.0.md steps 4–6).
-13. Tag `v1.2.0` and GitHub release.
-14. Publication on AMO.
-15. Chrome Web Store submission (#97) and Edge Add-ons submission (#98), each a separate step.
+11. Merge of the 1.2.0 version PR #142: version-only; `src/` otherwise identical to RC1. Merging publishes nothing.
+12. **Public release authorization: the listed AMO submission of 1.2.0** ([RELEASE-VERIFY-1.2.0.md](RELEASE-VERIFY-1.2.0.md) part B).
+    - Before it: the pre-submission checks of part A.
+    - `1.2.0` is reserved for this submission. It is never signed unlisted; a pre-submission fix becomes a new candidate.
+13. After AMO approval: download the AMO-signed XPI, `verify-signed`, installed check (part C). After publication: the listed update test from AMO 1.1.0 (part D). No approval needed; any failure is a stop condition.
+14. Tag `v1.2.0` and the GitHub release with the verified XPI (part E). Separate approval.
+15. Chrome Web Store submission (#97) and Edge Add-ons submission (#98), each a separate approval.
 16. Release-note wording ([RELEASE-NOTES-1.2.0.md](RELEASE-NOTES-1.2.0.md)):
     - Name the Google Authenticator export import, marked "tested with synthetic data only", or leave it unnamed.
     - Keep or remove the sentence that the six further languages are drafts. No native-speaker review is recorded.
-17. `PRIVACY.md` and the AMO listing texts for 1.2.0: not yet reviewed against the 1.2 source. The new optional host permission for biometric enrolment, Firefox only, has to be covered there.
+17. Approve [PRIVACY.md](PRIVACY.md), updated for 1.2.0 and checked against the source on 2026-12-19, and [AMO-LISTING-1.2.0.md](AMO-LISTING-1.2.0.md). Both cover the optional Firefox host permission for biometric enrolment.

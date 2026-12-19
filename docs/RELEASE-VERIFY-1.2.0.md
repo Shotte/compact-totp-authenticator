@@ -23,45 +23,79 @@ On `release/1.2.0` (`main` `8aefbed` plus the version change, not yet committed 
 - `check-release` on the 1.2.0 source: 30/30 OK.
 - `build-targets`, then `compare-release` against the RC1 Chromium package: **EQUIVALENT**. The 60 files are identical except the manifest version (1.1.0 → 1.2.0).
 
-The dry run is repeated from merged `main` (steps 1–3). Only that run counts.
+The dry run is repeated from merged `main` (steps A1–A3). Only that run counts.
+
+## Release authorization point
+
+**The listed AMO submission of 1.2.0 is the public release.**
+- Submitting it publishes the version once Mozilla approves it.
+- AMO accepts each version number only once, so `1.2.0` is **reserved for this listed submission**. It is never signed unlisted, never used for a test build, and never submitted twice.
+- If a problem shows up before the submission, the fix becomes a new candidate (e.g. `1.1.91`), not a second `1.2.0`.
+- If a problem shows up after the submission, the next version is `1.2.1`.
 
 ## Steps
 
-1. **After the version PR is merged** (owner approval), in a clean checkout of `main` at the merge commit (`git status` clean):
+### A. Pre-submission checks (after the version PR is merged; no credentials, nothing sent)
+
+1. **Clean checkout** of `main` at the merge commit (`git status` clean):
    - `npm ci --ignore-scripts`, `npm test`, `npm run check:release`;
    - main CI green for the merge commit.
-2. **Firefox source:** `npm run release:source -- --version 1.2.0 --no-update-url --channel listed`. It must report no uncommitted `src/` changes. Record `SHA256SUMS`.
+2. **Firefox source:** `npm run release:source -- --version 1.2.0 --no-update-url --channel listed`.
+   - It must report no uncommitted `src/` changes.
+   - Record `SHA256SUMS` and its SHA-256.
 3. **Equivalence:**
    - `node scripts/compare-release.mjs C:\Workspace\_cta-1.2-rc1-a\dist\signing\1.1.90\source dist\signing\1.2.0\source --version 1.2.0` gives EQUIVALENT.
-   - `node scripts/build-targets.mjs`, then the same comparison against the RC1 Chromium directory gives EQUIVALENT.
-   - Any other difference stops the release.
-4. **Signing (owner, own terminal, separate approval).** Listed means public submission. Mozilla reviews it.
-   `scripts/sign-candidate.ps1` signs only unlisted candidates. Listed signing is these commands. They work in Windows PowerShell 5.1 and in PowerShell 7. The secret is not echoed and lives only in this process.
-   ```powershell
-   cd C:\Workspace\_cta-release-1.2.0   # clean checkout of the merge commit
-   try {
-     $env:WEB_EXT_API_KEY = Read-Host "AMO JWT issuer"
-     $s = Read-Host "AMO JWT secret" -AsSecureString
-     $env:WEB_EXT_API_SECRET = [Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR($s))
-     npx web-ext sign --channel listed --source-dir dist/signing/1.2.0/source --artifacts-dir dist/signing/1.2.0/signed
-   } finally { Remove-Item Env:WEB_EXT_API_KEY, Env:WEB_EXT_API_SECRET -ErrorAction SilentlyContinue }
-   ```
-5. **Signed XPI:**
-   - `node scripts/verify-signed.mjs dist\signing\1.2.0\signed\compact_totp_authenticator-1.2.0.xpi dist\signing\1.2.0` must PASS: every source file with the same hash, only AMO's signature files added, fixed ID, version 1.2.0, no `update_url`.
+   - `node scripts/build-targets.mjs`, then the same comparison against `C:\Workspace\_cta-1.2-rc1-a\dist\targets\chromium` gives EQUIVALENT.
+   - `node scripts/check-release.mjs dist\signing\1.2.0\source` and `--target chromium` on `dist\targets\chromium` both OK.
+4. **Texts ready:** release notes, [PRIVACY.md](PRIVACY.md) and [AMO-LISTING-1.2.0.md](AMO-LISTING-1.2.0.md) approved by the owner.
+5. **Gate:** all remaining RC1 checks and owner decisions in [RELEASE-DECISION-1.2.0.md](RELEASE-DECISION-1.2.0.md) are closed. No stop condition is open.
+
+### B. Listed submission = public release (owner, own terminal, separate approval)
+
+`scripts/sign-candidate.ps1` signs only unlisted candidates. The listed submission is these commands. They work in Windows PowerShell 5.1 and in PowerShell 7. The secret is not echoed and lives only in this process.
+```powershell
+cd C:\Workspace\_cta-release-1.2.0   # clean checkout of the merge commit, after steps A1-A3
+try {
+  $env:WEB_EXT_API_KEY = Read-Host "AMO JWT issuer"
+  $s = Read-Host "AMO JWT secret" -AsSecureString
+  $env:WEB_EXT_API_SECRET = [Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR($s))
+  npx web-ext sign --channel listed --source-dir dist/signing/1.2.0/source --artifacts-dir dist/signing/1.2.0/signed
+} finally { Remove-Item Env:WEB_EXT_API_KEY, Env:WEB_EXT_API_SECRET -ErrorAction SilentlyContinue }
+```
+Then, in the AMO Developer Hub for version 1.2.0:
+- tick Firefox and Firefox for Android;
+- paste the release notes and reviewer notes from AMO-LISTING-1.2.0.md;
+- link or paste the privacy policy.
+
+`web-ext` may stop waiting before Mozilla's review is done. That is not a failure; the version stays in review.
+
+### C. After AMO approval
+
+6. **Download the AMO-signed XPI** of version 1.2.0 from the Developer Hub (or from the listing once it is public) into `dist\signing\1.2.0\signed\`.
+7. **Verify it:**
+   - `node scripts/verify-signed.mjs dist\signing\1.2.0\signed\<file>.xpi dist\signing\1.2.0` must PASS: every source file with the same hash, only AMO's signature files added, fixed ID, version 1.2.0, no `update_url`.
    - Record the XPI's SHA-256.
-6. **Installed check:**
-   - Install the signed 1.2.0 XPI in a throwaway Firefox profile: `signedState >= 2`.
-   - Unlock a synthetic vault, codes equal RFC 6238.
-   - Update test from the published 1.1.0 (`C:\Workspace\_cta-release-1.1.0\dist\signing\1.1.0\signed\compact_totp_authenticator-1.1.0.xpi`, SHA-256 `b74ab3a4…f778`) to the signed 1.2.0: run `test/browser/update-test.mjs` as in RC1 1-U. Accounts, order, lock settings and the extension ID must be kept.
-7. **Chromium packages** (store submissions are separate decisions, #97, #98): `chromium.zip` from step 3 gets a SHA-256 recorded. Nothing is uploaded.
-8. **Tag and GitHub release** (separate approval):
-   - tag `v1.2.0` on the merge commit;
-   - attach the verified signed XPI and `SHA256SUMS`;
-   - use the release notes [RELEASE-NOTES-1.2.0.md](RELEASE-NOTES-1.2.0.md).
-9. **After publication:**
-   - The AMO listing shows 1.2.0.
-   - The installed listed version updates from 1.1.0.
-   - Record the AMO version ID, as for 1.1.0 (CHANGELOG, RELEASE-DECISION-1.2.0.md).
+8. **Installed check:** install that XPI in a throwaway Firefox profile.
+   - `signedState >= 2`.
+   - Unlock a synthetic vault; codes equal RFC 6238.
+
+### D. After publication
+
+9. **Listed update test:**
+   - Use a throwaway profile with the **listed 1.1.0 installed from AMO**, synthetic vault, 3 accounts, idle lock on.
+   - Trigger "Check for updates" in `about:addons`.
+   - It must update to 1.2.0 from AMO with accounts, order, lock settings and the extension ID kept, and unlock with the same password.
+   - The RC1 file-based update test (1-U) stays the pre-submission evidence. This one proves the real listed channel.
+10. **Listing:** shows 1.2.0 for desktop and Android. Record the AMO version ID (CHANGELOG, RELEASE-DECISION-1.2.0.md).
+
+### E. Separate approvals after publication
+
+11. **Tag and GitHub release:**
+    - tag `v1.2.0` on the merge commit;
+    - attach the verified AMO-signed XPI and `SHA256SUMS`;
+    - text from RELEASE-NOTES-1.2.0.md.
+12. **Chrome Web Store (#97) and Edge Add-ons (#98):** one submission each, with its own approval.
+    - `chromium.zip` from step A3; record its SHA-256 before upload.
 
 ## Stop conditions
 
