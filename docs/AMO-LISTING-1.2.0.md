@@ -2,6 +2,7 @@
 
 Status: **draft for the owner's release decision.**
 - It is used only with the listed 1.2.0 submission. That submission is the public release step and needs its own approval ([RELEASE-VERIFY-1.2.0.md](RELEASE-VERIFY-1.2.0.md)).
+- The release notes and reviewer notes below are submitted verbatim through [amo-metadata-1.2.0.json](amo-metadata-1.2.0.json), in the same request as the version. `test/amo-metadata.test.mjs` fails if the two differ.
 - The listing description, the summary and the screenshots stay as in [AMO-LISTING.md](AMO-LISTING.md) (1.1.0). This file covers only what changes for 1.2.0.
 
 ## Fixed fields for the 1.2.0 version
@@ -9,15 +10,15 @@ Status: **draft for the owner's release decision.**
 | Field | Value |
 |---|---|
 | Version | 1.2.0; compatibility from the manifest (`strict_min_version` 140.0, Android 142.0) |
-| Platforms | Firefox for desktop and Firefox for Android: tick both, as for 1.1.0 |
-| Data collection | none (`data_collection_permissions: none`); no network access |
-| Privacy policy | [PRIVACY.md](PRIVACY.md), updated for 1.2.0 |
+| Platforms | Firefox for desktop and Firefox for Android, sent with the submission as `compatibility` in [amo-metadata-1.2.0.json](amo-metadata-1.2.0.json) |
+| Data collection | none (`data_collection_permissions: none`); CTA makes no network requests (no network APIs in its code) |
+| Privacy policy | [PRIVACY.md](PRIVACY.md), updated for 1.2.0; set in the Developer Hub **before** the submission |
 
 ## Permission justification (additions to AMO-LISTING.md)
 
 | Permission | Why |
 |---|---|
-| `https://compact-totp-auth.github.io/*` (optional host permission, asked at runtime) | Biometric unlock of the read-only code view on **Firefox for Android**. It is requested only when the user turns the feature on in Settings → Security. Firefox lets an add-on use a WebAuthn relying-party ID only with a host permission for that domain. The domain is the passkey's identifier (RP ID). The extension makes no request to it and sends no data there. It has no network APIs at all. If setup fails or is cancelled, the permission is removed again. Desktop Firefox does not offer the feature. |
+| `https://compact-totp-auth.github.io/*` (optional host permission, asked at runtime) | Biometric unlock of the read-only code view on **Firefox for Android**. It is requested only when the user turns the feature on in Settings → Security. Firefox lets an add-on use a WebAuthn relying-party ID only with a host permission for that domain. The domain is the passkey's identifier (RP ID). CTA makes no request to it and sends no data there; its code has no network APIs. If setup fails or is cancelled, the permission is removed again. Desktop Firefox does not offer the feature. |
 
 The required permissions (`storage`, `alarms`, `activeTab`) and the optional `idle` are unchanged from 1.1.0.
 
@@ -38,7 +39,7 @@ Firefox for Android.
 
 New optional host permission https://compact-totp-auth.github.io/* (Firefox only): requested
 only when the user enables biometric unlock; used solely as the passkey's relying-party ID for
-navigator.credentials (WebAuthn PRF). No request is made to that domain; the extension has no
+navigator.credentials (WebAuthn PRF). CTA makes no request to that domain; its code has no
 network APIs. Vault format and extension ID unchanged; the update from 1.1.0 was tested with
 signed builds.
 
@@ -52,7 +53,8 @@ To test (desktop):
    preview of the entries.
 Biometric unlock needs Firefox for Android with a device screen lock or fingerprint.
 
-No network requests are made.
+CTA itself makes no network requests (no fetch, XMLHttpRequest, WebSocket or sendBeacon in its
+code).
 ```
 
 ## Release notes (AMO "Release notes" field, version 1.2.0)
@@ -66,7 +68,7 @@ The full notes are in [RELEASE-NOTES-1.2.0.md](RELEASE-NOTES-1.2.0.md).
 - Neu: Aus einer verschlüsselten Sicherung einzelne Einträge in einen bestehenden Tresor übernehmen, mit Vorschau.
 - Neu: Import von otpauth://-Linklisten und Google-Authenticator-Exporten (nur mit synthetischen Testdateien geprüft); Export als Linkliste.
 - Neu: Erinnerung an die Sicherung im Export-Bereich; Sicherheitseinstellungen in einem eigenen Tab.
-- Neu (optional, nur Firefox für Android): Codes mit Fingerabdruck oder Gerätesperre ansehen. Änderungen am Tresor und an der Sicherheit brauchen weiterhin das Master-Passwort. Dafür wird beim Einschalten eine optionale Berechtigung für compact-totp-auth.github.io erfragt (nur als Passkey-Kennung, keine Datenübertragung).
+- Neu (optional, nur Firefox für Android): Codes mit Fingerabdruck oder Gerätesperre ansehen. Änderungen am Tresor und an der Sicherheit brauchen weiterhin das Master-Passwort. Dafür wird beim Einschalten eine optionale Berechtigung für compact-totp-auth.github.io erfragt (nur als Passkey-Kennung; CTA sendet dorthin keine Daten).
 - Unverändert: Tresor, Verschlüsselung und Erweiterungs-ID; deine Daten bleiben beim Update erhalten. Pflicht-Berechtigungen unverändert.
 - Übersetzungen: Die neuen Texte außer Deutsch und Englisch sind maschinengestützte Entwürfe ohne Prüfung durch Muttersprachler.
 ```
@@ -78,7 +80,7 @@ The full notes are in [RELEASE-NOTES-1.2.0.md](RELEASE-NOTES-1.2.0.md).
 - New: add selected entries from an encrypted backup to an existing vault, with a preview.
 - New: import of otpauth:// link lists and Google Authenticator exports (tested with synthetic fixtures only); link-list export.
 - New: backup reminder in the export area; Security settings in their own tab.
-- New (optional, Firefox for Android only): view codes with your fingerprint or device lock. Changes to the vault and to security still need the master password. Turning it on asks for an optional permission for compact-totp-auth.github.io (used only as the passkey's identifier, no data is sent).
+- New (optional, Firefox for Android only): view codes with your fingerprint or device lock. Changes to the vault and to security still need the master password. Turning it on asks for an optional permission for compact-totp-auth.github.io (used only as the passkey's identifier; CTA sends no data there).
 - Unchanged: vault, encryption and extension ID; your data is kept on update. Required permissions unchanged.
 - Translations: the new texts other than German and English are machine-assisted drafts without native-speaker review.
 ```

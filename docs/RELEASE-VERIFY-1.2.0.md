@@ -47,27 +47,33 @@ The dry run is repeated from merged `main` (steps A1–A3). Only that run counts
    - `node scripts/compare-release.mjs C:\Workspace\_cta-1.2-rc1-a\dist\signing\1.1.90\source dist\signing\1.2.0\source --version 1.2.0` gives EQUIVALENT.
    - `node scripts/build-targets.mjs`, then the same comparison against `C:\Workspace\_cta-1.2-rc1-a\dist\targets\chromium` gives EQUIVALENT.
    - `node scripts/check-release.mjs dist\signing\1.2.0\source` and `--target chromium` on `dist\targets\chromium` both OK.
-4. **Texts ready:** release notes, [PRIVACY.md](PRIVACY.md) and [AMO-LISTING-1.2.0.md](AMO-LISTING-1.2.0.md) approved by the owner.
+4. **Texts ready:** release notes, [PRIVACY.md](PRIVACY.md) and [AMO-LISTING-1.2.0.md](AMO-LISTING-1.2.0.md) approved by the owner; `npm test` includes `test/amo-metadata.test.mjs` (the submitted metadata equals the approved text).
 5. **Gate:** all remaining RC1 checks and owner decisions in [RELEASE-DECISION-1.2.0.md](RELEASE-DECISION-1.2.0.md) are closed. No stop condition is open.
 
 ### B. Listed submission = public release (owner, own terminal, separate approval)
 
-`scripts/sign-candidate.ps1` signs only unlisted candidates. The listed submission is these commands. They work in Windows PowerShell 5.1 and in PowerShell 7. The secret is not echoed and lives only in this process.
+Everything AMO shows with the version is supplied **before or with** the submission, never afterwards:
+
+| What | How it is supplied |
+|---|---|
+| Privacy policy | Add-on-level field. Before submitting, in the Developer Hub: the add-on's privacy-policy field holds the current [PRIVACY.md](PRIVACY.md) (text or link, as for 1.1.0); save it. |
+| Listing (summary, description, screenshots) | Unchanged from 1.1.0 ([AMO-LISTING.md](AMO-LISTING.md)). Check it in the Developer Hub before submitting. |
+| Platforms: Firefox and Firefox for Android | `compatibility` in [amo-metadata-1.2.0.json](amo-metadata-1.2.0.json), sent with the submission. |
+| Release notes (de, en-US) and reviewer notes | `release_notes` and `approval_notes` in the same file, sent with the submission. The test `test/amo-metadata.test.mjs` keeps the file equal to the approved text in [AMO-LISTING-1.2.0.md](AMO-LISTING-1.2.0.md). |
+
+**Submit.** `scripts/sign-candidate.ps1` signs only unlisted candidates; the listed submission is these commands. `web-ext sign --amo-metadata` (web-ext 10.8.0) sends the file's `version` fields in the same request that creates the version. They work in Windows PowerShell 5.1 and in PowerShell 7. The secret is not echoed and lives only in this process.
 ```powershell
-cd C:\Workspace\_cta-release-1.2.0   # clean checkout of the merge commit, after steps A1-A3
+cd C:\Workspace\_cta-release-1.2.0   # clean checkout of the merge commit, after steps A1-A5
 try {
   $env:WEB_EXT_API_KEY = Read-Host "AMO JWT issuer"
   $s = Read-Host "AMO JWT secret" -AsSecureString
   $env:WEB_EXT_API_SECRET = [Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR($s))
-  npx web-ext sign --channel listed --source-dir dist/signing/1.2.0/source --artifacts-dir dist/signing/1.2.0/signed
+  npx web-ext sign --channel listed --amo-metadata docs/amo-metadata-1.2.0.json --source-dir dist/signing/1.2.0/source --artifacts-dir dist/signing/1.2.0/signed
 } finally { Remove-Item Env:WEB_EXT_API_KEY, Env:WEB_EXT_API_SECRET -ErrorAction SilentlyContinue }
 ```
-Then, in the AMO Developer Hub for version 1.2.0:
-- tick Firefox and Firefox for Android;
-- paste the release notes and reviewer notes from AMO-LISTING-1.2.0.md;
-- link or paste the privacy policy.
-
-`web-ext` may stop waiting before Mozilla's review is done. That is not a failure; the version stays in review.
+- If AMO refuses the request (for example a metadata field), no version is created. Fix the cause and run the command again.
+- `web-ext` may stop waiting before Mozilla's review is done. That is not a failure; the version stays in review.
+- **Check right after the submission,** on the version's Developer Hub page: both platforms, the release notes in de and en-US, the reviewer notes and the privacy policy are present. If something is missing, fill it in there at once, before the review finishes, and record the deviation.
 
 ### C. After AMO approval
 

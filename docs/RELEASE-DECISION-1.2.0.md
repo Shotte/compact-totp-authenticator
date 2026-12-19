@@ -80,11 +80,30 @@ Other open issues, unchanged by this release: #84, #86, #93, #94 (milestone 1.1.
 **Agent (technical), after the owner says "Desktop frei":** B-10 Space with a real key;
 2-5 real toolbar scan in Chrome and Edge; 2-7 Edge rapid popup open and close.
 
-**Owner (usability judgment and device):** S24 B-11 (largest font, import table usable); desktop
-visual review (overall impression, Appearance spacing, #138 transition); F2 part B app choice
-and import (#105); optional 1-5 NVDA.
+**Owner, one S24 session (synthetic fixture only):**
+- B-11, #17: largest font; import table check boxes and the replace link are usable.
+- B-3, #106: popup with a due reminder stays compact, no notice.
+- A-B11, #61: wrong fingerprint is refused; device PIN fallback; cancel leaves the vault locked.
+  **An unlock without successful device verification blocks the release.**
+- Optional F2 part B with Aegis (#105): compatible only after a real import with 3/3 matching codes.
+
+Existing PASS results are carried forward and not repeated (RC1 ACCEPTANCE, S3-BIOMETRIE-ABNAHME).
+
+**Owner (desktop):** visual review (overall impression, Appearance spacing, #138 transition);
+optional 1-5 NVDA.
 
 ## 5. Decisions needed for release
+
+**Applied by the owner on 2026-12-19 (decisions 1–6 and 10):**
+- Closed with linked evidence: #22, #100, #56 (remaining Android coverage → #145).
+- Milestone 1.2.1: #84, #86, #93, #94. Off milestone, still open: #115, #126, #128. #130: backlog.
+- Follow-ups: #143 account drag-and-drop (from #60), #144 desktop biometrics (from #61),
+  #145 Android device coverage (from #56), #146 Aegis/2FAS import (from #105).
+- Still open with their remaining check: #17 (B-10, B-11), #60 (visual review), #61 (A-B11 on the
+  S24), #106 (B-3), #46 (Linux and real-key evidence), #105 (third-party import), #135, #138.
+- The desktop resize grip stays in #140 / draft PR #141, outside 1.2.0.
+
+The original list follows for reference.
 
 Issue decisions (carried over from the RC1 handover):
 1. Milestone of #100, and of #84, #86, #93, #94 (1.1.1 or 1.2.0).
@@ -109,4 +128,4 @@ Release-level decisions:
 16. Release-note wording ([RELEASE-NOTES-1.2.0.md](RELEASE-NOTES-1.2.0.md)):
     - Name the Google Authenticator export import, marked "tested with synthetic data only", or leave it unnamed.
     - Keep or remove the sentence that the six further languages are drafts. No native-speaker review is recorded.
-17. Approve [PRIVACY.md](PRIVACY.md), updated for 1.2.0 and checked against the source on 2026-12-19, and [AMO-LISTING-1.2.0.md](AMO-LISTING-1.2.0.md). Both cover the optional Firefox host permission for biometric enrolment.
+17. Approve [PRIVACY.md](PRIVACY.md), updated for 1.2.0 and checked against the source on 2026-12-19, and [AMO-LISTING-1.2.0.md](AMO-LISTING-1.2.0.md). Both cover the optional Firefox host permission for biometric enrolment. Network statements are limited to CTA's own behaviour. The AMO version metadata (platforms, release and reviewer notes) is submitted with the version from [amo-metadata-1.2.0.json](amo-metadata-1.2.0.json).

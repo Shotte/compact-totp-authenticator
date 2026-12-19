@@ -58,7 +58,7 @@ Status: **final text for the owner's release decision, not published.**
 **Unchanged**
 - Your encrypted vault, settings and the Firefox extension ID are kept on update from 1.1.0.
 - Encryption: AES-256-GCM; PBKDF2-SHA-256 with 600,000 iterations.
-- No network access, no data collection.
+- CTA makes no network requests and collects no data.
 - Required permissions are unchanged. New optional permission, Firefox only: access to
   `compact-totp-auth.github.io`, requested only when you turn on biometric unlock. It serves as
   the passkey's identifier; CTA sends nothing to this address. Chrome and Edge request nothing new.
@@ -134,7 +134,7 @@ Status: **final text for the owner's release decision, not published.**
 - Verschlüsselter Tresor, Einstellungen und Firefox-Erweiterungs-ID bleiben beim Update von 1.1.0
   erhalten.
 - Verschlüsselung: AES-256-GCM; PBKDF2-SHA-256 mit 600.000 Iterationen.
-- Kein Netzwerkzugriff, keine Datenerhebung.
+- CTA stellt keine Netzwerkanfragen und erhebt keine Daten.
 - Die erforderlichen Berechtigungen sind unverändert. Neu ist eine optionale Berechtigung, nur in
   Firefox: Zugriff auf `compact-totp-auth.github.io`, angefragt erst beim Einschalten der
   Biometrie. Die Adresse dient nur als Kennung des Passkeys; CTA sendet nichts dorthin. Chrome und

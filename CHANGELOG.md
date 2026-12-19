@@ -37,7 +37,7 @@ release candidate RC1 (`1.1.90`); acceptance and open checks in
 - **Unchanged:**
   - vault format v1, encryption (AES-256-GCM, PBKDF2-SHA-256 with 600,000 iterations) and the
     extension ID; data from 1.1.0 is kept on update;
-  - required permissions, no network access, no data collection. New optional host permission
+  - required permissions unchanged; CTA makes no network requests and collects no data. New optional host permission
     `https://compact-totp-auth.github.io/*` (Firefox only, requested when biometric unlock is
     turned on); the Chromium package requests nothing new;
   - minimum versions: Firefox 140, Firefox for Android 142, Chrome and Edge 148.
