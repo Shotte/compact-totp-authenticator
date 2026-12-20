@@ -422,6 +422,9 @@
   "unlocking": {
     "message": "Checking password…"
   },
+  "loadRetrying": {
+    "message": "CTA cannot reach its background service at the moment. Trying again…"
+  },
   "unlockFailed": {
     "message": "Unlock failed. Please check the password."
   },

@@ -422,6 +422,9 @@
   "unlocking": {
     "message": "Verifica password…"
   },
+  "loadRetrying": {
+    "message": "CTA non riesce a raggiungere il servizio in background in questo momento. Nuovo tentativo…"
+  },
   "unlockFailed": {
     "message": "Sblocco non riuscito. Controllare la password."
   },

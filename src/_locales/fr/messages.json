@@ -422,6 +422,9 @@
   "unlocking": {
     "message": "Vérification…"
   },
+  "loadRetrying": {
+    "message": "CTA ne parvient pas à joindre son service d’arrière-plan pour le moment. Nouvel essai…"
+  },
   "unlockFailed": {
     "message": "Échec du déverrouillage. Vérifiez le mot de passe."
   },

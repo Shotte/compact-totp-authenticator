@@ -422,6 +422,9 @@
   "unlocking": {
     "message": "Passwort wird geprüft…"
   },
+  "loadRetrying": {
+    "message": "CTA erreicht seinen Hintergrunddienst gerade nicht. Neuer Versuch…"
+  },
   "unlockFailed": {
     "message": "Entsperren fehlgeschlagen. Bitte das Passwort prüfen."
   },

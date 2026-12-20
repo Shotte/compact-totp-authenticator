@@ -422,6 +422,9 @@
   "unlocking": {
     "message": "Comprobando contraseña…"
   },
+  "loadRetrying": {
+    "message": "CTA no puede acceder a su servicio en segundo plano en este momento. Reintentando…"
+  },
   "unlockFailed": {
     "message": "Error al desbloquear. Compruebe la contraseña."
   },

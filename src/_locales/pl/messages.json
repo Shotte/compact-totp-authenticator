@@ -422,6 +422,9 @@
   "unlocking": {
     "message": "Sprawdzanie hasła…"
   },
+  "loadRetrying": {
+    "message": "CTA nie może w tej chwili połączyć się ze swoją usługą w tle. Ponawianie…"
+  },
   "unlockFailed": {
     "message": "Odblokowanie nie powiodło się. Sprawdź hasło."
   },

@@ -1074,7 +1074,11 @@ async function init() {
   $("exportForm").addEventListener("change", updateExportForm);
   $("backupConfirmButton").addEventListener("click", confirmBackup);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(false); });
-  await refresh();
+  // #86: a first refresh() that fails (background unreachable) must not leave an empty page.
+  for (let i = 1; ; i++) {
+    try { await refresh(); if (i > 1 && $("message").textContent === t("loadRetrying")) say(""); break; }
+    catch { say(t("loadRetrying"), "error"); await new Promise((r) => setTimeout(r, Math.min(i, 5) * 1000)); }
+  }
   await scanFromHash(scanRequest);
 }
 
