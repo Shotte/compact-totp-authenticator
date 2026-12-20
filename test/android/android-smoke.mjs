@@ -495,7 +495,7 @@ try {
   try { await liveCameraProbe({ call, evalIn, info, adb, sleep, uiNodes, tapNode, shot, ensureForeground, PKG, BASE, label: "B" }); }
   catch (e) { info("L-gum-B", "live camera probe B", { error: e.message }); }
   await ensureForeground("before M-scale");
-  try { await scaleChecks({ call, evalIn, record, notTested, adb, sleep, OUT, BASE, ctx, results }); }
+  try { await scaleChecks({ call, evalIn, record, notTested, adb, sleep, OUT, BASE, ctx, results, uiNodes, tapNode }); }
   catch (e) { results.checks.push({ id: "M-scale", name: "settings page at the largest Android font and display size", verdict: "ERROR", details: { message: e.message } }); console.log("ERROR M-scale", e.message); }
   notTested("A-clipboard", "click-to-copy into the Android clipboard", "reading the Android clipboard needs adb/service access (phase 2)");
 } catch (e) {

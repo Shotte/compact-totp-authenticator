@@ -259,11 +259,16 @@ export async function mobileQrChecks(h) {
   const acc = (await msg("listAccounts")).result.accounts.find((a) => a.name === "Synthetic QR (alice@example.test)");
   const sentAt = Date.now();
   const codes = (await msg("getCodes")).result.codes;
-  const code = await checkCode(codes.find((c) => c.id === acc?.id), decodeBase32(s1), { algorithm: "SHA-1", digits: 6, period: 30 }, sentAt, Date.now());
+  const answeredAt = Date.now();
+  const code = await checkCode(codes.find((c) => c.id === acc?.id), decodeBase32(s1), { algorithm: "SHA-1", digits: 6, period: 30 }, sentAt, answeredAt);
+  // Diagnostics for #128 (Q-confirm currentStep:false without a boundary): device clock against the host clock.
+  const hostBefore = Date.now(), deviceNow = await evalIn(ctx, `Promise.resolve(Date.now())`), hostAfter = Date.now();
+  const clock = { skewMs: deviceNow - Math.round((hostBefore + hostAfter) / 2), roundTripMs: hostAfter - hostBefore,
+    validUntil: codes.find((c) => c.id === acc?.id)?.validUntil ?? null, hostStep: Math.floor(answeredAt / 30000) };
   const after1 = await view();
   record("Q-confirm", "\"Add account\" writes exactly the previewed account through the vault; the page forgets it",
     (await count()) === n0 + 1 && !!acc && code.match && !after1.preview && after1.inputs === "",
-    { accounts: await count(), codeMatches: code.match, currentStep: code.currentStep, boundaryCrossed: code.boundaryCrossed, previewClosed: !after1.preview, inputsCleared: after1.inputs === "" });
+    { accounts: await count(), codeMatches: code.match, currentStep: code.currentStep, boundaryCrossed: code.boundaryCrossed, previewClosed: !after1.preview, inputsCleared: after1.inputs === "", clock });
 
   // Q-cancel: a second QR is previewed and discarded; nothing is written.
   await pickImage(matrix(`otpauth://totp/Discard%20Me?secret=${secrets.qr[1]}`));
@@ -366,6 +371,7 @@ export async function scaleChecks(h) {
       }
       await screenshot(ctx, "mobile-options-scale.png");
       const first = views.entries;
+      if (first.fontPx >= 24) await revealCheck(h, screenshot).catch((e) => record("M-reveal", REVEAL_NAME, false, { error: e.message }));
       const applied = first.fontPx >= 24; // Android layout body 16 px at font_scale 1
       const summary = Object.fromEntries(Object.entries(views).map(([k, v]) => [k, { ok: reflowOk(v), overflowX: v.overflowX, beyond: v.beyond.slice(0, 5), clipped: v.clipped.slice(0, 5), scrollers: v.scrollers }]));
       const details = { fontScaleBefore: font0, density, width: first.width, dpr: first.dpr, bodyFontPx: first.fontPx, views: summary };
@@ -389,6 +395,58 @@ export async function scaleChecks(h) {
       await reload();
     }
   }
+}
+
+// M-reveal (#152): the Show/Hide icons of setup and password change at the largest font and display
+// size. Each icon button is tapped through Android's own input (uiautomator node of the button's
+// accessible name); the field must flip, the icon must stay inside the field, at least 48 px and
+// right of the text area, with a 16 px icon. The vault exists in this run, so the setup form is shown
+// in place for the measurement and hidden again. Synthetic text only.
+const REVEAL_NAME = "Show/Hide icons (setup, password change) at the largest Android font and display size: real tap toggles, 48 px target, 16 px icon, no overlap with the text";
+async function revealCheck({ evalIn, sleep, ctx, record, notTested, uiNodes, tapNode }, screenshot) {
+  const show = await evalIn(ctx, `Promise.resolve(browser.i18n.getMessage("showPassword"))`);
+  const measure = (form) => evalIn(ctx, `Promise.resolve([...document.getElementById(${JSON.stringify(form)}).querySelectorAll(".reveal-field")].map((w) => {
+    const i = w.querySelector("input"), b = w.querySelector("button"), s = [...b.querySelectorAll("svg")].find((x) => getComputedStyle(x).display !== "none");
+    const ir = i.getBoundingClientRect(), br = b.getBoundingClientRect(), sr = s.getBoundingClientRect(), cs = getComputedStyle(i);
+    const textRight = ir.right - parseFloat(cs.paddingRight) - parseFloat(cs.borderRightWidth);
+    return { name: i.name, type: i.type, label: b.getAttribute("aria-label"), icon: s.classList[0], fontPx: parseFloat(cs.fontSize),
+      button: [Math.round(br.width), Math.round(br.height)], iconPx: [Math.round(sr.width), Math.round(sr.height)],
+      noOverlap: textRight <= br.left + 0.5, inside: br.right <= ir.right + 0.5 && br.top >= ir.top - 0.5 && br.bottom <= ir.bottom + 0.5 };
+  }))`);
+  const forms = {};
+  let touch = true;
+  for (const form of ["setupForm", "changeForm"]) {
+    await evalIn(ctx, `Promise.resolve((() => {
+      if (${JSON.stringify(form)} === "setupForm") { document.getElementById("lockedView").hidden = false; document.getElementById("setupForm").hidden = false; }
+      else document.getElementById("tab-security").click();
+      for (const i of document.getElementById(${JSON.stringify(form)}).querySelectorAll(".reveal-field input")) i.value = "Synthetic-152-" + "W".repeat(40);
+      return true; })())`);
+    await sleep(400);
+    const before = await measure(form), taps = [];
+    for (let k = 0; k < before.length; k++) {
+      await evalIn(ctx, `Promise.resolve((document.getElementById(${JSON.stringify(form)}).querySelectorAll(".reveal-field")[${k}].scrollIntoView({ block: "center" }), true))`);
+      await sleep(600);
+      const node = uiNodes().find((n) => (n.desc === show || n.text === show) && n.bounds);
+      if (node) { tapNode(node); await sleep(600); taps.push("tap"); }
+      else { touch = false; taps.push("no-node"); await evalIn(ctx, `Promise.resolve((document.getElementById(${JSON.stringify(form)}).querySelectorAll("button.reveal")[${k}].click(), true))`); }
+    }
+    const after = await measure(form);
+    await screenshot(ctx, `mobile-reveal-${form === "setupForm" ? "setup" : "change"}.png`);
+    await evalIn(ctx, `Promise.resolve((() => { const f = document.getElementById(${JSON.stringify(form)});
+      for (const b of f.querySelectorAll("button.reveal")) if (b.previousElementSibling.type === "text") b.click();
+      for (const i of f.querySelectorAll(".reveal-field input")) i.value = "";
+      if (${JSON.stringify(form)} === "setupForm") { f.hidden = true; document.getElementById("lockedView").hidden = true; }
+      return true; })())`);
+    forms[form] = { before, after, taps };
+  }
+  const fieldOk = (m, type, icon) => m.type === type && m.icon === icon && m.button[0] >= 48 && m.button[1] >= 48 &&
+    m.iconPx.every((x) => x >= 15 && x <= 17) && m.noOverlap && m.inside;
+  const ok = Object.values(forms).every((f) => f.before.length === 2 && f.before.every((m) => fieldOk(m, "password", "eye")) && f.after.every((m) => fieldOk(m, "text", "eye-off")));
+  const state = await evalIn(ctx, `Promise.resolve(document.body.dataset.state ?? null)`);
+  record("M-reveal", REVEAL_NAME, ok, { state, touch, forms });
+  if (touch) record("M-reveal-touch", "real tap on each Show/Hide icon reveals its field (setup and password change)",
+    Object.values(forms).every((f) => f.after.every((m) => m.type === "text")), { taps: Object.fromEntries(Object.entries(forms).map(([k, f]) => [k, f.taps])) });
+  else notTested("M-reveal-touch", "real tap on the Show/Hide icon", "the button was not found in the uiautomator tree; toggled by script click instead");
 }
 
 // Q-nolog: none of the synthetic secrets in the logs or the results (run at the end).
