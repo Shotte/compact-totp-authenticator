@@ -1,6 +1,6 @@
 # Release notes 1.2.0
 
-Status: **final text for the owner's release decision, not published.**
+Status: **published with 1.2.0 on 2026-12-20** (AMO release notes de and en-US, GitHub release v1.2.0). The notes below are unchanged.
 - The release date is set at publication.
 - The content is that of release candidate RC1 (`1.1.90`). Open release checks and decisions:
   [ACCEPTANCE.md](evidence/1.2-rc1/ACCEPTANCE.md), "Release handover".

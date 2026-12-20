@@ -1,0 +1,53 @@
+{
+  "checks": [
+    {
+      "id": "B-10-space",
+      "name": "real keys: Tab from 'Alle auswählen' reaches the first box; Space toggles it, Space again toggles it back",
+      "verdict": "PASS",
+      "details": {
+        "focus": "OK",
+        "start": {
+          "id": "importSelectAll",
+          "label": "Alle auswählen",
+          "type": "checkbox",
+          "checked": true,
+          "hasFocus": true
+        },
+        "input": [
+          "OK",
+          "OK",
+          "OK"
+        ],
+        "afterTab": {
+          "id": null,
+          "label": "Example Mail",
+          "type": "checkbox",
+          "checked": true,
+          "hasFocus": true
+        },
+        "afterSpace1": {
+          "id": null,
+          "label": "Example Mail",
+          "type": "checkbox",
+          "checked": false,
+          "hasFocus": true
+        },
+        "afterSpace2": {
+          "id": null,
+          "label": "Example Mail",
+          "type": "checkbox",
+          "checked": true,
+          "hasFocus": true
+        }
+      }
+    }
+  ],
+  "install": {
+    "version": "1.1.90",
+    "signedState": 2,
+    "uuid": "3e9caf5d-49a8-4c0d-8b4c-b4f13d4fdd71",
+    "firefox": "162.0.1",
+    "pid": 26908
+  },
+  "finishedAt": "2026-12-19T22:46:30.753Z"
+}

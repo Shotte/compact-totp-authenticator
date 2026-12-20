@@ -187,6 +187,10 @@ for the owner's choice, none verified:
 A compatibility entry is made only after a real import and a 3/3 code comparison with CTA at
 the same time.
 
+## Outcome (2026-12-20)
+
+RC1 shipped as 1.2.0. All remaining checks and decisions of the handover below were completed or assigned; final results, artifact hashes and the real AMO update test: [../1.2.0/RELEASE-1.2.0.md](../1.2.0/RELEASE-1.2.0.md).
+
 ## Release handover (RC1, as of 2026-12-19)
 
 Nothing is published or tagged, and no issue is closed. Each of these steps needs separate owner approval.
