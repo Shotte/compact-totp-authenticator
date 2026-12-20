@@ -1,6 +1,6 @@
 # Artifact verification plan 1.2.0
 
-Status: **plan for the owner's release decision.** Nothing has been signed, tagged or published.
+Status: **executed on 2026-12-19/20; results in [evidence/1.2.0/RELEASE-1.2.0.md](evidence/1.2.0/RELEASE-1.2.0.md).**
 Each step that signs, tags, publishes or submits needs its own explicit owner approval
 (AGENTS.md, SIGNING.md). AMO credentials stay in the owner's own terminal: they never appear
 in chat, logs or commands written by an agent.

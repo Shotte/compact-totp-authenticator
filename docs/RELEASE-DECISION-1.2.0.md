@@ -1,6 +1,6 @@
 # CTA 1.2.0: release-gate audit and decision memo (2026-12-19)
 
-**Status: Draft for the owner's release decision. Nothing merged, signed, tagged or published.**
+**Status: historical. 1.2.0 was released on 2026-12-20; the outcome is in [evidence/1.2.0/RELEASE-1.2.0.md](evidence/1.2.0/RELEASE-1.2.0.md).** The text below is the pre-release decision memo, unchanged.
 
 No issue is closed by this document, and no decision is recorded as taken unless the owner has
 documented it. Each merge, signing, tag, publication and store submission needs its own explicit
