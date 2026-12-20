@@ -371,7 +371,7 @@ export async function scaleChecks(h) {
       }
       await screenshot(ctx, "mobile-options-scale.png");
       const first = views.entries;
-      if (first.fontPx >= 24) await revealCheck(h, screenshot).catch((e) => record("M-reveal", REVEAL_NAME, false, { error: e.message }));
+      if (first.fontPx >= 24) await revealCheck(h, screenshot, "M-reveal-scale", null).catch((e) => record("M-reveal-scale", REVEAL_NAME, false, { error: e.message }));
       const applied = first.fontPx >= 24; // Android layout body 16 px at font_scale 1
       const summary = Object.fromEntries(Object.entries(views).map(([k, v]) => [k, { ok: reflowOk(v), overflowX: v.overflowX, beyond: v.beyond.slice(0, 5), clipped: v.clipped.slice(0, 5), scrollers: v.scrollers }]));
       const details = { fontScaleBefore: font0, density, width: first.width, dpr: first.dpr, bodyFontPx: first.fontPx, views: summary };
@@ -403,7 +403,20 @@ export async function scaleChecks(h) {
 // right of the text area, with a 16 px icon. The vault exists in this run, so the setup form is shown
 // in place for the measurement and hidden again. Synthetic text only.
 const REVEAL_NAME = "Show/Hide icons (setup, password change) at the largest Android font and display size: real tap toggles, 48 px target, 16 px icon, no overlap with the text";
-async function revealCheck({ evalIn, sleep, ctx, record, notTested, uiNodes, tapNode }, screenshot) {
+// Firefox in the emulator does not apply Android's font scale (M-scale NOT_TESTED, body 16 px), so
+// M-reveal runs early (before the camera stages that can stall BiDi) with the page's body font set to
+// 32 px, the size font_scale 2.0 gives; M-reveal-scale repeats it when the real scale is applied.
+export async function revealChecks(h) {
+  const { call, OUT, ctx, record } = h;
+  const screenshot = async (context, name) => {
+    try { const s = await call("browsingContext.captureScreenshot", { context }); writeFileSync(join(OUT, name), Buffer.from(s.data, "base64")); return true; } catch { return false; }
+  };
+  await call("browsingContext.navigate", { context: ctx, url: h.BASE + "options/options.html", wait: "complete" }).catch(() => {});
+  for (let i = 0; i < 40; i++) { if (await h.evalIn(ctx, `Promise.resolve(document.body.dataset.state ?? null)`).catch(() => null)) break; await h.sleep(250); }
+  try { await revealCheck(h, screenshot, "M-reveal", 32); }
+  catch (e) { record("M-reveal", REVEAL_NAME + " (body font 32 px, simulated)", false, { error: e.message }); }
+}
+async function revealCheck({ evalIn, sleep, ctx, record, notTested, uiNodes, tapNode }, screenshot, id, simulatePx) {
   const show = await evalIn(ctx, `Promise.resolve(browser.i18n.getMessage("showPassword"))`);
   const measure = (form) => evalIn(ctx, `Promise.resolve([...document.getElementById(${JSON.stringify(form)}).querySelectorAll(".reveal-field")].map((w) => {
     const i = w.querySelector("input"), b = w.querySelector("button"), s = [...b.querySelectorAll("svg")].find((x) => getComputedStyle(x).display !== "none");
@@ -415,6 +428,8 @@ async function revealCheck({ evalIn, sleep, ctx, record, notTested, uiNodes, tap
   }))`);
   const forms = {};
   let touch = true;
+  const bodyFont = await evalIn(ctx, `Promise.resolve((() => { const b = document.body, was = b.style.fontSize;
+    if (${simulatePx ?? "null"}) b.style.fontSize = "${simulatePx}px"; return { was, px: parseFloat(getComputedStyle(b).fontSize) }; })())`);
   for (const form of ["setupForm", "changeForm"]) {
     await evalIn(ctx, `Promise.resolve((() => {
       if (${JSON.stringify(form)} === "setupForm") { document.getElementById("lockedView").hidden = false; document.getElementById("setupForm").hidden = false; }
@@ -431,7 +446,7 @@ async function revealCheck({ evalIn, sleep, ctx, record, notTested, uiNodes, tap
       else { touch = false; taps.push("no-node"); await evalIn(ctx, `Promise.resolve((document.getElementById(${JSON.stringify(form)}).querySelectorAll("button.reveal")[${k}].click(), true))`); }
     }
     const after = await measure(form);
-    await screenshot(ctx, `mobile-reveal-${form === "setupForm" ? "setup" : "change"}.png`);
+    await screenshot(ctx, `${id.toLowerCase()}-${form === "setupForm" ? "setup" : "change"}.png`);
     await evalIn(ctx, `Promise.resolve((() => { const f = document.getElementById(${JSON.stringify(form)});
       for (const b of f.querySelectorAll("button.reveal")) if (b.previousElementSibling.type === "text") b.click();
       for (const i of f.querySelectorAll(".reveal-field input")) i.value = "";
@@ -442,11 +457,11 @@ async function revealCheck({ evalIn, sleep, ctx, record, notTested, uiNodes, tap
   const fieldOk = (m, type, icon) => m.type === type && m.icon === icon && m.button[0] >= 48 && m.button[1] >= 48 &&
     m.iconPx.every((x) => x >= 15 && x <= 17) && m.noOverlap && m.inside;
   const ok = Object.values(forms).every((f) => f.before.length === 2 && f.before.every((m) => fieldOk(m, "password", "eye")) && f.after.every((m) => fieldOk(m, "text", "eye-off")));
-  const state = await evalIn(ctx, `Promise.resolve(document.body.dataset.state ?? null)`);
-  record("M-reveal", REVEAL_NAME, ok, { state, touch, forms });
-  if (touch) record("M-reveal-touch", "real tap on each Show/Hide icon reveals its field (setup and password change)",
+  const state = await evalIn(ctx, `Promise.resolve((() => { document.body.style.fontSize = ${JSON.stringify(bodyFont.was)}; return document.body.dataset.state ?? null; })())`);
+  record(id, REVEAL_NAME + (simulatePx ? ` (body font ${simulatePx} px, simulated)` : ""), ok, { state, bodyFontPx: bodyFont.px, simulated: !!simulatePx, touch, forms });
+  if (touch) record(`${id}-touch`, "real tap on each Show/Hide icon reveals its field (setup and password change)",
     Object.values(forms).every((f) => f.after.every((m) => m.type === "text")), { taps: Object.fromEntries(Object.entries(forms).map(([k, f]) => [k, f.taps])) });
-  else notTested("M-reveal-touch", "real tap on the Show/Hide icon", "the button was not found in the uiautomator tree; toggled by script click instead");
+  else notTested(`${id}-touch`, "real tap on the Show/Hide icon", "the button was not found in the uiautomator tree; toggled by script click instead");
 }
 
 // Q-nolog: none of the synthetic secrets in the logs or the results (run at the end).
