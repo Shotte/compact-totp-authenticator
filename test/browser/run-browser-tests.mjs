@@ -1137,13 +1137,32 @@ try {
       JSON.stringify({ ...reveal.one, caret: undefined }) === JSON.stringify({ p: "text", c: "password", b1: hide, b2: show, i1: "eye-off", i2: "eye", caret: undefined }) &&
       JSON.stringify(reveal.two) === JSON.stringify({ p: "password", c: "text", b1: show, b2: hide, i1: "eye", i2: "eye-off" }) &&
       JSON.stringify(reveal.three) === JSON.stringify({ p: "password", c: "password", b1: show, b2: show, i1: "eye", i2: "eye" });
-    await fill(opt, "setupForm", { password: PW, confirm: PW });
+    // Both fields revealed, the background answer to "setup" held back 1.5 s: the fields must be
+    // masked while the request is still pending, not only after it returns.
+    await evalJson(opt, `async () => {
+      const f = document.getElementById("setupForm"), [b1, b2] = f.querySelectorAll("button.reveal");
+      if (f.elements.password.type !== "text") b1.click();
+      if (f.elements.confirm.type !== "text") b2.click();
+      f.elements.password.value = ${JSON.stringify(PW)}; f.elements.confirm.value = ${JSON.stringify(PW)};
+      const orig = browser.runtime.sendMessage.bind(browser.runtime);
+      window.__delay = { revealedBefore: f.elements.password.type === "text" && f.elements.confirm.type === "text", sent: false, answered: false, restore: () => { browser.runtime.sendMessage = orig; } };
+      browser.runtime.sendMessage = (m) => m?.cmd !== "setup" ? orig(m)
+        : (window.__delay.sent = true, new Promise((r) => setTimeout(r, 1500)).then(() => orig(m)).finally(() => { window.__delay.answered = true; }));
+      f.requestSubmit(); return true; }`);
+    await sleep(400);
+    const pendingMask = await evalJson(opt, `async () => { const f = document.getElementById("setupForm");
+      return { revealedBefore: window.__delay.revealedBefore, sent: window.__delay.sent, answered: window.__delay.answered,
+        types: [f.elements.password.type, f.elements.confirm.type],
+        labels: [...f.querySelectorAll("button.reveal")].map((b) => b.getAttribute("aria-label")) }; }`);
+    const maskedWhilePending = pendingMask.revealedBefore && pendingMask.sent && !pendingMask.answered &&
+      pendingMask.types.every((x) => x === "password") && pendingMask.labels.every((x) => x === show);
     const unlocked = await waitFor(opt, "document.body.dataset.state === 'unlocked'", 15000);
     const cleared = await evalJson(opt, `async () => [...document.querySelectorAll("input[type=password]")].every((i) => i.value === "")`);
     const masked = await evalJson(opt, `async () => [...document.querySelectorAll(".reveal-field input")].every((i) => i.type === "password" && i.value === "") &&
       [...document.querySelectorAll("button.reveal")].every((b) => b.getAttribute("aria-label") === ${JSON.stringify(show)})`);
-    record("C2-reveal", "#152: independent icon-only Show/Hide toggles on the setup fields: masked by default, native type=button without aria-pressed or visible text, open/crossed-out eye, name switches Show/Hide, icon outside the text area, text and caret kept, no submit; masked and cleared again after setup",
-      revealOk && masked, { ...reveal, maskedAfterSubmit: masked });
+    record("C2-reveal", "#152: independent icon-only Show/Hide toggles on the setup fields: masked by default, native type=button without aria-pressed or visible text, open/crossed-out eye, name switches Show/Hide, icon outside the text area, text and caret kept, no submit; masked as soon as the form is submitted (background answer delayed) and cleared after setup",
+      revealOk && maskedWhilePending && masked, { ...reveal, maskedWhilePending: pendingMask, maskedAfterSubmit: masked });
+    await evalJson(opt, `async () => { window.__delay?.restore(); return true; }`).catch(() => null);
     const st = (await msg(opt, "status")).result;
     record("C2-1", "setup via UI: 12+ characters, confirmation required, vault created and unlocked, inputs cleared",
       setupShown && shortBlocked && mismatch.includes(msgMismatch) && noVault && unlocked && cleared && st.initialized && st.unlocked,

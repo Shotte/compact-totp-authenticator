@@ -152,6 +152,7 @@ function passwordForm(id, handler, { progress = "unlocking", after, errors = {} 
     const value = (f) => (f.type === "checkbox" ? f.checked : f.type === "file" ? f.files[0] : f.value);
     const values = Object.fromEntries(fields.filter((f) => f.name && f.type !== "submit" && (f.type !== "radio" || f.checked)).map((f) => [f.name, value(f)]));
     values.action = ev.submitter?.value; // forms with more than one action (#25)
+    hidePasswords(form); // masked at once, not only after the background answers (#152)
     fields.forEach((f) => { f.disabled = true; });
     say(t(progress), "progress", where);
     try { await handler(values, where); }
