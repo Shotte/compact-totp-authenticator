@@ -16,8 +16,8 @@ continuation of the original extension.
 <https://addons.mozilla.org/firefox/addon/compact-totp-authenticator/>. Firefox installs updates automatically.
 Google Chrome: Chrome Web Store,
 <https://chromewebstore.google.com/detail/nlhedlfeagijdbndopfnpgpggeogpoko> (currently 1.1.0; the
-1.2.0 update is a separate store submission). Microsoft Edge: linked here once the Edge Add-ons
-listing is confirmed.
+1.2.0 update is a separate store submission). Microsoft Edge: Edge Add-ons,
+<https://microsoftedge.microsoft.com/addons/detail/ccpfliopooccdcimghfdpldnnlkibnbj>.
 
 Accounts are stored encrypted under a master password. If the master password is forgotten,
 the accounts can only be restored from an export made before. User guide:

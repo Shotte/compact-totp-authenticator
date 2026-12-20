@@ -4,7 +4,9 @@
 - **Chrome Web Store:** item ID `nlhedlfeagijdbndopfnpgpggeogpoko`,
   <https://chromewebstore.google.com/detail/nlhedlfeagijdbndopfnpgpggeogpoko>, public, version 1.1.0
   (issue #97). The 1.2.0 update is tracked separately.
-- **Edge Add-ons:** Store ID `0RDC9CDXL95`; the public state is not confirmed yet (issue #98).
+- **Edge Add-ons:** CRX ID `ccpfliopooccdcimghfdpldnnlkibnbj` (Partner Center Store ID `0RDC9CDXL95`),
+  <https://microsoftedge.microsoft.com/addons/detail/ccpfliopooccdcimghfdpldnnlkibnbj>, public, version 1.2.0
+  (issue #98).
 
 The readiness notes below are the 2026-12-09 state before submission.
 
