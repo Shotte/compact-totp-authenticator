@@ -15,7 +15,9 @@ exists. Nothing is signed or submitted without explicit operator approval.
   `browser_specific_settings.gecko.data_collection_permissions` (mandatory for new
   extensions since 2025-11-03; CTA declares `{"required": ["none"]}`, which needs
   Firefox 140+, so `strict_min_version: "140.0"`).
-- Version strings: numeric `major.minor.patch` only.
+- Version strings: numeric `major.minor.patch`. Unlisted release candidates may add a fourth
+  component (`1.2.0.90`, ordered `1.2.0 < 1.2.0.90 < 1.2.1`) so the next patch version stays free
+  for the listed submission; `release:source` refuses it for `--channel listed` and test-update builds.
 
 ## 2. Extension ID
 

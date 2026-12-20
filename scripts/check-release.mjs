@@ -9,6 +9,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join, relative, resolve, dirname, extname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { VERSION_RE } from "./version.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
@@ -33,7 +34,7 @@ const g = m.browser_specific_settings?.gecko ?? {};
 
 // Manifest
 check("manifest_version 3", m.manifest_version === 3);
-check("version is numeric major.minor.patch", /^\d+\.\d+\.\d+$/.test(m.version), m.version);
+check("version is numeric major.minor.patch (fourth component: unlisted candidates only, enforced by release:source)", VERSION_RE.test(m.version), m.version);
 if (target === "firefox") {
   check("extension ID unchanged", g.id === EXT_ID, g.id);
   check("strict_min_version 140.0 (data_collection_permissions needs 140)", g.strict_min_version === "140.0", g.strict_min_version);
