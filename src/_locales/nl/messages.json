@@ -965,6 +965,9 @@
   "replaceVerified": {
     "message": "Back-up met succes gecontroleerd. Je kluis is nog niet gewijzigd."
   },
+  "replaceDroppedLanguage": {
+    "message": "De controle van de back-up is verworpen omdat de taal is gewijzigd. Controleer de back-up opnieuw om de kluis te vervangen."
+  },
   "previousAgeNote": {
     "message": "Let op: je vorige kluisversie is ouder dan 30 dagen. Je kunt deze nog steeds herstellen, of verwijderen als je die niet meer nodig hebt."
   },

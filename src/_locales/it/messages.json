@@ -965,6 +965,9 @@
   "replaceVerified": {
     "message": "Backup verificato correttamente. La cassaforte non è stata modificata."
   },
+  "replaceDroppedLanguage": {
+    "message": "La verifica del backup è stata annullata perché la lingua è cambiata. Verifica di nuovo il backup per sostituire la cassaforte."
+  },
   "previousAgeNote": {
     "message": "Nota: lo stato precedente della cassaforte ha più di 30 giorni. È ancora possibile ripristinarlo oppure eliminarlo se non serve più."
   },

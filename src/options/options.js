@@ -616,7 +616,11 @@ async function initSettings() {
     await saveSettings(next, where);
     await showBackupReminder();
     // The new language applies to every page opened from now on; this page reloads in it (tab kept in the hash).
-    if (languageChanged) location.reload();
+    if (languageChanged) {
+      // #93: the reload drops a checked replacement (pagehide → clearReplace); the new page says so.
+      if (replacePlan) sessionStorage.setItem(REPLACE_DROPPED, "1");
+      location.reload();
+    }
   });
   $("resetAppearance").addEventListener("click", async () => {
     const next = { ...settings };
@@ -712,6 +716,7 @@ async function submitExport({ kind, password, exportPassword, confirm, useMaster
 // replacement, a cancel, a lock, the expiry or leaving the page; the backup contents stay in
 // the background, sealed.
 let replacePlan = null;
+const REPLACE_DROPPED = "cta-replace-dropped-by-language"; // a flag only, never a token or a preview
 let replaceTimer = 0;
 const listItems = (el, names, total) => {
   el.replaceChildren(...names.map((n) => { const li = document.createElement("li"); li.textContent = n; return li; }));
@@ -1073,9 +1078,28 @@ async function init() {
   window.addEventListener("pagehide", () => clearReplace(true)); // best effort; the token dies with the page anyway
   $("exportForm").addEventListener("change", updateExportForm);
   $("backupConfirmButton").addEventListener("click", confirmBackup);
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(false).then(clearLoadError, () => {}); });
-  $("loadRetry").addEventListener("click", async () => { if (await firstRefresh()) await scanFromHash(scanRequest); });
-  if (await firstRefresh()) await scanFromHash(scanRequest);
+  // Startup, "Try again" and a return to the page share one load: none of them can start a second
+  // one while it runs, and the work after the first successful load runs exactly once.
+  let loading = null;
+  let loaded = false;
+  const load = () => loading ??= (async () => {
+    try {
+      if (!(await firstRefresh()) || loaded) return;
+      loaded = true;
+      if (sessionStorage.getItem(REPLACE_DROPPED)) {
+        sessionStorage.removeItem(REPLACE_DROPPED);
+        say(t("replaceDroppedLanguage"), "error", "restoreStatus");
+      }
+      await scanFromHash(scanRequest);
+    } finally { loading = null; }
+  })();
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) return;
+    if (loading || !loaded) load();
+    else refresh(false).catch(() => {});
+  });
+  $("loadRetry").addEventListener("click", load);
+  await load();
 }
 
 // #86: a first refresh() that fails must not leave an empty page. Only a transport failure (the

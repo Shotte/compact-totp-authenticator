@@ -1105,8 +1105,8 @@ try {
   // (init() reaches refresh() only after several awaits). Without the injection landing in time
   // the check is NOT_TESTED, never a pass.
   {
-    const injectInto = async (limit) => {
-      await call("browsingContext.navigate", { context: opt, url: BASE + "options/options.html", wait: "none" });
+    const injectInto = async (limit, hash = "", dropFlag = false) => {
+      await call("browsingContext.navigate", { context: opt, url: BASE + "options/options.html" + hash, wait: "none" });
       let injected = null;
       for (let i = 0; i < 400 && !injected; i++) {
         const r = await call("script.evaluate", { target: { context: opt }, awaitPromise: false, expression: `(() => {
@@ -1114,19 +1114,25 @@ try {
           if (!location.href.startsWith("moz-extension:") || !window.browser?.runtime || !m) return null;
           if (window.__inj) return "already";
           const orig = browser.runtime.sendMessage.bind(browser.runtime);
-          window.__inj = { failed: 0, limit: ${limit}, messages: [], early: !document.body.dataset.state };
+          window.__inj = { failed: 0, limit: ${limit}, messages: [], early: !document.body.dataset.state, served: 0, scanTake: 0 };
+          if (${dropFlag}) sessionStorage.setItem("cta-replace-dropped-by-language", "1"); // as a #155 language-change reload leaves it
           new MutationObserver(() => window.__inj.messages.push(m.textContent)).observe(m, { childList: true, characterData: true, subtree: true });
-          browser.runtime.sendMessage = (msg) => (msg?.cmd === "listAccounts" && window.__inj.failed < window.__inj.limit)
-            ? (window.__inj.failed++, Promise.reject(new Error("Could not establish connection. Receiving end does not exist.")))
-            : orig(msg);
+          browser.runtime.sendMessage = (msg) => {
+            if (msg?.cmd === "scanTake") window.__inj.scanTake++;
+            if (msg?.cmd !== "listAccounts") return orig(msg);
+            if (window.__inj.failed < window.__inj.limit) { window.__inj.failed++; return Promise.reject(new Error("Could not establish connection. Receiving end does not exist.")); }
+            window.__inj.served++;
+            return orig(msg);
+          };
           return document.readyState; })()` }).catch(() => null);
         injected = r?.result?.value ?? null;
       }
     };
     const pageState = () => evalJson(opt, `async () => ({ failed: window.__inj?.failed, early: window.__inj?.early, messages: window.__inj?.messages ?? [],
+      served: window.__inj?.served, scanTake: window.__inj?.scanTake, dropFlag: sessionStorage.getItem("cta-replace-dropped-by-language"),
       state: document.body.dataset.state ?? null, locked: document.body.dataset.locked ?? null, setupShown: !document.getElementById("setupForm").hidden,
       message: document.getElementById("message").textContent, retryShown: !document.getElementById("loadRetry").hidden })`).catch(() => null);
-    const [hint, failedText] = await evalJson(opt, `async () => ["loadRetrying", "loadFailed"].map((k) => browser.i18n.getMessage(k))`);
+    const [hint, failedText, dropNotice] = await evalJson(opt, `async () => ["loadRetrying", "loadFailed", "replaceDroppedLanguage"].map((k) => browser.i18n.getMessage(k))`);
     await wipeVault();
     // transient
     await injectInto(3);
@@ -1149,6 +1155,26 @@ try {
       gaveUp && p1.message === failedText && p1.retryShown && !p1.setupShown && p1.state === null && p1.failed === 12 && p2.failed === p1.failed &&
       manual && p3.setupShown && !p3.retryShown && p3.message === "",
       { attemptsBeforeError: p1.failed, afterWait: p2.failed, error: p1.message, retryShown: p1.retryShown, manual, after: { setupShown: p3.setupShown, retryShown: p3.retryShown, message: p3.message } });
+    // Startup retries, "Try again" and a return to the page (visibilitychange) share one load: a
+    // return during the automatic retries adds no attempts; after the load error, two returns and two
+    // clicks at once start one listAccounts; the pending QR scan (#scan=held) resumes exactly once and
+    // the #155 language-change notice survives the recovery.
+    await injectInto(1000, "#scan=held", true);
+    const retrying = await waitFor(opt, `document.getElementById("message").textContent === ${JSON.stringify(hint)}`, 10000);
+    await evalJson(opt, `async () => { document.dispatchEvent(new Event("visibilitychange")); return true; }`).catch(() => null);
+    const gaveUp2 = await waitFor(opt, `!document.getElementById("loadRetry").hidden`, 30000);
+    const r1 = await pageState();
+    await evalJson(opt, `async () => { window.__inj.limit = 0;
+      document.dispatchEvent(new Event("visibilitychange")); document.dispatchEvent(new Event("visibilitychange"));
+      document.getElementById("loadRetry").click(); document.getElementById("loadRetry").click(); return true; }`).catch(() => null);
+    const resumed = await waitFor(opt, "document.body.dataset.locked === 'setup'", 15000);
+    await sleep(2000);
+    const r2 = await pageState();
+    if (!(r1?.early && retrying)) notTested("E-UX-01-resume", "startup retries, manual retry and page return do not race; pending scan resumes once; language notice kept", `injection did not land in time (${JSON.stringify(r1)})`);
+    else record("E-UX-01-resume", "startup retries, \"Try again\" and a return to the page share one load: no extra attempts during the automatic retries, one listAccounts for two returns and two clicks, the pending QR scan resumes exactly once and the #155 language-change notice is shown after recovery",
+      gaveUp2 && r1.failed === 12 && r1.scanTake === 0 && r1.dropFlag === "1" && resumed && r2.served === 1 && r2.scanTake === 1 &&
+      !!dropNotice && r2.messages.includes(dropNotice) && r2.dropFlag === null && !r2.retryShown,
+      { attemptsBeforeError: r1.failed, scanTakeBefore: r1.scanTake, listAccountsAfterRelease: r2.served, scanTake: r2.scanTake, noticeShown: r2.messages.includes(dropNotice), flagCleared: r2.dropFlag === null });
     await open(opt, "options/options.html");
   }
 
@@ -2018,6 +2044,37 @@ try {
           out.discardDialog.focus === "previousDialogCancel" && out.discardDialog.confirm === want.discardConfirm && out.discardDialog.confirmClass === "danger" &&
           out.discarded.text === want.discarded && out.afterDiscard.box && out.afterDiscard.kept?.exists === false,
           out);
+      }
+
+      // G-UX-01 (#93): changing the UI language with a checked replacement open. The reload drops
+      // the preview, its warnings, the button and the token together; the reloaded page says, in the
+      // new language, that the check was discarded; the old token is refused.
+      {
+        await vaultWith([{ name: "Lokal Kappa", secret: syntheticSecret(947) }], PW2);
+        await open(opt, "options/options.html#general");
+        await waitFor(opt, "document.body.dataset.state === 'unlocked'");
+        await evalJson(opt, `async () => { const orig = browser.runtime.sendMessage.bind(browser.runtime); window.__tok = null;
+          browser.runtime.sendMessage = async (m) => { const r = await orig(m); if (m?.cmd === "replacePreview" && r?.result?.token) window.__tok = r.result.token; return r; }; return true; }`);
+        await checkBackup(uniName, EXP);
+        const switched = await toReplace();
+        const before = await evalJson(opt, `async () => ({ token: window.__tok, previewShown: !document.getElementById("replacePreview").hidden,
+          lang: document.documentElement.lang, stored: (await browser.storage.local.get("settings")).settings?.language ?? "auto" })`);
+        const lang = before.lang.startsWith("fr") ? "it" : "fr";
+        const pick = (v) => evalJson(opt, `async () => { const s = document.querySelector('select[name="language"]'); s.value = ${JSON.stringify(v)}; s.dispatchEvent(new Event("change", { bubbles: true })); return true; }`);
+        await pick(lang);
+        await sleep(500);
+        await waitFor(opt, `document.body.dataset.state === 'unlocked' && document.documentElement.lang.startsWith(${JSON.stringify(lang)})`, 15000);
+        const after = await evalJson(opt, `async () => ({ lang: document.documentElement.lang, status: document.getElementById("restoreStatus").textContent,
+          statusVisible: !document.getElementById("restoreStatus").closest("[hidden]"), previewHidden: document.getElementById("replacePreview").hidden,
+          flagLeft: sessionStorage.length, pending: !!(await browser.storage.session.get("pendingReplace")).pendingReplace })`);
+        const refused = before.token ? !(await msg(opt, "replaceApply", { token: before.token })).ok : null;
+        const want = JSON.parse(readFileSync(join(root, "src/_locales", lang, "messages.json"), "utf8")).replaceDroppedLanguage?.message;
+        await pick(before.stored);
+        await sleep(500);
+        await waitFor(opt, "document.body.dataset.state === 'unlocked'", 15000);
+        record("G-UX-01", "language change with a checked replacement open: preview, warnings, button and token dropped together; the reloaded page says in the new language that the check was discarded; the old token is refused",
+          switched && before.previewShown && !!before.token && !!want && after.status === want && after.statusVisible && after.previewHidden && !after.pending && after.flagLeft === 0 && refused === true,
+          { switched, previewShownBefore: before.previewShown, token: !!before.token, lang, ...after, want, oldTokenRefused: refused });
       }
 
       // UX (#25 polish):

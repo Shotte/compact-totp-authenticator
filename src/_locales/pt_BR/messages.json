@@ -965,6 +965,9 @@
   "replaceVerified": {
     "message": "Backup verificado com sucesso. Seu cofre ainda não foi alterado."
   },
+  "replaceDroppedLanguage": {
+    "message": "A verificação do backup foi descartada porque o idioma foi alterado. Verifique o backup novamente para substituir o cofre."
+  },
   "previousAgeNote": {
     "message": "Observação: seu estado anterior do cofre tem mais de 30 dias. Você ainda pode restaurá-lo ou excluí-lo, se não precisar mais dele."
   },

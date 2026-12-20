@@ -965,6 +965,9 @@
   "replaceVerified": {
     "message": "Copia de seguridad verificada correctamente. Su bóveda no se ha modificado."
   },
+  "replaceDroppedLanguage": {
+    "message": "La comprobación de la copia de seguridad se descartó porque cambió el idioma. Vuelva a comprobar la copia de seguridad para reemplazar la bóveda."
+  },
   "previousAgeNote": {
     "message": "Nota: su estado anterior de la bóveda tiene más de 30 días. Puede seguir restaurándolo o eliminarlo si ya no lo necesita."
   },
