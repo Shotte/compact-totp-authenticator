@@ -1106,6 +1106,8 @@ try {
   // the check is NOT_TESTED, never a pass.
   {
     const injectInto = async (limit, hash = "", dropFlag = false) => {
+      // From options.html, options.html#scan=… would only change the fragment and keep the old page.
+      if (hash) await call("browsingContext.navigate", { context: opt, url: "about:blank", wait: "complete" });
       await call("browsingContext.navigate", { context: opt, url: BASE + "options/options.html" + hash, wait: "none" });
       let injected = null;
       for (let i = 0; i < 400 && !injected; i++) {
