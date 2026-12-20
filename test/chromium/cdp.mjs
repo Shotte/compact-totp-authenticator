@@ -2,9 +2,10 @@
 // Pipe transport (default) loads the extension with Extensions.loadUnpacked; the port transport
 // (--port) uses --load-extension, for launchers that drop the pipe (seen with Edge on Windows).
 import { spawn } from "node:child_process";
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { isDeepStrictEqual } from "node:util";
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -117,9 +118,25 @@ export async function launchChromium({ browser, extensionDir, profile, port = fa
   let extensionId;
   phase = "load-extension";
   if (port) {
+    // Edge also runs built-in extensions with service workers: pick ours by its manifest, never
+    // the first worker found (a wrong id opened a built-in extension's page, RC1 2-5 on Edge 159).
+    const want = JSON.parse(readFileSync(join(extensionDir, "manifest.json"), "utf8"));
+    const rejected = new Set();
     for (let i = 0; i < 40 && !extensionId; i++) {
-      const t = (await cdp("Target.getTargets")).targetInfos.find((x) => x.type === "service_worker" && x.url.startsWith("chrome-extension://"));
-      if (t) extensionId = new URL(t.url).host; else await sleep(250);
+      const hosts = new Set((await cdp("Target.getTargets")).targetInfos
+        .filter((x) => x.type === "service_worker" && x.url.startsWith("chrome-extension://")).map((x) => new URL(x.url).host));
+      for (const host of hosts) {
+        if (rejected.has(host)) continue;
+        const { targetId } = await cdp("Target.createTarget", { url: `chrome-extension://${host}/manifest.json` });
+        let text = "";
+        try { const s = await attach(targetId); await sleep(300); text = await evaluate(s, "document.body?.innerText ?? ''"); } catch { /* not readable */ }
+        await cdp("Target.closeTarget", { targetId }).catch(() => {});
+        let parsed;
+        try { parsed = JSON.parse(text); } catch { continue; } // not loaded yet or not readable: retry
+        if (isDeepStrictEqual(parsed, want)) { extensionId = host; break; }
+        rejected.add(host);
+      }
+      if (!extensionId) await sleep(250);
     }
     if (!extensionId) throw new Error("extension not loaded (--load-extension ignored?)");
   } else {
@@ -143,6 +160,9 @@ export async function launchChromium({ browser, extensionDir, profile, port = fa
     return { targetId, sessionId, ev: (e) => evaluate(sessionId, e) };
   }
   const targets = async () => (await cdp("Target.getTargets")).targetInfos;
+  // The process that owns the browser windows. With Edge the spawned launcher hands over to
+  // another process, so proc.pid has no window (OS-level input needs this PID).
+  const browserPid = async () => (await cdp("SystemInfo.getProcessInfo").catch(() => null))?.processInfo?.find((p) => p.type === "browser")?.id ?? proc.pid;
   // Returns the shutdown record. With keepProfile (a relaunch follows), an instance that does not
   // exit or a profile lock that is not released is an explicit error (phase "close").
   async function close({ keepProfile = false, exitTimeoutMs = 20_000, lockTimeoutMs = 5_000 } = {}) {
@@ -160,7 +180,7 @@ export async function launchChromium({ browser, extensionDir, profile, port = fa
     if (!keepProfile) { try { rmSync(profile, { recursive: true, force: true }); } catch { /* lock */ } }
     return record;
   }
-  return { cdp, extensionId, version, profile, attach, evaluate, openTab, targets, close, proc, launch, events: () => [...events], elapsed: () => Date.now() - t0 };
+  return { cdp, extensionId, version, profile, attach, evaluate, openTab, targets, browserPid, close, proc, launch, events: () => [...events], elapsed: () => Date.now() - t0 };
   }
 }
 
