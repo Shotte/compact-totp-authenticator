@@ -956,6 +956,9 @@
   "replaceVerified": {
     "message": "Kopia zapasowa została pomyślnie zweryfikowana. Twój sejf nie został jeszcze zmieniony."
   },
+  "replaceDroppedLanguage": {
+    "message": "Sprawdzenie kopii zapasowej zostało odrzucone, ponieważ zmieniono język. Sprawdź kopię zapasową ponownie, aby zastąpić sejf."
+  },
   "previousAgeNote": {
     "message": "Uwaga: Twój poprzedni stan sejfu ma ponad 30 dni. Nadal możesz go przywrócić lub usunąć, jeśli nie jest już potrzebny."
   },
