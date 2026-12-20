@@ -425,6 +425,12 @@
   "loadRetrying": {
     "message": "CTA no puede acceder a su servicio en segundo plano en este momento. Reintentando…"
   },
+  "loadFailed": {
+    "message": "CTA no pudo cargar esta página: su servicio en segundo plano no respondió. Vuelva a intentarlo; si sigue ocurriendo, reinicie el navegador."
+  },
+  "loadRetry": {
+    "message": "Reintentar"
+  },
   "unlockFailed": {
     "message": "Error al desbloquear. Compruebe la contraseña."
   },

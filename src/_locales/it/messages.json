@@ -425,6 +425,12 @@
   "loadRetrying": {
     "message": "CTA non riesce a raggiungere il servizio in background in questo momento. Nuovo tentativo…"
   },
+  "loadFailed": {
+    "message": "CTA non è riuscito a caricare questa pagina: il servizio in background non ha risposto. Riprovare; se il problema persiste, riavviare il browser."
+  },
+  "loadRetry": {
+    "message": "Riprova"
+  },
   "unlockFailed": {
     "message": "Sblocco non riuscito. Controllare la password."
   },

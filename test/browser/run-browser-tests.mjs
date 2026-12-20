@@ -1095,38 +1095,60 @@ try {
   const median = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
   let current = PW;
 
-  // E-UX-01 (#86): the background cannot be reached during the page's first refresh(): the first
-  // listAccounts and both retries of call() fail as transport errors ("Receiving end does not
-  // exist"). The page must not stay empty without a hint: it shows a status and recovers on its own
-  // once the background answers. The failure is injected by replacing runtime.sendMessage right after
-  // the navigation starts; init() reaches refresh() only after several awaits. Without the
-  // injection landing in time the check is NOT_TESTED, never a pass.
+  // E-UX-01 (#86): the background cannot be reached during the page's first refresh() (runtime.
+  // sendMessage rejects as with an unreachable background). The page must never stay empty:
+  // - transient (3 failures: the first listAccounts and both retries of call()): it shows a hint,
+  //   retries on its own and recovers (setup form, hint cleared);
+  // - persistent: after a bounded number of attempts it shows a load error with "Try again"; that
+  //   button recovers once the background answers again.
+  // The failure is injected by replacing runtime.sendMessage right after the navigation starts
+  // (init() reaches refresh() only after several awaits). Without the injection landing in time
+  // the check is NOT_TESTED, never a pass.
   {
+    const injectInto = async (limit) => {
+      await call("browsingContext.navigate", { context: opt, url: BASE + "options/options.html", wait: "none" });
+      let injected = null;
+      for (let i = 0; i < 400 && !injected; i++) {
+        const r = await call("script.evaluate", { target: { context: opt }, awaitPromise: false, expression: `(() => {
+          const m = document.getElementById("message");
+          if (!location.href.startsWith("moz-extension:") || !window.browser?.runtime || !m) return null;
+          if (window.__inj) return "already";
+          const orig = browser.runtime.sendMessage.bind(browser.runtime);
+          window.__inj = { failed: 0, limit: ${limit}, messages: [], early: !document.body.dataset.state };
+          new MutationObserver(() => window.__inj.messages.push(m.textContent)).observe(m, { childList: true, characterData: true, subtree: true });
+          browser.runtime.sendMessage = (msg) => (msg?.cmd === "listAccounts" && window.__inj.failed < window.__inj.limit)
+            ? (window.__inj.failed++, Promise.reject(new Error("Could not establish connection. Receiving end does not exist.")))
+            : orig(msg);
+          return document.readyState; })()` }).catch(() => null);
+        injected = r?.result?.value ?? null;
+      }
+    };
+    const pageState = () => evalJson(opt, `async () => ({ failed: window.__inj?.failed, early: window.__inj?.early, messages: window.__inj?.messages ?? [],
+      state: document.body.dataset.state ?? null, locked: document.body.dataset.locked ?? null, setupShown: !document.getElementById("setupForm").hidden,
+      message: document.getElementById("message").textContent, retryShown: !document.getElementById("loadRetry").hidden })`).catch(() => null);
+    const [hint, failedText] = await evalJson(opt, `async () => ["loadRetrying", "loadFailed"].map((k) => browser.i18n.getMessage(k))`);
     await wipeVault();
-    await call("browsingContext.navigate", { context: opt, url: BASE + "options/options.html", wait: "none" });
-    let injected = null;
-    for (let i = 0; i < 400 && !injected; i++) {
-      const r = await call("script.evaluate", { target: { context: opt }, awaitPromise: false, expression: `(() => {
-        const m = document.getElementById("message");
-        if (!location.href.startsWith("moz-extension:") || !window.browser?.runtime || !m) return null;
-        if (window.__inj) return "already";
-        const orig = browser.runtime.sendMessage.bind(browser.runtime);
-        window.__inj = { failed: 0, messages: [], early: !document.body.dataset.state };
-        new MutationObserver(() => window.__inj.messages.push(m.textContent)).observe(m, { childList: true, characterData: true, subtree: true });
-        browser.runtime.sendMessage = (msg) => (msg?.cmd === "listAccounts" && window.__inj.failed < 3)
-          ? (window.__inj.failed++, Promise.reject(new Error("Could not establish connection. Receiving end does not exist.")))
-          : orig(msg);
-        return document.readyState; })()` }).catch(() => null);
-      injected = r?.result?.value ?? null;
-    }
+    // transient
+    await injectInto(3);
     const recovered = await waitFor(opt, "document.body.dataset.locked === 'setup'", 15000);
-    const inj = await evalJson(opt, `async () => ({ ...window.__inj, state: document.body.dataset.state ?? null, locked: document.body.dataset.locked ?? null,
-      setupShown: !document.getElementById("setupForm").hidden, message: document.getElementById("message").textContent })`).catch(() => null);
-    const hint = await evalJson(opt, `async () => browser.i18n.getMessage("loadRetrying")`);
-    const landed = inj?.early && inj.failed === 3;
-    if (!landed) notTested("E-UX-01-init", "first refresh() fails (background unreachable): the page says so and recovers", `injection did not land in time (${JSON.stringify(inj)})`);
-    else record("E-UX-01-init", "first refresh() fails (background unreachable): the page says so and recovers on its own (setup form shown, hint cleared)",
-      recovered && inj.setupShown && !!hint && inj.messages.includes(hint) && inj.message !== hint, { ...inj, recovered, hint });
+    const t1 = await pageState();
+    if (!(t1?.early && t1.failed === 3)) notTested("E-UX-01-init", "first refresh() fails briefly (background unreachable): hint, automatic retry, recovery", `injection did not land in time (${JSON.stringify(t1)})`);
+    else record("E-UX-01-init", "first refresh() fails briefly (background unreachable): the page shows a hint, retries on its own and recovers (setup form shown, hint cleared, no retry button)",
+      recovered && t1.setupShown && !!hint && t1.messages.includes(hint) && t1.message === "" && !t1.retryShown, { ...t1, recovered, hint });
+    // persistent
+    await injectInto(1000);
+    const gaveUp = await waitFor(opt, `!document.getElementById("loadRetry").hidden`, 30000);
+    const p1 = await pageState();
+    await sleep(3000);
+    const p2 = await pageState(); // no further automatic attempts after giving up
+    await evalJson(opt, `async () => { window.__inj.limit = 0; document.getElementById("loadRetry").click(); return true; }`).catch(() => null);
+    const manual = await waitFor(opt, "document.body.dataset.locked === 'setup'", 15000);
+    const p3 = await pageState();
+    if (!(p1?.early)) notTested("E-UX-01-load-error", "first refresh() keeps failing: bounded retries, load error, manual retry", `injection did not land in time (${JSON.stringify(p1)})`);
+    else record("E-UX-01-load-error", "first refresh() keeps failing: automatic retries stop after a bounded number of attempts; a load error with \"Try again\" is shown (no setup form, no account table); \"Try again\" recovers once the background answers",
+      gaveUp && p1.message === failedText && p1.retryShown && !p1.setupShown && p1.state === null && p1.failed === 12 && p2.failed === p1.failed &&
+      manual && p3.setupShown && !p3.retryShown && p3.message === "",
+      { attemptsBeforeError: p1.failed, afterWait: p2.failed, error: p1.message, retryShown: p1.retryShown, manual, after: { setupShown: p3.setupShown, retryShown: p3.retryShown, message: p3.message } });
     await open(opt, "options/options.html");
   }
 

@@ -423,7 +423,13 @@
     "message": "Vérification…"
   },
   "loadRetrying": {
-    "message": "CTA ne parvient pas à joindre son service d’arrière-plan pour le moment. Nouvel essai…"
+    "message": "CTA ne parvient pas à joindre son service d'arrière-plan pour le moment. Nouvel essai…"
+  },
+  "loadFailed": {
+    "message": "CTA n'a pas pu charger cette page : son service d'arrière-plan n'a pas répondu. Réessayez ; si le problème persiste, redémarrez le navigateur."
+  },
+  "loadRetry": {
+    "message": "Réessayer"
   },
   "unlockFailed": {
     "message": "Échec du déverrouillage. Vérifiez le mot de passe."
