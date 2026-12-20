@@ -459,7 +459,7 @@
     "message": "Bieżący sejf jest uszkodzony, ale dostępna jest zweryfikowana kopia zapasowa z tej samej generacji hasła. Jej przywrócenie może spowodować utratę ostatniej zmiany."
   },
   "vaultDamaged": {
-    "message": "Zapisane dane są uszkodzone i nie można ich bezpiecznie przywrócić. Ponowne wpisanie hasła nie pomoże. Przywróć wpisy 2FA z zaszyfrowanego eksportu: usuń CTA, zainstaluj je ponownie, ustaw hasło główne i wybierz „Przywróć z zaszyfrowanej kopii zapasowej”."
+    "message": "Zapisane dane są uszkodzone i nie można ich bezpiecznie przywrócić. Ponowne wpisanie hasła nie pomoże. Tylko jeśli masz zaszyfrowany plik kopii zapasowej CTA i znasz jego hasło eksportu: usuń CTA (spowoduje to usunięcie uszkodzonych danych), zainstaluj je ponownie i ustaw hasło główne. Następnie w sekcji „Import i przywracanie” (karta „Ogólne”) wybierz plik kopii, wpisz jego hasło eksportu i swoje hasło główne, kliknij „Sprawdź kopię”, a potem „Dodaj zaznaczone”. Bez takiej kopii pozostaw CTA zainstalowane: usunięcie go nie przywróci Twoich wpisów."
   },
   "vaultDamagedShort": {
     "message": "Zapisane dane są uszkodzone. Otwórz ustawienia, aby zobaczyć, jak przywrócić wpisy 2FA z zaszyfrowanego eksportu."
@@ -828,7 +828,7 @@
     }
   },
   "changePreviousText": {
-    "message": "Ma znaczenie tylko przy zmianie hasła głównego: poprzedni stan sejfu z $WHEN$ jest zaszyfrowany Twoim obecnym hasłem głównym i zostałby usunięty podczas zmiany. Jeśli nadal go potrzebujesz, najpierw przywróć go w sekcji „Przywróć” lub wyeksportuj swoje wpisy.",
+    "message": "Ma znaczenie tylko przy zmianie hasła głównego: poprzedni stan sejfu z $WHEN$ jest zaszyfrowany Twoim obecnym hasłem głównym i zostałby usunięty podczas zmiany. Jeśli nadal go potrzebujesz, najpierw przywróć go przyciskiem „Przywróć poprzedni sejf” w sekcji „Poprzedni stan sejfu” (karta „Ogólne”). Zamieni się on wtedy miejscami z bieżącym stanem, więc przed zmianą hasła sprawdź, który stan chcesz zachować.",
     "placeholders": {
       "when": {
         "content": "$1"
