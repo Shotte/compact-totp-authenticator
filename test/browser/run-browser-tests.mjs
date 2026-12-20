@@ -2012,6 +2012,37 @@ try {
           out);
       }
 
+      // G-UX-01 (#93): changing the UI language with a checked replacement open. The reload drops
+      // the preview, its warnings, the button and the token together; the reloaded page says, in the
+      // new language, that the check was discarded; the old token is refused.
+      {
+        await vaultWith([{ name: "Lokal Kappa", secret: syntheticSecret(947) }], PW2);
+        await open(opt, "options/options.html#general");
+        await waitFor(opt, "document.body.dataset.state === 'unlocked'");
+        await evalJson(opt, `async () => { const orig = browser.runtime.sendMessage.bind(browser.runtime); window.__tok = null;
+          browser.runtime.sendMessage = async (m) => { const r = await orig(m); if (m?.cmd === "replacePreview" && r?.result?.token) window.__tok = r.result.token; return r; }; return true; }`);
+        await checkBackup(uniName, EXP);
+        const switched = await toReplace();
+        const before = await evalJson(opt, `async () => ({ token: window.__tok, previewShown: !document.getElementById("replacePreview").hidden,
+          lang: document.documentElement.lang, stored: (await browser.storage.local.get("settings")).settings?.language ?? "auto" })`);
+        const lang = before.lang.startsWith("fr") ? "it" : "fr";
+        const pick = (v) => evalJson(opt, `async () => { const s = document.querySelector('select[name="language"]'); s.value = ${JSON.stringify(v)}; s.dispatchEvent(new Event("change", { bubbles: true })); return true; }`);
+        await pick(lang);
+        await sleep(500);
+        await waitFor(opt, `document.body.dataset.state === 'unlocked' && document.documentElement.lang.startsWith(${JSON.stringify(lang)})`, 15000);
+        const after = await evalJson(opt, `async () => ({ lang: document.documentElement.lang, status: document.getElementById("restoreStatus").textContent,
+          statusVisible: !document.getElementById("restoreStatus").closest("[hidden]"), previewHidden: document.getElementById("replacePreview").hidden,
+          flagLeft: sessionStorage.length, pending: !!(await browser.storage.session.get("pendingReplace")).pendingReplace })`);
+        const refused = before.token ? !(await msg(opt, "replaceApply", { token: before.token })).ok : null;
+        const want = JSON.parse(readFileSync(join(root, "src/_locales", lang, "messages.json"), "utf8")).replaceDroppedLanguage?.message;
+        await pick(before.stored);
+        await sleep(500);
+        await waitFor(opt, "document.body.dataset.state === 'unlocked'", 15000);
+        record("G-UX-01", "language change with a checked replacement open: preview, warnings, button and token dropped together; the reloaded page says in the new language that the check was discarded; the old token is refused",
+          switched && before.previewShown && !!before.token && !!want && after.status === want && after.statusVisible && after.previewHidden && !after.pending && after.flagLeft === 0 && refused === true,
+          { switched, previewShownBefore: before.previewShown, token: !!before.token, lang, ...after, want, oldTokenRefused: refused });
+      }
+
       // UX (#25 polish):
       // UX-1: the green "backup verified" message disappears as soon as the form changes.
       // UX-2: the discard button in the box is neutral; the confirm button of its dialog stays red.

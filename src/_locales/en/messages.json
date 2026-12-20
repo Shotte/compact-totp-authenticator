@@ -962,6 +962,9 @@
   "replaceVerified": {
     "message": "Backup verified successfully. Your vault has not been changed."
   },
+  "replaceDroppedLanguage": {
+    "message": "The backup check was discarded because the language changed. Check the backup again to replace the vault."
+  },
   "previousAgeNote": {
     "message": "Note: Your previous vault state is more than 30 days old. You can still restore or delete it if you no longer need it."
   },

@@ -962,6 +962,9 @@
   "replaceVerified": {
     "message": "Sauvegarde vérifiée avec succès. Votre coffre n'a pas été modifié."
   },
+  "replaceDroppedLanguage": {
+    "message": "La vérification de la sauvegarde a été abandonnée, car la langue a changé. Vérifiez à nouveau la sauvegarde pour remplacer le coffre."
+  },
   "previousAgeNote": {
     "message": "Remarque : votre état précédent du coffre date de plus de 30 jours. Vous pouvez toujours le restaurer, ou le supprimer si vous n'en avez plus besoin."
   },
