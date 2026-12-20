@@ -1095,6 +1095,41 @@ try {
   const median = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
   let current = PW;
 
+  // E-UX-01 (#86): the background cannot be reached during the page's first refresh(): the first
+  // listAccounts and both retries of call() fail as transport errors ("Receiving end does not
+  // exist"). The page must not stay empty without a hint: it shows a status and recovers on its own
+  // once the background answers. The failure is injected by replacing runtime.sendMessage right after
+  // the navigation starts; init() reaches refresh() only after several awaits. Without the
+  // injection landing in time the check is NOT_TESTED, never a pass.
+  {
+    await wipeVault();
+    await call("browsingContext.navigate", { context: opt, url: BASE + "options/options.html", wait: "none" });
+    let injected = null;
+    for (let i = 0; i < 400 && !injected; i++) {
+      const r = await call("script.evaluate", { target: { context: opt }, awaitPromise: false, expression: `(() => {
+        const m = document.getElementById("message");
+        if (!location.href.startsWith("moz-extension:") || !window.browser?.runtime || !m) return null;
+        if (window.__inj) return "already";
+        const orig = browser.runtime.sendMessage.bind(browser.runtime);
+        window.__inj = { failed: 0, messages: [], early: !document.body.dataset.state };
+        new MutationObserver(() => window.__inj.messages.push(m.textContent)).observe(m, { childList: true, characterData: true, subtree: true });
+        browser.runtime.sendMessage = (msg) => (msg?.cmd === "listAccounts" && window.__inj.failed < 3)
+          ? (window.__inj.failed++, Promise.reject(new Error("Could not establish connection. Receiving end does not exist.")))
+          : orig(msg);
+        return document.readyState; })()` }).catch(() => null);
+      injected = r?.result?.value ?? null;
+    }
+    const recovered = await waitFor(opt, "document.body.dataset.locked === 'setup'", 15000);
+    const inj = await evalJson(opt, `async () => ({ ...window.__inj, state: document.body.dataset.state ?? null, locked: document.body.dataset.locked ?? null,
+      setupShown: !document.getElementById("setupForm").hidden, message: document.getElementById("message").textContent })`).catch(() => null);
+    const hint = await evalJson(opt, `async () => browser.i18n.getMessage("loadRetrying")`);
+    const landed = inj?.early && inj.failed === 3;
+    if (!landed) notTested("E-UX-01-init", "first refresh() fails (background unreachable): the page says so and recovers", `injection did not land in time (${JSON.stringify(inj)})`);
+    else record("E-UX-01-init", "first refresh() fails (background unreachable): the page says so and recovers on its own (setup form shown, hint cleared)",
+      recovered && inj.setupShown && !!hint && inj.messages.includes(hint) && inj.message !== hint, { ...inj, recovered, hint });
+    await open(opt, "options/options.html");
+  }
+
   // C2-1: initial setup through the options UI
   {
     await wipeVault();
