@@ -4,7 +4,7 @@ Version numbers: numeric `major.minor.patch`. Each version can be signed by AMO 
 0.9.x is reserved for the signed update test builds (docs/SIGNING.md); 1.0.0 is the first
 distribution release.
 
-## 1.2.0 – unreleased (release date set at publication)
+## 1.2.0 – 2026-12-20
 
 Usability, biometric unlocking on Android, and local import, backup and export. Content of
 release candidate RC1 (`1.1.90`); acceptance and open checks in

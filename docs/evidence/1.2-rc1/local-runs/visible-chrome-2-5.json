@@ -1,0 +1,68 @@
+{
+  "browser": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  "checks": [
+    {
+      "id": "2-5/1-9",
+      "name": "real toolbar click + real popup click, screen region, add: scan tab closes, card in front, stored",
+      "verdict": "PASS",
+      "details": {
+        "input": [
+          "OK",
+          "OK",
+          "OK"
+        ],
+        "popup": true,
+        "cap": "85096EAE6A31265940A74CE3342746B6",
+        "shown": true,
+        "preview": true,
+        "closed": true,
+        "cardFront": true,
+        "stored": true
+      }
+    },
+    {
+      "id": "2-5/1-11",
+      "name": "Escape during the selection (real toolbar click): scan tab closes, card in front, nothing stored",
+      "verdict": "PASS",
+      "details": {
+        "input": [
+          "OK",
+          "OK",
+          "OK"
+        ],
+        "popup": true,
+        "cap": "D3FFC9B21CE3CBC3A6FB9AF354E888FA",
+        "shown": true,
+        "closed": true,
+        "cardFront": true,
+        "count": 4
+      }
+    },
+    {
+      "id": "2-5/1-10",
+      "name": "setting off: the scan tab stays with the saved status, account stored",
+      "verdict": "PASS",
+      "details": {
+        "input": [
+          "OK",
+          "OK",
+          "OK"
+        ],
+        "popup": true,
+        "cap": "A8A2A07BD0D1ACE0667F43C50B7BB0B0",
+        "shown": true,
+        "off": true,
+        "preview": true,
+        "kept": true,
+        "status": "Gespeichert",
+        "stored": true
+      }
+    }
+  ],
+  "version": "Chrome/159.0.8154.59",
+  "extensionId": "mdckaloafeapkhaogkcanbkjhijmoafo",
+  "pid": 24488,
+  "focus": "OK",
+  "button": "BUTTON 496 73 34 34 name=Compact TOTP Authenticator",
+  "finishedAt": "2026-12-19T22:46:43.783Z"
+}

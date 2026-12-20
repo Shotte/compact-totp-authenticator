@@ -1,0 +1,58 @@
+{
+  "app": "Authenticator (authenticator.cc) 8.0.2, authenticator@mymindstorm, AMO sha256:dbab9194...2a62",
+  "firefox": "162.0.1",
+  "afterImport": "(import tab closed itself after the import)",
+  "entries": [
+    {
+      "issuer": "Example",
+      "account": "f2-test@example.org",
+      "code": "present"
+    },
+    {
+      "issuer": "Beispiel Bank",
+      "account": "f2-konto",
+      "code": "present"
+    },
+    {
+      "issuer": "",
+      "account": "F2 Test",
+      "code": "present"
+    }
+  ],
+  "expected": [
+    {
+      "label": "/Example:f2-test@example.org",
+      "digits": 6,
+      "period": 30,
+      "algorithm": "SHA-1"
+    },
+    {
+      "label": "/Beispiel Bank:f2-konto",
+      "digits": 8,
+      "period": 30,
+      "algorithm": "SHA-256"
+    },
+    {
+      "label": "/:F2 Test: Sonderzeichen",
+      "digits": 6,
+      "period": 60,
+      "algorithm": "SHA-1"
+    }
+  ],
+  "matched": 1,
+  "total": 3,
+  "perEntry": [
+    {
+      "label": "/Example:f2-test@example.org",
+      "match": true
+    },
+    {
+      "label": "/Beispiel Bank:f2-konto",
+      "match": false
+    },
+    {
+      "label": "/:F2 Test: Sonderzeichen",
+      "match": false
+    }
+  ]
+}
