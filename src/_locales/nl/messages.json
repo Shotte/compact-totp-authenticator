@@ -459,7 +459,7 @@
     "message": "De huidige kluis is beschadigd, maar er is een gecontroleerde back-up van dezelfde wachtwoordgeneratie beschikbaar. Bij het herstellen kan de laatste wijziging verloren gaan."
   },
   "vaultDamaged": {
-    "message": "De opgeslagen gegevens zijn beschadigd en kunnen niet veilig worden hersteld. Het wachtwoord opnieuw proberen helpt niet. Herstel je 2FA-items uit een versleutelde export: verwijder CTA, installeer het opnieuw, stel een hoofdwachtwoord in en kies “Herstellen uit een versleutelde back-up”."
+    "message": "De opgeslagen gegevens zijn beschadigd en kunnen niet veilig worden hersteld. Het wachtwoord opnieuw proberen helpt niet. Herstel je 2FA-items uit een versleutelde back-up: verwijder CTA, installeer het opnieuw, stel een hoofdwachtwoord in, kies daarna onder “Importeren en herstellen” (tabblad “Algemeen”) het back-upbestand en klik op “Back-up controleren”."
   },
   "vaultDamagedShort": {
     "message": "De opgeslagen gegevens zijn beschadigd. Open de instellingen om te zien hoe je je 2FA-items herstelt uit een versleutelde export."
@@ -828,7 +828,7 @@
     }
   },
   "changePreviousText": {
-    "message": "Alleen van belang als je het hoofdwachtwoord wijzigt: de vorige kluisversie van $WHEN$ is versleuteld met je huidige hoofdwachtwoord en wordt bij de wijziging verwijderd. Heb je die nog nodig, herstel hem dan eerst onder “Herstellen” of exporteer je items.",
+    "message": "Alleen van belang als je het hoofdwachtwoord wijzigt: de vorige kluisversie van $WHEN$ is versleuteld met je huidige hoofdwachtwoord en wordt bij de wijziging verwijderd. Heb je die nog nodig, haal hem dan eerst terug met “Vorige kluis herstellen” onder “Vorige kluisversie” (tabblad “Algemeen”). Hij wisselt dan van plaats met de huidige versie; controleer dus vóór het wijzigen welke versie je wilt houden.",
     "placeholders": {
       "when": {
         "content": "$1"

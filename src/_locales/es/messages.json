@@ -459,7 +459,7 @@
     "message": "La bóveda actual está dañada, pero hay una copia de seguridad verificada de la misma generación de contraseña. Al restaurarla puede perderse el último cambio."
   },
   "vaultDamaged": {
-    "message": "Los datos guardados están dañados y no se pueden restaurar de forma segura. Volver a intentar la contraseña no sirve. Restaure sus entradas 2FA desde una exportación cifrada: quite CTA, vuelva a instalarlo, establezca una contraseña maestra y elija «Restaurar desde una copia de seguridad cifrada»."
+    "message": "Los datos guardados están dañados y no se pueden restaurar de forma segura. Volver a intentar la contraseña no sirve. Restaure sus entradas 2FA desde una copia de seguridad cifrada: quite CTA, vuelva a instalarlo, establezca una contraseña maestra y, en «Importar y restaurar» (pestaña «General»), elija el archivo de la copia y pulse «Comprobar copia»."
   },
   "vaultDamagedShort": {
     "message": "Los datos guardados están dañados. Abra los ajustes para ver cómo restaurar sus entradas 2FA desde una exportación cifrada."
@@ -828,7 +828,7 @@
     }
   },
   "changePreviousText": {
-    "message": "Solo importa si cambia la contraseña maestra: el estado anterior de la bóveda del $WHEN$ está cifrado con su contraseña maestra actual y se eliminaría con el cambio. Si aún lo necesita, restáurelo antes en «Restaurar» o exporte sus entradas.",
+    "message": "Solo importa si cambia la contraseña maestra: el estado anterior de la bóveda del $WHEN$ está cifrado con su contraseña maestra actual y se eliminaría con el cambio. Si aún lo necesita, recupérelo antes con «Restaurar bóveda anterior» en «Estado anterior de la bóveda» (pestaña «General»). Así se intercambia con el estado actual; compruebe qué estado quiere conservar antes de cambiar la contraseña.",
     "placeholders": {
       "when": {
         "content": "$1"

@@ -165,7 +165,7 @@
     "message": "Cor de fundo"
   },
   "autoLock": {
-    "message": "Bloquear após (minutos)"
+    "message": "Bloqueio automático após (minutos)"
   },
   "idleLock": {
     "message": "Bloquear também com o computador inativo"
@@ -459,7 +459,7 @@
     "message": "O cofre atual está danificado, mas há um backup verificado da mesma geração de senha. Ao restaurá-lo, a alteração mais recente pode ser perdida."
   },
   "vaultDamaged": {
-    "message": "Os dados armazenados estão danificados e não podem ser restaurados com segurança. Tentar a senha de novo não ajuda. Restaure suas entradas 2FA a partir de uma exportação criptografada: remova o CTA, instale-o novamente, defina uma senha mestra e escolha “Restaurar de um backup criptografado”."
+    "message": "Os dados armazenados estão danificados e não podem ser restaurados com segurança. Tentar a senha de novo não ajuda. Restaure suas entradas 2FA a partir de um backup criptografado: remova o CTA, instale-o novamente, defina uma senha mestra e, em “Importar e restaurar” (aba “Geral”), escolha o arquivo de backup e clique em “Verificar backup”."
   },
   "vaultDamagedShort": {
     "message": "Os dados armazenados estão danificados. Abra as configurações para ver como restaurar suas entradas 2FA a partir de uma exportação criptografada."
@@ -828,7 +828,7 @@
     }
   },
   "changePreviousText": {
-    "message": "Só importa se você alterar a senha mestra: o estado anterior do cofre de $WHEN$ está criptografado com sua senha mestra atual e seria excluído com a alteração. Se ainda precisar dele, restaure-o antes em “Restaurar” ou exporte suas entradas.",
+    "message": "Só importa se você alterar a senha mestra: o estado anterior do cofre de $WHEN$ está criptografado com sua senha mestra atual e seria excluído com a alteração. Se ainda precisar dele, recupere-o antes com “Restaurar cofre anterior” em “Estado anterior do cofre” (aba “Geral”). Ele troca de lugar com o estado atual; por isso, verifique qual estado deseja manter antes de alterar a senha.",
     "placeholders": {
       "when": {
         "content": "$1"
