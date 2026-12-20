@@ -459,7 +459,7 @@
     "message": "La cassaforte attuale è danneggiata, ma è disponibile un backup verificato della stessa generazione di password. Il ripristino può far perdere l'ultima modifica."
   },
   "vaultDamaged": {
-    "message": "I dati salvati sono danneggiati e non possono essere ripristinati in modo sicuro. Riprovare la password non serve. Ripristinare le voci 2FA da un backup crittografato: rimuovere CTA, reinstallarlo, impostare una password principale, poi in «Importa e ripristina» (scheda «Generale») scegliere il file di backup e fare clic su «Verifica backup»."
+    "message": "I dati salvati sono danneggiati e non possono essere ripristinati in modo sicuro. Riprovare la password non serve. Solo se si dispone di un file di backup crittografato di CTA e se ne conosce la password di esportazione: rimuovere CTA (questo elimina i dati danneggiati), reinstallarlo e impostare una password principale. Poi, in «Importa e ripristina» (scheda «Generale»), scegliere il file di backup, inserire la sua password di esportazione e la password principale, fare clic su «Verifica backup» e quindi su «Aggiungi selezionate». Senza un backup di questo tipo, lasciare CTA installato: rimuoverlo non recupera le voci."
   },
   "vaultDamagedShort": {
     "message": "I dati salvati sono danneggiati. Aprire le impostazioni per vedere come ripristinare le voci 2FA da un'esportazione crittografata."

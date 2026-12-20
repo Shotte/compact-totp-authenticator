@@ -459,7 +459,7 @@
     "message": "Le coffre actuel est endommagé, mais une sauvegarde vérifiée de la même génération de mot de passe est disponible. La restaurer peut faire perdre la modification la plus récente."
   },
   "vaultDamaged": {
-    "message": "Les données enregistrées sont endommagées et ne peuvent pas être restaurées de façon sûre. Réessayer le mot de passe n'y changera rien. Restaurez vos entrées 2FA depuis une sauvegarde chiffrée : supprimez CTA, réinstallez-le, définissez un mot de passe principal, puis, dans « Importer et restaurer » (onglet « Général »), choisissez le fichier de sauvegarde et cliquez sur « Vérifier »."
+    "message": "Les données enregistrées sont endommagées et ne peuvent pas être restaurées de façon sûre. Réessayer le mot de passe n'y changera rien. Uniquement si vous disposez d'un fichier de sauvegarde chiffrée de CTA et connaissez son mot de passe d'export : supprimez CTA (cela efface les données endommagées), réinstallez-le et définissez un mot de passe principal. Ensuite, dans « Importer et restaurer » (onglet « Général »), choisissez le fichier de sauvegarde, saisissez son mot de passe d'export et votre mot de passe principal, cliquez sur « Vérifier » puis sur « Ajouter la sélection ». Sans une telle sauvegarde, gardez CTA installé : le supprimer ne vous rendra pas vos entrées."
   },
   "vaultDamagedShort": {
     "message": "Les données enregistrées sont endommagées. Ouvrez les paramètres pour savoir comment restaurer vos entrées 2FA depuis un export chiffré."

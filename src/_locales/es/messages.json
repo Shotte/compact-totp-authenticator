@@ -459,7 +459,7 @@
     "message": "La bóveda actual está dañada, pero hay una copia de seguridad verificada de la misma generación de contraseña. Al restaurarla puede perderse el último cambio."
   },
   "vaultDamaged": {
-    "message": "Los datos guardados están dañados y no se pueden restaurar de forma segura. Volver a intentar la contraseña no sirve. Restaure sus entradas 2FA desde una copia de seguridad cifrada: quite CTA, vuelva a instalarlo, establezca una contraseña maestra y, en «Importar y restaurar» (pestaña «General»), elija el archivo de la copia y pulse «Comprobar copia»."
+    "message": "Los datos guardados están dañados y no se pueden restaurar de forma segura. Volver a intentar la contraseña no sirve. Solo si tiene un archivo de copia de seguridad cifrada de CTA y conoce su contraseña de exportación: quite CTA (esto elimina los datos dañados), vuelva a instalarlo y establezca una contraseña maestra. Después, en «Importar y restaurar» (pestaña «General»), elija el archivo de la copia, introduzca su contraseña de exportación y su contraseña maestra, pulse «Comprobar copia» y luego «Añadir seleccionadas». Sin una copia así, mantenga CTA instalado: quitarlo no recuperará sus entradas."
   },
   "vaultDamagedShort": {
     "message": "Los datos guardados están dañados. Abra los ajustes para ver cómo restaurar sus entradas 2FA desde una exportación cifrada."

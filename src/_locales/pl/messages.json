@@ -459,7 +459,7 @@
     "message": "Bieżący sejf jest uszkodzony, ale dostępna jest zweryfikowana kopia zapasowa z tej samej generacji hasła. Jej przywrócenie może spowodować utratę ostatniej zmiany."
   },
   "vaultDamaged": {
-    "message": "Zapisane dane są uszkodzone i nie można ich bezpiecznie przywrócić. Ponowne wpisanie hasła nie pomoże. Przywróć wpisy 2FA z zaszyfrowanej kopii zapasowej: usuń CTA, zainstaluj je ponownie, ustaw hasło główne, a następnie w sekcji „Import i przywracanie” (karta „Ogólne”) wybierz plik kopii i kliknij „Sprawdź kopię”."
+    "message": "Zapisane dane są uszkodzone i nie można ich bezpiecznie przywrócić. Ponowne wpisanie hasła nie pomoże. Tylko jeśli masz zaszyfrowany plik kopii zapasowej CTA i znasz jego hasło eksportu: usuń CTA (spowoduje to usunięcie uszkodzonych danych), zainstaluj je ponownie i ustaw hasło główne. Następnie w sekcji „Import i przywracanie” (karta „Ogólne”) wybierz plik kopii, wpisz jego hasło eksportu i swoje hasło główne, kliknij „Sprawdź kopię”, a potem „Dodaj zaznaczone”. Bez takiej kopii pozostaw CTA zainstalowane: usunięcie go nie przywróci Twoich wpisów."
   },
   "vaultDamagedShort": {
     "message": "Zapisane dane są uszkodzone. Otwórz ustawienia, aby zobaczyć, jak przywrócić wpisy 2FA z zaszyfrowanego eksportu."
