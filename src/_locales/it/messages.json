@@ -443,6 +443,12 @@
   "confirmPassword": {
     "message": "Ripeti la nuova password principale"
   },
+  "showPassword": {
+    "message": "Mostra password"
+  },
+  "hidePassword": {
+    "message": "Nascondi password"
+  },
   "passwordRules": {
     "message": "Almeno 12 caratteri. Le frasi lunghe sono benvenute; nessuna regola sui caratteri speciali."
   },

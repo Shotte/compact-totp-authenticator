@@ -443,6 +443,12 @@
   "confirmPassword": {
     "message": "Répéter le nouveau mot de passe principal"
   },
+  "showPassword": {
+    "message": "Afficher le mot de passe"
+  },
+  "hidePassword": {
+    "message": "Masquer le mot de passe"
+  },
   "passwordRules": {
     "message": "Au moins 12 caractères. Les longues phrases de passe sont les bienvenues ; aucune règle de caractères spéciaux."
   },

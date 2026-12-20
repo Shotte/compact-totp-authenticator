@@ -443,6 +443,12 @@
   "confirmPassword": {
     "message": "Nieuw hoofdwachtwoord herhalen"
   },
+  "showPassword": {
+    "message": "Wachtwoord tonen"
+  },
+  "hidePassword": {
+    "message": "Wachtwoord verbergen"
+  },
   "passwordRules": {
     "message": "Minimaal 12 tekens. Lange wachtzinnen zijn welkom; geen regels voor speciale tekens."
   },

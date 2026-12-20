@@ -443,6 +443,12 @@
   "confirmPassword": {
     "message": "Repetir nova senha mestra"
   },
+  "showPassword": {
+    "message": "Mostrar senha"
+  },
+  "hidePassword": {
+    "message": "Ocultar senha"
+  },
   "passwordRules": {
     "message": "No mínimo 12 caracteres. Frases-senha longas são bem-vindas; sem regras de caracteres especiais."
   },

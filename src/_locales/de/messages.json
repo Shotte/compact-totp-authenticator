@@ -443,6 +443,12 @@
   "confirmPassword": {
     "message": "Neues Master-Passwort wiederholen"
   },
+  "showPassword": {
+    "message": "Passwort anzeigen"
+  },
+  "hidePassword": {
+    "message": "Passwort verbergen"
+  },
   "passwordRules": {
     "message": "Mindestens 12 Zeichen. Lange Passphrasen sind willkommen; keine Sonderzeichen-Regeln."
   },

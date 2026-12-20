@@ -1111,9 +1111,39 @@ try {
     await waitFor(opt, `document.getElementById("message").dataset.kind === "error"`, 10000);
     const mismatch = await evalJson(opt, `async () => document.getElementById("message").textContent`);
     const noVault = !(await localSnap()).includes("cta-vault");
+    // #152: Show/Hide toggles on the setup fields (script clicks; real keyboard and touch are manual checks).
+    // The password field is left revealed so the submit below shows that it is masked and cleared again.
+    const reveal = await evalJson(opt, `async () => {
+      const f = document.getElementById("setupForm"), p = f.elements.password, c = f.elements.confirm;
+      const [b1, b2] = f.querySelectorAll("button.reveal");
+      let submits = 0; const count = (e) => { submits++; e.preventDefault(); e.stopImmediatePropagation(); };
+      window.addEventListener("submit", count, true);
+      const icon = (b) => [...b.querySelectorAll("svg")].filter((x) => getComputedStyle(x).display !== "none").map((x) => x.classList[0]).join();
+      const snap = () => ({ p: p.type, c: c.type, b1: b1.getAttribute("aria-label"), b2: b2.getAttribute("aria-label"), i1: icon(b1), i2: icon(b2) });
+      p.value = "synthetic pw 152"; c.value = "synthetic confirm 152"; p.setSelectionRange(3, 3);
+      const start = snap(); b1.click(); const one = { ...snap(), caret: p.selectionStart };
+      b2.click(); b1.click(); const two = snap(); b2.click(); const three = snap(); b1.click();
+      window.removeEventListener("submit", count, true);
+      return { show: browser.i18n.getMessage("showPassword"), hide: browser.i18n.getMessage("hidePassword"),
+        native: [b1, b2].every((b) => b.localName === "button" && b.type === "button" && !b.hasAttribute("aria-pressed") && b.textContent.trim() === ""),
+        clear: [p, c].every((i) => { const ir = i.getBoundingClientRect(), br = i.nextElementSibling.getBoundingClientRect();
+          return br.left >= ir.right - parseFloat(getComputedStyle(i).paddingRight) - 0.5 && br.width >= 24 && br.height >= 24; }),
+        labelled: [p, c].every((i) => document.getElementById(i.getAttribute("aria-labelledby"))?.closest("label") === i.closest("label")),
+        start, one, two, three, submits, kept: p.value === "synthetic pw 152" && c.value === "synthetic confirm 152" };
+    }`);
+    const { show, hide } = reveal;
+    const revealOk = reveal.native && reveal.clear && reveal.labelled && reveal.submits === 0 && reveal.kept && reveal.one.caret === 3 &&
+      JSON.stringify(reveal.start) === JSON.stringify({ p: "password", c: "password", b1: show, b2: show, i1: "eye", i2: "eye" }) &&
+      JSON.stringify({ ...reveal.one, caret: undefined }) === JSON.stringify({ p: "text", c: "password", b1: hide, b2: show, i1: "eye-off", i2: "eye", caret: undefined }) &&
+      JSON.stringify(reveal.two) === JSON.stringify({ p: "password", c: "text", b1: show, b2: hide, i1: "eye", i2: "eye-off" }) &&
+      JSON.stringify(reveal.three) === JSON.stringify({ p: "password", c: "password", b1: show, b2: show, i1: "eye", i2: "eye" });
     await fill(opt, "setupForm", { password: PW, confirm: PW });
     const unlocked = await waitFor(opt, "document.body.dataset.state === 'unlocked'", 15000);
     const cleared = await evalJson(opt, `async () => [...document.querySelectorAll("input[type=password]")].every((i) => i.value === "")`);
+    const masked = await evalJson(opt, `async () => [...document.querySelectorAll(".reveal-field input")].every((i) => i.type === "password" && i.value === "") &&
+      [...document.querySelectorAll("button.reveal")].every((b) => b.getAttribute("aria-label") === ${JSON.stringify(show)})`);
+    record("C2-reveal", "#152: independent icon-only Show/Hide toggles on the setup fields: masked by default, native type=button without aria-pressed or visible text, open/crossed-out eye, name switches Show/Hide, icon outside the text area, text and caret kept, no submit; masked and cleared again after setup",
+      revealOk && masked, { ...reveal, maskedAfterSubmit: masked });
     const st = (await msg(opt, "status")).result;
     record("C2-1", "setup via UI: 12+ characters, confirmation required, vault created and unlocked, inputs cleared",
       setupShown && shortBlocked && mismatch.includes(msgMismatch) && noVault && unlocked && cleared && st.initialized && st.unlocked,
