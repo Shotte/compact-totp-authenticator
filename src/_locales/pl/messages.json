@@ -422,6 +422,15 @@
   "unlocking": {
     "message": "Sprawdzanie hasła…"
   },
+  "loadRetrying": {
+    "message": "CTA nie może w tej chwili połączyć się ze swoją usługą w tle. Ponawianie…"
+  },
+  "loadFailed": {
+    "message": "CTA nie mógł załadować tej strony: jego usługa w tle nie odpowiedziała. Spróbuj ponownie; jeśli problem się powtarza, uruchom ponownie przeglądarkę."
+  },
+  "loadRetry": {
+    "message": "Spróbuj ponownie"
+  },
   "unlockFailed": {
     "message": "Odblokowanie nie powiodło się. Sprawdź hasło."
   },

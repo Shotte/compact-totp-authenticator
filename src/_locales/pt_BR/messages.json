@@ -422,6 +422,15 @@
   "unlocking": {
     "message": "Verificando senha…"
   },
+  "loadRetrying": {
+    "message": "O CTA não consegue acessar seu serviço em segundo plano no momento. Tentando novamente…"
+  },
+  "loadFailed": {
+    "message": "O CTA não conseguiu carregar esta página: o serviço em segundo plano não respondeu. Tente novamente; se isso continuar acontecendo, reinicie o navegador."
+  },
+  "loadRetry": {
+    "message": "Tentar novamente"
+  },
   "unlockFailed": {
     "message": "Falha ao desbloquear. Verifique a senha."
   },

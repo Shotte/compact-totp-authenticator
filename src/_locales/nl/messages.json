@@ -422,6 +422,15 @@
   "unlocking": {
     "message": "Wachtwoord controleren…"
   },
+  "loadRetrying": {
+    "message": "CTA kan zijn achtergronddienst op dit moment niet bereiken. Opnieuw proberen…"
+  },
+  "loadFailed": {
+    "message": "CTA kon deze pagina niet laden: de achtergronddienst reageerde niet. Probeer het opnieuw; blijft dit gebeuren, start dan de browser opnieuw."
+  },
+  "loadRetry": {
+    "message": "Opnieuw proberen"
+  },
   "unlockFailed": {
     "message": "Ontgrendelen mislukt. Controleer het wachtwoord."
   },

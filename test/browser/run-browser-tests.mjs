@@ -1095,6 +1095,91 @@ try {
   const median = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
   let current = PW;
 
+  // E-UX-01 (#86): the background cannot be reached during the page's first refresh() (runtime.
+  // sendMessage rejects as with an unreachable background). The page must never stay empty:
+  // - transient (3 failures: the first listAccounts and both retries of call()): it shows a hint,
+  //   retries on its own and recovers (setup form, hint cleared);
+  // - persistent: after a bounded number of attempts it shows a load error with "Try again"; that
+  //   button recovers once the background answers again.
+  // The failure is injected by replacing runtime.sendMessage right after the navigation starts
+  // (init() reaches refresh() only after several awaits). Without the injection landing in time
+  // the check is NOT_TESTED, never a pass.
+  {
+    const injectInto = async (limit, hash = "", dropFlag = false) => {
+      // From options.html, options.html#scan=… would only change the fragment and keep the old page.
+      if (hash) await call("browsingContext.navigate", { context: opt, url: "about:blank", wait: "complete" });
+      await call("browsingContext.navigate", { context: opt, url: BASE + "options/options.html" + hash, wait: "none" });
+      let injected = null;
+      for (let i = 0; i < 400 && !injected; i++) {
+        const r = await call("script.evaluate", { target: { context: opt }, awaitPromise: false, expression: `(() => {
+          const m = document.getElementById("message");
+          if (!location.href.startsWith("moz-extension:") || !window.browser?.runtime || !m) return null;
+          if (window.__inj) return "already";
+          const orig = browser.runtime.sendMessage.bind(browser.runtime);
+          window.__inj = { failed: 0, limit: ${limit}, messages: [], early: !document.body.dataset.state, served: 0, scanTake: 0 };
+          if (${dropFlag}) sessionStorage.setItem("cta-replace-dropped-by-language", "1"); // as a #155 language-change reload leaves it
+          new MutationObserver(() => window.__inj.messages.push(m.textContent)).observe(m, { childList: true, characterData: true, subtree: true });
+          browser.runtime.sendMessage = (msg) => {
+            if (msg?.cmd === "scanTake") window.__inj.scanTake++;
+            if (msg?.cmd !== "listAccounts") return orig(msg);
+            if (window.__inj.failed < window.__inj.limit) { window.__inj.failed++; return Promise.reject(new Error("Could not establish connection. Receiving end does not exist.")); }
+            window.__inj.served++;
+            return orig(msg);
+          };
+          return document.readyState; })()` }).catch(() => null);
+        injected = r?.result?.value ?? null;
+      }
+    };
+    const pageState = () => evalJson(opt, `async () => ({ failed: window.__inj?.failed, early: window.__inj?.early, messages: window.__inj?.messages ?? [],
+      served: window.__inj?.served, scanTake: window.__inj?.scanTake, dropFlag: sessionStorage.getItem("cta-replace-dropped-by-language"),
+      state: document.body.dataset.state ?? null, locked: document.body.dataset.locked ?? null, setupShown: !document.getElementById("setupForm").hidden,
+      message: document.getElementById("message").textContent, retryShown: !document.getElementById("loadRetry").hidden })`).catch(() => null);
+    const [hint, failedText, dropNotice] = await evalJson(opt, `async () => ["loadRetrying", "loadFailed", "replaceDroppedLanguage"].map((k) => browser.i18n.getMessage(k))`);
+    await wipeVault();
+    // transient
+    await injectInto(3);
+    const recovered = await waitFor(opt, "document.body.dataset.locked === 'setup'", 15000);
+    const t1 = await pageState();
+    if (!(t1?.early && t1.failed === 3)) notTested("E-UX-01-init", "first refresh() fails briefly (background unreachable): hint, automatic retry, recovery", `injection did not land in time (${JSON.stringify(t1)})`);
+    else record("E-UX-01-init", "first refresh() fails briefly (background unreachable): the page shows a hint, retries on its own and recovers (setup form shown, hint cleared, no retry button)",
+      recovered && t1.setupShown && !!hint && t1.messages.includes(hint) && t1.message === "" && !t1.retryShown, { ...t1, recovered, hint });
+    // persistent
+    await injectInto(1000);
+    const gaveUp = await waitFor(opt, `!document.getElementById("loadRetry").hidden`, 30000);
+    const p1 = await pageState();
+    await sleep(3000);
+    const p2 = await pageState(); // no further automatic attempts after giving up
+    await evalJson(opt, `async () => { window.__inj.limit = 0; document.getElementById("loadRetry").click(); return true; }`).catch(() => null);
+    const manual = await waitFor(opt, "document.body.dataset.locked === 'setup'", 15000);
+    const p3 = await pageState();
+    if (!(p1?.early)) notTested("E-UX-01-load-error", "first refresh() keeps failing: bounded retries, load error, manual retry", `injection did not land in time (${JSON.stringify(p1)})`);
+    else record("E-UX-01-load-error", "first refresh() keeps failing: automatic retries stop after a bounded number of attempts; a load error with \"Try again\" is shown (no setup form, no account table); \"Try again\" recovers once the background answers",
+      gaveUp && p1.message === failedText && p1.retryShown && !p1.setupShown && p1.state === null && p1.failed === 12 && p2.failed === p1.failed &&
+      manual && p3.setupShown && !p3.retryShown && p3.message === "",
+      { attemptsBeforeError: p1.failed, afterWait: p2.failed, error: p1.message, retryShown: p1.retryShown, manual, after: { setupShown: p3.setupShown, retryShown: p3.retryShown, message: p3.message } });
+    // Startup retries, "Try again" and a return to the page (visibilitychange) share one load: a
+    // return during the automatic retries adds no attempts; after the load error, two returns and two
+    // clicks at once start one listAccounts; the pending QR scan (#scan=held) resumes exactly once and
+    // the #155 language-change notice survives the recovery.
+    await injectInto(1000, "#scan=held", true);
+    const retrying = await waitFor(opt, `document.getElementById("message").textContent === ${JSON.stringify(hint)}`, 10000);
+    await evalJson(opt, `async () => { document.dispatchEvent(new Event("visibilitychange")); return true; }`).catch(() => null);
+    const gaveUp2 = await waitFor(opt, `!document.getElementById("loadRetry").hidden`, 30000);
+    const r1 = await pageState();
+    await evalJson(opt, `async () => { window.__inj.limit = 0;
+      document.dispatchEvent(new Event("visibilitychange")); document.dispatchEvent(new Event("visibilitychange"));
+      document.getElementById("loadRetry").click(); document.getElementById("loadRetry").click(); return true; }`).catch(() => null);
+    const resumed = await waitFor(opt, "document.body.dataset.locked === 'setup'", 15000);
+    await sleep(2000);
+    const r2 = await pageState();
+    if (!(r1?.early && retrying)) notTested("E-UX-01-resume", "startup retries, manual retry and page return do not race; pending scan resumes once; language notice kept", `injection did not land in time (${JSON.stringify(r1)})`);
+    else record("E-UX-01-resume", "startup retries, \"Try again\" and a return to the page share one load: no extra attempts during the automatic retries, one listAccounts for two returns and two clicks, the pending QR scan resumes exactly once and the #155 language-change notice is shown after recovery",
+      gaveUp2 && r1.failed === 12 && r1.scanTake === 0 && r1.dropFlag === "1" && resumed && r2.served === 1 && r2.scanTake === 1 &&
+      !!dropNotice && r2.messages.includes(dropNotice) && r2.dropFlag === null && !r2.retryShown,
+      { attemptsBeforeError: r1.failed, scanTakeBefore: r1.scanTake, listAccountsAfterRelease: r2.served, scanTake: r2.scanTake, noticeShown: r2.messages.includes(dropNotice), flagCleared: r2.dropFlag === null });
+    await open(opt, "options/options.html");
+  }
+
   // C2-1: initial setup through the options UI
   {
     await wipeVault();
