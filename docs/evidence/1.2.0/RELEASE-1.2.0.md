@@ -13,7 +13,7 @@ version number changed. Every step below had its own owner approval.
 | Firefox source package | `dist/signing/1.2.0/source`, 56 files; `SHA256SUMS` SHA-256 `78041d01793ce6f42149b00db9770a2f5e626e31760de565069470964c6c6466` |
 | Chrome/Edge package | `compact-totp-authenticator-1.2.0-chromium.zip` (`dist/targets/chromium.zip`), 1,085,766 bytes, SHA-256 `aee9bede5fd969fd2608239de4e37702e4b2f831f7fff6817a086f74155a79d4`; unsigned, unpacked installation package |
 | **GitHub release** | https://github.com/Shotte/compact-totp-authenticator/releases/tag/v1.2.0 · annotated tag `v1.2.0` (`fee8bdb`) → commit `27ac8d7`; published 2026-12-20 00:23 UTC; assets: the XPI, the Chromium ZIP (labelled "Chrome/Edge unpacked installation package (unsigned)") and `SHA256SUMS.txt` |
-| Chrome Web Store | item `nlhedlfeagijdbndopfnpgpggeogpoko`, public with **1.1.0**; the 1.2.0 update is #148 (separate approval) |
+| Chrome Web Store | item `nlhedlfeagijdbndopfnpgpggeogpoko`; the 1.2.0 update (#148, submitted 2026-12-20) is public: the store page shows version 1.2.0, "Updated: December 20, 2026" (checked 2026-12-21) |
 | Edge Add-ons | https://microsoftedge.microsoft.com/addons/detail/ccpfliopooccdcimghfdpldnnlkibnbj · CRX ID `ccpfliopooccdcimghfdpldnnlkibnbj` (Partner Center Store ID `0RDC9CDXL95`); public with **1.2.0**, checked 2026-12-20 through the public product API (last update 2026-12-20 12:06 UTC) (#98) |
 
 The historical release v1.1.0 was published on GitHub on 2026-12-19 (tag → `b961368`, XPI only,
