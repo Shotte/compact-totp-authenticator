@@ -28,7 +28,8 @@ Apache-2.0, details in docs/THIRD-PARTY.md). Threat model and cryptography: docs
 
 1.2.1 is a small update to 1.2.0: show/hide buttons for the new master-password fields, a load
 error with a retry button when the settings page gets no answer from the background, a notice
-when a language change discards an open backup check, and clearer wording in two help texts.
+when a language change discards an open vault-replacement preview, and clearer wording in two
+help texts.
 Permissions, vault format and extension ID are unchanged; the update from 1.2.0 was tested with
 signed builds.
 
@@ -52,7 +53,7 @@ The full notes are in [RELEASE-NOTES-1.2.1.md](RELEASE-NOTES-1.2.1.md).
 ```text
 - Neu: Augen-Symbol zum Anzeigen oder Verbergen des neuen Master-Passworts beim Anlegen des Tresors und beim Ändern des Passworts. Beim Absenden sind die Felder sofort wieder verborgen.
 - Behoben: Antwortet der Hintergrund der Erweiterung nicht, zeigt die Einstellungsseite einen Ladefehler mit „Erneut versuchen“ statt einer leeren Seite.
-- Behoben: Ein Sprachwechsel während einer offenen Sicherungsprüfung sagt jetzt, dass die Prüfung verworfen wurde.
+- Behoben: Ein Sprachwechsel bei offener Vorschau zum Ersetzen des Tresors aus einer Sicherung sagt jetzt, dass die Vorschau verworfen wurde.
 - Klarere Texte zum vorherigen Tresorstand und zum beschädigten Tresor; sie nennen die echten Knöpfe und Bereiche.
 - Unverändert: Tresor, Verschlüsselung, Erweiterungs-ID und Berechtigungen; deine Daten bleiben beim Update erhalten.
 - Übersetzungen: Die neuen Texte außer Deutsch und Englisch sind maschinengestützte Entwürfe ohne Prüfung durch Muttersprachler.
@@ -63,7 +64,7 @@ The full notes are in [RELEASE-NOTES-1.2.1.md](RELEASE-NOTES-1.2.1.md).
 ```text
 - New: eye button to show or hide the new master password when you create the vault or change the password. The fields are hidden again as soon as the form is sent.
 - Fixed: if the extension's background does not answer, the settings page shows a load error with "Try again" instead of an empty page.
-- Fixed: changing the language while a backup check is open now says that the check was discarded.
+- Fixed: changing the language while the preview for replacing the vault from a backup is open now says that the preview was discarded.
 - Clearer texts about the previous vault state and a damaged vault; they name the real buttons and sections.
 - Unchanged: vault, encryption, extension ID and permissions; your data is kept on update.
 - Translations: the new texts other than German and English are machine-assisted drafts without native-speaker review.
