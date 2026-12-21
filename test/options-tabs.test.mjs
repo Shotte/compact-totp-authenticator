@@ -58,7 +58,7 @@ test("no control or element is lost or duplicated", () => {
   for (const id of BR3_REMOVED) assert.ok(!cur.includes(id), `#${id} removed on purpose`);
   const dup = cur.filter((id, i) => cur.indexOf(id) !== i);
   assert.deepEqual(dup, [], "ids stay unique");
-  assert.deepEqual(cur.filter((id) => !ids(before).includes(id)).sort(), ["behaviorSettings", "lockStatus", "panel-security", "tab-security", ...BACKUP_IDS, ...URIS_IDS, ...BR3_IDS, ...REVEAL_IDS].sort());
+  assert.deepEqual(cur.filter((id) => !ids(before).includes(id)).sort(), ["behaviorSettings", "lockStatus", "panel-security", "tab-security", ...BACKUP_IDS, ...URIS_IDS, ...BR3_IDS, ...REVEAL_IDS, "loadRetry"].sort());
 });
 
 test("the backup reminder and its confirmation stay in the Export and backup section (General)", () => {

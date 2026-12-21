@@ -1092,13 +1092,55 @@ async function init() {
   window.addEventListener("pagehide", () => clearReplace(true)); // best effort; the token dies with the page anyway
   $("exportForm").addEventListener("change", updateExportForm);
   $("backupConfirmButton").addEventListener("click", confirmBackup);
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(false); });
-  await refresh();
-  if (sessionStorage.getItem(REPLACE_DROPPED)) {
-    sessionStorage.removeItem(REPLACE_DROPPED);
-    say(t("replaceDroppedLanguage"), "error", "restoreStatus");
+  // Startup, "Try again" and a return to the page share one load: none of them can start a second
+  // one while it runs, and the work after the first successful load runs exactly once.
+  let loading = null;
+  let loaded = false;
+  const load = () => loading ??= (async () => {
+    try {
+      if (!(await firstRefresh()) || loaded) return;
+      loaded = true;
+      if (sessionStorage.getItem(REPLACE_DROPPED)) {
+        sessionStorage.removeItem(REPLACE_DROPPED);
+        say(t("replaceDroppedLanguage"), "error", "restoreStatus");
+      }
+      await scanFromHash(scanRequest);
+    } finally { loading = null; }
+  })();
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) return;
+    if (loading || !loaded) load();
+    else refresh(false).catch(() => {});
+  });
+  $("loadRetry").addEventListener("click", load);
+  await load();
+}
+
+// #86: a first refresh() that fails must not leave an empty page. Only a transport failure (the
+// background did not answer) is retried automatically, LOAD_ATTEMPTS times in all; then, or at once
+// for any other error, the page says what failed and offers "Try again".
+const LOAD_ATTEMPTS = 4;
+const LOAD_TEXTS = ["loadRetrying", "loadFailed"];
+function clearLoadError() {
+  $("loadRetry").hidden = true;
+  if (LOAD_TEXTS.some((k) => $("message").textContent === t(k))) say("");
+}
+async function firstRefresh() {
+  $("loadRetry").hidden = true;
+  for (let i = 1; ; i++) {
+    try { await refresh(); clearLoadError(); return true; }
+    catch (e) {
+      const transport = e.message === "transport"; // call(): runtime.sendMessage itself failed
+      if (transport && i < LOAD_ATTEMPTS) {
+        say(t("loadRetrying"), "error");
+        await new Promise((r) => setTimeout(r, i * 1000));
+        continue;
+      }
+      say(transport ? t("loadFailed") : errorText(e), "error");
+      $("loadRetry").hidden = false;
+      return false;
+    }
   }
-  await scanFromHash(scanRequest);
 }
 
 init();

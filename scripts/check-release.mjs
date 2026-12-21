@@ -15,6 +15,10 @@ const args = process.argv.slice(2);
 const ti = args.indexOf("--target");
 const target = ti >= 0 ? args[ti + 1] : "firefox";
 if (!["firefox", "chromium"].includes(target)) { console.error(`unknown target ${target}`); process.exit(1); }
+// --unlisted-candidate: an AMO-unlisted Firefox release candidate (1.2.0.90). Only this mode
+// accepts a fourth version component; the default audit stays major.minor.patch.
+const candidate = args.includes("--unlisted-candidate");
+if (candidate && target !== "firefox") { console.error("--unlisted-candidate is for the Firefox target only"); process.exit(1); }
 const dir = resolve(args.find((a, i) => !a.startsWith("--") && args[i - 1] !== "--target") ?? join(root, "src"));
 export const EXT_ID = "{f587432b-b553-483e-b08d-4feac6378113}";
 const results = [];
@@ -33,7 +37,8 @@ const g = m.browser_specific_settings?.gecko ?? {};
 
 // Manifest
 check("manifest_version 3", m.manifest_version === 3);
-check("version is numeric major.minor.patch", /^\d+\.\d+\.\d+$/.test(m.version), m.version);
+if (candidate) check("unlisted candidate: numeric major.minor.patch.build", /^\d+\.\d+\.\d+\.\d+$/.test(m.version), m.version);
+else check("version is numeric major.minor.patch", /^\d+\.\d+\.\d+$/.test(m.version), m.version);
 if (target === "firefox") {
   check("extension ID unchanged", g.id === EXT_ID, g.id);
   check("strict_min_version 140.0 (data_collection_permissions needs 140)", g.strict_min_version === "140.0", g.strict_min_version);

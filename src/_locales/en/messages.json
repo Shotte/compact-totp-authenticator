@@ -422,6 +422,15 @@
   "unlocking": {
     "message": "Checking password…"
   },
+  "loadRetrying": {
+    "message": "CTA cannot reach its background service at the moment. Trying again…"
+  },
+  "loadFailed": {
+    "message": "CTA could not load this page: its background service did not answer. Try again; if this keeps happening, restart the browser."
+  },
+  "loadRetry": {
+    "message": "Try again"
+  },
   "unlockFailed": {
     "message": "Unlock failed. Please check the password."
   },
@@ -465,7 +474,7 @@
     "message": "The current vault is damaged, but a verified backup of the same password generation is available. Restoring it may lose the most recent change."
   },
   "vaultDamaged": {
-    "message": "The stored data is damaged and cannot be restored safely. Trying the password again does not help. Restore your 2FA entries from an encrypted export: remove CTA, install it again, set a master password and choose “Restore from an encrypted backup”."
+    "message": "The stored data is damaged and cannot be restored safely. Trying the password again does not help. Only if you have an encrypted CTA backup file and know its export password: remove CTA (this deletes the damaged data), install it again and set a master password. Then, under “Import and restore” (General tab), choose the backup file, enter its export password and your master password, select “Check backup” and then “Add selected”. Without such a backup, keep CTA installed: removing it cannot bring your entries back."
   },
   "vaultDamagedShort": {
     "message": "The stored data is damaged. Open the settings to see how to restore your 2FA entries from an encrypted export."
@@ -834,7 +843,7 @@
     }
   },
   "changePreviousText": {
-    "message": "Only relevant if you change the master password: the previous vault state from $WHEN$ is encrypted with your current master password and would be deleted by the change. If you still need it, restore it first under \"Restore\" or export your entries.",
+    "message": "Only relevant if you change the master password: the previous vault state from $WHEN$ is encrypted with your current master password and would be deleted by the change. If you still need it, bring it back first with “Restore previous vault” under “Previous vault state” (General tab). This swaps it with the current state, so check which state you want to keep before you change the password.",
     "placeholders": {
       "when": {
         "content": "$1"
