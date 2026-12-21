@@ -1,11 +1,11 @@
-// The AMO submission sends docs/amo-metadata-1.2.0.json; it must carry exactly the owner-approved
-// text blocks of docs/AMO-LISTING-1.2.0.md.
+// The AMO submission sends docs/amo-metadata-1.2.1.json; it must carry exactly the owner-approved
+// text blocks of docs/AMO-LISTING-1.2.1.md.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 
-const listing = fs.readFileSync(new URL("../docs/AMO-LISTING-1.2.0.md", import.meta.url), "utf8").replace(/\r\n/g, "\n");
-const meta = JSON.parse(fs.readFileSync(new URL("../docs/amo-metadata-1.2.0.json", import.meta.url), "utf8"));
+const listing = fs.readFileSync(new URL("../docs/AMO-LISTING-1.2.1.md", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+const meta = JSON.parse(fs.readFileSync(new URL("../docs/amo-metadata-1.2.1.json", import.meta.url), "utf8"));
 const block = (after) => {
   const i = listing.indexOf(after);
   assert.ok(i >= 0, `marker missing: ${after}`);
