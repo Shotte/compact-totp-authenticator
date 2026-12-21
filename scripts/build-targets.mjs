@@ -107,9 +107,9 @@ export function androidManifest(m) {
 // own storage and can never read or overwrite the production CTA vault (same browser or Sync).
 export const ANDROID_TEST_ID = "{51e386f1-3428-4a4a-9485-4ce1605e9c78}";
 // AMO accepts each version of an add-on once; the test ID holds 1.0.0 (288e340), 1.0.0.2 (304bb74),
-// 1.0.0.3 (c55ac2a), 1.0.0.4 (f4d82f4) and 1.0.0.5 (7777dcd); 1.1.0.6 (ef60785) and 1.1.0.7 (1c4fb04) are the S3 biometric tests; 1.1.0.8 is the 1.2.0 RC1 test (4ca1fd7 + this bump).
+// 1.0.0.3 (c55ac2a), 1.0.0.4 (f4d82f4) and 1.0.0.5 (7777dcd); 1.1.0.6 (ef60785) and 1.1.0.7 (1c4fb04) are the S3 biometric tests; 1.1.0.8 is the 1.2.0 RC1 test (4ca1fd7 + c200909); 1.2.0.9 is the #152 Show/Hide device test (PR #153).
 // Each signed device-test build raises this fourth part; the production version (src/) is untouched.
-export const ANDROID_TEST_BUILD = 8;
+export const ANDROID_TEST_BUILD = 9;
 export function androidTestManifest(m) {
   const out = androidManifest(m);
   if (!/^\d+(\.\d+){0,2}$/.test(m.version)) throw new Error(`android-test: source version ${m.version} has no room for the test build number`);

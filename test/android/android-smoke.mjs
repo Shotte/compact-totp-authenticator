@@ -12,7 +12,7 @@ import { totp } from "../../src/lib/totp.js";
 import { decodeBase32 } from "../../src/lib/base32.js";
 import { syntheticSecret } from "../helpers/fixtures.mjs";
 import { rdpConnect } from "./rdp.mjs";
-import { mobileQrChecks, scaleChecks, noSecretsIn, LONG_NAME } from "./mobile-qr.mjs";
+import { mobileQrChecks, scaleChecks, revealChecks, noSecretsIn, LONG_NAME } from "./mobile-qr.mjs";
 import { kdfProbe } from "./kdf-probe.mjs";
 import { liveCameraProbe } from "./live-camera-probe.mjs";
 import { startScanPage, screenScanCheck, SCAN_PAGE_URL } from "./screen-scan.mjs";
@@ -488,6 +488,8 @@ try {
   adb("shell", "pm", "grant", PKG, "android.permission.CAMERA");
   // The same routes with the Android camera permission granted to Firefox (as on most phones),
   // before probe B (run 46655985371: BiDi stopped answering after probe B).
+  await ensureForeground("before M-reveal");
+  await revealChecks({ call, evalIn, record, notTested, sleep, OUT, BASE, ctx, uiNodes, tapNode });
   await ensureForeground("before R-cam");
   try { await scanRoutes({ ...routeHelpers, label: "cam" }); }
   catch (e) { results.checks.push({ id: "R-cam", name: "scan routes", verdict: "ERROR", details: { message: e.message } }); console.log("ERROR R-cam", e.message); }
@@ -495,7 +497,7 @@ try {
   try { await liveCameraProbe({ call, evalIn, info, adb, sleep, uiNodes, tapNode, shot, ensureForeground, PKG, BASE, label: "B" }); }
   catch (e) { info("L-gum-B", "live camera probe B", { error: e.message }); }
   await ensureForeground("before M-scale");
-  try { await scaleChecks({ call, evalIn, record, notTested, adb, sleep, OUT, BASE, ctx, results }); }
+  try { await scaleChecks({ call, evalIn, record, notTested, adb, sleep, OUT, BASE, ctx, results, uiNodes, tapNode }); }
   catch (e) { results.checks.push({ id: "M-scale", name: "settings page at the largest Android font and display size", verdict: "ERROR", details: { message: e.message } }); console.log("ERROR M-scale", e.message); }
   notTested("A-clipboard", "click-to-copy into the Android clipboard", "reading the Android clipboard needs adb/service access (phase 2)");
 } catch (e) {

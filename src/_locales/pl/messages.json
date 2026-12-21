@@ -452,6 +452,12 @@
   "confirmPassword": {
     "message": "Powtórz nowe hasło główne"
   },
+  "showPassword": {
+    "message": "Pokaż hasło"
+  },
+  "hidePassword": {
+    "message": "Ukryj hasło"
+  },
   "passwordRules": {
     "message": "Co najmniej 12 znaków. Długie frazy hasłowe są mile widziane; brak wymagań co do znaków specjalnych."
   },

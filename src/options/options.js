@@ -49,7 +49,7 @@ function selectTab(name, { focus = false } = {}) {
     const on = t === name, tab = $(`tab-${t}`), panel = $(`panel-${t}`);
     tab.setAttribute("aria-selected", String(on));
     tab.tabIndex = on ? 0 : -1;
-    if (!on && !panel.hidden) for (const p of panel.querySelectorAll('input[type="password"]')) p.value = "";
+    if (!on && !panel.hidden) { hidePasswords(panel); for (const p of panel.querySelectorAll('input[type="password"]')) p.value = ""; }
     panel.hidden = !on;
   }
   if (focus) $(`tab-${name}`).focus();
@@ -98,6 +98,7 @@ async function showLocked(mode) {
   $("lockedView").hidden = false;
   showVault(false);
   $("lockBtn").hidden = true;
+  hidePasswords(document);
   for (const [id, m] of [["setupForm", "setup"], ["unlockForm", "unlock"], ["recoveryForm", "recover"]]) {
     $(id).hidden = m !== mode;
     $(id).reset();
@@ -134,6 +135,16 @@ async function showBiometric() {
 // `errors` maps a service reason to a complete, form-specific sentence (feedback 02). A
 // session that expired or was locked meanwhile switches to the locked view and says that
 // the action was not carried out.
+// #152: icon-only Show/Hide toggle at the right edge of a new master password. Masked by default and after every submit,
+// tab switch or lock; switching keeps the text and the caret, and never submits the form.
+function setReveal(button, on) {
+  const input = button.previousElementSibling, { selectionStart: a, selectionEnd: b } = input;
+  input.type = on ? "text" : "password";
+  if (a !== null) input.setSelectionRange(a, b);
+  button.setAttribute("aria-label", t(on ? "hidePassword" : "showPassword")); // the icon follows the input type (CSS)
+}
+function hidePasswords(root) { for (const b of root.querySelectorAll("button.reveal")) setReveal(b, false); }
+
 function passwordForm(id, handler, { progress = "unlocking", after, errors = {} } = {}) {
   $(id).addEventListener("submit", async (ev) => {
     ev.preventDefault();
@@ -141,6 +152,7 @@ function passwordForm(id, handler, { progress = "unlocking", after, errors = {} 
     const value = (f) => (f.type === "checkbox" ? f.checked : f.type === "file" ? f.files[0] : f.value);
     const values = Object.fromEntries(fields.filter((f) => f.name && f.type !== "submit" && (f.type !== "radio" || f.checked)).map((f) => [f.name, value(f)]));
     values.action = ev.submitter?.value; // forms with more than one action (#25)
+    hidePasswords(form); // masked at once, not only after the background answers (#152)
     fields.forEach((f) => { f.disabled = true; });
     say(t(progress), "progress", where);
     try { await handler(values, where); }
@@ -157,6 +169,7 @@ function passwordForm(id, handler, { progress = "unlocking", after, errors = {} 
       if (e.code === "unknown") await refresh(false).catch(() => {}); // show what storage holds
     }
     finally {
+      hidePasswords(form);
       fields.forEach((f) => { f.disabled = false; if (f.type === "password") f.value = ""; });
       after?.();
     }
@@ -1025,6 +1038,7 @@ async function init() {
       say(t("bioDisabledDone"), "ok", where);
     }
   }, { progress: "bioWorking", errors: { "current-password": "bioWrongPassword" } });
+  for (const b of document.querySelectorAll("button.reveal")) b.addEventListener("click", () => setReveal(b, b.previousElementSibling.type === "password"));
   passwordForm("setupForm", async ({ password, confirm }) => {
     await call("setup", { password, confirm });
     await refresh(false);
