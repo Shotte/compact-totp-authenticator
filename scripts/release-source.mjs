@@ -57,7 +57,7 @@ const run = (cmd, args) => spawnSync(cmd, args, { cwd: root, encoding: "utf8" })
 const lint = run(process.execPath, [join(root, "scripts/lint.mjs"), out, "--self-hosted"]);
 process.stdout.write(lint.stdout);
 if (lint.status !== 0) fail(`web-ext lint --self-hosted failed:\n${lint.stdout}${lint.stderr}`);
-const audit = run(process.execPath, [join(root, "scripts/check-release.mjs"), out]);
+const audit = run(process.execPath, [join(root, "scripts/check-release.mjs"), out, ...(isCandidateVersion(version) ? ["--unlisted-candidate"] : [])]);
 process.stdout.write(audit.stdout.split("\n").filter((l) => /FAIL|checks OK/.test(l)).join("\n") + "\n");
 if (audit.status !== 0) fail(`scripts/check-release.mjs failed:\n${audit.stdout}`);
 

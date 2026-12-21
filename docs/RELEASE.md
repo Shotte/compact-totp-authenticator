@@ -18,6 +18,13 @@ exists. Nothing is signed or submitted without explicit operator approval.
 - Version strings: numeric `major.minor.patch`. Unlisted release candidates may add a fourth
   component (`1.2.0.90`, ordered `1.2.0 < 1.2.0.90 < 1.2.1`) so the next patch version stays free
   for the listed submission; `release:source` refuses it for `--channel listed` and test-update builds.
+  `check-release` stays strict by default and accepts the fourth component only with
+  `--unlisted-candidate` (Firefox only), which `release:source` passes for such a version:
+
+  ```powershell
+  npm run release:source -- --version 1.2.0.90 --no-update-url --channel unlisted
+  node scripts/check-release.mjs dist/signing/1.2.0.90/source --unlisted-candidate
+  ```
 
 ## 2. Extension ID
 

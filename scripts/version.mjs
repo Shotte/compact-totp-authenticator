@@ -1,4 +1,4 @@
-// Numeric extension versions: major.minor.patch, plus an optional fourth component that only
+// Numeric extension versions (release:source): major.minor.patch, plus an optional fourth component that only
 // unlisted release candidates use (1.2.0 < 1.2.0.90 < 1.2.1). Missing components count as 0.
 export const VERSION_RE = /^\d+\.\d+\.\d+(\.\d+)?$/;
 export const isCandidateVersion = (v) => v.split(".").length === 4;

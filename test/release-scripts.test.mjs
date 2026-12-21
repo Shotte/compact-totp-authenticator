@@ -130,8 +130,20 @@ test("versions: an unlisted candidate orders between the release and the next pa
   assert.ok(compareVersions("1.2.0.90", "1.2.0.9") > 0); // numeric, not lexical
   for (const v of ["1.2.0", "1.2.0.90"]) assert.match(v, VERSION_RE);
   for (const v of ["1.2", "1.2.0.90.1", "1.2.0-rc1"]) assert.doesNotMatch(v, VERSION_RE);
+  // The same candidate package fails the default audit and passes only in candidate mode.
   const dir = copy((d) => manifest(d, (m) => { m.version = "1.2.0.90"; }));
-  try { assert.equal(audit(dir).status, 0); } finally { rmSync(dir, { recursive: true, force: true }); }
+  try {
+    const strict = audit(dir);
+    assert.equal(strict.status, 1, strict.stdout);
+    assert.match(strict.stdout, /FAIL\s+version is numeric major\.minor\.patch/);
+    const cand = spawnSync(process.execPath, [join(root, "scripts/check-release.mjs"), dir, "--unlisted-candidate"], { encoding: "utf8" });
+    assert.equal(cand.status, 0, cand.stdout);
+    // Candidate mode does not accept a three-part version, and is Firefox-only.
+    const three = spawnSync(process.execPath, [join(root, "scripts/check-release.mjs"), join(root, "src"), "--unlisted-candidate"], { encoding: "utf8" });
+    assert.equal(three.status, 1, three.stdout);
+    const chromium = spawnSync(process.execPath, [join(root, "scripts/check-release.mjs"), dir, "--target", "chromium", "--unlisted-candidate"], { encoding: "utf8" });
+    assert.equal(chromium.status, 1);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
 test("release:source refuses unsafe parameters and never signs", () => {
