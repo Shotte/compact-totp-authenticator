@@ -1,0 +1,84 @@
+# Artifact verification plan 1.2.1
+
+Status: **plan; nothing submitted.** Each step that signs, tags, publishes or submits needs its
+own explicit owner approval (AGENTS.md, SIGNING.md). AMO credentials stay in the owner's own
+terminal: they never appear in chat, logs or commands written by an agent.
+
+## Accepted candidate
+
+| Artifact | Identity |
+|---|---|
+| Candidate source | `main` merge commit `da14bd2d66130bed619a3d31d1621a9ff86a77f5` (#153), `src/` tree `a5679d44…` |
+| Candidate Firefox, signed unlisted | `C:\Workspace\_cta-121-rc-a\dist\signing\1.2.0.90\signed\compact_totp_authenticator-1.2.0.90.xpi`, 348,588 bytes, SHA-256 `9838bdbc6037767c0c12e73e6defedb669f49c6726852f7a32143b118cdd3341`; `verify-signed` 6/6 |
+| Candidate Firefox source | `C:\Workspace\_cta-121-rc-a\dist\signing\1.2.0.90\source` (`SHA256SUMS` SHA-256 `ba8fe20b…718c`) |
+| Candidate Chromium package | `C:\Workspace\_cta-121-rc-a\dist\targets\chromium` (`node scripts/build-targets.mjs chromium --zip` from `da14bd2`; `chromium.zip` SHA-256 `4ee1b5580f389b54c5cd0acee181b10d904b877a9a35cf897fafaa634b7e8f10`) |
+| Verification | [evidence/1.2.1-rc/CANDIDATE.md](evidence/1.2.1-rc/CANDIDATE.md) |
+
+## Dry run on the release branch (2026-12-21, before merge)
+
+On `release/1.2.1` (`main` `da14bd2` plus the version change, uncommitted at the time of the run):
+- `release:source --version 1.2.1 --no-update-url --channel listed`: 56 files, lint 0/0/0, `check-release` 30/30.
+- `compare-release` against the candidate Firefox source: **EQUIVALENT**, 56 files identical except the manifest version (1.2.0.90 → 1.2.1).
+- `node scripts/build-targets.mjs chromium --zip`, then `compare-release` against the candidate Chromium package: **EQUIVALENT**, 60 files identical except the manifest version (1.2.0 → 1.2.1); `check-release --target chromium` 33/33. `dist\targets\chromium.zip` SHA-256 `d25553fff32326ab16bab0e903496f5ef3e6a5e4eba8370b373dcc85a3e3dfd3` (same hash on a second build). Step A3 must reproduce it from merged `main`.
+
+The dry run is repeated from merged `main` (steps A1–A3). Only that run counts.
+
+## Release authorization point
+
+**The listed AMO submission of 1.2.1 is the public release.** `1.2.1` is reserved for that
+submission: never signed unlisted, never used for a test build, never submitted twice. A problem
+before the submission becomes a new candidate (`1.2.0.91`); after it, the next version is `1.2.2`.
+
+## Steps
+
+### A. Pre-submission checks (after the version PR is merged; no credentials, nothing sent)
+
+1. **Clean checkout** of `main` at the merge commit (`git status` clean): `npm ci --ignore-scripts`, `npm test`, `npm run check:release`; main CI green for the merge commit.
+2. **Firefox source:** `npm run release:source -- --version 1.2.1 --no-update-url --channel listed`. It must report no uncommitted `src/` changes. Record `SHA256SUMS` and its SHA-256.
+3. **Equivalence:**
+   - `node scripts/compare-release.mjs C:\Workspace\_cta-121-rc-a\dist\signing\1.2.0.90\source dist\signing\1.2.1\source --version 1.2.1` gives EQUIVALENT.
+   - `node scripts/build-targets.mjs chromium --zip`, then `node scripts/compare-release.mjs C:\Workspace\_cta-121-rc-a\dist\targets\chromium dist\targets\chromium --version 1.2.1` gives EQUIVALENT.
+   - Record the ZIP for step E: path `C:\Workspace\_cta-release-1.2.1\dist\targets\chromium.zip` and its SHA-256 (the script prints it; expected `d25553ff…dfd3` from the dry run).
+   - `node scripts/check-release.mjs dist\signing\1.2.1\source` and `--target chromium` on `dist\targets\chromium` both OK.
+4. **Texts ready:** [RELEASE-NOTES-1.2.1.md](RELEASE-NOTES-1.2.1.md) and [AMO-LISTING-1.2.1.md](AMO-LISTING-1.2.1.md) approved by the owner; `test/amo-metadata.test.mjs` keeps [amo-metadata-1.2.1.json](amo-metadata-1.2.1.json) equal to the approved text. [PRIVACY.md](PRIVACY.md) is unchanged (no permission, data or network change).
+5. **Gate:** no stop condition is open.
+
+### B. Listed submission = public release (owner, own terminal, separate approval)
+
+Privacy policy and listing stay as for 1.2.0 (check them in the Developer Hub before submitting). Platforms, release notes and reviewer notes go with the submission through `--amo-metadata`.
+
+```powershell
+cd C:\Workspace\_cta-release-1.2.1   # clean checkout of the merge commit, after steps A1-A5
+try {
+  $env:WEB_EXT_API_KEY = Read-Host "AMO JWT issuer"
+  $s = Read-Host "AMO JWT secret" -AsSecureString
+  $env:WEB_EXT_API_SECRET = [Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR($s))
+  npx web-ext sign --channel listed --amo-metadata docs/amo-metadata-1.2.1.json --source-dir dist/signing/1.2.1/source --artifacts-dir dist/signing/1.2.1/signed
+} finally { Remove-Item Env:WEB_EXT_API_KEY, Env:WEB_EXT_API_SECRET -ErrorAction SilentlyContinue }
+```
+- If AMO refuses the request, no version is created. Fix the cause and run the command again.
+- `web-ext` may stop waiting before Mozilla's review is done. That is not a failure.
+- **Right after the submission,** on the version's Developer Hub page: both platforms, release notes in de and en-US, reviewer notes, privacy policy. Record any deviation.
+
+### C. After AMO approval
+
+6. Download the AMO-signed 1.2.1 XPI into `dist\signing\1.2.1\signed\`.
+7. `node scripts/verify-signed.mjs dist\signing\1.2.1\signed\<file>.xpi dist\signing\1.2.1` must PASS; record the SHA-256.
+8. Install it in a throwaway Firefox profile: `signedState >= 2`; a synthetic vault unlocks and codes equal RFC 6238.
+
+### D. After publication
+
+9. **Listed update test** from the listed 1.2.0 (throwaway profile, synthetic vault, 3 accounts, idle lock on): "Check for updates" in `about:addons` must update to 1.2.1 with accounts, order, lock settings and the extension ID kept. The candidate's file-based update test (U-1…U-9, U-signed) stays the pre-submission evidence.
+10. **Listing** shows 1.2.1 for desktop and Android; record the AMO version ID.
+
+### E. Separate approvals after publication
+
+11. Tag `v1.2.1` on the merge commit and a GitHub release with the verified AMO-signed XPI, the Chromium ZIP recorded in step A3 (labelled as an unpacked installation package) and `SHA256SUMS`.
+12. Chrome Web Store and Edge Add-ons updates: one submission each, with its own approval; the ZIP recorded in step A3 (`C:\Workspace\_cta-release-1.2.1\dist\targets\chromium.zip`), its SHA-256 checked again before upload. The Chrome 1.2.0 update (#148) was still in review on 2026-12-21.
+
+## Stop conditions
+
+- `compare-release` is not EQUIVALENT.
+- `verify-signed` fails, or the installed `signedState` is below 2.
+- The update test loses data or settings.
+- A new release-blocking finding comes up.

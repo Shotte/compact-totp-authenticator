@@ -4,6 +4,21 @@ Version numbers: numeric `major.minor.patch`. Each version can be signed by AMO 
 0.9.x is reserved for the signed update test builds (docs/SIGNING.md); 1.0.0 is the first
 distribution release.
 
+## 1.2.1 – unreleased
+
+Small update to 1.2.0. Candidate `1.2.0.90` (`da14bd2`), verification in
+[docs/evidence/1.2.1-rc/CANDIDATE.md](docs/evidence/1.2.1-rc/CANDIDATE.md). Release notes:
+[docs/RELEASE-NOTES-1.2.1.md](docs/RELEASE-NOTES-1.2.1.md).
+
+- **Master password show/hide:** an eye button on the new-password fields at setup and password
+  change; fields are masked again on submit, tab change and lock (#152).
+- **Settings page start:** bounded retries, then a load error with a manual retry instead of an
+  empty page when the background does not answer (#86).
+- **Language change** during an open replace preview says that the check was discarded (#93).
+- **Wording:** `changePreviousText` and `vaultDamaged` name the real controls in all 8 locales;
+  pt-BR `autoLock` (#94).
+- **Release tooling:** four-part versions only for unlisted candidates (`--unlisted-candidate`) (#157).
+
 ## 1.2.0 – 2026-12-20
 
 Usability, biometric unlocking on Android, and local import, backup and export. Content of
