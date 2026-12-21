@@ -1,12 +1,13 @@
 # Chrome Web Store and Edge Add-ons listing for 1.1 (readiness, updated 2026-12-09)
 
-**Published (checked 2026-12-20):**
+**Published:**
 - **Chrome Web Store:** item ID `nlhedlfeagijdbndopfnpgpggeogpoko`,
-  <https://chromewebstore.google.com/detail/nlhedlfeagijdbndopfnpgpggeogpoko>, public, version 1.1.0
-  (issue #97). The 1.2.0 update is tracked separately.
+  <https://chromewebstore.google.com/detail/nlhedlfeagijdbndopfnpgpggeogpoko>, public, **version 1.2.0**
+  (store page "Updated: December 20, 2026"; checked 2026-12-21; owner's dashboard shows it published
+  and public). History: 1.1.0 (#97), 1.2.0 (#148). The 1.2.1 update is tracked in #162.
 - **Edge Add-ons:** CRX ID `ccpfliopooccdcimghfdpldnnlkibnbj` (Partner Center Store ID `0RDC9CDXL95`),
   <https://microsoftedge.microsoft.com/addons/detail/ccpfliopooccdcimghfdpldnnlkibnbj>, public, version 1.2.0
-  (issue #98).
+  (checked 2026-12-20; issue #98). The 1.2.1 update was submitted on 2026-12-21 and is in review (#161).
 
 The readiness notes below are the 2026-12-09 state before submission.
 
