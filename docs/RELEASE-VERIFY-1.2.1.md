@@ -1,6 +1,7 @@
 # Artifact verification plan 1.2.1
 
-Status: **plan; nothing submitted.** Each step that signs, tags, publishes or submits needs its
+Status: **executed on 2026-12-21; results in [evidence/1.2.1/RELEASE-1.2.1.md](evidence/1.2.1/RELEASE-1.2.1.md).**
+Step 12 (Chrome and Edge store updates) is still open. Each step that signs, tags, publishes or submits needs its
 own explicit owner approval (AGENTS.md, SIGNING.md). AMO credentials stay in the owner's own
 terminal: they never appear in chat, logs or commands written by an agent.
 
