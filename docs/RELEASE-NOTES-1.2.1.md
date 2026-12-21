@@ -1,8 +1,8 @@
 # Release notes 1.2.1
 
-Status: **draft for the owner's release decision.** Published only with the listed AMO
-submission of 1.2.1 ([RELEASE-VERIFY-1.2.1.md](RELEASE-VERIFY-1.2.1.md)). The short AMO text is
-in [AMO-LISTING-1.2.1.md](AMO-LISTING-1.2.1.md).
+Status: **published with 1.2.1 on 2026-12-21** (AMO release notes de and en-US, GitHub release
+v1.2.1; record in [evidence/1.2.1/RELEASE-1.2.1.md](evidence/1.2.1/RELEASE-1.2.1.md)). The notes
+below are unchanged. The short AMO text is in [AMO-LISTING-1.2.1.md](AMO-LISTING-1.2.1.md).
 
 A small update: a show/hide button for the master password, three fixes and clearer wording.
 Vault, encryption, extension ID and permissions are unchanged; your data is kept on update.

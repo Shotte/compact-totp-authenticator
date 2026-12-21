@@ -1,6 +1,6 @@
 # 1.2.1 candidate verification (`1.2.0.90`)
 
-Status: **candidate verified on 2026-12-21.** Firefox 162.0.1 on Windows, throwaway profiles,
+Status: **candidate verified on 2026-12-21; released as 1.2.1 ([../1.2.1/RELEASE-1.2.1.md](../1.2.1/RELEASE-1.2.1.md)).** Firefox 162.0.1 on Windows, throwaway profiles,
 synthetic data only.
 
 ## Candidate
