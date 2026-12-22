@@ -1,7 +1,7 @@
 # Artifact verification plan 1.2.1
 
 Status: **executed on 2026-12-21; results in [evidence/1.2.1/RELEASE-1.2.1.md](evidence/1.2.1/RELEASE-1.2.1.md).**
-Step 12 (Chrome and Edge store updates) is still open. Each step that signs, tags, publishes or submits needs its
+Step 12 done: Chrome and Edge public with 1.2.1 (2026-12-22). Each step that signs, tags, publishes or submits needs its
 own explicit owner approval (AGENTS.md, SIGNING.md). AMO credentials stay in the owner's own
 terminal: they never appear in chat, logs or commands written by an agent.
 
