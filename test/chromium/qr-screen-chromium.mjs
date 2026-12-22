@@ -60,6 +60,10 @@ try {
   const { targetId: pageId } = await br.cdp("Target.createTarget", { url: PAGE });
   await sleep(800);
   const accounts = async () => (await msg("listAccounts")).result.accounts;
+  // #84: typed text in the user's own options tab keeps it out of reuse, so every capture here opens its own tab.
+  const TYPED = "typed, not saved";
+  await waitFor(opt, `document.body.dataset.state === "unlocked" || document.body.dataset.locked`);
+  await opt.ev(`document.getElementById("accountForm").elements.name.value = ${JSON.stringify(TYPED)}, true`);
 
   async function captureRun() {
     await br.cdp("Target.activateTarget", { targetId: pageId });
@@ -169,6 +173,23 @@ try {
   for (const type of ["keyDown", "keyUp"]) await br.cdp("Input.dispatchKeyEvent", { type, key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 }, opt.sessionId);
   await sleep(500);
   record("SC-3b", "Escape in a regular options tab keeps the tab open and stores nothing", (await ids()).includes(opt.targetId) && (await accounts()).length === n0 + 3, {});
+
+  record("SC-5", "#84: the user's own options tab kept its typed text through all captures",
+    await opt.ev(`document.getElementById("accountForm").elements.name.value`) === TYPED, {});
+
+  // SC-6: without the typed text the same tab takes the capture (#84); Escape ends it and keeps the tab.
+  await opt.ev(`document.getElementById("cancelEdit").click(), true`);
+  await br.cdp("Target.activateTarget", { targetId: pageId });
+  await sleep(500);
+  const optionTabs = async () => (await br.targets()).filter((t) => t.type === "page" && t.url.includes("/options/options.html")).length;
+  const tabs6 = await optionTabs(), r6 = await msg("scanCapture");
+  const inOpt = await waitFor(opt, `!document.getElementById("captureOverlay").hidden && document.getElementById("captureImage").naturalWidth > 0`);
+  const during = await optionTabs();
+  for (const type of ["keyDown", "keyUp"]) await br.cdp("Input.dispatchKeyEvent", { type, key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 }, opt.sessionId);
+  const ended = await waitFor(opt, `document.getElementById("captureOverlay").hidden`);
+  await sleep(1000);
+  const c6 = { ok: r6.ok, inOpt, opened: during - tabs6, ended, kept: (await ids()).includes(opt.targetId) };
+  record("SC-6", "#84: a screen capture uses the open options tab without unsaved input; Escape ends the selection and keeps that tab", c6.ok && inOpt && !c6.opened && ended && c6.kept, c6);
 
   const dump = await opt.ev(`Promise.all([browser.storage.local.get(null), browser.storage.session.get(null)]).then(([l, s]) => JSON.stringify([l, Object.keys(s)]))`);
   record("SC-4", "no secret, otpauth link or capture image in extension storage", SECRETS.every((x) => !dump.includes(x)) && !dump.includes("otpauth") && !dump.includes("data:image"), { size: dump.length });

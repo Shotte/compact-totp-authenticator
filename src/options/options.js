@@ -7,7 +7,8 @@ import { decodeMigrationUri } from "../lib/import-formats.js";
 import { legacyCompatibility, secretWarnings } from "../lib/accounts.js";
 import { backupReminderDue, validBackupInfo, recordBackup } from "../lib/backup-reminder.js";
 import { biometricSupported, createPasskey, enrolBiometric, RP_ORIGINS } from "../lib/biometric.js";
-import { setupQrImport, clearQr, scanFromHash, resumeScan, showCapabilities } from "./qr-import.js";
+import { setupQrImport, clearQr, scanFromHash, resumeScan, scanBusy, showCapabilities } from "./qr-import.js";
+import { answerScans } from "../lib/scan-tab.js";
 
 const $ = (id) => document.getElementById(id);
 let state = { revision: 0, accounts: [] };
@@ -354,7 +355,12 @@ async function previewScanned(text) {
 }
 
 // Returns true when a preview is shown.
+let importReading = 0; // files being read and checked: no preview yet, but an import in progress (#84)
 async function previewImport(file) {
+  importReading++;
+  try { return await readImport(file); } finally { importReading--; }
+}
+async function readImport(file) {
   clearImport();
   if (!file) return false;
   if (file.size > MAX_IMPORT_BYTES) { say(t("errMalformed"), "error", "importStatus"); return false; }
@@ -980,6 +986,23 @@ async function runPrevious(action) {
   }
 }
 
+// #84: true while the page holds anything a new scan could discard or disturb: typed or chosen input
+// outside the saved settings, an account being edited, an import or replacement preview, an open
+// dialog, a QR scan, a running operation. When in doubt the scan opens a new tab.
+function holdsUserState() {
+  if (editingId || importPlan || replacePlan || previousAction || importReading || scanBusy()) return true;
+  if (document.querySelector('dialog[open], .status[data-kind="progress"]:not(#message):not(#qrStatus)')) return true;
+  if (document.activeElement?.matches('#settingsForm input[type="number"], input[form="settingsForm"][type="number"]')) return true; // maybe not saved yet
+  const settingsForm = $("settingsForm");
+  return [...document.querySelectorAll("input, textarea, select")].some((el) => {
+    if (el.form === settingsForm || el.id === "bioEnabled" || el.id === "importSelectAll") return false; // saved settings; set by the page
+    if (el.type === "file") return el.files.length > 0;
+    if (el.type === "checkbox" || el.type === "radio") return el.checked !== el.defaultChecked;
+    if (el.localName === "select") return el.selectedIndex !== Math.max(0, [...el.options].findIndex((o) => o.defaultSelected));
+    return el.value !== el.defaultValue;
+  });
+}
+
 async function init() {
   const scanRequest = location.hash; // read before initTabs() normalizes the hash to a tab name
   await loadLanguage();
@@ -1134,6 +1157,16 @@ async function init() {
     else refresh(false).catch(() => {});
   });
   $("loadRetry").addEventListener("click", load);
+  // #84: a scan from the popup may use this tab instead of opening another one.
+  const tab = await browser.tabs.getCurrent().catch(() => null);
+  let starting = false;
+  if (tab) answerScans({ tabId: tab.id, isFree: () => loaded && !loading && !starting && !holdsUserState(), start: async (method) => {
+    starting = true;
+    selectTab("entries");
+    say("");
+    await run(async () => { await refresh(false); await scanFromHash(`#scan=${method}`, { reused: true }); });
+    starting = false;
+  } });
   await load();
 }
 

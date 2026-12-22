@@ -4,6 +4,7 @@ import { createService } from "./lib/service.js";
 import { session } from "./platform/index.js";
 import { MAX_URI_LENGTH, MAX_MIGRATION_URI_LENGTH, isMigrationUri } from "./lib/otpauth.js";
 import { createScanSources } from "./lib/scan-source.js";
+import { createScanTabs, SCAN_METHODS } from "./lib/scan-tab.js";
 import { RP_ID } from "./lib/codeview.js";
 
 const service = createService({
@@ -70,14 +71,29 @@ async function scanCapture() {
   dropCapture();
   pendingCapture = dataUrl;
   captureTimer = setTimeout(dropCapture, CAPTURE_TTL_MS);
-  const page = await browser.tabs.create({ url: browser.runtime.getURL("options/options.html#scan=screen"), index: tab.index + 1, windowId: tab.windowId });
-  await rememberSource(page, tab);
+  await openScan("screen", tab, true);
   return { ok: true, result: { opened: true } };
 }
 // Android (device test 1.0.0.4): another screen region from the options page, only of the web page
 // the options page was opened from while it still shows the same address (lib/scan-source.js).
 const sources = createScanSources({ tabs: browser.tabs, store: browser.storage.session });
 const rememberSource = (page, tab) => sources.remember(page, tab);
+// #84: the scan goes to an open settings tab without unsaved state, else to a new one.
+const scanTabs = createScanTabs({ tabs: browser.tabs, windows: browser.windows, pages: async () => (browser.runtime.getContexts
+  ? (await browser.runtime.getContexts({ contextTypes: ["TAB"] })).length
+  : browser.extension.getViews({ type: "tab" }).length) });
+async function openScan(method, tab, remember = false) {
+  if (await scanTabs.reuse(method, tab, (page) => (remember ? rememberSource(page, tab) : undefined))) return;
+  const page = await browser.tabs.create({ url: browser.runtime.getURL(`options/options.html#scan=${method}`), ...(tab ? { index: tab.index + 1, windowId: tab.windowId } : {}) });
+  if (remember) await rememberSource(page, tab);
+}
+// Scans without a capture (camera, image, link, choice): the popup only names the method.
+async function scanOpen(method) {
+  if (!SCAN_METHODS.includes(method) || method === "screen" || method === "held") return { ok: false, error: "invalid" };
+  const [tab] = await browser.tabs.query({ active: true, lastFocusedWindow: true });
+  await openScan(method, tab);
+  return { ok: true, result: { opened: true } };
+}
 // Android: the popup picked and decoded an image itself (the overlay keeps the file, device test
 // 2026-12-01) and hands over only the otpauth (or otpauth-migration) link, under the same one-time 60 s rule; the options
 // page shows the masked preview and the explicit confirmation. Validated again there.
@@ -87,8 +103,7 @@ async function scanHold(text) {
   dropCapture();
   pendingCapture = { text };
   captureTimer = setTimeout(dropCapture, CAPTURE_TTL_MS);
-  const page = await browser.tabs.create({ url: browser.runtime.getURL("options/options.html#scan=held"), ...(tab ? { index: tab.index + 1, windowId: tab.windowId } : {}) });
-  await rememberSource(page, tab);
+  await openScan("held", tab, true);
   return { ok: true, result: { opened: true } };
 }
 function scanTake(kind) {
@@ -105,6 +120,7 @@ browser.runtime.onMessage.addListener((msg, sender) => {
   if (msg?.cmd === "scanCapture") return scanCapture();
   if (msg?.cmd === "scanTake") return Promise.resolve(scanTake(msg.kind));
   if (msg?.cmd === "scanHold") return scanHold(msg.text);
+  if (msg?.cmd === "scanOpen") return scanOpen(msg.method);
   if (msg?.cmd === "scanRecapture") return sender.tab?.id ? sources.recapture(sender.tab.id) : Promise.resolve({ ok: false, error: "invalid", reason: "screen-no-source" });
   if (msg?.cmd === "scanShowSource") return sender.tab?.id ? sources.show(sender.tab.id) : Promise.resolve({ ok: false, error: "invalid", reason: "screen-no-source" });
   return service.handle(msg);

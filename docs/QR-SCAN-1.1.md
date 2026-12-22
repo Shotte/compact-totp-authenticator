@@ -167,3 +167,22 @@ Details, root causes and evidence: `docs/evidence/1.1-b3/QR-DEVICE-FINDINGS.md`.
 - **Browser-imposed:** Firefox's [Camera, Media] chooser before the camera app (`capture` is
   ignored), the live-camera block for extension pages, and pickers only after a user tap in the
   page that opens them.
+
+## Repeated scans and the settings tab (1.2.2, #84)
+
+A scan started from the popup uses an open CTA settings tab if that tab holds nothing the user could
+lose; otherwise it opens a new tab, as before.
+
+- **The page decides** (`holdsUserState()` in `src/options/options.js`). Not reusable: typed or chosen
+  input outside the saved settings (manual form, QR link, password, export and import fields), an
+  account being edited, an unconfirmed QR preview, an import or replacement preview, an open dialog,
+  a running camera, decode, selection, import or export. When in doubt a new tab opens.
+- **Protocol** (`src/lib/scan-tab.js`): the background asks the open settings pages over a
+  `BroadcastChannel`, activates one free tab and tells it to start; the page checks once more. The
+  messages carry the method and tab ids only. The capture keeps its rules: 60 s, handed out once
+  through `scanTake`, never stored.
+- **A reused tab stays open** after the scan or Escape, whatever `scanCloseCapture` says: it was not
+  opened only for the scan (#85). It may be in another window, which then comes to the front. Tabs
+  are never shared between private and normal windows.
+- **Tests:** `test/scan-tab.test.mjs`; SR-1 to SR-6 in the Firefox and Chromium suites
+  (`test/helpers/scan-reuse-checks.mjs`). Firefox for Android uses the same code; not tested on a device.

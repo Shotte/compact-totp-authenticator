@@ -379,8 +379,8 @@ async function runScan(method, plan) {
     }
     return;
   }
-  await browser.tabs.create({ url: browser.runtime.getURL(`options/options.html#scan=${method}`) });
-  window.close();
+  try { await call("scanOpen", { method }); window.close(); } // an open settings tab without unsaved input, or a new one (#84)
+  catch (e) { showChooser(plan, errorText(e)); }
 }
 async function startScan() {
   if (android()) { scanPlan = { skipped: [] }; showChooser(scanPlan); return; }

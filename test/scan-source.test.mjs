@@ -89,3 +89,12 @@ test("recapture: only the tab id and an address fingerprint are stored, never th
   assert.equal((await b.sources.show(OPTIONS)).ok, true);
   assert.deepEqual([b.active, b.log.captures], [SOURCE, []]);
 });
+
+test("a reused settings tab (#84) forgets its earlier source when the new one has no address or is the tab itself", async () => {
+  for (const next of [{ id: SOURCE }, { id: OPTIONS, url: "moz-extension://x/options/options.html" }]) {
+    const b = fakeBrowser();
+    await b.sources.remember({ id: OPTIONS }, b.map.get(SOURCE));
+    await b.sources.remember({ id: OPTIONS }, next);
+    assert.equal((await b.sources.recapture(OPTIONS)).reason, "screen-no-source");
+  }
+});

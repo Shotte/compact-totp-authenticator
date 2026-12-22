@@ -14,6 +14,7 @@ const $ = (id) => document.getElementById(id);
 let pending = null, shown = false, deps = null, live = null, queued = null, decoding = null;
 // #85: this desktop tab was opened only for a screen-region selection (#scan=screen).
 let scanOnlyTab = false;
+let selecting = false; // the screen-region selection is open
 // The preview from that first selection: after "Add account" saves exactly this account, the tab
 // closes and the source page is shown, if the user keeps scanCloseCapture on. A later preview in
 // the same tab is another object, so it never closes the tab.
@@ -174,7 +175,10 @@ async function recapture() {
 
 async function screenFromCapture(image) {
   clearQr();
-  const text = await runScreenScan({ image, read: await loadQrReader(), onMiss: () => status("scanNoQrInSelection"), t: deps.t });
+  selecting = true;
+  let text;
+  try { text = await runScreenScan({ image, read: await loadQrReader(), onMiss: () => status("scanNoQrInSelection"), t: deps.t }); }
+  finally { selecting = false; }
   const closeOnCancel = scanOnlyTab;
   scanOnlyTab = false; // only the first selection of a scan-only tab closes it
   if (text === null) {
@@ -261,11 +265,12 @@ function groupManualForm(t) {
 
 // #scan=<method> from the popup. A screen capture or a link the popup decoded (#scan=held,
 // Android) is taken at once (it expires in the background); if the vault is locked, the scan
-// waits for the unlock (resumeScan).
-export async function scanFromHash(hash) {
+// waits for the unlock (resumeScan). reused (#84): the scan came to a tab that was already open, so
+// that tab never counts as opened only for the scan and stays afterwards.
+export async function scanFromHash(hash, { reused = false } = {}) {
   const m = /^#scan=(camera|photo|screen|image|link|ask|held)$/.exec(hash)?.[1];
   if (!m) return;
-  scanOnlyTab = m === "screen" && !deps.android; // Android keeps the tab: it offers another selection
+  scanOnlyTab = m === "screen" && !deps.android && !reused; // Android keeps the tab: it offers another selection
   let taken = {};
   if (m === "screen" || m === "held") {
     try { taken = await deps.call("scanTake", { kind: m }); }
@@ -275,6 +280,9 @@ export async function scanFromHash(hash) {
   if (document.body.dataset.state === "unlocked") await resumeScan();
   else deps.say(deps.t("scanUnlockFirst"), "progress");
 }
+
+// #84: a decoded account, a queued scan, a running camera, decode or selection: not to be replaced.
+export const scanBusy = () => !!(pending || queued || live || decoding || recapturing || selecting);
 
 export async function resumeScan() {
   const q = queued;

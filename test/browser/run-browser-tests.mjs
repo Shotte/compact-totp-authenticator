@@ -14,6 +14,7 @@ import { colorProbe, b7Colors } from "./color-diag.mjs";
 import { startOsInput } from "./os-input.mjs";
 import { readBindings, conflicts, pressNative, LAYOUTS, opensPopupOnly } from "./shortcuts.mjs";
 import { syntheticAccounts, syntheticSecret, exportRoundTripAccounts } from "../helpers/fixtures.mjs";
+import { scanReuseChecks } from "../helpers/scan-reuse-checks.mjs";
 import { parseExport, openExport, sealExport, accountsFromPortable } from "../../src/lib/export.js";
 import { deriveKey, newKdf } from "../../src/lib/kdf.js";
 import { contrast, rowHeightPx, themeTokens } from "../../src/lib/appearance.js";
@@ -2634,8 +2635,18 @@ try {
       record("QS-3", "screen capture without the activeTab grant of a popup gesture: refused with a reason (screen-restricted), nothing to take, no capture tab opened",
         sc.ok === false && sc.reason === "screen-restricted" && take.ok === false && take.reason === "screen-expired" && tabsAfter === tabsBefore,
         { capture: { ok: sc.ok, reason: sc.reason }, take: { ok: take.ok, reason: take.reason }, tabsBefore, tabsAfter });
-      await call("browsingContext.navigate", { context: opt, url: BASE + "options/options.html", wait: "complete" });
-      await waitFor(opt, "document.body.dataset.state === 'unlocked'");
+      // A real reload, so the QS-2 page state is gone (the settings page may already have this address).
+      const fresh = async () => { await call("browsingContext.navigate", { context: opt, url: "about:blank", wait: "complete" });
+        await call("browsingContext.navigate", { context: opt, url: BASE + "options/options.html", wait: "complete" });
+        await waitFor(opt, "document.body.dataset.state === 'unlocked'"); };
+      await fresh();
+      // SR: repeated scans and the open settings tab (#84)
+      await scanReuseChecks({ opt, record, secrets: [901, 902, 903].map(syntheticSecret), b: { ev: evalJson,
+        tabs: async () => (await call("browsingContext.getTree", {})).contexts.filter((c) => c.url.startsWith(BASE + "options/")).map((c) => c.context),
+        close: (c) => call("browsingContext.close", { context: c }) } });
+      await evalJson(opt, `async () => { const { accounts, revision } = (await browser.runtime.sendMessage({ cmd: "listAccounts" })).result;
+        const a = accounts.find((x) => x.name === "Reuse One"); return a ? browser.runtime.sendMessage({ cmd: "deleteAccount", id: a.id, revision }) : null; }`);
+      await fresh();
     }
 
     // T-6 (review): popup sorting lives in General → Behaviour; a change is saved and reported there
