@@ -35,7 +35,7 @@ test("the grip is vertical only and never touches the width", async () => {
 test("desktop list room: 600 px popup minus list padding, footer and grip; Android keeps its caps", async () => {
   const css = await src("src/popup/popup.css");
   assert.equal(POPUP_HEIGHT - 6 - 25 - 10, 559);
-  assert.match(css, /:root:not\(\[data-platform="android"\]\) #list \{ max-height: min\(var\(--list-max, 600px\), 559px\); \}/);
+  assert.match(css, /:root:not\(\[data-platform="android"\]\) #list \{ max-height: min\(var\(--list-max, 600px\), var\(--list-cap, 559px\)\); \}/);
   assert.match(css, /#resizeGrip \{\s*width: 75%; height: 10px;/);
   assert.match(css, /\n#list \{[^}]*max-height: 560px;/);
   assert.match(css, /\n#unlocked\[data-searching\] #list \{ max-height: 530px; \}/);
@@ -47,4 +47,14 @@ test("the grip and its setting are desktop only (hidden on Android, no grip hand
   assert.match(optionsCss, /:root\[data-platform="android"\] #popupSize \{ display: none; \}/);
   assert.match(js, /if \(!android\(\)\) setupResize\(\);/);
   assert.match(html, /<\/footer>\s*<!--[^>]*-->\s*<div id="resizeGrip"/, "grip sits below the footer, apart from its controls");
+});
+
+test("the effective list height follows the popup limit, the browser window and the screen; the preference is kept", async () => {
+  const js = await src("src/popup/popup.js");
+  const cap = js.slice(js.indexOf("async function updateListCap()"), js.indexOf("function setupResize()"));
+  assert.match(cap, /Math\.min\(POPUP_HEIGHT, win\?\.height \?\? POPUP_HEIGHT, room\)/);
+  assert.match(cap, /screen\.availHeight/);
+  assert.doesNotMatch(cap, /storage|listMaxHeight/, "a smaller space never overwrites the saved height");
+  assert.match(js, /setInterval\(updateListCap, 1000\)/);
+  assert.match(js, /\["pointerup", "pointercancel", "lostpointercapture"\]/);
 });

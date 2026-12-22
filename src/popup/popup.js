@@ -347,9 +347,27 @@ async function startScan() {
 
 // #140: desktop height grip (vertical only; the width stays automatic). Live resize while dragging;
 // on release the list height is saved in this profile's storage.local (never synced) as a ceiling.
+// The saved height is a preference: the list gets at most what the popup can show now (its own
+// limit, the height of the browser window it belongs to, the screen space below its top), so
+// footer and grip stay visible and the list scrolls. Recomputed on every opening and while open;
+// when space returns, the saved height applies again.
+let listCap = LIST_HEIGHT.max;
+async function updateListCap() {
+  const win = await browser.windows.getCurrent().catch(() => null);
+  const top = window.mozInnerScreenY ?? window.screenY;
+  const room = (screen.availTop ?? 0) + screen.availHeight - top;
+  const list = $("list");
+  // Footer (24 px + border) and grip (10 px) as laid out; the fallbacks while the list is hidden.
+  const other = parseFloat(getComputedStyle(list).paddingTop) + (document.querySelector("#unlocked > footer").offsetHeight || 25) + ($("resizeGrip").offsetHeight || 10);
+  const cap = Math.max(LIST_HEIGHT.min, Math.floor(Math.min(POPUP_HEIGHT, win?.height ?? POPUP_HEIGHT, room) - other));
+  if (cap !== listCap) { listCap = cap; document.documentElement.style.setProperty("--list-cap", `${cap}px`); }
+}
 function setupResize() {
   const root = document.documentElement.style;
   if (settings.listMaxHeight !== "auto") root.setProperty("--list-max", `${settings.listMaxHeight}px`);
+  updateListCap();
+  window.addEventListener("resize", updateListCap);
+  setInterval(updateListCap, 1000); // browser window or display changes while the popup is open
   const grip = $("resizeGrip");
   let start = null;
   grip.addEventListener("pointerdown", (ev) => {
@@ -357,9 +375,7 @@ function setupResize() {
     ev.preventDefault();
     grip.setPointerCapture(ev.pointerId);
     const list = $("list"), content = list.clientHeight - parseFloat(getComputedStyle(list).paddingTop);
-    // Everything that is not list content (padding, search field, footer, grip) stays visible.
-    const max = Math.min(LIST_HEIGHT.max, POPUP_HEIGHT - (document.body.scrollHeight - content));
-    start = { y: ev.screenY, h: content, max };
+    start = { y: ev.screenY, h: content, max: listCap };
     document.body.dataset.resizing = "";
   });
   grip.addEventListener("pointermove", (ev) => {
@@ -378,8 +394,8 @@ function setupResize() {
     settings = validateSettings({ ...stored, listMaxHeight: last });
     await browser.storage.local.set({ settings });
   };
-  grip.addEventListener("pointerup", end);
-  grip.addEventListener("pointercancel", end);
+  // The popup may end the pointer capture without a pointerup; the height is saved either way.
+  for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) grip.addEventListener(type, end);
 }
 
 async function init() {

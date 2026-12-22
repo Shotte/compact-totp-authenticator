@@ -73,10 +73,10 @@ footer {
 
 /* #140 (desktop only): height grip below the footer, centred, its hit area about 75 % of the width
    and 10 px high, with a small marker. The list may use what the 600 px popup leaves after its
-   padding (6), the footer (25) and the grip (10); a chosen height (--list-max) is a ceiling within
-   that. While dragging, the list takes the full chosen height. Android keeps the rules above. */
-:root:not([data-platform="android"]) #list { max-height: min(var(--list-max, 600px), 559px); }
-:root:not([data-platform="android"]) #unlocked[data-searching] #list { max-height: calc(min(var(--list-max, 600px), 559px) - 30px); }
+   padding (6), the footer (25) and the grip (10), and no more than the browser window or the screen
+   space allow (--list-cap, popup.js); a chosen height (--list-max) is a ceiling within that. While dragging, the list takes the full chosen height. Android keeps the rules above. */
+:root:not([data-platform="android"]) #list { max-height: min(var(--list-max, 600px), var(--list-cap, 559px)); }
+:root:not([data-platform="android"]) #unlocked[data-searching] #list { max-height: calc(min(var(--list-max, 600px), var(--list-cap, 559px)) - 30px); }
 #resizeGrip {
   width: 75%; height: 10px; margin: 0 auto; cursor: ns-resize; touch-action: none;
   background: linear-gradient(var(--muted), var(--muted)) center / 24px 2px no-repeat;
