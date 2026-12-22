@@ -372,9 +372,7 @@ async function fitCodeWindow() {
   if (state !== fittedState) {
     fittedState = state;
     const unlocked = state === "unlocked", list = $("list");
-    // The list fills the window, so its natural height is measured from its rows, not its box.
-    const rowsH = list.lastElementChild ? list.lastElementChild.getBoundingClientRect().bottom - list.getBoundingClientRect().top + list.scrollTop : 0;
-    const natural = frameH() + (unlocked ? $("unlocked").offsetHeight - list.clientHeight + Math.max(rowsH, LIST_MIN_HEIGHT) : $("locked").offsetHeight);
+    const natural = frameH() + (unlocked ? $("unlocked").offsetHeight - list.clientHeight + list.scrollHeight : $("locked").offsetHeight);
     const wanted = unlocked && settings.windowHeight !== "auto" ? settings.windowHeight : Math.min(natural, codeWindowInfo.openerHeight ?? natural);
     update.height = Math.round(Math.max(unlocked ? minWindowHeight() : 0, Math.min(wanted, screenRoom())));
   }
@@ -406,8 +404,8 @@ function setupCodeWindow() {
     settings = validateSettings({ ...stored, windowHeight: last });
     await browser.storage.local.set({ settings });
   };
-  // The window resizes under the pointer; Firefox may then end the capture without a pointerup.
-  for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) grip.addEventListener(type, end);
+  grip.addEventListener("pointerup", end);
+  grip.addEventListener("pointercancel", end);
   // The window stays open: follow the vault state at once (auto-lock, idle lock, lock elsewhere).
   setInterval(async () => {
     const st = await call("status").catch(() => null);
