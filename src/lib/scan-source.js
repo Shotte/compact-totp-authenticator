@@ -23,12 +23,15 @@ export function createScanSources({ tabs, store, settle = () => new Promise((r) 
     return { tab, same: (await addressFingerprint(tab?.url)) === src.address };
   }
   return {
-    // page: the options tab just created; tab: the web page's tab (address visible under the grant).
+    // page: the options tab just created or reused; tab: the web page's tab (address visible under the grant).
     async remember(page, tab) {
+      if (!page?.id) return;
       const address = await addressFingerprint(tab?.url);
-      if (!page?.id || !tab?.id || !address) return; // no address: no recapture, the page explains the way
       const all = await load();
-      all[page.id] = { tabId: tab.id, address };
+      // No address: no recapture, the page explains the way. A reused tab (#84) forgets its earlier source.
+      if (tab?.id && tab.id !== page.id && address) all[page.id] = { tabId: tab.id, address };
+      else if (page.id in all) delete all[page.id];
+      else return;
       await store.set({ scanSources: all });
     },
     async recapture(pageTabId) {

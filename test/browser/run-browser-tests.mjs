@@ -13,7 +13,8 @@ import { clickProbe, clickDiagnostic, isOutOfBounds } from "./click-diag.mjs";
 import { colorProbe, b7Colors } from "./color-diag.mjs";
 import { startOsInput } from "./os-input.mjs";
 import { readBindings, conflicts, pressNative, LAYOUTS, opensPopupOnly } from "./shortcuts.mjs";
-import { syntheticAccounts, syntheticSecret, exportRoundTripAccounts } from "../helpers/fixtures.mjs";
+import { syntheticAccounts, syntheticSecret, exportRoundTripAccounts, SCAN_REUSE_SECRETS } from "../helpers/fixtures.mjs";
+import { scanReuseChecks } from "../helpers/scan-reuse-checks.mjs";
 import { parseExport, openExport, sealExport, accountsFromPortable } from "../../src/lib/export.js";
 import { deriveKey, newKdf } from "../../src/lib/kdf.js";
 import { contrast, rowHeightPx, themeTokens } from "../../src/lib/appearance.js";
@@ -38,7 +39,7 @@ const LEGACY_PATH = join(root, "test/fixtures/legacy-synthetic.json");
 const LEGACY_TEXT = readFileSync(LEGACY_PATH, "utf8");
 // Synthetic test passwords (C2). Never real credentials.
 const PW = "correct horse battery staple 2026", PW2 = "zweites Passwort für den Wechsel ✓", PW3 = "dritte Passphrase für Absturztests";
-const SECRETS = [...syntheticAccounts(100).map((a) => a.secret), ...exportRoundTripAccounts().map((a) => a.secret),
+const SECRETS = [...SCAN_REUSE_SECRETS, ...syntheticAccounts(100).map((a) => a.secret), ...exportRoundTripAccounts().map((a) => a.secret),
   ...JSON.parse(LEGACY_TEXT).otp_list.map((e) => e?.key).filter((k) => typeof k === "string" && k.length >= 16)];
 const leaks = (text) => [...SECRETS, PW, PW2, PW3].filter((s) => text.includes(s) || text.includes(s.toLowerCase()));
 
@@ -2634,8 +2635,20 @@ try {
       record("QS-3", "screen capture without the activeTab grant of a popup gesture: refused with a reason (screen-restricted), nothing to take, no capture tab opened",
         sc.ok === false && sc.reason === "screen-restricted" && take.ok === false && take.reason === "screen-expired" && tabsAfter === tabsBefore,
         { capture: { ok: sc.ok, reason: sc.reason }, take: { ok: take.ok, reason: take.reason }, tabsBefore, tabsAfter });
-      await call("browsingContext.navigate", { context: opt, url: BASE + "options/options.html", wait: "complete" });
-      await waitFor(opt, "document.body.dataset.state === 'unlocked'");
+      // A real reload, so the QS-2 page state is gone (the settings page may already have this address).
+      const fresh = async () => { await call("browsingContext.navigate", { context: opt, url: "about:blank", wait: "complete" });
+        await call("browsingContext.navigate", { context: opt, url: BASE + "options/options.html", wait: "complete" });
+        await waitFor(opt, "document.body.dataset.state === 'unlocked'"); };
+      await fresh();
+      // SR: repeated scans and the open settings tab (#84)
+      await scanReuseChecks({ opt, record, secrets: SCAN_REUSE_SECRETS, password: PW, b: { ev: evalJson,
+        tabs: async () => (await call("browsingContext.getTree", {})).contexts.filter((c) => c.url.startsWith(BASE + "options/")).map((c) => c.context),
+        close: (c) => call("browsingContext.close", { context: c }),
+        popup: async () => { const c = (await call("browsingContext.create", { type: "tab" })).context;
+          await call("browsingContext.navigate", { context: c, url: BASE + "popup/popup.html", wait: "complete" }); return c; } } });
+      await evalJson(opt, `async () => { const { accounts, revision } = (await browser.runtime.sendMessage({ cmd: "listAccounts" })).result;
+        const a = accounts.find((x) => x.name === "Reuse One"); return a ? browser.runtime.sendMessage({ cmd: "deleteAccount", id: a.id, revision }) : null; }`);
+      await fresh();
     }
 
     // T-6 (review): popup sorting lives in General → Behaviour; a change is saved and reported there

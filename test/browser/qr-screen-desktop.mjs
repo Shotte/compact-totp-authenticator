@@ -81,6 +81,10 @@ try {
     return { r, cap };
   }
   const accounts = async () => (await msg("listAccounts")).result.accounts;
+  // #84: typed text in the user's own options tab keeps it out of reuse, so every capture here opens its own tab.
+  const TYPED = "typed, not saved";
+  await waitFor(opt, `document.body.dataset.state === "unlocked" || !!document.body.dataset.locked`);
+  await ev(opt, `Promise.resolve(document.getElementById("accountForm").elements.name.value = ${JSON.stringify(TYPED)})`);
 
   // SD-1: capture, select the QR region by pointer drag, decode, masked preview, confirm stores it.
   const run1 = await captureRun();
@@ -205,6 +209,22 @@ try {
   results.checks.push({ id: "SD-5", name: "browser page (about:robots) with the test build's host permission", verdict: "INFO",
     details: { activeUrl, captured: ref.ok === true, reason: ref.reason ?? null, tabsOpened: tabsAfter5 - tabsBefore5, note: "shipped refusal path: QS-3" } });
   console.log(`INFO       SD-5 about:robots with <all_urls> test build: captured=${ref.ok === true}`);
+
+  record("SD-7", "#84: the user's own options tab kept its typed text through all captures",
+    await ev(opt, `Promise.resolve(document.getElementById("accountForm").elements.name.value)`) === TYPED, {});
+
+  // SD-8: without the typed text the same tab takes the capture (#84); Escape ends it and keeps the tab.
+  await ev(opt, `Promise.resolve(document.getElementById("cancelEdit").click()).then(() => true)`);
+  await call("browsingContext.activate", { context: pageTab });
+  await sleep(400);
+  const tabs8 = (await contexts()).length, r8 = await msg("scanCapture");
+  const inOpt = await waitFor(opt, `!document.getElementById("captureOverlay").hidden && document.getElementById("captureImage").naturalWidth > 0`);
+  const during = (await contexts()).length;
+  await call("input.performActions", { context: opt, actions: [{ type: "key", id: "kb", actions: [{ type: "keyDown", value: "\uE00C" }, { type: "keyUp", value: "\uE00C" }] }] });
+  const ended = await waitFor(opt, `document.getElementById("captureOverlay").hidden`);
+  await sleep(1000);
+  const c8 = { ok: r8.ok, inOpt, opened: during - tabs8, ended, kept: (await contexts()).includes(opt) };
+  record("SD-8", "#84: a screen capture uses the open options tab without unsaved input; Escape ends the selection and keeps that tab", c8.ok && inOpt && !c8.opened && ended && c8.kept, c8);
 
   // SD-6: nothing secret or image-like in extension storage.
   const dump = await ev(opt, `Promise.all([browser.storage.local.get(null), browser.storage.session.get(null)]).then(([l, s]) => JSON.stringify([l, Object.keys(s)]))`);

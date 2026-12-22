@@ -16,7 +16,8 @@ import { isDeepStrictEqual as same } from "node:util";
 import { launchChromium, sleep } from "./cdp.mjs";
 import { environment, gate, diagnostics, pageState, dirListing, within, popupCheckVerdict, lockRaceProblems, withPopupRecovery, recoveryVerdict } from "./report.mjs";
 import { downloadsSince, checkExport, checkNoExport } from "./downloads.mjs";
-import { syntheticAccounts, syntheticSecret, exportRoundTripAccounts } from "../helpers/fixtures.mjs";
+import { syntheticAccounts, syntheticSecret, exportRoundTripAccounts, SCAN_REUSE_SECRETS } from "../helpers/fixtures.mjs";
+import { scanReuseChecks } from "../helpers/scan-reuse-checks.mjs";
 import { parseExport, openExport } from "../../src/lib/export.js";
 import { deriveKey } from "../../src/lib/kdf.js";
 
@@ -164,7 +165,7 @@ const clearDownloads = () => {
     catch (e) { if (/^cta-export-/.test(f)) throw e; (results.foreignDownloadFiles ??= []).push({ name: f, error: e.code ?? e.message, at: new Date().toISOString() }); }
   }
 };
-const SECRETS = () => [...syntheticAccounts(25), ...exportRoundTripAccounts()].map((a) => a.secret);
+const SECRETS = () => [...SCAN_REUSE_SECRETS, ...[...syntheticAccounts(25), ...exportRoundTripAccounts()].map((a) => a.secret)];
 const leaks = (text) => SECRETS().filter((s) => text.includes(s));
 
 // Watchdog: the whole run must finish within 15 minutes; otherwise the results so far are
@@ -914,6 +915,23 @@ try {
       { oldPassword: nOld !== null, newPassword: nNew !== null, accounts: [n0, nOld ?? nNew] });
     if (nNew !== null) { okr(await msg("unlock", { password: NEXT }), "unlock"); okr(await msg("changePassword", { current: NEXT, next: PW, confirm: PW, discardPrevious: true }), "change back"); }
     okr(await msg("unlock", { password: PW }), "unlock");
+  }
+
+  // SR: repeated scans and the open settings tab (#84)
+  {
+    const settingsTabs = async () => (await br.targets()).filter((t) => t.type === "page" && t.url.includes("/options/options.html")).map((t) => t.targetId);
+    for (const t of await settingsTabs()) if (t !== opt.targetId) await br.cdp("Target.closeTarget", { targetId: t });
+    await opt.ev("setTimeout(() => location.reload(), 50), true");
+    await sleep(500);
+    await waitFor(opt, `document.body.dataset.state === "unlocked"`);
+    // The performance and kill checks leave about 1,000 accounts. A backup with more than 1,000 cannot be
+    // checked (import-too-many), so make room for SR-7.
+    { let { revision, accounts } = okr(await msg("listAccounts"), "list");
+      for (const a of accounts.slice(-20)) revision = okr(await msg("deleteAccount", { id: a.id, revision }), "delete").revision; }
+    const sessions = new Map([[opt.targetId, opt.sessionId]]);
+    const ev = async (t, src) => { if (!sessions.has(t)) sessions.set(t, await br.attach(t)); return JSON.parse(await br.evaluate(sessions.get(t), `(${src})().then((v) => JSON.stringify(v ?? null))`)); };
+    await scanReuseChecks({ opt: opt.targetId, record, secrets: SCAN_REUSE_SECRETS, password: PW, b: { ev, tabs: settingsTabs,
+      close: (t) => br.cdp("Target.closeTarget", { targetId: t }), popup: async () => (await br.openTab("popup/popup.html")).targetId } });
   }
 
   // C6-3: final sweep
