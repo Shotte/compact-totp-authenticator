@@ -166,13 +166,26 @@ function fitWidth() {
 // wide (popup limit, browser window, screen), it shows one column and keeps the setting.
 const POPUP_MAX_WIDTH = 800; // toolbar popups (Firefox, Chrome, Edge)
 const COLUMN_GAP = 8; // popup.css: column-gap
+// Measured on an always-scrolling probe: the popup width must not change when dragging the grip
+// makes the list start or stop scrolling.
+let scrollbar;
+function scrollbarWidth() {
+  if (scrollbar === undefined) {
+    const probe = document.createElement("div");
+    probe.style.cssText = "position: absolute; visibility: hidden; width: 50px; overflow-y: scroll; scrollbar-width: thin";
+    document.body.append(probe);
+    scrollbar = probe.offsetWidth - probe.clientWidth;
+    probe.remove();
+  }
+  return scrollbar;
+}
 function twoColumnWidth() {
   const list = $("list"), ctx = document.createElement("canvas").getContext("2d");
   ctx.font = getComputedStyle(list).font;
   // Row content: padding 12 + 12, name, gap 8, code, gap 8, icon 13 (rows.css).
   const content = 24 + 12 * ctx.measureText("0").width + 8 + ctx.measureText("00000000").width + 8 + 13;
   const column = Math.max(POPUP_WIDTH.min * (settings.fontSize / 16), content);
-  const padding = Math.max(8, list.offsetWidth - list.clientWidth);
+  const padding = Math.max(8, scrollbarWidth());
   return Math.ceil(2 * column + COLUMN_GAP + padding);
 }
 async function updateColumns() {

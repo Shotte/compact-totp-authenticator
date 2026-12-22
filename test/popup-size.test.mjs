@@ -73,6 +73,7 @@ test("two columns: width from two font-scaled columns, gap and padding; one colu
   const part = js.slice(js.indexOf("function twoColumnWidth()"), js.indexOf("// #140: desktop height grip"));
   assert.match(part, /POPUP_WIDTH\.min \* \(settings\.fontSize \/ 16\)/);
   assert.match(part, /2 \* column \+ COLUMN_GAP \+ padding/);
+  assert.match(part, /padding = Math\.max\(8, scrollbarWidth\(\)\)/, "same width whether or not the list scrolls");
   assert.match(part, /measureText\("00000000"\)/, "every column fits a full 8-digit code");
   assert.match(part, /two = width <= Math\.min\(POPUP_MAX_WIDTH, win\?\.width \?\? POPUP_MAX_WIDTH, screen\.availWidth\)/);
   assert.doesNotMatch(part, /storage/, "a temporary fallback never changes the saved choice");
