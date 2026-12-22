@@ -43,6 +43,7 @@ test("the code window grip changes only the height, within the screen and above 
   assert.match(part, /Math\.max\(start\.min, Math\.min\(start\.max, start\.h \+ ev\.screenY - start\.y\)\)/);
   assert.match(js, /const screenRoom = \(\) => \(screen\.availTop \?\? 0\) \+ screen\.availHeight/);
   assert.match(js, /LIST_MIN_HEIGHT\);/);
+  assert.match(part, /\["pointerup", "pointercancel", "lostpointercapture"\]/, "saved even if the browser ends the capture");
 });
 
 test("the code window follows the vault state at once and keeps the popup's behaviour", async () => {
