@@ -75,9 +75,13 @@ footer {
    dragging, the list takes the full chosen height so the size is visible even for a short list;
    afterwards the height is a ceiling again. */
 footer { position: relative; }
+/* Own 18 px hit area, inset 3 px from the browser-rounded corner; the icon stays 10 px. The footer
+   keeps a 4 px gap between the gear and this area (desktop only; Android has no grip). */
+:root:not([data-platform="android"]) footer { padding-right: 25px; }
 #resizeGrip {
-  position: absolute; right: 0; bottom: 0; width: 12px; height: 12px; cursor: nwse-resize; touch-action: none;
-  background: linear-gradient(135deg, transparent 0 55%, var(--muted) 55% 62%, transparent 62% 72%, var(--muted) 72% 79%, transparent 79%);
+  position: absolute; right: 3px; bottom: 3px; width: 18px; height: 18px; cursor: nwse-resize; touch-action: none;
+  background: linear-gradient(135deg, transparent 0 55%, var(--muted) 55% 62%, transparent 62% 72%, var(--muted) 72% 79%, transparent 79%)
+    right 1px bottom 1px / 10px 10px no-repeat;
 }
 :root[data-platform="android"] #resizeGrip { display: none; }
 body[data-resizing] #list { height: var(--list-max); max-height: none; }

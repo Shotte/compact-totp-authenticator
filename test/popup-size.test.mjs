@@ -28,3 +28,13 @@ test("the resize grip and its setting are desktop only (hidden on Android, no gr
   assert.match(optionsCss, /:root\[data-platform="android"\] #popupSize \{ display: none; \}/);
   assert.match(popupJs, /if \(!android\(\)\) setupResize\(\);/);
 });
+
+test("the grip has its own inset hit area with a gap to the gear (desktop footer)", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const css = await readFile(new URL("../src/popup/popup.css", import.meta.url), "utf8");
+  const px = (re) => Number(css.match(re)[1]);
+  const inset = px(/#resizeGrip \{[^}]*right: (\d+)px/), size = px(/#resizeGrip \{[^}]*width: (\d+)px/);
+  const pad = px(/:root:not\(\[data-platform="android"\]\) footer \{ padding-right: (\d+)px/);
+  assert.ok(inset >= 2 && size >= 16, "inset hit area of at least 16 px");
+  assert.ok(pad - (inset + size) >= 4, "at least 4 px between the gear and the grip's hit area");
+});
