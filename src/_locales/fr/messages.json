@@ -422,6 +422,15 @@
   "unlocking": {
     "message": "Vérification…"
   },
+  "loadRetrying": {
+    "message": "CTA ne parvient pas à joindre son service d'arrière-plan pour le moment. Nouvel essai…"
+  },
+  "loadFailed": {
+    "message": "CTA n'a pas pu charger cette page : son service d'arrière-plan n'a pas répondu. Réessayez ; si le problème persiste, redémarrez le navigateur."
+  },
+  "loadRetry": {
+    "message": "Réessayer"
+  },
   "unlockFailed": {
     "message": "Échec du déverrouillage. Vérifiez le mot de passe."
   },
@@ -443,6 +452,12 @@
   "confirmPassword": {
     "message": "Répéter le nouveau mot de passe principal"
   },
+  "showPassword": {
+    "message": "Afficher le mot de passe"
+  },
+  "hidePassword": {
+    "message": "Masquer le mot de passe"
+  },
   "passwordRules": {
     "message": "Au moins 12 caractères. Les longues phrases de passe sont les bienvenues ; aucune règle de caractères spéciaux."
   },
@@ -459,7 +474,7 @@
     "message": "Le coffre actuel est endommagé, mais une sauvegarde vérifiée de la même génération de mot de passe est disponible. La restaurer peut faire perdre la modification la plus récente."
   },
   "vaultDamaged": {
-    "message": "Les données enregistrées sont endommagées et ne peuvent pas être restaurées de façon sûre. Réessayer le mot de passe n'y changera rien. Restaurez vos entrées 2FA depuis un export chiffré : supprimez CTA, réinstallez-le, définissez un mot de passe principal et choisissez « Restaurer depuis une sauvegarde chiffrée »."
+    "message": "Les données enregistrées sont endommagées et ne peuvent pas être restaurées de façon sûre. Réessayer le mot de passe n'y changera rien. Uniquement si vous disposez d'un fichier de sauvegarde chiffrée de CTA et connaissez son mot de passe d'export : supprimez CTA (cela efface les données endommagées), réinstallez-le et définissez un mot de passe principal. Ensuite, dans « Importer et restaurer » (onglet « Général »), choisissez le fichier de sauvegarde, saisissez son mot de passe d'export et votre mot de passe principal, cliquez sur « Vérifier » puis sur « Ajouter la sélection ». Sans une telle sauvegarde, gardez CTA installé : le supprimer ne vous rendra pas vos entrées."
   },
   "vaultDamagedShort": {
     "message": "Les données enregistrées sont endommagées. Ouvrez les paramètres pour savoir comment restaurer vos entrées 2FA depuis un export chiffré."
@@ -828,7 +843,7 @@
     }
   },
   "changePreviousText": {
-    "message": "Concerne uniquement la modification du mot de passe principal : l'état précédent du coffre du $WHEN$ est chiffré avec votre mot de passe principal actuel et serait supprimé par la modification. Si vous en avez encore besoin, restaurez-le d'abord via « Restaurer » ou exportez vos entrées.",
+    "message": "Concerne uniquement la modification du mot de passe principal : l'état précédent du coffre du $WHEN$ est chiffré avec votre mot de passe principal actuel et serait supprimé par la modification. Si vous en avez encore besoin, rétablissez-le d'abord avec « Restaurer le coffre précédent » sous « État précédent du coffre » (onglet « Général »). Il est alors échangé avec l'état actuel ; vérifiez donc quel état vous voulez conserver avant de modifier le mot de passe.",
     "placeholders": {
       "when": {
         "content": "$1"
@@ -955,6 +970,9 @@
   },
   "replaceVerified": {
     "message": "Sauvegarde vérifiée avec succès. Votre coffre n'a pas été modifié."
+  },
+  "replaceDroppedLanguage": {
+    "message": "La vérification de la sauvegarde a été abandonnée, car la langue a changé. Vérifiez à nouveau la sauvegarde pour remplacer le coffre."
   },
   "previousAgeNote": {
     "message": "Remarque : votre état précédent du coffre date de plus de 30 jours. Vous pouvez toujours le restaurer, ou le supprimer si vous n'en avez plus besoin."

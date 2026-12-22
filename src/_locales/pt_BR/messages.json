@@ -165,7 +165,7 @@
     "message": "Cor de fundo"
   },
   "autoLock": {
-    "message": "Bloquear após (minutos)"
+    "message": "Bloqueio automático após (minutos)"
   },
   "idleLock": {
     "message": "Bloquear também com o computador inativo"
@@ -422,6 +422,15 @@
   "unlocking": {
     "message": "Verificando senha…"
   },
+  "loadRetrying": {
+    "message": "O CTA não consegue acessar seu serviço em segundo plano no momento. Tentando novamente…"
+  },
+  "loadFailed": {
+    "message": "O CTA não conseguiu carregar esta página: o serviço em segundo plano não respondeu. Tente novamente; se isso continuar acontecendo, reinicie o navegador."
+  },
+  "loadRetry": {
+    "message": "Tentar novamente"
+  },
   "unlockFailed": {
     "message": "Falha ao desbloquear. Verifique a senha."
   },
@@ -443,6 +452,12 @@
   "confirmPassword": {
     "message": "Repetir nova senha mestra"
   },
+  "showPassword": {
+    "message": "Mostrar senha"
+  },
+  "hidePassword": {
+    "message": "Ocultar senha"
+  },
   "passwordRules": {
     "message": "No mínimo 12 caracteres. Frases-senha longas são bem-vindas; sem regras de caracteres especiais."
   },
@@ -459,7 +474,7 @@
     "message": "O cofre atual está danificado, mas há um backup verificado da mesma geração de senha. Ao restaurá-lo, a alteração mais recente pode ser perdida."
   },
   "vaultDamaged": {
-    "message": "Os dados armazenados estão danificados e não podem ser restaurados com segurança. Tentar a senha de novo não ajuda. Restaure suas entradas 2FA a partir de uma exportação criptografada: remova o CTA, instale-o novamente, defina uma senha mestra e escolha “Restaurar de um backup criptografado”."
+    "message": "Os dados armazenados estão danificados e não podem ser restaurados com segurança. Tentar a senha de novo não ajuda. Somente se você tiver um arquivo de backup criptografado do CTA e souber a senha de exportação dele: remova o CTA (isso apaga os dados danificados), instale-o novamente e defina uma senha mestra. Depois, em “Importar e restaurar” (aba “Geral”), escolha o arquivo de backup, digite a senha de exportação e sua senha mestra, clique em “Verificar backup” e depois em “Adicionar selecionadas”. Sem um backup assim, mantenha o CTA instalado: removê-lo não recupera suas entradas."
   },
   "vaultDamagedShort": {
     "message": "Os dados armazenados estão danificados. Abra as configurações para ver como restaurar suas entradas 2FA a partir de uma exportação criptografada."
@@ -828,7 +843,7 @@
     }
   },
   "changePreviousText": {
-    "message": "Só importa se você alterar a senha mestra: o estado anterior do cofre de $WHEN$ está criptografado com sua senha mestra atual e seria excluído com a alteração. Se ainda precisar dele, restaure-o antes em “Restaurar” ou exporte suas entradas.",
+    "message": "Só importa se você alterar a senha mestra: o estado anterior do cofre de $WHEN$ está criptografado com sua senha mestra atual e seria excluído com a alteração. Se ainda precisar dele, recupere-o antes com “Restaurar cofre anterior” em “Estado anterior do cofre” (aba “Geral”). Ele troca de lugar com o estado atual; por isso, verifique qual estado deseja manter antes de alterar a senha.",
     "placeholders": {
       "when": {
         "content": "$1"
@@ -955,6 +970,9 @@
   },
   "replaceVerified": {
     "message": "Backup verificado com sucesso. Seu cofre ainda não foi alterado."
+  },
+  "replaceDroppedLanguage": {
+    "message": "A verificação do backup foi descartada porque o idioma foi alterado. Verifique o backup novamente para substituir o cofre."
   },
   "previousAgeNote": {
     "message": "Observação: seu estado anterior do cofre tem mais de 30 dias. Você ainda pode restaurá-lo ou excluí-lo, se não precisar mais dele."

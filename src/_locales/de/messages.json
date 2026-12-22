@@ -422,6 +422,15 @@
   "unlocking": {
     "message": "Passwort wird geprüft…"
   },
+  "loadRetrying": {
+    "message": "CTA erreicht seinen Hintergrunddienst gerade nicht. Neuer Versuch…"
+  },
+  "loadFailed": {
+    "message": "CTA konnte diese Seite nicht laden: Sein Hintergrunddienst hat nicht geantwortet. Versuche es erneut; tritt das weiter auf, starte den Browser neu."
+  },
+  "loadRetry": {
+    "message": "Erneut versuchen"
+  },
   "unlockFailed": {
     "message": "Entsperren fehlgeschlagen. Bitte das Passwort prüfen."
   },
@@ -443,6 +452,12 @@
   "confirmPassword": {
     "message": "Neues Master-Passwort wiederholen"
   },
+  "showPassword": {
+    "message": "Passwort anzeigen"
+  },
+  "hidePassword": {
+    "message": "Passwort verbergen"
+  },
   "passwordRules": {
     "message": "Mindestens 12 Zeichen. Lange Passphrasen sind willkommen; keine Sonderzeichen-Regeln."
   },
@@ -459,7 +474,7 @@
     "message": "Der aktuelle Tresor ist beschädigt, aber eine geprüfte Sicherung derselben Passwort-Generation ist vorhanden. Beim Wiederherstellen kann die letzte Änderung verloren gehen."
   },
   "vaultDamaged": {
-    "message": "Die gespeicherten Daten sind beschädigt und lassen sich nicht sicher wiederherstellen. Ein weiterer Passwortversuch hilft nicht. Stelle deine 2FA-Einträge aus einem verschlüsselten Export wieder her: CTA entfernen, neu installieren, ein Master-Passwort festlegen und „Aus verschlüsselter Sicherung wiederherstellen“ wählen."
+    "message": "Die gespeicherten Daten sind beschädigt und lassen sich nicht sicher wiederherstellen. Ein weiterer Passwortversuch hilft nicht. Nur wenn du eine verschlüsselte CTA-Sicherungsdatei hast und ihr Export-Passwort kennst: CTA entfernen (dabei werden die beschädigten Daten gelöscht), neu installieren und ein Master-Passwort festlegen. Dann unter „Import und Wiederherstellen“ (Tab „Allgemein“) die Sicherungsdatei wählen, ihr Export-Passwort und dein Master-Passwort eingeben, „Sicherung prüfen“ und danach „Ausgewählte hinzufügen“ anklicken. Ohne eine solche Sicherung lass CTA installiert: Entfernen bringt deine Einträge nicht zurück."
   },
   "vaultDamagedShort": {
     "message": "Die gespeicherten Daten sind beschädigt. Öffne die Einstellungen, um zu sehen, wie du deine 2FA-Einträge aus einem verschlüsselten Export wiederherstellst."
@@ -828,7 +843,7 @@
     }
   },
   "changePreviousText": {
-    "message": "Nur wichtig, wenn du das Master-Passwort änderst: Der vorherige Tresorstand vom $WHEN$ ist mit deinem jetzigen Master-Passwort verschlüsselt und würde beim Ändern gelöscht. Brauchst du ihn noch, stelle ihn vorher unter „Wiederherstellen“ wieder her oder exportiere deine Einträge.",
+    "message": "Nur wichtig, wenn du das Master-Passwort änderst: Der vorherige Tresorstand vom $WHEN$ ist mit deinem jetzigen Master-Passwort verschlüsselt und würde beim Ändern gelöscht. Brauchst du ihn noch, hole ihn vorher mit „Vorherigen Tresor wiederherstellen“ unter „Vorheriger Tresorstand“ (Tab „Allgemein“) zurück. Dabei tauscht er die Plätze mit dem aktuellen Stand; prüfe also vor dem Ändern, welchen Stand du behalten willst.",
     "placeholders": {
       "when": {
         "content": "$1"
@@ -955,6 +970,9 @@
   },
   "replaceVerified": {
     "message": "Sicherung erfolgreich geprüft. Dein Tresor wurde noch nicht verändert."
+  },
+  "replaceDroppedLanguage": {
+    "message": "Die Prüfung der Sicherung wurde verworfen, weil die Sprache geändert wurde. Prüfe die Sicherung erneut, um den Tresor zu ersetzen."
   },
   "previousAgeNote": {
     "message": "Hinweis: Dein vorheriger Tresorstand ist älter als 30 Tage. Du kannst ihn weiterhin wiederherstellen oder löschen, wenn du ihn nicht mehr benötigst."

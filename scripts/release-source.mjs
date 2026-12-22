@@ -19,6 +19,7 @@ import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { join, dirname, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { VERSION_RE, isCandidateVersion, compareVersions } from "./version.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const argv = process.argv.slice(2);
@@ -26,17 +27,17 @@ const arg = (n) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : un
 const fail = (msg) => { console.error(`release:source: ${msg}`); process.exit(1); };
 
 const version = arg("--version");
-if (!/^\d+\.\d+\.\d+$/.test(version ?? "")) fail("--version major.minor.patch is required");
+if (!VERSION_RE.test(version ?? "")) fail("--version major.minor.patch is required (a fourth component only for unlisted candidates)");
 if (argv.includes("--test-update") === argv.includes("--no-update-url") || argv.includes("--update-url")) fail("choose exactly one of --test-update, --no-update-url");
 const TEST_UPDATE_URL = "https://127.0.0.1:47811/updates.json";
 const updateUrl = argv.includes("--test-update") ? TEST_UPDATE_URL : undefined;
 const channel = arg("--channel") ?? (updateUrl ? "unlisted" : undefined);
 if (!["listed", "unlisted"].includes(channel)) fail("--no-update-url needs --channel unlisted (release candidate) or --channel listed (public submission)");
 if (updateUrl && channel !== "unlisted") fail("test-update builds are signed unlisted only");
+if (isCandidateVersion(version) && (channel !== "unlisted" || updateUrl)) fail("a fourth version component is for unlisted release candidates only (--no-update-url --channel unlisted)");
 
 const srcManifest = JSON.parse(readFileSync(join(root, "src/manifest.json"), "utf8"));
-const cmp = (a, b) => { const x = a.split(".").map(Number), y = b.split(".").map(Number); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; };
-if (cmp(version, srcManifest.version) < 0) fail(`version ${version} is lower than src/manifest.json (${srcManifest.version})`);
+if (compareVersions(version, srcManifest.version) < 0) fail(`version ${version} is lower than src/manifest.json (${srcManifest.version})`);
 if (Number(version.split(".")[0]) >= 1 && updateUrl === TEST_UPDATE_URL) fail("test-update builds must stay below 1.0.0");
 
 const base = join(root, "dist/signing", version);
@@ -56,7 +57,7 @@ const run = (cmd, args) => spawnSync(cmd, args, { cwd: root, encoding: "utf8" })
 const lint = run(process.execPath, [join(root, "scripts/lint.mjs"), out, "--self-hosted"]);
 process.stdout.write(lint.stdout);
 if (lint.status !== 0) fail(`web-ext lint --self-hosted failed:\n${lint.stdout}${lint.stderr}`);
-const audit = run(process.execPath, [join(root, "scripts/check-release.mjs"), out]);
+const audit = run(process.execPath, [join(root, "scripts/check-release.mjs"), out, ...(isCandidateVersion(version) ? ["--unlisted-candidate"] : [])]);
 process.stdout.write(audit.stdout.split("\n").filter((l) => /FAIL|checks OK/.test(l)).join("\n") + "\n");
 if (audit.status !== 0) fail(`scripts/check-release.mjs failed:\n${audit.stdout}`);
 

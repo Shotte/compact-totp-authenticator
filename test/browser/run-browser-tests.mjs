@@ -1095,6 +1095,91 @@ try {
   const median = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
   let current = PW;
 
+  // E-UX-01 (#86): the background cannot be reached during the page's first refresh() (runtime.
+  // sendMessage rejects as with an unreachable background). The page must never stay empty:
+  // - transient (3 failures: the first listAccounts and both retries of call()): it shows a hint,
+  //   retries on its own and recovers (setup form, hint cleared);
+  // - persistent: after a bounded number of attempts it shows a load error with "Try again"; that
+  //   button recovers once the background answers again.
+  // The failure is injected by replacing runtime.sendMessage right after the navigation starts
+  // (init() reaches refresh() only after several awaits). Without the injection landing in time
+  // the check is NOT_TESTED, never a pass.
+  {
+    const injectInto = async (limit, hash = "", dropFlag = false) => {
+      // From options.html, options.html#scan=… would only change the fragment and keep the old page.
+      if (hash) await call("browsingContext.navigate", { context: opt, url: "about:blank", wait: "complete" });
+      await call("browsingContext.navigate", { context: opt, url: BASE + "options/options.html" + hash, wait: "none" });
+      let injected = null;
+      for (let i = 0; i < 400 && !injected; i++) {
+        const r = await call("script.evaluate", { target: { context: opt }, awaitPromise: false, expression: `(() => {
+          const m = document.getElementById("message");
+          if (!location.href.startsWith("moz-extension:") || !window.browser?.runtime || !m) return null;
+          if (window.__inj) return "already";
+          const orig = browser.runtime.sendMessage.bind(browser.runtime);
+          window.__inj = { failed: 0, limit: ${limit}, messages: [], early: !document.body.dataset.state, served: 0, scanTake: 0 };
+          if (${dropFlag}) sessionStorage.setItem("cta-replace-dropped-by-language", "1"); // as a #155 language-change reload leaves it
+          new MutationObserver(() => window.__inj.messages.push(m.textContent)).observe(m, { childList: true, characterData: true, subtree: true });
+          browser.runtime.sendMessage = (msg) => {
+            if (msg?.cmd === "scanTake") window.__inj.scanTake++;
+            if (msg?.cmd !== "listAccounts") return orig(msg);
+            if (window.__inj.failed < window.__inj.limit) { window.__inj.failed++; return Promise.reject(new Error("Could not establish connection. Receiving end does not exist.")); }
+            window.__inj.served++;
+            return orig(msg);
+          };
+          return document.readyState; })()` }).catch(() => null);
+        injected = r?.result?.value ?? null;
+      }
+    };
+    const pageState = () => evalJson(opt, `async () => ({ failed: window.__inj?.failed, early: window.__inj?.early, messages: window.__inj?.messages ?? [],
+      served: window.__inj?.served, scanTake: window.__inj?.scanTake, dropFlag: sessionStorage.getItem("cta-replace-dropped-by-language"),
+      state: document.body.dataset.state ?? null, locked: document.body.dataset.locked ?? null, setupShown: !document.getElementById("setupForm").hidden,
+      message: document.getElementById("message").textContent, retryShown: !document.getElementById("loadRetry").hidden })`).catch(() => null);
+    const [hint, failedText, dropNotice] = await evalJson(opt, `async () => ["loadRetrying", "loadFailed", "replaceDroppedLanguage"].map((k) => browser.i18n.getMessage(k))`);
+    await wipeVault();
+    // transient
+    await injectInto(3);
+    const recovered = await waitFor(opt, "document.body.dataset.locked === 'setup'", 15000);
+    const t1 = await pageState();
+    if (!(t1?.early && t1.failed === 3)) notTested("E-UX-01-init", "first refresh() fails briefly (background unreachable): hint, automatic retry, recovery", `injection did not land in time (${JSON.stringify(t1)})`);
+    else record("E-UX-01-init", "first refresh() fails briefly (background unreachable): the page shows a hint, retries on its own and recovers (setup form shown, hint cleared, no retry button)",
+      recovered && t1.setupShown && !!hint && t1.messages.includes(hint) && t1.message === "" && !t1.retryShown, { ...t1, recovered, hint });
+    // persistent
+    await injectInto(1000);
+    const gaveUp = await waitFor(opt, `!document.getElementById("loadRetry").hidden`, 30000);
+    const p1 = await pageState();
+    await sleep(3000);
+    const p2 = await pageState(); // no further automatic attempts after giving up
+    await evalJson(opt, `async () => { window.__inj.limit = 0; document.getElementById("loadRetry").click(); return true; }`).catch(() => null);
+    const manual = await waitFor(opt, "document.body.dataset.locked === 'setup'", 15000);
+    const p3 = await pageState();
+    if (!(p1?.early)) notTested("E-UX-01-load-error", "first refresh() keeps failing: bounded retries, load error, manual retry", `injection did not land in time (${JSON.stringify(p1)})`);
+    else record("E-UX-01-load-error", "first refresh() keeps failing: automatic retries stop after a bounded number of attempts; a load error with \"Try again\" is shown (no setup form, no account table); \"Try again\" recovers once the background answers",
+      gaveUp && p1.message === failedText && p1.retryShown && !p1.setupShown && p1.state === null && p1.failed === 12 && p2.failed === p1.failed &&
+      manual && p3.setupShown && !p3.retryShown && p3.message === "",
+      { attemptsBeforeError: p1.failed, afterWait: p2.failed, error: p1.message, retryShown: p1.retryShown, manual, after: { setupShown: p3.setupShown, retryShown: p3.retryShown, message: p3.message } });
+    // Startup retries, "Try again" and a return to the page (visibilitychange) share one load: a
+    // return during the automatic retries adds no attempts; after the load error, two returns and two
+    // clicks at once start one listAccounts; the pending QR scan (#scan=held) resumes exactly once and
+    // the #155 language-change notice survives the recovery.
+    await injectInto(1000, "#scan=held", true);
+    const retrying = await waitFor(opt, `document.getElementById("message").textContent === ${JSON.stringify(hint)}`, 10000);
+    await evalJson(opt, `async () => { document.dispatchEvent(new Event("visibilitychange")); return true; }`).catch(() => null);
+    const gaveUp2 = await waitFor(opt, `!document.getElementById("loadRetry").hidden`, 30000);
+    const r1 = await pageState();
+    await evalJson(opt, `async () => { window.__inj.limit = 0;
+      document.dispatchEvent(new Event("visibilitychange")); document.dispatchEvent(new Event("visibilitychange"));
+      document.getElementById("loadRetry").click(); document.getElementById("loadRetry").click(); return true; }`).catch(() => null);
+    const resumed = await waitFor(opt, "document.body.dataset.locked === 'setup'", 15000);
+    await sleep(2000);
+    const r2 = await pageState();
+    if (!(r1?.early && retrying)) notTested("E-UX-01-resume", "startup retries, manual retry and page return do not race; pending scan resumes once; language notice kept", `injection did not land in time (${JSON.stringify(r1)})`);
+    else record("E-UX-01-resume", "startup retries, \"Try again\" and a return to the page share one load: no extra attempts during the automatic retries, one listAccounts for two returns and two clicks, the pending QR scan resumes exactly once and the #155 language-change notice is shown after recovery",
+      gaveUp2 && r1.failed === 12 && r1.scanTake === 0 && r1.dropFlag === "1" && resumed && r2.served === 1 && r2.scanTake === 1 &&
+      !!dropNotice && r2.messages.includes(dropNotice) && r2.dropFlag === null && !r2.retryShown,
+      { attemptsBeforeError: r1.failed, scanTakeBefore: r1.scanTake, listAccountsAfterRelease: r2.served, scanTake: r2.scanTake, noticeShown: r2.messages.includes(dropNotice), flagCleared: r2.dropFlag === null });
+    await open(opt, "options/options.html");
+  }
+
   // C2-1: initial setup through the options UI
   {
     await wipeVault();
@@ -1111,9 +1196,58 @@ try {
     await waitFor(opt, `document.getElementById("message").dataset.kind === "error"`, 10000);
     const mismatch = await evalJson(opt, `async () => document.getElementById("message").textContent`);
     const noVault = !(await localSnap()).includes("cta-vault");
-    await fill(opt, "setupForm", { password: PW, confirm: PW });
+    // #152: Show/Hide toggles on the setup fields (script clicks; real keyboard and touch are manual checks).
+    // The password field is left revealed so the submit below shows that it is masked and cleared again.
+    const reveal = await evalJson(opt, `async () => {
+      const f = document.getElementById("setupForm"), p = f.elements.password, c = f.elements.confirm;
+      const [b1, b2] = f.querySelectorAll("button.reveal");
+      let submits = 0; const count = (e) => { submits++; e.preventDefault(); e.stopImmediatePropagation(); };
+      window.addEventListener("submit", count, true);
+      const icon = (b) => [...b.querySelectorAll("svg")].filter((x) => getComputedStyle(x).display !== "none").map((x) => x.classList[0]).join();
+      const snap = () => ({ p: p.type, c: c.type, b1: b1.getAttribute("aria-label"), b2: b2.getAttribute("aria-label"), i1: icon(b1), i2: icon(b2) });
+      p.value = "synthetic pw 152"; c.value = "synthetic confirm 152"; p.setSelectionRange(3, 3);
+      const start = snap(); b1.click(); const one = { ...snap(), caret: p.selectionStart };
+      b2.click(); b1.click(); const two = snap(); b2.click(); const three = snap(); b1.click();
+      window.removeEventListener("submit", count, true);
+      return { show: browser.i18n.getMessage("showPassword"), hide: browser.i18n.getMessage("hidePassword"),
+        native: [b1, b2].every((b) => b.localName === "button" && b.type === "button" && !b.hasAttribute("aria-pressed") && b.textContent.trim() === ""),
+        clear: [p, c].every((i) => { const ir = i.getBoundingClientRect(), br = i.nextElementSibling.getBoundingClientRect();
+          return br.left >= ir.right - parseFloat(getComputedStyle(i).paddingRight) - 0.5 && br.width >= 24 && br.height >= 24; }),
+        labelled: [p, c].every((i) => document.getElementById(i.getAttribute("aria-labelledby"))?.closest("label") === i.closest("label")),
+        start, one, two, three, submits, kept: p.value === "synthetic pw 152" && c.value === "synthetic confirm 152" };
+    }`);
+    const { show, hide } = reveal;
+    const revealOk = reveal.native && reveal.clear && reveal.labelled && reveal.submits === 0 && reveal.kept && reveal.one.caret === 3 &&
+      JSON.stringify(reveal.start) === JSON.stringify({ p: "password", c: "password", b1: show, b2: show, i1: "eye", i2: "eye" }) &&
+      JSON.stringify({ ...reveal.one, caret: undefined }) === JSON.stringify({ p: "text", c: "password", b1: hide, b2: show, i1: "eye-off", i2: "eye", caret: undefined }) &&
+      JSON.stringify(reveal.two) === JSON.stringify({ p: "password", c: "text", b1: show, b2: hide, i1: "eye", i2: "eye-off" }) &&
+      JSON.stringify(reveal.three) === JSON.stringify({ p: "password", c: "password", b1: show, b2: show, i1: "eye", i2: "eye" });
+    // Both fields revealed, the background answer to "setup" held back 1.5 s: the fields must be
+    // masked while the request is still pending, not only after it returns.
+    await evalJson(opt, `async () => {
+      const f = document.getElementById("setupForm"), [b1, b2] = f.querySelectorAll("button.reveal");
+      if (f.elements.password.type !== "text") b1.click();
+      if (f.elements.confirm.type !== "text") b2.click();
+      f.elements.password.value = ${JSON.stringify(PW)}; f.elements.confirm.value = ${JSON.stringify(PW)};
+      const orig = browser.runtime.sendMessage.bind(browser.runtime);
+      window.__delay = { revealedBefore: f.elements.password.type === "text" && f.elements.confirm.type === "text", sent: false, answered: false, restore: () => { browser.runtime.sendMessage = orig; } };
+      browser.runtime.sendMessage = (m) => m?.cmd !== "setup" ? orig(m)
+        : (window.__delay.sent = true, new Promise((r) => setTimeout(r, 1500)).then(() => orig(m)).finally(() => { window.__delay.answered = true; }));
+      f.requestSubmit(); return true; }`);
+    await sleep(400);
+    const pendingMask = await evalJson(opt, `async () => { const f = document.getElementById("setupForm");
+      return { revealedBefore: window.__delay.revealedBefore, sent: window.__delay.sent, answered: window.__delay.answered,
+        types: [f.elements.password.type, f.elements.confirm.type],
+        labels: [...f.querySelectorAll("button.reveal")].map((b) => b.getAttribute("aria-label")) }; }`);
+    const maskedWhilePending = pendingMask.revealedBefore && pendingMask.sent && !pendingMask.answered &&
+      pendingMask.types.every((x) => x === "password") && pendingMask.labels.every((x) => x === show);
     const unlocked = await waitFor(opt, "document.body.dataset.state === 'unlocked'", 15000);
     const cleared = await evalJson(opt, `async () => [...document.querySelectorAll("input[type=password]")].every((i) => i.value === "")`);
+    const masked = await evalJson(opt, `async () => [...document.querySelectorAll(".reveal-field input")].every((i) => i.type === "password" && i.value === "") &&
+      [...document.querySelectorAll("button.reveal")].every((b) => b.getAttribute("aria-label") === ${JSON.stringify(show)})`);
+    record("C2-reveal", "#152: independent icon-only Show/Hide toggles on the setup fields: masked by default, native type=button without aria-pressed or visible text, open/crossed-out eye, name switches Show/Hide, icon outside the text area, text and caret kept, no submit; masked as soon as the form is submitted (background answer delayed) and cleared after setup",
+      revealOk && maskedWhilePending && masked, { ...reveal, maskedWhilePending: pendingMask, maskedAfterSubmit: masked });
+    await evalJson(opt, `async () => { window.__delay?.restore(); return true; }`).catch(() => null);
     const st = (await msg(opt, "status")).result;
     record("C2-1", "setup via UI: 12+ characters, confirmation required, vault created and unlocked, inputs cleared",
       setupShown && shortBlocked && mismatch.includes(msgMismatch) && noVault && unlocked && cleared && st.initialized && st.unlocked,
@@ -1961,6 +2095,37 @@ try {
           out.discardDialog.focus === "previousDialogCancel" && out.discardDialog.confirm === want.discardConfirm && out.discardDialog.confirmClass === "danger" &&
           out.discarded.text === want.discarded && out.afterDiscard.box && out.afterDiscard.kept?.exists === false,
           out);
+      }
+
+      // G-UX-01 (#93): changing the UI language with a checked replacement open. The reload drops
+      // the preview, its warnings, the button and the token together; the reloaded page says, in the
+      // new language, that the check was discarded; the old token is refused.
+      {
+        await vaultWith([{ name: "Lokal Kappa", secret: syntheticSecret(947) }], PW2);
+        await open(opt, "options/options.html#general");
+        await waitFor(opt, "document.body.dataset.state === 'unlocked'");
+        await evalJson(opt, `async () => { const orig = browser.runtime.sendMessage.bind(browser.runtime); window.__tok = null;
+          browser.runtime.sendMessage = async (m) => { const r = await orig(m); if (m?.cmd === "replacePreview" && r?.result?.token) window.__tok = r.result.token; return r; }; return true; }`);
+        await checkBackup(uniName, EXP);
+        const switched = await toReplace();
+        const before = await evalJson(opt, `async () => ({ token: window.__tok, previewShown: !document.getElementById("replacePreview").hidden,
+          lang: document.documentElement.lang, stored: (await browser.storage.local.get("settings")).settings?.language ?? "auto" })`);
+        const lang = before.lang.startsWith("fr") ? "it" : "fr";
+        const pick = (v) => evalJson(opt, `async () => { const s = document.querySelector('select[name="language"]'); s.value = ${JSON.stringify(v)}; s.dispatchEvent(new Event("change", { bubbles: true })); return true; }`);
+        await pick(lang);
+        await sleep(500);
+        await waitFor(opt, `document.body.dataset.state === 'unlocked' && document.documentElement.lang.startsWith(${JSON.stringify(lang)})`, 15000);
+        const after = await evalJson(opt, `async () => ({ lang: document.documentElement.lang, status: document.getElementById("restoreStatus").textContent,
+          statusVisible: !document.getElementById("restoreStatus").closest("[hidden]"), previewHidden: document.getElementById("replacePreview").hidden,
+          flagLeft: sessionStorage.length, pending: !!(await browser.storage.session.get("pendingReplace")).pendingReplace })`);
+        const refused = before.token ? !(await msg(opt, "replaceApply", { token: before.token })).ok : null;
+        const want = JSON.parse(readFileSync(join(root, "src/_locales", lang, "messages.json"), "utf8")).replaceDroppedLanguage?.message;
+        await pick(before.stored);
+        await sleep(500);
+        await waitFor(opt, "document.body.dataset.state === 'unlocked'", 15000);
+        record("G-UX-01", "language change with a checked replacement open: preview, warnings, button and token dropped together; the reloaded page says in the new language that the check was discarded; the old token is refused",
+          switched && before.previewShown && !!before.token && !!want && after.status === want && after.statusVisible && after.previewHidden && !after.pending && after.flagLeft === 0 && refused === true,
+          { switched, previewShownBefore: before.previewShown, token: !!before.token, lang, ...after, want, oldTokenRefused: refused });
       }
 
       // UX (#25 polish):

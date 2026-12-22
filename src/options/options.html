@@ -16,15 +16,16 @@
       <button id="lockBtn" type="button" data-i18n="lock" hidden></button>
     </header>
     <p id="message" class="status" role="status"></p>
+    <button id="loadRetry" type="button" data-i18n="loadRetry" hidden></button>
 
     <section id="lockedView" hidden>
       <form id="setupForm" class="auth" autocomplete="off" hidden>
         <h2 data-i18n="setupTitle"></h2>
         <p class="warning" data-i18n="setupWarning"></p>
-        <label><span data-i18n="newPassword"></span>
-          <input name="password" type="password" required minlength="12" maxlength="1024" autocomplete="new-password"></label>
-        <label><span data-i18n="confirmPassword"></span>
-          <input name="confirm" type="password" required minlength="12" maxlength="1024" autocomplete="new-password"></label>
+        <label><span id="setupPasswordLabel" data-i18n="newPassword"></span>
+          <span class="reveal-field"><input name="password" type="password" required minlength="12" maxlength="1024" autocomplete="new-password" spellcheck="false" autocapitalize="off" aria-labelledby="setupPasswordLabel"><button type="button" class="reveal" data-i18n-attr="aria-label:showPassword"><svg class="eye" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2.2"/></svg><svg class="eye-off" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2.2"/><path d="M2 14 14 2"/></svg></button></span></label>
+        <label><span id="setupConfirmLabel" data-i18n="confirmPassword"></span>
+          <span class="reveal-field"><input name="confirm" type="password" required minlength="12" maxlength="1024" autocomplete="new-password" spellcheck="false" autocapitalize="off" aria-labelledby="setupConfirmLabel"><button type="button" class="reveal" data-i18n-attr="aria-label:showPassword"><svg class="eye" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2.2"/></svg><svg class="eye-off" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2.2"/><path d="M2 14 14 2"/></svg></button></span></label>
         <p class="note" data-i18n="passwordRules"></p>
         <div class="actions"><button type="submit" class="primary" data-i18n="setupButton"></button></div>
       </form>
@@ -346,10 +347,10 @@
           <form id="changeForm" class="auth" autocomplete="off">
             <label><span data-i18n="currentPassword"></span>
               <input name="current" type="password" required maxlength="1024" autocomplete="current-password"></label>
-            <label><span data-i18n="newPassword"></span>
-              <input name="next" type="password" required minlength="12" maxlength="1024" autocomplete="new-password"></label>
-            <label><span data-i18n="confirmPassword"></span>
-              <input name="confirm" type="password" required minlength="12" maxlength="1024" autocomplete="new-password"></label>
+            <label><span id="changeNextLabel" data-i18n="newPassword"></span>
+              <span class="reveal-field"><input name="next" type="password" required minlength="12" maxlength="1024" autocomplete="new-password" spellcheck="false" autocapitalize="off" aria-labelledby="changeNextLabel"><button type="button" class="reveal" data-i18n-attr="aria-label:showPassword"><svg class="eye" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2.2"/></svg><svg class="eye-off" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2.2"/><path d="M2 14 14 2"/></svg></button></span></label>
+            <label><span id="changeConfirmLabel" data-i18n="confirmPassword"></span>
+              <span class="reveal-field"><input name="confirm" type="password" required minlength="12" maxlength="1024" autocomplete="new-password" spellcheck="false" autocapitalize="off" aria-labelledby="changeConfirmLabel"><button type="button" class="reveal" data-i18n-attr="aria-label:showPassword"><svg class="eye" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2.2"/></svg><svg class="eye-off" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2.2"/><path d="M2 14 14 2"/></svg></button></span></label>
             <p class="note" data-i18n="changePasswordNote"></p>
             <div id="changePrevious" class="notice" hidden>
               <p id="changePreviousText"></p>

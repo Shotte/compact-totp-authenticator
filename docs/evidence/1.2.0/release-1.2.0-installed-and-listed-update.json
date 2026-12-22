@@ -1,0 +1,145 @@
+{
+  "startedAt": "2026-12-20T00:10:24.716Z",
+  "checks": [
+    {
+      "id": "A-1",
+      "name": "local signed 1.2.0 installed permanently from the file, active, signedState >= 2",
+      "verdict": "PASS",
+      "details": {
+        "install": {
+          "version": "1.2.0"
+        },
+        "addon": {
+          "id": "{f587432b-b553-483e-b08d-4feac6378113}",
+          "version": "1.2.0",
+          "isActive": true,
+          "temporary": false,
+          "signedState": 2,
+          "uuid": "779ae233-c698-4a44-a5de-280b0f1d982f",
+          "file": "C:\\Users\\Shotte\\AppData\\Local\\Temp\\cta-browser-nHbMHA\\extensions\\{f587432b-b553-483e-b08d-4feac6378113}.xpi"
+        }
+      }
+    },
+    {
+      "id": "A-2",
+      "name": "synthetic vault: codes equal RFC 6238; locked refuses codes; wrong password refused; master password unlocks",
+      "verdict": "PASS",
+      "details": {
+        "codes": {
+          "ok": true,
+          "count": 3,
+          "mismatches": []
+        },
+        "lock": true,
+        "lockedCodes": false,
+        "wrong": false,
+        "unlock": true
+      }
+    },
+    {
+      "id": "B-1",
+      "name": "listed 1.1.0 installed from its AMO download URL, permanent, signedState >= 2, file hash = AMO 1.1.0",
+      "verdict": "PASS",
+      "details": {
+        "install": {
+          "version": "1.1.0"
+        },
+        "addon": {
+          "id": "{f587432b-b553-483e-b08d-4feac6378113}",
+          "version": "1.1.0",
+          "isActive": true,
+          "temporary": false,
+          "signedState": 2,
+          "uuid": "c8cf09fb-37f0-4656-9ba3-1b285dd1d2cd",
+          "file": "C:\\Users\\Shotte\\AppData\\Local\\Temp\\cta-browser-qyRvx9\\extensions\\{f587432b-b553-483e-b08d-4feac6378113}.xpi"
+        },
+        "sha256": "b74ab3a470de73b31cd941e1ed30b4ad595b207f7a8d0c7278d2e3b868c6f778"
+      }
+    },
+    {
+      "id": "B-2",
+      "name": "AMO update service offers 1.2.0; installed from addons.mozilla.org; signedState >= 2; installed file hash = published 1.2.0 hash",
+      "verdict": "PASS",
+      "details": {
+        "update": {
+          "found": true,
+          "version": "1.2.0",
+          "sourceURI": "https://addons.mozilla.org/firefox/downloads/file/5435014/compact_totp_authenticator-1.2.0.xpi",
+          "updateService": "https://versioncheck.addons.mozilla.org/update/VersionCheck.php?reqVersion=%REQ_VERSION%&id=%ITEM_ID%&version=%ITEM_VERSION%&maxAppVersion=%ITEM_MAXAPPVERSION%&status=%ITEM_STATUS%&appID=%APP_ID%&appVersion=%APP_VERSION%&appOS=%APP_OS%&appABI=%APP_ABI%&locale=%APP_LOCALE%&currentAppVersion=%CURRENT_APP_VERSION%&updateType=%UPDATE_TYPE%&compatMode=%COMPATIBILITY_MODE%"
+        },
+        "addon": {
+          "id": "{f587432b-b553-483e-b08d-4feac6378113}",
+          "version": "1.2.0",
+          "isActive": true,
+          "temporary": false,
+          "signedState": 2,
+          "uuid": "c8cf09fb-37f0-4656-9ba3-1b285dd1d2cd",
+          "file": "C:\\Users\\Shotte\\AppData\\Local\\Temp\\cta-browser-qyRvx9\\extensions\\{f587432b-b553-483e-b08d-4feac6378113}.xpi"
+        },
+        "sha256": "c9269ea6adda2d73300da18f0052e8dced5d87731d6be8d070bae06486a80421"
+      }
+    },
+    {
+      "id": "B-3",
+      "name": "extension ID and moz-extension UUID unchanged; still a permanent install",
+      "verdict": "PASS",
+      "details": {
+        "before": {
+          "id": "{f587432b-b553-483e-b08d-4feac6378113}",
+          "version": "1.1.0",
+          "isActive": true,
+          "temporary": false,
+          "signedState": 2,
+          "uuid": "c8cf09fb-37f0-4656-9ba3-1b285dd1d2cd",
+          "file": "C:\\Users\\Shotte\\AppData\\Local\\Temp\\cta-browser-qyRvx9\\extensions\\{f587432b-b553-483e-b08d-4feac6378113}.xpi"
+        },
+        "after": {
+          "id": "{f587432b-b553-483e-b08d-4feac6378113}",
+          "version": "1.2.0",
+          "isActive": true,
+          "temporary": false,
+          "signedState": 2,
+          "uuid": "c8cf09fb-37f0-4656-9ba3-1b285dd1d2cd",
+          "file": "C:\\Users\\Shotte\\AppData\\Local\\Temp\\cta-browser-qyRvx9\\extensions\\{f587432b-b553-483e-b08d-4feac6378113}.xpi"
+        }
+      }
+    },
+    {
+      "id": "B-4",
+      "name": "vault unchanged; lock settings kept (auto-lock 30 min, idle lock on, 3 min); idle permission still granted",
+      "verdict": "PASS",
+      "details": {
+        "autoLock": 30,
+        "idleLock": true,
+        "idleLockMinutes": 3,
+        "vaultSame": true,
+        "lockKept": true,
+        "idleBefore": true,
+        "idlePageBefore": false,
+        "idleStoreAfter": true,
+        "idleAfter": true,
+        "newKeys": []
+      }
+    },
+    {
+      "id": "B-5",
+      "name": "after the update: wrong password refused, same master password unlocks; accounts and order unchanged; codes equal RFC 6238",
+      "verdict": "PASS",
+      "details": {
+        "order": [
+          "Listed Three",
+          "Listed One",
+          "Listed Two"
+        ],
+        "codes": {
+          "ok": true,
+          "count": 3,
+          "mismatches": []
+        }
+      }
+    }
+  ],
+  "browser": "162.0.1",
+  "updateService": "https://versioncheck.addons.mozilla.org/update/VersionCheck.php?reqVersion=%REQ_VERSION%&id=%ITEM_ID%&version=%ITEM_VERSION%&maxAppVersion=%ITEM_MAXAPPVERSION%&status=%ITEM_STATUS%&appID=%APP_ID%&appVersion=%APP_VERSION%&appOS=%APP_OS%&appABI=%APP_ABI%&locale=%APP_LOCALE%&currentAppVersion=%CURRENT_APP_VERSION%&updateType=%UPDATE_TYPE%&compatMode=%COMPATIBILITY_MODE%",
+  "finishedAt": "2026-12-20T00:10:35.189Z"
+}

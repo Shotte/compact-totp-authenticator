@@ -122,6 +122,30 @@ test("verify-signed accepts the prepared files plus AMO signature files and noth
   } finally { rmSync(base, { recursive: true, force: true }); }
 });
 
+test("versions: an unlisted candidate orders between the release and the next patch", async () => {
+  const { compareVersions, VERSION_RE } = await import("../scripts/version.mjs");
+  assert.ok(compareVersions("1.2.0", "1.2.0.90") < 0);
+  assert.ok(compareVersions("1.2.0.90", "1.2.1") < 0);
+  assert.equal(compareVersions("1.2.0", "1.2.0.0"), 0);
+  assert.ok(compareVersions("1.2.0.90", "1.2.0.9") > 0); // numeric, not lexical
+  for (const v of ["1.2.0", "1.2.0.90"]) assert.match(v, VERSION_RE);
+  for (const v of ["1.2", "1.2.0.90.1", "1.2.0-rc1"]) assert.doesNotMatch(v, VERSION_RE);
+  // The same candidate package fails the default audit and passes only in candidate mode.
+  const dir = copy((d) => manifest(d, (m) => { m.version = "1.2.0.90"; }));
+  try {
+    const strict = audit(dir);
+    assert.equal(strict.status, 1, strict.stdout);
+    assert.match(strict.stdout, /FAIL\s+version is numeric major\.minor\.patch/);
+    const cand = spawnSync(process.execPath, [join(root, "scripts/check-release.mjs"), dir, "--unlisted-candidate"], { encoding: "utf8" });
+    assert.equal(cand.status, 0, cand.stdout);
+    // Candidate mode does not accept a three-part version, and is Firefox-only.
+    const three = spawnSync(process.execPath, [join(root, "scripts/check-release.mjs"), join(root, "src"), "--unlisted-candidate"], { encoding: "utf8" });
+    assert.equal(three.status, 1, three.stdout);
+    const chromium = spawnSync(process.execPath, [join(root, "scripts/check-release.mjs"), dir, "--target", "chromium", "--unlisted-candidate"], { encoding: "utf8" });
+    assert.equal(chromium.status, 1);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
 test("release:source refuses unsafe parameters and never signs", () => {
   const run = (...a) => spawnSync(process.execPath, [join(root, "scripts/release-source.mjs"), ...a], { encoding: "utf8" });
   for (const [args, msg] of [
@@ -132,6 +156,10 @@ test("release:source refuses unsafe parameters and never signs", () => {
     [["--version", "0.0.1", "--no-update-url", "--channel", "unlisted"], /lower than src/],
     [["--version", "9.9.98", "--no-update-url"], /needs --channel unlisted/],
     [["--version", "0.9.98", "--test-update", "--channel", "listed"], /unlisted only/],
+    [["--version", "1.2.0.90", "--no-update-url", "--channel", "listed"], /fourth version component is for unlisted/],
+    [["--version", "0.9.0.1", "--test-update"], /fourth version component is for unlisted/],
+    [["--version", "1.1.99.99", "--no-update-url", "--channel", "unlisted"], /lower than src/], // the fourth component is compared
+    [["--version", "1.2.0.90.1", "--no-update-url", "--channel", "unlisted"], /--version major\.minor\.patch/],
   ]) {
     const r = run(...args);
     assert.equal(r.status, 1, args.join(" "));

@@ -4,7 +4,66 @@ Version numbers: numeric `major.minor.patch`. Each version can be signed by AMO 
 0.9.x is reserved for the signed update test builds (docs/SIGNING.md); 1.0.0 is the first
 distribution release.
 
-## 1.1.0 – unreleased (release date set at publication)
+## 1.2.1 – 2026-12-21
+
+Small update to 1.2.0. Release record: [docs/evidence/1.2.1/RELEASE-1.2.1.md](docs/evidence/1.2.1/RELEASE-1.2.1.md). Candidate `1.2.0.90` (`da14bd2`), verification in
+[docs/evidence/1.2.1-rc/CANDIDATE.md](docs/evidence/1.2.1-rc/CANDIDATE.md). Release notes:
+[docs/RELEASE-NOTES-1.2.1.md](docs/RELEASE-NOTES-1.2.1.md).
+
+- **Master password show/hide:** an eye button on the new-password fields at setup and password
+  change; fields are masked again on submit, tab change and lock (#152).
+- **Settings page start:** bounded retries, then a load error with a manual retry instead of an
+  empty page when the background does not answer (#86).
+- **Language change** during an open replace preview says that the check was discarded (#93).
+- **Wording:** `changePreviousText` and `vaultDamaged` name the real controls in all 8 locales;
+  pt-BR `autoLock` (#94).
+- **Release tooling:** four-part versions only for unlisted candidates (`--unlisted-candidate`) (#157).
+
+## 1.2.0 – 2026-12-20
+
+Usability, biometric unlocking on Android, and local import, backup and export. Content of
+release candidate RC1 (`1.1.90`); acceptance and open checks in
+[docs/evidence/1.2-rc1/ACCEPTANCE.md](docs/evidence/1.2-rc1/ACCEPTANCE.md). Release notes:
+[docs/RELEASE-NOTES-1.2.0.md](docs/RELEASE-NOTES-1.2.0.md).
+
+- **Popup:**
+  - search by name, case- and accent-insensitive; the query is never stored (#104);
+  - Up/Down, Home/End move between rows (#103);
+  - favorites first, marked with a star under 2FA entries and kept in the encrypted backup (#120);
+  - desktop width grows once from 270 up to 360 px for long names (#121);
+  - Android: the font-size setting scales the account rows (#101).
+- **Biometric unlock (optional, Firefox for Android only):** a passkey with PRF opens a read-only
+  code view; every change still needs the master password (#108, #110).
+- **Settings:** new Security tab with automatic lock, idle lock, biometric unlock and the master
+  password change (#114).
+- **Import and restore:**
+  - one section; selected entries from an encrypted CTA backup are added to an existing vault,
+    existing entries are never changed (#123, #17);
+  - text files with `otpauth://` links and Google Authenticator `otpauth-migration://` exports, as
+    a file or a scanned QR code (#109).
+- **Backup reminder** in the export area: no encrypted backup yet, or changes and the last backup
+  older than 30 days; counted only after "Yes, saved"; can be turned off (#111, #106).
+- **Export:** unencrypted `otpauth://` link list for other authenticator apps; master password and
+  confirmation required; not a CTA backup (#122, #105).
+- **QR scanner:**
+  - "Close the capture view after the import" now takes effect after "Add account" in a
+    screen-capture tab (#129);
+  - Escape during a screen capture closes that tab and returns to the source page (#119, #85).
+- **Unchanged:**
+  - vault format v1, encryption (AES-256-GCM, PBKDF2-SHA-256 with 600,000 iterations) and the
+    extension ID; data from 1.1.0 is kept on update;
+  - required permissions unchanged; CTA makes no network requests and collects no data. New optional host permission
+    `https://compact-totp-auth.github.io/*` (Firefox only, requested when biometric unlock is
+    turned on); the Chromium package requests nothing new;
+  - minimum versions: Firefox 140, Firefox for Android 142, Chrome and Edge 148.
+- **Known limitations:**
+  - biometric unlock is not offered on desktop Firefox, Chrome or Edge (#61);
+  - CTA 1.1 cannot read an encrypted backup that contains favorites;
+  - Google Authenticator import and the link-list export are tested with synthetic data only; no
+    compatibility with another app is verified (#105);
+  - new texts in six languages are AI-assisted drafts without native-speaker review.
+
+## 1.1.0 – 2026-12-09
 
 Cross-platform and multilingual release. Accepted as release candidate RC4 (`1.0.93`: RC3 `1.0.92` plus 14 corrected
 messages in 6 locale files); the 1.1.0

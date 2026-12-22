@@ -1,0 +1,36 @@
+{
+  "browser": "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+  "checks": [
+    {
+      "id": "ERR",
+      "name": "aborted",
+      "verdict": "FAIL",
+      "details": {
+        "error": "Error: input gate failed; no click or key was sent\n    at file:///C:/Workspace/_worktrees/cta-rc1signed/test/chromium/rc1-real-toolbar-scratch.mjs:101:22\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)"
+      }
+    }
+  ],
+  "version": "Edg/159.0.4402.55",
+  "extensionId": "mdckaloafeapkhaogkcanbkjhijmoafo",
+  "pid": 26008,
+  "optionsPage": {
+    "href": "chrome-extension://mdckaloafeapkhaogkcanbkjhijmoafo/options/options.html",
+    "runtimeId": "mdckaloafeapkhaogkcanbkjhijmoafo",
+    "name": "Compact TOTP Authenticator",
+    "hasBrowser": true,
+    "profile": "C:\\Users\\Shotte\\AppData\\Local\\Temp\\cta-rc1-real-VU2tfK"
+  },
+  "windowPid": 23956,
+  "gate": {
+    "windowPid": 23956,
+    "spawnedPid": 26008,
+    "profile": "C:\\Users\\Shotte\\AppData\\Local\\Temp\\cta-rc1-real-VU2tfK",
+    "profileInCmdLine": true,
+    "isEdgeExe": true,
+    "foreground": "OK",
+    "button": "NOT-FOUND"
+  },
+  "focus": "OK",
+  "button": "NOT-FOUND",
+  "finishedAt": "2026-12-19T22:50:22.376Z"
+}

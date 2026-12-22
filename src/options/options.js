@@ -49,7 +49,7 @@ function selectTab(name, { focus = false } = {}) {
     const on = t === name, tab = $(`tab-${t}`), panel = $(`panel-${t}`);
     tab.setAttribute("aria-selected", String(on));
     tab.tabIndex = on ? 0 : -1;
-    if (!on && !panel.hidden) for (const p of panel.querySelectorAll('input[type="password"]')) p.value = "";
+    if (!on && !panel.hidden) { hidePasswords(panel); for (const p of panel.querySelectorAll('input[type="password"]')) p.value = ""; }
     panel.hidden = !on;
   }
   if (focus) $(`tab-${name}`).focus();
@@ -98,6 +98,7 @@ async function showLocked(mode) {
   $("lockedView").hidden = false;
   showVault(false);
   $("lockBtn").hidden = true;
+  hidePasswords(document);
   for (const [id, m] of [["setupForm", "setup"], ["unlockForm", "unlock"], ["recoveryForm", "recover"]]) {
     $(id).hidden = m !== mode;
     $(id).reset();
@@ -134,6 +135,16 @@ async function showBiometric() {
 // `errors` maps a service reason to a complete, form-specific sentence (feedback 02). A
 // session that expired or was locked meanwhile switches to the locked view and says that
 // the action was not carried out.
+// #152: icon-only Show/Hide toggle at the right edge of a new master password. Masked by default and after every submit,
+// tab switch or lock; switching keeps the text and the caret, and never submits the form.
+function setReveal(button, on) {
+  const input = button.previousElementSibling, { selectionStart: a, selectionEnd: b } = input;
+  input.type = on ? "text" : "password";
+  if (a !== null) input.setSelectionRange(a, b);
+  button.setAttribute("aria-label", t(on ? "hidePassword" : "showPassword")); // the icon follows the input type (CSS)
+}
+function hidePasswords(root) { for (const b of root.querySelectorAll("button.reveal")) setReveal(b, false); }
+
 function passwordForm(id, handler, { progress = "unlocking", after, errors = {} } = {}) {
   $(id).addEventListener("submit", async (ev) => {
     ev.preventDefault();
@@ -141,6 +152,7 @@ function passwordForm(id, handler, { progress = "unlocking", after, errors = {} 
     const value = (f) => (f.type === "checkbox" ? f.checked : f.type === "file" ? f.files[0] : f.value);
     const values = Object.fromEntries(fields.filter((f) => f.name && f.type !== "submit" && (f.type !== "radio" || f.checked)).map((f) => [f.name, value(f)]));
     values.action = ev.submitter?.value; // forms with more than one action (#25)
+    hidePasswords(form); // masked at once, not only after the background answers (#152)
     fields.forEach((f) => { f.disabled = true; });
     say(t(progress), "progress", where);
     try { await handler(values, where); }
@@ -157,6 +169,7 @@ function passwordForm(id, handler, { progress = "unlocking", after, errors = {} 
       if (e.code === "unknown") await refresh(false).catch(() => {}); // show what storage holds
     }
     finally {
+      hidePasswords(form);
       fields.forEach((f) => { f.disabled = false; if (f.type === "password") f.value = ""; });
       after?.();
     }
@@ -623,7 +636,11 @@ async function initSettings() {
     await saveSettings(next, where);
     await showBackupReminder();
     // The new language applies to every page opened from now on; this page reloads in it (tab kept in the hash).
-    if (languageChanged) location.reload();
+    if (languageChanged) {
+      // #93: the reload drops a checked replacement (pagehide → clearReplace); the new page says so.
+      if (replacePlan) sessionStorage.setItem(REPLACE_DROPPED, "1");
+      location.reload();
+    }
   });
   // Prototype #140: the grip in the popup writes popupWidth/listMaxHeight; take them over here so a
   // later save from this page does not overwrite them, and offer the way back to automatic sizing.
@@ -733,6 +750,7 @@ async function submitExport({ kind, password, exportPassword, confirm, useMaster
 // replacement, a cancel, a lock, the expiry or leaving the page; the backup contents stay in
 // the background, sealed.
 let replacePlan = null;
+const REPLACE_DROPPED = "cta-replace-dropped-by-language"; // a flag only, never a token or a preview
 let replaceTimer = 0;
 const listItems = (el, names, total) => {
   el.replaceChildren(...names.map((n) => { const li = document.createElement("li"); li.textContent = n; return li; }));
@@ -1041,6 +1059,7 @@ async function init() {
       say(t("bioDisabledDone"), "ok", where);
     }
   }, { progress: "bioWorking", errors: { "current-password": "bioWrongPassword" } });
+  for (const b of document.querySelectorAll("button.reveal")) b.addEventListener("click", () => setReveal(b, b.previousElementSibling.type === "password"));
   passwordForm("setupForm", async ({ password, confirm }) => {
     await call("setup", { password, confirm });
     await refresh(false);
@@ -1094,9 +1113,55 @@ async function init() {
   window.addEventListener("pagehide", () => clearReplace(true)); // best effort; the token dies with the page anyway
   $("exportForm").addEventListener("change", updateExportForm);
   $("backupConfirmButton").addEventListener("click", confirmBackup);
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(false); });
-  await refresh();
-  await scanFromHash(scanRequest);
+  // Startup, "Try again" and a return to the page share one load: none of them can start a second
+  // one while it runs, and the work after the first successful load runs exactly once.
+  let loading = null;
+  let loaded = false;
+  const load = () => loading ??= (async () => {
+    try {
+      if (!(await firstRefresh()) || loaded) return;
+      loaded = true;
+      if (sessionStorage.getItem(REPLACE_DROPPED)) {
+        sessionStorage.removeItem(REPLACE_DROPPED);
+        say(t("replaceDroppedLanguage"), "error", "restoreStatus");
+      }
+      await scanFromHash(scanRequest);
+    } finally { loading = null; }
+  })();
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) return;
+    if (loading || !loaded) load();
+    else refresh(false).catch(() => {});
+  });
+  $("loadRetry").addEventListener("click", load);
+  await load();
+}
+
+// #86: a first refresh() that fails must not leave an empty page. Only a transport failure (the
+// background did not answer) is retried automatically, LOAD_ATTEMPTS times in all; then, or at once
+// for any other error, the page says what failed and offers "Try again".
+const LOAD_ATTEMPTS = 4;
+const LOAD_TEXTS = ["loadRetrying", "loadFailed"];
+function clearLoadError() {
+  $("loadRetry").hidden = true;
+  if (LOAD_TEXTS.some((k) => $("message").textContent === t(k))) say("");
+}
+async function firstRefresh() {
+  $("loadRetry").hidden = true;
+  for (let i = 1; ; i++) {
+    try { await refresh(); clearLoadError(); return true; }
+    catch (e) {
+      const transport = e.message === "transport"; // call(): runtime.sendMessage itself failed
+      if (transport && i < LOAD_ATTEMPTS) {
+        say(t("loadRetrying"), "error");
+        await new Promise((r) => setTimeout(r, i * 1000));
+        continue;
+      }
+      say(transport ? t("loadFailed") : errorText(e), "error");
+      $("loadRetry").hidden = false;
+      return false;
+    }
+  }
 }
 
 init();

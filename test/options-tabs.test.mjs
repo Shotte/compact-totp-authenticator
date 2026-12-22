@@ -51,6 +51,8 @@ const URIS_IDS = ["exportUrisNote"], URIS_NAMES = ["kind"];
 // Prototype #140: the saved popup size note and its restore action, in the Appearance tab.
 const SIZE_IDS = ["popupSize", "popupSizeNote", "restoreAutoSize"];
 
+// #152: the Show/Hide toggles label their fields through these ids (aria-labelledby keeps the button out of the field name).
+const REVEAL_IDS = ["setupPasswordLabel", "setupConfirmLabel", "changeNextLabel", "changeConfirmLabel"];
 test("no control or element is lost or duplicated", () => {
   assert.deepEqual(names(now), [...names(before), ...BACKUP_NAMES, ...URIS_NAMES].sort(), "same form controls, same counts (plus the backup reminder and the link-list export)");
   const cur = ids(now);
@@ -58,7 +60,7 @@ test("no control or element is lost or duplicated", () => {
   for (const id of BR3_REMOVED) assert.ok(!cur.includes(id), `#${id} removed on purpose`);
   const dup = cur.filter((id, i) => cur.indexOf(id) !== i);
   assert.deepEqual(dup, [], "ids stay unique");
-  assert.deepEqual(cur.filter((id) => !ids(before).includes(id)).sort(), ["behaviorSettings", "lockStatus", "panel-security", "tab-security", ...BACKUP_IDS, ...URIS_IDS, ...BR3_IDS, ...SIZE_IDS].sort());
+  assert.deepEqual(cur.filter((id) => !ids(before).includes(id)).sort(), ["behaviorSettings", "lockStatus", "panel-security", "tab-security", ...BACKUP_IDS, ...URIS_IDS, ...BR3_IDS, ...REVEAL_IDS, "loadRetry", ...SIZE_IDS].sort());
 });
 
 test("the backup reminder and its confirmation stay in the Export and backup section (General)", () => {
@@ -96,4 +98,21 @@ test("lock settings keep their authorization: disabled with a note outside a pas
   assert.ok(sec.indexOf('id="lockSettingsLocked"') < sec.indexOf('name="autoLockMinutes"'));
   assert.match(js, /f\.autoLockMinutes\.disabled = f\.idleLock\.disabled = !securityEditable;/);
   assert.match(js, /SECURITY_FIELDS = \["autoLockMinutes", "idleLock", "idleLockMinutes"\]/);
+});
+
+// #152: icon-only Show/Hide toggles on exactly the new-password fields of setup and password change.
+test("Show/Hide toggles: setup password and confirmation, change next and confirmation; nowhere else", () => {
+  const form = (id) => now.slice(now.indexOf(`id="${id}"`), now.indexOf("</form>", now.indexOf(`id="${id}"`)));
+  const toggled = (html) => [...html.matchAll(/<span class="reveal-field"><input name="(\w+)" type="password"[^>]*aria-labelledby="(\w+)"><button type="button" class="reveal" data-i18n-attr="aria-label:showPassword">(.*?)<\/button><\/span>/g)];
+  assert.deepEqual(toggled(form("setupForm")).map((m) => m[1]), ["password", "confirm"]);
+  assert.deepEqual(toggled(form("changeForm")).map((m) => m[1]), ["next", "confirm"]);
+  assert.equal(now.split('class="reveal"').length - 1, 4, "no toggle outside these four fields");
+  for (const m of toggled(now)) {
+    assert.ok(now.includes(`<span id="${m[2]}"`), `${m[2]} labels the field`);
+    assert.doesNotMatch(m[3], /[A-Za-z]{3,}(?![^<]*>)/, "no visible text in the button");
+    assert.match(m[3], /class="eye".*class="eye-off"/);
+  }
+  for (const m of toggled(now)) assert.doesNotMatch(m[0], /aria-pressed/);
+  assert.doesNotMatch(js.slice(js.indexOf("function setReveal"), js.indexOf("function passwordForm")), /aria-pressed/);
+  assert.match(js, /hidePasswords\(form\);\n\s*fields\.forEach\(\(f\) => \{ f\.disabled = false; if \(f\.type === "password"\) f\.value = ""; \}\);/, "masked before the fields are cleared");
 });

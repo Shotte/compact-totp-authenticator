@@ -1,0 +1,311 @@
+{
+  "startedAt": "2026-12-21T16:00:03.161Z",
+  "xpi": "C:/Workspace/_cta-121-rc-a/dist/signing/1.2.0.90/signed/compact_totp_authenticator-1.2.0.90.xpi",
+  "locales": {
+    "de": {
+      "checks": {
+        "changePreviousText": {
+          "visible": true,
+          "clipped": false,
+          "matchesMessage": true,
+          "quotes": [
+            "Vorherigen Tresor wiederherstellen",
+            "Vorheriger Tresorstand",
+            "Allgemein"
+          ],
+          "quotesAreRealLabels": true
+        },
+        "vaultDamaged": {
+          "shownExactly": true,
+          "visible": true,
+          "clipped": false,
+          "quotes": [
+            "Import und Wiederherstellen",
+            "Allgemein",
+            "Sicherung prüfen",
+            "Ausgewählte hinzufügen"
+          ],
+          "quotesAreRealLabels": true
+        }
+      },
+      "labels": {
+        "previousRestore": "Vorherigen Tresor wiederherstellen",
+        "previousTitle": "Vorheriger Tresorstand",
+        "tabGeneral": "Allgemein",
+        "importTitle": "Import und Wiederherstellen",
+        "replaceCheck": "Sicherung prüfen",
+        "importApply": "Ausgewählte hinzufügen"
+      },
+      "verdict": "PASS"
+    },
+    "en": {
+      "checks": {
+        "changePreviousText": {
+          "visible": true,
+          "clipped": false,
+          "matchesMessage": true,
+          "quotes": [
+            "Restore previous vault",
+            "Previous vault state"
+          ],
+          "quotesAreRealLabels": true
+        },
+        "vaultDamaged": {
+          "shownExactly": true,
+          "visible": true,
+          "clipped": false,
+          "quotes": [
+            "Import and restore",
+            "Check backup",
+            "Add selected"
+          ],
+          "quotesAreRealLabels": true
+        }
+      },
+      "labels": {
+        "previousRestore": "Restore previous vault",
+        "previousTitle": "Previous vault state",
+        "tabGeneral": "General",
+        "importTitle": "Import and restore",
+        "replaceCheck": "Check backup",
+        "importApply": "Add selected"
+      },
+      "verdict": "PASS"
+    },
+    "es": {
+      "checks": {
+        "changePreviousText": {
+          "visible": true,
+          "clipped": false,
+          "matchesMessage": true,
+          "quotes": [
+            "Restaurar bóveda anterior",
+            "Estado anterior de la bóveda",
+            "General"
+          ],
+          "quotesAreRealLabels": true
+        },
+        "vaultDamaged": {
+          "shownExactly": true,
+          "visible": true,
+          "clipped": false,
+          "quotes": [
+            "Importar y restaurar",
+            "General",
+            "Comprobar copia",
+            "Añadir seleccionadas"
+          ],
+          "quotesAreRealLabels": true
+        }
+      },
+      "labels": {
+        "previousRestore": "Restaurar bóveda anterior",
+        "previousTitle": "Estado anterior de la bóveda",
+        "tabGeneral": "General",
+        "importTitle": "Importar y restaurar",
+        "replaceCheck": "Comprobar copia",
+        "importApply": "Añadir seleccionadas"
+      },
+      "verdict": "PASS"
+    },
+    "fr": {
+      "checks": {
+        "changePreviousText": {
+          "visible": true,
+          "clipped": false,
+          "matchesMessage": true,
+          "quotes": [
+            "Restaurer le coffre précédent",
+            "État précédent du coffre",
+            "Général"
+          ],
+          "quotesAreRealLabels": true
+        },
+        "vaultDamaged": {
+          "shownExactly": true,
+          "visible": true,
+          "clipped": false,
+          "quotes": [
+            "Importer et restaurer",
+            "Général",
+            "Vérifier",
+            "Ajouter la sélection"
+          ],
+          "quotesAreRealLabels": true
+        }
+      },
+      "labels": {
+        "previousRestore": "Restaurer le coffre précédent",
+        "previousTitle": "État précédent du coffre",
+        "tabGeneral": "Général",
+        "importTitle": "Importer et restaurer",
+        "replaceCheck": "Vérifier",
+        "importApply": "Ajouter la sélection"
+      },
+      "verdict": "PASS"
+    },
+    "it": {
+      "checks": {
+        "changePreviousText": {
+          "visible": true,
+          "clipped": false,
+          "matchesMessage": true,
+          "quotes": [
+            "Ripristina cassaforte precedente",
+            "Cassaforte precedente",
+            "Generale"
+          ],
+          "quotesAreRealLabels": true
+        },
+        "vaultDamaged": {
+          "shownExactly": true,
+          "visible": true,
+          "clipped": false,
+          "quotes": [
+            "Importa e ripristina",
+            "Generale",
+            "Verifica backup",
+            "Aggiungi selezionate"
+          ],
+          "quotesAreRealLabels": true
+        }
+      },
+      "labels": {
+        "previousRestore": "Ripristina cassaforte precedente",
+        "previousTitle": "Cassaforte precedente",
+        "tabGeneral": "Generale",
+        "importTitle": "Importa e ripristina",
+        "replaceCheck": "Verifica backup",
+        "importApply": "Aggiungi selezionate"
+      },
+      "verdict": "PASS"
+    },
+    "nl": {
+      "checks": {
+        "changePreviousText": {
+          "visible": true,
+          "clipped": false,
+          "matchesMessage": true,
+          "quotes": [
+            "Vorige kluis herstellen",
+            "Vorige kluisversie",
+            "Algemeen"
+          ],
+          "quotesAreRealLabels": true
+        },
+        "vaultDamaged": {
+          "shownExactly": true,
+          "visible": true,
+          "clipped": false,
+          "quotes": [
+            "Importeren en herstellen",
+            "Algemeen",
+            "Back-up controleren",
+            "Selectie toevoegen"
+          ],
+          "quotesAreRealLabels": true
+        }
+      },
+      "labels": {
+        "previousRestore": "Vorige kluis herstellen",
+        "previousTitle": "Vorige kluisversie",
+        "tabGeneral": "Algemeen",
+        "importTitle": "Importeren en herstellen",
+        "replaceCheck": "Back-up controleren",
+        "importApply": "Selectie toevoegen"
+      },
+      "verdict": "PASS"
+    },
+    "pl": {
+      "checks": {
+        "changePreviousText": {
+          "visible": true,
+          "clipped": false,
+          "matchesMessage": true,
+          "quotes": [
+            "Przywróć poprzedni sejf",
+            "Poprzedni stan sejfu",
+            "Ogólne"
+          ],
+          "quotesAreRealLabels": true
+        },
+        "vaultDamaged": {
+          "shownExactly": true,
+          "visible": true,
+          "clipped": false,
+          "quotes": [
+            "Import i przywracanie",
+            "Ogólne",
+            "Sprawdź kopię",
+            "Dodaj zaznaczone"
+          ],
+          "quotesAreRealLabels": true
+        }
+      },
+      "labels": {
+        "previousRestore": "Przywróć poprzedni sejf",
+        "previousTitle": "Poprzedni stan sejfu",
+        "tabGeneral": "Ogólne",
+        "importTitle": "Import i przywracanie",
+        "replaceCheck": "Sprawdź kopię",
+        "importApply": "Dodaj zaznaczone"
+      },
+      "verdict": "PASS"
+    },
+    "pt_BR": {
+      "checks": {
+        "changePreviousText": {
+          "visible": true,
+          "clipped": false,
+          "matchesMessage": true,
+          "quotes": [
+            "Restaurar cofre anterior",
+            "Estado anterior do cofre",
+            "Geral"
+          ],
+          "quotesAreRealLabels": true
+        },
+        "vaultDamaged": {
+          "shownExactly": true,
+          "visible": true,
+          "clipped": false,
+          "quotes": [
+            "Importar e restaurar",
+            "Geral",
+            "Verificar backup",
+            "Adicionar selecionadas"
+          ],
+          "quotesAreRealLabels": true
+        },
+        "autoLock": {
+          "text": "Bloqueio automático após (minutos)",
+          "matchesMessage": true,
+          "saysAutomatic": true
+        }
+      },
+      "labels": {
+        "previousRestore": "Restaurar cofre anterior",
+        "previousTitle": "Estado anterior do cofre",
+        "tabGeneral": "Geral",
+        "importTitle": "Importar e restaurar",
+        "replaceCheck": "Verificar backup",
+        "importApply": "Adicionar selecionadas"
+      },
+      "verdict": "PASS"
+    }
+  },
+  "browserVersion": "162.0.1",
+  "install": {
+    "extension": "{f587432b-b553-483e-b08d-4feac6378113}"
+  },
+  "manifest": {
+    "version": "1.2.0.90",
+    "id": "{f587432b-b553-483e-b08d-4feac6378113}"
+  },
+  "previous": {
+    "exists": true,
+    "replacedAt": 1797868805189,
+    "count": 1
+  },
+  "finishedAt": "2026-12-21T16:00:10.852Z"
+}

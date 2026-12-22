@@ -1,7 +1,10 @@
-# GitHub release v1.1.0: prepared draft (NOT published)
+# GitHub release v1.1.0: prepared draft (published 2026-12-19)
 
-**Status:** information prepared only. Creating the tag `v1.1.0` and publishing the release need
-a separate owner approval. Nothing here has been run.
+**Status:** published with the owner's approval: <https://github.com/Shotte/compact-totp-authenticator/releases/tag/v1.1.0>.
+- Annotated tag `v1.1.0` → `b961368904bf3c5ab253078fd1f9ca551b4ed0f4`.
+- Assets: the AMO-signed XPI (SHA-256 `b74ab3a4…f778`, checked again after download with `sha256sum -c`) and `SHA256SUMS.txt`.
+- **The Chromium ZIP was not attached:** standalone GitHub distribution had not been approved.
+- The release text below was used without the ZIP line, plus the note that 1.1.0 was published on AMO on 9 December 2026.
 
 ## Target and assets
 

@@ -30,6 +30,21 @@ dialog h3 { margin-top: 0; }
 #replacePreview ul { margin: 4px 0 10px; padding-left: 20px; }
 .auth { max-width: 560px; }
 .auth input[type="password"] { width: 100%; box-sizing: border-box; }
+/* #152: icon-only Show/Hide toggle inside the right edge of the field. The field reserves the
+   button's width as padding, so the icon never covers typed text at any font size. Open eye =
+   "Show password", crossed-out eye = "Hide password" (follows the input type). */
+.reveal-field { position: relative; display: block; min-width: 0; --reveal: 32px; }
+.reveal-field input { width: 100%; box-sizing: border-box; padding-right: calc(var(--reveal) + 4px); }
+.reveal-field button.reveal {
+  position: absolute; top: 0; right: 0; bottom: 0; width: var(--reveal); min-height: 0; padding: 0;
+  display: flex; align-items: center; justify-content: center; border-color: transparent; background: transparent; color: var(--muted);
+}
+.reveal-field button.reveal:hover { color: var(--fg); }
+.reveal-field button.reveal:focus-visible { outline: 2px solid var(--fg); outline-offset: -3px; color: var(--fg); }
+.reveal svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.reveal .eye-off, .reveal-field:has(input[type="text"]) .reveal .eye { display: none; }
+.reveal-field:has(input[type="text"]) .reveal .eye-off { display: block; }
+:root[data-platform="android"] .reveal-field { --reveal: 48px; }
 /* File pickers shrink with narrow windows and high zoom instead of widening the page. */
 input[type="file"] { max-width: 100%; min-width: 0; box-sizing: border-box; overflow: hidden; }
 

@@ -12,9 +12,12 @@ continuation of the original extension.
 
 ## Status
 
-**Version 1.1.0.** Firefox (desktop and Android): install it from addons.mozilla.org,
-<https://addons.mozilla.org/firefox/addon/compact-totp-authenticator/>. Firefox installs updates automatically. Chrome and Edge: the store listings are
-separate steps and are linked here once they are published.
+**Version 1.2.1.** Firefox (desktop and Android): install it from addons.mozilla.org,
+<https://addons.mozilla.org/firefox/addon/compact-totp-authenticator/>. Firefox installs updates automatically.
+Google Chrome: Chrome Web Store,
+<https://chromewebstore.google.com/detail/nlhedlfeagijdbndopfnpgpggeogpoko>. Microsoft Edge: Edge Add-ons,
+<https://microsoftedge.microsoft.com/addons/detail/ccpfliopooccdcimghfdpldnnlkibnbj>. Both stores
+offer 1.2.1 and update installed copies automatically.
 
 Accounts are stored encrypted under a master password. If the master password is forgotten,
 the accounts can only be restored from an export made before. User guide:
