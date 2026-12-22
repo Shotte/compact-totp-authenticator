@@ -1,6 +1,6 @@
 import { call, t, localize, loadLanguage, uiLanguage, applyAppearance, followSystemScheme, errorText } from "../lib/ui.js";
 import { biometricSupported, RP_ORIGINS, unlockPageFirst, autoStart } from "../lib/biometric.js";
-import { loadSettings, validateSettings, LIST_MIN_HEIGHT } from "../lib/settings.js";
+import { loadSettings, validateSettings, LIST_HEIGHT, POPUP_HEIGHT } from "../lib/settings.js";
 import { sortForView, matchesSite, matchesQuery } from "../lib/accounts.js";
 import { methodOrder } from "../lib/scan.js";
 import { decodeInWorker } from "../lib/qr.js";
@@ -11,8 +11,6 @@ const $ = (id) => document.getElementById(id);
 const platformReady = browser.runtime.getPlatformInfo()
   .then((p) => { document.documentElement.dataset.platform = p.os === "android" ? "android" : "desktop"; })
   .catch(() => { document.documentElement.dataset.platform = "desktop"; });
-// #140 (desktop): this page as the code window opened from the toolbar icon (see setupCodeWindow).
-const CODE_WINDOW = new URLSearchParams(location.search).get("view") === "window";
 let settings, tabUrl = null, codes = [], timer = null, refreshing = false, query = "";
 let widthFitted = false; // U2: fitWidth() runs once per opening
 
@@ -46,7 +44,6 @@ function showLocked(mode = lockedMode, message = "", { onOpen = false } = {}) {
   $("lockedMsg").textContent = message || (mode === "setup" ? t("notInitialized") : mode === "recover" ? t("recoverableText") : "");
   document.body.dataset.state = "locked";
   document.body.dataset.locked = mode;
-  if (CODE_WINDOW) fitCodeWindow();
   if (mode === "unlock") $("password").focus();
 }
 
@@ -76,7 +73,6 @@ async function showUnlocked() {
   $("unlocked").hidden = false;
   document.body.dataset.state = "unlocked";
   await refresh();
-  if (CODE_WINDOW && widthFitted) fitCodeWindow();
   if (!timer && document.body.dataset.state === "unlocked") {
     tick();
     timer = setInterval(tick, 1000);
@@ -155,10 +151,8 @@ function render() {
 const POPUP_WIDTH = { min: 270, max: 360 };
 function fitWidth() {
   widthFitted = true;
-  if (CODE_WINDOW) document.body.style.width = `${POPUP_WIDTH.min}px`; // measure from the base width
   const over = Math.max(0, ...[...$("list").querySelectorAll(".row .name")].map((n) => n.scrollWidth - n.clientWidth));
   if (over > 0) document.documentElement.style.setProperty("--popup-width", `${Math.min(POPUP_WIDTH.max, POPUP_WIDTH.min + Math.ceil(over))}px`);
-  if (CODE_WINDOW) { document.body.style.width = ""; fitCodeWindow(); }
 }
 
 // #46 (R3.3): Up and Down move the focus between rows, Home and End jump to the first and last
@@ -351,74 +345,41 @@ async function startScan() {
   await runScan(plan.order[0], plan);
 }
 
-// #140 (desktop): the code view in its own extension window (background.js opens it on one click on
-// the toolbar icon). Same list, search, copy, settings access and lock behaviour as the popup; the
-// grip below the footer changes only the window height (the width stays as fitted). The saved
-// height is local to this profile (never synced); "auto" fits the list up to the height of the
-// browser window it was opened from. All heights stay within the usable screen area.
-let codeWindowInfo = { openerHeight: null, tabUrl: null };
-const screenRoom = () => (screen.availTop ?? 0) + screen.availHeight - Math.max(screen.availTop ?? 0, window.screenY);
-const frameH = () => window.outerHeight - window.innerHeight;
-// Smallest window that still shows the list's minimum (one full row at the largest font and more).
-const listContent = () => $("list").clientHeight - parseFloat(getComputedStyle($("list")).paddingTop);
-const minWindowHeight = () => Math.ceil(frameH() + $("unlocked").offsetHeight - listContent() + LIST_MIN_HEIGHT);
-// Width: the fitted list width (270-360 px). Height, once per shown state: the saved height, or
-// "auto" = the view's natural height up to the opening window's height; always within the screen.
-let fittedState = null;
-async function fitCodeWindow() {
-  const pw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--popup-width")) || POPUP_WIDTH.min;
-  const update = { width: Math.round(window.outerWidth - window.innerWidth + pw) };
-  const state = document.body.dataset.state;
-  if (state !== fittedState) {
-    fittedState = state;
-    const unlocked = state === "unlocked", list = $("list");
-    const natural = frameH() + (unlocked ? $("unlocked").offsetHeight - list.clientHeight + list.scrollHeight : $("locked").offsetHeight);
-    const wanted = unlocked && settings.windowHeight !== "auto" ? settings.windowHeight : Math.min(natural, codeWindowInfo.openerHeight ?? natural);
-    update.height = Math.round(Math.max(unlocked ? minWindowHeight() : 0, Math.min(wanted, screenRoom())));
-  }
-  await browser.windows.update(browser.windows.WINDOW_ID_CURRENT, update).catch(() => {});
-}
-function setupCodeWindow() {
-  document.documentElement.dataset.view = "window";
+// #140: desktop height grip (vertical only; the width stays automatic). Live resize while dragging;
+// on release the list height is saved in this profile's storage.local (never synced) as a ceiling.
+function setupResize() {
+  const root = document.documentElement.style;
+  if (settings.listMaxHeight !== "auto") root.setProperty("--list-max", `${settings.listMaxHeight}px`);
   const grip = $("resizeGrip");
-  let start = null, pending = null, queued = null;
-  const apply = (h) => { queued = h; if (!pending) pending = (async () => { while (queued !== null) { const q = queued; queued = null; await setHeight(q).catch(() => {}); } pending = null; })(); };
+  let start = null;
   grip.addEventListener("pointerdown", (ev) => {
     if (ev.button !== 0) return;
     ev.preventDefault();
     grip.setPointerCapture(ev.pointerId);
-    start = { y: ev.screenY, h: window.outerHeight, min: minWindowHeight(), max: screenRoom() };
+    const list = $("list"), content = list.clientHeight - parseFloat(getComputedStyle(list).paddingTop);
+    // Everything that is not list content (padding, search field, footer, grip) stays visible.
+    const max = Math.min(LIST_HEIGHT.max, POPUP_HEIGHT - (document.body.scrollHeight - content));
+    start = { y: ev.screenY, h: content, max };
+    document.body.dataset.resizing = "";
   });
   grip.addEventListener("pointermove", (ev) => {
     if (!start) return;
-    start.last = Math.round(Math.max(start.min, Math.min(start.max, start.h + ev.screenY - start.y)));
-    apply(start.last);
+    start.last = Math.round(Math.min(start.max, Math.max(LIST_HEIGHT.min, start.h + ev.screenY - start.y)));
+    root.setProperty("--list-max", `${start.last}px`);
   });
   const end = async () => {
     if (!start) return;
     const last = start.last;
     start = null;
+    delete document.body.dataset.resizing;
     if (last === undefined) return;
     // Read-modify-write on the stored settings, so changes made elsewhere meanwhile are kept.
     const { settings: stored } = await browser.storage.local.get("settings");
-    settings = validateSettings({ ...stored, windowHeight: last });
+    settings = validateSettings({ ...stored, listMaxHeight: last });
     await browser.storage.local.set({ settings });
   };
   grip.addEventListener("pointerup", end);
   grip.addEventListener("pointercancel", end);
-  // The window stays open: follow the vault state at once (auto-lock, idle lock, lock elsewhere).
-  setInterval(async () => {
-    const st = await call("status").catch(() => null);
-    if (!st) return;
-    const shown = document.body.dataset.state;
-    if (shown === "unlocked" && !st.unlocked) showLocked(st.initialized ? "unlock" : "setup");
-    else if (shown === "locked" && st.unlocked && lockedMode !== "recover") await showUnlocked();
-  }, 1000);
-  // A new icon click may come from another tab: its address decides the site match.
-  window.addEventListener("focus", async () => {
-    const info = await call("codeWindowInfo").catch(() => null);
-    if (info && info.tabUrl !== tabUrl) { codeWindowInfo = info; tabUrl = info.tabUrl; if (document.body.dataset.state === "unlocked") render(); }
-  });
 }
 
 async function init() {
@@ -428,19 +389,10 @@ async function init() {
   settings = await loadSettings(browser.storage.local);
   applyAppearance(settings);
   followSystemScheme(() => settings);
-  // Desktop: the code view lives in its own window; a popup shown before the background disabled it
-  // hands over at once, so one click on the icon still opens the code view.
-  const isToolbarPopup = browser.extension.getViews?.({ type: "popup" }).includes(window) ?? false;
-  if (!android() && !CODE_WINDOW && isToolbarPopup) { await call("openCodeWindow").catch(() => {}); window.close(); return; }
-  if (CODE_WINDOW) {
-    setupCodeWindow();
-    codeWindowInfo = await call("codeWindowInfo").catch(() => codeWindowInfo);
-    tabUrl = codeWindowInfo.tabUrl;
-  } else {
-    // URL is only available when the user opened the popup (activeTab).
-    try { tabUrl = (await browser.tabs.query({ active: true, currentWindow: true }))[0]?.url ?? null; }
-    catch { tabUrl = null; }
-  }
+  if (!android()) setupResize();
+  // URL is only available when the user opened the popup (activeTab).
+  try { tabUrl = (await browser.tabs.query({ active: true, currentWindow: true }))[0]?.url ?? null; }
+  catch { tabUrl = null; }
 
   $("unlockForm").addEventListener("submit", unlock);
   $("list").addEventListener("keydown", moveFocus);

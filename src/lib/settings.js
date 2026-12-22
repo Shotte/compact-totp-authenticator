@@ -20,16 +20,16 @@ export const DEFAULT_SETTINGS = Object.freeze({
   scanCloseCapture: true, // close a tab opened only for a screen scan after "Add account" saved its account
   language: "auto",       // auto (browser language) | de | en | es | fr | it | nl | pl | pt_BR (R1.9)
   backupReminder: true,   // #106: notice in the export area when an encrypted backup is due
-  // Desktop code window height from its resize grip (#140). "auto" = fits the list, up to the
-  // height of the browser window it was opened from. The width stays automatic. Local, never synced.
-  windowHeight: "auto",   // auto | 200–4320 px (applied within the usable screen area)
+  // Desktop popup height from the resize grip (#140). "auto" = automatic sizing; the list height
+  // is a ceiling, so a short list stays compact. The width stays automatic. Local, never synced.
+  listMaxHeight: "auto",  // auto | 120–600 px (applied up to what the 600 px popup leaves)
 });
 export const FONT_SIZES = { min: 12, max: 20 };
 export const ROW_HEIGHTS = ["auto", 22, 25, 30];
-// Code window (#140): the list keeps at least 120 px (one full row at the largest font plus room);
-// a saved window height is clamped to these bounds and, at use, to the usable screen area.
-export const LIST_MIN_HEIGHT = 120;
-export const WINDOW_HEIGHT = { min: 200, max: 4320 };
+// Toolbar popups are at most 600 CSS px high (Firefox, Chrome, Edge). 120 px keeps at least one full
+// row at the largest font; the popup itself limits the list to what footer and grip leave.
+export const POPUP_HEIGHT = 600;
+export const LIST_HEIGHT = { min: 120, max: POPUP_HEIGHT };
 const COLOR = /^#[0-9a-f]{6}$/i;
 
 export function validateSettings(input = {}) {
@@ -54,8 +54,8 @@ export function validateSettings(input = {}) {
   for (const k of ["scanCameraDenied", "scanVibrate", "scanCloseCapture", "backupReminder"]) if (typeof input[k] === "boolean") s[k] = input[k];
   if (LANGUAGE_PREFS.includes(input.language)) s.language = input.language;
   // A saved height is clamped to the bounds (a raised minimum still loads a usable size).
-  if (typeof input.windowHeight === "number" && Number.isFinite(input.windowHeight))
-    s.windowHeight = Math.round(Math.min(WINDOW_HEIGHT.max, Math.max(WINDOW_HEIGHT.min, input.windowHeight)));
+  if (typeof input.listMaxHeight === "number" && Number.isFinite(input.listMaxHeight))
+    s.listMaxHeight = Math.round(Math.min(LIST_HEIGHT.max, Math.max(LIST_HEIGHT.min, input.listMaxHeight)));
   return s;
 }
 

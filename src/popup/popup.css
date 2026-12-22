@@ -71,17 +71,16 @@ footer {
 #search:focus-visible { outline: 2px solid var(--fg); outline-offset: -1px; }
 #unlocked[data-searching] #list { max-height: 530px; }
 
-/* #140 (desktop): the code view in its own window (popup.html?view=window). The list fills the
-   window between the top and the footer and scrolls; below the footer, a centred grip (hit area
-   75 % of the width, 10 px high, small marker) changes the window height. Width: the fitted list
-   width (--popup-width), wider only if the window is widened. Android keeps the popup rules above. */
-:root[data-view="window"], :root[data-view="window"] body { height: 100%; }
-:root[data-view="window"] body { width: auto; min-width: var(--popup-width, 270px); display: flex; flex-direction: column; }
-:root[data-view="window"] #unlocked:not([hidden]) { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-:root[data-view="window"] #list, :root[data-view="window"] #unlocked[data-searching] #list { flex: 1; min-height: 0; max-height: none; }
-:root[data-view="window"] footer { flex: none; }
+/* #140 (desktop only): height grip below the footer, centred, its hit area about 75 % of the width
+   and 10 px high, with a small marker. The list may use what the 600 px popup leaves after its
+   padding (6), the footer (25) and the grip (10); a chosen height (--list-max) is a ceiling within
+   that. While dragging, the list takes the full chosen height. Android keeps the rules above. */
+:root:not([data-platform="android"]) #list { max-height: min(var(--list-max, 600px), 559px); }
+:root:not([data-platform="android"]) #unlocked[data-searching] #list { max-height: calc(min(var(--list-max, 600px), 559px) - 30px); }
 #resizeGrip {
-  display: none; flex: none; width: 75%; height: 10px; margin: 0 auto; cursor: ns-resize; touch-action: none;
+  width: 75%; height: 10px; margin: 0 auto; cursor: ns-resize; touch-action: none;
   background: linear-gradient(var(--muted), var(--muted)) center / 24px 2px no-repeat;
 }
-:root[data-view="window"] #resizeGrip { display: block; }
+:root[data-platform="android"] #resizeGrip { display: none; }
+body[data-resizing] #list { height: var(--list-max); max-height: none; }
+body[data-resizing] { user-select: none; }

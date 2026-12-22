@@ -1404,10 +1404,10 @@
     "message": "Restaurar tamanho automático"
   },
   "popupSizeAuto": {
-    "message": "Altura da janela de códigos: automática (ajusta-se à lista, no máximo a altura da janela do navegador)."
+    "message": "Tamanho do pop-up: automático."
   },
   "popupSizeSaved": {
-    "message": "Altura da janela de códigos: $H$ px (definida com a alça na parte inferior da janela).",
+    "message": "Altura do pop-up: lista de até $H$ px de altura (definida com a alça abaixo da barra inferior).",
     "placeholders": {
       "h": {
         "content": "$1"

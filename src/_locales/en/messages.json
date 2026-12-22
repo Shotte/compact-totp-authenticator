@@ -1404,10 +1404,10 @@
     "message": "Restore automatic size"
   },
   "popupSizeAuto": {
-    "message": "Code window height: automatic (fits the list, up to the height of the browser window)."
+    "message": "Popup size: automatic."
   },
   "popupSizeSaved": {
-    "message": "Code window height: $H$ px (set with the grip at the bottom of the code window).",
+    "message": "Popup height: list up to $H$ px high (set with the grip below the popup's footer).",
     "placeholders": {
       "h": {
         "content": "$1"
