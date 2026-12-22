@@ -1398,7 +1398,7 @@
     }
   },
   "resizeGrip": {
-    "message": "Przeciągnij, aby zmienić rozmiar"
+    "message": "Przeciągnij, aby zmienić wysokość"
   },
   "restoreAutoSize": {
     "message": "Przywróć automatyczny rozmiar"
@@ -1407,13 +1407,10 @@
     "message": "Rozmiar okienka: automatyczny."
   },
   "popupSizeSaved": {
-    "message": "Rozmiar okienka: szerokość $W$ px, lista do $H$ px wysokości (ustawiony uchwytem w prawym dolnym rogu).",
+    "message": "Wysokość okienka: lista do $H$ px wysokości (ustawiona uchwytem pod dolnym paskiem).",
     "placeholders": {
-      "w": {
-        "content": "$1"
-      },
       "h": {
-        "content": "$2"
+        "content": "$1"
       }
     }
   },

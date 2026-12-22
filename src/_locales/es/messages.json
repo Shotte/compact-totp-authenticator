@@ -1398,7 +1398,7 @@
     }
   },
   "resizeGrip": {
-    "message": "Arrastrar para cambiar el tamaño"
+    "message": "Arrastrar para cambiar la altura"
   },
   "restoreAutoSize": {
     "message": "Restaurar tamaño automático"
@@ -1407,13 +1407,10 @@
     "message": "Tamaño de la ventana emergente: automático."
   },
   "popupSizeSaved": {
-    "message": "Tamaño de la ventana emergente: $W$ px de ancho, lista de hasta $H$ px de alto (ajustado con el asa de la esquina inferior derecha).",
+    "message": "Altura de la ventana emergente: lista de hasta $H$ px de alto (ajustada con el asa bajo la barra inferior).",
     "placeholders": {
-      "w": {
-        "content": "$1"
-      },
       "h": {
-        "content": "$2"
+        "content": "$1"
       }
     }
   },

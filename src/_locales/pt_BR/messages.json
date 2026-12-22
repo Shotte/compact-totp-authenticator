@@ -1398,7 +1398,7 @@
     }
   },
   "resizeGrip": {
-    "message": "Arraste para redimensionar"
+    "message": "Arraste para alterar a altura"
   },
   "restoreAutoSize": {
     "message": "Restaurar tamanho automático"
@@ -1407,13 +1407,10 @@
     "message": "Tamanho do pop-up: automático."
   },
   "popupSizeSaved": {
-    "message": "Tamanho do pop-up: $W$ px de largura, lista de até $H$ px de altura (definido com a alça no canto inferior direito).",
+    "message": "Altura do pop-up: lista de até $H$ px de altura (definida com a alça abaixo da barra inferior).",
     "placeholders": {
-      "w": {
-        "content": "$1"
-      },
       "h": {
-        "content": "$2"
+        "content": "$1"
       }
     }
   },

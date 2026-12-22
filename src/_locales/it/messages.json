@@ -1398,7 +1398,7 @@
     }
   },
   "resizeGrip": {
-    "message": "Trascina per ridimensionare"
+    "message": "Trascina per cambiare l'altezza"
   },
   "restoreAutoSize": {
     "message": "Ripristina dimensione automatica"
@@ -1407,13 +1407,10 @@
     "message": "Dimensione del popup: automatica."
   },
   "popupSizeSaved": {
-    "message": "Dimensione del popup: $W$ px di larghezza, elenco fino a $H$ px di altezza (impostata con la maniglia in basso a destra).",
+    "message": "Altezza del popup: elenco fino a $H$ px di altezza (impostata con la maniglia sotto la barra inferiore).",
     "placeholders": {
-      "w": {
-        "content": "$1"
-      },
       "h": {
-        "content": "$2"
+        "content": "$1"
       }
     }
   },

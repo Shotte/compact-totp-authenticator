@@ -1398,7 +1398,7 @@
     }
   },
   "resizeGrip": {
-    "message": "Faire glisser pour redimensionner"
+    "message": "Faire glisser pour changer la hauteur"
   },
   "restoreAutoSize": {
     "message": "Rétablir la taille automatique"
@@ -1407,13 +1407,10 @@
     "message": "Taille de la fenêtre : automatique."
   },
   "popupSizeSaved": {
-    "message": "Taille de la fenêtre : $W$ px de large, liste jusqu'à $H$ px de haut (réglée avec la poignée en bas à droite).",
+    "message": "Hauteur de la fenêtre : liste jusqu'à $H$ px de haut (réglée avec la poignée sous la barre du bas).",
     "placeholders": {
-      "w": {
-        "content": "$1"
-      },
       "h": {
-        "content": "$2"
+        "content": "$1"
       }
     }
   },

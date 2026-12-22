@@ -1398,7 +1398,7 @@
     }
   },
   "resizeGrip": {
-    "message": "Sleep om het formaat te wijzigen"
+    "message": "Sleep om de hoogte te wijzigen"
   },
   "restoreAutoSize": {
     "message": "Automatisch formaat herstellen"
@@ -1407,13 +1407,10 @@
     "message": "Pop-upformaat: automatisch."
   },
   "popupSizeSaved": {
-    "message": "Pop-upformaat: $W$ px breed, lijst tot $H$ px hoog (ingesteld met de greep rechtsonder in de pop-up).",
+    "message": "Pop-uphoogte: lijst tot $H$ px hoog (ingesteld met de greep onder de onderbalk van de pop-up).",
     "placeholders": {
-      "w": {
-        "content": "$1"
-      },
       "h": {
-        "content": "$2"
+        "content": "$1"
       }
     }
   },

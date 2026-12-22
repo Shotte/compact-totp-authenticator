@@ -1,43 +1,50 @@
-// Prototype #140: saved desktop popup size. Defaults stay automatic; out-of-range or foreign
-// values fall back to automatic, so a stored value can never push the popup past 800 x 600.
+// #140: saved desktop popup height (vertical grip). Defaults stay automatic; the width is never
+// stored; a saved height loads clamped to the bounds, anything else means automatic.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { validateSettings, DEFAULT_SETTINGS, POPUP_SIZE, APPEARANCE_KEYS } from "../src/lib/settings.js";
+import { readFile } from "node:fs/promises";
+import { validateSettings, DEFAULT_SETTINGS, LIST_HEIGHT, POPUP_HEIGHT, APPEARANCE_KEYS } from "../src/lib/settings.js";
 
-test("popup size defaults to automatic", () => {
-  assert.equal(DEFAULT_SETTINGS.popupWidth, "auto");
+const src = (f) => readFile(new URL(`../${f}`, import.meta.url), "utf8");
+
+test("popup height defaults to automatic; no width setting exists", () => {
   assert.equal(DEFAULT_SETTINGS.listMaxHeight, "auto");
-  assert.equal(validateSettings({}).popupWidth, "auto");
+  assert.equal(validateSettings({}).listMaxHeight, "auto");
+  assert.ok(!("popupWidth" in DEFAULT_SETTINGS));
+  assert.ok(!("popupWidth" in validateSettings({ popupWidth: 500 })), "an old prototype width is dropped");
 });
 
-test("saved popup sizes load clamped to the bounds; non-numbers fall back to automatic", () => {
-  assert.deepEqual([420, 300].map((v, i) => validateSettings({ popupWidth: v, listMaxHeight: [300, 420][i] })).map((s) => [s.popupWidth, s.listMaxHeight]), [[420, 300], [300, 420]]);
-  const w = POPUP_SIZE.width, l = POPUP_SIZE.list;
-  assert.deepEqual([w.min - 1, -1, 0, w.max + 1, 400.5].map((v) => validateSettings({ popupWidth: v }).popupWidth), [w.min, w.min, w.min, w.max, 401]);
-  assert.deepEqual([l.min - 1, l.max + 1].map((v) => validateSettings({ listMaxHeight: v }).listMaxHeight), [l.min, l.max]);
-  for (const bad of ["wide", "300", null, NaN, Infinity, true]) assert.equal(validateSettings({ popupWidth: bad }).popupWidth, "auto", String(bad));
-  for (const bad of ["tall", undefined]) assert.equal(validateSettings({ listMaxHeight: bad }).listMaxHeight, "auto", String(bad));
-  assert.ok(POPUP_SIZE.width.max <= 800 && POPUP_SIZE.list.max <= 600);
+test("a saved height loads clamped to the bounds; non-numbers fall back to automatic", () => {
+  const { min, max } = LIST_HEIGHT;
+  assert.equal(max, POPUP_HEIGHT);
+  assert.deepEqual([300, min - 1, -5, 0, max + 1, 400.5].map((v) => validateSettings({ listMaxHeight: v }).listMaxHeight), [300, min, min, min, max, 401]);
+  for (const bad of ["tall", "300", null, NaN, Infinity, true, undefined]) assert.equal(validateSettings({ listMaxHeight: bad }).listMaxHeight, "auto", String(bad));
 });
 
-test("resetting the appearance keeps the popup size (it has its own restore action)", () => {
-  assert.ok(!APPEARANCE_KEYS.includes("popupWidth") && !APPEARANCE_KEYS.includes("listMaxHeight"));
+test("resetting the appearance keeps the popup height (it has its own restore action)", () => {
+  assert.ok(!APPEARANCE_KEYS.includes("listMaxHeight"));
 });
 
-test("the resize grip and its setting are desktop only (hidden on Android, no grip handler there)", async () => {
-  const { readFile } = await import("node:fs/promises");
-  const [popupCss, optionsCss, popupJs] = await Promise.all(["src/popup/popup.css", "src/options/options.css", "src/popup/popup.js"].map((f) => readFile(new URL(`../${f}`, import.meta.url), "utf8")));
-  assert.match(popupCss, /:root\[data-platform="android"\] #resizeGrip \{ display: none; \}/);
+test("the grip is vertical only and never touches the width", async () => {
+  const js = await src("src/popup/popup.js");
+  const grip = js.slice(js.indexOf("function setupResize()"), js.indexOf("async function init()"));
+  assert.doesNotMatch(grip, /--popup-width|screenX|clientX/);
+  assert.match(grip, /--list-max/);
+});
+
+test("desktop list room: 600 px popup minus list padding, footer and grip; Android keeps its caps", async () => {
+  const css = await src("src/popup/popup.css");
+  assert.equal(POPUP_HEIGHT - 6 - 25 - 10, 559);
+  assert.match(css, /:root:not\(\[data-platform="android"\]\) #list \{ max-height: min\(var\(--list-max, 600px\), 559px\); \}/);
+  assert.match(css, /#resizeGrip \{\s*width: 75%; height: 10px;/);
+  assert.match(css, /\n#list \{[^}]*max-height: 560px;/);
+  assert.match(css, /\n#unlocked\[data-searching\] #list \{ max-height: 530px; \}/);
+});
+
+test("the grip and its setting are desktop only (hidden on Android, no grip handler there)", async () => {
+  const [css, optionsCss, js, html] = await Promise.all(["src/popup/popup.css", "src/options/options.css", "src/popup/popup.js", "src/popup/popup.html"].map(src));
+  assert.match(css, /:root\[data-platform="android"\] #resizeGrip \{ display: none; \}/);
   assert.match(optionsCss, /:root\[data-platform="android"\] #popupSize \{ display: none; \}/);
-  assert.match(popupJs, /if \(!android\(\)\) setupResize\(\);/);
-});
-
-test("the grip has its own inset hit area with a gap to the gear (desktop footer)", async () => {
-  const { readFile } = await import("node:fs/promises");
-  const css = await readFile(new URL("../src/popup/popup.css", import.meta.url), "utf8");
-  const px = (re) => Number(css.match(re)[1]);
-  const inset = px(/#resizeGrip \{[^}]*right: (\d+)px/), size = px(/#resizeGrip \{[^}]*width: (\d+)px/);
-  const pad = px(/:root:not\(\[data-platform="android"\]\) footer \{ padding-right: (\d+)px/);
-  assert.ok(inset >= 2 && size >= 16, "inset hit area of at least 16 px");
-  assert.ok(pad - (inset + size) >= 4, "at least 4 px between the gear and the grip's hit area");
+  assert.match(js, /if \(!android\(\)\) setupResize\(\);/);
+  assert.match(html, /<\/footer>\s*<!--[^>]*-->\s*<div id="resizeGrip"/, "grip sits below the footer, apart from its controls");
 });

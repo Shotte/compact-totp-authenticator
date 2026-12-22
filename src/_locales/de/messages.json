@@ -1398,7 +1398,7 @@
     }
   },
   "resizeGrip": {
-    "message": "Ziehen, um die Größe zu ändern"
+    "message": "Ziehen, um die Höhe zu ändern"
   },
   "restoreAutoSize": {
     "message": "Automatische Größe wiederherstellen"
@@ -1407,13 +1407,10 @@
     "message": "Popup-Größe: automatisch."
   },
   "popupSizeSaved": {
-    "message": "Popup-Größe: $W$ px breit, Liste bis $H$ px hoch (eingestellt mit dem Griff unten rechts im Popup).",
+    "message": "Popup-Höhe: Liste bis $H$ px hoch (eingestellt mit dem Griff unter der Fußleiste des Popups).",
     "placeholders": {
-      "w": {
-        "content": "$1"
-      },
       "h": {
-        "content": "$2"
+        "content": "$1"
       }
     }
   },
