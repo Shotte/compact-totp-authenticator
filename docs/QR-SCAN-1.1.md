@@ -184,5 +184,7 @@ lose; otherwise it opens a new tab, as before.
 - **A reused tab stays open** after the scan or Escape, whatever `scanCloseCapture` says: it was not
   opened only for the scan (#85). It may be in another window, which then comes to the front. Tabs
   are never shared between private and normal windows.
-- **Tests:** `test/scan-tab.test.mjs`; SR-1 to SR-6 in the Firefox and Chromium suites
-  (`test/helpers/scan-reuse-checks.mjs`). Firefox for Android uses the same code; not tested on a device.
+- **Tests:** `test/scan-tab.test.mjs`; SR-1 to SR-7 in the Firefox and Chromium suites
+  (`test/helpers/scan-reuse-checks.mjs`); SR-7 starts the scan on the popup page, opened in a tab, while
+  a checked replacement preview is open. The real toolbar popup is a manual check:
+  [RELEASE-CHECKLIST-1.2.2.md](RELEASE-CHECKLIST-1.2.2.md). Firefox for Android uses the same code; not tested on a device.

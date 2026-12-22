@@ -10,6 +10,10 @@ export function syntheticSecret(i) {
   return encodeBase32(new TextEncoder().encode(`CTA-SYNTHETIC-${String(i).padStart(6, "0")}`));
 }
 
+// #84 scan checks: outside every other fixture range (the suites fill the vault with up to 1000
+// accounts, and CTA refuses to save the same secret twice).
+export const SCAN_REUSE_SECRETS = [5001, 5002, 5003].map(syntheticSecret);
+
 export function syntheticAccounts(count) {
   return Array.from({ length: count }, (_, k) => {
     const i = k + 1;
