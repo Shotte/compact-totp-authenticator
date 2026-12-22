@@ -1404,10 +1404,10 @@
     "message": "Rétablir la taille automatique"
   },
   "popupSizeAuto": {
-    "message": "Taille de la fenêtre : automatique."
+    "message": "Hauteur de la fenêtre des codes : automatique (s'adapte à la liste, au plus la hauteur de la fenêtre du navigateur)."
   },
   "popupSizeSaved": {
-    "message": "Hauteur de la fenêtre : liste jusqu'à $H$ px de haut (réglée avec la poignée sous la barre du bas).",
+    "message": "Hauteur de la fenêtre des codes : $H$ px (réglée avec la poignée en bas de la fenêtre).",
     "placeholders": {
       "h": {
         "content": "$1"

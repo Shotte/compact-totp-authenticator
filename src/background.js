@@ -59,9 +59,13 @@ browser.permissions.onRemoved.addListener((p) => {
 let pendingCapture = null, captureTimer = null;
 const CAPTURE_TTL_MS = 60_000;
 function dropCapture() { pendingCapture = null; clearTimeout(captureTimer); captureTimer = null; }
-async function scanCapture() {
+async function scanCapture(sender) {
   if (typeof browser.tabs?.captureVisibleTab !== "function") return { ok: false, error: "invalid", reason: "screen-unavailable" };
-  const [tab] = await browser.tabs.query({ active: true, lastFocusedWindow: true });
+  // From the code window (#140): the page it was opened from, not the code window itself.
+  const cw = await codeWindow();
+  const tab = cw && sender.tab?.windowId === cw.id
+    ? await browser.tabs.get(cw.opener?.tabId ?? -1).catch(() => null)
+    : (await browser.tabs.query({ active: true, lastFocusedWindow: true }))[0];
   if (!tab) return { ok: false, error: "invalid", reason: "screen-restricted" };
   let dataUrl;
   try { dataUrl = await browser.tabs.captureVisibleTab(tab.windowId, { format: "png" }); }
@@ -102,10 +106,47 @@ const OWN_ORIGIN = browser.runtime.getURL("");
 browser.runtime.onMessage.addListener((msg, sender) => {
   // Only our own extension pages; no content scripts, no external senders.
   if (sender.id !== browser.runtime.id || !sender.url?.startsWith(OWN_ORIGIN)) return undefined;
-  if (msg?.cmd === "scanCapture") return scanCapture();
+  if (msg?.cmd === "scanCapture") return scanCapture(sender);
+  if (msg?.cmd === "openCodeWindow") return browser.tabs.query({ active: true, lastFocusedWindow: true }).then(([t]) => openCodeWindow(t)).then(() => ({ ok: true, result: {} }));
+  if (msg?.cmd === "codeWindowInfo") return codeWindowInfo(sender);
   if (msg?.cmd === "scanTake") return Promise.resolve(scanTake(msg.kind));
   if (msg?.cmd === "scanHold") return scanHold(msg.text);
   if (msg?.cmd === "scanRecapture") return sender.tab?.id ? sources.recapture(sender.tab.id) : Promise.resolve({ ok: false, error: "invalid", reason: "screen-no-source" });
   if (msg?.cmd === "scanShowSource") return sender.tab?.id ? sources.show(sender.tab.id) : Promise.resolve({ ok: false, error: "invalid", reason: "screen-no-source" });
   return service.handle(msg);
 });
+
+// #140 (desktop): the toolbar icon opens the code view in its own resizable extension window, which
+// can be as tall as the usable screen area (a toolbar popup stops at 600 px). One click on the icon
+// (or its shortcut) opens or focuses it. Android keeps the toolbar popup. The window's id and the
+// tab it was opened from live in storage.session (this file only); pages get them via messages.
+const CODE_VIEW = browser.runtime.getURL("popup/popup.html?view=window");
+const desktop = browser.runtime.getPlatformInfo().then((p) => p.os !== "android", () => true);
+desktop.then((d) => { if (d) browser.action.setPopup({ popup: "" }); });
+browser.action.onClicked.addListener((tab) => { openCodeWindow(tab); });
+async function codeWindow() { return (await browser.storage.session.get("codeWindow")).codeWindow ?? null; }
+browser.windows.onRemoved.addListener(async (id) => { if ((await codeWindow())?.id === id) await browser.storage.session.remove("codeWindow"); });
+async function openCodeWindow(tab) {
+  const from = tab ? await browser.windows.get(tab.windowId).catch(() => null) : null;
+  const opener = tab ? { tabId: tab.id, windowId: tab.windowId } : null;
+  const openerHeight = from?.height ?? null;
+  const cur = await codeWindow();
+  if (cur && await browser.windows.update(cur.id, { focused: true }).then(() => true, () => false)) {
+    await browser.storage.session.set({ codeWindow: { ...cur, opener, openerHeight } });
+    return;
+  }
+  const { settings } = await browser.storage.local.get("settings");
+  const saved = Number.isInteger(settings?.windowHeight) ? settings.windowHeight : null;
+  // Start at the saved height (or the opening window's); the page fits width and automatic height.
+  const width = 380, height = Math.round(saved ?? openerHeight ?? 600);
+  const pos = from ? { left: Math.max(0, from.left + from.width - width - 8), top: from.top } : {};
+  const w = await browser.windows.create({ url: CODE_VIEW, type: "popup", width, height, ...pos });
+  await browser.storage.session.set({ codeWindow: { id: w.id, opener, openerHeight } });
+}
+async function codeWindowInfo(sender) {
+  const cw = await codeWindow();
+  if (!cw || sender.tab?.windowId !== cw.id) return { ok: true, result: { openerHeight: null, tabUrl: null } };
+  // URL only for site matching; available through the activeTab grant of the icon click.
+  const tabUrl = cw.opener ? (await browser.tabs.get(cw.opener.tabId).catch(() => null))?.url ?? null : null;
+  return { ok: true, result: { openerHeight: cw.openerHeight, tabUrl } };
+}

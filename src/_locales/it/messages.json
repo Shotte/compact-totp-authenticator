@@ -1404,10 +1404,10 @@
     "message": "Ripristina dimensione automatica"
   },
   "popupSizeAuto": {
-    "message": "Dimensione del popup: automatica."
+    "message": "Altezza della finestra dei codici: automatica (si adatta all'elenco, al massimo l'altezza della finestra del browser)."
   },
   "popupSizeSaved": {
-    "message": "Altezza del popup: elenco fino a $H$ px di altezza (impostata con la maniglia sotto la barra inferiore).",
+    "message": "Altezza della finestra dei codici: $H$ px (impostata con la maniglia in basso nella finestra).",
     "placeholders": {
       "h": {
         "content": "$1"

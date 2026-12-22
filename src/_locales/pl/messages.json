@@ -1404,10 +1404,10 @@
     "message": "Przywróć automatyczny rozmiar"
   },
   "popupSizeAuto": {
-    "message": "Rozmiar okienka: automatyczny."
+    "message": "Wysokość okna kodów: automatyczna (dopasowana do listy, najwyżej wysokość okna przeglądarki)."
   },
   "popupSizeSaved": {
-    "message": "Wysokość okienka: lista do $H$ px wysokości (ustawiona uchwytem pod dolnym paskiem).",
+    "message": "Wysokość okna kodów: $H$ px (ustawiona uchwytem na dole okna kodów).",
     "placeholders": {
       "h": {
         "content": "$1"

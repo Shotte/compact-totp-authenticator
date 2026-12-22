@@ -1404,10 +1404,10 @@
     "message": "Automatische Größe wiederherstellen"
   },
   "popupSizeAuto": {
-    "message": "Popup-Größe: automatisch."
+    "message": "Höhe des Code-Fensters: automatisch (passt sich der Liste an, höchstens so hoch wie das Browserfenster)."
   },
   "popupSizeSaved": {
-    "message": "Popup-Höhe: Liste bis $H$ px hoch (eingestellt mit dem Griff unter der Fußleiste des Popups).",
+    "message": "Höhe des Code-Fensters: $H$ px (eingestellt mit dem Griff unten im Code-Fenster).",
     "placeholders": {
       "h": {
         "content": "$1"

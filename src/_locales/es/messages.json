@@ -1404,10 +1404,10 @@
     "message": "Restaurar tamaño automático"
   },
   "popupSizeAuto": {
-    "message": "Tamaño de la ventana emergente: automático."
+    "message": "Altura de la ventana de códigos: automática (se ajusta a la lista, como máximo la altura de la ventana del navegador)."
   },
   "popupSizeSaved": {
-    "message": "Altura de la ventana emergente: lista de hasta $H$ px de alto (ajustada con el asa bajo la barra inferior).",
+    "message": "Altura de la ventana de códigos: $H$ px (ajustada con el asa en la parte inferior).",
     "placeholders": {
       "h": {
         "content": "$1"

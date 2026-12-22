@@ -1404,10 +1404,10 @@
     "message": "Automatisch formaat herstellen"
   },
   "popupSizeAuto": {
-    "message": "Pop-upformaat: automatisch."
+    "message": "Hoogte van het codevenster: automatisch (past zich aan de lijst aan, hoogstens zo hoog als het browservenster)."
   },
   "popupSizeSaved": {
-    "message": "Pop-uphoogte: lijst tot $H$ px hoog (ingesteld met de greep onder de onderbalk van de pop-up).",
+    "message": "Hoogte van het codevenster: $H$ px (ingesteld met de greep onderaan het codevenster).",
     "placeholders": {
       "h": {
         "content": "$1"

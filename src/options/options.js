@@ -604,8 +604,8 @@ function fillLanguageChoices() {
 }
 
 function showPopupSize() {
-  const auto = settings.listMaxHeight === "auto";
-  $("popupSizeNote").textContent = auto ? t("popupSizeAuto") : t("popupSizeSaved", [String(settings.listMaxHeight)]);
+  const auto = settings.windowHeight === "auto";
+  $("popupSizeNote").textContent = auto ? t("popupSizeAuto") : t("popupSizeSaved", [String(settings.windowHeight)]);
   $("restoreAutoSize").disabled = auto;
 }
 
@@ -641,17 +641,17 @@ async function initSettings() {
       location.reload();
     }
   });
-  // #140: the grip in the popup writes listMaxHeight; take it over here so a
+  // #140: the grip in the code window writes windowHeight; take it over here so a
   // later save from this page does not overwrite them, and offer the way back to automatic sizing.
   showPopupSize();
   browser.storage.onChanged.addListener((changes, area) => {
     const v = area === "local" && changes.settings?.newValue;
     if (!v) return;
-    settings = { ...settings, listMaxHeight: validateSettings(v).listMaxHeight };
+    settings = { ...settings, windowHeight: validateSettings(v).windowHeight };
     showPopupSize();
   });
   $("restoreAutoSize").addEventListener("click", async () => {
-    await saveSettings({ ...settings, listMaxHeight: "auto" });
+    await saveSettings({ ...settings, windowHeight: "auto" });
     showPopupSize();
     say(t("popupSizeRestored"), "ok", "appearanceStatus");
   });
