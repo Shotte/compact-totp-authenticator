@@ -14,8 +14,8 @@ changed. Every step below had its own owner approval.
 | Firefox source package | `dist/signing/1.2.1/source`, 56 files; `SHA256SUMS` SHA-256 `03053ea3d2095e30d567002239faf05bddb6f4059a87a653fb4345dc9665ffa0` |
 | Chrome/Edge package | `compact-totp-authenticator-1.2.1-chromium.zip` (`dist/targets/chromium.zip`, built with `node scripts/build-targets.mjs chromium --zip`), 1,101,748 bytes, SHA-256 `d25553fff32326ab16bab0e903496f5ef3e6a5e4eba8370b373dcc85a3e3dfd3`; unsigned, unpacked installation package. Manifest differs from the 1.2.0 ZIP only in `version` |
 | **GitHub release** | https://github.com/Shotte/compact-totp-authenticator/releases/tag/v1.2.1 · annotated tag `v1.2.1` (`c989e70`) → commit `0be4bac`; published 2026-12-21 20:21 UTC; assets: the XPI (labelled "Firefox XPI (Mozilla-signed, AMO file 5445771)"), the Chromium ZIP (labelled "Chrome/Edge unpacked installation package (unsigned)") and `SHA256SUMS.txt` |
-| Chrome Web Store | item `nlhedlfeagijdbndopfnpgpggeogpoko`, public with 1.2.0 (checked 2026-12-21, #148); 1.2.1 not submitted yet (#162, own approval) |
-| Edge Add-ons | CRX ID `ccpfliopooccdcimghfdpldnnlkibnbj`, public with 1.2.0; the 1.2.1 update was submitted on 2026-12-21 and is in review (#161) |
+| **Chrome Web Store** | https://chromewebstore.google.com/detail/nlhedlfeagijdbndopfnpgpggeogpoko · public with **1.2.1**, store page "Updated: December 22, 2026" (checked 2026-12-22, #162). Package: the Chromium ZIP above (SHA-256 `d25553ff…dfd3`) |
+| **Edge Add-ons** | https://microsoftedge.microsoft.com/addons/detail/ccpfliopooccdcimghfdpldnnlkibnbj · CRX ID `ccpfliopooccdcimghfdpldnnlkibnbj`; public with **1.2.1**, public product API last update 2026-12-21 20:31 UTC (submitted 2026-12-21, checked 2026-12-22, #161). Package: the same ZIP |
 
 ## Artifact verification
 
