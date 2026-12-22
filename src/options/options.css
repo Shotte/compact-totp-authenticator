@@ -221,4 +221,4 @@ legend { padding: 0; margin-bottom: 6px; }
 :root[data-platform="android"] .scan-choice { min-height: 56px; }
 
 /* Prototype #140: the popup resize grip and its setting are desktop only. */
-:root[data-platform="android"] #popupSize { display: none; }
+:root[data-platform="android"] #popupSize, :root[data-platform="android"] #columnsSet { display: none; }

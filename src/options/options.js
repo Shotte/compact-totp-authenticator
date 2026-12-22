@@ -495,6 +495,7 @@ function fillSettingsForm(s) {
   f.bg.value = s.bg;
   f.fontSize.value = String(s.fontSize);
   f.rowHeight.value = String(s.rowHeight);
+  f.columns.value = String(s.columns);
   f.sort.value = s.sort;
   f.autoLockMinutes.value = String(s.autoLockMinutes);
   f.idleLock.checked = s.idleLock;
@@ -515,7 +516,7 @@ function readSettingsForm() {
   const f = $("settingsForm").elements;
   // Starts from the current settings, so state that has no form field (scanCameraDenied) is kept.
   return validateSettings({ ...settings, theme: f.theme.value, customColors: f.customColors.checked, fg: f.fg.value,
-    bg: f.bg.value, fontSize: Number(f.fontSize.value), rowHeight: f.rowHeight.value, sort: f.sort.value,
+    bg: f.bg.value, fontSize: Number(f.fontSize.value), rowHeight: f.rowHeight.value, columns: Number(f.columns.value), sort: f.sort.value,
     autoLockMinutes: Number(f.autoLockMinutes.value), idleLock: f.idleLock.checked,
     idleLockMinutes: Number(f.idleLockMinutes.value), scanMethod: f.scanMethod.value, scanCameraId: f.scanCameraId.value,
     scanVibrate: f.scanVibrate.checked, scanCloseCapture: f.scanCloseCapture.checked, language: f.language.value,

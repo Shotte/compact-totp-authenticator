@@ -1416,5 +1416,17 @@
   },
   "popupSizeRestored": {
     "message": "Taille automatique rétablie."
+  },
+  "columns": {
+    "message": "Colonnes"
+  },
+  "columns1": {
+    "message": "1 colonne"
+  },
+  "columns2": {
+    "message": "2 colonnes"
+  },
+  "columnsNote": {
+    "message": "Deux colonnes demandent une fenêtre plus large. Si elle ne tient pas, une seule colonne s'affiche pour l'instant."
   }
 }

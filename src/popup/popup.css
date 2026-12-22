@@ -84,3 +84,9 @@ footer {
 :root[data-platform="android"] #resizeGrip { display: none; }
 body[data-resizing] #list { height: var(--list-max); max-height: none; }
 body[data-resizing] { user-select: none; }
+
+/* #140 (desktop): two columns of complete rows in reading order (popup.js updateColumns); the
+   width comes from the font, so it stays the same while the height grip is dragged. */
+:root[data-columns="2"] body { width: var(--popup-two); }
+:root[data-columns="2"] #list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 8px; align-content: start; }
+:root[data-columns="2"] #list > .empty { grid-column: 1 / -1; }

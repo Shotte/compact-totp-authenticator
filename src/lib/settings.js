@@ -8,6 +8,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   bg: "#1c1b22",
   fontSize: 16,           // 12–20 px
   rowHeight: "auto",      // auto | 22 | 25 | 30
+  columns: 1,             // #140: 1 | 2 columns in the desktop popup (Android: always 1)
   sort: "manual",
   autoLockMinutes: 15,
   idleLock: false,        // C3.4: also lock when the system is idle (optional "idle" permission)
@@ -43,6 +44,7 @@ export function validateSettings(input = {}) {
   if (Number.isInteger(f) && f >= FONT_SIZES.min && f <= FONT_SIZES.max) s.fontSize = f;
   const r = input.rowHeight === "auto" ? "auto" : Number(input.rowHeight);
   if (ROW_HEIGHTS.includes(r)) s.rowHeight = r;
+  if ([1, 2].includes(Number(input.columns))) s.columns = Number(input.columns);
   if (["manual", "alpha", "revalpha"].includes(input.sort)) s.sort = input.sort;
   const m = Number(input.autoLockMinutes);
   if (Number.isInteger(m) && m >= 1 && m <= 240) s.autoLockMinutes = m;
@@ -59,7 +61,7 @@ export function validateSettings(input = {}) {
   return s;
 }
 
-export const APPEARANCE_KEYS = ["theme", "customColors", "fg", "bg", "fontSize", "rowHeight"];
+export const APPEARANCE_KEYS = ["theme", "customColors", "fg", "bg", "fontSize", "rowHeight", "columns"];
 
 export async function loadSettings(area) {
   const { settings } = await area.get("settings");

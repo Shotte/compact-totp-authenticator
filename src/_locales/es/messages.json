@@ -1416,5 +1416,17 @@
   },
   "popupSizeRestored": {
     "message": "Tamaño automático restaurado."
+  },
+  "columns": {
+    "message": "Columnas"
+  },
+  "columns1": {
+    "message": "1 columna"
+  },
+  "columns2": {
+    "message": "2 columnas"
+  },
+  "columnsNote": {
+    "message": "Dos columnas necesitan una ventana emergente más ancha. Si no cabe, se muestra una columna por ahora."
   }
 }

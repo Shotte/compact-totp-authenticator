@@ -1416,5 +1416,17 @@
   },
   "popupSizeRestored": {
     "message": "Automatisch formaat hersteld."
+  },
+  "columns": {
+    "message": "Kolommen"
+  },
+  "columns1": {
+    "message": "1 kolom"
+  },
+  "columns2": {
+    "message": "2 kolommen"
+  },
+  "columnsNote": {
+    "message": "Twee kolommen vragen een bredere pop-up. Past dat niet, dan toont de pop-up voorlopig één kolom."
   }
 }

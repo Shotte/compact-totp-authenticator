@@ -10,7 +10,7 @@ test("defaults: auto theme, 16 px, auto rows (25 px), no custom colors", () => {
   assert.equal(DEFAULT_SETTINGS.fontSize, 16);
   assert.equal(DEFAULT_SETTINGS.rowHeight, "auto");
   assert.equal(rowHeightPx(16, "auto"), 25);
-  assert.deepEqual(APPEARANCE_KEYS.sort(), ["bg", "customColors", "fg", "fontSize", "rowHeight", "theme"]);
+  assert.deepEqual(APPEARANCE_KEYS.sort(), ["bg", "columns", "customColors", "fg", "fontSize", "rowHeight", "theme"]);
 });
 
 test("each setting accepts valid and rejects invalid values", () => {

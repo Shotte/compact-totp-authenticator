@@ -151,8 +151,40 @@ function render() {
 const POPUP_WIDTH = { min: 270, max: 360 };
 function fitWidth() {
   widthFitted = true;
+  const root = document.documentElement, cols = root.dataset.columns;
+  delete root.dataset.columns; // measured in the one-column layout
   const over = Math.max(0, ...[...$("list").querySelectorAll(".row .name")].map((n) => n.scrollWidth - n.clientWidth));
   if (over > 0) document.documentElement.style.setProperty("--popup-width", `${Math.min(POPUP_WIDTH.max, POPUP_WIDTH.min + Math.ceil(over))}px`);
+  if (cols) root.dataset.columns = cols;
+}
+
+// #140: "Columns" (Appearance, desktop). Two columns of complete rows, filled in reading order, so
+// account order, DOM order and keyboard order stay the same. Each column is the single-column
+// popup width scaled with the font size (fontSize / 16, as --font-scale), at least wide enough for
+// a readable name (12 characters), the 8-digit code and the copy icon. Popup width = two columns +
+// the gap between them + the outer padding (the list's scrollbar). When the popup cannot be that
+// wide (popup limit, browser window, screen), it shows one column and keeps the setting.
+const POPUP_MAX_WIDTH = 800; // toolbar popups (Firefox, Chrome, Edge)
+const COLUMN_GAP = 8; // popup.css: column-gap
+function twoColumnWidth() {
+  const list = $("list"), ctx = document.createElement("canvas").getContext("2d");
+  ctx.font = getComputedStyle(list).font;
+  // Row content: padding 12 + 12, name, gap 8, code, gap 8, icon 13 (rows.css).
+  const content = 24 + 12 * ctx.measureText("0").width + 8 + ctx.measureText("00000000").width + 8 + 13;
+  const column = Math.max(POPUP_WIDTH.min * (settings.fontSize / 16), content);
+  const padding = Math.max(8, list.offsetWidth - list.clientWidth);
+  return Math.ceil(2 * column + COLUMN_GAP + padding);
+}
+async function updateColumns() {
+  const root = document.documentElement;
+  let two = false;
+  if (settings.columns === 2 && !android()) {
+    const width = twoColumnWidth();
+    const win = await browser.windows.getCurrent().catch(() => null);
+    two = width <= Math.min(POPUP_MAX_WIDTH, win?.width ?? POPUP_MAX_WIDTH, screen.availWidth);
+    if (two) root.style.setProperty("--popup-two", `${width}px`);
+  }
+  if ((root.dataset.columns === "2") !== two) root.dataset.columns = two ? "2" : "1";
 }
 
 // #46 (R3.3): Up and Down move the focus between rows, Home and End jump to the first and last
@@ -353,6 +385,7 @@ async function startScan() {
 // when space returns, the saved height applies again.
 let listCap = LIST_HEIGHT.max;
 async function updateListCap() {
+  if (document.body.dataset.resizing !== undefined) return; // width and limits stay as they are while dragging
   const win = await browser.windows.getCurrent().catch(() => null);
   const top = window.mozInnerScreenY ?? window.screenY;
   const room = (screen.availTop ?? 0) + screen.availHeight - top;
@@ -361,6 +394,7 @@ async function updateListCap() {
   const other = parseFloat(getComputedStyle(list).paddingTop) + (document.querySelector("#unlocked > footer").offsetHeight || 25) + ($("resizeGrip").offsetHeight || 10);
   const cap = Math.max(LIST_HEIGHT.min, Math.floor(Math.min(POPUP_HEIGHT, win?.height ?? POPUP_HEIGHT, room) - other));
   if (cap !== listCap) { listCap = cap; document.documentElement.style.setProperty("--list-cap", `${cap}px`); }
+  await updateColumns();
 }
 function setupResize() {
   const root = document.documentElement.style;

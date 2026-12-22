@@ -49,12 +49,12 @@ const BR3_REMOVED = ["restoreTitle"], BR3_IDS = ["importSelectAll", "replaceSwit
 // F2 (#105): the fourth export kind (one more "kind" radio) and its note, in the same section.
 const URIS_IDS = ["exportUrisNote"], URIS_NAMES = ["kind"];
 // Prototype #140: the saved popup size note and its restore action, in the Appearance tab.
-const SIZE_IDS = ["popupSize", "popupSizeNote", "restoreAutoSize"];
+const SIZE_IDS = ["popupSize", "popupSizeNote", "restoreAutoSize", "columnsSet"];
 
 // #152: the Show/Hide toggles label their fields through these ids (aria-labelledby keeps the button out of the field name).
 const REVEAL_IDS = ["setupPasswordLabel", "setupConfirmLabel", "changeNextLabel", "changeConfirmLabel"];
 test("no control or element is lost or duplicated", () => {
-  assert.deepEqual(names(now), [...names(before), ...BACKUP_NAMES, ...URIS_NAMES].sort(), "same form controls, same counts (plus the backup reminder and the link-list export)");
+  assert.deepEqual(names(now), [...names(before), ...BACKUP_NAMES, ...URIS_NAMES, "columns", "columns"].sort(), "same form controls, same counts (plus the backup reminder, the link-list export and the two column choices)");
   const cur = ids(now);
   for (const id of ids(before).filter((x) => !BR3_REMOVED.includes(x))) assert.ok(cur.includes(id), `#${id} kept`);
   for (const id of BR3_REMOVED) assert.ok(!cur.includes(id), `#${id} removed on purpose`);

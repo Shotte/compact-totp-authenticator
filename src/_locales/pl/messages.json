@@ -1416,5 +1416,17 @@
   },
   "popupSizeRestored": {
     "message": "Przywrócono automatyczny rozmiar."
+  },
+  "columns": {
+    "message": "Kolumny"
+  },
+  "columns1": {
+    "message": "1 kolumna"
+  },
+  "columns2": {
+    "message": "2 kolumny"
+  },
+  "columnsNote": {
+    "message": "Dwie kolumny wymagają szerszego okienka. Jeśli się nie zmieści, na razie widoczna jest jedna kolumna."
   }
 }
