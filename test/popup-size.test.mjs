@@ -20,3 +20,11 @@ test("popup size accepts integers inside the bounds only", () => {
 test("resetting the appearance keeps the popup size (it has its own restore action)", () => {
   assert.ok(!APPEARANCE_KEYS.includes("popupWidth") && !APPEARANCE_KEYS.includes("listMaxHeight"));
 });
+
+test("the resize grip and its setting are desktop only (hidden on Android, no grip handler there)", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const [popupCss, optionsCss, popupJs] = await Promise.all(["src/popup/popup.css", "src/options/options.css", "src/popup/popup.js"].map((f) => readFile(new URL(`../${f}`, import.meta.url), "utf8")));
+  assert.match(popupCss, /:root\[data-platform="android"\] #resizeGrip \{ display: none; \}/);
+  assert.match(optionsCss, /:root\[data-platform="android"\] #popupSize \{ display: none; \}/);
+  assert.match(popupJs, /if \(!android\(\)\) setupResize\(\);/);
+});
