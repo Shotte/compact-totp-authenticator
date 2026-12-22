@@ -10,10 +10,13 @@ test("popup size defaults to automatic", () => {
   assert.equal(validateSettings({}).popupWidth, "auto");
 });
 
-test("popup size accepts integers inside the bounds only", () => {
+test("saved popup sizes load clamped to the bounds; non-numbers fall back to automatic", () => {
   assert.deepEqual([420, 300].map((v, i) => validateSettings({ popupWidth: v, listMaxHeight: [300, 420][i] })).map((s) => [s.popupWidth, s.listMaxHeight]), [[420, 300], [300, 420]]);
-  for (const bad of [POPUP_SIZE.width.min - 1, POPUP_SIZE.width.max + 1, 400.5, "wide", null, -1]) assert.equal(validateSettings({ popupWidth: bad }).popupWidth, "auto", String(bad));
-  for (const bad of [POPUP_SIZE.list.min - 1, POPUP_SIZE.list.max + 1, "tall"]) assert.equal(validateSettings({ listMaxHeight: bad }).listMaxHeight, "auto", String(bad));
+  const w = POPUP_SIZE.width, l = POPUP_SIZE.list;
+  assert.deepEqual([w.min - 1, -1, 0, w.max + 1, 400.5].map((v) => validateSettings({ popupWidth: v }).popupWidth), [w.min, w.min, w.min, w.max, 401]);
+  assert.deepEqual([l.min - 1, l.max + 1].map((v) => validateSettings({ listMaxHeight: v }).listMaxHeight), [l.min, l.max]);
+  for (const bad of ["wide", "300", null, NaN, Infinity, true]) assert.equal(validateSettings({ popupWidth: bad }).popupWidth, "auto", String(bad));
+  for (const bad of ["tall", undefined]) assert.equal(validateSettings({ listMaxHeight: bad }).listMaxHeight, "auto", String(bad));
   assert.ok(POPUP_SIZE.width.max <= 800 && POPUP_SIZE.list.max <= 600);
 });
 

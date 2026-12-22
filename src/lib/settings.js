@@ -53,8 +53,9 @@ export function validateSettings(input = {}) {
   for (const k of ["scanCameraDenied", "scanVibrate", "scanCloseCapture", "backupReminder"]) if (typeof input[k] === "boolean") s[k] = input[k];
   if (LANGUAGE_PREFS.includes(input.language)) s.language = input.language;
   for (const [k, b] of [["popupWidth", POPUP_SIZE.width], ["listMaxHeight", POPUP_SIZE.list]]) {
-    const v = Number(input[k]);
-    if (Number.isInteger(v) && v >= b.min && v <= b.max) s[k] = v;
+    // Saved sizes are clamped to the current bounds (a raised minimum still loads a usable size).
+    const v = typeof input[k] === "number" && Number.isFinite(input[k]) ? input[k] : NaN;
+    if (!Number.isNaN(v)) s[k] = Math.round(Math.min(b.max, Math.max(b.min, v)));
   }
   return s;
 }
