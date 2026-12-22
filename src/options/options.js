@@ -495,6 +495,7 @@ function fillSettingsForm(s) {
   f.bg.value = s.bg;
   f.fontSize.value = String(s.fontSize);
   f.rowHeight.value = String(s.rowHeight);
+  f.columns.value = String(s.columns);
   f.sort.value = s.sort;
   f.autoLockMinutes.value = String(s.autoLockMinutes);
   f.idleLock.checked = s.idleLock;
@@ -515,7 +516,7 @@ function readSettingsForm() {
   const f = $("settingsForm").elements;
   // Starts from the current settings, so state that has no form field (scanCameraDenied) is kept.
   return validateSettings({ ...settings, theme: f.theme.value, customColors: f.customColors.checked, fg: f.fg.value,
-    bg: f.bg.value, fontSize: Number(f.fontSize.value), rowHeight: f.rowHeight.value, sort: f.sort.value,
+    bg: f.bg.value, fontSize: Number(f.fontSize.value), rowHeight: f.rowHeight.value, columns: Number(f.columns.value), sort: f.sort.value,
     autoLockMinutes: Number(f.autoLockMinutes.value), idleLock: f.idleLock.checked,
     idleLockMinutes: Number(f.idleLockMinutes.value), scanMethod: f.scanMethod.value, scanCameraId: f.scanCameraId.value,
     scanVibrate: f.scanVibrate.checked, scanCloseCapture: f.scanCloseCapture.checked, language: f.language.value,
@@ -603,6 +604,12 @@ function fillLanguageChoices() {
   for (const l of LOCALES) { const o = document.createElement("option"); o.value = l; o.lang = l.replace("_", "-"); o.textContent = LANGUAGE_NAMES[l]; sel.append(o); }
 }
 
+function showPopupSize() {
+  const auto = settings.listMaxHeight === "auto";
+  $("popupSizeNote").textContent = auto ? t("popupSizeAuto") : t("popupSizeSaved", [String(settings.listMaxHeight)]);
+  $("restoreAutoSize").disabled = auto;
+}
+
 async function initSettings() {
   settings = await loadSettings(browser.storage.local);
   // The enforced values (vault), when a session is open; otherwise the plain copy.
@@ -634,6 +641,20 @@ async function initSettings() {
       if (replacePlan) sessionStorage.setItem(REPLACE_DROPPED, "1");
       location.reload();
     }
+  });
+  // #140: the grip in the popup writes listMaxHeight; take it over here so a
+  // later save from this page does not overwrite them, and offer the way back to automatic sizing.
+  showPopupSize();
+  browser.storage.onChanged.addListener((changes, area) => {
+    const v = area === "local" && changes.settings?.newValue;
+    if (!v) return;
+    settings = { ...settings, listMaxHeight: validateSettings(v).listMaxHeight };
+    showPopupSize();
+  });
+  $("restoreAutoSize").addEventListener("click", async () => {
+    await saveSettings({ ...settings, listMaxHeight: "auto" });
+    showPopupSize();
+    say(t("popupSizeRestored"), "ok", "appearanceStatus");
   });
   $("resetAppearance").addEventListener("click", async () => {
     const next = { ...settings };

@@ -288,8 +288,10 @@ try {
       return out; }`);
     m.renderMs = ms;
     layouts[n] = m;
-    // Default appearance must keep the Phase B dimensions exactly (no unintended growth).
-    const expectedBody = n === 1 ? 56 : 591;
+    // Default appearance must keep the Phase B dimensions exactly (no unintended growth), plus the
+    // approved #140 changes on desktop: the 10 px height grip below the footer, and a long list
+    // using the full 600 px popup (559 px list + 6 padding + 25 footer + 10 grip) instead of 591.
+    const expectedBody = n === 1 ? 66 : 600;
     m.expectedBodyHeight = expectedBody;
     const pass = rendered && m.rows === n && m.rowHeights.length === 1 && m.rowHeights[0] === 25 &&
       // 1.2 U2: the width follows the longest name, 270-360 px (popup-width.mjs checks the rule in detail).

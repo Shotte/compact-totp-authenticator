@@ -1396,5 +1396,37 @@
         "content": "$2"
       }
     }
+  },
+  "resizeGrip": {
+    "message": "Przeciągnij, aby zmienić wysokość"
+  },
+  "restoreAutoSize": {
+    "message": "Przywróć automatyczny rozmiar"
+  },
+  "popupSizeAuto": {
+    "message": "Rozmiar okienka: automatyczny."
+  },
+  "popupSizeSaved": {
+    "message": "Wysokość okienka: lista do $H$ px wysokości (ustawiona uchwytem pod dolnym paskiem).",
+    "placeholders": {
+      "h": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupSizeRestored": {
+    "message": "Przywrócono automatyczny rozmiar."
+  },
+  "columns": {
+    "message": "Kolumny"
+  },
+  "columns1": {
+    "message": "1 kolumna"
+  },
+  "columns2": {
+    "message": "2 kolumny"
+  },
+  "columnsNote": {
+    "message": "Dwie kolumny wymagają szerszego okienka. Jeśli się nie zmieści, na razie widoczna jest jedna kolumna."
   }
 }

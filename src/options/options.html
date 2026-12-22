@@ -410,6 +410,19 @@
           </fieldset>
           <p id="rowNote" class="note" hidden></p>
 
+          <!-- #140: columns in the desktop popup; hidden on Android. -->
+          <fieldset id="columnsSet" class="radios">
+            <legend data-i18n="columns"></legend>
+            <label><input type="radio" name="columns" value="1"><span data-i18n="columns1"></span></label>
+            <label><input type="radio" name="columns" value="2"><span data-i18n="columns2"></span></label>
+            <p class="note" data-i18n="columnsNote"></p>
+          </fieldset>
+
+          <!-- Prototype #140: desktop popup size from the resize grip; hidden on Android. -->
+          <div id="popupSize">
+            <p id="popupSizeNote" class="note"></p>
+            <button id="restoreAutoSize" type="button" data-i18n="restoreAutoSize"></button>
+          </div>
           <button id="resetAppearance" type="button" data-i18n="resetAppearance"></button>
           <p id="appearanceStatus" class="status" role="status"></p>
         </section>

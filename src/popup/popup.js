@@ -1,6 +1,6 @@
 import { call, t, localize, loadLanguage, uiLanguage, applyAppearance, followSystemScheme, errorText } from "../lib/ui.js";
 import { biometricSupported, RP_ORIGINS, unlockPageFirst, autoStart } from "../lib/biometric.js";
-import { loadSettings } from "../lib/settings.js";
+import { loadSettings, validateSettings, LIST_HEIGHT, POPUP_HEIGHT, heightAfterDrag } from "../lib/settings.js";
 import { sortForView, matchesSite, matchesQuery } from "../lib/accounts.js";
 import { methodOrder } from "../lib/scan.js";
 import { decodeInWorker } from "../lib/qr.js";
@@ -151,8 +151,53 @@ function render() {
 const POPUP_WIDTH = { min: 270, max: 360 };
 function fitWidth() {
   widthFitted = true;
+  const root = document.documentElement, cols = root.dataset.columns;
+  delete root.dataset.columns; // measured in the one-column layout
   const over = Math.max(0, ...[...$("list").querySelectorAll(".row .name")].map((n) => n.scrollWidth - n.clientWidth));
   if (over > 0) document.documentElement.style.setProperty("--popup-width", `${Math.min(POPUP_WIDTH.max, POPUP_WIDTH.min + Math.ceil(over))}px`);
+  if (cols) root.dataset.columns = cols;
+}
+
+// #140: "Columns" (Appearance, desktop). Two columns of complete rows, filled in reading order, so
+// account order, DOM order and keyboard order stay the same. Each column is the single-column
+// popup width scaled with the font size (fontSize / 16, as --font-scale), at least wide enough for
+// a readable name (12 characters), the 8-digit code and the copy icon. Popup width = two columns +
+// the gap between them + the outer padding (the list's scrollbar). When the popup cannot be that
+// wide (popup limit, browser window, screen), it shows one column and keeps the setting.
+const POPUP_MAX_WIDTH = 800; // toolbar popups (Firefox, Chrome, Edge)
+const COLUMN_GAP = 8; // popup.css: column-gap
+// Measured on an always-scrolling probe: the popup width must not change when dragging the grip
+// makes the list start or stop scrolling.
+let scrollbar;
+function scrollbarWidth() {
+  if (scrollbar === undefined) {
+    const probe = document.createElement("div");
+    probe.style.cssText = "position: absolute; visibility: hidden; width: 50px; overflow-y: scroll; scrollbar-width: thin";
+    document.body.append(probe);
+    scrollbar = probe.offsetWidth - probe.clientWidth;
+    probe.remove();
+  }
+  return scrollbar;
+}
+function twoColumnWidth() {
+  const list = $("list"), ctx = document.createElement("canvas").getContext("2d");
+  ctx.font = getComputedStyle(list).font;
+  // Row content: padding 12 + 12, name, gap 8, code, gap 8, icon 13 (rows.css).
+  const content = 24 + 12 * ctx.measureText("0").width + 8 + ctx.measureText("00000000").width + 8 + 13;
+  const column = Math.max(POPUP_WIDTH.min * (settings.fontSize / 16), content);
+  const padding = Math.max(8, scrollbarWidth());
+  return Math.ceil(2 * column + COLUMN_GAP + padding);
+}
+async function updateColumns() {
+  const root = document.documentElement;
+  let two = false;
+  if (settings.columns === 2 && !android()) {
+    const width = twoColumnWidth();
+    const win = await browser.windows.getCurrent().catch(() => null);
+    two = width <= Math.min(POPUP_MAX_WIDTH, win?.width ?? POPUP_MAX_WIDTH, screen.availWidth);
+    if (two) root.style.setProperty("--popup-two", `${width}px`);
+  }
+  if ((root.dataset.columns === "2") !== two) root.dataset.columns = two ? "2" : "1";
 }
 
 // #46 (R3.3): Up and Down move the focus between rows, Home and End jump to the first and last
@@ -345,6 +390,64 @@ async function startScan() {
   await runScan(plan.order[0], plan);
 }
 
+// #140: desktop height grip (vertical only; the width stays automatic). Live resize while dragging;
+// on release the list height is saved in this profile's storage.local (never synced) as a ceiling.
+// The saved height is a preference: the list gets at most what the popup can show now (its own
+// limit, the height of the browser window it belongs to, the screen space below its top), so
+// footer and grip stay visible and the list scrolls. Recomputed on every opening and while open;
+// when space returns, the saved height applies again.
+let listCap = LIST_HEIGHT.max;
+async function updateListCap() {
+  if (document.body.dataset.resizing !== undefined) return; // width and limits stay as they are while dragging
+  const win = await browser.windows.getCurrent().catch(() => null);
+  const top = window.mozInnerScreenY ?? window.screenY;
+  const room = (screen.availTop ?? 0) + screen.availHeight - top;
+  const list = $("list");
+  // Footer (24 px + border) and grip (10 px) as laid out; the fallbacks while the list is hidden.
+  const other = parseFloat(getComputedStyle(list).paddingTop) + (document.querySelector("#unlocked > footer").offsetHeight || 25) + ($("resizeGrip").offsetHeight || 10);
+  const cap = Math.max(LIST_HEIGHT.min, Math.floor(Math.min(POPUP_HEIGHT, win?.height ?? POPUP_HEIGHT, room) - other));
+  if (cap !== listCap) { listCap = cap; document.documentElement.style.setProperty("--list-cap", `${cap}px`); }
+  await updateColumns();
+}
+function setupResize() {
+  const root = document.documentElement.style;
+  if (settings.listMaxHeight !== "auto") root.setProperty("--list-max", `${settings.listMaxHeight}px`);
+  updateListCap();
+  window.addEventListener("resize", updateListCap);
+  setInterval(updateListCap, 1000); // browser window or display changes while the popup is open
+  const grip = $("resizeGrip");
+  let start = null;
+  grip.addEventListener("pointerdown", (ev) => {
+    if (ev.button !== 0) return;
+    ev.preventDefault();
+    grip.setPointerCapture(ev.pointerId);
+    const list = $("list"), content = list.clientHeight - parseFloat(getComputedStyle(list).paddingTop);
+    start = { y: ev.screenY, h: content, max: listCap };
+    document.body.dataset.resizing = "";
+  });
+  grip.addEventListener("pointermove", (ev) => {
+    if (!start) return;
+    start.last = Math.round(Math.min(start.max, Math.max(LIST_HEIGHT.min, start.h + ev.screenY - start.y)));
+    root.setProperty("--list-max", `${start.last}px`);
+  });
+  const end = async () => {
+    if (!start) return;
+    const { h: from, last: to, max } = start;
+    start = null;
+    delete document.body.dataset.resizing;
+    if (to === undefined) return;
+    const height = heightAfterDrag(settings.listMaxHeight, { from, to, max });
+    if (height === "auto") root.removeProperty("--list-max"); else root.setProperty("--list-max", `${height}px`);
+    if (height === settings.listMaxHeight) return;
+    // Read-modify-write on the stored settings, so changes made elsewhere meanwhile are kept.
+    const { settings: stored } = await browser.storage.local.get("settings");
+    settings = validateSettings({ ...stored, listMaxHeight: height });
+    await browser.storage.local.set({ settings });
+  };
+  // The popup may end the pointer capture without a pointerup; the height is saved either way.
+  for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) grip.addEventListener(type, end);
+}
+
 async function init() {
   await platformReady;
   await loadLanguage();
@@ -352,6 +455,7 @@ async function init() {
   settings = await loadSettings(browser.storage.local);
   applyAppearance(settings);
   followSystemScheme(() => settings);
+  if (!android()) setupResize();
   // URL is only available when the user opened the popup (activeTab).
   try { tabUrl = (await browser.tabs.query({ active: true, currentWindow: true }))[0]?.url ?? null; }
   catch { tabUrl = null; }

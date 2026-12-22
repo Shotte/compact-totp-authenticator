@@ -1396,5 +1396,37 @@
         "content": "$2"
       }
     }
+  },
+  "resizeGrip": {
+    "message": "Arrastrar para cambiar la altura"
+  },
+  "restoreAutoSize": {
+    "message": "Restaurar tamaño automático"
+  },
+  "popupSizeAuto": {
+    "message": "Tamaño de la ventana emergente: automático."
+  },
+  "popupSizeSaved": {
+    "message": "Altura de la ventana emergente: lista de hasta $H$ px de alto (ajustada con el asa bajo la barra inferior).",
+    "placeholders": {
+      "h": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupSizeRestored": {
+    "message": "Tamaño automático restaurado."
+  },
+  "columns": {
+    "message": "Columnas"
+  },
+  "columns1": {
+    "message": "1 columna"
+  },
+  "columns2": {
+    "message": "2 columnas"
+  },
+  "columnsNote": {
+    "message": "Dos columnas necesitan una ventana emergente más ancha. Si no cabe, se muestra una columna por ahora."
   }
 }

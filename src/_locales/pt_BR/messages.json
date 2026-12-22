@@ -1396,5 +1396,37 @@
         "content": "$2"
       }
     }
+  },
+  "resizeGrip": {
+    "message": "Arraste para alterar a altura"
+  },
+  "restoreAutoSize": {
+    "message": "Restaurar tamanho automático"
+  },
+  "popupSizeAuto": {
+    "message": "Tamanho do pop-up: automático."
+  },
+  "popupSizeSaved": {
+    "message": "Altura do pop-up: lista de até $H$ px de altura (definida com a alça abaixo da barra inferior).",
+    "placeholders": {
+      "h": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupSizeRestored": {
+    "message": "Tamanho automático restaurado."
+  },
+  "columns": {
+    "message": "Colunas"
+  },
+  "columns1": {
+    "message": "1 coluna"
+  },
+  "columns2": {
+    "message": "2 colunas"
+  },
+  "columnsNote": {
+    "message": "Duas colunas precisam de um pop-up mais largo. Se não couber, o pop-up mostra uma coluna por enquanto."
   }
 }

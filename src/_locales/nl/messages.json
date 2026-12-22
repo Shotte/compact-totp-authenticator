@@ -1396,5 +1396,37 @@
         "content": "$2"
       }
     }
+  },
+  "resizeGrip": {
+    "message": "Sleep om de hoogte te wijzigen"
+  },
+  "restoreAutoSize": {
+    "message": "Automatisch formaat herstellen"
+  },
+  "popupSizeAuto": {
+    "message": "Pop-upformaat: automatisch."
+  },
+  "popupSizeSaved": {
+    "message": "Pop-uphoogte: lijst tot $H$ px hoog (ingesteld met de greep onder de onderbalk van de pop-up).",
+    "placeholders": {
+      "h": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupSizeRestored": {
+    "message": "Automatisch formaat hersteld."
+  },
+  "columns": {
+    "message": "Kolommen"
+  },
+  "columns1": {
+    "message": "1 kolom"
+  },
+  "columns2": {
+    "message": "2 kolommen"
+  },
+  "columnsNote": {
+    "message": "Twee kolommen vragen een bredere pop-up. Past dat niet, dan toont de pop-up voorlopig één kolom."
   }
 }

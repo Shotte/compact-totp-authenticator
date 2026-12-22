@@ -1396,5 +1396,37 @@
         "content": "$2"
       }
     }
+  },
+  "resizeGrip": {
+    "message": "Drag to change the height"
+  },
+  "restoreAutoSize": {
+    "message": "Restore automatic size"
+  },
+  "popupSizeAuto": {
+    "message": "Popup size: automatic."
+  },
+  "popupSizeSaved": {
+    "message": "Popup height: list up to $H$ px high (set with the grip below the popup's footer).",
+    "placeholders": {
+      "h": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupSizeRestored": {
+    "message": "Automatic popup size restored."
+  },
+  "columns": {
+    "message": "Columns"
+  },
+  "columns1": {
+    "message": "1 column"
+  },
+  "columns2": {
+    "message": "2 columns"
+  },
+  "columnsNote": {
+    "message": "Two columns need a wider popup. If it does not fit, the popup shows one column for now."
   }
 }

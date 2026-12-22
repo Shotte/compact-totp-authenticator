@@ -1396,5 +1396,37 @@
         "content": "$2"
       }
     }
+  },
+  "resizeGrip": {
+    "message": "Faire glisser pour changer la hauteur"
+  },
+  "restoreAutoSize": {
+    "message": "Rétablir la taille automatique"
+  },
+  "popupSizeAuto": {
+    "message": "Taille de la fenêtre : automatique."
+  },
+  "popupSizeSaved": {
+    "message": "Hauteur de la fenêtre : liste jusqu'à $H$ px de haut (réglée avec la poignée sous la barre du bas).",
+    "placeholders": {
+      "h": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupSizeRestored": {
+    "message": "Taille automatique rétablie."
+  },
+  "columns": {
+    "message": "Colonnes"
+  },
+  "columns1": {
+    "message": "1 colonne"
+  },
+  "columns2": {
+    "message": "2 colonnes"
+  },
+  "columnsNote": {
+    "message": "Deux colonnes demandent une fenêtre plus large. Si elle ne tient pas, une seule colonne s'affiche pour l'instant."
   }
 }
