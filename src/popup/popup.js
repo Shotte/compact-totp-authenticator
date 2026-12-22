@@ -1,6 +1,6 @@
 import { call, t, localize, loadLanguage, uiLanguage, applyAppearance, followSystemScheme, errorText } from "../lib/ui.js";
 import { biometricSupported, RP_ORIGINS, unlockPageFirst, autoStart } from "../lib/biometric.js";
-import { loadSettings, validateSettings, LIST_HEIGHT, POPUP_HEIGHT } from "../lib/settings.js";
+import { loadSettings, validateSettings, LIST_HEIGHT, POPUP_HEIGHT, heightAfterDrag } from "../lib/settings.js";
 import { sortForView, matchesSite, matchesQuery } from "../lib/accounts.js";
 import { methodOrder } from "../lib/scan.js";
 import { decodeInWorker } from "../lib/qr.js";
@@ -432,13 +432,16 @@ function setupResize() {
   });
   const end = async () => {
     if (!start) return;
-    const last = start.last;
+    const { h: from, last: to, max } = start;
     start = null;
     delete document.body.dataset.resizing;
-    if (last === undefined) return;
+    if (to === undefined) return;
+    const height = heightAfterDrag(settings.listMaxHeight, { from, to, max });
+    if (height === "auto") root.removeProperty("--list-max"); else root.setProperty("--list-max", `${height}px`);
+    if (height === settings.listMaxHeight) return;
     // Read-modify-write on the stored settings, so changes made elsewhere meanwhile are kept.
     const { settings: stored } = await browser.storage.local.get("settings");
-    settings = validateSettings({ ...stored, listMaxHeight: last });
+    settings = validateSettings({ ...stored, listMaxHeight: height });
     await browser.storage.local.set({ settings });
   };
   // The popup may end the pointer capture without a pointerup; the height is saved either way.

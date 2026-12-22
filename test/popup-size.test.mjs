@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { validateSettings, DEFAULT_SETTINGS, LIST_HEIGHT, POPUP_HEIGHT, APPEARANCE_KEYS } from "../src/lib/settings.js";
+import { validateSettings, DEFAULT_SETTINGS, LIST_HEIGHT, POPUP_HEIGHT, heightAfterDrag, APPEARANCE_KEYS } from "../src/lib/settings.js";
 
 const src = (f) => readFile(new URL(`../${f}`, import.meta.url), "utf8");
 
@@ -79,4 +79,14 @@ test("two columns: width from two font-scaled columns, gap and padding; one colu
   assert.doesNotMatch(part, /storage/, "a temporary fallback never changes the saved choice");
   assert.match(css, /:root\[data-columns="2"\] #list \{ display: grid; grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); column-gap: 8px;/);
   assert.match(js, /delete root\.dataset\.columns; \/\/ measured in the one-column layout/, "single-column width unchanged");
+});
+
+test("dragging in a small window keeps a larger saved height unless the user really chose a smaller one", () => {
+  const small = { from: 326, max: 326 };
+  assert.equal(heightAfterDrag(559, { ...small, to: 326 }), 559, "touched, or dragged against the limit");
+  assert.equal(heightAfterDrag("auto", { ...small, to: 326 }), "auto");
+  assert.equal(heightAfterDrag(559, { from: 200, to: 326, max: 326 }), 559, "back to the current limit");
+  assert.equal(heightAfterDrag(559, { ...small, to: 250 }), 250, "a chosen smaller height is saved");
+  assert.equal(heightAfterDrag(200, { from: 200, to: 326, max: 326 }), 326, "a chosen larger height is saved");
+  assert.equal(heightAfterDrag("auto", { from: 471, to: 300, max: 559 }), 300);
 });

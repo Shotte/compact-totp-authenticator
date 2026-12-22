@@ -67,3 +67,12 @@ export async function loadSettings(area) {
   const { settings } = await area.get("settings");
   return validateSettings(settings ?? {});
 }
+
+// #140: the height to keep after dragging the grip from `from` to `to`; `max` is what fits right now.
+// Letting go where the drag began, or at the current limit, must not replace a larger saved height
+// (or "auto") with the height that a small browser window happens to allow.
+export function heightAfterDrag(saved, { from, to, max }) {
+  if (to === from) return saved;
+  if (to >= max && (saved === "auto" || saved >= to)) return saved;
+  return to;
+}
