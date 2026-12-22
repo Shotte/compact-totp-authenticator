@@ -227,17 +227,21 @@ export async function scanRoutes(h) {
     };
     const choiceShown = () => { const t = texts(); return ["Take a photo", "Choose an image", "Capture a screen region", "Paste a link"].every((x) => t.includes(x)) && !t.includes("Use the camera"); };
     const tapText = async (text) => { const n = uiNodes().find((x) => (x.text === text || x.desc === text) && x.bounds); if (!n) return false; tapNode(n); await sleep(2500); return true; };
+    // #84: the preview appears in an open settings tab without unsaved input, else in a new one.
+    const settingsPages = async () => (await tree()).filter((c) => c.url.includes("/options/options.html")).map((c) => c.context);
     const waitPreview = async (pre) => {
       let page = null, v = null; const t0 = Date.now();
       for (let i = 0; i < 160 && !v?.preview; i++) {
         await sleep(250);
-        page ??= (await tree()).find((c) => !pre.some((b) => b.context === c.context) && c.url.includes("/options/options.html"))?.context ?? null;
-        if (page) v = await evalIn(page, `Promise.resolve({ url: location.hash, preview: !document.getElementById("qrPreview").hidden, name: document.getElementById("qrName").value,
+        for (page of await settingsPages()) {
+          v = await evalIn(page, `Promise.resolve({ url: location.hash, preview: !document.getElementById("qrPreview").hidden, name: document.getElementById("qrName").value,
           algorithm: document.getElementById("qrAlgorithmValue").textContent, digits: document.getElementById("qrDigitsValue").textContent, period: document.getElementById("qrPeriodValue").textContent,
           masked: !/[A-Z2-7]{4}/.test(document.getElementById("qrSecretValue").textContent), status: document.getElementById("qrStatus").textContent })`).catch(() => null);
+          if (v?.preview) break;
+        }
       }
       if (page) await evalIn(page, `Promise.resolve(document.getElementById("qrCancel").click())`).catch(() => {});
-      return { v, pickToPreviewMs: Date.now() - t0 };
+      return { v: v && { ...v, reusedTab: pre.some((b) => b.context === page) }, pickToPreviewMs: Date.now() - t0 };
     };
     const scanBtn = () => uiNodes().find((n) => (n.text === "Scan QR code" || n.desc === "Scan QR code") && n.bounds);
 
@@ -271,6 +275,7 @@ export async function scanRoutes(h) {
       ["P-photo", "Take a photo", "cta-card-a.png", pathA, (v) => JSON.stringify([v.name, v.algorithm, v.digits, v.period]) === JSON.stringify(["CTA Test A (geraetetest@example.test)", "SHA-1", "6", "30"])]]) {
       if (card === "Take a photo" && !camera) continue;
       media(file, src);
+      for (const c of await settingsPages()) await evalIn(c, `Promise.resolve(document.getElementById("qrCancel").click())`).catch(() => {}); // no preview left from before
       const pre = await tree();
       o = await openOverlay();
       if (!o.ok || !scanBtn()) { notTested(id, `popup route "${card}"`, o.ok ? "scan button not found" : `overlay not reached: ${o.path.join(" > ")}`); continue; }
