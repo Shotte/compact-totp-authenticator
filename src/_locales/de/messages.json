@@ -474,7 +474,7 @@
     "message": "Der aktuelle Tresor ist beschädigt, aber eine geprüfte Sicherung derselben Passwort-Generation ist vorhanden. Beim Wiederherstellen kann die letzte Änderung verloren gehen."
   },
   "vaultDamaged": {
-    "message": "Die gespeicherten Daten sind beschädigt und lassen sich nicht sicher wiederherstellen. Ein weiterer Passwortversuch hilft nicht. Nur wenn du eine verschlüsselte CTA-Sicherungsdatei hast und ihr Export-Passwort kennst: CTA entfernen (dabei werden die beschädigten Daten gelöscht), neu installieren und ein Master-Passwort festlegen. Dann unter „Import und Wiederherstellen“ (Tab „Allgemein“) die Sicherungsdatei wählen, ihr Export-Passwort und dein Master-Passwort eingeben, „Sicherung prüfen“ und danach „Ausgewählte hinzufügen“ anklicken. Ohne eine solche Sicherung lass CTA installiert: Entfernen bringt deine Einträge nicht zurück."
+    "message": "Die gespeicherten Daten sind beschädigt und lassen sich nicht sicher wiederherstellen. Ein weiterer Passwortversuch hilft nicht. Nur wenn du eine verschlüsselte CTA-Sicherungsdatei hast und ihr Export-Passwort kennst: CTA entfernen (dabei werden die beschädigten Daten gelöscht), neu installieren und ein Master-Passwort festlegen. Dann unter „Import und Wiederherstellen“ (Tab „Tresor“) die Sicherungsdatei wählen, ihr Export-Passwort und dein Master-Passwort eingeben, „Sicherung prüfen“ und danach „Ausgewählte hinzufügen“ anklicken. Ohne eine solche Sicherung lass CTA installiert: Entfernen bringt deine Einträge nicht zurück."
   },
   "vaultDamagedShort": {
     "message": "Die gespeicherten Daten sind beschädigt. Öffne die Einstellungen, um zu sehen, wie du deine 2FA-Einträge aus einem verschlüsselten Export wiederherstellst."
@@ -843,7 +843,7 @@
     }
   },
   "changePreviousText": {
-    "message": "Nur wichtig, wenn du das Master-Passwort änderst: Der vorherige Tresorstand vom $WHEN$ ist mit deinem jetzigen Master-Passwort verschlüsselt und würde beim Ändern gelöscht. Brauchst du ihn noch, hole ihn vorher mit „Vorherigen Tresor wiederherstellen“ unter „Vorheriger Tresorstand“ (Tab „Allgemein“) zurück. Dabei tauscht er die Plätze mit dem aktuellen Stand; prüfe also vor dem Ändern, welchen Stand du behalten willst.",
+    "message": "Nur wichtig, wenn du das Master-Passwort änderst: Der vorherige Tresorstand vom $WHEN$ ist mit deinem jetzigen Master-Passwort verschlüsselt und würde beim Ändern gelöscht. Brauchst du ihn noch, hole ihn vorher mit „Vorherigen Tresor wiederherstellen“ unter „Vorheriger Tresorstand“ (Tab „Tresor“) zurück. Dabei tauscht er die Plätze mit dem aktuellen Stand; prüfe also vor dem Ändern, welchen Stand du behalten willst.",
     "placeholders": {
       "when": {
         "content": "$1"
@@ -864,6 +864,9 @@
   },
   "tabAppearance": {
     "message": "Darstellung"
+  },
+  "tabVault": {
+    "message": "Tresor"
   },
   "tabGeneral": {
     "message": "Allgemein"

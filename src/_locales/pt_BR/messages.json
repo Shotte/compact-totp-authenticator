@@ -474,7 +474,7 @@
     "message": "O cofre atual está danificado, mas há um backup verificado da mesma geração de senha. Ao restaurá-lo, a alteração mais recente pode ser perdida."
   },
   "vaultDamaged": {
-    "message": "Os dados armazenados estão danificados e não podem ser restaurados com segurança. Tentar a senha de novo não ajuda. Somente se você tiver um arquivo de backup criptografado do CTA e souber a senha de exportação dele: remova o CTA (isso apaga os dados danificados), instale-o novamente e defina uma senha mestra. Depois, em “Importar e restaurar” (aba “Geral”), escolha o arquivo de backup, digite a senha de exportação e sua senha mestra, clique em “Verificar backup” e depois em “Adicionar selecionadas”. Sem um backup assim, mantenha o CTA instalado: removê-lo não recupera suas entradas."
+    "message": "Os dados armazenados estão danificados e não podem ser restaurados com segurança. Tentar a senha de novo não ajuda. Somente se você tiver um arquivo de backup criptografado do CTA e souber a senha de exportação dele: remova o CTA (isso apaga os dados danificados), instale-o novamente e defina uma senha mestra. Depois, em “Importar e restaurar” (aba “Cofre”), escolha o arquivo de backup, digite a senha de exportação e sua senha mestra, clique em “Verificar backup” e depois em “Adicionar selecionadas”. Sem um backup assim, mantenha o CTA instalado: removê-lo não recupera suas entradas."
   },
   "vaultDamagedShort": {
     "message": "Os dados armazenados estão danificados. Abra as configurações para ver como restaurar suas entradas 2FA a partir de uma exportação criptografada."
@@ -843,7 +843,7 @@
     }
   },
   "changePreviousText": {
-    "message": "Só importa se você alterar a senha mestra: o estado anterior do cofre de $WHEN$ está criptografado com sua senha mestra atual e seria excluído com a alteração. Se ainda precisar dele, recupere-o antes com “Restaurar cofre anterior” em “Estado anterior do cofre” (aba “Geral”). Ele troca de lugar com o estado atual; por isso, verifique qual estado deseja manter antes de alterar a senha.",
+    "message": "Só importa se você alterar a senha mestra: o estado anterior do cofre de $WHEN$ está criptografado com sua senha mestra atual e seria excluído com a alteração. Se ainda precisar dele, recupere-o antes com “Restaurar cofre anterior” em “Estado anterior do cofre” (aba “Cofre”). Ele troca de lugar com o estado atual; por isso, verifique qual estado deseja manter antes de alterar a senha.",
     "placeholders": {
       "when": {
         "content": "$1"
@@ -864,6 +864,9 @@
   },
   "tabAppearance": {
     "message": "Aparência"
+  },
+  "tabVault": {
+    "message": "Cofre"
   },
   "tabGeneral": {
     "message": "Geral"

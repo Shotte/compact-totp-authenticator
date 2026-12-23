@@ -474,7 +474,7 @@
     "message": "La cassaforte attuale è danneggiata, ma è disponibile un backup verificato della stessa generazione di password. Il ripristino può far perdere l'ultima modifica."
   },
   "vaultDamaged": {
-    "message": "I dati salvati sono danneggiati e non possono essere ripristinati in modo sicuro. Riprovare la password non serve. Solo se si dispone di un file di backup crittografato di CTA e se ne conosce la password di esportazione: rimuovere CTA (questo elimina i dati danneggiati), reinstallarlo e impostare una password principale. Poi, in «Importa e ripristina» (scheda «Generale»), scegliere il file di backup, inserire la sua password di esportazione e la password principale, fare clic su «Verifica backup» e quindi su «Aggiungi selezionate». Senza un backup di questo tipo, lasciare CTA installato: rimuoverlo non recupera le voci."
+    "message": "I dati salvati sono danneggiati e non possono essere ripristinati in modo sicuro. Riprovare la password non serve. Solo se si dispone di un file di backup crittografato di CTA e se ne conosce la password di esportazione: rimuovere CTA (questo elimina i dati danneggiati), reinstallarlo e impostare una password principale. Poi, in «Importa e ripristina» (scheda «Cassaforte»), scegliere il file di backup, inserire la sua password di esportazione e la password principale, fare clic su «Verifica backup» e quindi su «Aggiungi selezionate». Senza un backup di questo tipo, lasciare CTA installato: rimuoverlo non recupera le voci."
   },
   "vaultDamagedShort": {
     "message": "I dati salvati sono danneggiati. Aprire le impostazioni per vedere come ripristinare le voci 2FA da un'esportazione crittografata."
@@ -843,7 +843,7 @@
     }
   },
   "changePreviousText": {
-    "message": "Rilevante solo se si cambia la password principale: lo stato precedente della cassaforte del $WHEN$ è crittografato con la password principale attuale e verrebbe eliminato dalla modifica. Se serve ancora, recuperarlo prima con «Ripristina cassaforte precedente» in «Cassaforte precedente» (scheda «Generale»). In questo modo viene scambiato con lo stato attuale: verificare quale stato conservare prima di cambiare la password.",
+    "message": "Rilevante solo se si cambia la password principale: lo stato precedente della cassaforte del $WHEN$ è crittografato con la password principale attuale e verrebbe eliminato dalla modifica. Se serve ancora, recuperarlo prima con «Ripristina cassaforte precedente» in «Cassaforte precedente» (scheda «Cassaforte»). In questo modo viene scambiato con lo stato attuale: verificare quale stato conservare prima di cambiare la password.",
     "placeholders": {
       "when": {
         "content": "$1"
@@ -864,6 +864,9 @@
   },
   "tabAppearance": {
     "message": "Aspetto"
+  },
+  "tabVault": {
+    "message": "Cassaforte"
   },
   "tabGeneral": {
     "message": "Generale"

@@ -1,5 +1,6 @@
-// Options tabs after the 1.2 Security tab (owner decision 2026-12-12): exactly one new tab, every
-// earlier tab and control kept, and the order 2FA entries, General, Security, Appearance, QR scanner.
+// Options tabs after the 1.2 Security tab (owner decision 2026-12-12) and the 1.3 Vault tab (#24, owner
+// 2026-12-22): exactly these two new tabs, every earlier tab and control kept, and the order
+// 2FA entries, Vault, General, Security, Appearance, QR scanner.
 // The fixture is the options page before the change (main b3fcead, after #101, #103, #104 and #109) and is the inventory baseline.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -23,25 +24,25 @@ function panelOf(html, needle) {
   return open?.[1];
 }
 
-test("tab order: 2FA entries, General, Security, Appearance, QR scanner; the panels follow it", () => {
+test("tab order: 2FA entries, Vault, General, Security, Appearance, QR scanner; the panels follow it", () => {
   const t = tabs(now);
-  assert.deepEqual(t.map((x) => x.id), ["entries", "general", "security", "appearance", "scanner"]);
+  assert.deepEqual(t.map((x) => x.id), ["entries", "vault", "general", "security", "appearance", "scanner"]);
   for (const x of t) assert.ok(x.id === x.panel && x.id === x.data, x.id);
-  assert.match(js, /const TABS = \["entries", "general", "security", "appearance", "scanner"\];/);
+  assert.match(js, /const TABS = \["entries", "vault", "general", "security", "appearance", "scanner"\];/);
   const panels = [...now.matchAll(/<div role="tabpanel" id="panel-(\w+)" aria-labelledby="tab-(\w+)"/g)];
   assert.deepEqual(panels.map((m) => m[1]), t.map((x) => x.id));
   for (const m of panels) assert.equal(m[1], m[2]);
 });
 
-test("every earlier tab is kept with its label; exactly one tab is new", () => {
+test("every earlier tab is kept with its label; exactly the Security and Vault tabs are new", () => {
   const old = tabs(before), cur = tabs(now);
   for (const o of old) assert.ok(cur.some((c) => c.id === o.id && c.key === o.key), `tab ${o.id} kept (${o.key})`);
-  assert.deepEqual(cur.filter((c) => !old.some((o) => o.id === c.id)).map((c) => c.id), ["security"]);
+  assert.deepEqual(cur.filter((c) => !old.some((o) => o.id === c.id)).map((c) => c.id), ["vault", "security"]);
   assert.ok(cur.find((c) => c.id === "entries"), "the 2FA entries tab stays");
 });
 
 // Added after the Security tab by the backup reminder (#111, #106): one checkbox and the
-// confirmation line, all in the existing "Export and backup" section of the General tab.
+// confirmation line, all in the existing "Export and backup" section (since 1.3 in the Vault tab).
 const BACKUP_IDS = ["backupConfirm", "backupConfirmButton", "backupReminder"], BACKUP_NAMES = ["backupReminder"];
 // BR1 + BR3 (#17): one "Import and restore" section; the restore heading is gone (its form moved
 // in there, its file field became the shared #importFile), plus the selection and the replace link.
@@ -60,14 +61,14 @@ test("no control or element is lost or duplicated", () => {
   for (const id of BR3_REMOVED) assert.ok(!cur.includes(id), `#${id} removed on purpose`);
   const dup = cur.filter((id, i) => cur.indexOf(id) !== i);
   assert.deepEqual(dup, [], "ids stay unique");
-  assert.deepEqual(cur.filter((id) => !ids(before).includes(id)).sort(), ["behaviorSettings", "lockStatus", "panel-security", "tab-security", ...BACKUP_IDS, ...URIS_IDS, ...BR3_IDS, ...REVEAL_IDS, "loadRetry", ...SIZE_IDS].sort());
+  assert.deepEqual(cur.filter((id) => !ids(before).includes(id)).sort(), ["behaviorSettings", "lockStatus", "panel-security", "tab-security", "panel-vault", "tab-vault", ...BACKUP_IDS, ...URIS_IDS, ...BR3_IDS, ...REVEAL_IDS, "loadRetry", ...SIZE_IDS].sort());
 });
 
-test("the backup reminder and its confirmation stay in the Export and backup section (General)", () => {
+test("the backup reminder and its confirmation stay in the Export and backup section (Vault)", () => {
   const section = (needle) => { const at = now.indexOf(needle); return now.slice(now.lastIndexOf("<section", at), now.indexOf("</section>", at)); };
   const exportSection = section('id="exportForm"');
   for (const n of [...[...BACKUP_IDS, ...URIS_IDS].map((id) => `id="${id}"`), 'name="backupReminder"', 'value="uris"']) {
-    assert.equal(panelOf(now, n), "general", n);
+    assert.equal(panelOf(now, n), "vault", n);
     assert.ok(exportSection.includes(n), `${n} inside the export section`);
   }
 });
@@ -75,12 +76,24 @@ test("the backup reminder and its confirmation stay in the Export and backup sec
 test("controls sit in their intended tab", () => {
   const where = {
     entries: ['id="accountForm"', 'id="accounts"', 'id="qrImport"'],
-    general: ['name="language"', 'name="sort"', 'id="importFile"', 'id="exportForm"', 'id="restoreSection"', 'id="previousBox"'],
+    vault: ['id="importFile"', 'id="restoreExportForm"', 'id="replacePreview"', 'id="exportForm"', 'id="restoreSection"', 'id="previousBox"'],
+    general: ['name="language"', 'name="sort"'],
     security: ['name="autoLockMinutes"', 'name="idleLock"', 'name="idleLockMinutes"', 'id="lockSettingsLocked"', 'id="bioSetting"', 'id="bioForm"', 'id="changeForm"'],
     appearance: ['name="theme"', 'name="fontSize"', 'name="rowHeight"', 'id="resetAppearance"', 'id="restoreAutoSize"'],
     scanner: ['name="scanMethod"', 'name="scanCameraId"', 'name="scanCloseCapture"', 'name="scanVibrate"'],
   };
   for (const [panel, needles] of Object.entries(where)) for (const n of needles) assert.equal(panelOf(now, n), panel, n);
+});
+
+test("the texts that name the tab of import and restore name the Vault tab, in all 8 locales", () => {
+  for (const l of LOCALES) {
+    const m = JSON.parse(read(`../src/_locales/${l}/messages.json`));
+    assert.notEqual(m.tabVault.message, m.tabGeneral.message);
+    for (const k of ["vaultDamaged", "changePreviousText"]) {
+      assert.match(m[k].message, new RegExp(`\\([^)]*${m.tabVault.message}[^)]*\\)`), `${l}/${k}`);
+      assert.ok(!m[k].message.includes(m.tabGeneral.message), `${l}/${k} still names General`);
+    }
+  }
 });
 
 test("the Security tab label and section title exist in all 8 locales", () => {

@@ -50,6 +50,7 @@
     <!-- Options tabs (#21, WAI-ARIA tabs pattern). The tab state is kept in the location hash. -->
     <div id="tabs" role="tablist" data-i18n-attr="aria-label:tabsLabel">
       <button type="button" role="tab" id="tab-entries" aria-controls="panel-entries" data-tab="entries" data-i18n="tabEntries"></button>
+      <button type="button" role="tab" id="tab-vault" aria-controls="panel-vault" data-tab="vault" data-i18n="tabVault"></button>
       <button type="button" role="tab" id="tab-general" aria-controls="panel-general" data-tab="general" data-i18n="tabGeneral"></button>
       <button type="button" role="tab" id="tab-security" aria-controls="panel-security" data-tab="security" data-i18n="tabSecurity"></button>
       <button type="button" role="tab" id="tab-appearance" aria-controls="panel-appearance" data-tab="appearance" data-i18n="tabAppearance"></button>
@@ -171,28 +172,7 @@
       </div>
     </div>
 
-    <div role="tabpanel" id="panel-general" aria-labelledby="tab-general" tabindex="0" hidden>
-      <section id="languageSettings">
-        <h2 data-i18n="languageTitle"></h2>
-        <label><span data-i18n="languageLabel"></span>
-          <select form="settingsForm" name="language">
-            <option value="auto" data-i18n="languageAuto"></option>
-          </select></label>
-        <p class="note" data-i18n="languageNote"></p>
-        <p id="languageStatus" class="status" role="status"></p>
-      </section>
-      <section id="behaviorSettings">
-        <h2 data-i18n="behavior"></h2>
-        <label><span data-i18n="sortOrder"></span>
-          <select form="settingsForm" name="sort">
-            <option value="manual" data-i18n="sortManual"></option>
-            <option value="alpha" data-i18n="sortAlpha"></option>
-            <option value="revalpha" data-i18n="sortRevalpha"></option>
-          </select></label>
-        <p class="note" data-i18n="sortNote"></p>
-        <p id="behaviorStatus" class="status" role="status"></p>
-      </section>
-
+    <div role="tabpanel" id="panel-vault" aria-labelledby="tab-vault" tabindex="0" hidden>
       <p class="note locked-only" data-i18n="lockedHint" hidden></p>
 
       <div class="needs-vault" hidden>
@@ -314,6 +294,29 @@
           </dialog>
         </section>
       </div>
+    </div>
+
+    <div role="tabpanel" id="panel-general" aria-labelledby="tab-general" tabindex="0" hidden>
+      <section id="languageSettings">
+        <h2 data-i18n="languageTitle"></h2>
+        <label><span data-i18n="languageLabel"></span>
+          <select form="settingsForm" name="language">
+            <option value="auto" data-i18n="languageAuto"></option>
+          </select></label>
+        <p class="note" data-i18n="languageNote"></p>
+        <p id="languageStatus" class="status" role="status"></p>
+      </section>
+      <section id="behaviorSettings">
+        <h2 data-i18n="behavior"></h2>
+        <label><span data-i18n="sortOrder"></span>
+          <select form="settingsForm" name="sort">
+            <option value="manual" data-i18n="sortManual"></option>
+            <option value="alpha" data-i18n="sortAlpha"></option>
+            <option value="revalpha" data-i18n="sortRevalpha"></option>
+          </select></label>
+        <p class="note" data-i18n="sortNote"></p>
+        <p id="behaviorStatus" class="status" role="status"></p>
+      </section>
     </div>
 
     <div role="tabpanel" id="panel-security" aria-labelledby="tab-security" tabindex="0" hidden>

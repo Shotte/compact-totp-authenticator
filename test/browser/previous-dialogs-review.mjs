@@ -65,7 +65,7 @@ try {
   await call("webExtension.install", { extensionData: { type: "path", path: join(root, "src") } });
   const chrome = (await call("browsingContext.getTree", { "moz:scope": "chrome" })).contexts[0].context;
   const opt = (await call("browsingContext.create", { type: "tab" })).context;
-  await call("browsingContext.navigate", { context: opt, url: BASE + "options/options.html#general", wait: "complete" });
+  await call("browsingContext.navigate", { context: opt, url: BASE + "options/options.html#vault", wait: "complete" });
   evidence.uiLanguage = await evalJson(opt, `async () => browser.i18n.getUILanguage()`);
 
   // Synthetic vault: 2 local entries; a backup with 3 entries replaces them, so the kept

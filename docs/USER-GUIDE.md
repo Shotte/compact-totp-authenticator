@@ -33,9 +33,11 @@ browsers ask for the same permissions.
    least 12 characters, entered twice. **Remember it:** without it, your accounts cannot
    be recovered (see §5).
 
-The settings page has five tabs:
+The settings page has six tabs:
 - **2FA entries**: the list, add, edit, delete, reorder, and QR import;
-- **General**: language, popup sorting, import, export, restore and previous vault state;
+- **Vault** (1.3; up to 1.2.2 these controls were in General): import, export and backup, restore
+  and previous vault state;
+- **General**: language and popup sorting;
 - **Security** (1.2): automatic lock, idle lock, biometric unlock and changing the master password.
   The lock settings can only be changed while CTA is unlocked with the master password;
 - **Appearance**: preview, theme, colors, font size, row height;
@@ -104,7 +106,7 @@ While the vault is locked, the setup or unlock form appears above the tabs.
 Make a backup after setting up and after every change. CTA cannot recover anything
 without one.
 
-- **Encrypted export (recommended):** Settings → General → "Export and backup" → "Encrypted CTA backup
+- **Encrypted export (recommended):** Settings → Vault → "Export and backup" → "Encrypted CTA backup
   (recommended)". Choose an export
   password (at least 12 characters, different from the master password unless you tick
   the option) and confirm it with your master password. The file `cta-export-<date>.json`
@@ -128,7 +130,7 @@ without one.
 ## 4. Migration and restore
 
 - **From the original extension:** export `totp.json` there, then in CTA open Settings →
-  General → Import and restore and choose the file. The preview shows each entry:
+  Vault → Import and restore and choose the file. The preview shows each entry:
   - new, or name exists (both imported);
   - duplicate (skipped);
   - invalid (skipped, with a reason);
@@ -140,7 +142,7 @@ without one.
   [MIGRATION.md](MIGRATION.md).
 - **CTA unencrypted export:** same import, with every parameter kept.
 - **Restore or add from an encrypted export** (new computer, new profile, or a few entries
-  back): set up CTA with a master password, then Settings → General → "Import and restore" and
+  back): set up CTA with a master password, then Settings → Vault → "Import and restore" and
   choose the file. For an encrypted backup CTA asks for its export password and your master
   password once; "Check backup" changes nothing yet. The preview lists every entry with a
   checkbox: "Add selected" appends the ticked entries and never changes existing ones.

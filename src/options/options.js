@@ -42,7 +42,7 @@ function reveal(focusEl, viewEl = focusEl) {
 // End). The selected tab lives in the location hash, so re-rendering, saving, importing or an
 // error never switches it; a fresh page opens on "2FA entries". Leaving a tab clears its
 // password fields: no password survives a tab switch.
-const TABS = ["entries", "general", "security", "appearance", "scanner"];
+const TABS = ["entries", "vault", "general", "security", "appearance", "scanner"];
 const currentTab = () => TABS.find((t) => $(`tab-${t}`).getAttribute("aria-selected") === "true");
 function selectTab(name, { focus = false } = {}) {
   if (!TABS.includes(name)) name = "entries";
@@ -345,7 +345,7 @@ const isBackup = async (file) => { try { return JSON.parse(await file.text())?.f
 // otpauth-migration QR code from any scan route (F1, #105): one QR code is one self-contained
 // batch; its position ("2 of 3") is shown when the export has several.
 async function previewScanned(text) {
-  selectTab("general");
+  selectTab("vault");
   let batch = null;
   try { const d = decodeMigrationUri(text); if (d.batchSize > 1) batch = d; } catch { /* the preview shows the reason */ }
   if (await previewImport(new Blob([text]))) {
@@ -628,7 +628,7 @@ async function initSettings() {
   showAppearance(settings);
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => showAppearance(settings));
   const form = $("settingsForm");
-  // The lock settings in the General tab belong to this form through the form attribute; their
+  // Settings in other tabs (language, lock, backup reminder) belong to this form through the form attribute; their
   // events do not bubble through it, so both listeners sit on the document (#21).
   const ofForm = (t) => t === form || t.form === form;
   document.addEventListener("input", (ev) => { if (ofForm(ev.target)) showAppearance(readSettingsForm()); }); // live preview while dragging
