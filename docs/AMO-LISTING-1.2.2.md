@@ -49,24 +49,23 @@ code).
 
 ## Release notes (AMO "Release notes" field, version 1.2.2)
 
-The full notes are in [RELEASE-NOTES-1.2.2.md](RELEASE-NOTES-1.2.2.md).
+The full notes are in [RELEASE-NOTES-1.2.2.md](RELEASE-NOTES-1.2.2.md); the 600 px popup limit and the
+translation review status are stated there only.
 
 **de:**
 
 ```text
 - Neu am Computer: Das Popup kann die Codes in zwei Spalten zeigen (Einstellungen → Darstellung → „Spalten“). Standard bleibt eine Spalte. Reicht der Platz nicht, zeigt das Popup vorübergehend eine Spalte.
-- Neu am Computer: Die Popup-Höhe lässt sich mit der Maus am Griff unter der Fußleiste einstellen und bleibt gespeichert. Browser begrenzen das Popup auf 600 px. „Automatische Größe wiederherstellen“ unter „Darstellung“ setzt sie zurück.
+- Neu am Computer: Die Popup-Höhe lässt sich mit der Maus am Griff unter der Fußleiste einstellen und bleibt gespeichert. „Automatische Größe wiederherstellen“ unter „Darstellung“ setzt sie zurück.
 - Verbessert: Ein QR-Scan aus dem Popup nutzt einen offenen Einstellungen-Tab, wenn darin nichts Ungespeichertes ist. Sonst öffnet sich wie bisher ein neuer Tab, und deine Eingaben bleiben stehen.
 - Unverändert: Tresor, Verschlüsselung, Erweiterungs-ID und Berechtigungen; deine Daten bleiben beim Update erhalten.
-- Übersetzungen: Die neuen Texte außer Deutsch und Englisch sind maschinengestützte Entwürfe ohne Prüfung durch Muttersprachler.
 ```
 
 **en:**
 
 ```text
 - New on desktop: the popup can show your codes in two columns (Settings → Appearance → "Columns"). One column stays the default. If there is not enough room, the popup shows one column for now.
-- New on desktop: drag the grip below the popup's footer with the mouse to change the popup height; it is saved. Browsers limit the popup to 600 px. "Restore automatic size" under Appearance resets it.
+- New on desktop: set the popup height with the mouse using the grip below the footer; it stays saved. "Restore automatic size" under Appearance resets it.
 - Improved: a QR scan from the popup uses an open settings tab if nothing in it is unsaved. Otherwise a new tab opens, as before, and your input stays as it is.
 - Unchanged: vault, encryption, extension ID and permissions; your data is kept on update.
-- Translations: the new texts other than German and English are machine-assisted drafts without native-speaker review.
 ```
