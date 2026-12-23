@@ -5,7 +5,7 @@ CTA 1.2.2 is public on AMO for Firefox on the desktop and Firefox for Android. C
 shipped with only the version number changed.
 
 **Pending, each with its own owner approval:** tag `v1.2.2` and GitHub release, Chrome Web Store, Edge
-Add-ons. Both stores still offer 1.2.1.
+Add-ons.
 
 ## Artifacts
 
@@ -15,7 +15,11 @@ Add-ons. Both stores still offer 1.2.1.
 | **AMO (listed)** | https://addons.mozilla.org/firefox/addon/compact-totp-authenticator/ · version 1.2.2, AMO version ID `6913080`, file `5457091` (created 2026-12-23 14:47 UTC; submitted by the owner in their own terminal) |
 | Firefox XPI (AMO-signed) | `C:\Workspace\_cta-release-1.2.2\dist\signing\1.2.2\signed\compact_totp_authenticator-1.2.2.xpi`, 357,308 bytes, SHA-256 `2c762e687bf62dee21e95dabe4b99c1855fdd5679a9ebc6a16fd836cef38b5ca` |
 | Firefox source package | `dist\signing\1.2.2\source`, 57 files; `SHA256SUMS` SHA-256 `00b14135c500b29294c885386c74e1d55ea32f971a5d230459d7231411c7720c` |
-| Chrome/Edge package (not submitted) | `C:\Workspace\_cta-release-1.2.2\dist\targets\chromium.zip`, 1,126,573 bytes, SHA-256 `3f5012327076c8163425f9d838790b6e62f544ee4e7cd2d5af977e768d1b8f01`; unsigned |
+| Chrome/Edge package | `C:\Workspace\_cta-release-1.2.2\dist\targets\chromium.zip`, 1,126,573 bytes, SHA-256 `3f5012327076c8163425f9d838790b6e62f544ee4e7cd2d5af977e768d1b8f01`; unsigned |
+| **Chrome Web Store** | **Submission unconfirmed; 1.2.2 not yet publicly available.** The store page and Google's update service show 1.2.1 (checked 2026-12-23 17:28 UTC) |
+| **Edge Add-ons** | **Submission unconfirmed; 1.2.2 not yet publicly available.** The public product API shows 1.2.1 (checked 2026-12-23 17:28 UTC) |
+
+A submission date or review status is added only with dashboard evidence or the owner's confirmation.
 
 ## Artifact verification
 
@@ -54,6 +58,10 @@ The script triggers the update through Firefox's add-on manager, not by clicks i
   listing facts above come from the public AMO API.
 - The reviewer notes and the privacy policy in the Developer Hub: `manual_review` (owner only).
 - Listed update on an Android device: `not_tested`. The S24 checks used the signed test build 1.2.1.9.
+- Android emulator job (informational) on PR #169: stopped at the 15-minute limit after a live-camera probe
+  got no answer; 32 PASS, 1 ERROR, 1 `not_tested`, later checks did not run
+  ([run 51381295216](https://github.com/Shotte/compact-totp-authenticator/actions/runs/51381295216)). Known
+  pattern, cause open (#128). The job passed on PR #168 with the same `src/` and tests.
 - Real toolbar popup in Chrome and Edge: saved height in a low window (RC-3) `not_tested`; low and narrow
   windows and two columns at 20 px covered by automated checks only.
 - Languages other than de and en: machine-assisted, no native review (#158).
