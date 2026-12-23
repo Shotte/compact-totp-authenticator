@@ -1,6 +1,6 @@
 # Release candidate checklist 1.2.2
 
-Status: **open; candidate built, signed and verified; manual checks not run yet.** Manual checks on the 1.2.2 candidate, in addition to the
+Status: **open; candidate built, signed and verified; desktop checks passed in Firefox, the other manual checks are open.** Manual checks on the 1.2.2 candidate, in addition to the
 automated suites. Use a disposable profile and synthetic accounts only. Record browser version,
 candidate commit and result per row; a check that did not run stays `not_tested`.
 
@@ -36,10 +36,16 @@ QR code from the screen.
 
 | ID | Check | Expected | Firefox | Chrome | Edge |
 |---|---|---|---|---|---|
-| RC-1 | #84, tab reuse: one settings tab open, nothing typed. From another tab, start a scan. Cancel it, go back to the other tab and scan again. | Both scans use the open settings tab, which comes to the front. No second settings tab. | `not_tested` | `not_tested` | `not_tested` |
-| RC-2a | #84, protected tab: type a name in the manual form, do not save. Start a scan from another tab. | The scan opens a separate tab. The typed name is still in the first tab. | `not_tested` | `not_tested` | `not_tested` |
-| RC-2b | #84, protected tab: check an encrypted backup and open "Replace the whole vault with this backup instead …", do not confirm. Start a scan from another tab. | The scan opens a separate tab. The replacement preview is unchanged. Cancel it; the vault is unchanged. | `not_tested` | `not_tested` | `not_tested` |
-| RC-3 | #140, saved height: save a large list height, make the browser window lower than 600 px, drag the grip down against the limit, close the popup, enlarge the window, reopen. | The large height returns. | `not_tested` | `not_tested` | `not_tested` |
+| RC-1 | #84, tab reuse: one settings tab open, nothing typed. From another tab, start a scan. Cancel it, go back to the other tab and scan again. | Both scans use the open settings tab, which comes to the front. No second settings tab. | PASS | `not_tested` | `not_tested` |
+| RC-2a | #84, protected tab: type a name in the manual form, do not save. Start a scan from another tab. | The scan opens a separate tab. The typed name is still in the first tab. | PASS | `not_tested` | `not_tested` |
+| RC-2b | #84, protected tab: check an encrypted backup and open "Replace the whole vault with this backup instead …", do not confirm. Start a scan from another tab. | The scan opens a separate tab. The replacement preview is unchanged. Cancel it; the vault is unchanged. | PASS | `not_tested` | `not_tested` |
+| RC-3 | #140, saved height: save a large list height, make the browser window lower than 600 px, drag the grip down against the limit, close the popup, enlarge the window, reopen. | The large height returns. | PASS | `not_tested` | `not_tested` |
+
+Firefox run (2026-12-23): Firefox 162.0.2 on Windows, candidate commit `c35e4a1`, prepared 1.2.1.90 source
+(same files as the signed XPI), 30 synthetic accounts. The owner did every toolbar, popup and grip action;
+the script prepared each state (typed name, replacement preview, window size) and measured the result.
+RC-3: list height 565 px in the 900 px window, 415 px in the 450 px window with the list scrolling and the
+grip visible, 565 px again afterwards; the saved value stayed 559. [Results](evidence/1.2.2-rc/rc-firefox.json)
 
 ## Android device (S24)
 
