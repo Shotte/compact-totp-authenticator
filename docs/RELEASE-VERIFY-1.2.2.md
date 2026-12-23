@@ -1,7 +1,7 @@
 # Artifact verification plan 1.2.2
 
 Status: **parts A–D executed on 2026-12-23; results in [evidence/1.2.2/RELEASE-1.2.2.md](evidence/1.2.2/RELEASE-1.2.2.md).**
-Part E (tag, GitHub release, Chrome, Edge) is pending. Each step that signs, tags, publishes or submits needs its
+Part E: tag and GitHub release done (2026-12-23), Edge public with 1.2.2; Chrome open. Each step that signs, tags, publishes or submits needs its
 own explicit owner approval (AGENTS.md, SIGNING.md). AMO credentials stay in the owner's own
 terminal: they never appear in chat, logs or commands written by an agent.
 
