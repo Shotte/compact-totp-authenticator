@@ -1,0 +1,111 @@
+{
+  "browser": "chrome",
+  "dry": false,
+  "source": "c35e4a1e4b59d8c6c2ee7221e910fba23c5c8c9b",
+  "package": "C:/Workspace/_cta-122-rc-a/dist/targets/chromium",
+  "startedAt": "2026-12-23T12:47:26.542Z",
+  "results": {
+    "RC-1": {
+      "verdict": "PASS",
+      "scans": [
+        {
+          "done": true,
+          "sawPopup": true,
+          "opened": 0,
+          "inFirst": true
+        },
+        {
+          "done": true,
+          "sawPopup": true,
+          "opened": 0,
+          "inFirst": true
+        }
+      ]
+    },
+    "RC-2a": {
+      "verdict": "PASS",
+      "done": true,
+      "sawPopup": true,
+      "opened": 1,
+      "inFirst": false,
+      "typed": "getippt, nicht gespeichert"
+    },
+    "RC-2b": {
+      "verdict": "PASS",
+      "done": true,
+      "sawPopup": true,
+      "opened": 1,
+      "inFirst": false,
+      "previewKept": true,
+      "accountsAfterCancel": 30
+    }
+  },
+  "events": [
+    {
+      "t": "12:47:31.568",
+      "type": "ready",
+      "version": "Chrome/159.0.8154.113",
+      "manifest": "1.2.1"
+    },
+    {
+      "t": "12:47:32.083",
+      "type": "prompt",
+      "id": "RC-1"
+    },
+    {
+      "t": "12:47:39.635",
+      "type": "prompt",
+      "id": "RC-1"
+    },
+    {
+      "t": "12:47:46.033",
+      "type": "RC-1 PASS",
+      "scans": [
+        {
+          "done": true,
+          "sawPopup": true,
+          "opened": 0,
+          "inFirst": true
+        },
+        {
+          "done": true,
+          "sawPopup": true,
+          "opened": 0,
+          "inFirst": true
+        }
+      ]
+    },
+    {
+      "t": "12:47:46.541",
+      "type": "prompt",
+      "id": "RC-2a"
+    },
+    {
+      "t": "12:47:52.949",
+      "type": "RC-2a PASS",
+      "done": true,
+      "sawPopup": true,
+      "opened": 1,
+      "inFirst": false,
+      "typed": "getippt, nicht gespeichert"
+    },
+    {
+      "t": "12:47:54.045",
+      "type": "prompt",
+      "id": "RC-2b"
+    },
+    {
+      "t": "12:48:01.384",
+      "type": "RC-2b PASS",
+      "done": true,
+      "sawPopup": true,
+      "opened": 1,
+      "inFirst": false,
+      "previewKept": true,
+      "accountsAfterCancel": 30
+    }
+  ],
+  "version": "Chrome/159.0.8154.113",
+  "manifest": "1.2.1",
+  "finishedAt": "2026-12-23T12:48:05.398Z"
+}

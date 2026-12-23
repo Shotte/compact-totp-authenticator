@@ -1,6 +1,6 @@
 # Release candidate checklist 1.2.2
 
-Status: **open; candidate built, signed and verified; desktop checks passed in Firefox, the other manual checks are open.** Manual checks on the 1.2.2 candidate, in addition to the
+Status: **open; candidate built, signed and verified; desktop popup checks passed (RC-3 in Firefox only), S24 checks open.** Manual checks on the 1.2.2 candidate, in addition to the
 automated suites. Use a disposable profile and synthetic accounts only. Record browser version,
 candidate commit and result per row; a check that did not run stays `not_tested`.
 
@@ -36,9 +36,9 @@ QR code from the screen.
 
 | ID | Check | Expected | Firefox | Chrome | Edge |
 |---|---|---|---|---|---|
-| RC-1 | #84, tab reuse: one settings tab open, nothing typed. From another tab, start a scan. Cancel it, go back to the other tab and scan again. | Both scans use the open settings tab, which comes to the front. No second settings tab. | PASS | `not_tested` | `not_tested` |
-| RC-2a | #84, protected tab: type a name in the manual form, do not save. Start a scan from another tab. | The scan opens a separate tab. The typed name is still in the first tab. | PASS | `not_tested` | `not_tested` |
-| RC-2b | #84, protected tab: check an encrypted backup and open "Replace the whole vault with this backup instead …", do not confirm. Start a scan from another tab. | The scan opens a separate tab. The replacement preview is unchanged. Cancel it; the vault is unchanged. | PASS | `not_tested` | `not_tested` |
+| RC-1 | #84, tab reuse: one settings tab open, nothing typed. From another tab, start a scan. Cancel it, go back to the other tab and scan again. | Both scans use the open settings tab, which comes to the front. No second settings tab. | PASS | PASS | PASS |
+| RC-2a | #84, protected tab: type a name in the manual form, do not save. Start a scan from another tab. | The scan opens a separate tab. The typed name is still in the first tab. | PASS | PASS | PASS |
+| RC-2b | #84, protected tab: check an encrypted backup and open "Replace the whole vault with this backup instead …", do not confirm. Start a scan from another tab. | The scan opens a separate tab. The replacement preview is unchanged. Cancel it; the vault is unchanged. | PASS | PASS | PASS |
 | RC-3 | #140, saved height: save a large list height, make the browser window lower than 600 px, drag the grip down against the limit, close the popup, enlarge the window, reopen. | The large height returns. | PASS | `not_tested` | `not_tested` |
 
 Firefox run (2026-12-23): Firefox 162.0.2 on Windows, candidate commit `c35e4a1`, prepared 1.2.1.90 source
@@ -46,6 +46,12 @@ Firefox run (2026-12-23): Firefox 162.0.2 on Windows, candidate commit `c35e4a1`
 the script prepared each state (typed name, replacement preview, window size) and measured the result.
 RC-3: list height 565 px in the 900 px window, 415 px in the 450 px window with the list scrolling and the
 grip visible, 565 px again afterwards; the saved value stayed 559. [Results](evidence/1.2.2-rc/rc-firefox.json)
+
+Chrome and Edge runs (2026-12-23): Chrome 159.0.8154.113 and Edge 159.0.4402.72 on Windows, the candidate's
+unpacked Chromium package, same method, RC-1 and RC-2 only. RC-3 was planned for Firefox only.
+Results: [Chrome](evidence/1.2.2-rc/rc-chrome.json), [Edge](evidence/1.2.2-rc/rc-edge.json). A first Edge
+run stopped during setup, before any check: the test launcher took the first extension it found, most likely
+one built into Edge. The rerun used the launcher from PR #150, which matches the manifest; CTA was unchanged.
 
 ## Android device (S24)
 

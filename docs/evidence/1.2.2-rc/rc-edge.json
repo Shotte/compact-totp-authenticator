@@ -1,0 +1,111 @@
+{
+  "browser": "edge",
+  "dry": false,
+  "source": "c35e4a1e4b59d8c6c2ee7221e910fba23c5c8c9b",
+  "package": "C:/Workspace/_cta-122-rc-a/dist/targets/chromium",
+  "startedAt": "2026-12-23T12:50:16.655Z",
+  "results": {
+    "RC-1": {
+      "verdict": "PASS",
+      "scans": [
+        {
+          "done": true,
+          "sawPopup": true,
+          "opened": 0,
+          "inFirst": true
+        },
+        {
+          "done": true,
+          "sawPopup": true,
+          "opened": 0,
+          "inFirst": true
+        }
+      ]
+    },
+    "RC-2a": {
+      "verdict": "PASS",
+      "done": true,
+      "sawPopup": true,
+      "opened": 1,
+      "inFirst": false,
+      "typed": "getippt, nicht gespeichert"
+    },
+    "RC-2b": {
+      "verdict": "PASS",
+      "done": true,
+      "sawPopup": true,
+      "opened": 1,
+      "inFirst": false,
+      "previewKept": true,
+      "accountsAfterCancel": 30
+    }
+  },
+  "events": [
+    {
+      "t": "12:50:25.988",
+      "type": "ready",
+      "version": "Edg/159.0.4402.72",
+      "manifest": "1.2.1"
+    },
+    {
+      "t": "12:50:26.529",
+      "type": "prompt",
+      "id": "RC-1"
+    },
+    {
+      "t": "12:50:42.378",
+      "type": "prompt",
+      "id": "RC-1"
+    },
+    {
+      "t": "12:50:48.168",
+      "type": "RC-1 PASS",
+      "scans": [
+        {
+          "done": true,
+          "sawPopup": true,
+          "opened": 0,
+          "inFirst": true
+        },
+        {
+          "done": true,
+          "sawPopup": true,
+          "opened": 0,
+          "inFirst": true
+        }
+      ]
+    },
+    {
+      "t": "12:50:48.683",
+      "type": "prompt",
+      "id": "RC-2a"
+    },
+    {
+      "t": "12:50:54.354",
+      "type": "RC-2a PASS",
+      "done": true,
+      "sawPopup": true,
+      "opened": 1,
+      "inFirst": false,
+      "typed": "getippt, nicht gespeichert"
+    },
+    {
+      "t": "12:50:55.480",
+      "type": "prompt",
+      "id": "RC-2b"
+    },
+    {
+      "t": "12:51:01.387",
+      "type": "RC-2b PASS",
+      "done": true,
+      "sawPopup": true,
+      "opened": 1,
+      "inFirst": false,
+      "previewKept": true,
+      "accountsAfterCancel": 30
+    }
+  ],
+  "version": "Edg/159.0.4402.72",
+  "manifest": "1.2.1",
+  "finishedAt": "2026-12-23T12:51:05.399Z"
+}
