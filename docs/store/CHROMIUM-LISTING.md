@@ -5,7 +5,8 @@
   <https://chromewebstore.google.com/detail/nlhedlfeagijdbndopfnpgpggeogpoko>, public, **version 1.2.1**
   (store page "Updated: December 22, 2026"; checked 2026-12-22). History: 1.1.0 (#97), 1.2.0
   (#148, store page "Updated: December 20, 2026"), 1.2.1 (#162; pending review confirmed by the
-  owner's dashboard on 2026-12-22).
+  owner's dashboard on 2026-12-22). 1.2.2 submitted and pending review
+  ([release record](../evidence/1.2.2/RELEASE-1.2.2.md)).
 - **Edge Add-ons:** CRX ID `ccpfliopooccdcimghfdpldnnlkibnbj` (Partner Center Store ID `0RDC9CDXL95`),
   <https://microsoftedge.microsoft.com/addons/detail/ccpfliopooccdcimghfdpldnnlkibnbj>, public, **version 1.2.2**
   (public product API `getproductdetailsbycrxid`: version 1.2.2, last update 2026-12-23 16:43 UTC;
