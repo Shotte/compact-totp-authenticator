@@ -67,8 +67,10 @@ The script triggers the update through Firefox's add-on manager, not by clicks i
 - The AMO web page as displayed: `not_tested`. It answers automated requests with a bot challenge; the
   listing facts above come from the public AMO API.
 - The reviewer notes and the privacy policy in the Developer Hub: `manual_review` (owner only).
-- Chrome build under review: **could not be verified**; neither the submitted draft CRX nor the original upload
-  was available. The prepared upload is the Chromium ZIP above. Compare the public package once 1.2.2 is live.
+- Chrome build under review: uploaded file **owner-confirmed** (2026-12-23) as
+  `C:\Workspace\_cta-release-1.2.2\dist\github-release-1.2.2\compact-totp-authenticator-1.2.2-chromium.zip`. That
+  file's SHA-256 was checked again on 2026-12-23 and equals the published `3f501232…8f01`. The package held by
+  the store is `not_tested`: no draft CRX was available. Compare the public CRX with this ZIP once 1.2.2 is live.
 - Update through the Edge store in an installed browser: `not_tested`; only the public package was compared.
 - Listed update on an Android device: `not_tested`. The S24 checks used the signed test build 1.2.1.9.
 - Android emulator job (informational) on PR #169: stopped at the 15-minute limit after a live-camera probe
