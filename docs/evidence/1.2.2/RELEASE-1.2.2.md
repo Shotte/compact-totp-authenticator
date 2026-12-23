@@ -15,7 +15,7 @@ shipped with only the version number changed.
 | Firefox source package | `dist\signing\1.2.2\source`, 57 files; `SHA256SUMS` SHA-256 `00b14135c500b29294c885386c74e1d55ea32f971a5d230459d7231411c7720c` |
 | Chrome/Edge package | `C:\Workspace\_cta-release-1.2.2\dist\targets\chromium.zip`, 1,126,573 bytes, SHA-256 `3f5012327076c8163425f9d838790b6e62f544ee4e7cd2d5af977e768d1b8f01`; unsigned |
 | **GitHub release** | https://github.com/Shotte/compact-totp-authenticator/releases/tag/v1.2.2 · annotated tag `v1.2.2` (`8105dc1`) → commit `e2f21dab2084523a33b72477cb3c1ae469441d06`; published 2026-12-23 19:03 UTC; notes include the known issue #166; assets below |
-| **Chrome Web Store** | https://chromewebstore.google.com/detail/nlhedlfeagijdbndopfnpgpggeogpoko · **Submission unconfirmed; 1.2.2 not yet publicly available.** The store page and Google's update service show 1.2.1 (checked 2026-12-23 19:56 UTC) |
+| **Chrome Web Store** | https://chromewebstore.google.com/detail/nlhedlfeagijdbndopfnpgpggeogpoko · **1.2.2 submitted, pending review; 1.2.1 still published.** Source: the owner's dashboard screenshot, reported 2026-12-23 (the image was not available to the agent). Exact submission date unverified. The store page and Google's update service show 1.2.1 (checked 2026-12-23 20:41 UTC) |
 | **Edge Add-ons** | https://microsoftedge.microsoft.com/addons/detail/ccpfliopooccdcimghfdpldnnlkibnbj · CRX ID `ccpfliopooccdcimghfdpldnnlkibnbj`; public with **1.2.2**, public product API last update 2026-12-23 16:43 UTC (checked 2026-12-23 19:56 UTC; the same API still returned 1.2.1 at 17:28 UTC). Submission date not recorded |
 
 A submission date or review status is added only with dashboard evidence or the owner's confirmation.
@@ -67,6 +67,10 @@ The script triggers the update through Firefox's add-on manager, not by clicks i
 - The AMO web page as displayed: `not_tested`. It answers automated requests with a bot challenge; the
   listing facts above come from the public AMO API.
 - The reviewer notes and the privacy policy in the Developer Hub: `manual_review` (owner only).
+- Chrome build under review: uploaded file **owner-confirmed** (2026-12-23) as
+  `C:\Workspace\_cta-release-1.2.2\dist\github-release-1.2.2\compact-totp-authenticator-1.2.2-chromium.zip`. That
+  file's SHA-256 was checked again on 2026-12-23 and equals the published `3f501232…8f01`. The package held by
+  the store is `not_tested`: no draft CRX was available. Compare the public CRX with this ZIP once 1.2.2 is live.
 - Update through the Edge store in an installed browser: `not_tested`; only the public package was compared.
 - Listed update on an Android device: `not_tested`. The S24 checks used the signed test build 1.2.1.9.
 - Android emulator job (informational) on PR #169: stopped at the 15-minute limit after a live-camera probe
