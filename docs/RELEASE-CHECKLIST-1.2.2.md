@@ -1,6 +1,6 @@
 # Release candidate checklist 1.2.2
 
-Status: **open; candidate built, signed and verified; desktop popup checks passed (RC-3 in Firefox only), S24 checks open.** Manual checks on the 1.2.2 candidate, in addition to the
+Status: **open; candidate built, signed and verified; desktop popup checks passed (RC-3 in Firefox only), S24 checks passed.** U-S2, U-S3 and RC-3 in Chrome and Edge are `not_tested`. Manual checks on the 1.2.2 candidate, in addition to the
 automated suites. Use a disposable profile and synthetic accounts only. Record browser version,
 candidate commit and result per row; a check that did not run stays `not_tested`.
 
@@ -57,8 +57,13 @@ one built into Edge. The rerun used the launcher from PR #150, which matches the
 
 | ID | Check | Expected | Result |
 |---|---|---|---|
-| RC-4 | #140: open the popup and Settings → Appearance. | No grip, no "Popup size" and no "Columns" setting; the code list behaves as in 1.2.1. | `not_tested` |
-| RC-5 | #84: with a settings tab open and nothing typed, start a scan; then repeat with typed text in the manual form. | First scan reuses the tab; the second opens a new tab and the text stays. | `not_tested` |
+| RC-4 | #140: open the popup and Settings → Appearance. | No grip, no "Popup size" and no "Columns" setting; the code list behaves as in 1.2.1. | PASS |
+| RC-5a | #84: with a settings tab open and nothing typed, start a scan from another tab. | The scan reuses the open settings tab. | PASS |
+| RC-5b | #84: type text in the manual form, do not save, and start a scan from another tab. | A new tab opens and the text stays in the first tab. | PASS |
 
-RC-3 and RC-4 are the checks left open when PR #141 was merged; #140 stays open until they are done.
-RC-1, RC-2 and RC-5 belong to #84.
+S24 run (reported 2026-12-23): the owner tested by hand on the S24 with the signed test build 1.2.1.9
+(`fb5052cf…6c6d`, see Candidate) and reported PASS for RC-4, RC-5a and RC-5b. The Android and Firefox versions
+were not reported; there is no script log for this run.
+
+RC-3 and RC-4 are the checks left open when PR #141 was merged; #84 and #140 stay open until this record is merged.
+RC-1, RC-2, RC-5a and RC-5b belong to #84.
