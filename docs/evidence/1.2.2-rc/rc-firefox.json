@@ -1,0 +1,326 @@
+{
+  "browser": "firefox",
+  "dry": false,
+  "source": "c35e4a1e4b59d8c6c2ee7221e910fba23c5c8c9b",
+  "package": "C:/Workspace/_cta-122-rc-a/dist/signing/1.2.1.90/source",
+  "startedAt": "2026-12-23T12:44:50.341Z",
+  "results": {
+    "RC-1": {
+      "verdict": "PASS",
+      "scans": [
+        {
+          "done": true,
+          "sawPopup": true,
+          "opened": 0,
+          "inFirst": true
+        },
+        {
+          "done": true,
+          "sawPopup": true,
+          "opened": 0,
+          "inFirst": true
+        }
+      ]
+    },
+    "RC-2a": {
+      "verdict": "PASS",
+      "done": true,
+      "sawPopup": true,
+      "opened": 1,
+      "inFirst": false,
+      "typed": "getippt, nicht gespeichert"
+    },
+    "RC-2b": {
+      "verdict": "PASS",
+      "done": true,
+      "sawPopup": true,
+      "opened": 1,
+      "inFirst": false,
+      "previewKept": true,
+      "accountsAfterCancel": 30
+    },
+    "RC-3": {
+      "verdict": "PASS",
+      "phases": [
+        {
+          "name": "high",
+          "window": [
+            1400,
+            900,
+            "normal"
+          ],
+          "reached": true,
+          "popup": {
+            "state": "unlocked",
+            "listH": 565,
+            "winH": 600,
+            "scrolls": true,
+            "gripVisible": true,
+            "resizing": false
+          },
+          "stored": 559
+        },
+        {
+          "name": "low",
+          "window": [
+            1400,
+            450,
+            "normal"
+          ],
+          "reached": true,
+          "popup": {
+            "state": "unlocked",
+            "listH": 415,
+            "winH": 450,
+            "scrolls": true,
+            "gripVisible": true,
+            "resizing": false
+          },
+          "dragged": true,
+          "stored": 559
+        },
+        {
+          "name": "high again",
+          "window": [
+            1400,
+            900,
+            "normal"
+          ],
+          "reached": true,
+          "popup": {
+            "state": "unlocked",
+            "listH": 565,
+            "winH": 600,
+            "scrolls": true,
+            "gripVisible": true,
+            "resizing": false
+          },
+          "stored": 559
+        }
+      ]
+    }
+  },
+  "events": [
+    {
+      "t": "12:44:56.154",
+      "type": "ready",
+      "version": "162.0.2",
+      "manifest": "1.2.1.90"
+    },
+    {
+      "t": "12:44:56.686",
+      "type": "prompt",
+      "id": "RC-1"
+    },
+    {
+      "t": "12:45:44.822",
+      "type": "prompt",
+      "id": "RC-1"
+    },
+    {
+      "t": "12:45:52.584",
+      "type": "RC-1 PASS",
+      "scans": [
+        {
+          "done": true,
+          "sawPopup": true,
+          "opened": 0,
+          "inFirst": true
+        },
+        {
+          "done": true,
+          "sawPopup": true,
+          "opened": 0,
+          "inFirst": true
+        }
+      ]
+    },
+    {
+      "t": "12:45:53.120",
+      "type": "prompt",
+      "id": "RC-2a"
+    },
+    {
+      "t": "12:46:02.526",
+      "type": "RC-2a PASS",
+      "done": true,
+      "sawPopup": true,
+      "opened": 1,
+      "inFirst": false,
+      "typed": "getippt, nicht gespeichert"
+    },
+    {
+      "t": "12:46:03.288",
+      "type": "prompt",
+      "id": "RC-2b"
+    },
+    {
+      "t": "12:46:13.334",
+      "type": "RC-2b PASS",
+      "done": true,
+      "sawPopup": true,
+      "opened": 1,
+      "inFirst": false,
+      "previewKept": true,
+      "accountsAfterCancel": 30
+    },
+    {
+      "t": "12:46:14.353",
+      "type": "prompt",
+      "id": "RC-3",
+      "name": "high",
+      "window": [
+        1400,
+        900,
+        "normal"
+      ]
+    },
+    {
+      "t": "12:46:19.803",
+      "type": "phase",
+      "name": "high",
+      "window": [
+        1400,
+        900,
+        "normal"
+      ],
+      "reached": true,
+      "popup": {
+        "state": "unlocked",
+        "listH": 565,
+        "winH": 600,
+        "scrolls": true,
+        "gripVisible": true,
+        "resizing": false
+      },
+      "stored": 559
+    },
+    {
+      "t": "12:46:20.816",
+      "type": "prompt",
+      "id": "RC-3",
+      "name": "low",
+      "window": [
+        1400,
+        450,
+        "normal"
+      ]
+    },
+    {
+      "t": "12:46:30.766",
+      "type": "phase",
+      "name": "low",
+      "window": [
+        1400,
+        450,
+        "normal"
+      ],
+      "reached": true,
+      "popup": {
+        "state": "unlocked",
+        "listH": 415,
+        "winH": 450,
+        "scrolls": true,
+        "gripVisible": true,
+        "resizing": false
+      },
+      "dragged": true,
+      "stored": 559
+    },
+    {
+      "t": "12:46:31.780",
+      "type": "prompt",
+      "id": "RC-3",
+      "name": "high again",
+      "window": [
+        1400,
+        900,
+        "normal"
+      ]
+    },
+    {
+      "t": "12:46:35.872",
+      "type": "phase",
+      "name": "high again",
+      "window": [
+        1400,
+        900,
+        "normal"
+      ],
+      "reached": true,
+      "popup": {
+        "state": "unlocked",
+        "listH": 565,
+        "winH": 600,
+        "scrolls": true,
+        "gripVisible": true,
+        "resizing": false
+      },
+      "stored": 559
+    },
+    {
+      "t": "12:46:35.873",
+      "type": "RC-3 PASS",
+      "phases": [
+        {
+          "name": "high",
+          "window": [
+            1400,
+            900,
+            "normal"
+          ],
+          "reached": true,
+          "popup": {
+            "state": "unlocked",
+            "listH": 565,
+            "winH": 600,
+            "scrolls": true,
+            "gripVisible": true,
+            "resizing": false
+          },
+          "stored": 559
+        },
+        {
+          "name": "low",
+          "window": [
+            1400,
+            450,
+            "normal"
+          ],
+          "reached": true,
+          "popup": {
+            "state": "unlocked",
+            "listH": 415,
+            "winH": 450,
+            "scrolls": true,
+            "gripVisible": true,
+            "resizing": false
+          },
+          "dragged": true,
+          "stored": 559
+        },
+        {
+          "name": "high again",
+          "window": [
+            1400,
+            900,
+            "normal"
+          ],
+          "reached": true,
+          "popup": {
+            "state": "unlocked",
+            "listH": 565,
+            "winH": 600,
+            "scrolls": true,
+            "gripVisible": true,
+            "resizing": false
+          },
+          "stored": 559
+        }
+      ]
+    }
+  ],
+  "version": "162.0.2",
+  "manifest": "1.2.1.90",
+  "finishedAt": "2026-12-23T12:46:39.876Z"
+}
