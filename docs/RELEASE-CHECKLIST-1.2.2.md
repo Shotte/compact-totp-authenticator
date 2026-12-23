@@ -65,5 +65,5 @@ S24 run (reported 2026-12-23): the owner tested by hand on the S24 with the sign
 (`fb5052cf…6c6d`, see Candidate) and reported PASS for RC-4, RC-5a and RC-5b. The Android and Firefox versions
 were not reported; there is no script log for this run.
 
-RC-3 and RC-4 are the checks left open when PR #141 was merged; #84 and #140 stay open until this record is merged.
+RC-3 and RC-4 are the checks left open when PR #141 was merged; #84 and #140 were closed on 2026-12-23.
 RC-1, RC-2, RC-5a and RC-5b belong to #84.
