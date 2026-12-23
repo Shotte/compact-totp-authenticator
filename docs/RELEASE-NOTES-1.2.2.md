@@ -19,9 +19,9 @@ Vault, encryption, extension ID and permissions are unchanged; your data is kept
   popup to 600 px. In a small browser window the popup shrinks for now; the saved height returns
   when there is room again.
 - **QR scans reuse the open settings tab** (#84): a scan started from the popup uses a settings
-  tab that is already open, if nothing in it is unsaved. If you have typed something or a preview
-  is open, the scan opens a new tab, as before, and your work stays as it is. New scan tabs open
-  next to the current tab.
+  tab that is already open, but only if it has no unsaved changes and no operation in progress.
+  Otherwise, for example with typed text or an open preview, a new tab opens and the existing tab
+  stays as it is. New scan tabs open next to the current tab.
 - **Android:** the popup keeps its layout, without the grip and the "Columns" setting. The reuse
   of the settings tab applies there too.
 - **Translations:** the new texts other than German and English are machine-assisted drafts
@@ -39,9 +39,10 @@ Vault, encryption, extension ID and permissions are unchanged; your data is kept
   setzt sie zurück. Browser begrenzen das Popup auf 600 px. In einem kleinen Browserfenster wird
   das Popup vorübergehend niedriger; die gespeicherte Höhe kommt zurück, sobald wieder Platz ist.
 - **QR-Scans nutzen den offenen Einstellungen-Tab** (#84): Ein Scan aus dem Popup verwendet einen
-  bereits offenen Einstellungen-Tab, wenn darin nichts Ungespeichertes ist. Hast du etwas
-  eingetippt oder ist eine Vorschau offen, öffnet der Scan wie bisher einen neuen Tab, und deine
-  Eingaben bleiben stehen. Neue Scan-Tabs öffnen sich neben dem aktuellen Tab.
+  bereits offenen Einstellungen-Tab, aber nur, wenn dort keine ungespeicherten Änderungen
+  vorliegen und kein Vorgang läuft. Sonst, etwa bei eingetipptem Text oder offener Vorschau,
+  öffnet sich ein neuer Tab, und der vorhandene bleibt, wie er ist. Neue Scan-Tabs öffnen sich
+  neben dem aktuellen Tab.
 - **Android:** Das Popup behält sein Layout, ohne Griff und ohne die Einstellung „Spalten“. Den
   offenen Einstellungen-Tab nutzt ein Scan auch dort.
 - **Übersetzungen:** Die neuen Texte außer Deutsch und Englisch sind maschinengestützte Entwürfe

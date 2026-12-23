@@ -27,7 +27,8 @@ Third-party file unchanged since 1.1.0: src/vendor/zxing/zxing.min.js (@zxing/li
 Apache-2.0, details in docs/THIRD-PARTY.md). Threat model and cryptography: docs/SECURITY.md.
 
 1.2.2 is a small update to 1.2.1: an optional two-column code list and an adjustable height for
-the desktop popup, and QR scans that reuse an open settings tab when it holds no unsaved work.
+the desktop popup, and QR scans that reuse an open settings tab when it has no unsaved changes and
+no operation in progress.
 For the tab reuse, the background and the settings pages exchange the scan method and tab ids
 over a BroadcastChannel inside the extension; no vault data is sent over it.
 Permissions, vault format and extension ID are unchanged; the update from 1.2.1 was tested with
@@ -57,7 +58,7 @@ translation review status are stated there only.
 ```text
 - Neu am Computer: Das Popup kann die Codes in zwei Spalten zeigen (Einstellungen → Darstellung → „Spalten“). Standard bleibt eine Spalte. Reicht der Platz nicht, zeigt das Popup vorübergehend eine Spalte.
 - Neu am Computer: Die Popup-Höhe lässt sich mit der Maus am Griff unter der Fußleiste einstellen und bleibt gespeichert. „Automatische Größe wiederherstellen“ unter „Darstellung“ setzt sie zurück.
-- Verbessert: Ein QR-Scan aus dem Popup nutzt einen offenen Einstellungen-Tab, wenn darin nichts Ungespeichertes ist. Sonst öffnet sich wie bisher ein neuer Tab, und deine Eingaben bleiben stehen.
+- Verbessert: Ein QR-Scan aus dem Popup nutzt einen offenen Einstellungen-Tab nur, wenn dort keine ungespeicherten Änderungen vorliegen und kein Vorgang läuft. Sonst öffnet sich ein neuer Tab, und der vorhandene bleibt, wie er ist.
 - Unverändert: Tresor, Verschlüsselung, Erweiterungs-ID und Berechtigungen; deine Daten bleiben beim Update erhalten.
 ```
 
@@ -66,6 +67,6 @@ translation review status are stated there only.
 ```text
 - New on desktop: the popup can show your codes in two columns (Settings → Appearance → "Columns"). One column stays the default. If there is not enough room, the popup shows one column for now.
 - New on desktop: set the popup height with the mouse using the grip below the footer; it stays saved. "Restore automatic size" under Appearance resets it.
-- Improved: a QR scan from the popup uses an open settings tab if nothing in it is unsaved. Otherwise a new tab opens, as before, and your input stays as it is.
+- Improved: a QR scan from the popup reuses an open settings tab only if it has no unsaved changes and no operation in progress. Otherwise a new tab opens, and the existing tab stays as it is.
 - Unchanged: vault, encryption, extension ID and permissions; your data is kept on update.
 ```
