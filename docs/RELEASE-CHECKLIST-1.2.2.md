@@ -1,6 +1,6 @@
 # Release candidate checklist 1.2.2
 
-Status: **open; candidate built, signed and verified; desktop popup checks passed (RC-3 in Firefox only), S24 checks passed.** U-S2, U-S3 and RC-3 in Chrome and Edge are `not_tested`. Manual checks on the 1.2.2 candidate, in addition to the
+Status: **open; candidate built, signed and verified; desktop popup checks passed (RC-3 in Firefox only), S24 checks passed.** RC-3 in Chrome and Edge is `not_tested`. Manual checks on the 1.2.2 candidate, in addition to the
 automated suites. Use a disposable profile and synthetic accounts only. Record browser version,
 candidate commit and result per row; a check that did not run stays `not_tested`.
 
@@ -26,7 +26,14 @@ Headless Firefox 162.0.2 on Windows, throwaway profiles, synthetic data.
 | Firefox XPI against the prepared source (`scripts/verify-signed.mjs`) | PASS, 6/6; ID `{f587432b-b553-483e-b08d-4feac6378113}`, no `update_url` |
 | Android test XPI against the prepared source | PASS: 56 of 57 files byte-identical, `manifest.json` equal as parsed JSON (AMO changes its formatting), only AMO signature files added; ID `{51e386f1-3428-4a4a-9485-4ce1605e9c78}`, no `update_url` |
 | Signatures, checked by Firefox with signature enforcement on | PASS for both XPIs (`signedState` 2) |
-| Signed update 1.2.1 → 1.2.1.90 from file (`test/browser/update-test.mjs --via-file`) | PASS: U-1 to U-9, U-S1 and U-signed. U-S2 and U-S3 (real shortcut keys) `not_tested`: they need a visible browser. [Results](evidence/1.2.2-rc/update-results-1.2.1-1.2.1.90-via-file.json) |
+| Signed update 1.2.1 → 1.2.1.90 from file (`test/browser/update-test.mjs --via-file`) | PASS: U-1 to U-9, U-S1 and U-signed. This headless run cannot cover U-S2 and U-S3; see the next two rows. [Results](evidence/1.2.2-rc/update-results-1.2.1-1.2.1.90-via-file.json) |
+| U-S2, real key event after the signed update, default shortcut (visible Firefox 162.0.2) | PASS: Ctrl+Shift+2 opens the toolbar popup and nothing else. [Results](evidence/1.2.2-rc/update-results-default-shortcut-visible.json) |
+| U-S3, real key event after the signed update, custom shortcut Ctrl+Shift+9 set on 1.2.1 (visible Firefox 162.0.2) | PASS: Ctrl+Shift+9 stays active after the update and a restart and opens the popup; Ctrl+Shift+2 no longer opens it. [Results](evidence/1.2.2-rc/update-results-custom-shortcut.json) |
+
+U-S2 and U-S3 ran in two visible runs of `update-test.mjs` (the second with `--custom-shortcut Ctrl+Shift+9`),
+because 1.2.1 and the candidate have the same default shortcut and the default run cannot test a replaced one.
+The script sent native Windows key events to the test browser, with the German and the US layout; nobody pressed
+the keys by hand. All other checks of both runs passed too.
 
 ## Desktop: real toolbar popup
 
@@ -65,5 +72,5 @@ S24 run (reported 2026-12-23): the owner tested by hand on the S24 with the sign
 (`fb5052cf…6c6d`, see Candidate) and reported PASS for RC-4, RC-5a and RC-5b. The Android and Firefox versions
 were not reported; there is no script log for this run.
 
-RC-3 and RC-4 are the checks left open when PR #141 was merged; #84 and #140 stay open until this record is merged.
+RC-3 and RC-4 are the checks left open when PR #141 was merged; #84 and #140 were closed on 2026-12-23.
 RC-1, RC-2, RC-5a and RC-5b belong to #84.

@@ -4,6 +4,21 @@ Version numbers: numeric `major.minor.patch`. Each version can be signed by AMO 
 0.9.x is reserved for the signed update test builds (docs/SIGNING.md); 1.0.0 is the first
 distribution release.
 
+## 1.2.2 – unreleased
+
+Small update to 1.2.1. Candidate `1.2.1.90` (`c35e4a1`), verification in
+[docs/RELEASE-CHECKLIST-1.2.2.md](docs/RELEASE-CHECKLIST-1.2.2.md). Release notes:
+[docs/RELEASE-NOTES-1.2.2.md](docs/RELEASE-NOTES-1.2.2.md).
+
+- **Desktop popup, two columns (optional):** "Columns" under Appearance, default 1; falls back to
+  one column while the popup does not fit, the choice is kept (#140).
+- **Desktop popup, adjustable height:** a mouse grip below the footer; the height is saved per
+  browser profile, limited by the 600 px popup maximum and the browser window; "Restore automatic
+  size" under Appearance (#140).
+- **QR scans from the popup** reuse an open settings tab that holds no unsaved work, otherwise a
+  new tab opens; new scan tabs open next to the current tab (#84).
+- **Android:** no grip and no "Columns" setting; the tab reuse applies there too.
+
 ## 1.2.1 – 2026-12-21
 
 Small update to 1.2.0. Release record: [docs/evidence/1.2.1/RELEASE-1.2.1.md](docs/evidence/1.2.1/RELEASE-1.2.1.md). Candidate `1.2.0.90` (`da14bd2`), verification in
