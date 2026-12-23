@@ -1,6 +1,6 @@
 # AMO copy for 1.2.2 (German and English)
 
-Status: **draft for the owner's release decision.**
+Status: **submitted with 1.2.2 on 2026-12-23** (AMO version 6913080; record in [evidence/1.2.2/RELEASE-1.2.2.md](evidence/1.2.2/RELEASE-1.2.2.md)). The text below is unchanged.
 - It is used only with the listed 1.2.2 submission. That submission is the public release step and needs its own approval ([RELEASE-VERIFY-1.2.2.md](RELEASE-VERIFY-1.2.2.md)).
 - The release notes and reviewer notes below are submitted verbatim through [amo-metadata-1.2.2.json](amo-metadata-1.2.2.json), in the same request as the version. `test/amo-metadata.test.mjs` fails if the two differ.
 - The listing description, the summary and the screenshots stay as in [AMO-LISTING.md](AMO-LISTING.md); the 1.2.0 additions in [AMO-LISTING-1.2.0.md](AMO-LISTING-1.2.0.md) still apply. This file covers only what changes for 1.2.2.

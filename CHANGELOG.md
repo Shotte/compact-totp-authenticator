@@ -4,9 +4,10 @@ Version numbers: numeric `major.minor.patch`. Each version can be signed by AMO 
 0.9.x is reserved for the signed update test builds (docs/SIGNING.md); 1.0.0 is the first
 distribution release.
 
-## 1.2.2 – unreleased
+## 1.2.2 – 2026-12-23
 
-Small update to 1.2.1. Candidate `1.2.1.90` (`c35e4a1`), verification in
+Small update to 1.2.1. Release record:
+[docs/evidence/1.2.2/RELEASE-1.2.2.md](docs/evidence/1.2.2/RELEASE-1.2.2.md). Candidate `1.2.1.90` (`c35e4a1`), verification in
 [docs/RELEASE-CHECKLIST-1.2.2.md](docs/RELEASE-CHECKLIST-1.2.2.md). Release notes:
 [docs/RELEASE-NOTES-1.2.2.md](docs/RELEASE-NOTES-1.2.2.md).
 

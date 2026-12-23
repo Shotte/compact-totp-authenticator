@@ -1,8 +1,8 @@
 # Release notes 1.2.2
 
-Status: **draft for the owner's release decision.** Published only with the listed AMO
-submission of 1.2.2 ([RELEASE-VERIFY-1.2.2.md](RELEASE-VERIFY-1.2.2.md)). The short AMO text is
-in [AMO-LISTING-1.2.2.md](AMO-LISTING-1.2.2.md).
+Status: **1.2.2 published on AMO on 2026-12-23** with the short release notes de and en-US (record in
+[evidence/1.2.2/RELEASE-1.2.2.md](evidence/1.2.2/RELEASE-1.2.2.md)). The GitHub release, which uses the
+notes below, is pending. The short AMO text is in [AMO-LISTING-1.2.2.md](AMO-LISTING-1.2.2.md).
 
 More room for your codes in the desktop popup, and fewer open tabs when you scan QR codes.
 Vault, encryption, extension ID and permissions are unchanged; your data is kept on update.
