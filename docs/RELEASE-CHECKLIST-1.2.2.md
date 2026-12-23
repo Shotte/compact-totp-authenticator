@@ -1,11 +1,32 @@
 # Release candidate checklist 1.2.2
 
-Status: **open; no candidate built yet.** Manual checks on the 1.2.2 candidate, in addition to the
+Status: **open; candidate built, signed and verified; manual checks not run yet.** Manual checks on the 1.2.2 candidate, in addition to the
 automated suites. Use a disposable profile and synthetic accounts only. Record browser version,
 candidate commit and result per row; a check that did not run stays `not_tested`.
 
 Visible Windows runs need the owner's go-ahead. Signing, tagging, publication and store submission
 need separate approval.
+
+## Candidate
+
+Source: `main` merge commit `c35e4a1e4b59d8c6c2ee7221e910fba23c5c8c9b` (PR #165), clean checkout.
+
+| Package | Version | SHA-256 |
+|---|---|---|
+| Firefox, AMO unlisted: `compact_totp_authenticator-1.2.1.90.xpi`, 357,313 bytes | 1.2.1.90 | `1413b9b4d625463c7d5c1c9cb9f55e8ea9ceca8b5efca6d20de7d3947d3d59a5` |
+| Android test build, AMO unlisted, own add-on ID: `feae06850b60468da691-1.2.1.9.xpi`, 357,342 bytes | 1.2.1.9 | `fb5052cfd2409abd6f904913ea47474f5e7716554563be8f8e9b9e2a560c6c6d` |
+| Chrome and Edge, unsigned `chromium.zip` (candidate only, not for the stores) | 1.2.1 | `0a423146b54d0808b509d3c2df8e17c9123d2ea5650b940c665be7077e283795` |
+
+## Completed checks (2026-12-23)
+
+Headless Firefox 162.0.2 on Windows, throwaway profiles, synthetic data.
+
+| Check | Result |
+|---|---|
+| Firefox XPI against the prepared source (`scripts/verify-signed.mjs`) | PASS, 6/6; ID `{f587432b-b553-483e-b08d-4feac6378113}`, no `update_url` |
+| Android test XPI against the prepared source | PASS: 56 of 57 files byte-identical, `manifest.json` equal as parsed JSON (AMO changes its formatting), only AMO signature files added; ID `{51e386f1-3428-4a4a-9485-4ce1605e9c78}`, no `update_url` |
+| Signatures, checked by Firefox with signature enforcement on | PASS for both XPIs (`signedState` 2) |
+| Signed update 1.2.1 → 1.2.1.90 from file (`test/browser/update-test.mjs --via-file`) | PASS: U-1 to U-9, U-S1 and U-signed. U-S2 and U-S3 (real shortcut keys) `not_tested`: they need a visible browser. [Results](evidence/1.2.2-rc/update-results-1.2.1-1.2.1.90-via-file.json) |
 
 ## Desktop: real toolbar popup
 
