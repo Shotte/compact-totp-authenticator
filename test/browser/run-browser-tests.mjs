@@ -15,6 +15,7 @@ import { startOsInput } from "./os-input.mjs";
 import { readBindings, conflicts, pressNative, LAYOUTS, opensPopupOnly } from "./shortcuts.mjs";
 import { syntheticAccounts, syntheticSecret, exportRoundTripAccounts, SCAN_REUSE_SECRETS } from "../helpers/fixtures.mjs";
 import { scanReuseChecks } from "../helpers/scan-reuse-checks.mjs";
+import { passwordFormChecks, changeWrongPasswordCheck } from "../helpers/password-form-checks.mjs";
 import { parseExport, openExport, sealExport, accountsFromPortable } from "../../src/lib/export.js";
 import { deriveKey, newKdf } from "../../src/lib/kdf.js";
 import { contrast, rowHeightPx, themeTokens } from "../../src/lib/appearance.js";
@@ -1188,16 +1189,16 @@ try {
     await wipeVault();
     await open(opt, "options/options.html");
     const setupShown = await waitFor(opt, "document.body.dataset.locked === 'setup'");
-    // minlength only constrains user typing; the service enforces 12+ characters regardless.
+    // CTA checks the form itself and shows the message at the field (#175); the service enforces the rules regardless.
     // Messages are compared with the extension's own strings (CI browsers run in English).
     const i18n = (key) => evalJson(opt, `async () => browser.i18n.getMessage(${JSON.stringify(key)})`);
     const msgShort = await i18n("reason_password_short"), msgMismatch = await i18n("reason_password_mismatch");
     await fill(opt, "setupForm", { password: "eleven chrs", confirm: "eleven chrs" });
-    await waitFor(opt, `document.getElementById("message").textContent.includes(${JSON.stringify(msgShort)})`, 10000);
-    const shortBlocked = await evalJson(opt, `async () => document.getElementById("message").textContent.includes(${JSON.stringify(msgShort)})`);
+    const fieldError = (name) => evalJson(opt, `async () => document.getElementById("setupForm-${name}-error")?.textContent ?? ""`);
+    const shortBlocked = (await fieldError("password")).includes(msgShort);
     await fill(opt, "setupForm", { password: PW, confirm: PW + "!" });
-    await waitFor(opt, `document.getElementById("message").dataset.kind === "error"`, 10000);
-    const mismatch = await evalJson(opt, `async () => document.getElementById("message").textContent`);
+    const mismatch = await fieldError("confirm");
+    await passwordFormChecks({ ev: (src) => evalJson(opt, src), record, forms: ["setupForm"], password: PW });
     const noVault = !(await localSnap()).includes("cta-vault");
     // #152: Show/Hide toggles on the setup fields (script clicks; real keyboard and touch are manual checks).
     // The password field is left revealed so the submit below shows that it is masked and cleared again.
@@ -1725,7 +1726,7 @@ try {
         document.getElementById("exportButton").scrollIntoView({ block: "center" });
         return !document.getElementById("exportButton").disabled; }`);
     // Messages appear in the status area of the section the user works in (feedback 01).
-    const pageMessage = () => evalJson(opt, `async () => { const s = [...document.querySelectorAll(".status")].find((e) => e.textContent); return { text: s?.textContent ?? "", kind: s?.dataset.kind, area: s?.id ?? null }; }`);
+    const pageMessage = () => evalJson(opt, `async () => { const s = [...document.querySelectorAll(".status, .field-error")].find((e) => e.textContent); return { text: s?.textContent ?? "", kind: s?.className === "field-error" ? "error" : s?.dataset.kind, area: s?.id ?? null }; }`);
     const settle = async () => { await waitFor(opt, `![...document.querySelectorAll(".status")].some((e) => e.dataset.kind === "progress")`, 15_000); return pageMessage(); };
     const domLeaks = async () => leaks(await evalJson(opt, `async () => document.documentElement.outerHTML`)).length +
       (await evalJson(opt, `async () => document.querySelectorAll("a[download], a[href^='blob:']").length`));
@@ -2650,6 +2651,14 @@ try {
           await call("browsingContext.navigate", { context: c, url: BASE + "popup/popup.html", wait: "complete" }); return c; } } });
       await evalJson(opt, `async () => { const { accounts, revision } = (await browser.runtime.sendMessage({ cmd: "listAccounts" })).result;
         const a = accounts.find((x) => x.name === "Reuse One"); return a ? browser.runtime.sendMessage({ cmd: "deleteAccount", id: a.id, revision }) : null; }`);
+      await fresh();
+      // PF: messages at the field and Show/Hide in the password forms (#175)
+      const PFK = { Tab: "\uE004", Enter: "\uE007", Space: " " };
+      const pf = { ev: (src) => evalJson(opt, src), record };
+      await passwordFormChecks({ ...pf, forms: ["changeForm", "exportForm"], password: PW, press: (k) => call("input.performActions", { context: opt,
+        actions: [{ type: "key", id: "kbpf", actions: [{ type: "keyDown", value: PFK[k] }, { type: "keyUp", value: PFK[k] }] }] }) });
+      await changeWrongPasswordCheck(pf);
+      await msg(opt, "unlock", { password: PW });
       await fresh();
     }
 

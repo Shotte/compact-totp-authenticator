@@ -397,12 +397,12 @@ export async function scaleChecks(h) {
   }
 }
 
-// M-reveal (#152): the Show/Hide icons of setup and password change at the largest font and display
+// M-reveal (#152, #175): the Show/Hide icons of setup, password change, export and backup check at the largest font and display
 // size. Each icon button is tapped through Android's own input (uiautomator node of the button's
 // accessible name); the field must flip, the icon must stay inside the field, at least 48 px and
 // right of the text area, with a 16 px icon. The vault exists in this run, so the setup form is shown
 // in place for the measurement and hidden again. Synthetic text only.
-const REVEAL_NAME = "Show/Hide icons (setup, password change) at the largest Android font and display size: real tap toggles, 48 px target, 16 px icon, no overlap with the text";
+const REVEAL_NAME = "Show/Hide icons (setup, password change, export, backup check) at the largest Android font and display size: real tap toggles, 48 px target, 16 px icon, no overlap with the text";
 // Firefox in the emulator does not apply Android's font scale (M-scale NOT_TESTED, body 16 px), so
 // M-reveal runs early (before the camera stages that can stall BiDi) with the page's body font set to
 // 32 px, the size font_scale 2.0 gives; M-reveal-scale repeats it when the real scale is applied.
@@ -430,10 +430,11 @@ async function revealCheck({ evalIn, sleep, ctx, record, notTested, uiNodes, tap
   let touch = true;
   const bodyFont = await evalIn(ctx, `Promise.resolve((() => { const b = document.body, was = b.style.fontSize;
     if (${simulatePx ?? "null"}) b.style.fontSize = "${simulatePx}px"; return { was, px: parseFloat(getComputedStyle(b).fontSize) }; })())`);
-  for (const form of ["setupForm", "changeForm"]) {
+  for (const form of ["setupForm", "changeForm", "exportForm", "restoreExportForm"]) {
     await evalIn(ctx, `Promise.resolve((() => {
       if (${JSON.stringify(form)} === "setupForm") { document.getElementById("lockedView").hidden = false; document.getElementById("setupForm").hidden = false; }
-      else document.getElementById("tab-security").click();
+      else document.getElementById(${JSON.stringify(form)} === "changeForm" ? "tab-security" : "tab-vault").click();
+      if (${JSON.stringify(form)} === "restoreExportForm") document.getElementById("restoreExportForm").hidden = false;
       for (const i of document.getElementById(${JSON.stringify(form)}).querySelectorAll(".reveal-field input")) i.value = "Synthetic-152-" + "W".repeat(40);
       return true; })())`);
     await sleep(400);
@@ -446,20 +447,21 @@ async function revealCheck({ evalIn, sleep, ctx, record, notTested, uiNodes, tap
       else { touch = false; taps.push("no-node"); await evalIn(ctx, `Promise.resolve((document.getElementById(${JSON.stringify(form)}).querySelectorAll("button.reveal")[${k}].click(), true))`); }
     }
     const after = await measure(form);
-    await screenshot(ctx, `${id.toLowerCase()}-${form === "setupForm" ? "setup" : "change"}.png`);
+    await screenshot(ctx, `${id.toLowerCase()}-${form.replace(/Form$/, "")}.png`);
     await evalIn(ctx, `Promise.resolve((() => { const f = document.getElementById(${JSON.stringify(form)});
       for (const b of f.querySelectorAll("button.reveal")) if (b.previousElementSibling.type === "text") b.click();
       for (const i of f.querySelectorAll(".reveal-field input")) i.value = "";
       if (${JSON.stringify(form)} === "setupForm") { f.hidden = true; document.getElementById("lockedView").hidden = true; }
+      if (${JSON.stringify(form)} === "restoreExportForm") f.hidden = true;
       return true; })())`);
     forms[form] = { before, after, taps };
   }
   const fieldOk = (m, type, icon) => m.type === type && m.icon === icon && m.button[0] >= 48 && m.button[1] >= 48 &&
     m.iconPx.every((x) => x >= 15 && x <= 17) && m.noOverlap && m.inside;
-  const ok = Object.values(forms).every((f) => f.before.length === 2 && f.before.every((m) => fieldOk(m, "password", "eye")) && f.after.every((m) => fieldOk(m, "text", "eye-off")));
+  const ok = Object.entries(forms).every(([k, f]) => f.before.length === (k === "restoreExportForm" ? 1 : 2) && f.before.every((m) => fieldOk(m, "password", "eye")) && f.after.every((m) => fieldOk(m, "text", "eye-off")));
   const state = await evalIn(ctx, `Promise.resolve((() => { document.body.style.fontSize = ${JSON.stringify(bodyFont.was)}; return document.body.dataset.state ?? null; })())`);
   record(id, REVEAL_NAME + (simulatePx ? ` (body font ${simulatePx} px, simulated)` : ""), ok, { state, bodyFontPx: bodyFont.px, simulated: !!simulatePx, touch, forms });
-  if (touch) record(`${id}-touch`, "real tap on each Show/Hide icon reveals its field (setup and password change)",
+  if (touch) record(`${id}-touch`, "real tap on each Show/Hide icon reveals its field (setup, password change, export, backup check)",
     Object.values(forms).every((f) => f.after.every((m) => m.type === "text")), { taps: Object.fromEntries(Object.entries(forms).map(([k, f]) => [k, f.taps])) });
   else notTested(`${id}-touch`, "real tap on the Show/Hide icon", "the button was not found in the uiautomator tree; toggled by script click instead");
 }

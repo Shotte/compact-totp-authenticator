@@ -3,6 +3,7 @@ import { LOCALES, LANGUAGE_NAMES } from "../lib/i18n.js";
 import { loadSettings, validateSettings, DEFAULT_SETTINGS, APPEARANCE_KEYS } from "../lib/settings.js";
 import { rowHeightPx, contrast, TEXT_CONTRAST } from "../lib/appearance.js";
 import { MAX_IMPORT_BYTES } from "../lib/legacy.js";
+import { checkNewPassword } from "../lib/password-rules.js";
 import { decodeMigrationUri } from "../lib/import-formats.js";
 import { legacyCompatibility, secretWarnings } from "../lib/accounts.js";
 import { backupReminderDue, validBackupInfo, recordBackup } from "../lib/backup-reminder.js";
@@ -50,7 +51,7 @@ function selectTab(name, { focus = false } = {}) {
     const on = t === name, tab = $(`tab-${t}`), panel = $(`panel-${t}`);
     tab.setAttribute("aria-selected", String(on));
     tab.tabIndex = on ? 0 : -1;
-    if (!on && !panel.hidden) { hidePasswords(panel); for (const p of panel.querySelectorAll('input[type="password"]')) p.value = ""; }
+    if (!on && !panel.hidden) { hidePasswords(panel); clearFieldErrors(panel); for (const p of panel.querySelectorAll('input[type="password"]')) p.value = ""; }
     panel.hidden = !on;
   }
   if (focus) $(`tab-${name}`).focus();
@@ -100,6 +101,7 @@ async function showLocked(mode) {
   showVault(false);
   $("lockBtn").hidden = true;
   hidePasswords(document);
+  clearFieldErrors(document);
   for (const [id, m] of [["setupForm", "setup"], ["unlockForm", "unlock"], ["recoveryForm", "recover"]]) {
     $(id).hidden = m !== mode;
     $(id).reset();
@@ -146,11 +148,61 @@ function setReveal(button, on) {
 }
 function hidePasswords(root) { for (const b of root.querySelectorAll("button.reveal")) setReveal(b, false); }
 
-function passwordForm(id, handler, { progress = "unlocking", after, errors = {} } = {}) {
+// #175: messages at the field. Firefox for Android blocks an invalid form without saying why (Mozilla bug
+// 1510450), so these forms are novalidate and checked here; the service still enforces every rule itself.
+function clearFieldErrors(root) {
+  for (const p of root.querySelectorAll(".field-error")) {
+    const input = document.querySelector(`[aria-describedby~="${p.id}"]`);
+    const rest = input.getAttribute("aria-describedby").split(" ").filter((id) => id !== p.id).join(" ");
+    if (rest) input.setAttribute("aria-describedby", rest); else input.removeAttribute("aria-describedby");
+    input.removeAttribute("aria-invalid");
+    p.remove();
+  }
+}
+// errors: Map of input → text. The first field in the form gets the focus.
+function showFieldErrors(form, errors) {
+  clearFieldErrors(form);
+  for (const [input, text] of errors) {
+    const p = document.createElement("p");
+    p.id = `${form.id}-${input.name}-error`;
+    p.className = "field-error";
+    p.textContent = text;
+    input.closest("label").after(p);
+    input.setAttribute("aria-invalid", "true");
+    input.setAttribute("aria-describedby", `${p.id} ${input.getAttribute("aria-describedby") ?? ""}`.trim());
+  }
+  const first = [...form.elements].find((f) => errors.has(f));
+  first.focus({ preventScroll: true });
+  first.closest("label").scrollIntoView({ block: "center" });
+}
+function inputErrors(form) {
+  const errors = new Map();
+  for (const f of form.elements) {
+    if (f.required && !f.disabled && !(f.type === "checkbox" ? f.checked : f.value)) errors.set(f, t(f.type === "checkbox" ? "fieldTick" : "fieldRequired"));
+  }
+  const [next, confirm] = form.querySelectorAll('input[autocomplete="new-password"]:enabled');
+  if (next && !errors.has(next)) {
+    try { checkNewPassword(next.value, confirm.value); }
+    catch (e) {
+      const field = e.reason === "password-mismatch" ? confirm : next;
+      if (!errors.has(field)) errors.set(field, errorText(e));
+    }
+  }
+  return errors;
+}
+
+function passwordForm(id, handler, { progress = "unlocking", after, errors = {}, fieldOf = {} } = {}) {
+  $(id).addEventListener("input", () => clearFieldErrors($(id)));
   $(id).addEventListener("submit", async (ev) => {
     ev.preventDefault();
     const form = $(id), fields = [...form.elements], where = areaOf(form);
     const value = (f) => (f.type === "checkbox" ? f.checked : f.type === "file" ? f.files[0] : f.value);
+    clearFieldErrors(form);
+    if (form.noValidate) {
+      const wrong = inputErrors(form);
+      if (wrong.size) { say("", "ok", where); showFieldErrors(form, wrong); return; } // nothing sent, entries kept
+    }
+    let refused = null;
     const values = Object.fromEntries(fields.filter((f) => f.name && f.type !== "submit" && (f.type !== "radio" || f.checked)).map((f) => [f.name, value(f)]));
     values.action = ev.submitter?.value; // forms with more than one action (#25)
     hidePasswords(form); // masked at once, not only after the background answers (#152)
@@ -163,6 +215,8 @@ function passwordForm(id, handler, { progress = "unlocking", after, errors = {} 
         say(t("lockedDuringAction"), "error");
         return;
       }
+      const field = form.elements[fieldOf[e.reason]];
+      if (field && !field.closest("[hidden]")) { refused = new Map([[field, errorText(e)]]); say("", "ok", where); return; }
       const key = (e.reason && errors[e.reason]) || errors[e.code];
       if (key && errors.onError) errors.onError(e);
       say(key ? t(key)
@@ -173,6 +227,7 @@ function passwordForm(id, handler, { progress = "unlocking", after, errors = {} 
       hidePasswords(form);
       fields.forEach((f) => { f.disabled = false; if (f.type === "password") f.value = ""; });
       after?.();
+      if (refused) showFieldErrors(form, refused); // the fields can take the focus again
     }
   });
 }
@@ -692,6 +747,8 @@ function updateExportForm() {
   $("exportPlainFields").hidden = encrypted;
   f.exportPassword.disabled = f.confirm.disabled = !own;
   f.exportPassword.required = f.confirm.required = own;
+  if (!own) { hidePasswords($("exportEncryptedFields")); clearFieldErrors($("exportEncryptedFields")); }
+  for (const i of [f.exportPassword, f.confirm]) i.nextElementSibling.disabled = !own;
   f.confirmed.required = !encrypted;
   let blocked = false;
   $("legacyReport").hidden = kind !== "legacy";
@@ -799,6 +856,7 @@ async function checkReplace(ev) {
   clearReplace(); // the new check itself drops an older pending replacement in the background
   if (!file) return;
   const fields = [...f];
+  hidePasswords(form);
   fields.forEach((x) => { x.disabled = true; x.removeAttribute("aria-invalid"); });
   say(t("replaceChecking"), "progress", "restoreStatus");
   try {
@@ -851,7 +909,7 @@ function switchToReplace() {
   $("restoreStatus").scrollIntoView({ block: "start" }); // message and preview heading both in view
 }
 
-const resetBackupFile = () => { $("importFile").value = ""; $("restoreExportForm").hidden = true; };
+const resetBackupFile = () => { hidePasswords($("restoreExportForm")); $("importFile").value = ""; $("restoreExportForm").hidden = true; };
 
 // BR1: appends the ticked accounts of the checked backup (D-I1); the token is single use.
 async function addFromBackup(token, selected, names, skipped) {
@@ -1100,11 +1158,15 @@ async function init() {
   });
   passwordForm("changeForm", async ({ current, next, confirm, discardPrevious }) => {
     try { await call("changePassword", { current, next, confirm, discardPrevious: discardPrevious === true }); }
-    catch (e) { if (e.code === "locked" || e.reason === "current-password") await showLocked(); throw e; }
+    catch (e) { if (e.code === "locked" || e.reason === "current-password") await showLocked();
+      if (e.reason === "current-password") $("unlockForm").elements.password.focus(); // the vault is locked now; the message is right above
+      throw e;
+    }
     await showLocked("unlock"); // the old session is gone; unlock with the new password
     say(t("passwordChanged"));
   }, { errors: { "previous-exists": "changePreviousNeeded" } });
-  passwordForm("exportForm", submitExport, { progress: "exporting", after: updateExportForm });
+  passwordForm("exportForm", submitExport, { progress: "exporting", after: updateExportForm,
+    fieldOf: { "current-password": "password", "export-password-same": "exportPassword" } });
   $("previousForm").addEventListener("submit", askPrevious);
   $("previousForm").addEventListener("input", (ev) => ev.target.removeAttribute("aria-invalid"));
   $("previousDialogConfirm").addEventListener("click", () => { $("previousDialog").close("confirm"); });

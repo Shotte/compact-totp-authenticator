@@ -29,6 +29,7 @@ dialog::backdrop { background: rgb(0 0 0 / .45); }
 dialog h3 { margin-top: 0; }
 #replacePreview ul { margin: 4px 0 10px; padding-left: 20px; }
 .auth { max-width: 560px; }
+.field-error { color: var(--err); margin: 0 0 8px; overflow-wrap: anywhere; }
 .auth input[type="password"] { width: 100%; box-sizing: border-box; }
 /* #152: icon-only Show/Hide toggle inside the right edge of the field. The field reserves the
    button's width as padding, so the icon never covers typed text at any font size. Open eye =

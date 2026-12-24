@@ -458,6 +458,12 @@
   "hidePassword": {
     "message": "Passwort verbergen"
   },
+  "fieldRequired": {
+    "message": "Bitte fülle dieses Feld aus."
+  },
+  "fieldTick": {
+    "message": "Bitte setze dieses Häkchen, um fortzufahren."
+  },
   "passwordRules": {
     "message": "Mindestens 12 Zeichen. Lange Passphrasen sind willkommen; keine Sonderzeichen-Regeln."
   },

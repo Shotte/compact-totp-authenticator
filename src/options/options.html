@@ -19,7 +19,8 @@
     <button id="loadRetry" type="button" data-i18n="loadRetry" hidden></button>
 
     <section id="lockedView" hidden>
-      <form id="setupForm" class="auth" autocomplete="off" hidden>
+      <!-- novalidate (#175): options.js checks and explains; Firefox for Android shows no message of its own. -->
+      <form id="setupForm" class="auth" autocomplete="off" novalidate hidden>
         <h2 data-i18n="setupTitle"></h2>
         <p class="warning" data-i18n="setupWarning"></p>
         <label><span id="setupPasswordLabel" data-i18n="newPassword"></span>
@@ -184,8 +185,8 @@
           <!-- #25 V2: an encrypted CTA backup is checked once with the export and the master password. -->
           <form id="restoreExportForm" class="auth" autocomplete="off" hidden>
             <p class="note" data-i18n="importEncryptedNote"></p>
-            <label><span data-i18n="exportPassword"></span>
-              <input name="password" type="password" required maxlength="1024" autocomplete="off" aria-describedby="restoreStatus"></label>
+            <label><span id="restoreExportPasswordLabel" data-i18n="exportPassword"></span>
+              <span class="reveal-field"><input name="password" type="password" required maxlength="1024" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="restoreStatus" aria-labelledby="restoreExportPasswordLabel"><button type="button" class="reveal" data-i18n-attr="aria-label:showPassword"><svg class="eye" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2.2"/></svg><svg class="eye-off" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2.2"/><path d="M2 14 14 2"/></svg></button></span></label>
             <label><span data-i18n="currentPassword"></span>
               <input name="masterPassword" type="password" required maxlength="1024" autocomplete="current-password" aria-describedby="restoreStatus"></label>
             <div class="actions"><button type="submit" class="primary" data-i18n="replaceCheck"></button></div>
@@ -234,7 +235,7 @@
           <h2 data-i18n="exportTitle"></h2>
           <!-- #106: shown only when an encrypted backup is due (D-K2); text set by options.js. -->
           <p id="backupReminder" class="advisory" hidden></p>
-          <form id="exportForm" class="auth" autocomplete="off">
+          <form id="exportForm" class="auth" autocomplete="off" novalidate>
             <fieldset class="radios">
               <legend data-i18n="exportKind"></legend>
               <label><input type="radio" name="kind" value="encrypted" checked><span data-i18n="exportEncrypted"></span></label>
@@ -244,10 +245,11 @@
             </fieldset>
             <div id="exportEncryptedFields">
               <p class="note" data-i18n="exportEncryptedNote"></p>
-              <label><span data-i18n="exportPassword"></span>
-                <input name="exportPassword" type="password" minlength="12" maxlength="1024" autocomplete="new-password" required></label>
-              <label><span data-i18n="exportConfirm"></span>
-                <input name="confirm" type="password" minlength="12" maxlength="1024" autocomplete="new-password" required></label>
+              <label><span id="exportPasswordLabel" data-i18n="exportPassword"></span>
+                <span class="reveal-field"><input name="exportPassword" type="password" required minlength="12" maxlength="1024" autocomplete="new-password" spellcheck="false" autocapitalize="off" aria-describedby="exportPasswordRules" aria-labelledby="exportPasswordLabel"><button type="button" class="reveal" data-i18n-attr="aria-label:showPassword"><svg class="eye" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2.2"/></svg><svg class="eye-off" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2.2"/><path d="M2 14 14 2"/></svg></button></span></label>
+              <p id="exportPasswordRules" class="note" data-i18n="passwordRules"></p>
+              <label><span id="exportConfirmLabel" data-i18n="exportConfirm"></span>
+                <span class="reveal-field"><input name="confirm" type="password" required minlength="12" maxlength="1024" autocomplete="new-password" spellcheck="false" autocapitalize="off" aria-labelledby="exportConfirmLabel"><button type="button" class="reveal" data-i18n-attr="aria-label:showPassword"><svg class="eye" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2.2"/></svg><svg class="eye-off" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2.2"/><path d="M2 14 14 2"/></svg></button></span></label>
               <label class="check"><input name="useMasterPassword" type="checkbox"><span data-i18n="exportUseMaster"></span></label>
             </div>
             <div id="exportPlainFields" hidden>
@@ -347,7 +349,7 @@
       <div class="needs-vault" hidden>
         <section>
           <h2 data-i18n="changePasswordTitle"></h2>
-          <form id="changeForm" class="auth" autocomplete="off">
+          <form id="changeForm" class="auth" autocomplete="off" novalidate>
             <label><span data-i18n="currentPassword"></span>
               <input name="current" type="password" required maxlength="1024" autocomplete="current-password"></label>
             <label><span id="changeNextLabel" data-i18n="newPassword"></span>

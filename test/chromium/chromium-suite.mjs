@@ -18,6 +18,7 @@ import { environment, gate, diagnostics, pageState, dirListing, within, popupChe
 import { downloadsSince, checkExport, checkNoExport } from "./downloads.mjs";
 import { syntheticAccounts, syntheticSecret, exportRoundTripAccounts, SCAN_REUSE_SECRETS } from "../helpers/fixtures.mjs";
 import { scanReuseChecks } from "../helpers/scan-reuse-checks.mjs";
+import { passwordFormChecks, changeWrongPasswordCheck } from "../helpers/password-form-checks.mjs";
 import { parseExport, openExport } from "../../src/lib/export.js";
 import { deriveKey } from "../../src/lib/kdf.js";
 
@@ -117,11 +118,11 @@ async function click(page, selector) {
     await br.cdp("Input.dispatchMouseEvent", { type, x: r.x, y: r.y, button: "left", clickCount: 1 }, page.sessionId);
   }
 }
-const KEYS = { Tab: [9, "\t"], Enter: [13, "\r"], ArrowDown: [40, ""], ArrowUp: [38, ""], Home: [36, ""], End: [35, ""], Escape: [27, ""] };
+const KEYS = { Tab: [9, "\t"], Enter: [13, "\r"], ArrowDown: [40, ""], ArrowUp: [38, ""], Home: [36, ""], End: [35, ""], Escape: [27, ""], Space: [32, " "] };
 async function key(page, name, shift = false) {
   const [code, text] = KEYS[name];
-  await br.cdp("Input.dispatchKeyEvent", { type: "keyDown", key: name, code: name, windowsVirtualKeyCode: code, text, unmodifiedText: text, modifiers: shift ? 8 : 0 }, page.sessionId);
-  await br.cdp("Input.dispatchKeyEvent", { type: "keyUp", key: name, code: name, windowsVirtualKeyCode: code, modifiers: shift ? 8 : 0 }, page.sessionId);
+  await br.cdp("Input.dispatchKeyEvent", { type: "keyDown", key: name === "Space" ? " " : name, code: name, windowsVirtualKeyCode: code, text, unmodifiedText: text, modifiers: shift ? 8 : 0 }, page.sessionId);
+  await br.cdp("Input.dispatchKeyEvent", { type: "keyUp", key: name === "Space" ? " " : name, code: name, windowsVirtualKeyCode: code, modifiers: shift ? 8 : 0 }, page.sessionId);
 }
 async function setFile(page, selector, path) {
   const { result } = await br.cdp("Runtime.evaluate", { expression: `document.querySelector(${JSON.stringify(selector)})` }, page.sessionId);
@@ -132,8 +133,9 @@ async function fill(page, formId, values) {
     for (const [k, v] of Object.entries(${JSON.stringify(values)})) { const el = f[k]; if (el.type === "checkbox") el.checked = v; else el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); }
     return true; })()`);
 }
+const pfEv = async (src) => JSON.parse(await opt.ev(`(${src})().then((v) => JSON.stringify(v ?? null))`));
 const submit = (page, formId) => page.ev(`(document.getElementById(${JSON.stringify(formId)}).requestSubmit(), true)`);
-const statusOf = (page) => page.ev(`(() => { const s = [...document.querySelectorAll(".status")].find((e) => e.textContent && e.dataset.kind !== "progress"); return s ? { text: s.textContent, kind: s.dataset.kind, area: s.id } : null; })()`);
+const statusOf = (page) => page.ev(`(() => { const s = [...document.querySelectorAll(".status, .field-error")].find((e) => e.textContent && e.dataset.kind !== "progress"); return s ? { text: s.textContent, kind: s.className === "field-error" ? "error" : s.dataset.kind, area: s.id } : null; })()`);
 async function settle(page, timeout = 20000) { await waitFor(page, `![...document.querySelectorAll(".status")].some((e) => e.dataset.kind === "progress")`, timeout); return statusOf(page); }
 async function seed(accounts) {
   let { revision } = okr(await msg("listAccounts"), "list");
@@ -197,6 +199,7 @@ try {
 
   // C2-1: setup through the options UI
   {
+    await passwordFormChecks({ ev: pfEv, record, forms: ["setupForm"], password: PW }); // #175
     await fill(opt, "setupForm", { password: PW, confirm: PW });
     await submit(opt, "setupForm");
     const unlocked = await waitFor(opt, "document.body.dataset.state === 'unlocked'", 15000);
@@ -932,6 +935,11 @@ try {
     const ev = async (t, src) => { if (!sessions.has(t)) sessions.set(t, await br.attach(t)); return JSON.parse(await br.evaluate(sessions.get(t), `(${src})().then((v) => JSON.stringify(v ?? null))`)); };
     await scanReuseChecks({ opt: opt.targetId, record, secrets: SCAN_REUSE_SECRETS, password: PW, b: { ev, tabs: settingsTabs,
       close: (t) => br.cdp("Target.closeTarget", { targetId: t }), popup: async () => (await br.openTab("popup/popup.html")).targetId } });
+    // PF: messages at the field and Show/Hide in the password forms (#175)
+    await br.cdp("Target.activateTarget", { targetId: opt.targetId });
+    await passwordFormChecks({ ev: pfEv, record, forms: ["changeForm", "exportForm"], password: PW, press: (k) => key(opt, k) });
+    await changeWrongPasswordCheck({ ev: pfEv, record });
+    okr(await msg("unlock", { password: PW }), "unlock");
   }
 
   // C6-3: final sweep

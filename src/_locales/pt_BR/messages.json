@@ -458,6 +458,12 @@
   "hidePassword": {
     "message": "Ocultar senha"
   },
+  "fieldRequired": {
+    "message": "Preencha este campo."
+  },
+  "fieldTick": {
+    "message": "Marque esta caixa para continuar."
+  },
   "passwordRules": {
     "message": "No mínimo 12 caracteres. Frases-senha longas são bem-vindas; sem regras de caracteres especiais."
   },

@@ -53,7 +53,8 @@ const URIS_IDS = ["exportUrisNote"], URIS_NAMES = ["kind"];
 const SIZE_IDS = ["popupSize", "popupSizeNote", "restoreAutoSize", "columnsSet"];
 
 // #152: the Show/Hide toggles label their fields through these ids (aria-labelledby keeps the button out of the field name).
-const REVEAL_IDS = ["setupPasswordLabel", "setupConfirmLabel", "changeNextLabel", "changeConfirmLabel"];
+const REVEAL_IDS = ["setupPasswordLabel", "setupConfirmLabel", "changeNextLabel", "changeConfirmLabel",
+  "exportPasswordLabel", "exportConfirmLabel", "restoreExportPasswordLabel", "exportPasswordRules"]; // #175: and the rule at the export password
 test("no control or element is lost or duplicated", () => {
   assert.deepEqual(names(now), [...names(before), ...BACKUP_NAMES, ...URIS_NAMES, "columns", "columns"].sort(), "same form controls, same counts (plus the backup reminder, the link-list export and the two column choices)");
   const cur = ids(now);
@@ -113,13 +114,15 @@ test("lock settings keep their authorization: disabled with a note outside a pas
   assert.match(js, /SECURITY_FIELDS = \["autoLockMinutes", "idleLock", "idleLockMinutes"\]/);
 });
 
-// #152: icon-only Show/Hide toggles on exactly the new-password fields of setup and password change.
-test("Show/Hide toggles: setup password and confirmation, change next and confirmation; nowhere else", () => {
+// #152, #175: icon-only Show/Hide toggles on the new passwords and the export passwords, never on a current master password.
+test("Show/Hide toggles: new passwords of setup, change and export, export password of a backup check; nowhere else", () => {
   const form = (id) => now.slice(now.indexOf(`id="${id}"`), now.indexOf("</form>", now.indexOf(`id="${id}"`)));
   const toggled = (html) => [...html.matchAll(/<span class="reveal-field"><input name="(\w+)" type="password"[^>]*aria-labelledby="(\w+)"><button type="button" class="reveal" data-i18n-attr="aria-label:showPassword">(.*?)<\/button><\/span>/g)];
   assert.deepEqual(toggled(form("setupForm")).map((m) => m[1]), ["password", "confirm"]);
   assert.deepEqual(toggled(form("changeForm")).map((m) => m[1]), ["next", "confirm"]);
-  assert.equal(now.split('class="reveal"').length - 1, 4, "no toggle outside these four fields");
+  assert.deepEqual(toggled(form("exportForm")).map((m) => m[1]), ["exportPassword", "confirm"]);
+  assert.deepEqual(toggled(form("restoreExportForm")).map((m) => m[1]), ["password"]);
+  assert.equal(now.split('class="reveal"').length - 1, 7, "no toggle outside these seven fields");
   for (const m of toggled(now)) {
     assert.ok(now.includes(`<span id="${m[2]}"`), `${m[2]} labels the field`);
     assert.doesNotMatch(m[3], /[A-Za-z]{3,}(?![^<]*>)/, "no visible text in the button");
@@ -128,4 +131,10 @@ test("Show/Hide toggles: setup password and confirmation, change next and confir
   for (const m of toggled(now)) assert.doesNotMatch(m[0], /aria-pressed/);
   assert.doesNotMatch(js.slice(js.indexOf("function setReveal"), js.indexOf("function passwordForm")), /aria-pressed/);
   assert.match(js, /hidePasswords\(form\);\n\s*fields\.forEach\(\(f\) => \{ f\.disabled = false; if \(f\.type === "password"\) f\.value = ""; \}\);/, "masked before the fields are cleared");
+});
+
+// #175: Firefox for Android blocks an invalid form without a message, so these forms are checked by the page.
+test("setup, password change and export are checked by CTA, not by the browser", () => {
+  for (const id of ["setupForm", "changeForm", "exportForm"]) assert.match(now, new RegExp(`<form id="${id}"[^>]* novalidate`), id);
+  assert.match(now, /aria-describedby="exportPasswordRules"[\s\S]{0,1200}<p id="exportPasswordRules" class="note" data-i18n="passwordRules">/);
 });

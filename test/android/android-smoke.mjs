@@ -12,6 +12,7 @@ import { totp } from "../../src/lib/totp.js";
 import { decodeBase32 } from "../../src/lib/base32.js";
 import { syntheticSecret } from "../helpers/fixtures.mjs";
 import { rdpConnect } from "./rdp.mjs";
+import { passwordFormChecks, changeWrongPasswordCheck } from "../helpers/password-form-checks.mjs";
 import { mobileQrChecks, scaleChecks, revealChecks, noSecretsIn, LONG_NAME } from "./mobile-qr.mjs";
 import { kdfProbe } from "./kdf-probe.mjs";
 import { liveCameraProbe } from "./live-camera-probe.mjs";
@@ -331,6 +332,11 @@ try {
   const ui = await evalIn(ctx, `Promise.resolve({ state: document.body.dataset.state, locked: document.body.dataset.locked, title: document.title })`);
   record("A-ui", "options page opens and shows the setup state", ui.state === "locked" && ui.locked === "setup", ui);
 
+  // PF (#175): Firefox for Android shows no message of its own for an invalid form; CTA's must appear.
+  const pf = { ev: (src) => evalIn(ctx, `(${src})()`), record };
+  const pfRun = async (id, fn) => { try { await fn(); } catch (e) { record(id, "#175: password form checks", false, { error: e.message }); } };
+  await pfRun("PF-setupForm", () => passwordFormChecks({ ...pf, forms: ["setupForm"], password: PW }));
+
   // A-setup and A-totp
   const st = await msg("setup", { password: PW, confirm: PW });
   const secret = syntheticSecret(1);
@@ -490,6 +496,11 @@ try {
   // before probe B (run 46655985371: BiDi stopped answering after probe B).
   await ensureForeground("before M-reveal");
   await revealChecks({ call, evalIn, record, notTested, sleep, OUT, BASE, ctx, uiNodes, tapNode });
+  await pfRun("PF-exportForm", async () => {
+    await passwordFormChecks({ ...pf, forms: ["changeForm", "exportForm"], password: PW });
+    await changeWrongPasswordCheck(pf);
+  });
+  await evalIn(ctx, `browser.runtime.sendMessage(${JSON.stringify({ cmd: "unlock", password: PW })})`);
   await ensureForeground("before R-cam");
   try { await scanRoutes({ ...routeHelpers, label: "cam" }); }
   catch (e) { results.checks.push({ id: "R-cam", name: "scan routes", verdict: "ERROR", details: { message: e.message } }); console.log("ERROR R-cam", e.message); }
