@@ -12,7 +12,7 @@ continuation of the original extension.
 
 ## Status
 
-**Version 1.2.2** for Firefox and Edge, 1.2.1 for Chrome. Firefox (desktop and Android): install it
+**Version 1.2.2** for Firefox, Chrome and Edge. Firefox (desktop and Android): install it
 from addons.mozilla.org,
 <https://addons.mozilla.org/firefox/addon/compact-totp-authenticator/>. Firefox installs updates automatically.
 Google Chrome: Chrome Web Store,
