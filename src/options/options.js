@@ -101,6 +101,7 @@ async function showLocked(mode) {
   showVault(false);
   $("lockBtn").hidden = true;
   hidePasswords(document);
+  for (const p of document.querySelectorAll('input[type="password"]')) p.value = ""; // refused entries are kept until here (#175)
   clearFieldErrors(document);
   for (const [id, m] of [["setupForm", "setup"], ["unlockForm", "unlock"], ["recoveryForm", "recover"]]) {
     $(id).hidden = m !== mode;
@@ -193,7 +194,8 @@ function passwordForm(id, handler, { progress = "unlocking", after, errors = {},
       const wrong = inputErrors(form);
       if (wrong.size) { say("", "ok", where); showFieldErrors(form, wrong); return; } // nothing sent, entries kept
     }
-    let refused = null;
+    let refused = null, kept = false;
+    const shownState = document.body.dataset.state;
     const values = Object.fromEntries(fields.filter((f) => f.name && f.type !== "submit" && (f.type !== "radio" || f.checked)).map((f) => [f.name, value(f)]));
     values.action = ev.submitter?.value; // forms with more than one action (#25)
     hidePasswords(form); // masked at once, not only after the background answers (#152)
@@ -206,6 +208,8 @@ function passwordForm(id, handler, { progress = "unlocking", after, errors = {},
         say(t("lockedDuringAction"), "error");
         return;
       }
+      // #175: a refused entry stays (masked) and only needs correcting, unless the action locked the vault
+      kept = e.code === "invalid" && document.body.dataset.state === shownState;
       const field = form.elements[fieldOf[e.reason]];
       if (field && !field.closest("[hidden]")) { refused = new Map([[field, errorText(e)]]); say("", "ok", where); return; }
       const key = (e.reason && errors[e.reason]) || errors[e.code];
@@ -216,8 +220,9 @@ function passwordForm(id, handler, { progress = "unlocking", after, errors = {},
     }
     finally {
       hidePasswords(form);
-      fields.forEach((f) => { f.disabled = false; if (f.type === "password") f.value = ""; });
+      fields.forEach((f) => { f.disabled = false; if (f.type === "password" && !kept) f.value = ""; });
       after?.();
+      if (kept && !refused) form.querySelector('input[type="password"]').focus();
       if (refused) showFieldErrors(form, refused); // the fields can take the focus again
     }
   });
@@ -499,8 +504,7 @@ async function applyImport() {
   if (token) { await addFromBackup(token, selected, names, skipped); return; }
   const masterPassword = $("importMasterPassword").value;
   hidePasswords($("importMasterLabel"));
-  $("importMasterPassword").value = ""; // never kept in the page longer than needed
-  $("importApply").disabled = true;
+  $("importApply").disabled = true; // the password stays after a refusal (#175); clearImport() empties it otherwise
   say(t("importing"), "progress", "importStatus");
   let text;
   try { text = await file.text(); } catch { clearImport(); say(t("importReread"), "error", "importStatus"); return; }
@@ -827,7 +831,7 @@ function clearReplace(tellService = false) {
   if (s.textContent === t("replaceVerified")) { s.textContent = ""; delete s.dataset.kind; }
 }
 
-// An error of the check: shown in view, the field at fault cleared and focused, the file kept.
+// An error of the check: shown in view, the field at fault focused, all entries and the file kept.
 function checkFailed(e) {
   const f = $("restoreExportForm").elements;
   const field = e.reason === "current-password" ? f.masterPassword
@@ -836,7 +840,7 @@ function checkFailed(e) {
     "replace-too-large": "replaceTooLarge", malformed: "replaceInvalidFile" }[e.reason ?? e.code];
   say(key ? t(key) : errorText(e), "error", "restoreStatus");
   for (const x of f) x.disabled = false; // a disabled field cannot take the focus
-  if (field) { field.value = ""; field.setAttribute("aria-invalid", "true"); }
+  if (field) field.setAttribute("aria-invalid", "true"); // the entry stays for correcting (#175)
   (field ?? f.file).focus({ preventScroll: true });
   // finding 1: never at or below the edge of the visible area
   const r = $("restoreStatus").getBoundingClientRect();
@@ -1028,7 +1032,7 @@ async function runPrevious(action) {
     const key = { "current-password": "restoreWrongMaster", "replace-failed": "replaceFailed", conflict: "replaceConflict",
       "no-previous": "previousGone" }[e.reason ?? e.code];
     say(key ? t(key) : errorText(e), "error", "previousStatus");
-    if (e.reason === "current-password") { f.masterPassword.value = ""; f.masterPassword.setAttribute("aria-invalid", "true"); }
+    if (e.reason === "current-password") f.masterPassword.setAttribute("aria-invalid", "true"); // the entry stays for correcting (#175)
     f.masterPassword.focus({ preventScroll: true });
     $("previousStatus").scrollIntoView({ block: "center" });
     if (e.code === "unknown") await refresh(false).catch(() => {}); // show what storage holds

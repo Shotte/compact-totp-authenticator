@@ -135,7 +135,7 @@ test("Show/Hide toggles: every password field in Settings and popup has one", ()
   }
   for (const m of toggled(now)) assert.doesNotMatch(m[0], /aria-pressed/);
   assert.doesNotMatch(ui, /aria-pressed/);
-  assert.match(js, /hidePasswords\(form\);\n\s*fields\.forEach\(\(f\) => \{ f\.disabled = false; if \(f\.type === "password"\) f\.value = ""; \}\);/, "masked before the fields are cleared");
+  assert.match(js, /hidePasswords\(form\);\n\s*fields\.forEach\(\(f\) => \{ f\.disabled = false; if \(f\.type === "password" && !kept\) f\.value = ""; \}\);/, "masked before the fields are cleared or kept");
 });
 
 // #175: Firefox for Android blocks an invalid form without a message, so these forms are checked by the page.

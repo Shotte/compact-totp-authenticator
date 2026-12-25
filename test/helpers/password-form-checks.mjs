@@ -41,8 +41,8 @@ export async function passwordFormChecks({ ev, record, forms, password, wrong = 
       ["different confirmation", values(NEW, NEW + "x", password), { confirm: text.mismatch }, "confirm", all],
     ];
     if (form === "exportForm") cases.push(
-      ["same as the master password", values(password, password, password), { exportPassword: text.same }, "exportPassword", []],
-      ["wrong master password", values(NEW, NEW, wrong), { password: text.wrong }, "password", []],
+      ["same as the master password", values(password, password, password), { exportPassword: text.same }, "exportPassword", all],
+      ["wrong master password", values(NEW, NEW, wrong), { password: text.wrong }, "password", ["exportPassword", "confirm", "password"]],
       ["unencrypted without the tick", { kind: "plain", password, confirmed: false }, { confirmed: text.tick }, "confirmed", ["password"]]);
     const seen = [];
     for (const [name, v, errors, focus, kept] of cases) {
@@ -53,7 +53,7 @@ export async function passwordFormChecks({ ev, record, forms, password, wrong = 
     // Typing takes the message away.
     const gone = await ev(`async () => { const f = document.getElementById(${JSON.stringify(form)}); f.elements[${JSON.stringify(all[0])}].dispatchEvent(new Event("input", { bubbles: true }));
       const left = f.querySelectorAll(".field-error, [aria-invalid]").length; f.reset(); f.querySelector("[name]").dispatchEvent(new Event("change", { bubbles: true })); return left === 0; }`);
-    record(`PF-${form}`, `#175: ${form}: every refused input shows its message at the field, with the focus there; empty, short and different entries are kept`,
+    record(`PF-${form}`, `#175: ${form}: every refused input shows its message at the field, with the focus there; refused entries are kept`,
       seen.every((s) => s.ok) && gone, { cases: seen, clearedByTyping: gone });
   }
   if (!forms.includes("exportForm")) return;
@@ -118,6 +118,12 @@ export async function changeWrongPasswordCheck({ ev, record, wrong = "synthetic-
   }
   record("PF-change-wrong", "#175: a wrong current password on change locks the vault as before; the message is in view and the unlock field has the focus; the lock masks every shown password",
     r.locked === "unlock" && r.message === r.expected && r.inView && r.focusOnUnlock && r.cleared && shown && r.masked, { ...r, shown });
+  // The page's own unlock form, still locked: a wrong password stays and only needs correcting.
+  const u = await ev(`async () => { const f = document.getElementById("unlockForm"), i = f.elements.password; i.value = ${JSON.stringify(wrong)}; i.nextElementSibling.click(); f.querySelector("button[type=submit]").click();
+    for (let k = 0; k < 100 && i.disabled; k++) await new Promise((r) => setTimeout(r, 100));
+    return { kept: i.value === ${JSON.stringify(wrong)}, type: i.type, focus: document.activeElement === i, locked: document.body.dataset.state, message: document.getElementById("message").textContent === browser.i18n.getMessage("unlockFailed") }; }`);
+  record("PF-unlock-wrong", "#175: a wrong password in the page's unlock form is refused; the entry stays masked in the field, with the focus there",
+    u.kept && u.type === "password" && u.focus && u.locked === "locked" && u.message, u);
 }
 
 // The unlock form of the popup page, vault locked. Leaves the vault unlocked, then locked through the popup.
@@ -144,10 +150,10 @@ export async function popupPasswordCheck({ ev, record, password, wrong = "synthe
   await ev(`async () => { document.getElementById("lock").click(); return true; }`);
   d.lockedAgain = await until(`document.body.dataset.state === "locked"`); d.end = await look();
   const n = wrong.length, clean = (x) => x.type === "password" && x.value === 0 && x.label === names.show;
-  record("PF-popup", "#175: popup unlock: Show/Hide inside the field, masked at first, at submit, after a refusal, after unlocking and after a lock; text, focus and caret kept while toggling; Enter and Space on it do not submit",
+  record("PF-popup", "#175: popup unlock: Show/Hide inside the field, masked at first, at submit, after a refusal (entry kept), after unlocking and after a lock; text, focus and caret kept while toggling; Enter and Space on it do not submit",
     ready && clean(d.start) && d.start.inside && d.start.noOverlap && d.start.unlockBelow && d.start.fits &&
     (!press || eq(d.keys, [["eye", "password", n], ["eye", "text", n], ["eye", "password", n], ["unlockBtn", "password", n]])) &&
     (!tap || (d.tapped.type === "text" && d.tapped.focus === "password" && d.tapped.caret === 2 && d.tapped.value === n)) &&
-    d.shown.type === "text" && d.shown.label === names.hide && d.shown.value === n && d.pending.type === "password" && clean(d.refused) && d.refused.focus === "password" &&
+    d.shown.type === "text" && d.shown.label === names.hide && d.shown.value === n && d.pending.type === "password" && d.refused.type === "password" && d.refused.value === n && d.refused.label === names.show && d.refused.focus === "password" &&
     d.unlocked && clean(d.after) && d.lockedAgain && clean(d.end), d);
 }

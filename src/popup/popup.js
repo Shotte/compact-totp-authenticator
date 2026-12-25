@@ -60,7 +60,7 @@ async function unlock(ev) {
     if (r.recoverable) showLocked("recover");
     else await showUnlocked();
   } catch (e) {
-    input.value = "";
+    if (e.reason !== "unlock") input.value = ""; // a wrong password stays (masked) for correcting (#175)
     // Delivery failed (event page restarting): ask the background instead of guessing.
     if (e.code === "unknown" && (await call("status").catch(() => ({}))).unlocked) { await showUnlocked(); return; }
     showLocked("unlock", e.reason === "unlock" ? t("unlockFailed") : e.reason === "damaged" ? t("vaultDamagedShort") : errorText(e));

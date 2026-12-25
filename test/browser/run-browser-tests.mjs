@@ -1860,7 +1860,7 @@ try {
     // F2-2 (feedback 02, finding 2) and #25 V2 (acceptance 0.9.4, findings 1 and 2): every
     // failure of the check has its own sentence directly under the check button and is brought
     // into view, even with the form at the very bottom of the window; the field at fault is
-    // cleared and focused, the other password and the chosen file stay. A lock meanwhile shows
+    // focused, both passwords (#175) and the chosen file stay. A lock meanwhile shows
     // the locked view with a clear message.
     {
       const text = (k) => evalJson(opt, `async () => browser.i18n.getMessage(${JSON.stringify(k)})`);
@@ -1886,11 +1886,11 @@ try {
       await msg(opt, "importExport", { text: exportText, password: EXP, masterPassword: PW2 }); // back to the state C4-5 expects
       const want = { wrongMaster: await text("restoreWrongMaster"),
         wrongExport: await text("restoreDecryptFailed"), locked: await text("lockedDuringAction") };
-      record("F2-2", "restore check errors: wrong master password and wrong export password each have their own message under the check button, in view with the form at the bottom of the window; only the field at fault is cleared and focused; the file stays chosen; a lock meanwhile shows the locked view with a clear message; sorting note present",
+      record("F2-2", "restore check errors: wrong master password and wrong export password each have their own message under the check button, in view with the form at the bottom of the window; the field at fault is focused; both entries and the file stay; a lock meanwhile shows the locked view with a clear message; sorting note present",
         wrongMaster.area === "restoreStatus" && wrongMaster.text === want.wrongMaster &&
-        afterMaster.focus === "masterPassword" && !afterMaster.masterPw && afterMaster.exportPw && afterMaster.file === 1 && same(afterMaster.invalid, ["masterPassword"]) && afterMaster.statusInView &&
+        afterMaster.focus === "masterPassword" && afterMaster.masterPw && afterMaster.exportPw && afterMaster.file === 1 && same(afterMaster.invalid, ["masterPassword"]) && afterMaster.statusInView &&
         wrongExport.area === "restoreStatus" && wrongExport.text === want.wrongExport &&
-        afterExport.focus === "password" && !afterExport.exportPw && afterExport.masterPw && afterExport.file === 1 && same(afterExport.invalid, ["password"]) && afterExport.statusInView &&
+        afterExport.focus === "password" && afterExport.exportPw && afterExport.masterPw && afterExport.file === 1 && same(afterExport.invalid, ["password"]) && afterExport.statusInView &&
         lockedNow.area === "message" && lockedNow.text === want.locked && lockedView === "locked" && sortNote,
         { wrongMaster, afterMaster, wrongExport, afterExport, lockedNow, lockedView, sortNote });
     }
@@ -2046,7 +2046,7 @@ try {
       // P-1 (#25 V2 §7): restore and discard the previous vault state: master password once,
       // one dialog each (alertdialog, labelled and described, focus on Cancel, Tab cycles to
       // the confirm button, Escape returns the focus to the opening button), no checkbox; a
-      // wrong password is reported next to the buttons with the field cleared and focused;
+      // wrong password is reported next to the buttons with the entry kept and the field focused (#175);
       // a double confirmation runs once; discard is labelled as irreversible and destructive.
       {
         const local4 = [{ name: "Lokal Eta", secret: syntheticSecret(940) }];
@@ -2071,10 +2071,10 @@ try {
         await key("\uE00C"); // Escape
         await waitFor(opt, `!document.getElementById("previousDialog").open`, 3000);
         out.afterEscape = { focus: await evalJson(opt, `async () => document.activeElement?.id ?? null`), names: await names() };
-        // wrong password: reported next to the buttons, field cleared and focused, nothing changed
+        // wrong password: reported next to the buttons, entry kept and focused (#175), nothing changed
         out.wrong = await previousVia("restore", WRONG_PW);
         out.wrongState = await evalJson(opt, `async () => { const f = document.getElementById("previousForm").elements, r = document.getElementById("previousStatus").getBoundingClientRect();
-          return { focus: document.activeElement?.name ?? null, empty: f.masterPassword.value === "", invalid: f.masterPassword.getAttribute("aria-invalid"), inView: r.top >= 0 && r.bottom <= innerHeight }; }`);
+          return { focus: document.activeElement?.name ?? null, kept: f.masterPassword.value !== "", invalid: f.masterPassword.getAttribute("aria-invalid"), inView: r.top >= 0 && r.bottom <= innerHeight }; }`);
         out.wrongNames = await names();
         // restore with a double confirmation: runs once (swap, not swap back)
         await previousVia("restore", PW2, { confirm: false });
@@ -2094,7 +2094,7 @@ try {
           out.restoreDialog.open && out.restoreDialog.modal && out.restoreDialog.role === "alertdialog" && out.restoreDialog.focus === "previousDialogCancel" &&
           out.restoreDialog.title.length > 0 && /18/.test(out.restoreDialog.text) && /1/.test(out.restoreDialog.text) && out.restoreDialog.checkboxes === 0 &&
           out.tabFocus === "previousDialogConfirm" && out.afterEscape.focus === "previousRestoreButton" && same(out.afterEscape.names, allNames) &&
-          out.wrong.text === want.wrong && out.wrong.area === "previousStatus" && out.wrongState.focus === "masterPassword" && out.wrongState.empty && out.wrongState.invalid === "true" && out.wrongState.inView &&
+          out.wrong.text === want.wrong && out.wrong.area === "previousStatus" && out.wrongState.focus === "masterPassword" && out.wrongState.kept && out.wrongState.invalid === "true" && out.wrongState.inView &&
           same(out.wrongNames, allNames) && out.restored.kind === "ok" && same(out.restoredNames, ["Lokal Eta"]) && same(out.restoredFilled, ["previousStatus"]) &&
           out.discardDialog.focus === "previousDialogCancel" && out.discardDialog.confirm === want.discardConfirm && out.discardDialog.confirmClass === "danger" &&
           out.discarded.text === want.discarded && out.afterDiscard.box && out.afterDiscard.kept?.exists === false,
@@ -2464,7 +2464,7 @@ try {
       await fillApply(WRONG_PW);
       await clickAt(opt, "#importApply");
       const wrong4 = await settle();
-      const kept4 = await evalJson(opt, `async () => !document.getElementById("preview").hidden && !document.getElementById("importApply").disabled && !document.getElementById("importMasterPassword").value`);
+      const kept4 = await evalJson(opt, `async () => !document.getElementById("preview").hidden && !document.getElementById("importApply").disabled && !!document.getElementById("importMasterPassword").value`);
       const unchanged4 = (await vaultJson()) === before4;
       const direct = (await msg(opt, "importPreview", { text: LEGACY_TEXT })).result;
       const noPw = await msg(opt, "importApply", { revision: direct.revision, fileHash: direct.fileHash, text: LEGACY_TEXT, names: { 10: "x" } });

@@ -323,6 +323,6 @@ same request, so no pending state or token is needed. The dialog only sets `conf
 password is typed before the dialog opens and sent with the confirmed request. It is held
 in the field, not in a script variable, until the answer arrives.
 
-**Tests.** Wrong password (field cleared and focused, in view), Escape in each dialog changes
+**Tests.** Wrong password (entry kept since #175, field focused, in view), Escape in each dialog changes
 nothing, restore swaps and reports both counts, discard deletes and closes the box, a lock
 while the dialog is open refuses, keyboard-only operation, German and English.

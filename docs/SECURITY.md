@@ -802,8 +802,9 @@ approved as [PLAN-25-REPLACE-V2.md](PLAN-25-REPLACE-V2.md); service `replacePrev
      bindings are the AES-GCM additional data, so a changed field makes the copy unusable.
      A sealed copy above 2 MB is refused (`replace-too-large`).
    - The page receives the token and keeps it only in a script variable. Both password
-     fields are cleared when the answer arrives. No password, derived key or plaintext
-     entry outlives the request.
+     fields are cleared after a successful check. After a refusal they keep the entry,
+     masked, so it can be corrected (#175); a tab switch, a lock or closing the page
+     clears them. No derived key or plaintext entry outlives the request.
    - The check is not an activity and never extends the session.
 2. **Replace (one request, only the token).**
    - The pending replacement is consumed first: single use, whatever happens next.
