@@ -298,20 +298,20 @@ export async function mobileQrChecks(h) {
     const v = await waitView((x) => x.statusKind === "error" || x.preview);
     outcomes[label] = { preview: v.preview, error: v.statusKind === "error" };
   }
-  // A Google Authenticator export goes to the import preview in the General tab (F1, #105); a
+  // A Google Authenticator export goes to the import preview in the Vault tab (F1, #105); a
   // broken one shows only an invalid row there, "Apply" stays disabled and nothing is written.
   // Cancel that preview and return to the entries tab (QR import) for the rest.
   await evalIn(ctx, `Promise.resolve(document.getElementById("qrUri").value = "otpauth-migration://offline?data=AAAA").then(() => true)`);
   await click("qrRead");
   let mig;
   for (let i = 0; i < 60; i++) {
-    mig = await evalIn(ctx, `Promise.resolve({ general: !document.getElementById("panel-general").hidden, importShown: !document.getElementById("importCancel").hidden,
+    mig = await evalIn(ctx, `Promise.resolve({ vault: !document.getElementById("panel-vault").hidden, importShown: !document.getElementById("importCancel").hidden,
       applyDisabled: document.getElementById("importApply").disabled, summary: document.getElementById("importSummary").textContent,
       preview: !document.getElementById("qrPreview").hidden })`);
-    if (mig.general && mig.importShown) break;
+    if (mig.vault && mig.importShown) break;
     await sleep(250);
   }
-  outcomes.migration = { preview: mig.preview, error: mig.general && mig.importShown && mig.applyDisabled, summary: mig.summary };
+  outcomes.migration = { preview: mig.preview, error: mig.vault && mig.importShown && mig.applyDisabled, summary: mig.summary };
   await click("importCancel");
   await click("tab-entries");
   await pickImage(Array.from({ length: 21 }, () => Array(21).fill(0))); // blank image: no QR code
@@ -364,7 +364,7 @@ export async function scaleChecks(h) {
       await sleep(4000);
       await reload();
       const views = {};
-      for (const tab of ["tab-entries", "tab-general", "tab-security", "tab-appearance", "tab-scanner"]) {
+      for (const tab of ["tab-entries", "tab-vault", "tab-general", "tab-security", "tab-appearance", "tab-scanner"]) {
         await evalIn(ctx, `Promise.resolve((() => { document.getElementById(${JSON.stringify(tab)}).click(); document.querySelectorAll("details").forEach((d) => { d.open = true; }); return true; })())`);
         await sleep(300);
         views[tab.replace("tab-", "")] = await evalIn(ctx, `(${REFLOW})()`);

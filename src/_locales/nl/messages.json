@@ -474,7 +474,7 @@
     "message": "De huidige kluis is beschadigd, maar er is een gecontroleerde back-up van dezelfde wachtwoordgeneratie beschikbaar. Bij het herstellen kan de laatste wijziging verloren gaan."
   },
   "vaultDamaged": {
-    "message": "De opgeslagen gegevens zijn beschadigd en kunnen niet veilig worden hersteld. Het wachtwoord opnieuw proberen helpt niet. Alleen als je een versleuteld CTA-back-upbestand hebt en het exportwachtwoord ervan kent: verwijder CTA (daarbij worden de beschadigde gegevens gewist), installeer het opnieuw en stel een hoofdwachtwoord in. Kies daarna onder “Importeren en herstellen” (tabblad “Algemeen”) het back-upbestand, voer het exportwachtwoord en je hoofdwachtwoord in, en klik op “Back-up controleren” en vervolgens op “Selectie toevoegen”. Heb je zo’n back-up niet, laat CTA dan geïnstalleerd: verwijderen brengt je items niet terug."
+    "message": "De opgeslagen gegevens zijn beschadigd en kunnen niet veilig worden hersteld. Het wachtwoord opnieuw proberen helpt niet. Alleen als je een versleuteld CTA-back-upbestand hebt en het exportwachtwoord ervan kent: verwijder CTA (daarbij worden de beschadigde gegevens gewist), installeer het opnieuw en stel een hoofdwachtwoord in. Kies daarna onder “Importeren en herstellen” (tabblad “Kluis”) het back-upbestand, voer het exportwachtwoord en je hoofdwachtwoord in, en klik op “Back-up controleren” en vervolgens op “Selectie toevoegen”. Heb je zo’n back-up niet, laat CTA dan geïnstalleerd: verwijderen brengt je items niet terug."
   },
   "vaultDamagedShort": {
     "message": "De opgeslagen gegevens zijn beschadigd. Open de instellingen om te zien hoe je je 2FA-items herstelt uit een versleutelde export."
@@ -843,7 +843,7 @@
     }
   },
   "changePreviousText": {
-    "message": "Alleen van belang als je het hoofdwachtwoord wijzigt: de vorige kluisversie van $WHEN$ is versleuteld met je huidige hoofdwachtwoord en wordt bij de wijziging verwijderd. Heb je die nog nodig, haal hem dan eerst terug met “Vorige kluis herstellen” onder “Vorige kluisversie” (tabblad “Algemeen”). Hij wisselt dan van plaats met de huidige versie; controleer dus vóór het wijzigen welke versie je wilt houden.",
+    "message": "Alleen van belang als je het hoofdwachtwoord wijzigt: de vorige kluisversie van $WHEN$ is versleuteld met je huidige hoofdwachtwoord en wordt bij de wijziging verwijderd. Heb je die nog nodig, haal hem dan eerst terug met “Vorige kluis herstellen” onder “Vorige kluisversie” (tabblad “Kluis”). Hij wisselt dan van plaats met de huidige versie; controleer dus vóór het wijzigen welke versie je wilt houden.",
     "placeholders": {
       "when": {
         "content": "$1"
@@ -864,6 +864,9 @@
   },
   "tabAppearance": {
     "message": "Weergave"
+  },
+  "tabVault": {
+    "message": "Kluis"
   },
   "tabGeneral": {
     "message": "Algemeen"

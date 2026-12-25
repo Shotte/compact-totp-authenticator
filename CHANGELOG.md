@@ -4,6 +4,11 @@ Version numbers: numeric `major.minor.patch`. Each version can be signed by AMO 
 0.9.x is reserved for the signed update test builds (docs/SIGNING.md); 1.0.0 is the first
 distribution release.
 
+## Unreleased (1.3.0)
+
+- **Settings, new "Vault" tab** (after "2FA entries"): import and restore, export and backup, and the
+  previous vault state moved there from General, unchanged. General keeps language and sorting (#24).
+
 ## 1.2.2 – 2026-12-23
 
 Small update to 1.2.1. Release record:

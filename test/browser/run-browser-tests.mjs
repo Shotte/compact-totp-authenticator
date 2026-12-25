@@ -2105,7 +2105,7 @@ try {
       // new language, that the check was discarded; the old token is refused.
       {
         await vaultWith([{ name: "Lokal Kappa", secret: syntheticSecret(947) }], PW2);
-        await open(opt, "options/options.html#general");
+        await open(opt, "options/options.html#vault");
         await waitFor(opt, "document.body.dataset.state === 'unlocked'");
         await evalJson(opt, `async () => { const orig = browser.runtime.sendMessage.bind(browser.runtime); window.__tok = null;
           browser.runtime.sendMessage = async (m) => { const r = await orig(m); if (m?.cmd === "replacePreview" && r?.result?.token) window.__tok = r.result.token; return r; }; return true; }`);
@@ -2115,11 +2115,12 @@ try {
           lang: document.documentElement.lang, stored: (await browser.storage.local.get("settings")).settings?.language ?? "auto" })`);
         const lang = before.lang.startsWith("fr") ? "it" : "fr";
         const pick = (v) => evalJson(opt, `async () => { const s = document.querySelector('select[name="language"]'); s.value = ${JSON.stringify(v)}; s.dispatchEvent(new Event("change", { bubbles: true })); return true; }`);
+        await clickAt(opt, "#tab-general"); // 1.3: the language is in General, the preview in the Vault tab
         await pick(lang);
         await sleep(500);
         await waitFor(opt, `document.body.dataset.state === 'unlocked' && document.documentElement.lang.startsWith(${JSON.stringify(lang)})`, 15000);
-        const after = await evalJson(opt, `async () => ({ lang: document.documentElement.lang, status: document.getElementById("restoreStatus").textContent,
-          statusVisible: !document.getElementById("restoreStatus").closest("[hidden]"), previewHidden: document.getElementById("replacePreview").hidden,
+        const after = await evalJson(opt, `async () => ({ lang: document.documentElement.lang, tab: document.querySelector("[role=tab][aria-selected=true]").id, status: document.getElementById("message").textContent,
+          statusVisible: !document.getElementById("message").closest("[hidden]"), previewHidden: document.getElementById("replacePreview").hidden,
           flagLeft: sessionStorage.length, pending: !!(await browser.storage.session.get("pendingReplace")).pendingReplace })`);
         const refused = before.token ? !(await msg(opt, "replaceApply", { token: before.token })).ok : null;
         const want = JSON.parse(readFileSync(join(root, "src/_locales", lang, "messages.json"), "utf8")).replaceDroppedLanguage?.message;
@@ -2127,7 +2128,7 @@ try {
         await sleep(500);
         await waitFor(opt, "document.body.dataset.state === 'unlocked'", 15000);
         record("G-UX-01", "language change with a checked replacement open: preview, warnings, button and token dropped together; the reloaded page says in the new language that the check was discarded; the old token is refused",
-          switched && before.previewShown && !!before.token && !!want && after.status === want && after.statusVisible && after.previewHidden && !after.pending && after.flagLeft === 0 && refused === true,
+          switched && before.previewShown && !!before.token && !!want && after.tab === "tab-general" && after.status === want && after.statusVisible && after.previewHidden && !after.pending && after.flagLeft === 0 && refused === true,
           { switched, previewShownBefore: before.previewShown, token: !!before.token, lang, ...after, want, oldTokenRefused: refused });
       }
 
@@ -2501,7 +2502,7 @@ try {
   // T: options tabs (#21). Synthetic entries only.
   {
     await resetVault(6);
-    const tabState = () => evalJson(opt, `async () => Object.fromEntries(["entries", "general", "security", "appearance", "scanner"].map((t) => {
+    const tabState = () => evalJson(opt, `async () => Object.fromEntries(["entries", "vault", "general", "security", "appearance", "scanner"].map((t) => {
       const tab = document.getElementById("tab-" + t), panel = document.getElementById("panel-" + t);
       return [t, { selected: tab.getAttribute("aria-selected"), tabindex: tab.tabIndex, panelHidden: panel.hidden,
         controls: tab.getAttribute("aria-controls"), labelledby: panel.getAttribute("aria-labelledby"), role: [tab.getAttribute("role"), panel.getAttribute("role")].join("/") }];
@@ -2515,7 +2516,7 @@ try {
     const t1hash = await evalJson(opt, `async () => ({ hash: location.hash, list: document.getElementById("tabs").getAttribute("role"),
       label: document.getElementById("tabs").getAttribute("aria-label"), rows: document.querySelectorAll("#accounts tbody tr").length })`);
     record("T-1", "options tabs: opens on \"2FA-Einträge\"; tablist/tab/tabpanel roles, aria-selected, aria-controls, aria-labelledby, roving tabindex; only the selected panel visible",
-      same(selected(t1), ["entries"]) && t1.entries.tabindex === 0 && ["general", "security", "appearance", "scanner"].every((k) => t1[k].tabindex === -1 && t1[k].panelHidden) &&
+      same(selected(t1), ["entries"]) && t1.entries.tabindex === 0 && ["vault", "general", "security", "appearance", "scanner"].every((k) => t1[k].tabindex === -1 && t1[k].panelHidden) &&
       !t1.entries.panelHidden && t1hash.list === "tablist" && !!t1hash.label &&
       Object.entries(t1).every(([k, v]) => v.role === "tab/tabpanel" && v.controls === "panel-" + k && v.labelledby === "tab-" + k) &&
       t1hash.hash === "#entries" && t1hash.rows === 6, { tabs: t1, page: t1hash });
@@ -2531,14 +2532,14 @@ try {
     await press("\uE004"); // Tab: from the header's lock button to the selected tab
     const reached = await focusInfo();
     const seq = [];
-    for (const [label, key] of [["right", "\uE014"], ["right", "\uE014"], ["right", "\uE014"], ["right", "\uE014"], ["right (wraps)", "\uE014"], ["left (wraps)", "\uE012"], ["home", "\uE011"], ["end", "\uE010"]]) {
+    for (const [label, key] of [["right", "\uE014"], ["right", "\uE014"], ["right", "\uE014"], ["right", "\uE014"], ["right", "\uE014"], ["right (wraps)", "\uE014"], ["left (wraps)", "\uE012"], ["home", "\uE011"], ["end", "\uE010"]]) {
       await press(key);
       await sleep(80);
       seq.push({ key: label, selected: selected(await tabState()), focus: await focusInfo() });
     }
     await press("\uE004"); // Tab moves from the tab into the selected panel
     const intoPanel = await evalJson(opt, `async () => document.activeElement.id`);
-    const want = [["general"], ["security"], ["appearance"], ["scanner"], ["entries"], ["scanner"], ["entries"], ["scanner"]]; // 1.2: five tabs
+    const want = [["vault"], ["general"], ["security"], ["appearance"], ["scanner"], ["entries"], ["scanner"], ["entries"], ["scanner"]]; // 1.3: six tabs
     const windowActive = await evalJson(opt, `async () => document.hasFocus()`);
     const behaviour = reached.id === "tab-entries" && seq.every((x, i) => same(x.selected, want[i]) && x.focus.id === "tab-" + want[i][0]) && intoPanel === "panel-scanner";
     if (!windowActive && behaviour) notTested("T-2", "options tabs by keyboard: arrow keys, Home and End select and focus tabs (wrapping), focus visible; Tab moves into the panel",
@@ -2558,15 +2559,16 @@ try {
     const save = await evalJson(opt, `async () => ({ text: document.getElementById("behaviorStatus").textContent, kind: document.getElementById("behaviorStatus").dataset.kind,
       stored: (await browser.storage.local.get("settings")).settings?.sort })`);
     const afterSave = selected(await tabState());
+    await clickAt(opt, "#tab-vault"); // import lives in the Vault tab (1.3)
     await evalJson(opt, `async () => { const input = document.getElementById("importFile"); const dt = new DataTransfer();
       dt.items.add(new File(["{not json"], "kaputt.json", { type: "application/json" })); input.files = dt.files; input.dispatchEvent(new Event("change")); }`);
     await waitFor(opt, `document.getElementById("importStatus").dataset.kind === "error"`, 15000);
-    const err3 = await evalJson(opt, `async () => ({ area: [...document.querySelectorAll(".status")].find((e) => e.textContent)?.id, visible: !document.getElementById("panel-general").hidden })`);
+    const err3 = await evalJson(opt, `async () => ({ area: [...document.querySelectorAll(".status")].find((e) => e.textContent)?.id, visible: !document.getElementById("panel-vault").hidden })`);
     const afterError = selected(await tabState());
     await evalJson(opt, `async () => { const el = document.querySelector("[name=sort]"); el.value = "manual"; el.dispatchEvent(new Event("change", { bubbles: true })); await new Promise((r) => setTimeout(r, 300)); }`);
     record("T-3", "options tabs: the selected tab stays after a reload, a saved setting and an error; the messages appear in the section of the action, inside the visible tab",
       same(afterReload, ["general"]) && same(afterSave, ["general"]) && save.stored === "alpha" && save.kind === "ok" && !!save.text &&
-      same(afterError, ["general"]) && err3.area === "importStatus" && err3.visible, { afterReload, save, afterSave, error: err3, afterError });
+      same(afterError, ["vault"]) && err3.area === "importStatus" && err3.visible, { afterReload, save, afterSave, error: err3, afterError });
 
     // L-1 (R1.9): manual language selection in the General tab. German reloads the page in German
     // (the bundled messages.json loaded as a JSON module), a newly opened popup page follows, and
@@ -2673,13 +2675,30 @@ try {
     const draft = await evalJson(opt, `async () => { const f = document.getElementById("accountForm").elements; return { name: f.name.value, url: f.url.value }; }`);
     await clickAt(opt, "#tab-security");
     await evalJson(opt, `async () => { document.getElementById("changeForm").elements.current.value = "typed in security"; }`);
-    await clickAt(opt, "#tab-general");
-    await evalJson(opt, `async () => { document.getElementById("exportForm").elements.password.value = "typed in general"; }`);
+    await clickAt(opt, "#tab-vault");
+    await evalJson(opt, `async () => { document.getElementById("exportForm").elements.password.value = "typed in vault"; }`);
     await clickAt(opt, "#tab-entries");
-    const pw = await evalJson(opt, `async () => [...document.querySelectorAll("#panel-general input[type=password], #panel-security input[type=password]")].map((i) => i.value).filter(Boolean).length`);
+    const pw = await evalJson(opt, `async () => [...document.querySelectorAll("#panel-vault input[type=password], #panel-security input[type=password]")].map((i) => i.value).filter(Boolean).length`);
     await evalJson(opt, `async () => document.getElementById("accountForm").reset()`);
+    // An open import preview and its selection survive the switch to another tab and back (1.3).
+    await clickAt(opt, "#tab-vault");
+    await evalJson(opt, `async () => { const input = document.getElementById("importFile"); const dt = new DataTransfer();
+      const entry = (name, secret) => "otpauth://totp/" + name + "?secret=" + secret;
+      dt.items.add(new File([entry("Tab%20A", "${syntheticSecret(961)}") + "\\n" + entry("Tab%20B", "${syntheticSecret(962)}")], "tabs.txt", { type: "text/plain" }));
+      input.files = dt.files; input.dispatchEvent(new Event("change")); }`);
+    await waitFor(opt, `document.querySelectorAll("#preview tbody tr").length === 2`, 15000);
+    const previewState = () => evalJson(opt, `async () => ({ shown: !document.getElementById("preview").hidden && !document.getElementById("panel-vault").hidden,
+      ticked: [...document.querySelectorAll("#preview tbody input[type=checkbox]")].map((b) => b.checked) })`);
+    await clickAt(opt, "#preview tbody tr:first-child input[type=checkbox]");
+    const previewBefore = await previewState();
+    await clickAt(opt, "#tab-general");
+    await clickAt(opt, "#tab-vault");
+    const previewAfter = await previewState();
+    await clickAt(opt, "#importCancel");
+    record("T-7", "options tabs: an open import preview and its selection are kept when the user leaves the Vault tab and returns",
+      previewBefore.shown && same(previewBefore.ticked, [false, true]) && same(previewAfter, previewBefore), { previewBefore, previewAfter });
     record("T-4", "options tabs: unsaved, non-secret input is kept across tab switches; password fields of a tab are empty after leaving it",
-      draft.name === "Entwurf ungespeichert" && draft.url === "example.org" && pw === 0, { draft, passwordsLeftInGeneralOrSecurity: pw });
+      draft.name === "Entwurf ungespeichert" && draft.url === "example.org" && pw === 0, { draft, passwordsLeftInVaultOrSecurity: pw });
 
     // T-5: desktop sizes and zoom levels without horizontal overflow; screenshots of all tabs (de).
     // The viewport is set on a fresh tab before it loads the page (like the popup tab); an
@@ -2695,7 +2714,7 @@ try {
     for (const [w, h] of [[1024, 768], [1280, 800], [1920, 1080]]) {
       const ctx = await sized(w, h, "entries");
       for (const zoom of [1, 1.5, 2]) {
-        for (const t of ["entries", "general", "security", "appearance", "scanner"]) {
+        for (const t of ["entries", "vault", "general", "security", "appearance", "scanner"]) {
           const m = await evalJson(ctx, `async () => { document.documentElement.style.zoom = "${zoom}"; document.getElementById("tab-${t}").click();
             await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
             const tabs = document.getElementById("tabs").getBoundingClientRect();
@@ -2705,7 +2724,7 @@ try {
       }
       await call("browsingContext.close", { context: ctx });
     }
-    for (const t of ["entries", "general", "security", "appearance", "scanner"]) {
+    for (const t of ["entries", "vault", "general", "security", "appearance", "scanner"]) {
       const ctx = await sized(1280, 800, t);
       await sleep(200);
       const box = await evalJson(ctx, `async () => { const m = document.querySelector("main").getBoundingClientRect();
@@ -2714,7 +2733,7 @@ try {
       writeFileSync(join(OUT, `tabs-${t}-de.png`), Buffer.from(shot.data, "base64"));
       await call("browsingContext.close", { context: ctx });
     }
-    record("T-5", "options tabs at 1024, 1280 and 1920 px width and 100/150/200 % zoom: no horizontal overflow, tab bar visible; screenshots of all three tabs",
+    record("T-5", "options tabs at 1024, 1280 and 1920 px width and 100/150/200 % zoom: no horizontal overflow, tab bar visible; screenshots of all tabs",
       sizes.every((x) => x.overflow <= 0 && x.tabsVisible), { checked: sizes.length, worst: sizes.reduce((a, b) => (b.overflow > a.overflow ? b : a)) });
 
     // F3-1 (acceptance 0.9.3): with websites, long URLs and long names the four row actions

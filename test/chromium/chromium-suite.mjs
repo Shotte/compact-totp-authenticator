@@ -430,7 +430,7 @@ try {
     await seed(expected);
     await optionsPage();
     await waitFor(opt, "document.body.dataset.state === 'unlocked'");
-    await opt.ev(`document.getElementById("tab-general").click(), true`); // export lives in General
+    await opt.ev(`document.getElementById("tab-vault").click(), true`); // import, export and restore live in Vault (1.3)
     const fillExport = (password, exportPassword = EXP, confirm = exportPassword) => opt.ev(`(() => { const f = document.getElementById("exportForm").elements;
       f.kind.value = "encrypted"; f.kind[0].dispatchEvent(new Event("change", { bubbles: true }));
       f.password.value = ${JSON.stringify(password)}; f.exportPassword.value = ${JSON.stringify(exportPassword)}; f.confirm.value = ${JSON.stringify(confirm)};
@@ -470,7 +470,7 @@ try {
     await seed([{ name: "Local only", secret: syntheticSecret(650) }]);
     await optionsPage();
     await waitFor(opt, "document.body.dataset.state === 'unlocked'");
-    await opt.ev(`document.getElementById("tab-general").click(), true`);
+    await opt.ev(`document.getElementById("tab-vault").click(), true`);
     // BR3: the one file field; a backup shows the check form, then "add selected" is the default
     // and the replacement is the secondary link.
     await setFile(opt, "#importFile", exportFile);
@@ -496,7 +496,7 @@ try {
   // C5-1: legacy totp.json import through the options UI
   {
     const before = okr(await msg("listAccounts"), "list").accounts.length;
-    await opt.ev(`document.getElementById("tab-general").click(), true`);
+    await opt.ev(`document.getElementById("tab-vault").click(), true`);
     await setFile(opt, "#importFile", join(root, "test/fixtures/legacy-synthetic.json"));
     const previewed = await waitFor(opt, `!document.getElementById("preview").hidden || !!document.getElementById("importSummary").textContent`, 15000);
     await opt.ev(`(() => { const i = document.getElementById("importMasterPassword"); i.value = ${JSON.stringify(PW)}; i.dispatchEvent(new Event("input", { bubbles: true })); return true; })()`);
