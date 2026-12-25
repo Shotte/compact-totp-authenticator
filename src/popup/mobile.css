@@ -38,8 +38,9 @@
 :root[data-platform="android"] .icon-btn svg { width: 24px; height: 24px; }
 :root[data-platform="android"] #locked { padding: 24px 16px; font-size: 1rem; }
 :root[data-platform="android"] #locked .title { font-size: 1.3rem; margin-bottom: 16px; }
-:root[data-platform="android"] #locked button, :root[data-platform="android"] #locked input { height: 48px; font-size: 1rem; border-radius: 8px; }
-:root[data-platform="android"] #locked input { margin-bottom: 12px; padding: 0 12px; }
+:root[data-platform="android"] #locked button:not(.reveal), :root[data-platform="android"] #locked input { height: 48px; font-size: 1rem; border-radius: 8px; }
+:root[data-platform="android"] #locked input { padding: 0 calc(var(--reveal) + 4px) 0 12px; }
+:root[data-platform="android"] #locked .reveal-field { margin-bottom: 12px; }
 /* Landscape and tablets: two columns from 600 CSS px. */
 @media (min-width: 600px) {
   :root[data-platform="android"] #list { display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; padding: 4px 8px 0; }

@@ -2,6 +2,7 @@
 // Firefox, Chromium and Android runs; synthetic data only. The buttons are clicked by script, so a form that
 // the browser blocks on its own (no novalidate) fails here: no message of CTA appears.
 // ev: (source of an async function) -> JSON value. press (optional): real key, "Tab" | "Enter" | "Space".
+// tap (optional): real mouse click on a selector.
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const NEW = "synthetic-new-175", SHORT = "eleven chrs";
 
@@ -26,7 +27,7 @@ async function attempt(ev, formId, values) {
 const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 // forms: the forms to check on the open page ("setupForm" on a fresh profile; "changeForm", "exportForm" unlocked).
-export async function passwordFormChecks({ ev, record, forms, password, wrong = "synthetic-wrong-175", press }) {
+export async function passwordFormChecks({ ev, record, forms, password, wrong = "synthetic-wrong-175", press, tap }) {
   const text = await ev(`async () => { const g = (k, a) => browser.i18n.getMessage(k, a), bad = (k) => g("errInvalid", [g(k)]);
     return { empty: g("fieldRequired"), tick: g("fieldTick"), short: bad("reason_password_short"), mismatch: bad("reason_password_mismatch"), same: bad("reason_export_password_same"),
       wrong: bad("reason_current_password"), show: g("showPassword"), hide: g("hidePassword") }; }`);
@@ -57,27 +58,43 @@ export async function passwordFormChecks({ ev, record, forms, password, wrong = 
   }
   if (!forms.includes("exportForm")) return;
 
-  // Show/Hide: export password and confirmation, and the export password of a backup check (form shown in place).
-  const eyes = await ev(`async () => { document.getElementById("tab-vault").click(); const out = {};
-    document.getElementById("restoreExportForm").hidden = false;
-    for (const id of ["exportForm", "restoreExportForm"]) { const f = document.getElementById(id); out[id] = [];
-      for (const b of f.querySelectorAll("button.reveal")) { const i = b.previousElementSibling, look = () => [i.type, b.getAttribute("aria-label")]; i.value = "Synthetic-175";
-        const before = look(); b.click(); const on = look(); b.click(); out[id].push({ name: i.name, before, on, off: look(), kept: i.value === "Synthetic-175" }); i.value = ""; }
-      out[id + "Master"] = f.elements[id === "exportForm" ? "password" : "masterPassword"].closest(".reveal-field") === null; }
-    document.getElementById("restoreExportForm").hidden = true; return out; }`);
+  // Show/Hide on every password field of the page, hidden forms included: independent, text kept.
+  const eyes = await ev(`async () => { const all = [...document.querySelectorAll("button.reveal")], input = (b) => b.previousElementSibling, look = (b) => [input(b).type, b.getAttribute("aria-label")];
+    const shown = () => all.filter((b) => input(b).type === "text").length;
+    const bare = [...document.querySelectorAll('input[type="password"]')].filter((i) => !i.closest(".reveal-field")).map((i) => i.name || i.id);
+    const fields = all.map((b) => { const i = input(b), was = i.value; i.value = "Synthetic-175"; const before = look(b); b.click(); const on = look(b), alone = shown() === 1; b.click();
+      const r = { name: (i.form?.id ?? "import") + "." + (i.name || i.id), before, on, off: look(b), alone, kept: i.value === "Synthetic-175" }; i.value = was; return r; });
+    return { bare, fields }; }`);
   const masked = ["password", text.show], shown = ["text", text.hide];
-  const eyesOk = eq(eyes.exportForm.map((x) => x.name), ["exportPassword", "confirm"]) && eq(eyes.restoreExportForm.map((x) => x.name), ["password"]) && eyes.exportFormMaster && eyes.restoreExportFormMaster &&
-    [...eyes.exportForm, ...eyes.restoreExportForm].every((x) => eq(x.before, masked) && eq(x.on, shown) && eq(x.off, masked) && x.kept);
-  record("PF-eyes", "#175: Show/Hide on the export password, its confirmation and the export password of a backup check; name switches, text kept; master password without a button", eyesOk, eyes);
+  record("PF-eyes", "#175: every password field in Settings has its own Show/Hide button: masked at first, independent, name switches, text kept (only the TOTP secret field has none)",
+    eq(eyes.bare, ["secret"]) && eyes.fields.length === 15 && eyes.fields.every((x) => eq(x.before, masked) && eq(x.on, shown) && eq(x.off, masked) && x.alone && x.kept), eyes);
+
+  // Masked again after a tab switch, a reset, a cancelled biometric form and a lock of the page.
+  const again = await ev(`async () => { const out = {}, f = (id) => document.getElementById(id), rev = (i) => { i.value = "Synthetic-175"; i.nextElementSibling.click(); return i.type === "text"; };
+    const e = f("exportForm").elements.password; f("tab-vault").click(); out.tabOn = rev(e); f("tab-general").click(); out.tab = e.type === "password" && !e.value;
+    const c = f("changeForm").elements.current; out.resetOn = rev(c); f("changeForm").reset(); out.reset = c.type === "password" && !c.value;
+    const b = f("bioForm").elements.masterPassword; f("bioForm").hidden = false; out.cancelOn = rev(b); f("bioCancel").click(); out.cancel = b.type === "password" && !b.value;
+    const p = f("importMasterPassword"); out.importOn = rev(p); f("importCancel").click(); out.import = p.type === "password" && !p.value; f("tab-vault").click(); return out; }`);
+  record("PF-mask", "#175: a shown password is masked again when its field is cleared: tab switch, form reset, cancelled biometric form, cancelled import", Object.values(again).every(Boolean), again);
+
+  if (tap) { // a real click leaves the focus and the caret in the field
+    await ev(`async () => { const i = document.getElementById("exportForm").elements.password; i.value = "Synthetic-175"; i.focus(); i.setSelectionRange(3, 3); return true; }`);
+    const f0 = () => ev(`async () => { const i = document.getElementById("exportForm").elements.password; return { type: i.type, focused: document.activeElement === i, caret: i.selectionStart, kept: i.value === "Synthetic-175" }; }`);
+    const steps = [];
+    for (let k = 0; k < 2; k++) { await tap('#exportForm input[name="password"] + button.reveal'); await sleep(150); steps.push(await f0()); }
+    await ev(`async () => { document.getElementById("exportForm").reset(); return true; }`);
+    record("PF-focus", "#175: a real click on Show/Hide keeps focus, caret and text of the field", steps.every((x, i) => x.type === ["text", "password"][i] && x.focused && x.caret === 3 && x.kept), { steps });
+  }
 
   if (!press) return;
   const at = () => ev(`async () => { const a = document.activeElement, i = a.previousElementSibling; return a.matches("button.reveal") ? { on: "eye of " + i.name, type: i.type, label: a.getAttribute("aria-label") } : { on: a.name ?? a.id }; }`);
   await ev(`async () => { const f = document.getElementById("exportForm"); window.__sent = 0; f.addEventListener("submit", () => { window.__sent++; }); f.elements.exportPassword.focus(); return true; }`);
   const walk = [];
-  for (const k of ["Tab", "Enter", "Space", "Tab", "Tab", "Space", "Enter"]) { await press(k); await sleep(150); walk.push({ key: k, ...(await at()) }); }
+  for (const k of ["Tab", "Enter", "Space", "Tab", "Tab", "Space", "Enter", "Tab", "Tab", "Tab", "Enter", "Space"]) { await press(k); await sleep(150); walk.push({ key: k, ...(await at()) }); }
   const sent = await ev(`async () => window.__sent`);
   const eye = (name, [type, label]) => ({ on: `eye of ${name}`, type, label });
-  const want = [eye("exportPassword", masked), eye("exportPassword", shown), eye("exportPassword", masked), { on: "confirm" }, eye("confirm", masked), eye("confirm", shown), eye("confirm", masked)];
+  const want = [eye("exportPassword", masked), eye("exportPassword", shown), eye("exportPassword", masked), { on: "confirm" }, eye("confirm", masked), eye("confirm", shown), eye("confirm", masked),
+    { on: "useMasterPassword" }, { on: "password" }, eye("password", masked), eye("password", shown), eye("password", masked)];
   record("PF-keys", "#175: keyboard: Tab reaches each eye button after its field, Enter and Space toggle it, the form is not submitted",
     sent === 0 && walk.every((w, i) => { const { key, ...rest } = w; return eq(rest, want[i]); }), { walk, sent });
 }
@@ -85,16 +102,50 @@ export async function passwordFormChecks({ ev, record, forms, password, wrong = 
 // Wrong current password in the change form: the service locks the vault (unchanged); the message is shown and
 // the unlock field has the focus. Leaves the vault locked.
 export async function changeWrongPasswordCheck({ ev, record, wrong = "synthetic-wrong-175" }) {
-  await ev(`async () => { document.getElementById("tab-security").click(); const f = document.getElementById("changeForm"), e = f.elements;
-    e.current.value = ${JSON.stringify(wrong)}; e.next.value = e.confirm.value = ${JSON.stringify(NEW)}; f.querySelector("button[type=submit]").click(); return true; }`);
+  const shown = await ev(`async () => { document.getElementById("tab-security").click(); const f = document.getElementById("changeForm"), e = f.elements;
+    e.current.value = ${JSON.stringify(wrong)}; e.next.value = e.confirm.value = ${JSON.stringify(NEW)};
+    const x = document.getElementById("exportForm").elements.password; x.value = "Synthetic-175"; x.nextElementSibling.click(); // shown in another tab: only the lock can mask it
+    f.querySelector("button[type=submit]").click(); return x.type === "text"; }`);
   let r;
   for (let i = 0; i < 100; i++) {
     r = await ev(`async () => { const m = document.getElementById("message"), b = m.getBoundingClientRect(), f = document.getElementById("unlockForm");
       return { locked: document.body.dataset.locked ?? null, message: m.textContent, kind: m.dataset.kind, inView: b.top >= 0 && b.bottom <= innerHeight, focusOnUnlock: document.activeElement === f.elements.password,
-        cleared: [...document.getElementById("changeForm").elements].every((e) => e.type !== "password" || !e.value), expected: browser.i18n.getMessage("errInvalid", [browser.i18n.getMessage("reason_current_password")]) }; }`);
+        cleared: [...document.getElementById("changeForm").elements].every((e) => e.type !== "password" || !e.value), masked: !document.querySelector('.reveal-field input[type="text"]'), expected: browser.i18n.getMessage("errInvalid", [browser.i18n.getMessage("reason_current_password")]) }; }`);
     if (r.kind === "error" && r.message) break;
     await sleep(200);
   }
-  record("PF-change-wrong", "#175: a wrong current password on change locks the vault as before; the message is in view and the unlock field has the focus",
-    r.locked === "unlock" && r.message === r.expected && r.inView && r.focusOnUnlock && r.cleared, r);
+  record("PF-change-wrong", "#175: a wrong current password on change locks the vault as before; the message is in view and the unlock field has the focus; the lock masks every shown password",
+    r.locked === "unlock" && r.message === r.expected && r.inView && r.focusOnUnlock && r.cleared && shown && r.masked, { ...r, shown });
+}
+
+// The unlock form of the popup page, vault locked. Leaves the vault unlocked, then locked through the popup.
+export async function popupPasswordCheck({ ev, record, password, wrong = "synthetic-wrong-175", press, tap }) {
+  const until = async (cond) => { for (let i = 0; i < 100; i++) { if (await ev(`async () => !!(${cond})`)) return true; await sleep(200); } return false; };
+  const look = () => ev(`async () => { const i = document.getElementById("password"), b = i.nextElementSibling, a = document.activeElement, r = b.getBoundingClientRect(), f = i.getBoundingClientRect();
+    return { type: i.type, value: i.value.length, caret: i.selectionStart, focus: a === i ? "password" : a === b ? "eye" : a.id, label: b.getAttribute("aria-label"), button: [Math.round(r.width), Math.round(r.height)],
+      inside: r.left >= f.left && r.right <= f.right + 0.5 && r.top >= f.top - 0.5 && r.bottom <= f.bottom + 0.5, noOverlap: f.right - parseFloat(getComputedStyle(i).paddingRight) - 1 <= r.left + 0.5, unlockBelow: document.getElementById("unlockBtn").getBoundingClientRect().top >= f.bottom, fits: document.documentElement.scrollWidth <= innerWidth }; }`);
+  const names = await ev(`async () => ({ show: browser.i18n.getMessage("showPassword"), hide: browser.i18n.getMessage("hidePassword") })`);
+  const ready = await until(`document.body.dataset.locked === "unlock" && !document.getElementById("unlockForm").hidden`);
+  const toggle = () => ev(`async () => { document.querySelector("#unlockForm button.reveal").click(); return true; }`);
+  const fill = (v) => ev(`async () => { const i = document.getElementById("password"); i.value = ${JSON.stringify(v)}; i.focus(); return true; }`);
+  const d = { ready, start: await look() };
+  await fill(wrong);
+  if (press) { d.keys = []; for (const k of ["Tab", "Enter", "Space", "Tab"]) { await press(k); await sleep(150); const x = await look(); d.keys.push([x.focus, x.type, x.value]); } }
+  if (tap) { await ev(`async () => { const i = document.getElementById("password"); i.focus(); i.setSelectionRange(2, 2); return true; }`); await tap("#unlockForm button.reveal"); await sleep(150); d.tapped = await look(); await toggle(); }
+  await toggle(); d.shown = await look();
+  await ev(`async () => { document.getElementById("unlockBtn").click(); return true; }`);
+  d.pending = await look(); // masked at once, not only after the answer
+  await until(`!document.getElementById("unlockBtn").disabled`); d.refused = await look();
+  await fill(password); await toggle();
+  await ev(`async () => { document.getElementById("unlockBtn").click(); return true; }`);
+  d.unlocked = await until(`document.body.dataset.state === "unlocked"`); d.after = await look();
+  await ev(`async () => { document.getElementById("lock").click(); return true; }`);
+  d.lockedAgain = await until(`document.body.dataset.state === "locked"`); d.end = await look();
+  const n = wrong.length, clean = (x) => x.type === "password" && x.value === 0 && x.label === names.show;
+  record("PF-popup", "#175: popup unlock: Show/Hide inside the field, masked at first, at submit, after a refusal, after unlocking and after a lock; text, focus and caret kept while toggling; Enter and Space on it do not submit",
+    ready && clean(d.start) && d.start.inside && d.start.noOverlap && d.start.unlockBelow && d.start.fits &&
+    (!press || eq(d.keys, [["eye", "password", n], ["eye", "text", n], ["eye", "password", n], ["unlockBtn", "password", n]])) &&
+    (!tap || (d.tapped.type === "text" && d.tapped.focus === "password" && d.tapped.caret === 2 && d.tapped.value === n)) &&
+    d.shown.type === "text" && d.shown.label === names.hide && d.shown.value === n && d.pending.type === "password" && clean(d.refused) && d.refused.focus === "password" &&
+    d.unlocked && clean(d.after) && d.lockedAgain && clean(d.end), d);
 }

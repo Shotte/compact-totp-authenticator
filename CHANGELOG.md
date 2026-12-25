@@ -8,8 +8,7 @@ distribution release.
 
 - **Settings, new "Vault" tab** (after "2FA entries"): import and restore, export and backup, and the
   previous vault state moved there from General, unchanged. General keeps language and sorting (#24).
-- **Password forms:** show or hide the export password, its confirmation and the export password of a
-  backup check. Initial setup, master-password change and export show what is wrong at the field, also in
+- **Password forms:** every password field in Settings and in the popup can be shown or hidden. Initial setup, master-password change and export show what is wrong at the field, also in
   Firefox for Android, and keep the entries when one is empty, too short or different (#175).
 
 ## 1.2.2 – 2026-12-23

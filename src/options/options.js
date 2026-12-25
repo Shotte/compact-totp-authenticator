@@ -1,4 +1,4 @@
-import { call, t, msg, localize, loadLanguage, uiLanguage, applyAppearance, errorText } from "../lib/ui.js";
+import { call, t, msg, localize, loadLanguage, uiLanguage, applyAppearance, errorText, initReveal, hidePasswords } from "../lib/ui.js";
 import { LOCALES, LANGUAGE_NAMES } from "../lib/i18n.js";
 import { loadSettings, validateSettings, DEFAULT_SETTINGS, APPEARANCE_KEYS } from "../lib/settings.js";
 import { rowHeightPx, contrast, TEXT_CONTRAST } from "../lib/appearance.js";
@@ -130,6 +130,7 @@ async function showBiometric() {
   const permitted = await browser.permissions.contains(RP_ORIGINS).catch(() => false);
   $("bioEnabled").checked = sec.biometric.enrolled && sec.biometric.active && permitted;
   $("bioForm").hidden = true;
+  hidePasswords($("bioForm"));
   if (sec.biometric.enrolled && !permitted) say(t("bioPermissionRevoked"), "error", "bioStatus");
   else if (sec.biometric.enrolled && !sec.biometric.active) say(t("bioNeedsSetup"), "error", "bioStatus");
 }
@@ -138,16 +139,6 @@ async function showBiometric() {
 // `errors` maps a service reason to a complete, form-specific sentence (feedback 02). A
 // session that expired or was locked meanwhile switches to the locked view and says that
 // the action was not carried out.
-// #152: icon-only Show/Hide toggle at the right edge of a new master password. Masked by default and after every submit,
-// tab switch or lock; switching keeps the text and the caret, and never submits the form.
-function setReveal(button, on) {
-  const input = button.previousElementSibling, { selectionStart: a, selectionEnd: b } = input;
-  input.type = on ? "text" : "password";
-  if (a !== null) input.setSelectionRange(a, b);
-  button.setAttribute("aria-label", t(on ? "hidePassword" : "showPassword")); // the icon follows the input type (CSS)
-}
-function hidePasswords(root) { for (const b of root.querySelectorAll("button.reveal")) setReveal(b, false); }
-
 // #175: messages at the field. Firefox for Android blocks an invalid form without saying why (Mozilla bug
 // 1510450), so these forms are novalidate and checked here; the service still enforces every rule itself.
 function clearFieldErrors(root) {
@@ -372,6 +363,7 @@ function clearImport() {
   $("importApply").hidden = true; // shown with a preview only
   $("importCancel").hidden = true;
   $("importMasterLabel").hidden = true;
+  hidePasswords($("importMasterLabel"));
   $("importMasterPassword").value = "";
   $("replaceSwitchBox").hidden = true;
 }
@@ -506,6 +498,7 @@ async function applyImport() {
   const skipped = [...notImportable, ...unticked];
   if (token) { await addFromBackup(token, selected, names, skipped); return; }
   const masterPassword = $("importMasterPassword").value;
+  hidePasswords($("importMasterLabel"));
   $("importMasterPassword").value = ""; // never kept in the page longer than needed
   $("importApply").disabled = true;
   say(t("importing"), "progress", "importStatus");
@@ -996,6 +989,7 @@ function askPrevious(ev) {
   ev.preventDefault();
   if (previousAction || !previousInfo) return; // a request is running, or nothing is kept
   const action = ev.submitter?.value === "discard" ? "discard" : "restore";
+  hidePasswords($("previousForm"));
   const vars = [when(previousInfo.replacedAt), previousInfo.count === null ? "?" : String(previousInfo.count)];
   $("previousDialogTitle").textContent = t(action === "discard" ? "previousDiscardTitle" : "previousRestoreTitle");
   $("previousDialogText").textContent = action === "discard" ? t("previousDiscardText", vars)
@@ -1140,7 +1134,7 @@ async function init() {
       say(t("bioDisabledDone"), "ok", where);
     }
   }, { progress: "bioWorking", errors: { "current-password": "bioWrongPassword" } });
-  for (const b of document.querySelectorAll("button.reveal")) b.addEventListener("click", () => setReveal(b, b.previousElementSibling.type === "password"));
+  initReveal();
   passwordForm("setupForm", async ({ password, confirm }) => {
     await call("setup", { password, confirm });
     await refresh(false);

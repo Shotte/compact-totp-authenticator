@@ -1,4 +1,4 @@
-import { call, t, localize, loadLanguage, uiLanguage, applyAppearance, followSystemScheme, errorText } from "../lib/ui.js";
+import { call, t, localize, loadLanguage, uiLanguage, applyAppearance, followSystemScheme, errorText, initReveal, hidePasswords } from "../lib/ui.js";
 import { biometricSupported, RP_ORIGINS, unlockPageFirst, autoStart } from "../lib/biometric.js";
 import { loadSettings, validateSettings, LIST_HEIGHT, POPUP_HEIGHT, heightAfterDrag } from "../lib/settings.js";
 import { sortForView, matchesSite, matchesQuery } from "../lib/accounts.js";
@@ -33,6 +33,7 @@ function showLocked(mode = lockedMode, message = "", { onOpen = false } = {}) {
   timer = null;
   codes = [];
   resetSearch();
+  hidePasswords($("unlockForm"));
   lockedMode = mode;
   $("list").replaceChildren();
   $("unlocked").hidden = true;
@@ -49,8 +50,9 @@ function showLocked(mode = lockedMode, message = "", { onOpen = false } = {}) {
 
 async function unlock(ev) {
   ev.preventDefault();
-  const input = $("password");
-  $("unlockBtn").disabled = input.disabled = true;
+  const input = $("password"), eye = input.nextElementSibling;
+  hidePasswords($("unlockForm"));
+  $("unlockBtn").disabled = eye.disabled = input.disabled = true;
   $("lockedMsg").textContent = t("unlocking"); // PBKDF2 takes a moment
   try {
     const r = await call("unlock", { password: input.value });
@@ -63,7 +65,7 @@ async function unlock(ev) {
     if (e.code === "unknown" && (await call("status").catch(() => ({}))).unlocked) { await showUnlocked(); return; }
     showLocked("unlock", e.reason === "unlock" ? t("unlockFailed") : e.reason === "damaged" ? t("vaultDamagedShort") : errorText(e));
   } finally {
-    $("unlockBtn").disabled = input.disabled = false;
+    $("unlockBtn").disabled = eye.disabled = input.disabled = false;
     if (lockedMode === "unlock" && !$("locked").hidden) input.focus();
   }
 }
@@ -460,6 +462,7 @@ async function init() {
   try { tabUrl = (await browser.tabs.query({ active: true, currentWindow: true }))[0]?.url ?? null; }
   catch { tabUrl = null; }
 
+  initReveal();
   $("unlockForm").addEventListener("submit", unlock);
   $("list").addEventListener("keydown", moveFocus);
   $("searchBtn").addEventListener("click", () => { if ($("search").hidden) openSearch(); else closeSearch(); });

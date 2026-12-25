@@ -15,7 +15,7 @@ import { startOsInput } from "./os-input.mjs";
 import { readBindings, conflicts, pressNative, LAYOUTS, opensPopupOnly } from "./shortcuts.mjs";
 import { syntheticAccounts, syntheticSecret, exportRoundTripAccounts, SCAN_REUSE_SECRETS } from "../helpers/fixtures.mjs";
 import { scanReuseChecks } from "../helpers/scan-reuse-checks.mjs";
-import { passwordFormChecks, changeWrongPasswordCheck } from "../helpers/password-form-checks.mjs";
+import { passwordFormChecks, changeWrongPasswordCheck, popupPasswordCheck } from "../helpers/password-form-checks.mjs";
 import { parseExport, openExport, sealExport, accountsFromPortable } from "../../src/lib/export.js";
 import { deriveKey, newKdf } from "../../src/lib/kdf.js";
 import { contrast, rowHeightPx, themeTokens } from "../../src/lib/appearance.js";
@@ -2657,9 +2657,14 @@ try {
       await evalJson(opt, `async () => { await browser.tabs.update((await browser.tabs.getCurrent()).id, { active: true }); return true; }`);
       const PFK = { Tab: "\uE004", Enter: "\uE007", Space: " " };
       const pf = { ev: (src) => evalJson(opt, src), record };
-      await passwordFormChecks({ ...pf, forms: ["changeForm", "exportForm"], password: PW, press: (k) => call("input.performActions", { context: opt,
-        actions: [{ type: "key", id: "kbpf", actions: [{ type: "keyDown", value: PFK[k] }, { type: "keyUp", value: PFK[k] }] }] }) });
-      await changeWrongPasswordCheck(pf);
+      const pfPress = (context) => (k) => call("input.performActions", { context, actions: [{ type: "key", id: "kbpf", actions: [{ type: "keyDown", value: PFK[k] }, { type: "keyUp", value: PFK[k] }] }] });
+      await passwordFormChecks({ ...pf, forms: ["changeForm", "exportForm"], password: PW, press: pfPress(opt), tap: (s) => clickAt(opt, s) });
+      await changeWrongPasswordCheck(pf); // leaves the vault locked
+      const pfPop = (await call("browsingContext.create", { type: "tab" })).context;
+      await call("browsingContext.navigate", { context: pfPop, url: BASE + "popup/popup.html", wait: "complete" });
+      await evalJson(pfPop, `async () => { await browser.tabs.update((await browser.tabs.getCurrent()).id, { active: true }); return true; }`);
+      await popupPasswordCheck({ ev: (src) => evalJson(pfPop, src), record, password: PW, press: pfPress(pfPop), tap: (s) => clickAt(pfPop, s) });
+      await call("browsingContext.close", { context: pfPop });
       await msg(opt, "unlock", { password: PW });
       await fresh();
     }

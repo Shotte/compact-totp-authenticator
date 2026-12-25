@@ -18,7 +18,7 @@ import { environment, gate, diagnostics, pageState, dirListing, within, popupChe
 import { downloadsSince, checkExport, checkNoExport } from "./downloads.mjs";
 import { syntheticAccounts, syntheticSecret, exportRoundTripAccounts, SCAN_REUSE_SECRETS } from "../helpers/fixtures.mjs";
 import { scanReuseChecks } from "../helpers/scan-reuse-checks.mjs";
-import { passwordFormChecks, changeWrongPasswordCheck } from "../helpers/password-form-checks.mjs";
+import { passwordFormChecks, changeWrongPasswordCheck, popupPasswordCheck } from "../helpers/password-form-checks.mjs";
 import { parseExport, openExport } from "../../src/lib/export.js";
 import { deriveKey } from "../../src/lib/kdf.js";
 
@@ -937,8 +937,12 @@ try {
       close: (t) => br.cdp("Target.closeTarget", { targetId: t }), popup: async () => (await br.openTab("popup/popup.html")).targetId } });
     // PF: messages at the field and Show/Hide in the password forms (#175)
     await br.cdp("Target.activateTarget", { targetId: opt.targetId });
-    await passwordFormChecks({ ev: pfEv, record, forms: ["changeForm", "exportForm"], password: PW, press: (k) => key(opt, k) });
-    await changeWrongPasswordCheck({ ev: pfEv, record });
+    await passwordFormChecks({ ev: pfEv, record, forms: ["changeForm", "exportForm"], password: PW, press: (k) => key(opt, k), tap: (s) => click(opt, s) });
+    await changeWrongPasswordCheck({ ev: pfEv, record }); // leaves the vault locked
+    const pfPop = await br.openTab("popup/popup.html");
+    await br.cdp("Target.activateTarget", { targetId: pfPop.targetId });
+    await popupPasswordCheck({ ev: async (src) => JSON.parse(await pfPop.ev(`(${src})().then((v) => JSON.stringify(v ?? null))`)), record, password: PW, press: (k) => key(pfPop, k), tap: (s) => click(pfPop, s) });
+    await br.cdp("Target.closeTarget", { targetId: pfPop.targetId });
     okr(await msg("unlock", { password: PW }), "unlock");
   }
 

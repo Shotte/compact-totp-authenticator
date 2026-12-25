@@ -12,8 +12,8 @@ import { totp } from "../../src/lib/totp.js";
 import { decodeBase32 } from "../../src/lib/base32.js";
 import { syntheticSecret } from "../helpers/fixtures.mjs";
 import { rdpConnect } from "./rdp.mjs";
-import { passwordFormChecks, changeWrongPasswordCheck } from "../helpers/password-form-checks.mjs";
-import { mobileQrChecks, scaleChecks, revealChecks, noSecretsIn, LONG_NAME } from "./mobile-qr.mjs";
+import { passwordFormChecks, changeWrongPasswordCheck, popupPasswordCheck } from "../helpers/password-form-checks.mjs";
+import { mobileQrChecks, scaleChecks, revealChecks, keyboardChecks, noSecretsIn, LONG_NAME } from "./mobile-qr.mjs";
 import { kdfProbe } from "./kdf-probe.mjs";
 import { liveCameraProbe } from "./live-camera-probe.mjs";
 import { startScanPage, screenScanCheck, SCAN_PAGE_URL } from "./screen-scan.mjs";
@@ -498,8 +498,13 @@ try {
   await revealChecks({ call, evalIn, record, notTested, sleep, OUT, BASE, ctx, uiNodes, tapNode });
   await pfRun("PF-exportForm", async () => {
     await passwordFormChecks({ ...pf, forms: ["changeForm", "exportForm"], password: PW });
-    await changeWrongPasswordCheck(pf);
+    await changeWrongPasswordCheck(pf); // leaves the vault locked
   });
+  const openPopupPage = () => call("browsingContext.navigate", { context: ctx, url: BASE + "popup/popup.html", wait: "complete" });
+  await pfRun("PF-popup", async () => { await evalIn(ctx, `browser.runtime.sendMessage({ cmd: "lock" })`); await openPopupPage(); await popupPasswordCheck({ ...pf, password: PW }); });
+  await ensureForeground("before M-ime");
+  await pfRun("M-ime", () => keyboardChecks({ call, evalIn, record, notTested, adb, sleep, shot, BASE, ctx, password: PW }));
+  await call("browsingContext.navigate", { context: ctx, url: BASE + "options/options.html", wait: "complete" }).catch(() => {});
   await evalIn(ctx, `browser.runtime.sendMessage(${JSON.stringify({ cmd: "unlock", password: PW })})`);
   await ensureForeground("before R-cam");
   try { await scanRoutes({ ...routeHelpers, label: "cam" }); }
