@@ -469,8 +469,20 @@ async function revealCheck({ evalIn, sleep, ctx, record, notTested, uiNodes, tap
 // M-ime (#175): the password fields with Android's keyboard open. Real taps through adb (page coordinates from
 // mozInnerScreenX/Y): the eye button keeps keyboard, focus and text; Enter on the keyboard with a short password
 // shows the message above the keyboard. Without a detected keyboard the check is NOT_TESTED, never PASS.
-export async function keyboardChecks({ call, evalIn, record, notTested, adb, sleep, shot, BASE, ctx, password }) {
+export async function keyboardChecks({ call, evalIn, record, notTested, adb, sleep, shot, uiNodes, tapNode, BASE, ctx: from, password }) {
   const NAME = "password fields with the on-screen keyboard open: a real tap on Show/Hide keeps keyboard, focus and text; the field, its button and the message stay above the keyboard";
+  // Run 51832483630: the home screen lay over the tab and the taps hit it. As in scan-routes.mjs: a new tab from the
+  // extension, then the home screen's card of the most recent tab. No tap unless the page is seen on the screen.
+  const tree = async () => (await call("browsingContext.getTree", {})).contexts, known = (await tree()).map((c) => c.context);
+  await evalIn(from, `browser.tabs.create({ url: browser.runtime.getURL("popup/popup.html"), active: true }).then(() => true)`);
+  let ctx = null;
+  for (let i = 0; i < 40 && !ctx; i++) { await sleep(250); ctx = (await tree()).find((c) => !known.includes(c.context) && c.url.endsWith("/popup/popup.html"))?.context ?? null; }
+  if (!ctx) { notTested("M-ime", NAME, "the new tab did not appear"); return; }
+  await sleep(1500);
+  const seen = () => uiNodes().some((n) => n.text === "Unlock" || n.desc === "Unlock");
+  let front = seen();
+  if (!front) { const card = uiNodes().find((n) => n.text === "Compact TOTP Authenticator" && n.bounds); if (card) { tapNode(card); await sleep(2000); front = seen(); } }
+  if (!front) { shot("ime-no-page"); notTested("M-ime", NAME, "the CTA tab could not be brought to the front"); await call("browsingContext.close", { context: ctx }).catch(() => {}); return; }
   const page = (src) => evalIn(ctx, `(async () => { ${src} })()`);
   const imeShown = () => /mInputShown=true/.test(adb("shell", "dumpsys", "input_method"));
   const view = (sel) => page(`const i = document.querySelector(${JSON.stringify(sel)}), b = i.nextElementSibling, v = visualViewport, box = (e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, above: r.top >= v.offsetTop - 0.5 && r.bottom <= v.offsetTop + v.height + 0.5 }; };
@@ -491,8 +503,6 @@ export async function keyboardChecks({ call, evalIn, record, notTested, adb, sle
     return { label, open, before, taps, after, stillOpen, ok: before.type === "password" && before.field.above && before.eye.above && after.type === "text" && after.focused && after.length === before.length && stillOpen && after.field.above };
   };
   try {
-    await call("browsingContext.navigate", { context: ctx, url: BASE + "popup/popup.html", wait: "complete" });
-    await sleep(800);
     await page(`document.getElementById("password").value = "Synthetic-175"; return true;`);
     const popup = await run("#password", "popup");
     await page(`return (await browser.runtime.sendMessage({ cmd: "unlock", password: ${JSON.stringify(password)} })).ok;`);
@@ -508,6 +518,7 @@ export async function keyboardChecks({ call, evalIn, record, notTested, adb, sle
   } finally {
     if (hardBefore === "null") adb("shell", "settings", "delete", "secure", "show_ime_with_hard_keyboard"); else adb("shell", "settings", "put", "secure", "show_ime_with_hard_keyboard", hardBefore);
     if (imeShown()) { adb("shell", "input", "keyevent", "KEYCODE_BACK"); await sleep(800); }
+    await call("browsingContext.close", { context: ctx }).catch(() => {});
   }
 }
 

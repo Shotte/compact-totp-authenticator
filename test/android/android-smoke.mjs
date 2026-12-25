@@ -503,7 +503,7 @@ try {
   const openPopupPage = () => call("browsingContext.navigate", { context: ctx, url: BASE + "popup/popup.html", wait: "complete" });
   await pfRun("PF-popup", async () => { await evalIn(ctx, `browser.runtime.sendMessage({ cmd: "lock" })`); await openPopupPage(); await popupPasswordCheck({ ...pf, password: PW }); });
   await ensureForeground("before M-ime");
-  await pfRun("M-ime", () => keyboardChecks({ call, evalIn, record, notTested, adb, sleep, shot, BASE, ctx, password: PW }));
+  await pfRun("M-ime", () => keyboardChecks({ call, evalIn, record, notTested, adb, sleep, shot, uiNodes, tapNode, BASE, ctx, password: PW }));
   await call("browsingContext.navigate", { context: ctx, url: BASE + "options/options.html", wait: "complete" }).catch(() => {});
   await evalIn(ctx, `browser.runtime.sendMessage(${JSON.stringify({ cmd: "unlock", password: PW })})`);
   await ensureForeground("before R-cam");

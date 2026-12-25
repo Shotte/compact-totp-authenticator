@@ -74,7 +74,9 @@ export async function passwordFormChecks({ ev, record, forms, password, wrong = 
     const e = f("exportForm").elements.password; f("tab-vault").click(); out.tabOn = rev(e); f("tab-general").click(); out.tab = e.type === "password" && !e.value;
     const c = f("changeForm").elements.current; out.resetOn = rev(c); f("changeForm").reset(); out.reset = c.type === "password" && !c.value;
     const b = f("bioForm").elements.masterPassword; f("bioForm").hidden = false; out.cancelOn = rev(b); f("bioCancel").click(); out.cancel = b.type === "password" && !b.value;
-    const p = f("importMasterPassword"); out.importOn = rev(p); f("importCancel").click(); out.import = p.type === "password" && !p.value; f("tab-vault").click(); return out; }`);
+    const p = f("importMasterPassword"), st = f("importStatus"); st.textContent = ""; out.importOn = rev(p); f("importCancel").click(); out.import = p.type === "password" && !p.value; f("tab-vault").click();
+    for (let i = 0; i < 100 && !st.textContent; i++) await new Promise((r) => setTimeout(r, 50)); // this message comes later and moves the export form: a click aimed before it missed the button in CI
+    return out; }`);
   record("PF-mask", "#175: a shown password is masked again when its field is cleared: tab switch, form reset, cancelled biometric form, cancelled import", Object.values(again).every(Boolean), again);
 
   if (tap) { // a real click leaves the focus and the caret in the field

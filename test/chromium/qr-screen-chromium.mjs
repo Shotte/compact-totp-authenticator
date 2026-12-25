@@ -160,7 +160,8 @@ try {
 
   const run2 = await captureRun();
   await br.cdp("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 }, run2.cap.sessionId);
-  await br.cdp("Input.dispatchKeyEvent", { type: "keyUp", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 }, run2.cap.sessionId);
+  await br.cdp("Input.dispatchKeyEvent", { type: "keyUp", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 }, run2.cap.sessionId)
+    .catch((e) => { if (!/Session with given id not found/.test(e.message)) throw e; }); // keyDown already closes the tab; SC-3 checks that
   // #85: the tab was opened only for this selection, so Escape closes it and shows the source page
   // (independent of scanCloseCapture, which is off here).
   let closed = false;
