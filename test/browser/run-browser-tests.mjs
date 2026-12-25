@@ -1806,10 +1806,10 @@ try {
         f.file.dispatchEvent(new Event("change", { bubbles: true }));
         for (let i = 0; i < 100 && form.hidden; i++) await new Promise((r) => setTimeout(r, 20));
         f.password.value = ${JSON.stringify(password)}; f.masterPassword.value = ${JSON.stringify(masterPassword)};
-        document.querySelector("#restoreExportForm button").scrollIntoView({ block: ${JSON.stringify(block)} }); }`);
+        document.querySelector("#restoreExportForm button[type=submit]").scrollIntoView({ block: ${JSON.stringify(block)} }); }`);
     const checkBackup = async (name, password, masterPassword = PW2, block = "center") => {
       await setBackup(name, password, masterPassword, block);
-      await clickAt(opt, "#restoreExportForm button");
+      await clickAt(opt, "#restoreExportForm button[type=submit]");
       return settle();
     };
     const pendingState = () => evalJson(opt, `async () => { const s = await browser.storage.session.get(["session", "pendingReplace"]);
@@ -2653,6 +2653,8 @@ try {
         const a = accounts.find((x) => x.name === "Reuse One"); return a ? browser.runtime.sendMessage({ cmd: "deleteAccount", id: a.id, revision }) : null; }`);
       await fresh();
       // PF: messages at the field and Show/Hide in the password forms (#175)
+      // Firefox does not activate a button by Enter or Space in a background tab; BiDi cannot select an extension tab.
+      await evalJson(opt, `async () => { await browser.tabs.update((await browser.tabs.getCurrent()).id, { active: true }); return true; }`);
       const PFK = { Tab: "\uE004", Enter: "\uE007", Space: " " };
       const pf = { ev: (src) => evalJson(opt, src), record };
       await passwordFormChecks({ ...pf, forms: ["changeForm", "exportForm"], password: PW, press: (k) => call("input.performActions", { context: opt,
