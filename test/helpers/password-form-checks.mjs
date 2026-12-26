@@ -58,6 +58,19 @@ export async function passwordFormChecks({ ev, record, forms, password, wrong = 
   }
   if (!forms.includes("exportForm")) return;
 
+  // #177: backup check with empty fields. The file only has to look like a CTA backup; nothing is sent.
+  const check = await ev(`async () => { document.getElementById("tab-vault").click(); const f = document.getElementById("restoreExportForm"), file = document.getElementById("importFile"), out = {};
+    const dt = new DataTransfer(); dt.items.add(new File(['{"format":"cta-export"}'], "synthetic.json", { type: "application/json" })); file.files = dt.files; file.dispatchEvent(new Event("change", { bubbles: true }));
+    for (let k = 0; k < 50 && f.hidden; k++) await new Promise((r) => setTimeout(r, 100));
+    const look = () => ({ errors: [...f.elements].filter((e) => e.getAttribute("aria-invalid") === "true").map((e) => e.name), texts: [...f.querySelectorAll(".field-error")].map((p) => p.textContent), focus: document.activeElement.name, file: file.files.length, status: document.getElementById("restoreStatus").textContent });
+    const go = () => { f.querySelector("button[type=submit]").click(); return look(); };
+    out.both = go(); f.elements.password.value = "Synthetic-177"; out.one = go(); out.kept = f.elements.password.value === "Synthetic-177";
+    f.elements.masterPassword.dispatchEvent(new Event("input", { bubbles: true })); out.typed = look();
+    f.elements.password.value = ""; file.value = ""; file.dispatchEvent(new Event("change", { bubbles: true })); await new Promise((r) => setTimeout(r, 200)); document.getElementById("importCancel").click(); return out; }`);
+  record("PF-check-empty", "#177: backup check with empty password fields: message at each empty field, focus on the first, file and other entry kept, nothing sent",
+    eq(check.both, { errors: ["password", "masterPassword"], texts: [text.empty, text.empty], focus: "password", file: 1, status: "" }) &&
+    eq(check.one, { errors: ["masterPassword"], texts: [text.empty], focus: "masterPassword", file: 1, status: "" }) && check.kept && check.typed.errors.length === 0 && check.typed.texts.length === 0, check);
+
   // Show/Hide on every password field of the page, hidden forms included: independent, text kept.
   const eyes = await ev(`async () => { const all = [...document.querySelectorAll("button.reveal")], input = (b) => b.previousElementSibling, look = (b) => [input(b).type, b.getAttribute("aria-label")];
     const shown = () => all.filter((b) => input(b).type === "text").length;
@@ -118,6 +131,10 @@ export async function changeWrongPasswordCheck({ ev, record, wrong = "synthetic-
   }
   record("PF-change-wrong", "#175: a wrong current password on change locks the vault as before; the message is in view and the unlock field has the focus; the lock masks every shown password",
     r.locked === "unlock" && r.message === r.expected && r.inView && r.focusOnUnlock && r.cleared && shown && r.masked, { ...r, shown });
+  // #177: an empty password field says so, also where the browser shows no message (Firefox for Android).
+  const none = await ev(`async () => { const f = document.getElementById("unlockForm"), i = f.elements.password; i.value = ""; document.getElementById("exportForm").elements.password.focus(); f.querySelector("button[type=submit]").click();
+    const p = f.querySelector(".field-error"), r = p?.getBoundingClientRect(); return { text: p?.textContent, expected: browser.i18n.getMessage("fieldRequired"), visible: !!r && r.height > 0 && r.top >= 0 && r.bottom <= innerHeight, focus: document.activeElement === i, sent: i.disabled }; }`);
+  record("PF-unlock-empty", "#177: unlock in Settings with an empty password: message at the field, focus there, nothing sent", none.text === none.expected && none.visible && none.focus && !none.sent, none);
   // The page's own unlock form, still locked: a wrong password stays and only needs correcting.
   const u = await ev(`async () => { const f = document.getElementById("unlockForm"), i = f.elements.password; i.value = ${JSON.stringify(wrong)}; i.nextElementSibling.click(); f.querySelector("button[type=submit]").click();
     for (let k = 0; k < 100 && i.disabled; k++) await new Promise((r) => setTimeout(r, 100));
@@ -137,6 +154,8 @@ export async function popupPasswordCheck({ ev, record, password, wrong = "synthe
   const toggle = () => ev(`async () => { document.querySelector("#unlockForm button.reveal").click(); return true; }`);
   const fill = (v) => ev(`async () => { const i = document.getElementById("password"); i.value = ${JSON.stringify(v)}; i.focus(); return true; }`);
   const d = { ready, start: await look() };
+  await ev(`async () => { document.getElementById("unlockBtn").focus(); document.getElementById("unlockBtn").click(); return true; }`); // #177: empty
+  d.empty = { ...(await look()), ok: await ev(`async () => document.getElementById("lockedMsg").textContent === browser.i18n.getMessage("fieldRequired") && !document.getElementById("password").disabled`) };
   await fill(wrong);
   if (press) { d.keys = []; for (const k of ["Tab", "Enter", "Space", "Tab"]) { await press(k); await sleep(150); const x = await look(); d.keys.push([x.focus, x.type, x.value]); } }
   if (tap) { await ev(`async () => { const i = document.getElementById("password"); i.focus(); i.setSelectionRange(2, 2); return true; }`); await tap("#unlockForm button.reveal"); await sleep(150); d.tapped = await look(); await toggle(); }
@@ -150,8 +169,8 @@ export async function popupPasswordCheck({ ev, record, password, wrong = "synthe
   await ev(`async () => { document.getElementById("lock").click(); return true; }`);
   d.lockedAgain = await until(`document.body.dataset.state === "locked"`); d.end = await look();
   const n = wrong.length, clean = (x) => x.type === "password" && x.value === 0 && x.label === names.show;
-  record("PF-popup", "#175: popup unlock: Show/Hide inside the field, masked at first, at submit, after a refusal (entry kept), after unlocking and after a lock; text, focus and caret kept while toggling; Enter and Space on it do not submit",
-    ready && clean(d.start) && d.start.inside && d.start.noOverlap && d.start.unlockBelow && d.start.fits &&
+  record("PF-popup", "#175, #177: popup unlock: an empty field is explained, focus there; Show/Hide inside the field, masked at first, at submit, after a refusal (entry kept), after unlocking and after a lock; text, focus and caret kept while toggling; Enter and Space on it do not submit",
+    ready && clean(d.start) && d.empty.ok && d.empty.focus === "password" && d.empty.fits && d.start.inside && d.start.noOverlap && d.start.unlockBelow && d.start.fits &&
     (!press || eq(d.keys, [["eye", "password", n], ["eye", "text", n], ["eye", "password", n], ["unlockBtn", "password", n]])) &&
     (!tap || (d.tapped.type === "text" && d.tapped.focus === "password" && d.tapped.caret === 2 && d.tapped.value === n)) &&
     d.shown.type === "text" && d.shown.label === names.hide && d.shown.value === n && d.pending.type === "password" && d.refused.type === "password" && d.refused.value === n && d.refused.label === names.show && d.refused.focus === "password" &&

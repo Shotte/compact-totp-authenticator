@@ -31,14 +31,14 @@
         <div class="actions"><button type="submit" class="primary" data-i18n="setupButton"></button></div>
       </form>
 
-      <form id="unlockForm" class="auth" autocomplete="off" hidden>
+      <form id="unlockForm" class="auth" autocomplete="off" novalidate hidden>
         <h2 data-i18n="lockedTitle"></h2>
         <label><span id="unlockPasswordLabel" data-i18n="passwordLabel"></span>
           <span class="reveal-field"><input name="password" type="password" required maxlength="1024" autocomplete="current-password" spellcheck="false" autocapitalize="off" aria-labelledby="unlockPasswordLabel"><button type="button" class="reveal" data-i18n-attr="aria-label:showPassword"><svg class="eye" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2.2"/></svg><svg class="eye-off" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2.2"/><path d="M2 14 14 2"/></svg></button></span></label>
         <div class="actions"><button type="submit" class="primary" data-i18n="unlockButton"></button></div>
       </form>
 
-      <form id="recoveryForm" class="auth" autocomplete="off" hidden>
+      <form id="recoveryForm" class="auth" autocomplete="off" novalidate hidden>
         <h2 data-i18n="recoverableTitle"></h2>
         <p class="warning" data-i18n="recoverableText"></p>
         <label><span id="recoveryPasswordLabel" data-i18n="passwordLabel"></span>
@@ -145,7 +145,7 @@
 
         <section>
           <h2 id="formTitle" data-i18n="addAccount"></h2>
-          <form id="accountForm" autocomplete="off">
+          <form id="accountForm" autocomplete="off" novalidate>
             <label><span data-i18n="fieldName"></span><input name="name" required maxlength="100"></label>
             <label><span data-i18n="fieldSecret"></span>
               <input name="secret" type="password" spellcheck="false" autocomplete="off">
@@ -183,7 +183,7 @@
           <!-- BR3: the one file field; it also belongs to the backup check form below. -->
           <input id="importFile" form="restoreExportForm" name="file" type="file" accept=".json,.txt,application/json,text/plain">
           <!-- #25 V2: an encrypted CTA backup is checked once with the export and the master password. -->
-          <form id="restoreExportForm" class="auth" autocomplete="off" hidden>
+          <form id="restoreExportForm" class="auth" autocomplete="off" novalidate hidden>
             <p class="note" data-i18n="importEncryptedNote"></p>
             <label><span id="restoreExportPasswordLabel" data-i18n="exportPassword"></span>
               <span class="reveal-field"><input name="password" type="password" required maxlength="1024" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="restoreStatus" aria-labelledby="restoreExportPasswordLabel"><button type="button" class="reveal" data-i18n-attr="aria-label:showPassword"><svg class="eye" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2.2"/></svg><svg class="eye-off" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2.2"/><path d="M2 14 14 2"/></svg></button></span></label>
@@ -280,7 +280,7 @@
             <!-- UX-3: a reminder only, from 30 days on; nothing is deleted automatically. -->
             <p id="previousAge" class="advisory" data-i18n="previousAgeNote" hidden></p>
             <!-- #25 V2 §7: master password once, then one dialog per action (no checkbox). -->
-            <form id="previousForm" class="auth" autocomplete="off">
+            <form id="previousForm" class="auth" autocomplete="off" novalidate>
               <label><span id="previousMasterLabel" data-i18n="currentPassword"></span>
                 <span class="reveal-field"><input name="masterPassword" type="password" required maxlength="1024" autocomplete="current-password" aria-describedby="previousStatus" spellcheck="false" autocapitalize="off" aria-labelledby="previousMasterLabel"><button type="button" class="reveal" data-i18n-attr="aria-label:showPassword"><svg class="eye" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2.2"/></svg><svg class="eye-off" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2.2"/><path d="M2 14 14 2"/></svg></button></span></label>
               <div class="actions"><button id="previousRestoreButton" type="submit" name="action" value="restore" data-i18n="previousRestore"></button>
@@ -334,7 +334,7 @@
         <div id="bioSetting" data-status="bioStatus" hidden>
           <label class="check"><input id="bioEnabled" type="checkbox"><span data-i18n="bioSetting"></span></label>
           <p class="note" data-i18n="bioSettingNote"></p>
-          <form id="bioForm" class="auth" autocomplete="off" hidden>
+          <form id="bioForm" class="auth" autocomplete="off" novalidate hidden>
             <p id="bioPermNote" class="note" hidden><strong data-i18n="bioPermNoteTitle"></strong><br><span data-i18n="bioPermNote"></span></p>
             <label><span id="bioMasterLabel" data-i18n="currentPassword"></span>
               <span class="reveal-field"><input name="masterPassword" type="password" required maxlength="1024" autocomplete="current-password" spellcheck="false" autocapitalize="off" aria-labelledby="bioMasterLabel"><button type="button" class="reveal" data-i18n-attr="aria-label:showPassword"><svg class="eye" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2.2"/></svg><svg class="eye-off" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2.2"/><path d="M2 14 14 2"/></svg></button></span></label>
