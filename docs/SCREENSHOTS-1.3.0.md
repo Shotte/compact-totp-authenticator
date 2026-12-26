@@ -7,7 +7,8 @@ Status: **scripts ready, final images not taken yet.** They are taken in a visib
 - Synthetic accounts and secrets, disposable profiles. No password, app password, setup QR code or private server
   address. On the desktop the server is `cloud.example.org`, a reserved name that the script serves itself.
 - Each set has a `manifest.json` with commit, clean checkout or not, version, browser, platform, locale and SHA-256.
-- Look at every image before using it.
+- `--native` copies from the screen. It stops when another program's window is in the picture, other tabs are hidden and
+  Edge does not sign in with the Windows account. Still look at every image before using it.
 
 ## Store requirements (checked on the official pages, 2026-12-26)
 | Store | Screenshots | Languages |
@@ -24,8 +25,8 @@ Run from a clean checkout of the candidate (`npm ci`, `node scripts/build-target
 
 ```sh
 node test/browser/acceptance-shots.mjs --lang=de --out=<out>/firefox --native    # and --lang=en
-node test/chromium/store-screenshots.mjs --lang=de --out=<out>/chrome            # and --lang=en
-node test/chromium/store-screenshots.mjs <path to msedge.exe> --lang=de --out=<out>/edge
+node test/chromium/store-screenshots.mjs --lang=de --out=<out>/chrome --native   # and --lang=en
+node test/chromium/store-screenshots.mjs <path to msedge.exe> --lang=de --out=<out>/edge --native
 ```
 
 The installed Firefox is a German build: its own texts (file button) stay German. For `--lang=en` set `FIREFOX_BIN` to

@@ -1,12 +1,13 @@
 // Store screenshots (1280 x 800) for the Chrome Web Store and Edge Add-ons, taken in real Chrome
 // or Edge with the Chromium build and synthetic accounts only. Test tooling; ships nothing.
 // Usage: node test/chromium/store-screenshots.mjs [path-to-chrome-or-msedge] --lang=en|de
-//        [--ext=dist/targets/chromium] [--out=docs/store/screenshots/chromium]
+//        [--ext=dist/targets/chromium] [--out=docs/store/screenshots/chromium] [--native]
+// --native (visible run, Windows): also the real toolbar popup, captured from the screen.
 // Writes <lang>-1-popup.png, <lang>-2-accounts.png, <lang>-3-qr-preview.png, <lang>-4-appearance.png;
 // <lang>-5-popup-two-columns.png, <lang>-6-vault.png and, as whole pages, <lang>-full-<tab>.png for every Settings tab, plus
 // <lang>-manifest.json (commit, browser, platform, locale, checksums);
 // with --lang=en also promo-440x280.png and edge-logo-300x300.png (from icons/icon.svg, no text).
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { writeFileSync, mkdirSync, readFileSync } from "node:fs";
 import { resolve, dirname, join } from "node:path";
@@ -32,7 +33,8 @@ const NAMES = {
 const QR_LINK = "otpauth://totp/Example%20Forum:demo%40example.test?secret=JBSWY3DPEHPK3PXP&issuer=Example%20Forum";
 
 mkdirSync(OUT, { recursive: true });
-const br = await launchChromium({ browser: BROWSER, extensionDir: EXT, lang: LANG === "en" ? "en-US" : LANG });
+const br = await launchChromium({ browser: BROWSER, extensionDir: EXT, lang: LANG === "en" ? "en-US" : LANG,
+  args: ["--disable-features=msImplicitSignin,msForceBrowserSignIn,msEdgeImplicitSignin"] }); // Edge would sign in with the Windows account and show its picture
 const written = [];
 try {
   const shot = async (sessionId, file, clip) => {
@@ -77,9 +79,34 @@ try {
     await shot(backdrop, file);
   };
   const columns = (n) => options.ev(`(async () => { const { settings } = await chrome.storage.local.get("settings"); await chrome.storage.local.set({ settings: { ...settings, columns: ${n} } }); })()`);
+  // The real popup over an empty page in a window of its own, 1280 x 800 pixels.
+  const native = async (file) => {
+    if (!process.argv.includes("--native")) return;
+    const pid = await br.browserPid();
+    const first = await options.ev("chrome.windows.getCurrent().then((w) => w.id)");
+    const windowId = await options.ev(`chrome.windows.create({ url: "about:blank", focused: true, left: 60, top: 40, width: 1280, height: 800 }).then((w) => w.id)`);
+    await options.ev(`chrome.windows.update(${first}, { state: "minimized" }).then(() => true)`); // only the new window is left to capture
+    const grab = (out) => { const r = spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", join(root, "test/browser/window-shot.ps1"), "-ProcessId", String(pid), ...(out ? ["-Out", out] : [])], { encoding: "utf8", windowsHide: true });
+      if (r.status) throw new Error(r.stderr); return r.stdout.trim().split(" ").map(Number); };
+    await sleep(1000);
+    for (let i = 0; i < 4; i++) { const [x, y] = grab(); if (x === 1280 && y === 800) break;
+      await options.ev(`chrome.windows.get(${windowId}).then((w) => chrome.windows.update(w.id, { width: w.width + ${1280 - x}, height: w.height + ${800 - y} })).then(() => true)`); await sleep(500); }
+    const isPopup = (t) => t.url.endsWith("/popup/popup.html") && t.targetId !== popup.targetId;
+    for (let i = 0; i < 3 && !(await br.targets()).some(isPopup); i++) {
+      await options.ev(`chrome.windows.update(${windowId}, { focused: true }).then(() => chrome.action.openPopup({ windowId: ${windowId} })).then(() => true)`).catch(() => {});
+      await sleep(2500);
+    }
+    if (!(await br.targets()).some(isPopup)) throw new Error("toolbar popup did not open");
+    const size = grab(join(OUT, file));
+    if (size.join() !== "1280,800" || !(await br.targets()).some(isPopup)) throw new Error(`popup window ${size}`);
+    written.push(file);
+    await options.ev(`chrome.windows.remove(${windowId}).then(() => chrome.windows.update(${first}, { state: "normal" })).then(() => true)`);
+  };
   await popupShot(`${LANG}-1-popup.png`, 360);
+  await native(`${LANG}-popup-native.png`);
   await columns(2);
   await popupShot(`${LANG}-5-popup-two-columns.png`, 800);
+  await native(`${LANG}-popup-two-columns-native.png`);
   await columns(1);
 
   // 2-4 options page at 1280 x 800.

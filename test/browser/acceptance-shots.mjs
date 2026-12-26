@@ -55,7 +55,8 @@ const ff = await launchFirefox({ firefox: FIREFOX, port: 9341, prefs: {
   "extensions.webextensions.uuids": JSON.stringify({ [EXT_ID]: UUID }), "intl.locale.requested": LANG === "en" ? "en-US" : "de",
   "extensions.webextOptionalPermissionPrompts": false, "network.dns.localDomains": HOST, "layout.css.prefers-color-scheme.content-override": 1,
   "browser.shell.checkDefaultBrowser": false, "datareporting.policy.dataSubmissionEnabled": false, "browser.startup.homepage_override.mstone": "ignore",
-  "browser.zoom.siteSpecific": false, "browser.toolbars.bookmarks.visibility": "never" } });
+  "browser.zoom.siteSpecific": false, "browser.toolbars.bookmarks.visibility": "never",
+  "ui.popup.disable_autohide": true } });
 const { call } = ff;
 try {
   const { capabilities } = await call("session.new", { capabilities: { alwaysMatch: { acceptInsecureCerts: true } } });
@@ -120,8 +121,10 @@ try {
     if (!NATIVE) return;
     const blank = await newTab();
     await call("browsingContext.activate", { context: blank });
+    // Only the empty tab stays in the tab bar: another title could show a local path.
+    await chrome(`for (const t of w.gBrowser.tabs) if (t !== w.gBrowser.selectedTab) w.gBrowser.hideTab(t);`);
     const pid = await chrome(`return Services.appinfo.processID`);
-    const shot = (out) => { const r = spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", join(ROOT, "test/browser/window-shot.ps1"), "-ProcessId", String(pid), ...(out ? ["-Out", out] : [])], { encoding: "utf8" });
+    const shot = (out) => { const r = spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", join(ROOT, "test/browser/window-shot.ps1"), "-ProcessId", String(pid), ...(out ? ["-Out", out] : [])], { encoding: "utf8", windowsHide: true });
       if (r.status) throw new Error(r.stderr); return r.stdout.trim().split(" ").map(Number); };
     for (let i = 0; i < 4; i++) { const [x, y] = shot(); if (x === 1280 && y === 800) break;
       await chrome(`w.restore?.(); w.resizeTo(w.outerWidth + ${1280 - x} / w.devicePixelRatio, w.outerHeight + ${800 - y} / w.devicePixelRatio); await new Promise((r) => setTimeout(r, 500));`); }
@@ -132,7 +135,7 @@ try {
     const f = join(tmp, "native.png");
     shot(f);
     keep(`store/${file}.png`, readFileSync(f), `${shows} (real toolbar popup)`);
-    await chrome(`for (const p of document.querySelectorAll("panel[open], panel[panelopen]")) p.hidePopup();`);
+    await chrome(`for (const p of document.querySelectorAll("panel[open], panel[panelopen]")) p.hidePopup(); for (const t of w.gBrowser.tabs) w.gBrowser.showTab(t);`);
     await call("browsingContext.close", { context: blank });
   };
   // Settings: the whole page, and the first 1280 x 800 of it (or from `from` on).
