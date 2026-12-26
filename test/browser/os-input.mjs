@@ -1,9 +1,9 @@
 // Node side of os-input.ps1: one long-lived, hidden PowerShell process, one command per line.
 import { spawn } from "node:child_process";
 
-export async function startOsInput(scriptPath, targetPid) {
+export async function startOsInput(scriptPath, targetPid, family = "firefox") {
   const proc = spawn("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", scriptPath,
-    "-TargetPid", String(targetPid)], { windowsHide: true, stdio: ["pipe", "pipe", "pipe"] });
+    "-TargetPid", String(targetPid), "-Family", family], { windowsHide: true, stdio: ["pipe", "pipe", "pipe"] });
   const waiters = [];
   let buf = "";
   proc.stdout.setEncoding("utf8");
