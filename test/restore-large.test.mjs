@@ -3,6 +3,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createService } from "../src/lib/service.js";
+import { MAX_BACKUP_BYTES } from "../src/lib/legacy.js";
+import { MAX_EXPORT_BYTES } from "../src/lib/export.js";
 import { syntheticSecret } from "./helpers/fixtures.mjs";
 import { fakeArea, fakeAlarms, clock } from "./helpers/fakes.mjs";
 
@@ -48,6 +50,8 @@ for (const n of [1000, 1001]) {
     assert.equal(await added.count(), n + 1);
   });
 }
+
+test("the page hands every backup of a permitted size to the check", () => assert.equal(MAX_BACKUP_BYTES, MAX_EXPORT_BYTES));
 
 test("files from other sources keep the limit of 1,000 entries", async () => {
   const v = await vault();
