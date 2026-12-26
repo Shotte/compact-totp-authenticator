@@ -1,7 +1,8 @@
 # Screenshots for 1.3.0
 
-Status: **scripts ready, final images not taken yet.** They are taken in a visible run (RC-11) and on the S24
-(RC-12). Retake the affected images after every UI change before the release; `manifest.json` names the commit.
+Status: **desktop images taken and each one reviewed on 2026-12-26** (RC-11): 114 images, Windows 11, Firefox 162.0.2, Chrome
+159.0.8154.113, Edge 159.0.4402.78, German and English, extension code of PR #182 `1901bd1`. They are in `<out>` (below), not
+in the repository. The S24 images (RC-12) are still missing. Retake the affected images after every UI change before the release; `manifest.json` names the commit.
 
 ## Rules
 - Synthetic accounts and secrets, disposable profiles. No password, app password, setup QR code or private server

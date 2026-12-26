@@ -15,7 +15,7 @@ policy must go live together with the version, not before.
 | Platforms | Firefox for desktop and Firefox for Android; the shared vault works on both |
 | Data collection | required: none; **optional: `authenticationInfo`** (consent asked when a shared vault is set up) |
 | Optional host permission | `https://*/*`: lets Firefox ask for the **one** server the user enters. Requested at setup, removed on disconnecting |
-| Privacy policy | [PRIVACY.md](PRIVACY.md) must be updated first: its summary ("does not … transmit", "no network requests", "contains no network APIs") and "No accounts, no cloud, no synchronization" contradict the shared vault |
+| Privacy policy | Draft: [PRIVACY-1.3.0.md](PRIVACY-1.3.0.md). It replaces [PRIVACY.md](PRIVACY.md) with the version; the current text ("does not … transmit", "no network requests", "No accounts, no cloud, no synchronization") contradicts the shared vault |
 
 ## Summary (max. 250 characters)
 
