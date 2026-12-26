@@ -11,9 +11,9 @@ export function fakeWebdav({ user = "tester", password = "synthetic-app-password
   function handle(method, url, headers, body) {
     log.push(`${method} ${new URL(url).pathname}`);
     if (rules.fail) return { status: rules.fail };
-    if (rules.locked > 0) { rules.locked--; return { status: 423 }; }
     if (headers.authorization !== `Basic ${Buffer.from(`${user}:${password}`).toString("base64")}`) return { status: 401 };
     if (method === "PUT" && rules.beforePut && !url.includes(".test-")) { const f = rules.beforePut; rules.beforePut = null; f(files, url); if (rules.fail) return { status: rules.fail }; }
+    if (rules.locked > 0) { rules.locked--; return { status: 423 }; }
     const old = files.get(url), etag = old === undefined ? null : tag(url);
     if (method === "GET") return old === undefined ? { status: 404 } : { status: 200, body: old, headers: rules.noTag ? {} : {
       etag: rules.weak ? `W/${etag.replace(/"$/, '-gzip"')}` : etag, "last-modified": http(changed.get(url)), date: http(time()) } };

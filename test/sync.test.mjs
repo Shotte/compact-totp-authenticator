@@ -179,7 +179,7 @@ test("a file locked by another device's write is tried again, for download and u
   const { server, a, b } = await pair(account(1));
   await offline(server, () => a.add(account(2)));
   server.rules.locked = 2;
-  server.rules.beforePut = () => { server.rules.fail = 423; setTimeout(() => { server.rules.fail = 0; }, 0); };
+  server.rules.beforePut = () => { server.rules.locked = 1; };
   server.log.length = 0;
   await a.sync();
   assert.ok(server.log.filter((l) => l.startsWith("PUT")).length >= 2, "the locked upload was repeated");
