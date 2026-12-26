@@ -294,7 +294,8 @@ a write). Mutation checks: removing the generation check fails 8 tests; removing
 - Popup message `getCodes` returns `[{ id, name, url, code, validUntil }]`, never secrets.
 - Options page receives the account list without secrets. Secret fields are write-only
   (enter a new secret to replace it); no "show secret" in the first release.
-- The DOM never contains secrets except transiently in an input while the user enters one.
+- The DOM never contains secrets except transiently in an input while the user enters one. A refused
+  key stays there, masked, for correcting; saving, cancelling, a tab switch or a lock clears it.
 
 ## 10. Permissions, CSP, development rules, sources
 
@@ -1273,3 +1274,48 @@ Design and decisions: `docs/S2-ARCHITECTURE-1.2.md` (approved 2026-12-10). Imple
   options page and one checkbox there (`settings.backupReminder`, default on). Nothing in the
   popup, no system notification, no badge.
 - **Permissions (D-P1):** none added; no network access.
+
+## 18. Shared vault (#24, 1.3.0 pilot, Firefox only)
+
+Not part of a published version yet. Model: KeePass 2, one encrypted file, one master password, a local
+copy on every device. Code: `src/lib/merge.js` (rules), `shared-file.js` (format), `webdav.js`
+(transport), `sync.js` (flows); tests: `test/merge.test.mjs`, `test/sync.test.mjs`,
+`test/browser/shared-vault.mjs`.
+
+- **Protection of the file:** AES-256-GCM with the key derived from the shared master password
+  (PBKDF2-SHA-256, 600,000 iterations), authenticated format and KDF header. **Whoever obtains the file,
+  the server operator included, can guess passwords offline.** Older versions on the server stay
+  readable with the password they were written with.
+- **Server access** (address, user name, app password) is stored only inside the encrypted vault. It is
+  never part of an export, a status record or a message to a page.
+- **Levels:** every sync command needs a password session. A biometric session shows entries already
+  committed on the device; it holds no key to apply or upload anything. A sync never extends a session.
+- **When a sync runs:** after unlocking and after every change; when the popup or Settings is opened, comes
+  back to the front or the device is online again, and every 15 seconds while one of them is visible;
+  otherwise by alarm every 15 minutes, and one minute after a run that did not finish. Always only with a
+  password session. After a refused login or a question to the user, only "Sync now" tries again. While the
+  browser is suspended (Firefox for Android in the background) nothing runs; it catches up on returning.
+- **Conflicts:** the losing version waits inside the shared file, so every device can decide. The popup
+  shows how many are open; the count is part of the encrypted code view. Pages receive names and addresses
+  of the versions, never a secret, only the fact that it differs. Which edits were made on this device
+  (for the wording "from this device") is noted in the local encrypted vault only.
+- **Network:** one `fetch()` in `background.js`, used by `webdav.js` for the configured file and a
+  short-lived test file beside it. HTTPS only, no cookies, no redirects, 20 s timeout, bounded size. The
+  host permission is requested for the one host when the user sets it up, and removed on disconnecting.
+  A setup that fails or is cancelled (button, leaving the page, locking) gives back what was granted for
+  it; permissions held before and those of an existing connection stay. If the browser is ended during a
+  setup, they remain until the user removes them in the add-on settings.
+- **No silent overwrite:** every upload carries `If-Match` or `If-None-Match: *`. Setup proves on the
+  server that both are honored and refuses it otherwise. A missing, damaged, newer or re-keyed file is
+  reported and never replaced.
+  Nextcloud 35.0.4 keeps the version tag of a file that is written twice within one second, whatever the
+  content. CTA therefore uploads only over a version that is at least two seconds old by the server's own
+  clock, and otherwise waits and reads again; every later write then has another tag.
+- **Rollback:** an older file changes nothing that the device already knows; the device writes the newer
+  state back. A device connecting for the first time cannot detect an older file.
+- **Deletions** are markers with a SHA-256 hash of the TOTP configuration, inside the encrypted file. A
+  sync that would delete more than half of the entries, and at least five, asks first.
+- **Connecting** re-keys the local vault to the shared password in one verified rotation (section 7),
+  after a preview bound to session, vault revision and a 180-second token.
+- **Limits of the pilot:** the master password cannot be changed while connected; there is no device list
+  and no revocation (revoke the app password on the server).

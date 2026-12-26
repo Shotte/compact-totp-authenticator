@@ -21,7 +21,7 @@ export const emptyState = () => ({ entries: {}, deleted: {}, review: {}, closed:
 
 const content = ({ name, url, secret, algorithm, digits, period, favorite }) =>
   ({ name, url: url ?? "", secret, algorithm, digits, period, ...(favorite === true ? { favorite: true } : {}) });
-const same = (a, b) => JSON.stringify(content(a)) === JSON.stringify(content(b));
+export const same = (a, b) => JSON.stringify(content(a)) === JSON.stringify(content(b));
 export const configOf = (a) => `${a.secret}|${a.algorithm}|${a.digits}|${a.period}`;
 // A favorite mark alone is no reason to ask the user.
 const sameForUser = (a, b) => configOf(a) === configOf(b) && a.name === b.name && (a.url ?? "") === (b.url ?? "");
@@ -53,6 +53,37 @@ export async function capture(state, accounts, { at, newId, random = randomPart 
     deleted[id] = { v: desc([nextEdit(old.v, random()), ...old.v]), at, k: await configHash(old.account) };
   }
   return { state: { ...state, entries, deleted }, accounts: list };
+}
+
+// A device with entries joins a shared state it has no history with. An entry with the same TOTP
+// configuration is the same entry, and the shared version applies; an entry the shared vault deleted
+// earlier goes to review; everything else is added. Returns the state, the entry list and what happens.
+export async function join(shared, accounts, { at, newId, random = randomPart }) {
+  const byConfig = new Map(Object.entries(shared.entries).map(([id, e]) => [configOf(e.account), id]));
+  const gone = new Set(Object.values(shared.deleted).map((d) => d.k).filter(Boolean));
+  const local = emptyState(), list = [], taken = new Set();
+  const info = { added: [], both: [], review: [] };
+  for (const a of accounts) {
+    const id = byConfig.get(configOf(a)) ?? (ID.test(a.id) && !Object.hasOwn(shared.entries, a.id) && !Object.hasOwn(shared.deleted, a.id) ? a.id : newId());
+    const version = { account: content(a), v: [`00000000-${random()}`], at }; // older than any shared version
+    if (Object.hasOwn(shared.entries, id)) {
+      if (taken.has(id)) { // twice in this vault (1.0 allowed it)
+        if (!sameForUser(local.entries[id].account, a)) { local.review[`${id}:${version.v[0]}`] = { account: version.account, at }; info.review.push(a.name); }
+        continue;
+      }
+      (sameForUser(shared.entries[id].account, a) ? info.both : info.review).push(a.name);
+    } else if (gone.has(await configHash(a))) {
+      local.review[`${id}:${version.v[0]}`] = { account: version.account, at };
+      info.review.push(a.name);
+      continue;
+    } else info.added.push(a.name);
+    taken.add(id);
+    local.entries[id] = version;
+    list.push({ ...a, id });
+  }
+  info.incoming = Object.entries(shared.entries).filter(([id]) => !taken.has(id)).map(([, e]) => e.account.name);
+  const state = merge(shared, local);
+  return { state, accounts: project(state, list), info };
 }
 
 // Commutative and idempotent. Nothing is dropped unless a newer version builds on it; everything

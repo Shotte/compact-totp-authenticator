@@ -458,6 +458,12 @@
   "hidePassword": {
     "message": "Masquer le mot de passe"
   },
+  "showSecret": {
+    "message": "Afficher la clé"
+  },
+  "hideSecret": {
+    "message": "Masquer la clé"
+  },
   "fieldRequired": {
     "message": "Veuillez remplir ce champ."
   },
@@ -1434,5 +1440,326 @@
   },
   "columnsNote": {
     "message": "Deux colonnes demandent une fenêtre plus large. Si elle ne tient pas, une seule colonne s'affiche pour l'instant."
+  },
+  "syncTitle": {
+    "message": "Coffre partagé"
+  },
+  "syncNote": {
+    "message": "Utilisez les mêmes entrées 2FA sur plusieurs appareils. CTA enregistre un fichier chiffré sur votre serveur Nextcloud ou WebDAV. Vos codes fonctionnent aussi hors ligne."
+  },
+  "syncModeLabel": {
+    "message": "Que voulez-vous faire ?"
+  },
+  "syncModeCreate": {
+    "message": "Créer un coffre partagé"
+  },
+  "syncModeConnect": {
+    "message": "Se connecter à un coffre partagé existant"
+  },
+  "syncCreateNote": {
+    "message": "Le coffre partagé utilise le mot de passe principal actuel de cet appareil. Quiconque obtient le fichier peut tenter de le deviner : choisissez un mot de passe fort."
+  },
+  "syncConnectNote": {
+    "message": "Vous voyez d'abord ce qui sera fusionné. Rien n'est modifié avant votre confirmation."
+  },
+  "syncAddress": {
+    "message": "Adresse du serveur"
+  },
+  "syncUser": {
+    "message": "Nom d'utilisateur"
+  },
+  "syncAppPassword": {
+    "message": "Mot de passe d'application"
+  },
+  "syncAppPasswordNote": {
+    "message": "Créez un mot de passe d'application dans les paramètres de sécurité de Nextcloud. Il donne accès à tous les fichiers de ce compte Nextcloud : un compte séparé pour CTA est plus sûr."
+  },
+  "syncSharedPassword": {
+    "message": "Mot de passe principal du coffre partagé"
+  },
+  "syncCreateButton": {
+    "message": "Créer le coffre partagé"
+  },
+  "syncCheckButton": {
+    "message": "Vérifier et afficher l'aperçu"
+  },
+  "syncWorking": {
+    "message": "Connexion au serveur…"
+  },
+  "syncPermissionDenied": {
+    "message": "Sans accès à ce serveur, CTA ne peut pas se connecter. Rien n'a été modifié."
+  },
+  "syncCreated": {
+    "message": "Le coffre partagé a été créé."
+  },
+  "syncPreviewTitle": {
+    "message": "Ce qui sera fusionné"
+  },
+  "syncPreviewIncoming": {
+    "message": "Nouvelles sur cet appareil ($N$) :",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncPreviewAdded": {
+    "message": "Ajoutées au coffre partagé ($N$) :",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncPreviewBoth": {
+    "message": "Déjà dans les deux ($N$) :",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncPreviewReview": {
+    "message": "Modifiées ou supprimées dans le coffre partagé ; votre version est conservée pour décision ($N$) :",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncPreviewPassword": {
+    "message": "Après la connexion, déverrouillez cet appareil avec le mot de passe principal du coffre partagé."
+  },
+  "syncConnectButton": {
+    "message": "Connecter"
+  },
+  "syncConnected": {
+    "message": "Cet appareil est connecté au coffre partagé."
+  },
+  "syncServer": {
+    "message": "Serveur : $HOST$, utilisateur : $USER$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      },
+      "user": {
+        "content": "$2"
+      }
+    }
+  },
+  "syncLast": {
+    "message": "Dernière synchronisation : $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncNever": {
+    "message": "Pas encore synchronisé"
+  },
+  "syncNowButton": {
+    "message": "Synchroniser maintenant"
+  },
+  "syncDone": {
+    "message": "Synchronisé."
+  },
+  "syncConfirmButton": {
+    "message": "Supprimer quand même"
+  },
+  "syncStopButton": {
+    "message": "Déconnecter"
+  },
+  "syncStopTitle": {
+    "message": "Se déconnecter du coffre partagé ?"
+  },
+  "syncStopText": {
+    "message": "Cet appareil conserve ses entrées et son mot de passe principal, mais les modifications ne sont plus échangées. Le fichier chiffré reste sur le serveur."
+  },
+  "syncStopped": {
+    "message": "Déconnecté. Les entrées restent sur cet appareil."
+  },
+  "syncConflicts": {
+    "message": "Conflits à résoudre : $N$",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncConflictsButton": {
+    "message": "Voir les conflits"
+  },
+  "syncReviewTitle": {
+    "message": "À vous de décider"
+  },
+  "syncReviewNote": {
+    "message": "La même entrée a été modifiée ou supprimée ailleurs. Décidez pour chaque entrée séparément ; un choix ne concerne que l'entrée indiquée. Les autres appareils recevront votre décision après une synchronisation réussie."
+  },
+  "syncEntry": {
+    "message": "Entrée « $NAME$ »",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncShared": {
+    "message": "État actuel dans le coffre partagé"
+  },
+  "syncPending": {
+    "message": "Version en attente de votre décision"
+  },
+  "syncPendingLocal": {
+    "message": "Version de cet appareil en attente de votre décision"
+  },
+  "syncAddressField": {
+    "message": "Adresse"
+  },
+  "syncDeletedState": {
+    "message": "Supprimée"
+  },
+  "syncKeyDiffers": {
+    "message": "Différente (non affichée)"
+  },
+  "syncWaitingHere": {
+    "message": "Cet appareil utilise déjà « $NAME$ ». Cette modification attend encore une synchronisation réussie.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncWaitingDeleted": {
+    "message": "L'entrée est déjà supprimée sur cet appareil. Cette modification attend encore une synchronisation réussie."
+  },
+  "syncRestoreDeleted": {
+    "message": "Restaurer dans le coffre partagé"
+  },
+  "syncRestoreEffect": {
+    "message": "La version en attente redevient une entrée. La prochaine synchronisation réussie l'écrit dans le coffre partagé ; elle est ensuite de nouveau disponible sur vos autres appareils."
+  },
+  "syncKeepDeleted": {
+    "message": "Laisser supprimée"
+  },
+  "syncKeepDeletedEffect": {
+    "message": "La version en attente est abandonnée. L'entrée reste supprimée dans le coffre partagé."
+  },
+  "syncUseLocal": {
+    "message": "Utiliser la version locale dans le coffre partagé"
+  },
+  "syncUseOther": {
+    "message": "Utiliser cette version dans le coffre partagé"
+  },
+  "syncUseEffect": {
+    "message": "La version en attente remplace le nom et l'adresse de l'entrée. La prochaine synchronisation réussie l'écrit dans le coffre partagé."
+  },
+  "syncAddVersion": {
+    "message": "Ajouter aussi au coffre partagé"
+  },
+  "syncAddEffect": {
+    "message": "La version en attente devient une entrée supplémentaire et arrive dans le coffre partagé à la prochaine synchronisation réussie. L'entrée existante reste inchangée."
+  },
+  "syncKeepShared": {
+    "message": "Garder la version partagée"
+  },
+  "syncKeepSharedEffect": {
+    "message": "La version en attente est abandonnée. L'entrée du coffre partagé reste inchangée."
+  },
+  "syncKeepCurrent": {
+    "message": "Garder la version actuelle"
+  },
+  "syncKeepCurrentEffect": {
+    "message": "La version en attente est abandonnée. L'entrée reste telle qu'elle est sur cet appareil et arrive dans le coffre partagé à la prochaine synchronisation réussie."
+  },
+  "syncRestored": {
+    "message": "« $NAME$ » est appliquée sur cet appareil. Les autres appareils recevront cette version après une synchronisation réussie.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncKept": {
+    "message": "« $NAME$ » reste utilisée ; l'autre version est abandonnée. Les autres appareils recevront votre décision après une synchronisation réussie.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncStaysDeleted": {
+    "message": "« $NAME$ » reste supprimée ; la version modifiée est abandonnée. Les autres appareils recevront votre décision après une synchronisation réussie.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncErr_address": {
+    "message": "Saisissez une adresse commençant par https:// ou seulement le nom du serveur."
+  },
+  "syncErr_user": {
+    "message": "Vérifiez le nom d'utilisateur."
+  },
+  "syncErr_login": {
+    "message": "Le serveur a refusé la connexion. Vérifiez le nom d'utilisateur et le mot de passe d'application."
+  },
+  "syncErr_network": {
+    "message": "Le serveur est injoignable. Vos codes continuent de fonctionner. Les modifications arriveront sur vos autres appareils après une synchronisation réussie ; CTA réessaiera plus tard."
+  },
+  "syncErr_server": {
+    "message": "Le serveur a signalé une erreur. Vérifiez l'adresse ou réessayez plus tard."
+  },
+  "syncErr_full": {
+    "message": "Il n'y a plus d'espace sur le serveur."
+  },
+  "syncErr_unsafe": {
+    "message": "Ce serveur ne peut pas empêcher un appareil d'écraser les modifications d'un autre. CTA ne l'utilise pas."
+  },
+  "syncErr_exists": {
+    "message": "Un coffre partagé existe déjà à cet endroit. Connectez-vous plutôt à celui-ci."
+  },
+  "syncErr_missing": {
+    "message": "Aucun coffre partagé ne se trouve à cet endroit."
+  },
+  "syncErr_password": {
+    "message": "Le mot de passe principal du coffre partagé est incorrect."
+  },
+  "syncErr_damaged": {
+    "message": "Le fichier partagé est endommagé. Rien n'a été modifié. Nextcloud en conserve peut-être une version antérieure."
+  },
+  "syncErr_newer": {
+    "message": "Le coffre partagé provient d'une version plus récente de CTA. Mettez CTA à jour sur cet appareil."
+  },
+  "syncErr_too_large": {
+    "message": "Le coffre est trop volumineux pour être partagé."
+  },
+  "syncErr_previous": {
+    "message": "Cet appareil conserve encore un ancien coffre que le nouveau mot de passe ne pourrait pas ouvrir. Restaurez-le ou supprimez-le d'abord, plus bas dans cet onglet."
+  },
+  "syncErr_changed": {
+    "message": "L'aperçu n'est plus valable. Veuillez vérifier à nouveau."
+  },
+  "syncErr_connected": {
+    "message": "Cet appareil est déjà connecté à un coffre partagé."
+  },
+  "syncErr_busy": {
+    "message": "D'autres appareils écrivent en même temps. CTA réessaiera plus tard."
+  },
+  "syncErr_password_changed": {
+    "message": "Le coffre partagé utilise désormais un autre mot de passe principal. Déconnectez-vous, puis reconnectez-vous avec le nouveau."
+  },
+  "syncErr_password_fixed": {
+    "message": "Le mot de passe principal ne peut pas être modifié tant que cet appareil est connecté à un coffre partagé. Votre mot de passe n'a pas été modifié."
+  },
+  "syncErr_confirm_out": {
+    "message": "Plus de la moitié des entrées ont été supprimées sur cet appareil. Continuez seulement si elles doivent aussi être supprimées sur tous les autres appareils."
+  },
+  "syncErr_confirm_in": {
+    "message": "Plus de la moitié des entrées ont été supprimées sur un autre appareil. Rien n'a encore été supprimé ici. Continuez seulement si c'était voulu."
+  },
+  "syncErr_internal": {
+    "message": "La synchronisation a échoué. Vos entrées n'ont pas été modifiées."
   }
 }

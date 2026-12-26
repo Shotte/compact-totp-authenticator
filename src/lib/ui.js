@@ -90,6 +90,7 @@ export function followSystemScheme(getSettings) {
 
 // Localized text for an error thrown by call().
 export function errorText(e) {
+  if (e.code === "invalid" && e.reason?.startsWith("sync-")) return t(`syncErr_${e.reason.slice(5).replace(/-/g, "_")}`); // full sentences (#24)
   if (e.code === "invalid" && e.reason) {
     const key = `reason_${e.reason.replace(/-/g, "_")}`;
     const reason = msg(key) || e.reason;
@@ -100,13 +101,14 @@ export function errorText(e) {
   return t(key ?? "errInternal");
 }
 
-// #152, #175: icon-only Show/Hide button at the right edge of every password field. Masked by default and after
+// #152, #175: icon-only Show/Hide button at the right edge of every password field and the secret key field. Masked by default and after
 // every submit, reset, tab switch or lock; switching keeps the text and the caret, and never submits the form.
 function setReveal(button, on) {
   const input = button.previousElementSibling, { selectionStart: a, selectionEnd: b } = input;
   input.type = on ? "text" : "password";
   if (a !== null) input.setSelectionRange(a, b);
-  button.setAttribute("aria-label", t(on ? "hidePassword" : "showPassword")); // the icon follows the input type (CSS)
+  const [show, hide] = input.name === "secret" ? ["showSecret", "hideSecret"] : ["showPassword", "hidePassword"];
+  button.setAttribute("aria-label", t(on ? hide : show)); // the icon follows the input type (CSS)
 }
 export function hidePasswords(root) { for (const b of root.querySelectorAll("button.reveal")) setReveal(b, false); }
 export function initReveal() {
@@ -115,4 +117,15 @@ export function initReveal() {
     b.addEventListener("mousedown", (ev) => ev.preventDefault()); // a tap leaves the focus in the field: Android keeps its keyboard open
   }
   document.addEventListener("reset", (ev) => hidePasswords(ev.target));
+}
+
+// #24: an unlocked CTA page in front keeps the shared vault current: when it opens, comes back to the
+// front (Android: Firefox was in the background), is online again, and every 15 seconds. Without a shared
+// vault this does nothing; it never counts as user activity.
+export function keepSynced() {
+  const wake = () => { if (document.visibilityState === "visible" && document.body.dataset.state === "unlocked") call("syncWake").catch(() => {}); };
+  document.addEventListener("visibilitychange", wake);
+  for (const type of ["online", "pageshow", "focus"]) window.addEventListener(type, wake);
+  setInterval(wake, 15_000); // another device may still be uploading when this page opens
+  wake();
 }

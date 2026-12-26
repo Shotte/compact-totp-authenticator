@@ -147,8 +147,8 @@
           <h2 id="formTitle" data-i18n="addAccount"></h2>
           <form id="accountForm" autocomplete="off" novalidate>
             <label><span data-i18n="fieldName"></span><input name="name" required maxlength="100"></label>
-            <label><span data-i18n="fieldSecret"></span>
-              <input name="secret" type="password" spellcheck="false" autocomplete="off">
+            <label><span id="secretLabel" data-i18n="fieldSecret"></span>
+              <span class="reveal-field"><input name="secret" type="password" required spellcheck="false" autocomplete="off" autocapitalize="off" aria-labelledby="secretLabel"><button type="button" class="reveal" data-i18n-attr="aria-label:showSecret"><svg class="eye" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2.2"/></svg><svg class="eye-off" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2.2"/><path d="M2 14 14 2"/></svg></button></span>
               <small id="secretHint" class="note" data-i18n="fieldSecretKeep" hidden></small>
               <small id="secretWeak" class="note" data-i18n="secretWeak" hidden></small>
             </label>
@@ -177,6 +177,59 @@
       <p class="note locked-only" data-i18n="lockedHint" hidden></p>
 
       <div class="needs-vault" hidden>
+        <!-- #24 (KeePass 2 model): one encrypted vault file on the user's server, a copy on every device. -->
+        <section id="syncSection" hidden>
+          <h2 id="syncTitle" data-i18n="syncTitle" tabindex="-1"></h2>
+          <div id="syncSetup">
+            <p class="note" data-i18n="syncNote"></p>
+            <form id="syncForm" class="auth" autocomplete="off" novalidate>
+              <fieldset class="radios">
+                <legend data-i18n="syncModeLabel"></legend>
+                <label><input type="radio" name="mode" value="create" checked><span data-i18n="syncModeCreate"></span></label>
+                <label><input type="radio" name="mode" value="connect"><span data-i18n="syncModeConnect"></span></label>
+              </fieldset>
+              <p id="syncModeNote" class="note"></p>
+              <label><span data-i18n="syncAddress"></span><input name="address" type="text" inputmode="url" required maxlength="2048" placeholder="example.com" spellcheck="false" autocapitalize="off"></label>
+              <label><span data-i18n="syncUser"></span><input name="user" type="text" required maxlength="255" spellcheck="false" autocapitalize="off"></label>
+              <label><span id="syncAppLabel" data-i18n="syncAppPassword"></span>
+                <span class="reveal-field"><input name="appPassword" type="password" required maxlength="1024" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="syncAppNote" aria-labelledby="syncAppLabel"><button type="button" class="reveal" data-i18n-attr="aria-label:showPassword"><svg class="eye" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2.2"/></svg><svg class="eye-off" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2.2"/><path d="M2 14 14 2"/></svg></button></span></label>
+              <p id="syncAppNote" class="note" data-i18n="syncAppPasswordNote"></p>
+              <label id="syncSharedLabel" hidden><span id="syncSharedText" data-i18n="syncSharedPassword"></span>
+              <span class="reveal-field"><input name="sharedPassword" type="password" required maxlength="1024" autocomplete="off" spellcheck="false" autocapitalize="off" aria-labelledby="syncSharedText"><button type="button" class="reveal" data-i18n-attr="aria-label:showPassword"><svg class="eye" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2.2"/></svg><svg class="eye-off" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2.2"/><path d="M2 14 14 2"/></svg></button></span></label>
+              <label><span id="syncMasterLabel" data-i18n="currentPassword"></span>
+              <span class="reveal-field"><input name="masterPassword" type="password" required maxlength="1024" autocomplete="current-password" spellcheck="false" autocapitalize="off" aria-labelledby="syncMasterLabel"><button type="button" class="reveal" data-i18n-attr="aria-label:showPassword"><svg class="eye" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2.2"/></svg><svg class="eye-off" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2.2"/><path d="M2 14 14 2"/></svg></button></span></label>
+              <div class="actions"><button id="syncSubmit" type="submit" class="primary"></button></div>
+            </form>
+          </div>
+          <div id="syncPreview" data-status="syncStatus" hidden>
+            <h3 id="syncPreviewTitle" data-i18n="syncPreviewTitle" tabindex="-1"></h3>
+            <ul id="syncPreviewList"></ul>
+            <p class="warning" data-i18n="syncPreviewPassword"></p>
+            <div class="actions"><button id="syncConnect" type="button" class="primary" data-i18n="syncConnectButton"></button>
+              <button id="syncCancel" type="button" data-i18n="cancel"></button></div>
+          </div>
+          <div id="syncOn" hidden>
+            <p id="syncServer"></p>
+            <p id="syncLast"></p>
+            <p id="syncError" class="advisory" hidden></p>
+            <div class="actions"><button id="syncNow" type="button" data-i18n="syncNowButton"></button>
+              <button id="syncConfirm" type="button" class="danger" data-i18n="syncConfirmButton" hidden></button>
+              <button id="syncStop" type="button" data-i18n="syncStopButton"></button></div>
+            <div id="syncReview" hidden>
+              <h3 id="syncReviewTitle" data-i18n="syncReviewTitle" tabindex="-1"></h3>
+              <p class="note" data-i18n="syncReviewNote"></p>
+              <ul id="syncReviewList"></ul>
+            </div>
+          </div>
+          <p id="syncStatus" class="status" role="status"></p>
+          <dialog id="syncDialog" role="alertdialog" aria-labelledby="syncDialogTitle" aria-describedby="syncDialogText">
+            <h3 id="syncDialogTitle" data-i18n="syncStopTitle"></h3>
+            <p id="syncDialogText" data-i18n="syncStopText"></p>
+            <div class="actions"><button id="syncDialogCancel" type="button" data-i18n="cancel" autofocus></button>
+              <button id="syncDialogConfirm" type="button" class="danger" data-i18n="syncStopButton"></button></div>
+          </dialog>
+        </section>
+
         <section>
           <h2 id="importTitle" data-i18n="importTitle" tabindex="-1"></h2>
           <p class="note" data-i18n="importPreviewNote"></p>

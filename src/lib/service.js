@@ -16,6 +16,7 @@ import { parseExport, sealExport, openExport, plainExport, legacyExport, uriList
   MAX_EXPORT_BYTES } from "./export.js";
 import { newAesKey, encryptJson, decryptJson, toB64, fromB64 } from "./crypto.js";
 import * as cv from "./codeview.js";
+import { createSync } from "./sync.js";
 
 // #25 V2: a checked replacement stays valid for at most this long (operator decision 2), and
 // its sealed copy of the backup may not exceed this size in storage.session. #166: the same bound
@@ -44,6 +45,9 @@ export const LEVELS = Object.freeze({
   lock: "any", activity: "any", getCodes: "biometric", getSecuritySettings: "biometric",
 });
 export const levelOf = (cmd) => LEVELS[cmd] ?? "password";
+// After these the shared vault is synced: the unlock and every change of entries (#24).
+const SYNC_AFTER = new Set(["unlock", "restore", "addAccount", "updateAccount", "deleteAccount", "setFavorite", "importExport",
+  "importApply", "replaceApply", "replaceAdd", "restorePrevious", "syncConnect", "syncDecide"]);
 const CV_RECORDS = ["cv_store", "cv_wrap_pw", "cv_wrap_bio", "cv_sign"];
 const MIN_MS = 60_000;
 // The security settings (S2 §5). Authoritative in the vault payload once written; until then
@@ -65,7 +69,9 @@ function vaultSecurity(payload) {
   return { ...v, biometric: ok ? { credentialId: b.credentialId, spki: b.spki } : null };
 }
 // The code-view copy (S2 §2): what the biometric view needs, nothing for administration.
+const reviewCount = (payload) => Object.keys(payload.sync?.state.review ?? {}).length; // open sync conflicts (#24)
 const storeContent = (payload) => ({
+  review: reviewCount(payload),
   accounts: payload.accounts.map(({ id, name, url, secret, algorithm, digits, period, favorite }) =>
     ({ id, name, url, secret, algorithm, digits, period, favorite: favorite === true })),
   security: payload.security,
@@ -81,7 +87,7 @@ async function sha256(text) {
 }
 
 export function createService({ session, local, alarms, now = Date.now,
-  randomId = () => crypto.randomUUID(), onPolicy = () => {} }) {
+  randomId = () => crypto.randomUUID(), onPolicy = () => {}, transport = null }) {
   const startedAt = now();
   const store = createVaultStore(local);
   // Bumped synchronously by lock/unlock/password change. An operation that started under
@@ -105,12 +111,14 @@ export function createService({ session, local, alarms, now = Date.now,
   // ("replaceKey"), so every lock or session end destroys it together with the session key,
   // whether or not "pendingReplace" itself was removed yet. No password, no derived key and
   // no plaintext entry is kept.
-  async function dropReplace() {
+  const dropReplace = () => dropSealed("pendingReplace", "replaceKey");
+  const dropConnect = () => dropSealed("pendingConnect", "connectKey"); // the same for a shared vault preview (#24)
+  async function dropSealed(record, keyName) {
     const e = epoch;
-    await session.remove("pendingReplace");
+    await session.remove(record);
     const { session: s } = await session.get("session");
-    if (!s?.replaceKey || e !== epoch) return; // a lock meanwhile removed the whole session
-    const { replaceKey: _drop, ...rest } = s;
+    if (!s?.[keyName] || e !== epoch) return; // a lock meanwhile removed the whole session
+    const { [keyName]: _drop, ...rest } = s;
     await session.set({ session: rest }); // no await between the epoch check and this write
   }
   // Expired (or from the future: the clock moved back) never counts, on any read.
@@ -123,7 +131,7 @@ export function createService({ session, local, alarms, now = Date.now,
 
   async function wipe() {
     epoch++;
-    await session.remove(["session", "pendingImport", "pendingReplace"]);
+    await session.remove(["session", "pendingImport", "pendingReplace", "pendingConnect"]);
     await alarms.clear("autolock");
   }
 
@@ -136,7 +144,7 @@ export function createService({ session, local, alarms, now = Date.now,
   // level "password": K_pw (+ K_cv, K_sign when enrolled); "biometric": K_cv, decrypt only.
   async function startSession(key, generation, extra = {}) {
     epoch++;
-    await session.remove(["pendingImport", "pendingReplace"]);
+    await session.remove(["pendingImport", "pendingReplace", "pendingConnect"]);
     const { autoLockMinutes } = await policy(extra);
     const s = { ...newSession(key, now(), autoLockMinutes * MIN_MS), id: randomId(), generation, level: "password", ...extra };
     await session.set({ session: s });
@@ -234,7 +242,7 @@ export function createService({ session, local, alarms, now = Date.now,
     let content;
     try { content = await cv.openStore({ cvKey: ctx.s.key, publicKey: ctx.s.publicKey, store: st }); } catch { content = null; }
     if (!Array.isArray(content?.accounts)) { await wipe(); throw new LockedError("codeview"); }
-    return { revision: st.vaultRevision, accounts: content.accounts, asOf: st.createdAt };
+    return { revision: st.vaultRevision, accounts: content.accounts, asOf: st.createdAt, review: content.review };
   }
 
   async function recheck({ s, e }) {
@@ -434,7 +442,35 @@ export function createService({ session, local, alarms, now = Date.now,
     return { ...r, replaced: next.length, previous: auth.payload.accounts.length, keptPrevious: populated };
   }
 
+  // K_cv and K_sign move to the new K_pw (S2 §6); cv_wrap_bio stays valid. A failure only costs
+  // biometrics (re-enable needed), never the new password.
+  async function rewrapCodeView(payload, oldKey, newKey, oldGeneration, newGeneration) {
+    const anchor = vaultSecurity(payload)?.biometric;
+    if (!anchor) return;
+    try {
+      const recs = await local.get(["cv_wrap_pw", "cv_sign"]);
+      await local.set(await cv.rewrap({ oldKey, newKey, oldGeneration, newGeneration, spki: anchor.spki, records: recs }));
+    } catch { await local.remove(CV_RECORDS); }
+  }
+
+  // Shared vault (#24): this device moves to the key of the shared master password, together with the
+  // merged entries, in one rotation. Locked first, like a password change; both keys were verified.
+  async function switchKey(ctx, { newKey, kdf, revision, payload }) {
+    const { key: oldKey, generation } = ctx.s;
+    if (ctx.e !== epoch) throw new LockedError("changed");
+    await wipe();
+    let r;
+    try { r = await store.rotate(oldKey, newKey, { expectedRevision: revision, kdf, replace: payload }); }
+    catch (e) { if (e instanceof VaultError && e.reason === "conflict") throw new ConflictError(); throw e; }
+    await rewrapCodeView(payload, oldKey, newKey, generation, kdf.salt);
+    await passwordSession(newKey, { payload, revision: r.revision });
+    return { revision: r.revision, locked: false };
+  }
+  const sync = transport && createSync({ transport, store, session, local, alarms, now, randomId, exclusive, requireSession, recheck,
+    readVault, commitAccounts, patchSession, dropConnect, authorizeSensitive, switchKey });
+
   const api = {
+    ...sync?.api,
     async status() {
       const { session: s } = await session.get("session");
       const valid = checkSession(s, now()) === "ok"; // read-only; sensitive commands wipe via the gate
@@ -518,7 +554,9 @@ export function createService({ session, local, alarms, now = Date.now,
           throw new acc.InputError("previous-exists");
         }
         const { revision, payload } = await readVault(ctx);
-        const anchor = vaultSecurity(payload)?.biometric;
+        // shortcut: a connected vault keeps its password, because the shared file and the other devices
+        // use it too; upgrade when a shared password change is designed (#24).
+        if (payload.sync) throw new acc.InputError("sync-password-fixed");
         // Lock before any key work: operations racing the change can no longer use the
         // old session key (their re-check fails); the user unlocks again afterwards.
         await wipe();
@@ -532,14 +570,7 @@ export function createService({ session, local, alarms, now = Date.now,
           if (e instanceof VaultError && e.reason === "conflict") throw new ConflictError();
           throw e;
         }
-        // K_cv and K_sign move to the new K_pw (S2 §6); cv_wrap_bio stays valid. A failure only
-        // costs biometrics (re-enable needed), never the new password.
-        if (anchor) {
-          try {
-            const recs = await local.get(["cv_wrap_pw", "cv_sign"]);
-            await local.set(await cv.rewrap({ oldKey, newKey, oldGeneration: ctx.s.generation, newGeneration: kdf.salt, spki: anchor.spki, records: recs }));
-          } catch { await local.remove(CV_RECORDS); }
-        }
+        await rewrapCodeView(payload, oldKey, newKey, ctx.s.generation, kdf.salt);
         return { locked: true };
       });
     },
@@ -550,7 +581,8 @@ export function createService({ session, local, alarms, now = Date.now,
     async getCodes() {
       const ctx = await requireSession("biometric");
       const bio = ctx.s.level === "biometric";
-      const { revision, accounts, asOf } = bio ? await readCodeView(ctx) : await readVault(ctx);
+      const { revision, accounts, asOf, ...r } = bio ? await readCodeView(ctx) : await readVault(ctx);
+      const review = (bio ? r.review : reviewCount(r.payload)) || 0; // a count only
       const time = now();
       const codes = await Promise.all(accounts.map(async (a) => {
         const { code, validUntil } = await totp(decodeBase32(a.secret),
@@ -558,7 +590,7 @@ export function createService({ session, local, alarms, now = Date.now,
         return { id: a.id, name: a.name, url: a.url, period: a.period, ...(a.favorite === true ? { favorite: true } : {}), code, validUntil };
       }));
       await recheck(ctx);
-      return bio ? { revision, codes, level: "biometric", asOf } : { revision, codes, level: "password" };
+      return { revision, codes, review, ...(bio ? { level: "biometric", asOf } : { level: "password" }) };
     },
 
     async listAccounts() {
@@ -967,6 +999,7 @@ export function createService({ session, local, alarms, now = Date.now,
 
   const str = (v) => (typeof v === "string" ? v : undefined);
   const ARGS = {
+    ...sync?.args,
     setup: (m) => ({ password: str(m.password), confirm: str(m.confirm) }),
     unlock: (m) => ({ password: str(m.password) }),
     restore: (m) => ({ password: str(m.password), confirmed: m.confirmed === true }),
@@ -1052,7 +1085,9 @@ export function createService({ session, local, alarms, now = Date.now,
           if (s?.level === "biometric" && checkSession(s, now()) === "ok") throw new LockedError("password-required");
         }
         const args = ARGS[msg.cmd] ? ARGS[msg.cmd](msg) : undefined;
-        return { ok: true, result: await api[msg.cmd](args) };
+        const result = await api[msg.cmd](args);
+        if (SYNC_AFTER.has(msg.cmd)) sync?.kick(); // in the background; the answer never waits for it
+        return { ok: true, result };
       } catch (e) {
         const known = ["locked", "conflict", "invalid", "malformed", "unknown"].includes(e?.code);
         return { ok: false, error: known ? e.code : "internal", reason: known ? e.reason : undefined };
@@ -1064,6 +1099,9 @@ export function createService({ session, local, alarms, now = Date.now,
     onReplaceExpiry() {
       return exclusive(async () => { if (!(await loadReplace())) await dropReplace(); });
     },
+
+    // Alarm "sync" (#24): every 15 minutes while unlocked.
+    onSyncAlarm: () => sync?.kick(),
 
     async onAlarm() {
       const { session: s } = await session.get("session");

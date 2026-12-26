@@ -458,6 +458,12 @@
   "hidePassword": {
     "message": "Ocultar senha"
   },
+  "showSecret": {
+    "message": "Mostrar chave"
+  },
+  "hideSecret": {
+    "message": "Ocultar chave"
+  },
   "fieldRequired": {
     "message": "Preencha este campo."
   },
@@ -1434,5 +1440,326 @@
   },
   "columnsNote": {
     "message": "Duas colunas precisam de um pop-up mais largo. Se não couber, o pop-up mostra uma coluna por enquanto."
+  },
+  "syncTitle": {
+    "message": "Cofre compartilhado"
+  },
+  "syncNote": {
+    "message": "Use as mesmas entradas 2FA em vários dispositivos. O CTA salva um arquivo criptografado no seu servidor Nextcloud ou WebDAV. Seus códigos também funcionam offline."
+  },
+  "syncModeLabel": {
+    "message": "O que você quer fazer?"
+  },
+  "syncModeCreate": {
+    "message": "Criar um cofre compartilhado"
+  },
+  "syncModeConnect": {
+    "message": "Conectar a um cofre compartilhado existente"
+  },
+  "syncCreateNote": {
+    "message": "O cofre compartilhado usa a senha mestra atual deste dispositivo. Quem obtiver o arquivo pode tentar adivinhar a senha; por isso, use uma senha forte."
+  },
+  "syncConnectNote": {
+    "message": "Primeiro você vê o que será mesclado. Nada é alterado até você confirmar."
+  },
+  "syncAddress": {
+    "message": "Endereço do servidor"
+  },
+  "syncUser": {
+    "message": "Nome de usuário"
+  },
+  "syncAppPassword": {
+    "message": "Senha de aplicativo"
+  },
+  "syncAppPasswordNote": {
+    "message": "Crie uma senha de aplicativo nas configurações de segurança do Nextcloud. Ela dá acesso a todos os arquivos dessa conta do Nextcloud; por isso, uma conta separada para o CTA é mais segura."
+  },
+  "syncSharedPassword": {
+    "message": "Senha mestra do cofre compartilhado"
+  },
+  "syncCreateButton": {
+    "message": "Criar cofre compartilhado"
+  },
+  "syncCheckButton": {
+    "message": "Verificar e mostrar prévia"
+  },
+  "syncWorking": {
+    "message": "Conectando ao servidor…"
+  },
+  "syncPermissionDenied": {
+    "message": "Sem acesso a este servidor, o CTA não consegue se conectar. Nada foi alterado."
+  },
+  "syncCreated": {
+    "message": "O cofre compartilhado foi criado."
+  },
+  "syncPreviewTitle": {
+    "message": "O que será mesclado"
+  },
+  "syncPreviewIncoming": {
+    "message": "Novas neste dispositivo ($N$):",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncPreviewAdded": {
+    "message": "Adicionadas ao cofre compartilhado ($N$):",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncPreviewBoth": {
+    "message": "Já em ambos ($N$):",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncPreviewReview": {
+    "message": "Alteradas ou excluídas no cofre compartilhado; sua versão fica guardada para você decidir ($N$):",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncPreviewPassword": {
+    "message": "Depois de conectar, desbloqueie este dispositivo com a senha mestra do cofre compartilhado."
+  },
+  "syncConnectButton": {
+    "message": "Conectar"
+  },
+  "syncConnected": {
+    "message": "Este dispositivo está conectado ao cofre compartilhado."
+  },
+  "syncServer": {
+    "message": "Servidor: $HOST$, usuário: $USER$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      },
+      "user": {
+        "content": "$2"
+      }
+    }
+  },
+  "syncLast": {
+    "message": "Última sincronização: $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncNever": {
+    "message": "Ainda não sincronizado"
+  },
+  "syncNowButton": {
+    "message": "Sincronizar agora"
+  },
+  "syncDone": {
+    "message": "Sincronizado."
+  },
+  "syncConfirmButton": {
+    "message": "Excluir mesmo assim"
+  },
+  "syncStopButton": {
+    "message": "Desconectar"
+  },
+  "syncStopTitle": {
+    "message": "Desconectar do cofre compartilhado?"
+  },
+  "syncStopText": {
+    "message": "Este dispositivo mantém suas entradas e sua senha mestra, mas as alterações não são mais trocadas. O arquivo criptografado permanece no servidor."
+  },
+  "syncStopped": {
+    "message": "Desconectado. As entradas permanecem neste dispositivo."
+  },
+  "syncConflicts": {
+    "message": "Conflitos pendentes: $N$",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncConflictsButton": {
+    "message": "Ver conflitos"
+  },
+  "syncReviewTitle": {
+    "message": "Aguardando sua decisão"
+  },
+  "syncReviewNote": {
+    "message": "A mesma entrada foi alterada ou excluída em outro lugar. Decida para cada entrada separadamente; uma escolha vale somente para a entrada indicada. Os outros dispositivos recebem sua decisão após uma sincronização bem-sucedida."
+  },
+  "syncEntry": {
+    "message": "Entrada \"$NAME$\"",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncShared": {
+    "message": "Estado atual no cofre compartilhado"
+  },
+  "syncPending": {
+    "message": "Versão aguardando sua decisão"
+  },
+  "syncPendingLocal": {
+    "message": "Versão deste dispositivo aguardando sua decisão"
+  },
+  "syncAddressField": {
+    "message": "Endereço"
+  },
+  "syncDeletedState": {
+    "message": "Excluída"
+  },
+  "syncKeyDiffers": {
+    "message": "Diferente (não exibida)"
+  },
+  "syncWaitingHere": {
+    "message": "Este dispositivo já usa \"$NAME$\". Essa alteração ainda aguarda uma sincronização bem-sucedida.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncWaitingDeleted": {
+    "message": "A entrada já está excluída neste dispositivo. Essa alteração ainda aguarda uma sincronização bem-sucedida."
+  },
+  "syncRestoreDeleted": {
+    "message": "Restaurar no cofre compartilhado"
+  },
+  "syncRestoreEffect": {
+    "message": "A versão pendente volta a ser uma entrada. A próxima sincronização bem-sucedida a grava no cofre compartilhado; depois ela fica disponível novamente nos seus outros dispositivos."
+  },
+  "syncKeepDeleted": {
+    "message": "Manter excluída"
+  },
+  "syncKeepDeletedEffect": {
+    "message": "A versão pendente é descartada. A entrada continua excluída no cofre compartilhado."
+  },
+  "syncUseLocal": {
+    "message": "Usar a versão local no cofre compartilhado"
+  },
+  "syncUseOther": {
+    "message": "Usar esta versão no cofre compartilhado"
+  },
+  "syncUseEffect": {
+    "message": "A versão pendente substitui o nome e o endereço da entrada. A próxima sincronização bem-sucedida a grava no cofre compartilhado."
+  },
+  "syncAddVersion": {
+    "message": "Adicionar também ao cofre compartilhado"
+  },
+  "syncAddEffect": {
+    "message": "A versão pendente vira uma entrada adicional e chega ao cofre compartilhado na próxima sincronização bem-sucedida. A entrada existente não muda."
+  },
+  "syncKeepShared": {
+    "message": "Manter a versão compartilhada"
+  },
+  "syncKeepSharedEffect": {
+    "message": "A versão pendente é descartada. A entrada no cofre compartilhado não muda."
+  },
+  "syncKeepCurrent": {
+    "message": "Manter a versão atual"
+  },
+  "syncKeepCurrentEffect": {
+    "message": "A versão pendente é descartada. A entrada fica como está neste dispositivo e chega ao cofre compartilhado na próxima sincronização bem-sucedida."
+  },
+  "syncRestored": {
+    "message": "\"$NAME$\" foi aplicada neste dispositivo. Os outros dispositivos recebem esta versão após uma sincronização bem-sucedida.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncKept": {
+    "message": "\"$NAME$\" continua em uso; a outra versão foi descartada. Os outros dispositivos recebem sua decisão após uma sincronização bem-sucedida.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncStaysDeleted": {
+    "message": "\"$NAME$\" continua excluída; a versão alterada foi descartada. Os outros dispositivos recebem sua decisão após uma sincronização bem-sucedida.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncErr_address": {
+    "message": "Digite um endereço que comece com https:// ou apenas o nome do servidor."
+  },
+  "syncErr_user": {
+    "message": "Verifique o nome de usuário."
+  },
+  "syncErr_login": {
+    "message": "O servidor recusou o login. Verifique o nome de usuário e a senha de aplicativo."
+  },
+  "syncErr_network": {
+    "message": "Não foi possível acessar o servidor. Seus códigos continuam funcionando. As alterações chegam aos seus outros dispositivos após uma sincronização bem-sucedida; o CTA tentará novamente mais tarde."
+  },
+  "syncErr_server": {
+    "message": "O servidor informou um erro. Verifique o endereço ou tente novamente mais tarde."
+  },
+  "syncErr_full": {
+    "message": "Não há mais espaço no servidor."
+  },
+  "syncErr_unsafe": {
+    "message": "Este servidor não consegue impedir que um dispositivo sobrescreva as alterações de outro. O CTA não o utiliza."
+  },
+  "syncErr_exists": {
+    "message": "Já existe um cofre compartilhado nesse local. Conecte-se a ele."
+  },
+  "syncErr_missing": {
+    "message": "Não há nenhum cofre compartilhado nesse local."
+  },
+  "syncErr_password": {
+    "message": "A senha mestra do cofre compartilhado está incorreta."
+  },
+  "syncErr_damaged": {
+    "message": "O arquivo compartilhado está danificado. Nada foi alterado. O Nextcloud talvez ainda tenha uma versão anterior."
+  },
+  "syncErr_newer": {
+    "message": "O cofre compartilhado foi gravado por uma versão mais recente do CTA. Atualize o CTA neste dispositivo."
+  },
+  "syncErr_too_large": {
+    "message": "O cofre é grande demais para ser compartilhado."
+  },
+  "syncErr_previous": {
+    "message": "Este dispositivo ainda guarda um cofre anterior que a nova senha não conseguiria abrir. Primeiro restaure-o ou exclua-o, mais abaixo nesta aba."
+  },
+  "syncErr_changed": {
+    "message": "A prévia não é mais válida. Verifique novamente."
+  },
+  "syncErr_connected": {
+    "message": "Este dispositivo já está conectado a um cofre compartilhado."
+  },
+  "syncErr_busy": {
+    "message": "Outros dispositivos estão gravando ao mesmo tempo. O CTA tentará novamente mais tarde."
+  },
+  "syncErr_password_changed": {
+    "message": "O cofre compartilhado agora usa outra senha mestra. Desconecte e conecte novamente com a nova."
+  },
+  "syncErr_password_fixed": {
+    "message": "A senha mestra não pode ser alterada enquanto este dispositivo estiver conectado a um cofre compartilhado. Sua senha não foi alterada."
+  },
+  "syncErr_confirm_out": {
+    "message": "Mais da metade das entradas foi excluída neste dispositivo. Continue somente se elas também devem ser excluídas em todos os outros dispositivos."
+  },
+  "syncErr_confirm_in": {
+    "message": "Mais da metade das entradas foi excluída em outro dispositivo. Aqui ainda não foi excluído nada. Continue somente se isso foi intencional."
+  },
+  "syncErr_internal": {
+    "message": "A sincronização falhou. Suas entradas não foram alteradas."
   }
 }

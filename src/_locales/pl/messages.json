@@ -458,6 +458,12 @@
   "hidePassword": {
     "message": "Ukryj hasło"
   },
+  "showSecret": {
+    "message": "Pokaż klucz"
+  },
+  "hideSecret": {
+    "message": "Ukryj klucz"
+  },
   "fieldRequired": {
     "message": "Wypełnij to pole."
   },
@@ -1434,5 +1440,326 @@
   },
   "columnsNote": {
     "message": "Dwie kolumny wymagają szerszego okienka. Jeśli się nie zmieści, na razie widoczna jest jedna kolumna."
+  },
+  "syncTitle": {
+    "message": "Wspólny sejf"
+  },
+  "syncNote": {
+    "message": "Używaj tych samych wpisów 2FA na kilku urządzeniach. CTA zapisuje jeden zaszyfrowany plik na Twoim serwerze Nextcloud lub WebDAV. Kody działają także offline."
+  },
+  "syncModeLabel": {
+    "message": "Co chcesz zrobić?"
+  },
+  "syncModeCreate": {
+    "message": "Utwórz wspólny sejf"
+  },
+  "syncModeConnect": {
+    "message": "Połącz z istniejącym wspólnym sejfem"
+  },
+  "syncCreateNote": {
+    "message": "Wspólny sejf używa bieżącego hasła głównego tego urządzenia. Kto zdobędzie plik, może próbować odgadnąć hasło, dlatego użyj silnego."
+  },
+  "syncConnectNote": {
+    "message": "Najpierw zobaczysz, co zostanie scalone. Nic się nie zmieni, dopóki nie potwierdzisz."
+  },
+  "syncAddress": {
+    "message": "Adres serwera"
+  },
+  "syncUser": {
+    "message": "Nazwa użytkownika"
+  },
+  "syncAppPassword": {
+    "message": "Hasło aplikacji"
+  },
+  "syncAppPasswordNote": {
+    "message": "Utwórz hasło aplikacji w ustawieniach bezpieczeństwa Nextcloud. Daje ono dostęp do wszystkich plików tego konta Nextcloud, dlatego bezpieczniej jest użyć osobnego konta dla CTA."
+  },
+  "syncSharedPassword": {
+    "message": "Hasło główne wspólnego sejfu"
+  },
+  "syncCreateButton": {
+    "message": "Utwórz wspólny sejf"
+  },
+  "syncCheckButton": {
+    "message": "Sprawdź i pokaż podgląd"
+  },
+  "syncWorking": {
+    "message": "Łączenie z serwerem…"
+  },
+  "syncPermissionDenied": {
+    "message": "Bez dostępu do tego serwera CTA nie może się połączyć. Nic nie zostało zmienione."
+  },
+  "syncCreated": {
+    "message": "Wspólny sejf został utworzony."
+  },
+  "syncPreviewTitle": {
+    "message": "Co zostanie scalone"
+  },
+  "syncPreviewIncoming": {
+    "message": "Nowe na tym urządzeniu ($N$):",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncPreviewAdded": {
+    "message": "Dodane do wspólnego sejfu ($N$):",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncPreviewBoth": {
+    "message": "Już w obu ($N$):",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncPreviewReview": {
+    "message": "Zmienione lub usunięte we wspólnym sejfie; Twoja wersja pozostaje do decyzji ($N$):",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncPreviewPassword": {
+    "message": "Po połączeniu odblokowuj to urządzenie hasłem głównym wspólnego sejfu."
+  },
+  "syncConnectButton": {
+    "message": "Połącz"
+  },
+  "syncConnected": {
+    "message": "To urządzenie jest połączone ze wspólnym sejfem."
+  },
+  "syncServer": {
+    "message": "Serwer: $HOST$, użytkownik: $USER$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      },
+      "user": {
+        "content": "$2"
+      }
+    }
+  },
+  "syncLast": {
+    "message": "Ostatnia synchronizacja: $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncNever": {
+    "message": "Jeszcze nie zsynchronizowano"
+  },
+  "syncNowButton": {
+    "message": "Synchronizuj teraz"
+  },
+  "syncDone": {
+    "message": "Zsynchronizowano."
+  },
+  "syncConfirmButton": {
+    "message": "Usuń mimo to"
+  },
+  "syncStopButton": {
+    "message": "Rozłącz"
+  },
+  "syncStopTitle": {
+    "message": "Rozłączyć ze wspólnym sejfem?"
+  },
+  "syncStopText": {
+    "message": "To urządzenie zachowuje wpisy i hasło główne, ale zmiany nie są już wymieniane. Zaszyfrowany plik pozostaje na serwerze."
+  },
+  "syncStopped": {
+    "message": "Rozłączono. Wpisy pozostają na tym urządzeniu."
+  },
+  "syncConflicts": {
+    "message": "Nierozwiązane konflikty: $N$",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncConflictsButton": {
+    "message": "Pokaż konflikty"
+  },
+  "syncReviewTitle": {
+    "message": "Wymaga Twojej decyzji"
+  },
+  "syncReviewNote": {
+    "message": "Ten sam wpis został zmieniony lub usunięty w innym miejscu. Zdecyduj osobno o każdym wpisie; wybór dotyczy tylko wskazanego wpisu. Inne urządzenia otrzymają Twoją decyzję po udanej synchronizacji."
+  },
+  "syncEntry": {
+    "message": "Wpis „$NAME$”",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncShared": {
+    "message": "Obecny stan we wspólnym sejfie"
+  },
+  "syncPending": {
+    "message": "Wersja czekająca na Twoją decyzję"
+  },
+  "syncPendingLocal": {
+    "message": "Wersja z tego urządzenia czekająca na Twoją decyzję"
+  },
+  "syncAddressField": {
+    "message": "Adres"
+  },
+  "syncDeletedState": {
+    "message": "Usunięty"
+  },
+  "syncKeyDiffers": {
+    "message": "Różny (nie jest pokazywany)"
+  },
+  "syncWaitingHere": {
+    "message": "To urządzenie używa już „$NAME$”. Ta zmiana czeka jeszcze na udaną synchronizację.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncWaitingDeleted": {
+    "message": "Wpis jest już usunięty na tym urządzeniu. Ta zmiana czeka jeszcze na udaną synchronizację."
+  },
+  "syncRestoreDeleted": {
+    "message": "Przywróć we wspólnym sejfie"
+  },
+  "syncRestoreEffect": {
+    "message": "Oczekująca wersja znów stanie się wpisem. Następna udana synchronizacja zapisze ją we wspólnym sejfie; potem będzie znów dostępna na pozostałych urządzeniach."
+  },
+  "syncKeepDeleted": {
+    "message": "Pozostaw usunięty"
+  },
+  "syncKeepDeletedEffect": {
+    "message": "Oczekująca wersja zostanie odrzucona. Wpis pozostanie usunięty we wspólnym sejfie."
+  },
+  "syncUseLocal": {
+    "message": "Użyj wersji lokalnej we wspólnym sejfie"
+  },
+  "syncUseOther": {
+    "message": "Użyj tej wersji we wspólnym sejfie"
+  },
+  "syncUseEffect": {
+    "message": "Oczekująca wersja zastąpi nazwę i adres wpisu. Następna udana synchronizacja zapisze ją we wspólnym sejfie."
+  },
+  "syncAddVersion": {
+    "message": "Dodaj także do wspólnego sejfu"
+  },
+  "syncAddEffect": {
+    "message": "Oczekująca wersja stanie się dodatkowym wpisem i trafi do wspólnego sejfu przy następnej udanej synchronizacji. Istniejący wpis pozostanie bez zmian."
+  },
+  "syncKeepShared": {
+    "message": "Zachowaj wspólną wersję"
+  },
+  "syncKeepSharedEffect": {
+    "message": "Oczekująca wersja zostanie odrzucona. Wpis we wspólnym sejfie pozostanie bez zmian."
+  },
+  "syncKeepCurrent": {
+    "message": "Zachowaj obecną wersję"
+  },
+  "syncKeepCurrentEffect": {
+    "message": "Oczekująca wersja zostanie odrzucona. Wpis pozostanie taki, jaki jest na tym urządzeniu, i trafi do wspólnego sejfu przy następnej udanej synchronizacji."
+  },
+  "syncRestored": {
+    "message": "„$NAME$” zastosowano na tym urządzeniu. Inne urządzenia otrzymają tę wersję po udanej synchronizacji.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncKept": {
+    "message": "„$NAME$” pozostaje w użyciu; druga wersja została odrzucona. Inne urządzenia otrzymają Twoją decyzję po udanej synchronizacji.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncStaysDeleted": {
+    "message": "„$NAME$” pozostaje usunięty; zmieniona wersja została odrzucona. Inne urządzenia otrzymają Twoją decyzję po udanej synchronizacji.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncErr_address": {
+    "message": "Podaj adres zaczynający się od https:// lub samą nazwę serwera."
+  },
+  "syncErr_user": {
+    "message": "Sprawdź nazwę użytkownika."
+  },
+  "syncErr_login": {
+    "message": "Serwer odrzucił logowanie. Sprawdź nazwę użytkownika i hasło aplikacji."
+  },
+  "syncErr_network": {
+    "message": "Nie można połączyć się z serwerem. Kody nadal działają. Zmiany dotrą na inne urządzenia po udanej synchronizacji; CTA spróbuje ponownie później."
+  },
+  "syncErr_server": {
+    "message": "Serwer zgłosił błąd. Sprawdź adres lub spróbuj ponownie później."
+  },
+  "syncErr_full": {
+    "message": "Na serwerze nie ma już miejsca."
+  },
+  "syncErr_unsafe": {
+    "message": "Ten serwer nie może zapobiec nadpisaniu zmian jednego urządzenia przez drugie. CTA go nie używa."
+  },
+  "syncErr_exists": {
+    "message": "W tym miejscu istnieje już wspólny sejf. Połącz się z nim."
+  },
+  "syncErr_missing": {
+    "message": "W tym miejscu nie ma wspólnego sejfu."
+  },
+  "syncErr_password": {
+    "message": "Hasło główne wspólnego sejfu jest nieprawidłowe."
+  },
+  "syncErr_damaged": {
+    "message": "Wspólny plik jest uszkodzony. Nic nie zostało zmienione. Nextcloud może mieć jego wcześniejszą wersję."
+  },
+  "syncErr_newer": {
+    "message": "Wspólny sejf pochodzi z nowszej wersji CTA. Zaktualizuj CTA na tym urządzeniu."
+  },
+  "syncErr_too_large": {
+    "message": "Sejf jest zbyt duży, aby go udostępnić."
+  },
+  "syncErr_previous": {
+    "message": "Na tym urządzeniu jest jeszcze poprzedni sejf, którego nowe hasło nie otworzy. Najpierw przywróć go lub usuń, niżej na tej karcie."
+  },
+  "syncErr_changed": {
+    "message": "Podgląd jest już nieaktualny. Sprawdź ponownie."
+  },
+  "syncErr_connected": {
+    "message": "To urządzenie jest już połączone ze wspólnym sejfem."
+  },
+  "syncErr_busy": {
+    "message": "Inne urządzenia zapisują w tym samym czasie. CTA spróbuje ponownie później."
+  },
+  "syncErr_password_changed": {
+    "message": "Wspólny sejf ma teraz inne hasło główne. Rozłącz się i połącz ponownie, używając nowego."
+  },
+  "syncErr_password_fixed": {
+    "message": "Hasła głównego nie można zmienić, dopóki to urządzenie jest połączone ze wspólnym sejfem. Hasło nie zostało zmienione."
+  },
+  "syncErr_confirm_out": {
+    "message": "Na tym urządzeniu usunięto ponad połowę wpisów. Kontynuuj tylko wtedy, gdy mają zostać usunięte także na wszystkich innych urządzeniach."
+  },
+  "syncErr_confirm_in": {
+    "message": "Na innym urządzeniu usunięto ponad połowę wpisów. Tutaj nic jeszcze nie usunięto. Kontynuuj tylko wtedy, gdy było to zamierzone."
+  },
+  "syncErr_internal": {
+    "message": "Synchronizacja nie powiodła się. Wpisy nie zostały zmienione."
   }
 }

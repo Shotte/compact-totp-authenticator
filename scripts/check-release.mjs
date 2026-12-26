@@ -43,7 +43,7 @@ if (target === "firefox") {
   check("extension ID unchanged", g.id === EXT_ID, g.id);
   check("strict_min_version 140.0 (data_collection_permissions needs 140)", g.strict_min_version === "140.0", g.strict_min_version);
   check("Android: gecko_android strict_min_version 142.0 (data_collection_permissions needs Android 142)", JSON.stringify(m.browser_specific_settings?.gecko_android) === JSON.stringify({ strict_min_version: "142.0" }), JSON.stringify(m.browser_specific_settings?.gecko_android));
-  check("data_collection_permissions: required none", JSON.stringify(g.data_collection_permissions) === JSON.stringify({ required: ["none"] }));
+  check("data_collection_permissions: required none, optional authenticationInfo (#24)", JSON.stringify(g.data_collection_permissions) === JSON.stringify({ required: ["none"], optional: ["authenticationInfo"] }));
 } else {
   const srcManifest = JSON.parse(readFileSync(join(root, "src/manifest.json"), "utf8"));
   check("chromium: same version as src/manifest.json", m.version === srcManifest.version, `${m.version} / ${srcManifest.version}`);
@@ -58,8 +58,8 @@ if (target === "firefox") {
 check("permissions exactly storage, alarms, activeTab", JSON.stringify(m.permissions) === JSON.stringify(["storage", "alarms", "activeTab"]), JSON.stringify(m.permissions));
 check("optional_permissions exactly idle", JSON.stringify(m.optional_permissions ?? []) === JSON.stringify(["idle"]));
 // 1.2: the passkey RP ID only (S2 §7); the Chromium package has none until D-B9.
-const expectedHosts = m.browser_specific_settings ? ["https://compact-totp-auth.github.io/*"] : [];
-check("optional_host_permissions exactly the passkey RP ID (Firefox) / none (Chromium)",
+const expectedHosts = m.browser_specific_settings ? ["https://compact-totp-auth.github.io/*", "https://*/*"] : [];
+check("optional_host_permissions exactly the passkey RP ID and the shared vault's server (Firefox) / none (Chromium)",
   JSON.stringify(m.optional_host_permissions ?? []) === JSON.stringify(expectedHosts), JSON.stringify(m.optional_host_permissions ?? []));
 for (const k of ["host_permissions", "content_scripts", "web_accessible_resources", "externally_connectable", "content_security_policy"]) {
   check(`no ${k}`, !(k in m));
@@ -102,7 +102,9 @@ check("no console or debugger statements", ownHits(/\bconsole\./).length === 0 &
 check("no eval or new Function", hits(/\beval\(|new Function\(/).length === 0);
 // Remote loading or network calls (a URL used only for hostname matching is not one).
 const REMOTE = /(src|href)\s*=\s*["']https?:|url\(\s*["']?https?:|import\s[^;]*from\s*["']https?:|import\(\s*["']https?:|\bfetch\(|XMLHttpRequest|new WebSocket\(|sendBeacon\(/;
-check("no remote resources or network calls", hits(REMOTE).length === 0, hits(REMOTE).join(", "));
+// #24: the one network entry is the fetch() that background.js hands to lib/webdav.js.
+const remote = code.filter(([f, s]) => REMOTE.test(f === "background.js" ? s.replace("fetch: (...a) => fetch(...a)", "") : s)).map(([f]) => f);
+check("no remote resources; the only network call is the shared vault's transport", remote.length === 0, remote.join(", "));
 check("no synthetic test markers", hits(/CTA-SYNTHETIC|fixture-\d|correct horse battery/i).length === 0, hits(/CTA-SYNTHETIC|fixture-\d|correct horse battery/i).join(", "));
 const b32 = code.flatMap(([f, s]) => (s.match(/\b[A-Z2-7]{16,}={0,6}\b/g) ?? []).filter((x) => x !== "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567").map((x) => `${f}:${x.slice(0, 6)}…`));
 check("no Base32 secret-like strings (16+ chars)", b32.length === 0, b32.join(", "));

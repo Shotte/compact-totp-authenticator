@@ -458,6 +458,12 @@
   "hidePassword": {
     "message": "Passwort verbergen"
   },
+  "showSecret": {
+    "message": "Schlüssel anzeigen"
+  },
+  "hideSecret": {
+    "message": "Schlüssel verbergen"
+  },
   "fieldRequired": {
     "message": "Bitte fülle dieses Feld aus."
   },
@@ -1434,5 +1440,326 @@
   },
   "columnsNote": {
     "message": "Zwei Spalten brauchen ein breiteres Popup. Passt es nicht, zeigt das Popup vorübergehend eine Spalte."
+  },
+  "syncTitle": {
+    "message": "Gemeinsamer Tresor"
+  },
+  "syncNote": {
+    "message": "Nutze dieselben 2FA-Einträge auf mehreren Geräten. CTA speichert dafür eine verschlüsselte Datei auf deinem Nextcloud- oder WebDAV-Server. Deine Codes funktionieren auch offline."
+  },
+  "syncModeLabel": {
+    "message": "Was möchtest du tun?"
+  },
+  "syncModeCreate": {
+    "message": "Gemeinsamen Tresor anlegen"
+  },
+  "syncModeConnect": {
+    "message": "Mit einem vorhandenen Tresor verbinden"
+  },
+  "syncCreateNote": {
+    "message": "Der gemeinsame Tresor verwendet das aktuelle Master-Passwort dieses Geräts. Wer an die Datei gelangt, kann versuchen, das Passwort zu erraten. Verwende deshalb ein starkes."
+  },
+  "syncConnectNote": {
+    "message": "Du siehst zuerst, was zusammengeführt wird. Bis zu deiner Bestätigung wird nichts geändert."
+  },
+  "syncAddress": {
+    "message": "Serveradresse"
+  },
+  "syncUser": {
+    "message": "Benutzername"
+  },
+  "syncAppPassword": {
+    "message": "App-Passwort"
+  },
+  "syncAppPasswordNote": {
+    "message": "Erstelle in den Sicherheitseinstellungen von Nextcloud ein App-Passwort. Es erlaubt den Zugriff auf alle Dateien dieses Nextcloud-Kontos. Sicherer ist deshalb ein eigenes Konto für CTA."
+  },
+  "syncSharedPassword": {
+    "message": "Master-Passwort des gemeinsamen Tresors"
+  },
+  "syncCreateButton": {
+    "message": "Gemeinsamen Tresor anlegen"
+  },
+  "syncCheckButton": {
+    "message": "Prüfen und Vorschau zeigen"
+  },
+  "syncWorking": {
+    "message": "Verbindung zum Server …"
+  },
+  "syncPermissionDenied": {
+    "message": "Ohne Zugriff auf diesen Server kann CTA keine Verbindung herstellen. Es wurde nichts geändert."
+  },
+  "syncCreated": {
+    "message": "Der gemeinsame Tresor wurde angelegt."
+  },
+  "syncPreviewTitle": {
+    "message": "Das wird zusammengeführt"
+  },
+  "syncPreviewIncoming": {
+    "message": "Neu auf diesem Gerät ($N$):",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncPreviewAdded": {
+    "message": "Neu im gemeinsamen Tresor ($N$):",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncPreviewBoth": {
+    "message": "Bereits in beiden ($N$):",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncPreviewReview": {
+    "message": "Im gemeinsamen Tresor geändert oder gelöscht; deine Version bleibt zur Entscheidung erhalten ($N$):",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncPreviewPassword": {
+    "message": "Nach dem Verbinden entsperrst du dieses Gerät mit dem Master-Passwort des gemeinsamen Tresors."
+  },
+  "syncConnectButton": {
+    "message": "Verbinden"
+  },
+  "syncConnected": {
+    "message": "Dieses Gerät ist mit dem gemeinsamen Tresor verbunden."
+  },
+  "syncServer": {
+    "message": "Server: $HOST$, Benutzer: $USER$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      },
+      "user": {
+        "content": "$2"
+      }
+    }
+  },
+  "syncLast": {
+    "message": "Zuletzt synchronisiert: $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncNever": {
+    "message": "Noch nicht synchronisiert"
+  },
+  "syncNowButton": {
+    "message": "Jetzt synchronisieren"
+  },
+  "syncDone": {
+    "message": "Synchronisiert."
+  },
+  "syncConfirmButton": {
+    "message": "Trotzdem löschen"
+  },
+  "syncStopButton": {
+    "message": "Verbindung trennen"
+  },
+  "syncStopTitle": {
+    "message": "Vom gemeinsamen Tresor trennen?"
+  },
+  "syncStopText": {
+    "message": "Dieses Gerät behält seine Einträge und sein Master-Passwort, tauscht aber keine Änderungen mehr aus. Die verschlüsselte Datei bleibt auf dem Server."
+  },
+  "syncStopped": {
+    "message": "Verbindung getrennt. Die Einträge bleiben auf diesem Gerät."
+  },
+  "syncConflicts": {
+    "message": "Offene Konflikte: $N$",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncConflictsButton": {
+    "message": "Konflikte ansehen"
+  },
+  "syncReviewTitle": {
+    "message": "Deine Entscheidung nötig"
+  },
+  "syncReviewNote": {
+    "message": "Derselbe Eintrag wurde an anderer Stelle geändert oder gelöscht. Entscheide für jeden Eintrag einzeln; eine Auswahl gilt nur für den genannten Eintrag. Andere Geräte erhalten deine Entscheidung nach einem erfolgreichen Abgleich."
+  },
+  "syncEntry": {
+    "message": "Eintrag „$NAME$“",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncShared": {
+    "message": "Aktueller Stand im gemeinsamen Tresor"
+  },
+  "syncPending": {
+    "message": "Version, die auf deine Entscheidung wartet"
+  },
+  "syncPendingLocal": {
+    "message": "Version von diesem Gerät, die auf deine Entscheidung wartet"
+  },
+  "syncAddressField": {
+    "message": "Adresse"
+  },
+  "syncDeletedState": {
+    "message": "Gelöscht"
+  },
+  "syncKeyDiffers": {
+    "message": "Unterschiedlich (wird nicht angezeigt)"
+  },
+  "syncWaitingHere": {
+    "message": "Auf diesem Gerät gilt bereits „$NAME$“. Diese Änderung wartet noch auf einen erfolgreichen Abgleich.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncWaitingDeleted": {
+    "message": "Auf diesem Gerät ist der Eintrag bereits gelöscht. Diese Änderung wartet noch auf einen erfolgreichen Abgleich."
+  },
+  "syncRestoreDeleted": {
+    "message": "Im gemeinsamen Tresor wiederherstellen"
+  },
+  "syncRestoreEffect": {
+    "message": "Die wartende Version wird wieder ein Eintrag. Der nächste erfolgreiche Abgleich schreibt sie in den gemeinsamen Tresor; danach ist sie auch auf den anderen Geräten wieder verfügbar."
+  },
+  "syncKeepDeleted": {
+    "message": "Gelöscht lassen"
+  },
+  "syncKeepDeletedEffect": {
+    "message": "Die wartende Version wird verworfen. Der Eintrag bleibt im gemeinsamen Tresor gelöscht."
+  },
+  "syncUseLocal": {
+    "message": "Lokale Version im gemeinsamen Tresor verwenden"
+  },
+  "syncUseOther": {
+    "message": "Diese Version im gemeinsamen Tresor verwenden"
+  },
+  "syncUseEffect": {
+    "message": "Die wartende Version ersetzt Name und Adresse des Eintrags. Der nächste erfolgreiche Abgleich schreibt sie in den gemeinsamen Tresor."
+  },
+  "syncAddVersion": {
+    "message": "Zusätzlich in den gemeinsamen Tresor aufnehmen"
+  },
+  "syncAddEffect": {
+    "message": "Die wartende Version wird ein zusätzlicher Eintrag und kommt mit dem nächsten erfolgreichen Abgleich in den gemeinsamen Tresor. Der bisherige Eintrag bleibt unverändert."
+  },
+  "syncKeepShared": {
+    "message": "Gemeinsame Version behalten"
+  },
+  "syncKeepSharedEffect": {
+    "message": "Die wartende Version wird verworfen. Der Eintrag im gemeinsamen Tresor bleibt unverändert."
+  },
+  "syncKeepCurrent": {
+    "message": "Aktuelle Version behalten"
+  },
+  "syncKeepCurrentEffect": {
+    "message": "Die wartende Version wird verworfen. Der Eintrag bleibt so, wie er auf diesem Gerät ist, und kommt mit dem nächsten erfolgreichen Abgleich in den gemeinsamen Tresor."
+  },
+  "syncRestored": {
+    "message": "„$NAME$“ ist auf diesem Gerät übernommen. Andere Geräte erhalten die Version nach einem erfolgreichen Abgleich.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncKept": {
+    "message": "„$NAME$“ bleibt gültig, die andere Version ist verworfen. Andere Geräte erhalten deine Entscheidung nach einem erfolgreichen Abgleich.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncStaysDeleted": {
+    "message": "„$NAME$“ bleibt gelöscht, die geänderte Version ist verworfen. Andere Geräte erhalten deine Entscheidung nach einem erfolgreichen Abgleich.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncErr_address": {
+    "message": "Gib eine Adresse ein, die mit https:// beginnt, oder nur den Servernamen."
+  },
+  "syncErr_user": {
+    "message": "Prüfe den Benutzernamen."
+  },
+  "syncErr_login": {
+    "message": "Der Server hat die Anmeldung abgelehnt. Prüfe Benutzername und App-Passwort."
+  },
+  "syncErr_network": {
+    "message": "Der Server ist nicht erreichbar. Deine Codes funktionieren weiter. Änderungen erreichen andere Geräte nach einem erfolgreichen Abgleich; CTA versucht es später erneut."
+  },
+  "syncErr_server": {
+    "message": "Der Server hat einen Fehler gemeldet. Prüfe die Adresse oder versuche es später erneut."
+  },
+  "syncErr_full": {
+    "message": "Auf dem Server ist kein Speicherplatz mehr frei."
+  },
+  "syncErr_unsafe": {
+    "message": "Dieser Server kann nicht verhindern, dass ein Gerät die Änderungen eines anderen überschreibt. CTA verwendet ihn deshalb nicht."
+  },
+  "syncErr_exists": {
+    "message": "Dort liegt bereits ein gemeinsamer Tresor. Verbinde dich stattdessen mit ihm."
+  },
+  "syncErr_missing": {
+    "message": "Dort liegt kein gemeinsamer Tresor."
+  },
+  "syncErr_password": {
+    "message": "Das Master-Passwort des gemeinsamen Tresors ist falsch."
+  },
+  "syncErr_damaged": {
+    "message": "Die gemeinsame Datei ist beschädigt. Es wurde nichts geändert. In Nextcloud gibt es möglicherweise noch eine frühere Version."
+  },
+  "syncErr_newer": {
+    "message": "Der gemeinsame Tresor stammt von einer neueren CTA-Version. Aktualisiere CTA auf diesem Gerät."
+  },
+  "syncErr_too_large": {
+    "message": "Der Tresor ist zu groß zum Teilen."
+  },
+  "syncErr_previous": {
+    "message": "Auf diesem Gerät liegt noch ein früherer Tresor, den das neue Passwort nicht öffnen könnte. Stelle ihn zuerst weiter unten auf dieser Seite wieder her oder lösche ihn."
+  },
+  "syncErr_changed": {
+    "message": "Die Vorschau gilt nicht mehr. Bitte prüfe erneut."
+  },
+  "syncErr_connected": {
+    "message": "Dieses Gerät ist bereits mit einem gemeinsamen Tresor verbunden."
+  },
+  "syncErr_busy": {
+    "message": "Andere Geräte schreiben gerade gleichzeitig. CTA versucht es später erneut."
+  },
+  "syncErr_password_changed": {
+    "message": "Der gemeinsame Tresor hat jetzt ein anderes Master-Passwort. Trenne die Verbindung und verbinde dich mit dem neuen erneut."
+  },
+  "syncErr_password_fixed": {
+    "message": "Solange dieses Gerät mit einem gemeinsamen Tresor verbunden ist, lässt sich das Master-Passwort nicht ändern. Dein Passwort wurde nicht geändert."
+  },
+  "syncErr_confirm_out": {
+    "message": "Auf diesem Gerät wurde mehr als die Hälfte der Einträge gelöscht. Fahre nur fort, wenn sie auch auf allen anderen Geräten gelöscht werden sollen."
+  },
+  "syncErr_confirm_in": {
+    "message": "Auf einem anderen Gerät wurde mehr als die Hälfte der Einträge gelöscht. Hier wurde noch nichts gelöscht. Fahre nur fort, wenn das beabsichtigt war."
+  },
+  "syncErr_internal": {
+    "message": "Die Synchronisation ist fehlgeschlagen. Deine Einträge wurden nicht geändert."
   }
 }

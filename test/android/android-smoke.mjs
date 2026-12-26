@@ -18,6 +18,7 @@ import { kdfProbe } from "./kdf-probe.mjs";
 import { liveCameraProbe } from "./live-camera-probe.mjs";
 import { startScanPage, screenScanCheck, SCAN_PAGE_URL } from "./screen-scan.mjs";
 import { scanRoutes, CARD_SECRETS } from "./scan-routes.mjs";
+import { sharedVaultChecks, SHARED_SECRETS } from "./shared-vault.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const GD = process.env.GECKODRIVER ?? "geckodriver";
@@ -33,11 +34,12 @@ const SECRETS = { qr: [21, 22, 23, 24].map(syntheticSecret), extra: [11, 12, 13,
 const SEALED_SECRET = syntheticSecret(31);
 const SCREEN_SECRET = syntheticSecret(41);
 const scanPage = await startScanPage(SCREEN_SECRET); // local synthetic QR page for the screen-scan and launch-path checks
-const ALL_SECRETS = [SCREEN_SECRET, syntheticSecret(1), ...SECRETS.qr, ...SECRETS.extra, SEALED_SECRET, PW, "Synthetic-Sealed-Outside-2026", ...CARD_SECRETS];
+const ALL_SECRETS = [SCREEN_SECRET, syntheticSecret(1), ...SECRETS.qr, ...SECRETS.extra, SEALED_SECRET, PW, "Synthetic-Sealed-Outside-2026", ...CARD_SECRETS, ...SHARED_SECRETS];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 mkdirSync(OUT, { recursive: true });
 
-const CRITICAL = ["A-install", "A-setup", "A-totp", "A-key", "A-lock", "Q-image", "Q-confirm", "Q-cancel", "Q-reject", "Q-storage", "Q-nolog", "K-derive", "K-store"];
+const CRITICAL = ["A-install", "A-setup", "A-totp", "A-key", "A-lock", "Q-image", "Q-confirm", "Q-cancel", "Q-reject", "Q-storage", "Q-nolog", "K-derive", "K-store",
+  "V-create", "V-auto", "V-background", "V-offline", "V-notice", "V-deleted", "V-edited", "V-stop"];
 // Same rules as the Chromium harness (B2, test/chromium/report.mjs; kept separate until both are merged):
 // FAIL, ERROR, or a critical check that is NOT_TESTED or missing fails the run.
 const environment = () => process.env.GITHUB_ACTIONS
@@ -94,7 +96,7 @@ const evalIn = async (ctx, expr) => {
   return JSON.parse(r.result.value);
 };
 
-const watchdog = setTimeout(() => { results.checks.push({ id: "ERR", name: "watchdog", verdict: "ERROR", details: { message: "run exceeded 15 minutes" } }); finish(); }, 15 * 60_000);
+const watchdog = setTimeout(() => { results.checks.push({ id: "ERR", name: "watchdog", verdict: "ERROR", details: { message: "run exceeded 20 minutes" } }); finish(); }, 20 * 60_000);
 watchdog.unref();
 let finished = false;
 function finish() {
@@ -264,11 +266,12 @@ async function waitReady(ctx) {
 try {
   for (let i = 0; i < 40; i++) { try { await fetch("http://127.0.0.1:4444/status"); break; } catch { await sleep(250); } }
   const created = await (await fetch("http://127.0.0.1:4444/session", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ capabilities: { alwaysMatch: {
-    webSocketUrl: true,
+    webSocketUrl: true, acceptInsecureCerts: true, // the shared vault check has a certificate made for the run
     "moz:firefoxOptions": { androidPackage: PKG, androidDeviceSerial: SERIAL,
       prefs: { "extensions.webextensions.uuids": JSON.stringify({ [EXT_ID]: UUID }),
         // test profile only: enables the remote-debugging socket (fallback route to the extension page)
-        "devtools.debugger.remote-enabled": true, "devtools.debugger.prompt-connection": false } },
+        "devtools.debugger.remote-enabled": true, "devtools.debugger.prompt-connection": false,
+        "extensions.webextOptionalPermissionPrompts": false } }, // shared vault: no native prompt (device check)
   } } }) })).json();
   if (!created.value?.capabilities) throw new Error("session: " + JSON.stringify(created.value).slice(0, 500));
   results.versions.browser = `${created.value.capabilities.browserName} ${created.value.capabilities.browserVersion} (${created.value.capabilities.platformName})`;
@@ -506,6 +509,11 @@ try {
   await pfRun("M-ime", () => keyboardChecks({ call, evalIn, record, notTested, adb, sleep, shot, uiNodes, tapNode, BASE, ctx, password: PW }));
   await call("browsingContext.navigate", { context: ctx, url: BASE + "options/options.html", wait: "complete" }).catch(() => {});
   await evalIn(ctx, `browser.runtime.sendMessage(${JSON.stringify({ cmd: "unlock", password: PW })})`);
+  // Here, because BiDi may stop answering after the camera probes.
+  await ensureForeground("before V");
+  try { await sharedVaultChecks({ call, evalIn, record, adb, sleep, shot, topActivity, ensureForeground, PKG, BASE, ctx, password: PW }); }
+  catch (e) { results.checks.push({ id: "V", name: "shared vault", verdict: "ERROR", details: { message: e.message } }); console.log("ERROR V", e.message); }
+  await call("browsingContext.navigate", { context: ctx, url: BASE + "options/options.html", wait: "complete" }).catch(() => {});
   await ensureForeground("before R-cam");
   try { await scanRoutes({ ...routeHelpers, label: "cam" }); }
   catch (e) { results.checks.push({ id: "R-cam", name: "scan routes", verdict: "ERROR", details: { message: e.message } }); console.log("ERROR R-cam", e.message); }

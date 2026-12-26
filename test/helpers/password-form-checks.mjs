@@ -30,7 +30,7 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 export async function passwordFormChecks({ ev, record, forms, password, wrong = "synthetic-wrong-175", press, tap }) {
   const text = await ev(`async () => { const g = (k, a) => browser.i18n.getMessage(k, a), bad = (k) => g("errInvalid", [g(k)]);
     return { empty: g("fieldRequired"), tick: g("fieldTick"), short: bad("reason_password_short"), mismatch: bad("reason_password_mismatch"), same: bad("reason_export_password_same"),
-      wrong: bad("reason_current_password"), show: g("showPassword"), hide: g("hidePassword") }; }`);
+      wrong: bad("reason_current_password"), show: g("showPassword"), hide: g("hidePassword"), showKey: g("showSecret"), hideKey: g("hideSecret") }; }`);
   for (const form of forms) {
     const [next, master] = { setupForm: ["password", null], changeForm: ["next", "current"], exportForm: ["exportPassword", "password"] }[form];
     const all = form === "changeForm" ? [master, next, "confirm"] : [next, "confirm", ...(master ? [master] : [])]; // page order
@@ -78,9 +78,10 @@ export async function passwordFormChecks({ ev, record, forms, password, wrong = 
     const fields = all.map((b) => { const i = input(b), was = i.value; i.value = "Synthetic-175"; const before = look(b); b.click(); const on = look(b), alone = shown() === 1; b.click();
       const r = { name: (i.form?.id ?? "import") + "." + (i.name || i.id), before, on, off: look(b), alone, kept: i.value === "Synthetic-175" }; i.value = was; return r; });
     return { bare, fields }; }`);
-  const masked = ["password", text.show], shown = ["text", text.hide];
-  record("PF-eyes", "#175: every password field in Settings has its own Show/Hide button: masked at first, independent, name switches, text kept (only the TOTP secret field has none)",
-    eq(eyes.bare, ["secret"]) && eyes.fields.length === 15 && eyes.fields.every((x) => eq(x.before, masked) && eq(x.on, shown) && eq(x.off, masked) && x.alone && x.kept), eyes);
+  const masked = ["password", text.show], shown = ["text", text.hide]; // the secret key names itself
+  const eyeOf = (x, type) => (x.name === "accountForm.secret" ? { password: ["password", text.showKey], text: ["text", text.hideKey] } : { password: masked, text: shown })[type];
+  record("PF-eyes", "#175: every password field in Settings and the secret key field has its own Show/Hide button: masked at first, independent, name switches, text kept",
+    eq(eyes.bare, []) && eyes.fields.length === 19 && eyes.fields.every((x) => eq(x.before, eyeOf(x, "password")) && eq(x.on, eyeOf(x, "text")) && eq(x.off, eyeOf(x, "password")) && x.alone && x.kept), eyes);
 
   // Masked again after a tab switch, a reset, a cancelled biometric form and a lock of the page.
   const again = await ev(`async () => { const out = {}, f = (id) => document.getElementById(id), rev = (i) => { i.value = "Synthetic-175"; i.nextElementSibling.click(); return i.type === "text"; };

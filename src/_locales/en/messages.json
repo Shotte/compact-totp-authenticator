@@ -458,6 +458,12 @@
   "hidePassword": {
     "message": "Hide password"
   },
+  "showSecret": {
+    "message": "Show key"
+  },
+  "hideSecret": {
+    "message": "Hide key"
+  },
   "fieldRequired": {
     "message": "Please fill in this field."
   },
@@ -1434,5 +1440,326 @@
   },
   "columnsNote": {
     "message": "Two columns need a wider popup. If it does not fit, the popup shows one column for now."
+  },
+  "syncTitle": {
+    "message": "Shared vault"
+  },
+  "syncNote": {
+    "message": "Use the same 2FA entries on several devices. CTA stores one encrypted file on your Nextcloud or WebDAV server. Your codes also work offline."
+  },
+  "syncModeLabel": {
+    "message": "What do you want to do?"
+  },
+  "syncModeCreate": {
+    "message": "Create a shared vault"
+  },
+  "syncModeConnect": {
+    "message": "Connect to an existing shared vault"
+  },
+  "syncCreateNote": {
+    "message": "The shared vault uses the current master password of this device. Whoever obtains the file can try to guess the password, so use a strong one."
+  },
+  "syncConnectNote": {
+    "message": "First you see what will be merged. Nothing is changed until you confirm."
+  },
+  "syncAddress": {
+    "message": "Server address"
+  },
+  "syncUser": {
+    "message": "User name"
+  },
+  "syncAppPassword": {
+    "message": "App password"
+  },
+  "syncAppPasswordNote": {
+    "message": "Create an app password in the security settings of Nextcloud. It gives access to all files of that Nextcloud account, so a separate account for CTA is safer."
+  },
+  "syncSharedPassword": {
+    "message": "Master password of the shared vault"
+  },
+  "syncCreateButton": {
+    "message": "Create shared vault"
+  },
+  "syncCheckButton": {
+    "message": "Check and show preview"
+  },
+  "syncWorking": {
+    "message": "Contacting the server …"
+  },
+  "syncPermissionDenied": {
+    "message": "Without access to this server, CTA cannot connect. Nothing was changed."
+  },
+  "syncCreated": {
+    "message": "The shared vault was created."
+  },
+  "syncPreviewTitle": {
+    "message": "What will be merged"
+  },
+  "syncPreviewIncoming": {
+    "message": "New on this device ($N$):",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncPreviewAdded": {
+    "message": "Added to the shared vault ($N$):",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncPreviewBoth": {
+    "message": "Already in both ($N$):",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncPreviewReview": {
+    "message": "Changed or deleted in the shared vault; your version is kept for you to decide ($N$):",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncPreviewPassword": {
+    "message": "After connecting, unlock this device with the master password of the shared vault."
+  },
+  "syncConnectButton": {
+    "message": "Connect"
+  },
+  "syncConnected": {
+    "message": "This device is connected to the shared vault."
+  },
+  "syncServer": {
+    "message": "Server: $HOST$, user: $USER$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      },
+      "user": {
+        "content": "$2"
+      }
+    }
+  },
+  "syncLast": {
+    "message": "Last synced: $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncNever": {
+    "message": "Not synced yet"
+  },
+  "syncNowButton": {
+    "message": "Sync now"
+  },
+  "syncDone": {
+    "message": "Synced."
+  },
+  "syncConfirmButton": {
+    "message": "Delete anyway"
+  },
+  "syncStopButton": {
+    "message": "Disconnect"
+  },
+  "syncStopTitle": {
+    "message": "Disconnect from the shared vault?"
+  },
+  "syncStopText": {
+    "message": "This device keeps its entries and its master password, but changes are no longer exchanged. The encrypted file stays on the server."
+  },
+  "syncStopped": {
+    "message": "Disconnected. The entries stay on this device."
+  },
+  "syncConflicts": {
+    "message": "Open conflicts: $N$",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncConflictsButton": {
+    "message": "View conflicts"
+  },
+  "syncReviewTitle": {
+    "message": "For you to decide"
+  },
+  "syncReviewNote": {
+    "message": "The same entry was changed or deleted elsewhere. Decide for each entry separately; a choice applies only to the entry named. Other devices receive your decision after a successful sync."
+  },
+  "syncEntry": {
+    "message": "Entry \"$NAME$\"",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncShared": {
+    "message": "Current state in the shared vault"
+  },
+  "syncPending": {
+    "message": "Version awaiting your decision"
+  },
+  "syncPendingLocal": {
+    "message": "Version from this device awaiting your decision"
+  },
+  "syncAddressField": {
+    "message": "Address"
+  },
+  "syncDeletedState": {
+    "message": "Deleted"
+  },
+  "syncKeyDiffers": {
+    "message": "Different (not shown)"
+  },
+  "syncWaitingHere": {
+    "message": "This device already uses \"$NAME$\". That change is still waiting for a successful sync.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncWaitingDeleted": {
+    "message": "The entry is already deleted on this device. That change is still waiting for a successful sync."
+  },
+  "syncRestoreDeleted": {
+    "message": "Restore in shared vault"
+  },
+  "syncRestoreEffect": {
+    "message": "The pending version becomes an entry again. The next successful sync writes it to the shared vault; it is then available on your other devices again."
+  },
+  "syncKeepDeleted": {
+    "message": "Keep deleted"
+  },
+  "syncKeepDeletedEffect": {
+    "message": "The pending version is discarded. The entry stays deleted in the shared vault."
+  },
+  "syncUseLocal": {
+    "message": "Use local version in shared vault"
+  },
+  "syncUseOther": {
+    "message": "Use this version in shared vault"
+  },
+  "syncUseEffect": {
+    "message": "The pending version replaces the entry's name and address. The next successful sync writes it to the shared vault."
+  },
+  "syncAddVersion": {
+    "message": "Also add to shared vault"
+  },
+  "syncAddEffect": {
+    "message": "The pending version becomes an additional entry and reaches the shared vault with the next successful sync. The existing entry stays unchanged."
+  },
+  "syncKeepShared": {
+    "message": "Keep shared version"
+  },
+  "syncKeepSharedEffect": {
+    "message": "The pending version is discarded. The entry in the shared vault stays unchanged."
+  },
+  "syncKeepCurrent": {
+    "message": "Keep current version"
+  },
+  "syncKeepCurrentEffect": {
+    "message": "The pending version is discarded. The entry stays as it is on this device and reaches the shared vault with the next successful sync."
+  },
+  "syncRestored": {
+    "message": "\"$NAME$\" is applied on this device. Other devices receive this version after a successful sync.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncKept": {
+    "message": "\"$NAME$\" stays in use; the other version is discarded. Other devices receive your decision after a successful sync.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncStaysDeleted": {
+    "message": "\"$NAME$\" stays deleted; the edited version is discarded. Other devices receive your decision after a successful sync.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncErr_address": {
+    "message": "Enter an address that starts with https://, or only the server name."
+  },
+  "syncErr_user": {
+    "message": "Check the user name."
+  },
+  "syncErr_login": {
+    "message": "The server refused the login. Check the user name and app password."
+  },
+  "syncErr_network": {
+    "message": "The server cannot be reached. Your codes keep working. Changes reach your other devices after a successful sync; CTA tries again later."
+  },
+  "syncErr_server": {
+    "message": "The server reported an error. Check the address or try again later."
+  },
+  "syncErr_full": {
+    "message": "There is no space left on the server."
+  },
+  "syncErr_unsafe": {
+    "message": "This server cannot prevent one device from overwriting the changes of another. CTA does not use it."
+  },
+  "syncErr_exists": {
+    "message": "There is already a shared vault in this place. Connect to it instead."
+  },
+  "syncErr_missing": {
+    "message": "There is no shared vault in this place."
+  },
+  "syncErr_password": {
+    "message": "The master password of the shared vault is wrong."
+  },
+  "syncErr_damaged": {
+    "message": "The shared file is damaged. Nothing was changed. Nextcloud may still have an earlier version of it."
+  },
+  "syncErr_newer": {
+    "message": "The shared vault was written by a newer version of CTA. Update CTA on this device."
+  },
+  "syncErr_too_large": {
+    "message": "The vault is too large to share."
+  },
+  "syncErr_previous": {
+    "message": "This device still keeps a previous vault, which the new password could not open. Restore or delete it first, further down on this tab."
+  },
+  "syncErr_changed": {
+    "message": "The preview is no longer valid. Please check again."
+  },
+  "syncErr_connected": {
+    "message": "This device is already connected to a shared vault."
+  },
+  "syncErr_busy": {
+    "message": "Other devices are writing at the same time. CTA tries again later."
+  },
+  "syncErr_password_changed": {
+    "message": "The shared vault now uses another master password. Disconnect, then connect again with the new one."
+  },
+  "syncErr_password_fixed": {
+    "message": "The master password cannot be changed while this device is connected to a shared vault. Your password was not changed."
+  },
+  "syncErr_confirm_out": {
+    "message": "More than half of the entries were deleted on this device. Continue only if they should also be deleted on all other devices."
+  },
+  "syncErr_confirm_in": {
+    "message": "More than half of the entries were deleted on another device. Nothing has been deleted here yet. Continue only if this was intended."
+  },
+  "syncErr_internal": {
+    "message": "The sync failed. Your entries were not changed."
   }
 }
