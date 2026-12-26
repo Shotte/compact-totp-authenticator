@@ -67,7 +67,7 @@ export async function passwordFormChecks({ ev, record, forms, password, wrong = 
     return { bare, fields }; }`);
   const masked = ["password", text.show], shown = ["text", text.hide];
   record("PF-eyes", "#175: every password field in Settings has its own Show/Hide button: masked at first, independent, name switches, text kept (only the TOTP secret field has none)",
-    eq(eyes.bare, ["secret"]) && eyes.fields.length === 15 && eyes.fields.every((x) => eq(x.before, masked) && eq(x.on, shown) && eq(x.off, masked) && x.alone && x.kept), eyes);
+    eq(eyes.bare, ["secret"]) && eyes.fields.length === 18 && eyes.fields.every((x) => eq(x.before, masked) && eq(x.on, shown) && eq(x.off, masked) && x.alone && x.kept), eyes);
 
   // Masked again after a tab switch, a reset, a cancelled biometric form and a lock of the page.
   const again = await ev(`async () => { const out = {}, f = (id) => document.getElementById(id), rev = (i) => { i.value = "Synthetic-175"; i.nextElementSibling.click(); return i.type === "text"; };
