@@ -53,13 +53,14 @@ export async function sharedVaultChecks({ call, evalIn, record, adb, sleep, shot
   };
   const shows = (c, name) => `document.getElementById("list").textContent.includes(${JSON.stringify(name)})`;
   const step = async (id, name, fn) => { let d; try { d = await fn(); } catch (e) { d = { error: e.message }; } record(id, name, d === true, d === true ? {} : { detail: d }); };
-  const settings = async (hash = "#vault") => {
+  const settings = async (hash = "#vault") => { // in front, as for a user
     await call("browsingContext.navigate", { context: ctx, url: `${BASE}options/options.html?${Date.now()}${hash}`, wait: "complete" });
+    await evalIn(ctx, `browser.tabs.getCurrent().then((t) => browser.tabs.update(t.id, { active: true })).then(() => true)`);
     await inPage(ctx, `document.body?.dataset.state === "unlocked"`);
   };
   const review = `document.getElementById("syncReviewList").innerText`;
   const fits = `document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1`;
-  let popup;
+  let popup, list; // list: the settings page the notice led to (any open one, not always ctx)
 
   try {
     const own = await phone.names();
@@ -117,19 +118,22 @@ export async function sharedVaultChecks({ call, evalIn, record, adb, sleep, shot
       if (!(await inPage(popup, `!document.getElementById("conflicts").hidden`, 90_000))) return "no notice";
       const text = await evalIn(popup, `Promise.resolve(document.getElementById("conflictsText").textContent)`);
       shot("V-notice");
-      await evalIn(popup, `Promise.resolve(document.getElementById("conflictsBtn").click())`).catch(() => {}); // the page closes itself
-      const there = await inPage(ctx, `document.activeElement?.id === "syncReviewTitle" && document.visibilityState === "visible"`, 20_000);
+      const before = (await contexts("options/options.html")).length;
+      await evalIn(popup, `Promise.resolve(document.getElementById("conflictsBtn").click() ?? true)`).catch(() => {}); // the page closes itself
+      const there = await until(async () => {
+        for (const c of await contexts("options/options.html")) if (await inPage(c, `document.activeElement?.id === "syncReviewTitle" && document.visibilityState === "visible"`, 400)) { list = c; return true; }
+      }, 20_000);
       const pages = (await contexts("options/options.html")).length;
-      return (/1/.test(text) && there) || { text, there, pages };
+      return (/1/.test(text) && there && pages === before) || { text, there, before, pages };
     });
     await step("V-deleted", "deletion conflict: both versions shown, restoring brings the entry back on the second device", async () => {
-      if (!(await inPage(ctx, `document.querySelector("#syncReviewList button")`))) return "no conflict list";
-      const shown = await evalIn(ctx, `Promise.resolve(${review})`), wide = !(await evalIn(ctx, `Promise.resolve(${fits})`));
+      if (!(await inPage(list, `document.querySelector("#syncReviewList button")`))) return "no conflict list";
+      const shown = await evalIn(list, `Promise.resolve(${review})`), wide = !(await evalIn(list, `Promise.resolve(${fits})`));
       shot("V-deleted");
       const before = (await pc.names()).includes("Edited on the phone");
-      await evalIn(ctx, `Promise.resolve(document.querySelector("#syncReviewList button").click())`);
+      await evalIn(list, `Promise.resolve(document.querySelector("#syncReviewList button").click() ?? true)`);
       const after = await until(async () => { await pc.ok("syncNow"); return (await pc.names()).includes("Edited on the phone") && !(await pc.ok("syncInfo")).review.length; });
-      const gone = await inPage(ctx, `document.getElementById("syncReview").hidden`);
+      const gone = await inPage(list, `document.getElementById("syncReview").hidden`);
       popup = await popupTab();
       const quiet = await inPage(popup, `document.getElementById("conflicts").hidden`);
       return (shown.includes("Edited on the phone") && !wide && !before && after && gone && quiet) || { shown, wide, before, after, gone, quiet };
@@ -144,7 +148,7 @@ export async function sharedVaultChecks({ call, evalIn, record, adb, sleep, shot
       const shown = await evalIn(ctx, `Promise.resolve(${review})`), wide = !(await evalIn(ctx, `Promise.resolve(${fits})`));
       shot("V-edited");
       const live = (await phone.names()).find((n) => n.startsWith("Edit on the"));
-      await evalIn(ctx, `Promise.resolve([...document.querySelectorAll("#syncReviewList button")].at(-1).click())`);
+      await evalIn(ctx, `Promise.resolve([...document.querySelectorAll("#syncReviewList button")].at(-1).click() ?? true)`);
       const after = await until(async () => { await pc.ok("syncNow"); return !(await pc.ok("syncInfo")).review.length; });
       const [x, y] = [await phone.names(), await pc.names()];
       return (["Edit on the PC", "Edit on the phone"].every((n) => shown.includes(n)) && !wide && after && x.includes(live) && JSON.stringify(x) === JSON.stringify(y)) || { shown, wide, live, after, x, y };
