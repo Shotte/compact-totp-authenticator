@@ -1271,3 +1271,33 @@ Design and decisions: `docs/S2-ARCHITECTURE-1.2.md` (approved 2026-12-10). Imple
   options page and one checkbox there (`settings.backupReminder`, default on). Nothing in the
   popup, no system notification, no badge.
 - **Permissions (D-P1):** none added; no network access.
+
+## 18. Shared vault (#24, 1.3.0 pilot, Firefox only)
+
+Not part of a published version yet. Model: KeePass 2, one encrypted file, one master password, a local
+copy on every device. Code: `src/lib/merge.js` (rules), `shared-file.js` (format), `webdav.js`
+(transport), `sync.js` (flows); tests: `test/merge.test.mjs`, `test/sync.test.mjs`,
+`test/browser/shared-vault.mjs`.
+
+- **Protection of the file:** AES-256-GCM with the key derived from the shared master password
+  (PBKDF2-SHA-256, 600,000 iterations), authenticated format and KDF header. **Whoever obtains the file,
+  the server operator included, can guess passwords offline.** Older versions on the server stay
+  readable with the password they were written with.
+- **Server access** (address, user name, app password) is stored only inside the encrypted vault. It is
+  never part of an export, a status record or a message to a page.
+- **Levels:** every sync command needs a password session. A biometric session shows entries already
+  committed on the device; it holds no key to apply or upload anything. A sync never extends a session.
+- **Network:** one `fetch()` in `background.js`, used by `webdav.js` for the configured file and a
+  short-lived test file beside it. HTTPS only, no cookies, no redirects, 20 s timeout, bounded size. The
+  host permission is requested for the one host when the user sets it up, and removed on disconnecting.
+- **No silent overwrite:** every upload carries `If-Match` or `If-None-Match: *`. Setup proves on the
+  server that both are honored and refuses it otherwise. A missing, damaged, newer or re-keyed file is
+  reported and never replaced.
+- **Rollback:** an older file changes nothing that the device already knows; the device writes the newer
+  state back. A device connecting for the first time cannot detect an older file.
+- **Deletions** are markers with a SHA-256 hash of the TOTP configuration, inside the encrypted file. A
+  sync that would delete more than half of the entries, and at least five, asks first.
+- **Connecting** re-keys the local vault to the shared password in one verified rotation (section 7),
+  after a preview bound to session, vault revision and a 180-second token.
+- **Limits of the pilot:** the master password cannot be changed while connected; there is no device list
+  and no revocation (revoke the app password on the server).

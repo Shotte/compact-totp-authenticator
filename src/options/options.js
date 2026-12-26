@@ -9,11 +9,13 @@ import { legacyCompatibility, secretWarnings } from "../lib/accounts.js";
 import { backupReminderDue, validBackupInfo, recordBackup } from "../lib/backup-reminder.js";
 import { biometricSupported, createPasskey, enrolBiometric, RP_ORIGINS } from "../lib/biometric.js";
 import { setupQrImport, clearQr, scanFromHash, resumeScan, scanBusy, showCapabilities } from "./qr-import.js";
+import { setupSync } from "./sync.js";
 import { answerScans } from "../lib/scan-tab.js";
 
 const $ = (id) => document.getElementById(id);
 let state = { revision: 0, accounts: [] };
 let editingId = null;
+let sync = null; // section "Shared vault" (#24)
 
 // Contextual status (operator feedback 01): every section has its own live region and the
 // message appears where the user acts. Only one region holds text at a time, so a message is
@@ -95,6 +97,7 @@ async function showLocked(mode) {
   clearImport();
   clearQr();
   clearReplace();
+  sync.clear();
   dropBackupConfirm();
   $("previousBox").hidden = true;
   $("lockedView").hidden = false;
@@ -244,6 +247,7 @@ async function refresh(clearMessage = true) {
   updateExportForm();
   await showBackupReminder();
   await showBiometric();
+  await sync.show();
   await showPrevious(); // before the state flips, so "unlocked" means the page is complete
   document.body.dataset.state = "unlocked";
   await resumeScan(); // a scan started from the popup while the vault was locked
@@ -1046,7 +1050,7 @@ async function runPrevious(action) {
 // outside the saved settings, an account being edited, an import or replacement preview, an open
 // dialog, a QR scan, a running operation. When in doubt the scan opens a new tab.
 function holdsUserState() {
-  if (editingId || importPlan || replacePlan || previousAction || importReading || scanBusy()) return true;
+  if (editingId || sync.open() || importPlan || replacePlan || previousAction || importReading || scanBusy()) return true;
   if (document.querySelector('dialog[open], .status[data-kind="progress"]:not(#message):not(#qrStatus)')) return true;
   if (document.activeElement?.matches('#settingsForm input[type="number"], input[form="settingsForm"][type="number"]')) return true; // maybe not saved yet
   const settingsForm = $("settingsForm");
@@ -1138,6 +1142,7 @@ async function init() {
       say(t("bioDisabledDone"), "ok", where);
     }
   }, { progress: "bioWorking", errors: { "current-password": "bioWrongPassword" } });
+  sync = setupSync({ t, say, run, call, passwordForm, refresh, showLocked, holdsUserState, reveal, when });
   initReveal();
   passwordForm("setupForm", async ({ password, confirm }) => {
     await call("setup", { password, confirm });

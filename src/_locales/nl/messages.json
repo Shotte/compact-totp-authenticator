@@ -1437,5 +1437,256 @@
   },
   "columnsNote": {
     "message": "Twee kolommen vragen een bredere pop-up. Past dat niet, dan toont de pop-up voorlopig één kolom."
+  },
+  "syncTitle": {
+    "message": "Gedeelde kluis"
+  },
+  "syncNote": {
+    "message": "Gebruik dezelfde 2FA-items op meerdere apparaten. CTA bewaart één versleuteld bestand op je Nextcloud- of WebDAV-server. Je codes werken ook offline."
+  },
+  "syncModeLabel": {
+    "message": "Wat wil je doen?"
+  },
+  "syncModeCreate": {
+    "message": "Een gedeelde kluis maken"
+  },
+  "syncModeConnect": {
+    "message": "Verbinden met een bestaande gedeelde kluis"
+  },
+  "syncCreateNote": {
+    "message": "De gedeelde kluis gebruikt het huidige hoofdwachtwoord van dit apparaat. Wie het bestand in handen krijgt, kan het wachtwoord proberen te raden. Gebruik daarom een sterk wachtwoord."
+  },
+  "syncConnectNote": {
+    "message": "Je ziet eerst wat er wordt samengevoegd. Er verandert niets totdat je bevestigt."
+  },
+  "syncAddress": {
+    "message": "Serveradres"
+  },
+  "syncUser": {
+    "message": "Gebruikersnaam"
+  },
+  "syncAppPassword": {
+    "message": "App-wachtwoord"
+  },
+  "syncAppPasswordNote": {
+    "message": "Maak een app-wachtwoord aan in de beveiligingsinstellingen van Nextcloud. Het geeft toegang tot alle bestanden van dat Nextcloud-account. Een apart account voor CTA is daarom veiliger."
+  },
+  "syncSharedPassword": {
+    "message": "Hoofdwachtwoord van de gedeelde kluis"
+  },
+  "syncCreateButton": {
+    "message": "Gedeelde kluis maken"
+  },
+  "syncCheckButton": {
+    "message": "Controleren en voorbeeld tonen"
+  },
+  "syncWorking": {
+    "message": "Verbinding maken met de server …"
+  },
+  "syncPermissionDenied": {
+    "message": "Zonder toegang tot deze server kan CTA geen verbinding maken. Er is niets gewijzigd."
+  },
+  "syncCreated": {
+    "message": "De gedeelde kluis is gemaakt."
+  },
+  "syncPreviewTitle": {
+    "message": "Wat er wordt samengevoegd"
+  },
+  "syncPreviewIncoming": {
+    "message": "Nieuw op dit apparaat ($N$):",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncPreviewAdded": {
+    "message": "Toegevoegd aan de gedeelde kluis ($N$):",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncPreviewBoth": {
+    "message": "Al in beide ($N$):",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncPreviewReview": {
+    "message": "Gewijzigd of verwijderd in de gedeelde kluis; jouw versie blijft bewaard zodat je kunt kiezen ($N$):",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncPreviewPassword": {
+    "message": "Na het verbinden ontgrendel je dit apparaat met het hoofdwachtwoord van de gedeelde kluis."
+  },
+  "syncConnectButton": {
+    "message": "Verbinden"
+  },
+  "syncConnected": {
+    "message": "Dit apparaat is verbonden met de gedeelde kluis."
+  },
+  "syncServer": {
+    "message": "Server: $HOST$, gebruiker: $USER$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      },
+      "user": {
+        "content": "$2"
+      }
+    }
+  },
+  "syncLast": {
+    "message": "Laatst gesynchroniseerd: $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncNever": {
+    "message": "Nog niet gesynchroniseerd"
+  },
+  "syncNowButton": {
+    "message": "Nu synchroniseren"
+  },
+  "syncDone": {
+    "message": "Gesynchroniseerd."
+  },
+  "syncConfirmButton": {
+    "message": "Toch verwijderen"
+  },
+  "syncStopButton": {
+    "message": "Verbinding verbreken"
+  },
+  "syncStopTitle": {
+    "message": "Verbinding met de gedeelde kluis verbreken?"
+  },
+  "syncStopText": {
+    "message": "Dit apparaat behoudt zijn items en hoofdwachtwoord, maar wijzigingen worden niet meer uitgewisseld. Het versleutelde bestand blijft op de server staan."
+  },
+  "syncStopped": {
+    "message": "Verbinding verbroken. De items blijven op dit apparaat."
+  },
+  "syncReviewTitle": {
+    "message": "Jouw keuze nodig"
+  },
+  "syncReviewNote": {
+    "message": "Deze versies zijn niet toegepast omdat het item tegelijk op een ander apparaat is gewijzigd of verwijderd. Ze blijven bewaard totdat je kiest."
+  },
+  "syncReviewChanged": {
+    "message": "huidige versie: '$NAME$'",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncReviewDeleted": {
+    "message": "verwijderd op een ander apparaat"
+  },
+  "syncRestore": {
+    "message": "Deze versie gebruiken"
+  },
+  "syncDismiss": {
+    "message": "Verwerpen"
+  },
+  "syncRestored": {
+    "message": "'$NAME$' is hersteld.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncDismissed": {
+    "message": "De andere versie van '$NAME$' is verworpen.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncErr_address": {
+    "message": "Voer een adres in dat begint met https://, of alleen de servernaam."
+  },
+  "syncErr_user": {
+    "message": "Controleer de gebruikersnaam."
+  },
+  "syncErr_login": {
+    "message": "De server heeft de aanmelding geweigerd. Controleer de gebruikersnaam en het app-wachtwoord."
+  },
+  "syncErr_network": {
+    "message": "De server is niet bereikbaar. Je codes blijven werken; CTA probeert het later opnieuw."
+  },
+  "syncErr_server": {
+    "message": "De server meldt een fout. Controleer het adres of probeer het later opnieuw."
+  },
+  "syncErr_full": {
+    "message": "Er is geen ruimte meer op de server."
+  },
+  "syncErr_unsafe": {
+    "message": "Deze server kan niet voorkomen dat het ene apparaat wijzigingen van het andere overschrijft. CTA gebruikt hem niet."
+  },
+  "syncErr_exists": {
+    "message": "Er staat daar al een gedeelde kluis. Maak daar verbinding mee."
+  },
+  "syncErr_missing": {
+    "message": "Er staat daar geen gedeelde kluis."
+  },
+  "syncErr_password": {
+    "message": "Het hoofdwachtwoord van de gedeelde kluis is onjuist."
+  },
+  "syncErr_damaged": {
+    "message": "Het gedeelde bestand is beschadigd. Er is niets gewijzigd. Nextcloud heeft mogelijk nog een eerdere versie."
+  },
+  "syncErr_newer": {
+    "message": "De gedeelde kluis is geschreven door een nieuwere versie van CTA. Werk CTA op dit apparaat bij."
+  },
+  "syncErr_too_large": {
+    "message": "De kluis is te groot om te delen."
+  },
+  "syncErr_previous": {
+    "message": "Dit apparaat bewaart nog een eerdere kluis die het nieuwe wachtwoord niet kan openen. Herstel of verwijder die eerst, verderop op dit tabblad."
+  },
+  "syncErr_changed": {
+    "message": "Het voorbeeld is niet meer geldig. Controleer opnieuw."
+  },
+  "syncErr_connected": {
+    "message": "Dit apparaat is al verbonden met een gedeelde kluis."
+  },
+  "syncErr_busy": {
+    "message": "Andere apparaten schrijven tegelijkertijd. CTA probeert het later opnieuw."
+  },
+  "syncErr_password_changed": {
+    "message": "De gedeelde kluis gebruikt nu een ander hoofdwachtwoord. Verbreek de verbinding en maak opnieuw verbinding met het nieuwe."
+  },
+  "syncErr_password_fixed": {
+    "message": "Het hoofdwachtwoord kan niet worden gewijzigd zolang dit apparaat met een gedeelde kluis is verbonden. Je wachtwoord is niet gewijzigd."
+  },
+  "syncErr_confirm_out": {
+    "message": "Op dit apparaat is meer dan de helft van de items verwijderd. Ga alleen verder als ze ook op alle andere apparaten moeten worden verwijderd."
+  },
+  "syncErr_confirm_in": {
+    "message": "Op een ander apparaat is meer dan de helft van de items verwijderd. Hier is nog niets verwijderd. Ga alleen verder als dat de bedoeling was."
+  },
+  "syncErr_internal": {
+    "message": "Het synchroniseren is mislukt. Je items zijn niet gewijzigd."
+  },
+  "syncReviewSecret": {
+    "message": "huidige versie: '$NAME$', met een andere sleutel of andere code-instellingen",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
   }
 }

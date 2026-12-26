@@ -1437,5 +1437,256 @@
   },
   "columnsNote": {
     "message": "Dwie kolumny wymagają szerszego okienka. Jeśli się nie zmieści, na razie widoczna jest jedna kolumna."
+  },
+  "syncTitle": {
+    "message": "Wspólny sejf"
+  },
+  "syncNote": {
+    "message": "Używaj tych samych wpisów 2FA na kilku urządzeniach. CTA zapisuje jeden zaszyfrowany plik na Twoim serwerze Nextcloud lub WebDAV. Kody działają także offline."
+  },
+  "syncModeLabel": {
+    "message": "Co chcesz zrobić?"
+  },
+  "syncModeCreate": {
+    "message": "Utwórz wspólny sejf"
+  },
+  "syncModeConnect": {
+    "message": "Połącz z istniejącym wspólnym sejfem"
+  },
+  "syncCreateNote": {
+    "message": "Wspólny sejf używa bieżącego hasła głównego tego urządzenia. Kto zdobędzie plik, może próbować odgadnąć hasło, dlatego użyj silnego."
+  },
+  "syncConnectNote": {
+    "message": "Najpierw zobaczysz, co zostanie scalone. Nic się nie zmieni, dopóki nie potwierdzisz."
+  },
+  "syncAddress": {
+    "message": "Adres serwera"
+  },
+  "syncUser": {
+    "message": "Nazwa użytkownika"
+  },
+  "syncAppPassword": {
+    "message": "Hasło aplikacji"
+  },
+  "syncAppPasswordNote": {
+    "message": "Utwórz hasło aplikacji w ustawieniach bezpieczeństwa Nextcloud. Daje ono dostęp do wszystkich plików tego konta Nextcloud, dlatego bezpieczniej jest użyć osobnego konta dla CTA."
+  },
+  "syncSharedPassword": {
+    "message": "Hasło główne wspólnego sejfu"
+  },
+  "syncCreateButton": {
+    "message": "Utwórz wspólny sejf"
+  },
+  "syncCheckButton": {
+    "message": "Sprawdź i pokaż podgląd"
+  },
+  "syncWorking": {
+    "message": "Łączenie z serwerem…"
+  },
+  "syncPermissionDenied": {
+    "message": "Bez dostępu do tego serwera CTA nie może się połączyć. Nic nie zostało zmienione."
+  },
+  "syncCreated": {
+    "message": "Wspólny sejf został utworzony."
+  },
+  "syncPreviewTitle": {
+    "message": "Co zostanie scalone"
+  },
+  "syncPreviewIncoming": {
+    "message": "Nowe na tym urządzeniu ($N$):",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncPreviewAdded": {
+    "message": "Dodane do wspólnego sejfu ($N$):",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncPreviewBoth": {
+    "message": "Już w obu ($N$):",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncPreviewReview": {
+    "message": "Zmienione lub usunięte we wspólnym sejfie; Twoja wersja pozostaje do decyzji ($N$):",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncPreviewPassword": {
+    "message": "Po połączeniu odblokowuj to urządzenie hasłem głównym wspólnego sejfu."
+  },
+  "syncConnectButton": {
+    "message": "Połącz"
+  },
+  "syncConnected": {
+    "message": "To urządzenie jest połączone ze wspólnym sejfem."
+  },
+  "syncServer": {
+    "message": "Serwer: $HOST$, użytkownik: $USER$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      },
+      "user": {
+        "content": "$2"
+      }
+    }
+  },
+  "syncLast": {
+    "message": "Ostatnia synchronizacja: $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncNever": {
+    "message": "Jeszcze nie zsynchronizowano"
+  },
+  "syncNowButton": {
+    "message": "Synchronizuj teraz"
+  },
+  "syncDone": {
+    "message": "Zsynchronizowano."
+  },
+  "syncConfirmButton": {
+    "message": "Usuń mimo to"
+  },
+  "syncStopButton": {
+    "message": "Rozłącz"
+  },
+  "syncStopTitle": {
+    "message": "Rozłączyć ze wspólnym sejfem?"
+  },
+  "syncStopText": {
+    "message": "To urządzenie zachowuje wpisy i hasło główne, ale zmiany nie są już wymieniane. Zaszyfrowany plik pozostaje na serwerze."
+  },
+  "syncStopped": {
+    "message": "Rozłączono. Wpisy pozostają na tym urządzeniu."
+  },
+  "syncReviewTitle": {
+    "message": "Wymaga Twojej decyzji"
+  },
+  "syncReviewNote": {
+    "message": "Tych wersji nie zastosowano, ponieważ wpis został jednocześnie zmieniony lub usunięty na innym urządzeniu. Pozostaną do czasu Twojej decyzji."
+  },
+  "syncReviewChanged": {
+    "message": "obecna wersja: „$NAME$”",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncReviewDeleted": {
+    "message": "usunięty na innym urządzeniu"
+  },
+  "syncRestore": {
+    "message": "Użyj tej wersji"
+  },
+  "syncDismiss": {
+    "message": "Odrzuć"
+  },
+  "syncRestored": {
+    "message": "Przywrócono „$NAME$”.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncDismissed": {
+    "message": "Odrzucono drugą wersję „$NAME$”.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncErr_address": {
+    "message": "Podaj adres zaczynający się od https:// lub samą nazwę serwera."
+  },
+  "syncErr_user": {
+    "message": "Sprawdź nazwę użytkownika."
+  },
+  "syncErr_login": {
+    "message": "Serwer odrzucił logowanie. Sprawdź nazwę użytkownika i hasło aplikacji."
+  },
+  "syncErr_network": {
+    "message": "Nie można połączyć się z serwerem. Kody nadal działają; CTA spróbuje ponownie później."
+  },
+  "syncErr_server": {
+    "message": "Serwer zgłosił błąd. Sprawdź adres lub spróbuj ponownie później."
+  },
+  "syncErr_full": {
+    "message": "Na serwerze nie ma już miejsca."
+  },
+  "syncErr_unsafe": {
+    "message": "Ten serwer nie może zapobiec nadpisaniu zmian jednego urządzenia przez drugie. CTA go nie używa."
+  },
+  "syncErr_exists": {
+    "message": "W tym miejscu istnieje już wspólny sejf. Połącz się z nim."
+  },
+  "syncErr_missing": {
+    "message": "W tym miejscu nie ma wspólnego sejfu."
+  },
+  "syncErr_password": {
+    "message": "Hasło główne wspólnego sejfu jest nieprawidłowe."
+  },
+  "syncErr_damaged": {
+    "message": "Wspólny plik jest uszkodzony. Nic nie zostało zmienione. Nextcloud może mieć jego wcześniejszą wersję."
+  },
+  "syncErr_newer": {
+    "message": "Wspólny sejf pochodzi z nowszej wersji CTA. Zaktualizuj CTA na tym urządzeniu."
+  },
+  "syncErr_too_large": {
+    "message": "Sejf jest zbyt duży, aby go udostępnić."
+  },
+  "syncErr_previous": {
+    "message": "Na tym urządzeniu jest jeszcze poprzedni sejf, którego nowe hasło nie otworzy. Najpierw przywróć go lub usuń, niżej na tej karcie."
+  },
+  "syncErr_changed": {
+    "message": "Podgląd jest już nieaktualny. Sprawdź ponownie."
+  },
+  "syncErr_connected": {
+    "message": "To urządzenie jest już połączone ze wspólnym sejfem."
+  },
+  "syncErr_busy": {
+    "message": "Inne urządzenia zapisują w tym samym czasie. CTA spróbuje ponownie później."
+  },
+  "syncErr_password_changed": {
+    "message": "Wspólny sejf ma teraz inne hasło główne. Rozłącz się i połącz ponownie, używając nowego."
+  },
+  "syncErr_password_fixed": {
+    "message": "Hasła głównego nie można zmienić, dopóki to urządzenie jest połączone ze wspólnym sejfem. Hasło nie zostało zmienione."
+  },
+  "syncErr_confirm_out": {
+    "message": "Na tym urządzeniu usunięto ponad połowę wpisów. Kontynuuj tylko wtedy, gdy mają zostać usunięte także na wszystkich innych urządzeniach."
+  },
+  "syncErr_confirm_in": {
+    "message": "Na innym urządzeniu usunięto ponad połowę wpisów. Tutaj nic jeszcze nie usunięto. Kontynuuj tylko wtedy, gdy było to zamierzone."
+  },
+  "syncErr_internal": {
+    "message": "Synchronizacja nie powiodła się. Wpisy nie zostały zmienione."
+  },
+  "syncReviewSecret": {
+    "message": "obecna wersja: „$NAME$”, z innym kluczem lub innymi ustawieniami kodu",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
   }
 }

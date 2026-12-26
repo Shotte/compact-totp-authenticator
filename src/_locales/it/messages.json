@@ -1437,5 +1437,256 @@
   },
   "columnsNote": {
     "message": "Due colonne richiedono un popup più largo. Se non c'è spazio, per ora viene mostrata una colonna."
+  },
+  "syncTitle": {
+    "message": "Cassaforte condivisa"
+  },
+  "syncNote": {
+    "message": "Usa le stesse voci 2FA su più dispositivi. CTA salva un file cifrato sul tuo server Nextcloud o WebDAV. I codici funzionano anche offline."
+  },
+  "syncModeLabel": {
+    "message": "Cosa vuoi fare?"
+  },
+  "syncModeCreate": {
+    "message": "Crea una cassaforte condivisa"
+  },
+  "syncModeConnect": {
+    "message": "Collega una cassaforte condivisa esistente"
+  },
+  "syncCreateNote": {
+    "message": "La cassaforte condivisa usa la password principale attuale di questo dispositivo. Chi ottiene il file può provare a indovinarla: usa una password robusta."
+  },
+  "syncConnectNote": {
+    "message": "Prima vedi che cosa verrà unito. Non viene modificato nulla finché non confermi."
+  },
+  "syncAddress": {
+    "message": "Indirizzo del server"
+  },
+  "syncUser": {
+    "message": "Nome utente"
+  },
+  "syncAppPassword": {
+    "message": "Password dell'app"
+  },
+  "syncAppPasswordNote": {
+    "message": "Crea una password dell'app nelle impostazioni di sicurezza di Nextcloud. Dà accesso a tutti i file di quell'account Nextcloud: è più sicuro usare un account separato per CTA."
+  },
+  "syncSharedPassword": {
+    "message": "Password principale della cassaforte condivisa"
+  },
+  "syncCreateButton": {
+    "message": "Crea cassaforte condivisa"
+  },
+  "syncCheckButton": {
+    "message": "Verifica e mostra anteprima"
+  },
+  "syncWorking": {
+    "message": "Connessione al server…"
+  },
+  "syncPermissionDenied": {
+    "message": "Senza accesso a questo server, CTA non può collegarsi. Non è stato modificato nulla."
+  },
+  "syncCreated": {
+    "message": "La cassaforte condivisa è stata creata."
+  },
+  "syncPreviewTitle": {
+    "message": "Che cosa verrà unito"
+  },
+  "syncPreviewIncoming": {
+    "message": "Nuove su questo dispositivo ($N$):",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncPreviewAdded": {
+    "message": "Aggiunte alla cassaforte condivisa ($N$):",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncPreviewBoth": {
+    "message": "Già in entrambi ($N$):",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncPreviewReview": {
+    "message": "Modificate o eliminate nella cassaforte condivisa; la tua versione resta disponibile per la decisione ($N$):",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncPreviewPassword": {
+    "message": "Dopo il collegamento, sblocca questo dispositivo con la password principale della cassaforte condivisa."
+  },
+  "syncConnectButton": {
+    "message": "Collega"
+  },
+  "syncConnected": {
+    "message": "Questo dispositivo è collegato alla cassaforte condivisa."
+  },
+  "syncServer": {
+    "message": "Server: $HOST$, utente: $USER$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      },
+      "user": {
+        "content": "$2"
+      }
+    }
+  },
+  "syncLast": {
+    "message": "Ultima sincronizzazione: $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncNever": {
+    "message": "Non ancora sincronizzato"
+  },
+  "syncNowButton": {
+    "message": "Sincronizza ora"
+  },
+  "syncDone": {
+    "message": "Sincronizzato."
+  },
+  "syncConfirmButton": {
+    "message": "Elimina comunque"
+  },
+  "syncStopButton": {
+    "message": "Scollega"
+  },
+  "syncStopTitle": {
+    "message": "Scollegare dalla cassaforte condivisa?"
+  },
+  "syncStopText": {
+    "message": "Questo dispositivo mantiene le voci e la password principale, ma le modifiche non vengono più scambiate. Il file cifrato resta sul server."
+  },
+  "syncStopped": {
+    "message": "Scollegato. Le voci restano su questo dispositivo."
+  },
+  "syncReviewTitle": {
+    "message": "In attesa della tua decisione"
+  },
+  "syncReviewNote": {
+    "message": "Queste versioni non sono state applicate perché la voce è stata modificata o eliminata contemporaneamente su un altro dispositivo. Restano disponibili finché non decidi."
+  },
+  "syncReviewChanged": {
+    "message": "versione attuale: \"$NAME$\"",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncReviewDeleted": {
+    "message": "eliminata su un altro dispositivo"
+  },
+  "syncRestore": {
+    "message": "Usa questa versione"
+  },
+  "syncDismiss": {
+    "message": "Scarta"
+  },
+  "syncRestored": {
+    "message": "\"$NAME$\" è stata ripristinata.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncDismissed": {
+    "message": "L'altra versione di \"$NAME$\" è stata scartata.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncErr_address": {
+    "message": "Inserisci un indirizzo che inizia con https:// o solo il nome del server."
+  },
+  "syncErr_user": {
+    "message": "Controlla il nome utente."
+  },
+  "syncErr_login": {
+    "message": "Il server ha rifiutato l'accesso. Controlla il nome utente e la password dell'app."
+  },
+  "syncErr_network": {
+    "message": "Il server non è raggiungibile. I codici continuano a funzionare; CTA riproverà più tardi."
+  },
+  "syncErr_server": {
+    "message": "Il server ha segnalato un errore. Controlla l'indirizzo o riprova più tardi."
+  },
+  "syncErr_full": {
+    "message": "Lo spazio sul server è esaurito."
+  },
+  "syncErr_unsafe": {
+    "message": "Questo server non può impedire che un dispositivo sovrascriva le modifiche di un altro. CTA non lo usa."
+  },
+  "syncErr_exists": {
+    "message": "Esiste già una cassaforte condivisa in questa posizione. Collegati a quella."
+  },
+  "syncErr_missing": {
+    "message": "In questa posizione non c'è alcuna cassaforte condivisa."
+  },
+  "syncErr_password": {
+    "message": "La password principale della cassaforte condivisa è errata."
+  },
+  "syncErr_damaged": {
+    "message": "Il file condiviso è danneggiato. Non è stato modificato nulla. Nextcloud potrebbe averne una versione precedente."
+  },
+  "syncErr_newer": {
+    "message": "La cassaforte condivisa proviene da una versione più recente di CTA. Aggiorna CTA su questo dispositivo."
+  },
+  "syncErr_too_large": {
+    "message": "La cassaforte è troppo grande per essere condivisa."
+  },
+  "syncErr_previous": {
+    "message": "Questo dispositivo conserva ancora una cassaforte precedente che la nuova password non potrebbe aprire. Prima ripristinala o eliminala, più in basso in questa scheda."
+  },
+  "syncErr_changed": {
+    "message": "L'anteprima non è più valida. Ripeti la verifica."
+  },
+  "syncErr_connected": {
+    "message": "Questo dispositivo è già collegato a una cassaforte condivisa."
+  },
+  "syncErr_busy": {
+    "message": "Altri dispositivi stanno scrivendo contemporaneamente. CTA riproverà più tardi."
+  },
+  "syncErr_password_changed": {
+    "message": "La cassaforte condivisa usa ora un'altra password principale. Scollegati e ricollegati con quella nuova."
+  },
+  "syncErr_password_fixed": {
+    "message": "La password principale non può essere cambiata finché questo dispositivo è collegato a una cassaforte condivisa. La password non è stata modificata."
+  },
+  "syncErr_confirm_out": {
+    "message": "Su questo dispositivo è stata eliminata più della metà delle voci. Continua solo se devono essere eliminate anche su tutti gli altri dispositivi."
+  },
+  "syncErr_confirm_in": {
+    "message": "Su un altro dispositivo è stata eliminata più della metà delle voci. Qui non è stato ancora eliminato nulla. Continua solo se era intenzionale."
+  },
+  "syncErr_internal": {
+    "message": "La sincronizzazione non è riuscita. Le voci non sono state modificate."
+  },
+  "syncReviewSecret": {
+    "message": "versione attuale: \"$NAME$\", con un'altra chiave o altre impostazioni del codice",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
   }
 }

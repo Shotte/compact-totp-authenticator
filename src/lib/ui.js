@@ -90,6 +90,7 @@ export function followSystemScheme(getSettings) {
 
 // Localized text for an error thrown by call().
 export function errorText(e) {
+  if (e.code === "invalid" && e.reason?.startsWith("sync-")) return t(`syncErr_${e.reason.slice(5).replace(/-/g, "_")}`); // full sentences (#24)
   if (e.code === "invalid" && e.reason) {
     const key = `reason_${e.reason.replace(/-/g, "_")}`;
     const reason = msg(key) || e.reason;

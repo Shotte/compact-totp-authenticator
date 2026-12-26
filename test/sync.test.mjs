@@ -1,0 +1,298 @@
+// Shared vault (#24): the real background service on several simulated devices against a WebDAV server
+// in memory. Synthetic data only.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createService, levelOf } from "../src/lib/service.js";
+import { createWebdav, fileUrl, originOf, FILE_NAME } from "../src/lib/webdav.js";
+import { MAX_SHARED_LENGTH, parseShared } from "../src/lib/shared-file.js";
+import { fakeArea, fakeAlarms, clock } from "./helpers/fakes.mjs";
+import { fakeWebdav } from "./helpers/fake-webdav.mjs";
+
+const PW = "synthetic shared pw 1", OTHER = "synthetic local pw 2";
+const ACCESS = { address: "https://cloud.example.org", user: "tester", appPassword: "synthetic-app-password" };
+const B32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+const account = (n, name = `Example ${n}`) => ({ name, url: "", secret: "A".repeat(14) + B32[n >> 5] + B32[n & 31] });
+
+function device(server) {
+  const session = fakeArea(), local = fakeArea(), alarms = fakeAlarms(), time = clock();
+  const svc = createService({ session, local, alarms, now: time.now, transport: createWebdav({ fetch: server.fetch, maxLength: MAX_SHARED_LENGTH }) });
+  const raw = (cmd, args) => svc.handle({ cmd, ...args });
+  const call = async (cmd, args) => { const r = await raw(cmd, args); assert.ok(r.ok, `${cmd}: ${r.error} ${r.reason}`); return r.result; };
+  const list = async () => (await call("listAccounts")).accounts;
+  const d = { svc, session, local, alarms, time, raw, call, list,
+    reason: async (cmd, args) => { const r = await raw(cmd, args); assert.ok(!r.ok, `${cmd} should fail`); return r.reason ?? r.error; },
+    names: async () => (await list()).map((a) => a.name).sort(),
+    setup: async (pw, ...accounts) => { await call("setup", { password: pw, confirm: pw }); for (const a of accounts) await d.add(a); return d; },
+    add: async (a) => call("addAccount", { account: a, revision: (await call("listAccounts")).revision }),
+    rename: async (from, to) => { const { accounts, revision } = await call("listAccounts"); return call("updateAccount", { id: accounts.find((a) => a.name === from).id, patch: { name: to }, revision }); },
+    remove: async (name) => { const { accounts, revision } = await call("listAccounts"); return call("deleteAccount", { id: accounts.find((a) => a.name === name).id, revision }); },
+    sync: () => call("syncNow"),
+    connect: async (masterPassword, sharedPassword = PW) => { const p = await call("syncPreview", { ...ACCESS, masterPassword, sharedPassword }); await call("syncConnect", { token: p.token }); return p; } };
+  return d;
+}
+// The automatic sync after a change runs in the background; the server can hold it back.
+async function offline(server, fn) { server.rules.offline = true; try { await fn(); await settle(); } finally { server.rules.offline = false; } }
+const settle = () => new Promise((r) => setTimeout(r, 30));
+async function pair(...accounts) {
+  const server = fakeWebdav();
+  const a = await device(server).setup(PW, ...accounts);
+  await a.call("syncCreate", { ...ACCESS, masterPassword: PW });
+  const b = await device(server).setup(OTHER);
+  await b.connect(OTHER);
+  await b.sync(); await a.sync();
+  return { server, a, b };
+}
+
+test("address: Nextcloud, WebDAV, port, rejected forms", () => {
+  assert.equal(fileUrl("cloud.example.org", "a b"), `https://cloud.example.org/remote.php/dav/files/a%20b/${FILE_NAME}`);
+  assert.equal(fileUrl("https://example.org:8443/nc/index.php/apps/files", "u"), `https://example.org:8443/nc/remote.php/dav/files/u/${FILE_NAME}`);
+  assert.equal(fileUrl("https://example.org/remote.php/dav/files/u/CTA/", "u"), `https://example.org/remote.php/dav/files/u/CTA/${FILE_NAME}`);
+  assert.equal(originOf("https://example.org:8443/x"), "https://example.org/*");
+  for (const bad of ["http://example.org", "https://u:p@example.org", "ftp://example.org", "", "https://"]) assert.throws(() => fileUrl(bad, "u"));
+});
+
+test("a fresh profile opens the shared vault with only the file and the master password", async () => {
+  const server = fakeWebdav();
+  const a = await device(server).setup(PW, account(1), account(2));
+  await a.call("syncCreate", { ...ACCESS, masterPassword: PW });
+  const text = [...server.files.values()][0];
+  for (const leak of ["Example", account(1).secret, "tester", ACCESS.appPassword]) assert.ok(!text.includes(leak));
+
+  const b = await device(server).setup(OTHER);
+  const p = await b.connect(OTHER);
+  assert.equal(p.incoming.count, 2);
+  assert.deepEqual(await b.names(), ["Example 1", "Example 2"]);
+  await b.call("lock");
+  assert.equal(await b.reason("unlock", { password: OTHER }), "unlock"); // the shared password is the one now
+  await b.call("unlock", { password: PW });
+  const codes = async (d) => (await d.call("getCodes")).codes.map((c) => c.code).sort();
+  assert.deepEqual(await codes(b), await codes(a));
+});
+
+test("two devices add different entries", async () => {
+  const { server, a, b } = await pair(account(1));
+  await offline(server, async () => { await a.add(account(2)); await b.add(account(3)); });
+  await a.sync(); await b.sync(); await a.sync();
+  assert.deepEqual(await a.names(), ["Example 1", "Example 2", "Example 3"]);
+  assert.deepEqual(await b.names(), await a.names());
+});
+
+test("both edit the same entry: one applies on both, the other waits for review and can be restored", async () => {
+  const { server, a, b } = await pair(account(1));
+  await offline(server, async () => { await a.rename("Example 1", "From A"); await b.rename("Example 1", "From B"); });
+  await a.sync(); await b.sync(); await a.sync();
+  assert.deepEqual(await a.names(), await b.names());
+  const [item] = (await a.call("syncInfo")).review;
+  assert.deepEqual([...(await a.names()), item.name].sort(), ["From A", "From B"]);
+  assert.equal(item.deleted, false);
+  await a.call("syncDecide", { rid: item.rid, restore: true });
+  await a.sync(); await b.sync();
+  assert.deepEqual(await b.names(), [item.name]);
+  assert.deepEqual((await b.call("syncInfo")).review, []);
+});
+
+test("an offline device does not bring a deleted entry back; an edited one waits for review", async () => {
+  const { server, a, b } = await pair(account(1), account(2), account(3));
+  await offline(server, async () => { await a.remove("Example 1"); await a.remove("Example 2"); await b.rename("Example 2", "Edited offline"); await b.add(account(4)); });
+  await a.sync(); await b.sync(); await a.sync();
+  assert.deepEqual(await a.names(), ["Example 3", "Example 4"]);
+  assert.deepEqual(await b.names(), await a.names());
+  const { review } = await b.call("syncInfo");
+  assert.deepEqual(review.map((r) => [r.name, r.deleted]), [["Edited offline", true]]);
+});
+
+test("another device writes between download and upload: its update is not overwritten", async () => {
+  const { server, a, b } = await pair(account(1));
+  await offline(server, async () => { await a.add(account(2)); await b.add(account(3)); });
+  const [url] = server.files.keys();
+  // b's upload arrives exactly between a's download and a's conditional upload
+  const before = server.files.get(url);
+  await b.sync();
+  const fromB = server.files.get(url);
+  server.files.set(url, before);
+  server.rules.beforePut = (files) => files.set(url, fromB);
+  server.log.length = 0;
+  await a.sync();
+  assert.equal(server.log.filter((l) => l.startsWith("PUT")).length, 2, "refused once, then merged and written");
+  await b.sync();
+  assert.deepEqual(await b.names(), ["Example 1", "Example 2", "Example 3"]);
+});
+
+test("connecting a device with entries: the preview names what happens, nothing is written before, nothing is lost", async () => {
+  const { server, a } = await pair(account(1), account(2), account(5));
+  await a.remove("Example 5"); await a.sync();
+  const c = await device(server).setup(OTHER, account(2), account(1, "Other name"), account(5), account(3));
+  const before = structuredClone(c.local.map.get("vault")), file = [...server.files.values()][0];
+  const p = await c.call("syncPreview", { ...ACCESS, masterPassword: OTHER, sharedPassword: PW });
+  assert.deepEqual([p.total, p.incoming.names, p.added.names, p.both.names, p.review.names], [4, [], ["Example 3"], ["Example 2"], ["Other name", "Example 5"]]);
+  assert.deepEqual(c.local.map.get("vault"), before);
+  assert.equal([...server.files.values()][0], file);
+  assert.ok(!JSON.stringify(c.session.map.get("pendingConnect")).includes(ACCESS.appPassword));
+  await c.call("syncConnect", { token: p.token });
+  assert.equal(await c.reason("syncConnect", { token: p.token }), "sync-changed"); // single use
+  assert.deepEqual(await c.names(), ["Example 1", "Example 2", "Example 3"]);
+  assert.deepEqual((await c.call("syncInfo")).review.map((r) => r.name).sort(), ["Example 5", "Other name"]);
+  await c.sync(); await a.sync();
+  assert.deepEqual(await a.names(), ["Example 1", "Example 2", "Example 3"]);
+});
+
+test("the preview expires, and a changed vault makes it invalid", async () => {
+  const { server } = await pair(account(1));
+  const c = await device(server).setup(OTHER);
+  let p = await c.call("syncPreview", { ...ACCESS, masterPassword: OTHER, sharedPassword: PW });
+  c.time.advance(181_000);
+  assert.equal(await c.reason("syncConnect", { token: p.token }), "sync-changed");
+  p = await c.call("syncPreview", { ...ACCESS, masterPassword: OTHER, sharedPassword: PW });
+  await c.add(account(7));
+  assert.equal(await c.reason("syncConnect", { token: p.token }), "sync-changed");
+  p = await c.call("syncPreview", { ...ACCESS, masterPassword: OTHER, sharedPassword: PW });
+  assert.ok(c.session.map.get("session").connectKey);
+  await c.call("syncCancel");
+  assert.equal(c.session.map.get("session").connectKey, undefined);
+  assert.equal(await c.reason("syncConnect", { token: p.token }), "sync-changed");
+});
+
+test("setup errors say what is wrong and change nothing", async () => {
+  const { server } = await pair(account(1));
+  const c = await device(server).setup(OTHER, account(2));
+  const vault = structuredClone(c.local.map.get("vault"));
+  const args = { ...ACCESS, masterPassword: OTHER, sharedPassword: PW };
+  assert.equal(await c.reason("syncPreview", { ...args, masterPassword: "wrong password 1" }), "current-password");
+  assert.equal(await c.reason("syncPreview", { ...args, sharedPassword: "wrong password 1" }), "sync-password");
+  assert.equal(await c.reason("syncPreview", { ...args, appPassword: "wrong" }), "sync-login");
+  assert.equal(await c.reason("syncPreview", { ...args, address: "http://cloud.example.org" }), "sync-address");
+  assert.equal(await c.reason("syncPreview", { ...args, address: "https://other.example.org" }), "sync-missing");
+  assert.equal(await c.reason("syncCreate", args), "sync-exists");
+  for (const [rule, value] of [["ignoreConditions", true], ["noTag", true]]) {
+    server.rules[rule] = value;
+    assert.equal(await c.reason("syncPreview", args), "sync-unsafe");
+    server.rules[rule] = false;
+  }
+  server.rules.ignoreConditions = true;
+  assert.equal(await c.reason("syncCreate", { ...args, address: "https://other.example.org" }), "sync-unsafe");
+  server.rules.ignoreConditions = false;
+  assert.deepEqual(c.local.map.get("vault"), vault);
+  assert.deepEqual([...server.files.keys()].filter((k) => k.includes(".test-")), [], "test files are removed");
+});
+
+test("a proxy that weakens the version tag still works", async () => {
+  const server = fakeWebdav();
+  server.rules.weak = true;
+  const a = await device(server).setup(PW, account(1));
+  await a.call("syncCreate", { ...ACCESS, masterPassword: PW });
+  await a.add(account(2)); await a.sync();
+  const b = await device(server).setup(OTHER);
+  await b.connect(OTHER);
+  assert.equal((await b.names()).length, 2);
+});
+
+test("a failed upload while creating leaves an ordinary, unconnected vault", async () => {
+  const server = fakeWebdav();
+  const a = await device(server).setup(PW, account(1));
+  server.rules.beforePut = () => { server.rules.fail = 507; };
+  assert.equal(await a.reason("syncCreate", { ...ACCESS, masterPassword: PW }), "sync-full");
+  assert.deepEqual(await a.call("syncInfo"), { connected: false });
+  assert.deepEqual(await a.names(), ["Example 1"]);
+});
+
+test("offline, refused login, missing or damaged file: codes stay, the status says why, nothing is overwritten", async () => {
+  const { server, a } = await pair(account(1));
+  const [url] = server.files.keys(), good = server.files.get(url);
+  const fails = async (reason) => { assert.equal(await a.reason("syncNow"), reason); assert.equal((await a.call("syncInfo")).error, reason); assert.equal((await a.call("getCodes")).codes.length, 1); };
+  server.rules.offline = true; await fails("sync-network"); server.rules.offline = false;
+  server.rules.fail = 503; await fails("sync-server"); server.rules.fail = 0;
+  server.files.delete(url); await fails("sync-missing"); assert.equal(server.files.size, 0);
+  const f = JSON.parse(good);
+  for (const [text, reason] of [["not json", "sync-damaged"], [JSON.stringify({ ...f, version: 2 }), "sync-newer"],
+    [JSON.stringify({ ...f, ciphertext: `AAAA${f.ciphertext.slice(4)}` }), "sync-damaged"],
+    [JSON.stringify({ ...f, kdf: { ...f.kdf, salt: btoa("0123456789abcdef") } }), "sync-password-changed"]]) {
+    server.files.set(url, text);
+    await fails(reason);
+    assert.equal(server.files.get(url), text);
+  }
+  server.files.set(url, good);
+  server.rules.fail = 401; await fails("sync-login"); server.rules.fail = 0;
+  server.log.length = 0;
+  await a.add(account(2)); await settle();
+  assert.deepEqual(server.log, [], "no automatic retry after a refused login");
+  await a.sync();
+  assert.equal((await a.call("syncInfo")).error, null);
+});
+
+test("an older copy on the server restores nothing and is replaced", async () => {
+  const { server, a, b } = await pair(account(1), account(2));
+  const [url] = server.files.keys(), old = server.files.get(url);
+  await a.remove("Example 1"); await a.sync(); await b.sync();
+  server.files.set(url, old);
+  await b.sync(); await a.sync();
+  assert.deepEqual([await a.names(), await b.names()], [["Example 2"], ["Example 2"]]);
+  assert.notEqual(server.files.get(url), old);
+});
+
+test("a mass deletion asks first, in both directions", async () => {
+  const six = [1, 2, 3, 4, 5, 6].map((n) => account(n));
+  const { server, a, b } = await pair(...six);
+  await offline(server, async () => { for (let n = 1; n <= 5; n++) await a.remove(`Example ${n}`); });
+  assert.equal(await a.reason("syncNow"), "sync-confirm-out");
+  assert.equal((await b.call("syncNow")).changed, false);
+  await a.call("syncNow", { confirmed: true });
+  assert.equal(await b.reason("syncNow"), "sync-confirm-in");
+  assert.equal((await b.names()).length, 6);
+  await b.call("syncNow", { confirmed: true });
+  assert.deepEqual(await b.names(), ["Example 6"]);
+});
+
+test("changes and the unlock sync by themselves; a locked vault does not", async () => {
+  const { server, a, b } = await pair(account(1));
+  await a.add(account(2));
+  await settle();
+  await b.call("lock");
+  server.log.length = 0;
+  await b.svc.onSyncAlarm();
+  assert.deepEqual(server.log, []);
+  await b.call("unlock", { password: PW });
+  await settle();
+  assert.deepEqual(await b.names(), ["Example 1", "Example 2"]);
+  server.log.length = 0;
+  await b.sync();
+  assert.equal(server.log.length, 1, "nothing to do: one download, no upload");
+});
+
+test("disconnecting keeps the entries and forgets the access; reconnecting loses nothing", async () => {
+  const { server, a, b } = await pair(account(1));
+  await b.call("syncStop");
+  assert.deepEqual(await b.call("syncInfo"), { connected: false });
+  assert.deepEqual(await b.names(), ["Example 1"]);
+  await b.rename("Example 1", "Changed alone"); await a.add(account(2)); await settle();
+  assert.deepEqual(await a.names(), ["Example 1", "Example 2"]);
+  const p = await b.connect(PW);
+  assert.deepEqual(p.review.names, ["Changed alone"]);
+  assert.deepEqual(await b.names(), ["Example 1", "Example 2"]);
+  assert.equal(server.files.size, 1);
+});
+
+test("password change is refused while connected, and exports never contain the server access", async () => {
+  const { a } = await pair(account(1));
+  assert.equal(await a.reason("changePassword", { current: PW, next: OTHER, confirm: OTHER }), "sync-password-fixed");
+  const x = await a.call("exportVault", { password: PW, kind: "plain", confirmed: true });
+  assert.ok(!x.text.includes(ACCESS.appPassword) && !x.text.includes("sync"));
+  const { sync_status: st } = await a.local.get("sync_status");
+  assert.ok(Object.keys(st).every((k) => ["at", "error", "changed"].includes(k)), "times and an error code only");
+});
+
+test("every sync command needs a password session", async () => {
+  const { a } = await pair();
+  const cmds = a.svc.commands.filter((c) => c.startsWith("sync"));
+  assert.equal(cmds.length, 8);
+  for (const c of cmds) assert.equal(levelOf(c), "password", c);
+  await a.call("lock");
+  for (const c of ["syncInfo", "syncNow", "syncStop"]) assert.equal((await a.raw(c)).error, "locked");
+});
+
+test("the shared file is bounded before any key derivation", async () => {
+  const { server } = await pair();
+  const f = JSON.parse([...server.files.values()][0]);
+  assert.throws(() => parseShared(JSON.stringify({ ...f, kdf: { ...f.kdf, iterations: 1e9 } })));
+  assert.throws(() => parseShared(JSON.stringify({ ...f, extra: 1 })));
+  assert.throws(() => parseShared(JSON.stringify({ ...f, format: "cta-vault" })));
+});

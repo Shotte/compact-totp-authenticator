@@ -55,6 +55,37 @@ export async function capture(state, accounts, { at, newId, random = randomPart 
   return { state: { ...state, entries, deleted }, accounts: list };
 }
 
+// A device with entries joins a shared state it has no history with. An entry with the same TOTP
+// configuration is the same entry, and the shared version applies; an entry the shared vault deleted
+// earlier goes to review; everything else is added. Returns the state, the entry list and what happens.
+export async function join(shared, accounts, { at, newId, random = randomPart }) {
+  const byConfig = new Map(Object.entries(shared.entries).map(([id, e]) => [configOf(e.account), id]));
+  const gone = new Set(Object.values(shared.deleted).map((d) => d.k).filter(Boolean));
+  const local = emptyState(), list = [], taken = new Set();
+  const info = { added: [], both: [], review: [] };
+  for (const a of accounts) {
+    const id = byConfig.get(configOf(a)) ?? (ID.test(a.id) && !Object.hasOwn(shared.entries, a.id) && !Object.hasOwn(shared.deleted, a.id) ? a.id : newId());
+    const version = { account: content(a), v: [`00000000-${random()}`], at }; // older than any shared version
+    if (Object.hasOwn(shared.entries, id)) {
+      if (taken.has(id)) { // twice in this vault (1.0 allowed it)
+        if (!sameForUser(local.entries[id].account, a)) { local.review[`${id}:${version.v[0]}`] = { account: version.account, at }; info.review.push(a.name); }
+        continue;
+      }
+      (sameForUser(shared.entries[id].account, a) ? info.both : info.review).push(a.name);
+    } else if (gone.has(await configHash(a))) {
+      local.review[`${id}:${version.v[0]}`] = { account: version.account, at };
+      info.review.push(a.name);
+      continue;
+    } else info.added.push(a.name);
+    taken.add(id);
+    local.entries[id] = version;
+    list.push({ ...a, id });
+  }
+  info.incoming = Object.entries(shared.entries).filter(([id]) => !taken.has(id)).map(([, e]) => e.account.name);
+  const state = merge(shared, local);
+  return { state, accounts: project(state, list), info };
+}
+
 // Commutative and idempotent. Nothing is dropped unless a newer version builds on it; everything
 // else ends up in review.
 export function merge(a, b) {

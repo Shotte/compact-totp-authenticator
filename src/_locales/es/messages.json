@@ -1437,5 +1437,256 @@
   },
   "columnsNote": {
     "message": "Dos columnas necesitan una ventana emergente más ancha. Si no cabe, se muestra una columna por ahora."
+  },
+  "syncTitle": {
+    "message": "Bóveda compartida"
+  },
+  "syncNote": {
+    "message": "Usa las mismas entradas 2FA en varios dispositivos. CTA guarda un archivo cifrado en tu servidor Nextcloud o WebDAV. Tus códigos también funcionan sin conexión."
+  },
+  "syncModeLabel": {
+    "message": "¿Qué quieres hacer?"
+  },
+  "syncModeCreate": {
+    "message": "Crear una bóveda compartida"
+  },
+  "syncModeConnect": {
+    "message": "Conectar con una bóveda compartida existente"
+  },
+  "syncCreateNote": {
+    "message": "La bóveda compartida usa la contraseña maestra actual de este dispositivo. Quien obtenga el archivo puede intentar adivinarla, así que usa una contraseña segura."
+  },
+  "syncConnectNote": {
+    "message": "Primero verás qué se va a combinar. No se cambia nada hasta que lo confirmes."
+  },
+  "syncAddress": {
+    "message": "Dirección del servidor"
+  },
+  "syncUser": {
+    "message": "Nombre de usuario"
+  },
+  "syncAppPassword": {
+    "message": "Contraseña de aplicación"
+  },
+  "syncAppPasswordNote": {
+    "message": "Crea una contraseña de aplicación en los ajustes de seguridad de Nextcloud. Da acceso a todos los archivos de esa cuenta de Nextcloud, por lo que es más seguro usar una cuenta aparte para CTA."
+  },
+  "syncSharedPassword": {
+    "message": "Contraseña maestra de la bóveda compartida"
+  },
+  "syncCreateButton": {
+    "message": "Crear bóveda compartida"
+  },
+  "syncCheckButton": {
+    "message": "Comprobar y mostrar vista previa"
+  },
+  "syncWorking": {
+    "message": "Contactando con el servidor…"
+  },
+  "syncPermissionDenied": {
+    "message": "Sin acceso a este servidor, CTA no puede conectarse. No se ha cambiado nada."
+  },
+  "syncCreated": {
+    "message": "Se ha creado la bóveda compartida."
+  },
+  "syncPreviewTitle": {
+    "message": "Qué se va a combinar"
+  },
+  "syncPreviewIncoming": {
+    "message": "Nuevas en este dispositivo ($N$):",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncPreviewAdded": {
+    "message": "Se añaden a la bóveda compartida ($N$):",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncPreviewBoth": {
+    "message": "Ya en ambos ($N$):",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncPreviewReview": {
+    "message": "Modificadas o eliminadas en la bóveda compartida; tu versión se conserva para que decidas ($N$):",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncPreviewPassword": {
+    "message": "Después de conectar, desbloquea este dispositivo con la contraseña maestra de la bóveda compartida."
+  },
+  "syncConnectButton": {
+    "message": "Conectar"
+  },
+  "syncConnected": {
+    "message": "Este dispositivo está conectado a la bóveda compartida."
+  },
+  "syncServer": {
+    "message": "Servidor: $HOST$, usuario: $USER$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      },
+      "user": {
+        "content": "$2"
+      }
+    }
+  },
+  "syncLast": {
+    "message": "Última sincronización: $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncNever": {
+    "message": "Aún no se ha sincronizado"
+  },
+  "syncNowButton": {
+    "message": "Sincronizar ahora"
+  },
+  "syncDone": {
+    "message": "Sincronizado."
+  },
+  "syncConfirmButton": {
+    "message": "Eliminar de todos modos"
+  },
+  "syncStopButton": {
+    "message": "Desconectar"
+  },
+  "syncStopTitle": {
+    "message": "¿Desconectar de la bóveda compartida?"
+  },
+  "syncStopText": {
+    "message": "Este dispositivo conserva sus entradas y su contraseña maestra, pero ya no se intercambian cambios. El archivo cifrado permanece en el servidor."
+  },
+  "syncStopped": {
+    "message": "Desconectado. Las entradas permanecen en este dispositivo."
+  },
+  "syncReviewTitle": {
+    "message": "Pendiente de tu decisión"
+  },
+  "syncReviewNote": {
+    "message": "Estas versiones no se aplicaron porque la entrada se modificó o eliminó al mismo tiempo en otro dispositivo. Se conservan hasta que decidas."
+  },
+  "syncReviewChanged": {
+    "message": "versión actual: «$NAME$»",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncReviewDeleted": {
+    "message": "eliminada en otro dispositivo"
+  },
+  "syncRestore": {
+    "message": "Usar esta versión"
+  },
+  "syncDismiss": {
+    "message": "Descartar"
+  },
+  "syncRestored": {
+    "message": "Se ha restaurado «$NAME$».",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncDismissed": {
+    "message": "Se ha descartado la otra versión de «$NAME$».",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncErr_address": {
+    "message": "Introduce una dirección que empiece por https:// o solo el nombre del servidor."
+  },
+  "syncErr_user": {
+    "message": "Comprueba el nombre de usuario."
+  },
+  "syncErr_login": {
+    "message": "El servidor ha rechazado el acceso. Comprueba el nombre de usuario y la contraseña de aplicación."
+  },
+  "syncErr_network": {
+    "message": "No se puede acceder al servidor. Tus códigos siguen funcionando; CTA lo intentará más tarde."
+  },
+  "syncErr_server": {
+    "message": "El servidor ha informado de un error. Comprueba la dirección o inténtalo más tarde."
+  },
+  "syncErr_full": {
+    "message": "No queda espacio en el servidor."
+  },
+  "syncErr_unsafe": {
+    "message": "Este servidor no puede evitar que un dispositivo sobrescriba los cambios de otro. CTA no lo usa."
+  },
+  "syncErr_exists": {
+    "message": "Ya existe una bóveda compartida en ese lugar. Conéctate a ella."
+  },
+  "syncErr_missing": {
+    "message": "No hay ninguna bóveda compartida en ese lugar."
+  },
+  "syncErr_password": {
+    "message": "La contraseña maestra de la bóveda compartida es incorrecta."
+  },
+  "syncErr_damaged": {
+    "message": "El archivo compartido está dañado. No se ha cambiado nada. Puede que Nextcloud conserve una versión anterior."
+  },
+  "syncErr_newer": {
+    "message": "La bóveda compartida procede de una versión más reciente de CTA. Actualiza CTA en este dispositivo."
+  },
+  "syncErr_too_large": {
+    "message": "La bóveda es demasiado grande para compartirla."
+  },
+  "syncErr_previous": {
+    "message": "Este dispositivo aún conserva una bóveda anterior que la nueva contraseña no podría abrir. Restáurala o elimínala primero, más abajo en esta pestaña."
+  },
+  "syncErr_changed": {
+    "message": "La vista previa ya no es válida. Vuelve a comprobar."
+  },
+  "syncErr_connected": {
+    "message": "Este dispositivo ya está conectado a una bóveda compartida."
+  },
+  "syncErr_busy": {
+    "message": "Otros dispositivos están escribiendo al mismo tiempo. CTA lo intentará más tarde."
+  },
+  "syncErr_password_changed": {
+    "message": "La bóveda compartida usa ahora otra contraseña maestra. Desconecta y vuelve a conectar con la nueva."
+  },
+  "syncErr_password_fixed": {
+    "message": "La contraseña maestra no se puede cambiar mientras este dispositivo esté conectado a una bóveda compartida. Tu contraseña no se ha cambiado."
+  },
+  "syncErr_confirm_out": {
+    "message": "En este dispositivo se eliminó más de la mitad de las entradas. Continúa solo si también deben eliminarse en los demás dispositivos."
+  },
+  "syncErr_confirm_in": {
+    "message": "En otro dispositivo se eliminó más de la mitad de las entradas. Aquí todavía no se ha eliminado nada. Continúa solo si fue intencionado."
+  },
+  "syncErr_internal": {
+    "message": "La sincronización ha fallado. Tus entradas no se han modificado."
+  },
+  "syncReviewSecret": {
+    "message": "versión actual: «$NAME$», con otra clave u otros ajustes de código",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
   }
 }

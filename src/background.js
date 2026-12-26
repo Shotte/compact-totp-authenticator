@@ -6,12 +6,17 @@ import { MAX_URI_LENGTH, MAX_MIGRATION_URI_LENGTH, isMigrationUri } from "./lib/
 import { createScanSources } from "./lib/scan-source.js";
 import { createScanTabs, SCAN_METHODS } from "./lib/scan-tab.js";
 import { RP_ID } from "./lib/codeview.js";
+import { createWebdav } from "./lib/webdav.js";
+import { MAX_SHARED_LENGTH } from "./lib/shared-file.js";
 
 const service = createService({
   session,
   local: browser.storage.local,
   alarms: browser.alarms,
   onPolicy: () => configureIdle(), // a session start or a security change can change the interval
+  // #24: only where the manifest can ask for a server's host permission (Firefox pilot).
+  transport: browser.runtime.getManifest().optional_host_permissions?.includes("https://*/*")
+    ? createWebdav({ fetch: (...a) => fetch(...a), maxLength: MAX_SHARED_LENGTH }) : null,
 });
 
 // Belt and braces: session storage is memory-only, but never trust it across restarts.
@@ -19,6 +24,7 @@ browser.runtime.onStartup.addListener(() => browser.storage.session.clear());
 
 browser.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name === "autolock") service.onAlarm();
+  if (alarm.name === "sync") service.onSyncAlarm();
   if (alarm.name === "replace-expiry") service.onReplaceExpiry(); // cleanup only (#25 V2)
 });
 

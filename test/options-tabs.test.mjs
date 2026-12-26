@@ -56,14 +56,16 @@ const SIZE_IDS = ["popupSize", "popupSizeNote", "restoreAutoSize", "columnsSet"]
 const REVEAL_IDS = ["setupPasswordLabel", "setupConfirmLabel", "changeNextLabel", "changeConfirmLabel",
   "exportPasswordLabel", "exportConfirmLabel", "restoreExportPasswordLabel", "exportPasswordRules",
   "unlockPasswordLabel", "recoveryPasswordLabel", "restoreMasterLabel", "importMasterPasswordLabel", "exportMasterLabel", "previousMasterLabel", "bioMasterLabel", "changeCurrentLabel"]; // #175: and the rule at the export password
+// #24: the section "Shared vault".
+const SYNC_NAMES = ["mode", "mode", "address", "user", "appPassword", "sharedPassword", "masterPassword"];
 test("no control or element is lost or duplicated", () => {
-  assert.deepEqual(names(now), [...names(before), ...BACKUP_NAMES, ...URIS_NAMES, "columns", "columns"].sort(), "same form controls, same counts (plus the backup reminder, the link-list export and the two column choices)");
+  assert.deepEqual(names(now), [...names(before), ...BACKUP_NAMES, ...URIS_NAMES, "columns", "columns", ...SYNC_NAMES].sort(), "same form controls, same counts (plus the backup reminder, the link-list export and the two column choices)");
   const cur = ids(now);
   for (const id of ids(before).filter((x) => !BR3_REMOVED.includes(x))) assert.ok(cur.includes(id), `#${id} kept`);
   for (const id of BR3_REMOVED) assert.ok(!cur.includes(id), `#${id} removed on purpose`);
   const dup = cur.filter((id, i) => cur.indexOf(id) !== i);
   assert.deepEqual(dup, [], "ids stay unique");
-  assert.deepEqual(cur.filter((id) => !ids(before).includes(id)).sort(), ["behaviorSettings", "lockStatus", "panel-security", "tab-security", "panel-vault", "tab-vault", ...BACKUP_IDS, ...URIS_IDS, ...BR3_IDS, ...REVEAL_IDS, "loadRetry", ...SIZE_IDS].sort());
+  assert.deepEqual(cur.filter((id) => !ids(before).includes(id) && !/^sync[A-Z]/.test(id)).sort(), ["behaviorSettings", "lockStatus", "panel-security", "tab-security", "panel-vault", "tab-vault", ...BACKUP_IDS, ...URIS_IDS, ...BR3_IDS, ...REVEAL_IDS, "loadRetry", ...SIZE_IDS].sort());
 });
 
 test("the backup reminder and its confirmation stay in the Export and backup section (Vault)", () => {
@@ -123,8 +125,8 @@ test("Show/Hide toggles: every password field in Settings and popup has one", ()
   const masked = (html) => [...html.matchAll(/<input (?:name|id)="(\w+)" type="password"/g)].map((m) => m[1]);
   assert.deepEqual(masked(now).filter((n) => n !== "secret"), toggled(now).map((m) => m[1]));
   assert.equal(masked(now).filter((n) => n === "secret").length, 1);
-  assert.equal(toggled(now).length, 15);
-  assert.equal(now.split('type="password"').length - 1, 16, "no password field written in another way");
+  assert.equal(toggled(now).length, 18);
+  assert.equal(now.split('type="password"').length - 1, 19, "no password field written in another way");
   assert.deepEqual(masked(popup), ["password"]);
   assert.match(popup, /<span class="reveal-field"><input id="password" type="password"[^>]*><button type="button" class="reveal" data-i18n-attr="aria-label:showPassword">/);
   for (const page of ["../src/unlock/unlock.html"]) assert.doesNotMatch(read(page), /type="password"/);

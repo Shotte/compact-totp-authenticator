@@ -54,6 +54,18 @@ no network requests (its code contains no network APIs) and has no analytics and
 Exports are files that you save yourself. An encrypted export is protected with its own password.
 An unencrypted export is created only after an explicit warning and confirmation.
 
+## Shared vault (development, Firefox only, optional)
+
+*Not part of any published version yet; this section takes effect with the version that ships it.*
+
+- It is off until you set it up. Without it, the extension makes no network requests.
+- When set up, CTA stores one encrypted file with your entries on the Nextcloud or WebDAV server **you**
+  choose, and downloads it from there. The server sees the file's size and the access times, your
+  user name and your app password, but not your entries or your master password.
+- The server address, user name and app password are stored in your encrypted vault.
+- Firefox asks for access to that server and for your consent to send login information. Both are
+  removed when you disconnect. The file stays on the server until you delete it there.
+
 ## What the extension does not do
 
 - No data leaves your device through the extension.
