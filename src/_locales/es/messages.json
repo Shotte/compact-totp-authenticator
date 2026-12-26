@@ -800,9 +800,6 @@
   "replaceConflict": {
     "message": "Su bóveda cambió después de la comprobación. No se ha sustituido nada. Compruebe de nuevo la copia de seguridad."
   },
-  "replaceTooMany": {
-    "message": "La copia de seguridad contiene más de 1000 entradas 2FA. No se ha cambiado nada."
-  },
   "replaceInvalidFile": {
     "message": "El archivo no es una copia de seguridad CTA cifrada válida. No se ha cambiado nada."
   },

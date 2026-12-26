@@ -6,6 +6,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createService, REPLACE_TTL_MS, MAX_STAGED_CHARS } from "../src/lib/service.js";
+import { MAX_CIPHERTEXT_LENGTH } from "../src/lib/vault.js";
 import { syntheticSecret } from "./helpers/fixtures.mjs";
 import { fakeArea, fakeAlarms, clock } from "./helpers/fakes.mjs";
 
@@ -115,17 +116,15 @@ test("damaged, malformed or oversized backup: refused at the check, nothing stag
   assert.deepEqual(await pendingState(env), { pending: false, key: false });
 });
 
-test("payload limit: a backup whose sealed copy exceeds 2 MB is refused at the check; nothing staged", async () => {
-  // One synthetic entry with a huge (valid Base32) secret: allowed in a vault, too big to stage.
-  const big = "A".repeat(1_700_000);
+test("payload limit (#166): the sealed copy may be as large as a stored vault, so a 2 MB backup restores", async () => {
+  const big = "A".repeat(1_700_000); // one valid Base32 secret; refused before 1.3
   const src = await vault(OLD, [{ name: "Huge", secret: big }]);
   const text = ok(await src.call("exportVault", { kind: "encrypted", password: OLD, exportPassword: EXP, confirm: EXP })).text;
   const env = await vault(PW, CURRENT);
-  const before = snap(env.local);
-  assert.equal(err(await env.call("replacePreview", { text, password: EXP, masterPassword: PW })), "invalid:replace-too-large");
-  assert.equal(snap(env.local), before);
-  assert.deepEqual(await pendingState(env), { pending: false, key: false });
-  assert.ok(MAX_STAGED_CHARS === 2 * 1024 * 1024);
+  const { token } = ok(await env.call("replacePreview", { text, password: EXP, masterPassword: PW }));
+  ok(await env.call("replaceApply", { token }));
+  assert.deepEqual(await names(env), ["Huge"]);
+  assert.equal(MAX_STAGED_CHARS, MAX_CIPHERTEXT_LENGTH);
 });
 
 test("expiry: valid until 180 s, refused from then on, never valid again (also if the clock goes back)", async () => {

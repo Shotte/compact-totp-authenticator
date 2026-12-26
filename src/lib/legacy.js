@@ -6,6 +6,7 @@ import { isUriList, parseUriList } from "./import-formats.js";
 
 export const MAX_IMPORT_BYTES = 1_000_000;
 export const MAX_IMPORT_ENTRIES = 1000;
+export const MAX_BACKUP_BYTES = 8 * 1024 * 1024 + 4096; // = MAX_EXPORT_BYTES in export.js (tested), for pages (#166)
 // Same value as PLAIN_FORMAT in export.js (tested); not imported so that pages loading this
 // module never pull in the export crypto.
 const PLAIN = "cta-plain";

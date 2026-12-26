@@ -13,6 +13,8 @@ distribution release.
   Refused entries stay and only need correcting; a wrong current password when changing the master
   password still locks the vault and clears the form (#175). Unlock, backup check and the other forms say
   so too when a required field is empty (#177).
+- **Fixed:** encrypted backups with more than 1,000 2FA entries can be restored, also existing ones. Files
+  from other sources keep the limit of 1,000 entries (#166).
 
 ## 1.2.2 – 2026-12-23
 
