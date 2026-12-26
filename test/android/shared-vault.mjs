@@ -149,9 +149,10 @@ export async function sharedVaultChecks({ call, evalIn, record, adb, sleep, shot
       shot("V-edited");
       const live = (await phone.names()).find((n) => n.startsWith("Edit on the"));
       await evalIn(ctx, `Promise.resolve([...document.querySelectorAll("#syncReviewList button")].at(-1).click() ?? true)`);
-      const after = await until(async () => { await pc.ok("syncNow"); return !(await pc.ok("syncInfo")).review.length; });
-      const [x, y] = [await phone.names(), await pc.names()];
-      return (["Edit on the PC", "Edit on the phone"].every((n) => shown.includes(n)) && !wide && after && x.includes(live) && JSON.stringify(x) === JSON.stringify(y)) || { shown, wide, live, after, x, y };
+      let x, y; // equal and nothing open: no open conflict alone could mean that the PC has not heard of it yet
+      const after = await until(async () => { await pc.ok("syncNow"); [x, y] = [await phone.names(), await pc.names()];
+        return JSON.stringify(x) === JSON.stringify(y) && !(await pc.ok("syncInfo")).review.length && !(await phone.ok("syncInfo")).review.length; });
+      return (["Edit on the PC", "Edit on the phone"].every((n) => shown.includes(n)) && !wide && after && x.includes(live)) || { shown, wide, live, after, x, y };
     });
     await step("V-stop", "disconnecting keeps the entries", async () => {
       const before = await phone.names();
