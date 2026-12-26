@@ -55,7 +55,7 @@ const SIZE_IDS = ["popupSize", "popupSizeNote", "restoreAutoSize", "columnsSet"]
 // #152: the Show/Hide toggles label their fields through these ids (aria-labelledby keeps the button out of the field name).
 const REVEAL_IDS = ["setupPasswordLabel", "setupConfirmLabel", "changeNextLabel", "changeConfirmLabel",
   "exportPasswordLabel", "exportConfirmLabel", "restoreExportPasswordLabel", "exportPasswordRules",
-  "unlockPasswordLabel", "recoveryPasswordLabel", "restoreMasterLabel", "importMasterPasswordLabel", "exportMasterLabel", "previousMasterLabel", "bioMasterLabel", "changeCurrentLabel"]; // #175: and the rule at the export password
+  "unlockPasswordLabel", "recoveryPasswordLabel", "restoreMasterLabel", "importMasterPasswordLabel", "exportMasterLabel", "previousMasterLabel", "bioMasterLabel", "changeCurrentLabel", "secretLabel"]; // #175: and the rule at the export password
 // #24: the section "Shared vault".
 const SYNC_NAMES = ["mode", "mode", "address", "user", "appPassword", "sharedPassword", "masterPassword"];
 test("no control or element is lost or duplicated", () => {
@@ -117,15 +117,15 @@ test("lock settings keep their authorization: disabled with a note outside a pas
   assert.match(js, /SECURITY_FIELDS = \["autoLockMinutes", "idleLock", "idleLockMinutes"\]/);
 });
 
-// #152, #175: an icon-only Show/Hide toggle on every password field of Settings and popup. The only other masked
-// field is the secret key of the manual entry form, which is not a password.
+// #152, #175: an icon-only Show/Hide toggle on every masked field of Settings and popup, the secret key of the
+// manual entry form included; its button names the key, not a password.
 test("Show/Hide toggles: every password field in Settings and popup has one", () => {
   const popup = read("../src/popup/popup.html"), ui = read("../src/lib/ui.js");
-  const toggled = (html) => [...html.matchAll(/<span class="reveal-field"><input (?:name|id)="(\w+)" type="password"[^>]*aria-labelledby="(\w+)"><button type="button" class="reveal" data-i18n-attr="aria-label:showPassword">(.*?)<\/button><\/span>/g)];
+  const toggled = (html) => [...html.matchAll(/<span class="reveal-field"><input (?:name|id)="(\w+)" type="password"[^>]*aria-labelledby="(\w+)"><button type="button" class="reveal" data-i18n-attr="aria-label:show(?:Password|Secret)">(.*?)<\/button><\/span>/g)];
   const masked = (html) => [...html.matchAll(/<input (?:name|id)="(\w+)" type="password"/g)].map((m) => m[1]);
-  assert.deepEqual(masked(now).filter((n) => n !== "secret"), toggled(now).map((m) => m[1]));
-  assert.equal(masked(now).filter((n) => n === "secret").length, 1);
-  assert.equal(toggled(now).length, 18);
+  assert.deepEqual(masked(now), toggled(now).map((m) => m[1]));
+  assert.deepEqual(toggled(now).filter((m) => m[0].includes("showSecret")).map((m) => m[1]), ["secret"]);
+  assert.equal(toggled(now).length, 19);
   assert.equal(now.split('type="password"').length - 1, 19, "no password field written in another way");
   assert.deepEqual(masked(popup), ["password"]);
   assert.match(popup, /<span class="reveal-field"><input id="password" type="password"[^>]*><button type="button" class="reveal" data-i18n-attr="aria-label:showPassword">/);

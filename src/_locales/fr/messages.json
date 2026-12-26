@@ -458,6 +458,12 @@
   "hidePassword": {
     "message": "Masquer le mot de passe"
   },
+  "showSecret": {
+    "message": "Afficher la clé"
+  },
+  "hideSecret": {
+    "message": "Masquer la clé"
+  },
   "fieldRequired": {
     "message": "Veuillez remplir ce champ."
   },

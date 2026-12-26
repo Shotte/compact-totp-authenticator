@@ -147,8 +147,8 @@
           <h2 id="formTitle" data-i18n="addAccount"></h2>
           <form id="accountForm" autocomplete="off" novalidate>
             <label><span data-i18n="fieldName"></span><input name="name" required maxlength="100"></label>
-            <label><span data-i18n="fieldSecret"></span>
-              <input name="secret" type="password" spellcheck="false" autocomplete="off">
+            <label><span id="secretLabel" data-i18n="fieldSecret"></span>
+              <span class="reveal-field"><input name="secret" type="password" required spellcheck="false" autocomplete="off" autocapitalize="off" aria-labelledby="secretLabel"><button type="button" class="reveal" data-i18n-attr="aria-label:showSecret"><svg class="eye" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2.2"/></svg><svg class="eye-off" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2.2"/><path d="M2 14 14 2"/></svg></button></span>
               <small id="secretHint" class="note" data-i18n="fieldSecretKeep" hidden></small>
               <small id="secretWeak" class="note" data-i18n="secretWeak" hidden></small>
             </label>

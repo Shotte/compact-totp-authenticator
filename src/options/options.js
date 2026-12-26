@@ -5,7 +5,7 @@ import { rowHeightPx, contrast, TEXT_CONTRAST } from "../lib/appearance.js";
 import { MAX_IMPORT_BYTES, MAX_BACKUP_BYTES } from "../lib/legacy.js";
 import { checkNewPassword } from "../lib/password-rules.js";
 import { decodeMigrationUri } from "../lib/import-formats.js";
-import { legacyCompatibility, secretWarnings } from "../lib/accounts.js";
+import { checkSecret, legacyCompatibility, secretWarnings } from "../lib/accounts.js";
 import { backupReminderDue, validBackupInfo, recordBackup } from "../lib/backup-reminder.js";
 import { biometricSupported, createPasskey, enrolBiometric, RP_ORIGINS } from "../lib/biometric.js";
 import { setupQrImport, clearQr, scanFromHash, resumeScan, scanBusy, showCapabilities } from "./qr-import.js";
@@ -338,6 +338,8 @@ function edit(a) {
   f.name.value = a.name;
   f.url.value = a.url;
   f.secret.value = "";
+  f.secret.required = false; // empty keeps the stored key
+  f.secret.setAttribute("aria-describedby", "secretHint");
   const group = $("accountForm").closest("details"); // Android: the manual section may be collapsed
   if (group) group.open = true;
   $("formTitle").dataset.mode = "edit";
@@ -352,7 +354,10 @@ function edit(a) {
 
 function resetForm() {
   editingId = null;
-  $("accountForm").reset();
+  $("accountForm").reset(); // clears and masks the key
+  $("accountForm").elements.secret.required = true;
+  $("accountForm").elements.secret.removeAttribute("aria-describedby");
+  clearFieldErrors($("accountForm"));
   $("secretHint").hidden = true;
   $("secretWeak").hidden = true;
   $("cancelEdit").hidden = true;
@@ -362,17 +367,18 @@ function resetForm() {
 
 async function submitAccount(ev) {
   ev.preventDefault();
-  if (refusedInput($("accountForm"), "accountStatus")) return;
-  const f = $("accountForm").elements;
+  const form = $("accountForm"), f = form.elements;
+  hidePasswords(form);
+  if (refusedInput(form, "accountStatus")) return;
+  try { if (f.secret.value) checkSecret(f.secret.value); }
+  catch (e) { say("", "ok", "accountStatus"); showFieldErrors(form, new Map([[f.secret, errorText(e)]])); return; }
   const account = { name: f.name.value, url: f.url.value, algorithm: f.algorithm.value,
     digits: Number(f.digits.value), period: Number(f.period.value) };
   if (f.secret.value) account.secret = f.secret.value;
   const ok = await (editingId
     ? mutate("updateAccount", { id: editingId, patch: account }, undefined, "accountStatus")
     : mutate("addAccount", { account }, undefined, "accountStatus"));
-  f.secret.value = ""; // never keep a secret in the page longer than needed
-  $("secretWeak").hidden = true;
-  if (ok) resetForm();
+  if (ok) resetForm(); // a refused key stays, masked, and only needs correcting; saving, a tab switch or a lock clears it
 }
 
 // Import (C5): the page keeps the preview's revision and file hash, the replacement names the
@@ -1071,13 +1077,13 @@ async function runPrevious(action) {
 // #84: true while the page holds anything a new scan could discard or disturb: typed or chosen input
 // outside the saved settings, an account being edited, an import or replacement preview, an open
 // dialog, a QR scan, a running operation. When in doubt the scan opens a new tab.
-function holdsUserState() {
+function holdsUserState(ignoredForm) {
   if (editingId || sync.open() || importPlan || replacePlan || previousAction || importReading || scanBusy()) return true;
   if (document.querySelector('dialog[open], .status[data-kind="progress"]:not(#message):not(#qrStatus)')) return true;
   if (document.activeElement?.matches('#settingsForm input[type="number"], input[form="settingsForm"][type="number"]')) return true; // maybe not saved yet
   const settingsForm = $("settingsForm");
   return [...document.querySelectorAll("input, textarea, select")].some((el) => {
-    if (el.form === settingsForm || el.id === "bioEnabled" || el.id === "importSelectAll") return false; // saved settings; set by the page
+    if (el.form === settingsForm || (ignoredForm && el.form === ignoredForm) || el.id === "bioEnabled" || el.id === "importSelectAll") return false; // saved settings; set by the page
     if (el.type === "file") return el.files.length > 0;
     if (el.type === "checkbox" || el.type === "radio") return el.checked !== el.defaultChecked;
     if (el.localName === "select") return el.selectedIndex !== Math.max(0, [...el.options].findIndex((o) => o.defaultSelected));

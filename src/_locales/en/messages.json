@@ -458,6 +458,12 @@
   "hidePassword": {
     "message": "Hide password"
   },
+  "showSecret": {
+    "message": "Show key"
+  },
+  "hideSecret": {
+    "message": "Hide key"
+  },
   "fieldRequired": {
     "message": "Please fill in this field."
   },

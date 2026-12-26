@@ -101,13 +101,14 @@ export function errorText(e) {
   return t(key ?? "errInternal");
 }
 
-// #152, #175: icon-only Show/Hide button at the right edge of every password field. Masked by default and after
+// #152, #175: icon-only Show/Hide button at the right edge of every password field and the secret key field. Masked by default and after
 // every submit, reset, tab switch or lock; switching keeps the text and the caret, and never submits the form.
 function setReveal(button, on) {
   const input = button.previousElementSibling, { selectionStart: a, selectionEnd: b } = input;
   input.type = on ? "text" : "password";
   if (a !== null) input.setSelectionRange(a, b);
-  button.setAttribute("aria-label", t(on ? "hidePassword" : "showPassword")); // the icon follows the input type (CSS)
+  const [show, hide] = input.name === "secret" ? ["showSecret", "hideSecret"] : ["showPassword", "hidePassword"];
+  button.setAttribute("aria-label", t(on ? hide : show)); // the icon follows the input type (CSS)
 }
 export function hidePasswords(root) { for (const b of root.querySelectorAll("button.reveal")) setReveal(b, false); }
 export function initReveal() {
