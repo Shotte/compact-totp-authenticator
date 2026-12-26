@@ -27,7 +27,7 @@ const record = (id, name, ok, detail = "") => { results.push({ id, ok }); consol
 const dir = mkdtempSync(join(tmpdir(), "cta-dav-"));
 execFileSync("openssl", ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1", "-subj", "/CN=localhost", "-addext", "subjectAltName=DNS:localhost",
   "-keyout", join(dir, "key.pem"), "-out", join(dir, "cert.pem")], { stdio: "ignore", env: { ...process.env, MSYS_NO_PATHCONV: "1" } });
-const fake = fakeWebdav({ user: USER, password: APP });
+const fake = fakeWebdav({ user: USER, password: APP, now: Date.now });
 let cut = false;
 // Requests and version headers for a failure report; never the Authorization header or a body.
 const wire = [];
@@ -99,7 +99,7 @@ async function profile(port) {
 const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
 
 let a, b;
-const deadline = setTimeout(() => { console.log("FAIL SV-00 no result in time"); process.exit(1); }, 170_000);
+const deadline = setTimeout(() => { console.log("FAIL SV-00 no result in time"); process.exit(1); }, 230_000);
 try {
   [a, b] = await Promise.all([profile(9361), profile(9362)]);
   await step("SV-03", "device A creates the shared vault in the Vault tab", async () => {

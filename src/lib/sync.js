@@ -15,7 +15,7 @@ import { fileUrl } from "./webdav.js";
 
 export const SYNC_MINUTES = 15;
 export const CONNECT_TTL_MS = 180_000; // as for a checked replacement (#25)
-const ROUNDS = 6, NAMES = 20;
+const ROUNDS = 10, NAMES = 20;
 // A sync that would remove more than half of the entries, and at least five, asks first.
 const isMass = (removed, of) => removed >= 5 && removed * 2 > of;
 const pendingAad = (p) => `cta-connect-v1|${p.sessionId}|${p.generation}|${p.revision}|${p.token}|${p.expiresAt}`;
@@ -148,7 +148,8 @@ export function createSync({ transport, store, session, local, alarms, now, rand
       }
       return { changed, text: sameState(state, shared) ? null : await sealShared(ctx.s.key, file.kdf, state) };
     });
-    if (step.text) await transport.write(conn, step.text, got.tag); // refused or not: the next round looks again
+    // Written or refused: the next round looks again. Changed a moment ago: wait, then look again (webdav.js).
+    if (step.text) await (got.settled ? transport.write(conn, step.text, got.tag) : transport.pause());
     return { changed: step.changed, done: !step.text };
   }
 

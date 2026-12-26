@@ -1293,10 +1293,9 @@ copy on every device. Code: `src/lib/merge.js` (rules), `shared-file.js` (format
 - **No silent overwrite:** every upload carries `If-Match` or `If-None-Match: *`. Setup proves on the
   server that both are honored and refuses it otherwise. A missing, damaged, newer or re-keyed file is
   reported and never replaced.
-  Nextcloud 35 was seen to give two writes of the same size within one second the same version tag, so the
-  second one is not noticed. The encrypted content therefore carries 0 to 4,095 random padding characters.
-  A collision remains possible (same second and same size) and does not lose data: the device whose
-  update vanished still has it and merges it back at its next sync.
+  Nextcloud 35.0.4 keeps the version tag of a file that is written twice within one second, whatever the
+  content. CTA therefore uploads only over a version that is at least two seconds old by the server's own
+  clock, and otherwise waits and reads again; every later write then has another tag.
 - **Rollback:** an older file changes nothing that the device already knows; the device writes the newer
   state back. A device connecting for the first time cannot detect an older file.
 - **Deletions** are markers with a SHA-256 hash of the TOTP configuration, inside the encrypted file. A

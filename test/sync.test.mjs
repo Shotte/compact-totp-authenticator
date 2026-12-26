@@ -15,7 +15,7 @@ const account = (n, name = `Example ${n}`) => ({ name, url: "", secret: "A".repe
 
 function device(server) {
   const session = fakeArea(), local = fakeArea(), alarms = fakeAlarms(), time = clock();
-  const svc = createService({ session, local, alarms, now: time.now, transport: createWebdav({ fetch: server.fetch, maxLength: MAX_SHARED_LENGTH }) });
+  const svc = createService({ session, local, alarms, now: time.now, transport: createWebdav({ fetch: server.fetch, maxLength: MAX_SHARED_LENGTH, pause: server.pause }) });
   const raw = (cmd, args) => svc.handle({ cmd, ...args });
   const call = async (cmd, args) => { const r = await raw(cmd, args); assert.ok(r.ok, `${cmd}: ${r.error} ${r.reason}`); return r.result; };
   const list = async () => (await call("listAccounts")).accounts;
@@ -101,21 +101,21 @@ test("an offline device does not bring a deleted entry back; an edited one waits
   assert.deepEqual(review.map((r) => [r.name, r.deleted]), [["Edited offline", true]]);
 });
 
-test("another device writes between download and upload: its update is not overwritten", async () => {
+test("another device writes between download and upload, even within the same second: nothing is overwritten", async () => {
   const { server, a, b } = await pair(account(1));
   await offline(server, async () => { await a.add(account(2)); await b.add(account(3)); });
-  const [url] = server.files.keys();
-  // b's upload arrives exactly between a's download and a's conditional upload
-  const before = server.files.get(url);
+  const [url] = server.files.keys(), before = server.files.get(url), second = () => Math.floor(server.clock.t / 1000);
   await b.sync();
   const fromB = server.files.get(url);
-  server.files.set(url, before);
-  server.rules.beforePut = (files) => files.set(url, fromB);
+  // a downloads a version written in this very second; b's upload arrives just before a's
+  server.files.set(url, before); server.changed.set(url, second());
+  server.rules.beforePut = () => { server.files.set(url, fromB); server.changed.set(url, second()); };
   server.log.length = 0;
   await a.sync();
   assert.equal(server.log.filter((l) => l.startsWith("PUT")).length, 2, "refused once, then merged and written");
+  assert.deepEqual(await a.names(), ["Example 1", "Example 2", "Example 3"]);
   await b.sync();
-  assert.deepEqual(await b.names(), ["Example 1", "Example 2", "Example 3"]);
+  assert.deepEqual(await b.names(), await a.names());
 });
 
 test("connecting a device with entries: the preview names what happens, nothing is written before, nothing is lost", async () => {
@@ -173,19 +173,6 @@ test("setup errors say what is wrong and change nothing", async () => {
   server.rules.ignoreConditions = false;
   assert.deepEqual(c.local.map.get("vault"), vault);
   assert.deepEqual([...server.files.keys()].filter((k) => k.includes(".test-")), [], "test files are removed");
-});
-
-test("a server whose version tag depends on size and second: setup accepts it, equal contents differ in size", async () => {
-  const server = fakeWebdav();
-  server.rules.coarse = true;
-  const a = await device(server).setup(PW, account(1));
-  await a.call("syncCreate", { ...ACCESS, masterPassword: PW });
-  const { key } = a.session.map.get("session"), file = parseShared([...server.files.values()][0]);
-  const { sealShared, openShared } = await import("../src/lib/shared-file.js");
-  const state = await openShared(key, file);
-  const sizes = new Set();
-  for (let i = 0; i < 12; i++) sizes.add((await sealShared(key, file.kdf, state)).length);
-  assert.ok(sizes.size > 8, `${sizes.size} sizes`);
 });
 
 test("an upload the server let through unseen is repaired by the next sync of the other device", async () => {

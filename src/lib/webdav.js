@@ -25,7 +25,15 @@ function tagOf(r) {
   return tag;
 }
 
-export function createWebdav({ fetch: doFetch, maxLength }) {
+// Nextcloud keeps a file's version tag when it is written twice within one second (seen with 35.0.4), so a
+// conditional write could miss an update. A tag is only relied on if the server's clock is at least two
+// seconds past the file's last change: every later write then gets another tag (RFC 9110, 8.8.2.2).
+function isSettled(r) {
+  const [changed, date] = ["last-modified", "date"].map((h) => Date.parse(r.headers.get(h) ?? ""));
+  return !(date - changed < 2000); // without these headers there is nothing to wait for
+}
+
+export function createWebdav({ fetch: doFetch, maxLength, pause = () => new Promise((ok) => setTimeout(ok, 1000)) }) {
   async function request(conn, method, { url = conn.url, headers = {}, body } = {}) {
     const auth = btoa(String.fromCharCode(...new TextEncoder().encode(`${conn.user}:${conn.password}`)));
     let r;
@@ -38,7 +46,7 @@ export function createWebdav({ fetch: doFetch, maxLength }) {
   }
   const failed = (r) => new InputError(r.status === 507 ? "sync-full" : "sync-server");
 
-  // { text, tag }, or null if there is no file.
+  // { text, tag, settled }, or null if there is no file. Write only over a settled version.
   async function read(conn, url) {
     const r = await request(conn, "GET", { url });
     if (r.status === 404) return null;
@@ -47,7 +55,7 @@ export function createWebdav({ fetch: doFetch, maxLength }) {
     let text;
     try { text = await r.text(); } catch { throw new InputError("sync-network"); }
     if (text.length > maxLength) throw new InputError("sync-damaged");
-    return { text, tag: tagOf(r) };
+    return { text, tag: tagOf(r), settled: isSettled(r) };
   }
   // tag null: create only. False if the server refused because the file is not the expected one.
   async function write(conn, text, tag, url) {
@@ -57,23 +65,25 @@ export function createWebdav({ fetch: doFetch, maxLength }) {
     return true;
   }
   return {
-    read: (conn) => read(conn), write: (conn, text, tag) => write(conn, text, tag),
+    read: (conn) => read(conn), write: (conn, text, tag) => write(conn, text, tag), pause,
 
     // Proves on this server that a conditional write is honored, before anything relies on it.
     async check(conn) {
       const part = [...crypto.getRandomValues(new Uint8Array(8))].map((b) => b.toString(16).padStart(2, "0")).join("");
-      const url = `${conn.url}.test-${part}`; // every write has another size: see the padding in shared-file.js
+      const url = `${conn.url}.test-${part}`;
       const must = (ok) => { if (!ok) throw new InputError("sync-unsafe"); };
       try {
         if (!(await write(conn, "1", null, url))) throw new InputError("sync-server");
-        const { tag } = await read(conn, url) ?? {};
-        must(tag);
-        must(!(await write(conn, "22", null, url)));  // exists: must be refused
-        must(await write(conn, "333", tag, url));      // current: must be accepted
-        must(!(await write(conn, "4444", tag, url)));   // outdated: must be refused
-        must((await read(conn, url))?.text === "333");
+        let first = await read(conn, url);
+        for (let i = 0; first && !first.settled && i < 5; i++) { await pause(); first = await read(conn, url); }
+        must(first?.settled);
+        const { tag } = first;
+        must(!(await write(conn, "2", null, url)));  // exists: must be refused
+        must(await write(conn, "3", tag, url));      // current: must be accepted
+        must(!(await write(conn, "4", tag, url)));   // outdated: must be refused
+        must((await read(conn, url))?.text === "3");
       } finally {
-        await request(conn, "DELETE", { url }).catch(() => {}); // a leftover holds a few digits
+        await request(conn, "DELETE", { url }).catch(() => {}); // a leftover holds one digit
       }
     },
   };
