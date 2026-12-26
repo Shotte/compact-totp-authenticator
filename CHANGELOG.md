@@ -17,7 +17,8 @@ distribution release.
   setup, master-password change and export show what is wrong at the field, also in Firefox for Android.
   Refused entries stay and only need correcting; a wrong current password when changing the master
   password still locks the vault and clears the form (#175). Unlock, backup check and the other forms say
-  so too when a required field is empty (#177).
+  so too when a required field is empty (#177). The secret key of a manual entry behaves the same way: it can
+  be shown, and a refused key stays for correcting.
 - **Fixed:** encrypted backups with more than 1,000 2FA entries can be restored, also existing ones. Files
   from other sources keep the limit of 1,000 entries (#166).
 

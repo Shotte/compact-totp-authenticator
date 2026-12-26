@@ -458,6 +458,12 @@
   "hidePassword": {
     "message": "Wachtwoord verbergen"
   },
+  "showSecret": {
+    "message": "Sleutel tonen"
+  },
+  "hideSecret": {
+    "message": "Sleutel verbergen"
+  },
   "fieldRequired": {
     "message": "Vul dit veld in."
   },

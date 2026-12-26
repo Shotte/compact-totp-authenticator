@@ -251,6 +251,14 @@ try {
     for (const end = Date.now() + 25_000; Date.now() < end; await sleep(300)) if (!(left = (await a.ok("syncInfo")).review.length)) break;
     return (review.length === 1 && [live, other.name, "https://a.example"].every((x) => shown.includes(x)) && local && left === 0 && (await a.names()).includes(live)) || [review, shown, left, await a.names()];
   });
+  await step("SV-23", "a change from the other device appears in the list while a new entry is being typed; the input stays", async () => {
+    await a.open("?23a");
+    await a.ev(`async () => { document.getElementById("tab-entries").click(); const f = document.getElementById("accountForm").elements; f.name.value = "typing"; f.secret.value = "ABC"; f.secret.focus(); }`);
+    await b.add(account(12));
+    const shown = await a.until(`document.getElementById("accounts").textContent.includes("Example 12")`, 25_000);
+    const form = await a.ev(`async () => { const f = document.getElementById("accountForm").elements; return [f.name.value, f.secret.value, document.activeElement === f.secret]; }`);
+    return (shown && same(form, ["typing", "ABC", true])) || [shown, form, (await a.names()).includes("Example 12") ? "already in the vault" : "not synchronized"];
+  });
   await step("SV-11", "without a connection the codes are there at once and the tab says why", async () => {
     cut = true;
     await a.ok("lock"); await a.ok("unlock", { password: PW });
@@ -354,4 +362,4 @@ try {
 }
 const failed = results.filter((r) => !r.ok).length;
 console.log(`${results.length - failed}/${results.length} checks passed (${DAV ? "Nextcloud" : "in-memory server"})`);
-process.exit(failed || results.length < 22 ? 1 : 0);
+process.exit(failed || results.length < 23 ? 1 : 0);

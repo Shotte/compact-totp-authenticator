@@ -801,6 +801,19 @@ try {
     await waitFor(opt, "document.querySelectorAll('#accounts tbody tr').length === 3");
     const names = () => evalJson(opt, `async () => [...document.querySelectorAll("#accounts td.name")].map((t) => t.textContent)`);
     const before = await names();
+    // A refused key: message at the field, entry kept and masked; the eye shows it for correcting.
+    const badKey = await evalJson(opt, `async () => { const form = document.getElementById("accountForm"), f = form.elements, eye = f.secret.nextElementSibling;
+      const label = eye.getAttribute("aria-label");
+      form.requestSubmit();
+      const empty = [...form.querySelectorAll(".field-error")].map((p) => p.id);
+      f.name.value = "UI Added"; f.secret.value = "NOT-BASE32-0189"; eye.click();
+      const shown = f.secret.type, hide = eye.getAttribute("aria-label");
+      form.requestSubmit(); await new Promise((r) => setTimeout(r, 300));
+      return { empty, shown, labels: label !== hide && !!label && !!hide, type: f.secret.type, value: f.secret.value, name: f.name.value, focus: document.activeElement === f.secret,
+        error: form.querySelector(".field-error")?.id, text: form.querySelector(".field-error")?.textContent, rows: document.querySelectorAll("#accounts tbody tr").length }; }`);
+    record("B4-0", "manual entry: empty and invalid key reported at the field; the refused key stays, masked, with a working eye button",
+      badKey.empty.join() === "accountForm-name-error,accountForm-secret-error" && badKey.shown === "text" && badKey.labels && badKey.type === "password" && badKey.value === "NOT-BASE32-0189" &&
+      badKey.name === "UI Added" && badKey.focus && badKey.error === "accountForm-secret-error" && badKey.text.length > 10 && badKey.rows === 3, badKey);
     await evalJson(opt, `async () => { const f = document.getElementById("accountForm").elements;
       f.name.value = "UI Added"; f.secret.value = "${syntheticAccounts(99)[98].secret.toLowerCase()}"; f.url.value = "ui.example";
       document.getElementById("accountForm").requestSubmit(); }`);
@@ -1248,7 +1261,7 @@ try {
     const unlocked = await waitFor(opt, "document.body.dataset.state === 'unlocked'", 15000);
     const cleared = await evalJson(opt, `async () => [...document.querySelectorAll("input[type=password]")].every((i) => i.value === "")`);
     const masked = await evalJson(opt, `async () => [...document.querySelectorAll(".reveal-field input")].every((i) => i.type === "password" && i.value === "") &&
-      [...document.querySelectorAll("button.reveal")].every((b) => b.getAttribute("aria-label") === ${JSON.stringify(show)})`);
+      [...document.querySelectorAll("button.reveal:not(#accountForm *)")].every((b) => b.getAttribute("aria-label") === ${JSON.stringify(show)})`);
     record("C2-reveal", "#152: independent icon-only Show/Hide toggles on the setup fields: masked by default, native type=button without aria-pressed or visible text, open/crossed-out eye, name switches Show/Hide, icon outside the text area, text and caret kept, no submit; masked as soon as the form is submitted (background answer delayed) and cleared after setup",
       revealOk && maskedWhilePending && masked, { ...reveal, maskedWhilePending: pendingMask, maskedAfterSubmit: masked });
     await evalJson(opt, `async () => { window.__delay?.restore(); return true; }`).catch(() => null);

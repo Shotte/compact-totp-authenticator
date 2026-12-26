@@ -294,7 +294,8 @@ a write). Mutation checks: removing the generation check fails 8 tests; removing
 - Popup message `getCodes` returns `[{ id, name, url, code, validUntil }]`, never secrets.
 - Options page receives the account list without secrets. Secret fields are write-only
   (enter a new secret to replace it); no "show secret" in the first release.
-- The DOM never contains secrets except transiently in an input while the user enters one.
+- The DOM never contains secrets except transiently in an input while the user enters one. A refused
+  key stays there, masked, for correcting; saving, cancelling, a tab switch or a lock clears it.
 
 ## 10. Permissions, CSP, development rules, sources
 

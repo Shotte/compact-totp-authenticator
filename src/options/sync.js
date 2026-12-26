@@ -174,12 +174,13 @@ export function setupSync({ t, say, run, call, passwordForm, refresh, showLocked
     }, where);
   });
 
-  // A sync in the background: show the result, and the new entries unless the user is busy here.
+  // A sync in the background: show the result, and the new entries unless the user is busy here. Typing a new
+  // entry is no obstacle: renewing the list leaves the form alone. Editing one is (its revision must not move).
   browser.storage.onChanged.addListener((changes, area) => {
     const c = area === "local" && changes.sync_status;
     if (!c || document.body.dataset.state !== "unlocked") return;
     stale ||= c.newValue?.changed !== c.oldValue?.changed;
-    if (stale && !holdsUserState()) { stale = false; refresh(false).catch(() => {}); }
+    if (stale && !holdsUserState($("accountForm"))) { stale = false; refresh(false).catch(() => {}); }
     else show().catch(() => {});
   });
   window.addEventListener("pagehide", () => clear(true));
