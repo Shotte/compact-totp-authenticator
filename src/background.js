@@ -119,6 +119,14 @@ function scanTake(kind) {
   return { ok: true, result: typeof held === "string" ? { image: held } : { text: held.text } };
 }
 
+// #24: a shared vault setup that failed or was cancelled gives back the permissions granted for it. Done
+// here, so it also works for a page that is closing and for a locked vault.
+async function syncRelease({ origins, data_collection }) {
+  await service.handle({ cmd: "syncCancel" }); // waits for a connection being written, ends an open preview
+  if (!(await browser.alarms.get("sync"))) await browser.permissions.remove({ origins, data_collection }); // the alarm exists while connected
+  return { ok: true, result: {} };
+}
+
 const OWN_ORIGIN = browser.runtime.getURL("");
 browser.runtime.onMessage.addListener((msg, sender) => {
   // Only our own extension pages; no content scripts, no external senders.
@@ -129,5 +137,6 @@ browser.runtime.onMessage.addListener((msg, sender) => {
   if (msg?.cmd === "scanOpen") return scanOpen(msg.method);
   if (msg?.cmd === "scanRecapture") return sender.tab?.id ? sources.recapture(sender.tab.id) : Promise.resolve({ ok: false, error: "invalid", reason: "screen-no-source" });
   if (msg?.cmd === "scanShowSource") return sender.tab?.id ? sources.show(sender.tab.id) : Promise.resolve({ ok: false, error: "invalid", reason: "screen-no-source" });
+  if (msg?.cmd === "syncRelease") return syncRelease(msg);
   return service.handle(msg);
 });

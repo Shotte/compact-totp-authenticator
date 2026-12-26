@@ -214,6 +214,7 @@ test("a failed upload while creating leaves an ordinary, unconnected vault", asy
   server.rules.beforePut = () => { server.rules.fail = 507; };
   assert.equal(await a.reason("syncCreate", { ...ACCESS, masterPassword: PW }), "sync-full");
   assert.deepEqual(await a.call("syncInfo"), { connected: false });
+  assert.equal(a.alarms.alarms.has("sync"), false); // background.js: no alarm = not connected, permissions go back
   assert.deepEqual(await a.names(), ["Example 1"]);
 });
 

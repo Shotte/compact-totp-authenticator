@@ -10,6 +10,7 @@ const access = (origin) => ({ origins: [origin], data_collection: ["authenticati
 const label = (a) => (a.url ? `${a.name} (${a.url})` : a.name);
 
 export function setupSync({ t, say, run, call, passwordForm, refresh, showLocked, holdsUserState, reveal, when }) {
+  let added = null; // the permissions granted for the setup in progress, not those that were there before
   let token = null, host = null, shownReview = "", stale = false;
   const where = "syncStatus";
 
@@ -20,7 +21,13 @@ export function setupSync({ t, say, run, call, passwordForm, refresh, showLocked
     $("syncModeNote").textContent = t(connect ? "syncConnectNote" : "syncCreateNote");
     $("syncSubmit").textContent = t(connect ? "syncCheckButton" : "syncCreateButton");
   }
+  async function release() {
+    const mine = added;
+    added = null;
+    if (mine) await call("syncRelease", mine).catch(() => {});
+  }
   function clear(tell = false) {
+    release();
     if (token && tell) call("syncCancel").catch(() => {});
     token = null;
     $("syncPreview").hidden = true;
@@ -113,10 +120,17 @@ export function setupSync({ t, say, run, call, passwordForm, refresh, showLocked
 
   passwordForm("syncForm", async ({ mode, address, user, appPassword, sharedPassword, masterPassword }) => {
     const origin = originOf(fileUrl(address, user.trim())); // a wrong address stops here, before any prompt
+    const { origins, data_collection } = access(origin);
+    const before = Promise.all([{ origins }, { data_collection }].map((p) => browser.permissions.contains(p).catch(() => true)));
     // permissions.request() must be the first await of the user's click.
     if (!(await browser.permissions.request(access(origin)).catch(() => false))) { say(t("syncPermissionDenied"), "error", where); return; }
-    if (mode === "connect") { showPreview(await call("syncPreview", { address, user, appPassword, sharedPassword, masterPassword })); return; }
-    await call("syncCreate", { address, user, appPassword, masterPassword });
+    const [hadOrigin, hadConsent] = await before;
+    if (!hadOrigin || !hadConsent) added = { origins: hadOrigin ? [] : origins, data_collection: hadConsent ? [] : data_collection };
+    try {
+      if (mode === "connect") { showPreview(await call("syncPreview", { address, user, appPassword, sharedPassword, masterPassword })); return; }
+      await call("syncCreate", { address, user, appPassword, masterPassword });
+    } catch (e) { await release(); throw e; }
+    added = null; // connected: they stay until "Disconnect"
     clear();
     await refresh(false);
     say(t("syncCreated"), "ok", where);
@@ -127,12 +141,12 @@ export function setupSync({ t, say, run, call, passwordForm, refresh, showLocked
 
   $("syncConnect").addEventListener("click", () => run(async () => {
     say(t("syncWorking"), "progress", where);
-    try { await call("syncConnect", { token }); } finally { clear(); await show(); }
+    try { await call("syncConnect", { token }); added = null; } finally { await release(); clear(); await show(); }
     await refresh(false);
     say(t("syncConnected"), "ok", where);
     $("syncNow").focus();
   }, where));
-  $("syncCancel").addEventListener("click", async () => { clear(true); await show(); say("", "ok", where); $("syncForm").elements.address.focus(); });
+  $("syncCancel").addEventListener("click", async () => { await release(); clear(true); await show(); say("", "ok", where); $("syncForm").elements.address.focus(); });
 
   const syncNow = (confirmed) => run(async () => {
     say(t("syncWorking"), "progress", where);

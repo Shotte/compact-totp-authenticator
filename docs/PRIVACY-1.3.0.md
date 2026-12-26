@@ -101,8 +101,9 @@ are not part of an export. The time and result of the last sync are stored witho
 **How to stop.** "Disconnect" in Settings → Vault ends the sync, deletes the server's login information from your vault and
 withdraws both permissions. Your entries stay on the device. If you restored or
 replaced your vault before, its kept encrypted copy can still contain the login information. **The file stays on the server until you delete it there.** You can
-also revoke the app password on the server. If a setup fails or you cancel it, the permissions you granted remain until you
-remove them in Firefox's add-on settings; CTA does not contact the server without a shared vault.
+also revoke the app password on the server. If a setup fails or you cancel it, CTA withdraws the permissions you granted for
+that attempt; permissions that were there before stay. If Firefox is closed during a setup, they can remain
+until you remove them in Firefox's add-on settings; CTA does not contact the server without a shared vault.
 
 ## What the extension does not do
 

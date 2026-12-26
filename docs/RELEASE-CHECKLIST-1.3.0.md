@@ -21,6 +21,7 @@ need separate approval.
 | RC-11 | Screenshots, desktop, German and English ([SCREENSHOTS-1.3.0.md](SCREENSHOTS-1.3.0.md)): every Settings tab, the real toolbar popup with one and two columns, connected shared vault, conflict notice, both kinds of conflict. | Complete set with commit, browser, platform and locale; no password, QR code or private address in it. | **PASS** for the code of `1901bd1` (2026-12-26): 114 images, each one reviewed. Retake after a UI change |
 | RC-12 | Screenshots, S24: popup and Vault tab. | As RC-11; the line with the server address is not in the image. | `not_tested` |
 | RC-13 | Texts for the release: privacy policy, AMO listing, Chrome and Edge descriptions. | "No network access" is gone from the Firefox texts; sync is named for Firefox only. | Drafts for review, privacy policy included ([PRIVACY-1.3.0.md](PRIVACY-1.3.0.md)). It replaces PRIVACY.md with the version PR |
+| RC-14 | Permission after a cancelled setup, S24 (#24, PR #182), without an existing connection: set up to connect, grant access, cancel in the preview, set up again and finish. | Firefox asks for access again on the second attempt. | `not_tested` by hand; automated on desktop |
 | RC-7 | Update from 1.2.2 to the 1.3.0 candidate with a filled vault, Firefox desktop. | Vault, codes and settings survive; no new prompt. | `not_tested` until a candidate exists |
 
 Manual results already recorded for these changes: PR #173 and PR #176 (desktop and S24).

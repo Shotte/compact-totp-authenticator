@@ -1301,6 +1301,9 @@ copy on every device. Code: `src/lib/merge.js` (rules), `shared-file.js` (format
 - **Network:** one `fetch()` in `background.js`, used by `webdav.js` for the configured file and a
   short-lived test file beside it. HTTPS only, no cookies, no redirects, 20 s timeout, bounded size. The
   host permission is requested for the one host when the user sets it up, and removed on disconnecting.
+  A setup that fails or is cancelled (button, leaving the page, locking) gives back what was granted for
+  it; permissions held before and those of an existing connection stay. If the browser is ended during a
+  setup, they remain until the user removes them in the add-on settings.
 - **No silent overwrite:** every upload carries `If-Match` or `If-None-Match: *`. Setup proves on the
   server that both are honored and refuses it otherwise. A missing, damaged, newer or re-keyed file is
   reported and never replaced.
