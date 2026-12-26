@@ -183,17 +183,23 @@ function inputErrors(form) {
   return errors;
 }
 
+// Empty or invalid input: messages at the fields, nothing sent, all entries kept (#175, #177).
+function refusedInput(form, where) {
+  clearFieldErrors(form);
+  const wrong = inputErrors(form);
+  if (!wrong.size) return false;
+  say("", "ok", where);
+  showFieldErrors(form, wrong);
+  return true;
+}
+
 function passwordForm(id, handler, { progress = "unlocking", after, errors = {}, fieldOf = {} } = {}) {
   $(id).addEventListener("input", () => clearFieldErrors($(id)));
   $(id).addEventListener("submit", async (ev) => {
     ev.preventDefault();
     const form = $(id), fields = [...form.elements], where = areaOf(form);
     const value = (f) => (f.type === "checkbox" ? f.checked : f.type === "file" ? f.files[0] : f.value);
-    clearFieldErrors(form);
-    if (form.noValidate) {
-      const wrong = inputErrors(form);
-      if (wrong.size) { say("", "ok", where); showFieldErrors(form, wrong); return; } // nothing sent, entries kept
-    }
+    if (refusedInput(form, where)) return;
     let refused = null, kept = false;
     const shownState = document.body.dataset.state;
     const values = Object.fromEntries(fields.filter((f) => f.name && f.type !== "submit" && (f.type !== "radio" || f.checked)).map((f) => [f.name, value(f)]));
@@ -338,6 +344,7 @@ function resetForm() {
 
 async function submitAccount(ev) {
   ev.preventDefault();
+  if (refusedInput($("accountForm"), "accountStatus")) return;
   const f = $("accountForm").elements;
   const account = { name: f.name.value, url: f.url.value, algorithm: f.algorithm.value,
     digits: Number(f.digits.value), period: Number(f.period.value) };
@@ -851,7 +858,7 @@ async function checkReplace(ev) {
   ev.preventDefault();
   const form = $("restoreExportForm"), f = form.elements, file = f.file.files[0];
   clearReplace(); // the new check itself drops an older pending replacement in the background
-  if (!file) return;
+  if (!file || refusedInput(form, "restoreStatus")) return;
   const fields = [...f];
   hidePasswords(form);
   fields.forEach((x) => { x.disabled = true; x.removeAttribute("aria-invalid"); });
@@ -906,7 +913,7 @@ function switchToReplace() {
   $("restoreStatus").scrollIntoView({ block: "start" }); // message and preview heading both in view
 }
 
-const resetBackupFile = () => { hidePasswords($("restoreExportForm")); $("importFile").value = ""; $("restoreExportForm").hidden = true; };
+const resetBackupFile = () => { hidePasswords($("restoreExportForm")); clearFieldErrors($("restoreExportForm")); $("importFile").value = ""; $("restoreExportForm").hidden = true; };
 
 // BR1: appends the ticked accounts of the checked backup (D-I1); the token is single use.
 async function addFromBackup(token, selected, names, skipped) {
@@ -992,6 +999,7 @@ let previousAction = null;
 function askPrevious(ev) {
   ev.preventDefault();
   if (previousAction || !previousInfo) return; // a request is running, or nothing is kept
+  if (refusedInput($("previousForm"), "previousStatus")) return;
   const action = ev.submitter?.value === "discard" ? "discard" : "restore";
   hidePasswords($("previousForm"));
   const vars = [when(previousInfo.replacedAt), previousInfo.count === null ? "?" : String(previousInfo.count)];
@@ -1075,7 +1083,9 @@ async function init() {
     saveSettings: (next, where) => { fillSettingsForm(next); return saveSettings(next, where); },
     screenApi: typeof browser.tabs?.captureVisibleTab === "function" });
   $("tab-scanner").addEventListener("click", () => showCapabilities()); // re-evaluated whenever shown
+  document.addEventListener("reset", (ev) => clearFieldErrors(ev.target));
   $("accountForm").addEventListener("submit", submitAccount);
+  $("accountForm").addEventListener("input", () => clearFieldErrors($("accountForm")));
   // Shared secret policy: a valid but short secret is accepted with a visible warning.
   $("accountForm").elements.secret.addEventListener("input", (ev) => {
     $("secretWeak").hidden = !secretWarnings(ev.target.value).includes("short-secret");
@@ -1166,7 +1176,7 @@ async function init() {
   passwordForm("exportForm", submitExport, { progress: "exporting", after: updateExportForm,
     fieldOf: { "current-password": "password", "export-password-same": "exportPassword" } });
   $("previousForm").addEventListener("submit", askPrevious);
-  $("previousForm").addEventListener("input", (ev) => ev.target.removeAttribute("aria-invalid"));
+  $("previousForm").addEventListener("input", (ev) => { clearFieldErrors($("previousForm")); ev.target.removeAttribute("aria-invalid"); });
   $("previousDialogConfirm").addEventListener("click", () => { $("previousDialog").close("confirm"); });
   $("previousDialogCancel").addEventListener("click", () => { $("previousDialog").close(); });
   $("previousDialog").addEventListener("close", () => {
@@ -1178,6 +1188,7 @@ async function init() {
   $("restoreExportForm").addEventListener("submit", checkReplace);
   // A changed file or password after the check makes the preview stale (another check needed).
   $("restoreExportForm").addEventListener("input", (ev) => {
+    clearFieldErrors($("restoreExportForm"));
     ev.target.removeAttribute("aria-invalid");
     if (replacePlan) clearReplace(true);
   });

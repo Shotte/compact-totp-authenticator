@@ -52,6 +52,7 @@ async function unlock(ev) {
   ev.preventDefault();
   const input = $("password"), eye = input.nextElementSibling;
   hidePasswords($("unlockForm"));
+  if (!input.value) { $("lockedMsg").textContent = t("fieldRequired"); input.focus(); return; } // #177: nothing sent
   $("unlockBtn").disabled = eye.disabled = input.disabled = true;
   $("lockedMsg").textContent = t("unlocking"); // PBKDF2 takes a moment
   try {

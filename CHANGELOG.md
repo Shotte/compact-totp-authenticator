@@ -11,7 +11,8 @@ distribution release.
 - **Password forms:** every password field in Settings and in the popup can be shown or hidden. Initial
   setup, master-password change and export show what is wrong at the field, also in Firefox for Android.
   Refused entries stay and only need correcting; a wrong current password when changing the master
-  password still locks the vault and clears the form (#175).
+  password still locks the vault and clears the form (#175). Unlock, backup check and the other forms say
+  so too when a required field is empty (#177).
 - **Fixed:** encrypted backups with more than 1,000 2FA entries can be restored, also existing ones. Files
   from other sources keep the limit of 1,000 entries (#166).
 
