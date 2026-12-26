@@ -259,6 +259,29 @@ try {
     const form = await a.ev(`async () => { const f = document.getElementById("accountForm").elements; return [f.name.value, f.secret.value, document.activeElement === f.secret]; }`);
     return (shown && same(form, ["typing", "ABC", true])) || [shown, form, (await a.names()).includes("Example 12") ? "already in the vault" : "not synchronized"];
   });
+  await step("SV-24", "manual order: the arrow buttons on either device, several in a row, and an entry added afterwards", async () => {
+    const rows = `[...document.querySelectorAll("#accounts td.name")].map((x) => x.textContent)`, order = (d) => d.ev(`async () => ${rows}`);
+    const quiet = `!document.querySelector('.status[data-kind="error"]:not(:empty)')`;
+    // The first row `n` steps down, each click after the last one was saved and synchronized.
+    const down = async (d, n) => { const name = (await order(d))[0];
+      for (let i = 1; i <= n; i++) {
+        await d.ev(`async () => { document.querySelectorAll("#accounts tbody tr")[${i - 1}].querySelectorAll("button.move")[2].click(); }`);
+        if (!(await d.until(`${rows}[${i}] === ${JSON.stringify(name)} && ${quiet}`, 10_000))) return false;
+        await sleep(1500);
+      }
+      return true; };
+    const both = async () => { const want = JSON.stringify(await order(a)); return b.until(`JSON.stringify(${rows}) === ${JSON.stringify(want)}`, 30_000); };
+    await a.open("?24"); await b.open("?24");
+    if (!(await both())) return ["not equal at the start", await order(a), await order(b)];
+    if (!(await down(a, 3)) || !(await both())) return ["moved on A", await order(a), await order(b)];
+    const before = JSON.stringify(await order(a));
+    if (!(await down(b, 2)) || !(await a.until(`JSON.stringify(${rows}) !== ${JSON.stringify(before)}`, 30_000)) || !(await both())) return ["moved on B", await order(a), await order(b)];
+    await b.add(account(13));
+    if (!(await a.until(`${rows}.at(-1) === "Example 13"`, 30_000)) || !(await both())) return ["added on B", await order(a), await order(b)];
+    const pop = await a.tab("popup/popup.html"), text = await pop.text("list"), names = await order(a); // sort setting: manual
+    await a.close(pop);
+    return names.every((n, i) => !i || text.indexOf(names[i - 1]) < text.indexOf(n)) || ["popup", names, text];
+  });
   await step("SV-11", "without a connection the codes are there at once and the tab says why", async () => {
     cut = true;
     await a.ok("lock"); await a.ok("unlock", { password: PW });
@@ -362,4 +385,4 @@ try {
 }
 const failed = results.filter((r) => !r.ok).length;
 console.log(`${results.length - failed}/${results.length} checks passed (${DAV ? "Nextcloud" : "in-memory server"})`);
-process.exit(failed || results.length < 23 ? 1 : 0);
+process.exit(failed || results.length < 24 ? 1 : 0);

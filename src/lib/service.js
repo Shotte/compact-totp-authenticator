@@ -316,7 +316,9 @@ export function createService({ session, local, alarms, now = Date.now,
     return exclusive(async () => {
       const ctx = await requireSession();
       const { revision, accounts, payload } = await readVault(ctx);
-      if (revision !== expectedRevision) throw new ConflictError();
+      // A sync that stored only its own state left the list as the page knows it (sync.js, "quiet").
+      const q = payload.sync?.quiet;
+      if (revision !== expectedRevision && !(q?.to === revision && expectedRevision >= q.from && expectedRevision < revision)) throw new ConflictError();
       const next = change(accounts);
       await recheck(ctx);
       return commitAccounts(ctx, ctx.s.key, next, revision, payload);

@@ -32,6 +32,8 @@ export async function sharedVaultChecks({ call, evalIn, record, adb, sleep, shot
     const ok = async (cmd, args = {}) => { const r = await send({ cmd, ...args }); if (!r?.ok) throw new Error(`${cmd}: ${r?.error} ${r?.reason}`); return r.result; };
     const id = (list, name) => { const a = list.accounts.find((x) => x.name === name); if (!a) throw new Error(`no entry "${name}"`); return a.id; };
     return { ok, names: async () => (await ok("listAccounts")).accounts.map((a) => a.name).sort(),
+      order: async () => (await ok("listAccounts")).accounts.map((a) => a.name),
+      move: async (name, toIndex) => { const l = await ok("listAccounts"); return ok("moveAccount", { id: id(l, name), toIndex, revision: l.revision }); },
       add: async (name, n) => ok("addAccount", { account: { name, url: "", secret: syntheticSecret(n) }, revision: (await ok("listAccounts")).revision }),
       rename: async (from, name) => { const l = await ok("listAccounts"); return ok("updateAccount", { id: id(l, from), patch: { name }, revision: l.revision }); },
       remove: async (name) => { const l = await ok("listAccounts"); return ok("deleteAccount", { id: id(l, name), revision: l.revision }); } };
@@ -108,6 +110,17 @@ export async function sharedVaultChecks({ call, evalIn, record, adb, sleep, shot
       cut = false;
       const there = await until(async () => { await pc.ok("syncNow"); return (await pc.names()).includes("Shared four"); }, 90_000);
       return (failed && !early && there) || { failed, early, there };
+    });
+    await step("V-order", "manual order: moved on the phone with the arrow button and on the PC, both lists are equal", async () => {
+      await settings("#entries");
+      const equal = () => until(async () => { await pc.ok("syncNow"); return JSON.stringify(await phone.order()) === JSON.stringify(await pc.order()); });
+      if (!(await equal())) return { start: [await phone.order(), await pc.order()] };
+      const before = await phone.order(), last = before.length - 1;
+      await evalIn(ctx, `Promise.resolve(document.querySelectorAll("#accounts tbody tr")[${last}].querySelectorAll("button.move")[1].click() ?? true)`);
+      const up = await until(async () => { await pc.ok("syncNow"); return (await pc.order())[last - 1] === before[last]; });
+      await pc.move(before[last - 1], last - 1); // back to where it was
+      const back = await until(async () => { await pc.ok("syncNow"); return JSON.stringify(await phone.order()) === JSON.stringify(before); });
+      return (up && back && await equal()) || { up, back, before, phone: await phone.order(), pc: await pc.order() };
     });
     await step("V-notice", "the popup notice counts the open conflict and leads to the list in Settings", async () => {
       await settings("#general"); // an open settings page in another tab
