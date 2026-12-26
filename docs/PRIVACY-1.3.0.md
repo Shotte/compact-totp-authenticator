@@ -1,0 +1,124 @@
+# Privacy policy – Compact TOTP Authenticator
+
+> **Draft for 1.3.0, not in force.** It replaces [PRIVACY.md](PRIVACY.md) together with the release of 1.3.0, not
+> before. This note is then removed.
+
+This policy applies to Compact TOTP Authenticator (CTA) 1.3.0 and later, for Firefox (desktop and
+Android), Chrome and Edge.
+
+## Summary
+
+- The developer receives no data from CTA. There is no analytics, no telemetry and no advertising, and nothing is
+  sold.
+- **Chrome and Edge:** CTA makes no network requests.
+- **Firefox (desktop and Android):** CTA makes no network requests unless you set up a **shared vault**. It is optional
+  and off by default. When it is set up, CTA exchanges one encrypted file with the Nextcloud or WebDAV server that
+  **you** choose, and contacts no other server.
+
+## What the extension handles on your device
+
+Without a shared vault, all of this stays on your device.
+
+- **Your TOTP accounts:** name, optional website, secret and code settings.
+  - They are stored in your browser profile, encrypted with AES-256-GCM under a key derived from
+    your master password (PBKDF2-SHA-256, 600,000 iterations).
+- **Your master password:**
+  - It is used only to derive the key and is never stored.
+  - While the vault is unlocked, the non-extractable key is kept in memory: in Chrome and Edge
+    in the extension's service worker, in Firefox in the browser's session storage. It is
+    removed when the vault locks.
+- **Settings:** for example the theme, font size and auto-lock time.
+- **The current tab's address**, only when you open the popup, to highlight the matching
+  account. It is not stored or sent anywhere.
+- **The clipboard**, only when you copy a code.
+- **QR codes (1.1):**
+  - An image you pick, a photo you take, a region of the current tab you capture, or the live
+    camera picture when you start it.
+  - All of these are decoded on your device and then discarded. A captured tab region is held
+    only in memory, for at most 60 seconds, until the scan page takes it.
+  - Only the account you confirm is stored, encrypted like any other account.
+  - Recapturing a page keeps, for the browser session only, the tab number and a one-way
+    fingerprint (SHA-256) of the page address, never the address itself or the page content.
+- **Your language choice**, as a setting on your device.
+- **Backup reminder (1.2):** the time of your last confirmed encrypted backup and the vault's
+  revision number at that time, stored on your device. No account data is part of it.
+- **Biometric unlock (1.2, optional, Firefox for Android only):**
+  - Turning it on creates a passkey with your device's fingerprint or screen lock. The passkey
+    and your biometric data are handled by the browser and the operating system; the extension
+    never sees a fingerprint or a PIN.
+  - The extension keeps an encrypted, signed copy of the codes' data for the read-only code view
+    and wrapped keys in your browser profile. The passkey's result opens that copy; it is never
+    stored.
+  - If your passkey provider syncs passkeys between your devices (for example Google, Samsung or
+    Apple), that sync is done by the provider, not by the extension.
+  - It needs the optional permission for `compact-totp-auth.github.io`, requested only when you
+    turn the feature on. Firefox allows an add-on to use a passkey domain only with this
+    permission. The domain is the passkey's identifier. CTA makes no request to it and sends no data
+    there. What the browser, the operating system or your passkey provider do with the passkey is
+    outside CTA and not covered by this policy. If setup fails or is cancelled,
+    a permission granted for that attempt is removed again.
+
+## Exports
+
+Exports are files that you save yourself. An encrypted export is protected with its own password.
+An unencrypted export is created only after an explicit warning and confirmation.
+
+## Shared vault (1.3, optional, Firefox only)
+
+A shared vault lets you use the same entries in Firefox on several devices. CTA for Chrome and Edge does not have it.
+
+**When CTA asks for access.** Only when you set up a shared vault and submit the server address. Firefox then asks you
+for two things: access to that one server, and consent to send login information (Firefox calls this data type
+"authentication information"). If you decline, nothing is sent.
+
+**What is sent to your server.**
+- Your user name and app password for that server, with every request, over HTTPS. CTA does not use unencrypted
+  connections.
+- One file, `cta-shared-vault.json`. It holds your entries (names, websites, secrets, code settings and favorite
+  marks), the time of each change, information about deleted entries, and versions that wait for your decision. All of this is encrypted with AES-256-GCM on your
+  device, under a key derived from the vault's master password (PBKDF2-SHA-256, 600,000 iterations). Only the technical
+  details needed to decrypt it, such as the salt and the number of iterations, are readable.
+- During setup, a small test file without personal data. CTA uses it to check that the server protects the file against
+  being overwritten by accident, and then deletes it.
+
+Your master password and your settings are not sent.
+
+**What the server can see.** Your user name and app password, the size of the file and when it is read or changed, and, as
+with any connection, your IP address and what Firefox tells every server about itself. It cannot read your entries.
+Whoever has the file, the server's operator included, can try to guess the master password, so choose a strong one. The
+server may keep older versions and backups of the file. Your server's operator is responsible for that data under its
+own privacy policy.
+
+**When CTA contacts the server.** During setup, when you choose "Sync now", and by itself while the vault is unlocked with
+the master password: after unlocking and after changes, when you open or return to the popup or the settings page or your
+device is online again, about every 15 seconds while one of them is visible, and otherwise about every 15 minutes. If a
+sync does not finish, CTA tries again after about a minute. While the vault is locked, or only the biometric code view is
+open, CTA does not contact the server.
+
+**What is stored on your device.** The server address, user name and app password, only inside your encrypted vault. They
+are not part of an export. The time and result of the last sync are stored without account data.
+
+**How to stop.** "Disconnect" in Settings → Vault ends the sync, deletes the server's login information from your vault and
+withdraws both permissions. Your entries stay on the device. If you restored or
+replaced your vault before, its kept encrypted copy can still contain the login information. **The file stays on the server until you delete it there.** You can
+also revoke the app password on the server. If a setup fails or you cancel it, CTA withdraws the permissions you granted for
+that attempt; permissions that were there before stay. If Firefox is closed during a setup, they can remain
+until you remove them in Firefox's add-on settings; CTA does not contact the server without a shared vault.
+
+## What the extension does not do
+
+- No data goes to the developer. There is no CTA account and no CTA server.
+- No data leaves your device through the extension, except to your own server when you use a shared vault.
+- No advertising, no profiling, no use of data for unrelated purposes, no transfer to third
+  parties other than the server you choose.
+
+## Limited Use (Chrome Web Store)
+
+The use of information received through Chrome APIs complies with the Chrome Web Store User Data
+Policy, including the Limited Use requirements.
+
+## Contact
+
+Questions: the project's issue tracker, https://github.com/Shotte/compact-totp-authenticator/issues
+
+Last updated: 1.3.0 (optional shared vault in Firefox).

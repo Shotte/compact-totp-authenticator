@@ -347,6 +347,8 @@ try {
   record("A-setup", "synthetic vault created (setup) and an account added", st.ok && add?.ok === true, { setup: st.ok, add: add?.ok });
   let codeOk = false, detail = {};
   for (let i = 0; i < 3 && !codeOk; i++) {
+    // Not next to a code change: the clocks of host and emulator differ slightly (run 51946895794).
+    while (Math.abs(Date.now() % 30_000 - 15_000) > 13_000) await sleep(200);
     const before = Math.floor(Date.now() / 30_000);
     const r = await msg("getCodes");
     const after = Math.floor(Date.now() / 30_000);

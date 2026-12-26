@@ -8,7 +8,7 @@ distribution release.
 
 - **Settings, new "Vault" tab** (after "2FA entries"): import and restore, export and backup, and the
   previous vault state moved there from General, unchanged. General keeps language and sorting (#24).
-- **Shared vault (pilot, Firefox):** the same entries on several devices through one encrypted file on
+- **Shared vault (pilot; Firefox for desktop and Android only, not offered in Chrome and Edge):** the same entries on several devices through one encrypted file on
   the user's Nextcloud or WebDAV server, with one master password. Set up in the Vault tab; opt-in,
   requests go only to the configured server (#24). Devices synchronize by themselves; "Sync now" stays as a
   fallback. The popup shows how many conflicts are open and leads to them; Settings shows both versions of
