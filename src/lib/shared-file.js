@@ -10,8 +10,13 @@ export const MAX_SHARED_LENGTH = MAX_CIPHERTEXT_LENGTH + 4096;
 // Bound to this format: neither a local vault nor an export can be passed off as a shared file.
 const aad = (kdf) => JSON.stringify([FORMAT, VERSION, kdf.name, kdf.hash, kdf.iterations, kdf.salt]);
 
+// Random padding: Nextcloud can derive a file's version tag from its size and the time in seconds, so two
+// writes of the same size within one second look like the same version to a conditional upload.
+const PAD = 4096;
+const padding = () => "0".repeat(crypto.getRandomValues(new Uint16Array(1))[0] % PAD);
+
 export async function sealShared(key, kdf, state) {
-  const { iv, ct } = await encryptJson(key, state, aad(kdf));
+  const { iv, ct } = await encryptJson(key, { state, pad: padding() }, aad(kdf));
   if (ct.length > MAX_CIPHERTEXT_LENGTH) throw new InputError("sync-too-large");
   return JSON.stringify({ format: FORMAT, version: VERSION, kdf, iv, ciphertext: ct });
 }
@@ -31,6 +36,6 @@ export function parseShared(text) {
 // Throws "sync-decrypt" for a wrong password or a changed file (indistinguishable).
 export async function openShared(key, f) {
   let state;
-  try { state = await decryptJson(key, { iv: f.iv, ct: f.ciphertext }, aad(f.kdf)); } catch { throw new InputError("sync-decrypt"); }
+  try { ({ state } = await decryptJson(key, { iv: f.iv, ct: f.ciphertext }, aad(f.kdf))); } catch { throw new InputError("sync-decrypt"); }
   try { return validateState(state); } catch { throw new InputError("sync-damaged"); }
 }

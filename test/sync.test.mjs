@@ -175,6 +175,29 @@ test("setup errors say what is wrong and change nothing", async () => {
   assert.deepEqual([...server.files.keys()].filter((k) => k.includes(".test-")), [], "test files are removed");
 });
 
+test("a server whose version tag depends on size and second: setup accepts it, equal contents differ in size", async () => {
+  const server = fakeWebdav();
+  server.rules.coarse = true;
+  const a = await device(server).setup(PW, account(1));
+  await a.call("syncCreate", { ...ACCESS, masterPassword: PW });
+  const { key } = a.session.map.get("session"), file = parseShared([...server.files.values()][0]);
+  const { sealShared, openShared } = await import("../src/lib/shared-file.js");
+  const state = await openShared(key, file);
+  const sizes = new Set();
+  for (let i = 0; i < 12; i++) sizes.add((await sealShared(key, file.kdf, state)).length);
+  assert.ok(sizes.size > 8, `${sizes.size} sizes`);
+});
+
+test("an upload the server let through unseen is repaired by the next sync of the other device", async () => {
+  const { server, a, b } = await pair(account(1));
+  const [url] = server.files.keys(), before = server.files.get(url);
+  await a.add(account(2)); await settle();
+  server.files.set(url, before); // a's update vanished from the server
+  await b.add(account(3)); await settle();
+  await a.sync(); await b.sync();
+  assert.deepEqual(await b.names(), ["Example 1", "Example 2", "Example 3"]);
+});
+
 test("a proxy that weakens the version tag still works", async () => {
   const server = fakeWebdav();
   server.rules.weak = true;

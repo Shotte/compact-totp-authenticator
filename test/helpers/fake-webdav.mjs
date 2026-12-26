@@ -3,8 +3,9 @@
 import { createHash } from "node:crypto";
 
 export function fakeWebdav({ user = "tester", password = "synthetic-app-password" } = {}) {
-  const files = new Map(), log = [], rules = { ignoreConditions: false, noTag: false, offline: false, weak: false, fail: 0, beforePut: null };
-  const tag = (t) => `"${createHash("sha256").update(t).digest("hex").slice(0, 16)}"`;
+  const files = new Map(), log = [], rules = { ignoreConditions: false, noTag: false, coarse: false, offline: false, weak: false, fail: 0, beforePut: null };
+  // coarse: like Nextcloud for writes within one second, the tag depends on the size only
+  const tag = (t) => rules.coarse ? `"size-${t.length}"` : `"${createHash("sha256").update(t).digest("hex").slice(0, 16)}"`;
   function handle(method, url, headers, body) {
     log.push(`${method} ${new URL(url).pathname}`);
     if (rules.fail) return { status: rules.fail };

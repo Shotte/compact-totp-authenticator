@@ -62,18 +62,18 @@ export function createWebdav({ fetch: doFetch, maxLength }) {
     // Proves on this server that a conditional write is honored, before anything relies on it.
     async check(conn) {
       const part = [...crypto.getRandomValues(new Uint8Array(8))].map((b) => b.toString(16).padStart(2, "0")).join("");
-      const url = `${conn.url}.test-${part}`;
+      const url = `${conn.url}.test-${part}`; // every write has another size: see the padding in shared-file.js
       const must = (ok) => { if (!ok) throw new InputError("sync-unsafe"); };
       try {
         if (!(await write(conn, "1", null, url))) throw new InputError("sync-server");
         const { tag } = await read(conn, url) ?? {};
         must(tag);
-        must(!(await write(conn, "2", null, url)));  // exists: must be refused
-        must(await write(conn, "3", tag, url));      // current: must be accepted
-        must(!(await write(conn, "4", tag, url)));   // outdated: must be refused
-        must((await read(conn, url))?.text === "3");
+        must(!(await write(conn, "22", null, url)));  // exists: must be refused
+        must(await write(conn, "333", tag, url));      // current: must be accepted
+        must(!(await write(conn, "4444", tag, url)));   // outdated: must be refused
+        must((await read(conn, url))?.text === "333");
       } finally {
-        await request(conn, "DELETE", { url }).catch(() => {}); // a leftover holds one digit
+        await request(conn, "DELETE", { url }).catch(() => {}); // a leftover holds a few digits
       }
     },
   };
