@@ -26,10 +26,11 @@ public static class W {
     EnumWindows((h, l) => { R r; if (Pid(h) != pid || !IsWindowVisible(h) || IsIconic(h) || GetWindow(h, 4) != IntPtr.Zero) return true;
       if (DwmGetWindowAttribute(h, 9, out r, 16) != 0 || r.Rt - r.L < 300 || r.B - r.T < 300) return true; found = h; return false; }, IntPtr.Zero);
     return found; }
-  public static bool OnlyOurs(R r, uint pid) {
-    for (int y = r.T + 8; y < r.B - 7; y += 8) for (int x = r.L + 8; x < r.Rt - 7; x += 8)
-      if (Pid(GetAncestor(WindowFromPoint(new P { X = x, Y = y }), 2)) != pid) return false;
-    return true; }
+  // Process id of the first other window in the rectangle, 0 if there is none.
+  public static uint Other(R r, uint pid) {
+    for (int y = r.T + 8; y < r.B - 7; y += 8) for (int x = r.L + 8; x < r.Rt - 7; x += 8) {
+      uint o = Pid(GetAncestor(WindowFromPoint(new P { X = x, Y = y }), 2)); if (o != pid) return o; }
+    return 0; }
 }
 "@
 [void][W]::SetProcessDPIAware()
@@ -37,15 +38,16 @@ $h = [W]::Front($ProcessId)
 $r = New-Object W+R
 if ($h -eq [IntPtr]::Zero -or [W]::DwmGetWindowAttribute($h, 9, [ref]$r, 16) -ne 0) { throw "no window" }
 $w = $r.Rt - $r.L; $t = $r.B - $r.T
+function Assert-OnlyOurs { $o = [W]::Other($r, $ProcessId); if ($o) { throw "another window is in the picture: $((Get-Process -Id $o).ProcessName)" } }
 $keep = 0x13 # no move, no resize, no activation
 if (-not $Out) { [void][W]::SetWindowPos($h, [IntPtr](-1), 0, 0, 0, 0, $keep) }
 else {
   try {
-    if (-not [W]::OnlyOurs($r, $ProcessId)) { throw "another window is in the picture" }
+    Assert-OnlyOurs
     $b = New-Object Drawing.Bitmap $w, $t
     $g = [Drawing.Graphics]::FromImage($b)
     $g.CopyFromScreen($r.L, $r.T, 0, 0, $b.Size)
-    if (-not [W]::OnlyOurs($r, $ProcessId)) { throw "another window is in the picture" }
+    Assert-OnlyOurs
     $b.Save($Out, [Drawing.Imaging.ImageFormat]::Png)
   } finally { [void][W]::SetWindowPos($h, [IntPtr](-2), 0, 0, 0, 0, $keep) }
 }
