@@ -56,10 +56,10 @@ function keepEvent(log, t0, { method, params = {}, sessionId }) {
 
 // A failed launch says in which phase it failed and after how long (#75), and leaves nothing
 // behind: the browser process is killed and a profile created here is removed.
-export async function launchChromium({ browser, extensionDir, profile, port = false, debugPort = 9361 }) {
+export async function launchChromium({ browser, extensionDir, profile, port = false, debugPort = 9361, lang }) {
   const t0 = Date.now(), ownProfile = !profile;
   profile ??= mkdtempSync(join(tmpdir(), "cta-chromium-"));
-  const args = [`--user-data-dir=${profile}`, "--no-first-run", "--no-default-browser-check",
+  const args = [`--user-data-dir=${profile}`, "--no-first-run", "--no-default-browser-check", ...(process.env.CHROMIUM_HEADLESS ? ["--headless=new"] : []), ...(lang ? [`--lang=${lang}`] : []),
     ...(port ? [`--remote-debugging-port=${debugPort}`, `--load-extension=${extensionDir}`] : ["--remote-debugging-pipe", "--enable-unsafe-extension-debugging"]),
     "about:blank"];
   let phase = "spawn", proc;
