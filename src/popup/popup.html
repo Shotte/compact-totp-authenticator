@@ -17,8 +17,8 @@
     <button id="bioBtn" type="button" data-i18n="bioUnlockButton" hidden></button>
     <form id="unlockForm" autocomplete="off" hidden>
       <label class="sr-only" for="password" data-i18n="passwordLabel"></label>
-      <input id="password" type="password" required maxlength="1024" autocomplete="current-password"
-        data-i18n-attr="placeholder:passwordLabel">
+      <span class="reveal-field"><input id="password" type="password" required maxlength="1024" autocomplete="current-password" spellcheck="false" autocapitalize="off"
+        data-i18n-attr="placeholder:passwordLabel"><button type="button" class="reveal" data-i18n-attr="aria-label:showPassword"><svg class="eye" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2.2"/></svg><svg class="eye-off" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2.2"/><path d="M2 14 14 2"/></svg></button></span>
       <button id="unlockBtn" type="submit" data-i18n="unlockButton"></button>
     </form>
     <p id="lockedMsg" class="note" role="status" aria-live="polite"></p>

@@ -397,12 +397,12 @@ export async function scaleChecks(h) {
   }
 }
 
-// M-reveal (#152): the Show/Hide icons of setup and password change at the largest font and display
+// M-reveal (#152, #175): the Show/Hide icons of setup, password change, export and backup check at the largest font and display
 // size. Each icon button is tapped through Android's own input (uiautomator node of the button's
 // accessible name); the field must flip, the icon must stay inside the field, at least 48 px and
 // right of the text area, with a 16 px icon. The vault exists in this run, so the setup form is shown
 // in place for the measurement and hidden again. Synthetic text only.
-const REVEAL_NAME = "Show/Hide icons (setup, password change) at the largest Android font and display size: real tap toggles, 48 px target, 16 px icon, no overlap with the text";
+const REVEAL_NAME = "Show/Hide icons (setup, password change, export, backup check) at the largest Android font and display size: real tap toggles, 48 px target, 16 px icon, no overlap with the text";
 // Firefox in the emulator does not apply Android's font scale (M-scale NOT_TESTED, body 16 px), so
 // M-reveal runs early (before the camera stages that can stall BiDi) with the page's body font set to
 // 32 px, the size font_scale 2.0 gives; M-reveal-scale repeats it when the real scale is applied.
@@ -430,10 +430,11 @@ async function revealCheck({ evalIn, sleep, ctx, record, notTested, uiNodes, tap
   let touch = true;
   const bodyFont = await evalIn(ctx, `Promise.resolve((() => { const b = document.body, was = b.style.fontSize;
     if (${simulatePx ?? "null"}) b.style.fontSize = "${simulatePx}px"; return { was, px: parseFloat(getComputedStyle(b).fontSize) }; })())`);
-  for (const form of ["setupForm", "changeForm"]) {
+  for (const form of ["setupForm", "changeForm", "exportForm", "restoreExportForm"]) {
     await evalIn(ctx, `Promise.resolve((() => {
       if (${JSON.stringify(form)} === "setupForm") { document.getElementById("lockedView").hidden = false; document.getElementById("setupForm").hidden = false; }
-      else document.getElementById("tab-security").click();
+      else document.getElementById(${JSON.stringify(form)} === "changeForm" ? "tab-security" : "tab-vault").click();
+      if (${JSON.stringify(form)} === "restoreExportForm") document.getElementById("restoreExportForm").hidden = false;
       for (const i of document.getElementById(${JSON.stringify(form)}).querySelectorAll(".reveal-field input")) i.value = "Synthetic-152-" + "W".repeat(40);
       return true; })())`);
     await sleep(400);
@@ -446,22 +447,79 @@ async function revealCheck({ evalIn, sleep, ctx, record, notTested, uiNodes, tap
       else { touch = false; taps.push("no-node"); await evalIn(ctx, `Promise.resolve((document.getElementById(${JSON.stringify(form)}).querySelectorAll("button.reveal")[${k}].click(), true))`); }
     }
     const after = await measure(form);
-    await screenshot(ctx, `${id.toLowerCase()}-${form === "setupForm" ? "setup" : "change"}.png`);
+    await screenshot(ctx, `${id.toLowerCase()}-${form.replace(/Form$/, "")}.png`);
     await evalIn(ctx, `Promise.resolve((() => { const f = document.getElementById(${JSON.stringify(form)});
       for (const b of f.querySelectorAll("button.reveal")) if (b.previousElementSibling.type === "text") b.click();
       for (const i of f.querySelectorAll(".reveal-field input")) i.value = "";
       if (${JSON.stringify(form)} === "setupForm") { f.hidden = true; document.getElementById("lockedView").hidden = true; }
+      if (${JSON.stringify(form)} === "restoreExportForm") f.hidden = true;
       return true; })())`);
     forms[form] = { before, after, taps };
   }
   const fieldOk = (m, type, icon) => m.type === type && m.icon === icon && m.button[0] >= 48 && m.button[1] >= 48 &&
     m.iconPx.every((x) => x >= 15 && x <= 17) && m.noOverlap && m.inside;
-  const ok = Object.values(forms).every((f) => f.before.length === 2 && f.before.every((m) => fieldOk(m, "password", "eye")) && f.after.every((m) => fieldOk(m, "text", "eye-off")));
+  const ok = Object.entries(forms).every(([k, f]) => f.before.length === { setupForm: 2, changeForm: 3, exportForm: 3, restoreExportForm: 2 }[k] && f.before.every((m) => fieldOk(m, "password", "eye")) && f.after.every((m) => fieldOk(m, "text", "eye-off")));
   const state = await evalIn(ctx, `Promise.resolve((() => { document.body.style.fontSize = ${JSON.stringify(bodyFont.was)}; return document.body.dataset.state ?? null; })())`);
   record(id, REVEAL_NAME + (simulatePx ? ` (body font ${simulatePx} px, simulated)` : ""), ok, { state, bodyFontPx: bodyFont.px, simulated: !!simulatePx, touch, forms });
-  if (touch) record(`${id}-touch`, "real tap on each Show/Hide icon reveals its field (setup and password change)",
+  if (touch) record(`${id}-touch`, "real tap on each Show/Hide icon reveals its field (setup, password change, export, backup check)",
     Object.values(forms).every((f) => f.after.every((m) => m.type === "text")), { taps: Object.fromEntries(Object.entries(forms).map(([k, f]) => [k, f.taps])) });
   else notTested(`${id}-touch`, "real tap on the Show/Hide icon", "the button was not found in the uiautomator tree; toggled by script click instead");
+}
+
+// M-ime (#175): the password fields with Android's keyboard open. Real taps through adb (page coordinates from
+// mozInnerScreenX/Y): the eye button keeps keyboard, focus and text; Enter on the keyboard with a short password
+// shows the message above the keyboard. Without a detected keyboard the check is NOT_TESTED, never PASS.
+export async function keyboardChecks({ call, evalIn, record, notTested, adb, sleep, shot, uiNodes, tapNode, BASE, ctx: from, password }) {
+  const NAME = "password fields with the on-screen keyboard open: a real tap on Show/Hide keeps keyboard, focus and text; the field, its button and the message stay above the keyboard";
+  // Run 51832483630: the home screen lay over the tab and the taps hit it. As in scan-routes.mjs: a new tab from the
+  // extension, then the home screen's card of the most recent tab. No tap unless the page is seen on the screen.
+  const tree = async () => (await call("browsingContext.getTree", {})).contexts, known = (await tree()).map((c) => c.context);
+  await evalIn(from, `browser.tabs.create({ url: browser.runtime.getURL("popup/popup.html"), active: true }).then(() => true)`);
+  let ctx = null;
+  for (let i = 0; i < 40 && !ctx; i++) { await sleep(250); ctx = (await tree()).find((c) => !known.includes(c.context) && c.url.endsWith("/popup/popup.html"))?.context ?? null; }
+  if (!ctx) { notTested("M-ime", NAME, "the new tab did not appear"); return; }
+  await sleep(1500);
+  const seen = () => uiNodes().some((n) => n.text === "Unlock" || n.desc === "Unlock");
+  let front = seen();
+  if (!front) { const card = uiNodes().find((n) => n.text === "Compact TOTP Authenticator" && n.bounds); if (card) { tapNode(card); await sleep(2000); front = seen(); } }
+  if (!front) { shot("ime-no-page"); notTested("M-ime", NAME, "the CTA tab could not be brought to the front"); await call("browsingContext.close", { context: ctx }).catch(() => {}); return; }
+  const page = (src) => evalIn(ctx, `(async () => { ${src} })()`);
+  const imeShown = () => /mInputShown=true/.test(adb("shell", "dumpsys", "input_method"));
+  const view = (sel) => page(`const i = document.querySelector(${JSON.stringify(sel)}), b = i.nextElementSibling, v = visualViewport, box = (e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, above: r.top >= v.offsetTop - 0.5 && r.bottom <= v.offsetTop + v.height + 0.5 }; };
+    const err = [...document.querySelectorAll(".field-error")][0];
+    return { type: i.type, focused: document.activeElement === i, length: i.value.length, field: box(i), eye: box(b), error: err ? { text: err.textContent, ...box(err) } : null, viewport: [innerWidth, innerHeight, Math.round(v.height)],
+      screen: [mozInnerScreenX, mozInnerScreenY, devicePixelRatio, v.offsetLeft, v.offsetTop, v.scale] };`);
+  const tap = async (sel, part) => { const s = await view(sel), r = s[part], [sx, sy, dpr, ox, oy, z] = s.screen;
+    const at = [(sx + (r.x + r.w / 2 - ox) * z) * dpr, (sy + (r.y + r.h / 2 - oy) * z) * dpr].map((n) => String(Math.round(n)));
+    adb("shell", "input", "tap", ...at); await sleep(1500); return at; };
+  const hardBefore = adb("shell", "settings", "get", "secure", "show_ime_with_hard_keyboard");
+  adb("shell", "settings", "put", "secure", "show_ime_with_hard_keyboard", "1");
+  const run = async (sel, label) => {
+    const taps = [await tap(sel, "field")];
+    const open = imeShown(), before = await view(sel); shot(`ime-${label}-open`);
+    if (!open || !before.focused) return { label, open, before, taps };
+    taps.push(await tap(sel, "eye"));
+    const after = await view(sel), stillOpen = imeShown(); shot(`ime-${label}-shown`);
+    return { label, open, before, taps, after, stillOpen, ok: before.type === "password" && before.field.above && before.eye.above && after.type === "text" && after.focused && after.length === before.length && stillOpen && after.field.above };
+  };
+  try {
+    await page(`document.getElementById("password").value = "Synthetic-175"; return true;`);
+    const popup = await run("#password", "popup");
+    await page(`return (await browser.runtime.sendMessage({ cmd: "unlock", password: ${JSON.stringify(password)} })).ok;`);
+    await call("browsingContext.navigate", { context: ctx, url: BASE + "options/options.html#vault", wait: "complete" });
+    for (let i = 0; i < 40 && !(await page(`return document.body.dataset.state === "unlocked";`)); i++) await sleep(250);
+    await page(`document.getElementById("tab-vault").click(); const e = document.getElementById("exportForm").elements; e.exportPassword.value = e.confirm.value = "eleven chrs"; e.password.value = "Synthetic-175"; e.exportPassword.scrollIntoView({ block: "center" }); return true;`);
+    await sleep(500);
+    const sel = '#exportForm input[name="exportPassword"]', exp = await run(sel, "export");
+    let sent = null;
+    if (exp.ok) { adb("shell", "input", "keyevent", "KEYCODE_ENTER"); await sleep(2500); sent = { ...(await view(sel)), ime: imeShown() }; shot("ime-export-error"); }
+    if (!popup.open || !exp.open || !popup.before.focused || !exp.before.focused) { notTested("M-ime", NAME, `keyboard or focus not reached by the tap: ${JSON.stringify({ popup, exp }).slice(0, 1500)}`); return; }
+    record("M-ime", NAME, popup.ok && exp.ok === true && !!sent?.error?.above && sent.focused && sent.length === 11 && sent.ime, { popup, export: exp, afterEnter: sent });
+  } finally {
+    if (hardBefore === "null") adb("shell", "settings", "delete", "secure", "show_ime_with_hard_keyboard"); else adb("shell", "settings", "put", "secure", "show_ime_with_hard_keyboard", hardBefore);
+    if (imeShown()) { adb("shell", "input", "keyevent", "KEYCODE_BACK"); await sleep(800); }
+    await call("browsingContext.close", { context: ctx }).catch(() => {});
+  }
 }
 
 // Q-nolog: none of the synthetic secrets in the logs or the results (run at the end).

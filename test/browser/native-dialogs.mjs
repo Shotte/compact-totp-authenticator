@@ -175,8 +175,8 @@ try {
   for (let i = 0; i < 50 && await evalJson(opt, `async () => document.getElementById("restoreExportForm").hidden`); i++) await sleep(100);
   await evalJson(opt, `async () => { const f = document.getElementById("restoreExportForm").elements;
     f.password.value = ${JSON.stringify(EXP)}; f.masterPassword.value = ${JSON.stringify(PW2)};
-    document.querySelector("#restoreExportForm button").scrollIntoView({ block: "center" }); }`);
-  await clickAt(opt, "#restoreExportForm button"); // check: file, export password, master password
+    document.querySelector("#restoreExportForm button[type=submit]").scrollIntoView({ block: "center" }); }`);
+  await clickAt(opt, "#restoreExportForm button[type=submit]"); // check: file, export password, master password
   await sleep(2500);
   await evalJson(opt, `async () => document.getElementById("replaceSwitch").scrollIntoView({ block: "center" })`);
   await clickAt(opt, "#replaceSwitch"); // BR3: the secondary path to the full replacement

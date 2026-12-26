@@ -458,6 +458,12 @@
   "hidePassword": {
     "message": "Ocultar contraseña"
   },
+  "fieldRequired": {
+    "message": "Rellena este campo."
+  },
+  "fieldTick": {
+    "message": "Marca esta casilla para continuar."
+  },
   "passwordRules": {
     "message": "Al menos 12 caracteres. Las frases de contraseña largas son bienvenidas; sin reglas de caracteres especiales."
   },

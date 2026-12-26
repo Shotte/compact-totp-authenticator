@@ -3,24 +3,10 @@
 import { toB64, fromB64 } from "./crypto.js";
 import { isValidKdf, VaultError } from "./vault.js";
 import { InputError } from "./accounts.js";
+import { MAX_PASSWORD_LENGTH, normalizePassword } from "./password-rules.js";
+export { MIN_PASSWORD_LENGTH, MAX_PASSWORD_LENGTH, normalizePassword, checkNewPassword } from "./password-rules.js";
 
-export const MIN_PASSWORD_LENGTH = 12;    // code points; passphrases encouraged, no class rules
-export const MAX_PASSWORD_LENGTH = 1024;  // bounds hashing work for untrusted input
 export const DEFAULT_ITERATIONS = 600_000;
-
-// Same normalization for setup, unlock and password change (NFC).
-export const normalizePassword = (password) => String(password).normalize("NFC");
-
-// Rules for a NEW password (setup and change). Unlock only enforces the maximum length.
-export function checkNewPassword(password, confirm) {
-  if (typeof password !== "string") throw new InputError("password");
-  const p = normalizePassword(password);
-  const length = [...p].length;
-  if (length < MIN_PASSWORD_LENGTH) throw new InputError("password-short");
-  if (length > MAX_PASSWORD_LENGTH) throw new InputError("password-long");
-  if (confirm !== undefined && normalizePassword(confirm) !== p) throw new InputError("password-mismatch");
-  return p;
-}
 
 export function newKdf() {
   return { name: "PBKDF2", hash: "SHA-256", iterations: DEFAULT_ITERATIONS,

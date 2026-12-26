@@ -458,6 +458,12 @@
   "hidePassword": {
     "message": "Ukryj hasło"
   },
+  "fieldRequired": {
+    "message": "Wypełnij to pole."
+  },
+  "fieldTick": {
+    "message": "Zaznacz to pole, aby kontynuować."
+  },
   "passwordRules": {
     "message": "Co najmniej 12 znaków. Długie frazy hasłowe są mile widziane; brak wymagań co do znaków specjalnych."
   },

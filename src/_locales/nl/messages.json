@@ -458,6 +458,12 @@
   "hidePassword": {
     "message": "Wachtwoord verbergen"
   },
+  "fieldRequired": {
+    "message": "Vul dit veld in."
+  },
+  "fieldTick": {
+    "message": "Vink dit vakje aan om door te gaan."
+  },
   "passwordRules": {
     "message": "Minimaal 12 tekens. Lange wachtzinnen zijn welkom; geen regels voor speciale tekens."
   },

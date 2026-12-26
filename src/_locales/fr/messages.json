@@ -458,6 +458,12 @@
   "hidePassword": {
     "message": "Masquer le mot de passe"
   },
+  "fieldRequired": {
+    "message": "Veuillez remplir ce champ."
+  },
+  "fieldTick": {
+    "message": "Veuillez cocher cette case pour continuer."
+  },
   "passwordRules": {
     "message": "Au moins 12 caractères. Les longues phrases de passe sont les bienvenues ; aucune règle de caractères spéciaux."
   },

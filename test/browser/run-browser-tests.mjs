@@ -15,6 +15,7 @@ import { startOsInput } from "./os-input.mjs";
 import { readBindings, conflicts, pressNative, LAYOUTS, opensPopupOnly } from "./shortcuts.mjs";
 import { syntheticAccounts, syntheticSecret, exportRoundTripAccounts, SCAN_REUSE_SECRETS } from "../helpers/fixtures.mjs";
 import { scanReuseChecks } from "../helpers/scan-reuse-checks.mjs";
+import { passwordFormChecks, changeWrongPasswordCheck, popupPasswordCheck } from "../helpers/password-form-checks.mjs";
 import { parseExport, openExport, sealExport, accountsFromPortable } from "../../src/lib/export.js";
 import { deriveKey, newKdf } from "../../src/lib/kdf.js";
 import { contrast, rowHeightPx, themeTokens } from "../../src/lib/appearance.js";
@@ -1188,16 +1189,16 @@ try {
     await wipeVault();
     await open(opt, "options/options.html");
     const setupShown = await waitFor(opt, "document.body.dataset.locked === 'setup'");
-    // minlength only constrains user typing; the service enforces 12+ characters regardless.
+    // CTA checks the form itself and shows the message at the field (#175); the service enforces the rules regardless.
     // Messages are compared with the extension's own strings (CI browsers run in English).
     const i18n = (key) => evalJson(opt, `async () => browser.i18n.getMessage(${JSON.stringify(key)})`);
     const msgShort = await i18n("reason_password_short"), msgMismatch = await i18n("reason_password_mismatch");
     await fill(opt, "setupForm", { password: "eleven chrs", confirm: "eleven chrs" });
-    await waitFor(opt, `document.getElementById("message").textContent.includes(${JSON.stringify(msgShort)})`, 10000);
-    const shortBlocked = await evalJson(opt, `async () => document.getElementById("message").textContent.includes(${JSON.stringify(msgShort)})`);
+    const fieldError = (name) => evalJson(opt, `async () => document.getElementById("setupForm-${name}-error")?.textContent ?? ""`);
+    const shortBlocked = (await fieldError("password")).includes(msgShort);
     await fill(opt, "setupForm", { password: PW, confirm: PW + "!" });
-    await waitFor(opt, `document.getElementById("message").dataset.kind === "error"`, 10000);
-    const mismatch = await evalJson(opt, `async () => document.getElementById("message").textContent`);
+    const mismatch = await fieldError("confirm");
+    await passwordFormChecks({ ev: (src) => evalJson(opt, src), record, forms: ["setupForm"], password: PW });
     const noVault = !(await localSnap()).includes("cta-vault");
     // #152: Show/Hide toggles on the setup fields (script clicks; real keyboard and touch are manual checks).
     // The password field is left revealed so the submit below shows that it is masked and cleared again.
@@ -1725,7 +1726,7 @@ try {
         document.getElementById("exportButton").scrollIntoView({ block: "center" });
         return !document.getElementById("exportButton").disabled; }`);
     // Messages appear in the status area of the section the user works in (feedback 01).
-    const pageMessage = () => evalJson(opt, `async () => { const s = [...document.querySelectorAll(".status")].find((e) => e.textContent); return { text: s?.textContent ?? "", kind: s?.dataset.kind, area: s?.id ?? null }; }`);
+    const pageMessage = () => evalJson(opt, `async () => { const s = [...document.querySelectorAll(".status, .field-error")].find((e) => e.textContent); return { text: s?.textContent ?? "", kind: s?.className === "field-error" ? "error" : s?.dataset.kind, area: s?.id ?? null }; }`);
     const settle = async () => { await waitFor(opt, `![...document.querySelectorAll(".status")].some((e) => e.dataset.kind === "progress")`, 15_000); return pageMessage(); };
     const domLeaks = async () => leaks(await evalJson(opt, `async () => document.documentElement.outerHTML`)).length +
       (await evalJson(opt, `async () => document.querySelectorAll("a[download], a[href^='blob:']").length`));
@@ -1805,10 +1806,10 @@ try {
         f.file.dispatchEvent(new Event("change", { bubbles: true }));
         for (let i = 0; i < 100 && form.hidden; i++) await new Promise((r) => setTimeout(r, 20));
         f.password.value = ${JSON.stringify(password)}; f.masterPassword.value = ${JSON.stringify(masterPassword)};
-        document.querySelector("#restoreExportForm button").scrollIntoView({ block: ${JSON.stringify(block)} }); }`);
+        document.querySelector("#restoreExportForm button[type=submit]").scrollIntoView({ block: ${JSON.stringify(block)} }); }`);
     const checkBackup = async (name, password, masterPassword = PW2, block = "center") => {
       await setBackup(name, password, masterPassword, block);
-      await clickAt(opt, "#restoreExportForm button");
+      await clickAt(opt, "#restoreExportForm button[type=submit]");
       return settle();
     };
     const pendingState = () => evalJson(opt, `async () => { const s = await browser.storage.session.get(["session", "pendingReplace"]);
@@ -1859,7 +1860,7 @@ try {
     // F2-2 (feedback 02, finding 2) and #25 V2 (acceptance 0.9.4, findings 1 and 2): every
     // failure of the check has its own sentence directly under the check button and is brought
     // into view, even with the form at the very bottom of the window; the field at fault is
-    // cleared and focused, the other password and the chosen file stay. A lock meanwhile shows
+    // focused, both passwords (#175) and the chosen file stay. A lock meanwhile shows
     // the locked view with a clear message.
     {
       const text = (k) => evalJson(opt, `async () => browser.i18n.getMessage(${JSON.stringify(k)})`);
@@ -1885,11 +1886,11 @@ try {
       await msg(opt, "importExport", { text: exportText, password: EXP, masterPassword: PW2 }); // back to the state C4-5 expects
       const want = { wrongMaster: await text("restoreWrongMaster"),
         wrongExport: await text("restoreDecryptFailed"), locked: await text("lockedDuringAction") };
-      record("F2-2", "restore check errors: wrong master password and wrong export password each have their own message under the check button, in view with the form at the bottom of the window; only the field at fault is cleared and focused; the file stays chosen; a lock meanwhile shows the locked view with a clear message; sorting note present",
+      record("F2-2", "restore check errors: wrong master password and wrong export password each have their own message under the check button, in view with the form at the bottom of the window; the field at fault is focused; both entries and the file stay; a lock meanwhile shows the locked view with a clear message; sorting note present",
         wrongMaster.area === "restoreStatus" && wrongMaster.text === want.wrongMaster &&
-        afterMaster.focus === "masterPassword" && !afterMaster.masterPw && afterMaster.exportPw && afterMaster.file === 1 && same(afterMaster.invalid, ["masterPassword"]) && afterMaster.statusInView &&
+        afterMaster.focus === "masterPassword" && afterMaster.masterPw && afterMaster.exportPw && afterMaster.file === 1 && same(afterMaster.invalid, ["masterPassword"]) && afterMaster.statusInView &&
         wrongExport.area === "restoreStatus" && wrongExport.text === want.wrongExport &&
-        afterExport.focus === "password" && !afterExport.exportPw && afterExport.masterPw && afterExport.file === 1 && same(afterExport.invalid, ["password"]) && afterExport.statusInView &&
+        afterExport.focus === "password" && afterExport.exportPw && afterExport.masterPw && afterExport.file === 1 && same(afterExport.invalid, ["password"]) && afterExport.statusInView &&
         lockedNow.area === "message" && lockedNow.text === want.locked && lockedView === "locked" && sortNote,
         { wrongMaster, afterMaster, wrongExport, afterExport, lockedNow, lockedView, sortNote });
     }
@@ -2045,7 +2046,7 @@ try {
       // P-1 (#25 V2 §7): restore and discard the previous vault state: master password once,
       // one dialog each (alertdialog, labelled and described, focus on Cancel, Tab cycles to
       // the confirm button, Escape returns the focus to the opening button), no checkbox; a
-      // wrong password is reported next to the buttons with the field cleared and focused;
+      // wrong password is reported next to the buttons with the entry kept and the field focused (#175);
       // a double confirmation runs once; discard is labelled as irreversible and destructive.
       {
         const local4 = [{ name: "Lokal Eta", secret: syntheticSecret(940) }];
@@ -2070,10 +2071,10 @@ try {
         await key("\uE00C"); // Escape
         await waitFor(opt, `!document.getElementById("previousDialog").open`, 3000);
         out.afterEscape = { focus: await evalJson(opt, `async () => document.activeElement?.id ?? null`), names: await names() };
-        // wrong password: reported next to the buttons, field cleared and focused, nothing changed
+        // wrong password: reported next to the buttons, entry kept and focused (#175), nothing changed
         out.wrong = await previousVia("restore", WRONG_PW);
         out.wrongState = await evalJson(opt, `async () => { const f = document.getElementById("previousForm").elements, r = document.getElementById("previousStatus").getBoundingClientRect();
-          return { focus: document.activeElement?.name ?? null, empty: f.masterPassword.value === "", invalid: f.masterPassword.getAttribute("aria-invalid"), inView: r.top >= 0 && r.bottom <= innerHeight }; }`);
+          return { focus: document.activeElement?.name ?? null, kept: f.masterPassword.value !== "", invalid: f.masterPassword.getAttribute("aria-invalid"), inView: r.top >= 0 && r.bottom <= innerHeight }; }`);
         out.wrongNames = await names();
         // restore with a double confirmation: runs once (swap, not swap back)
         await previousVia("restore", PW2, { confirm: false });
@@ -2093,7 +2094,7 @@ try {
           out.restoreDialog.open && out.restoreDialog.modal && out.restoreDialog.role === "alertdialog" && out.restoreDialog.focus === "previousDialogCancel" &&
           out.restoreDialog.title.length > 0 && /18/.test(out.restoreDialog.text) && /1/.test(out.restoreDialog.text) && out.restoreDialog.checkboxes === 0 &&
           out.tabFocus === "previousDialogConfirm" && out.afterEscape.focus === "previousRestoreButton" && same(out.afterEscape.names, allNames) &&
-          out.wrong.text === want.wrong && out.wrong.area === "previousStatus" && out.wrongState.focus === "masterPassword" && out.wrongState.empty && out.wrongState.invalid === "true" && out.wrongState.inView &&
+          out.wrong.text === want.wrong && out.wrong.area === "previousStatus" && out.wrongState.focus === "masterPassword" && out.wrongState.kept && out.wrongState.invalid === "true" && out.wrongState.inView &&
           same(out.wrongNames, allNames) && out.restored.kind === "ok" && same(out.restoredNames, ["Lokal Eta"]) && same(out.restoredFilled, ["previousStatus"]) &&
           out.discardDialog.focus === "previousDialogCancel" && out.discardDialog.confirm === want.discardConfirm && out.discardDialog.confirmClass === "danger" &&
           out.discarded.text === want.discarded && out.afterDiscard.box && out.afterDiscard.kept?.exists === false,
@@ -2463,7 +2464,7 @@ try {
       await fillApply(WRONG_PW);
       await clickAt(opt, "#importApply");
       const wrong4 = await settle();
-      const kept4 = await evalJson(opt, `async () => !document.getElementById("preview").hidden && !document.getElementById("importApply").disabled && !document.getElementById("importMasterPassword").value`);
+      const kept4 = await evalJson(opt, `async () => !document.getElementById("preview").hidden && !document.getElementById("importApply").disabled && !!document.getElementById("importMasterPassword").value`);
       const unchanged4 = (await vaultJson()) === before4;
       const direct = (await msg(opt, "importPreview", { text: LEGACY_TEXT })).result;
       const noPw = await msg(opt, "importApply", { revision: direct.revision, fileHash: direct.fileHash, text: LEGACY_TEXT, names: { 10: "x" } });
@@ -2650,6 +2651,21 @@ try {
           await call("browsingContext.navigate", { context: c, url: BASE + "popup/popup.html", wait: "complete" }); return c; } } });
       await evalJson(opt, `async () => { const { accounts, revision } = (await browser.runtime.sendMessage({ cmd: "listAccounts" })).result;
         const a = accounts.find((x) => x.name === "Reuse One"); return a ? browser.runtime.sendMessage({ cmd: "deleteAccount", id: a.id, revision }) : null; }`);
+      await fresh();
+      // PF: messages at the field and Show/Hide in the password forms (#175)
+      // Firefox does not activate a button by Enter or Space in a background tab; BiDi cannot select an extension tab.
+      await evalJson(opt, `async () => { await browser.tabs.update((await browser.tabs.getCurrent()).id, { active: true }); return true; }`);
+      const PFK = { Tab: "\uE004", Enter: "\uE007", Space: " " };
+      const pf = { ev: (src) => evalJson(opt, src), record };
+      const pfPress = (context) => (k) => call("input.performActions", { context, actions: [{ type: "key", id: "kbpf", actions: [{ type: "keyDown", value: PFK[k] }, { type: "keyUp", value: PFK[k] }] }] });
+      await passwordFormChecks({ ...pf, forms: ["changeForm", "exportForm"], password: PW, press: pfPress(opt), tap: (s) => clickAt(opt, s) });
+      await changeWrongPasswordCheck(pf); // leaves the vault locked
+      const pfPop = (await call("browsingContext.create", { type: "tab" })).context;
+      await call("browsingContext.navigate", { context: pfPop, url: BASE + "popup/popup.html", wait: "complete" });
+      await evalJson(pfPop, `async () => { await browser.tabs.update((await browser.tabs.getCurrent()).id, { active: true }); return true; }`);
+      await popupPasswordCheck({ ev: (src) => evalJson(pfPop, src), record, password: PW, press: pfPress(pfPop), tap: (s) => clickAt(pfPop, s) });
+      await call("browsingContext.close", { context: pfPop });
+      await msg(opt, "unlock", { password: PW });
       await fresh();
     }
 

@@ -458,6 +458,12 @@
   "hidePassword": {
     "message": "Nascondi password"
   },
+  "fieldRequired": {
+    "message": "Compila questo campo."
+  },
+  "fieldTick": {
+    "message": "Seleziona questa casella per continuare."
+  },
   "passwordRules": {
     "message": "Almeno 12 caratteri. Le frasi lunghe sono benvenute; nessuna regola sui caratteri speciali."
   },
