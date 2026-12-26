@@ -66,7 +66,8 @@ An unencrypted export is created only after an explicit warning and confirmation
   every 15 seconds while the popup or the settings page is visible, and otherwise about every 15 minutes.
 - The server address, user name and app password are stored in your encrypted vault.
 - Firefox asks for access to that server and for your consent to send login information. Both are
-  removed when you disconnect. The file stays on the server until you delete it there.
+  removed when you disconnect. If setup fails or you cancel it, what you granted for that attempt is
+  removed again. The file stays on the server until you delete it there.
 
 ## What the extension does not do
 

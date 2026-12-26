@@ -18,6 +18,7 @@ need separate approval.
 | RC-8 | Automatic sync, PC and S24 (#24, PR #182), without "Sync now": change on each side; change offline, then reconnect; Firefox on the S24 in the background for some minutes. | The change is on the other device within about 30 seconds of opening CTA there, unlocked with the master password. | `not_tested` by hand; automated on desktop and emulator |
 | RC-9 | Popup notice, PC and S24: create a conflict, open the popup, use the button. | The number is right; the button leads to the list; the notice stays until the last conflict is decided. | `not_tested` by hand; automated |
 | RC-10 | Conflict choices, PC and S24: one deletion conflict (restore, and once keep deleted) and one with two edits; look at the second device after its sync. | Both devices show what the chosen text said. | `not_tested` by hand; automated |
+| RC-14 | Permission after a cancelled setup, S24 (#24, PR #182), without an existing connection: set up to connect, grant access, cancel in the preview, set up again and finish. | Firefox asks for access again on the second attempt. | `not_tested` by hand; automated on desktop |
 | RC-7 | Update from 1.2.2 to the 1.3.0 candidate with a filled vault, Firefox desktop. | Vault, codes and settings survive; no new prompt. | `not_tested` until a candidate exists |
 
 Manual results already recorded for these changes: PR #173 and PR #176 (desktop and S24).

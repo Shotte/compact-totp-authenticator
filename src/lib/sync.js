@@ -69,11 +69,11 @@ export function createSync({ transport, store, session, local, alarms, now, rand
       return { ...r, text, conn };
     }).then(async ({ text, conn: c, ...r }) => {
       // Vault first, then the file: a failed upload leaves a connected vault that says so.
+      await alarms.create("sync", { periodInMinutes: SYNC_MINUTES }); // exists exactly while connected; stop() clears it
       let ok;
       try { ok = await transport.write(c, text, null); } catch (e) { await undo(); throw e; }
       if (!ok) { await undo(); throw new InputError("sync-exists"); }
       await status({ at: now(), error: null });
-      await alarms.create("sync", { periodInMinutes: SYNC_MINUTES });
       return r;
     });
   }

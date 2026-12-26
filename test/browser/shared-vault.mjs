@@ -271,6 +271,66 @@ try {
     const p = await b.ev(`async () => browser.permissions.getAll()`);
     return (same(await b.names(), before) && p.origins.length === 0 && !p.data_collection?.length) || p;
   });
+  // Permissions granted for a setup that does not lead to a connection (B is disconnected here).
+  const NONE = [[], []], BOTH = [["https://localhost/*"], ["authenticationInfo"]];
+  const held = async (p = b) => { const g = await p.ev(`async () => browser.permissions.getAll()`); return [g.origins, g.data_collection ?? []]; };
+  const settles = async (want) => { let is; for (let i = 0; i < 30 && !same(is = await held(), want); i++) await sleep(150); return same(is, want) || is; };
+  const attempt = async (mode, q) => {
+    await b.open(q);
+    await b.click(`#syncForm input[value="${mode}"]`);
+    await b.fill({ address: ADDRESS, user: USER, appPassword: APP, sharedPassword: mode === "connect" ? PW : "", masterPassword: PW });
+    await b.click("#syncSubmit");
+  };
+  const previewed = () => b.until(`!document.getElementById("syncPreview").hidden`);
+  await step("SV-19", "setup cancelled in the preview, by the button, by leaving the page and by locking: the new permissions are gone", async () => {
+    await attempt("connect", "?20");
+    if (!(await previewed()) || !same(await held(), BOTH)) return ["not granted", await held()];
+    await b.click("#syncCancel");
+    const button = await settles(NONE);
+    await attempt("connect", "?21");
+    if (!(await previewed()) || !same(await held(), BOTH)) return ["not granted again", await held()];
+    await b.open("?22");
+    const left = await settles(NONE);
+    await attempt("connect", "?23");
+    await previewed();
+    await b.click("#lockBtn");
+    const locked = await settles(NONE);
+    await b.ok("unlock", { password: PW });
+    return (button === true && left === true && locked === true) || [button, left, locked];
+  });
+  await step("SV-20", "failed setup (the file exists already): the new permissions are gone, the entries stay in the form", async () => {
+    await attempt("create", "?24");
+    const failed = await b.until(`document.getElementById("syncStatus").textContent.length > 20 && !document.getElementById("syncSubmit").disabled`);
+    const kept = await b.ev(`async () => document.getElementById("syncForm").elements.address.value`);
+    const gone = await settles(NONE);
+    return (failed && kept === ADDRESS && gone === true && !(await b.ok("syncInfo")).connected) || [failed, kept, gone];
+  });
+  await step("SV-21", "permissions that were there before stay after a failure and after cancelling", async () => {
+    await b.open("?25");
+    await b.ev(`async () => { const x = document.createElement("button"); x.id = "grant"; x.textContent = "grant"; x.onclick = () => browser.permissions.request({ origins: ["https://localhost/*"], data_collection: ["authenticationInfo"] }); document.getElementById("syncSection").append(x); }`);
+    await b.click("#grant");
+    if ((await settles(BOTH)) !== true) return "not granted";
+    await attempt("create", "?26");
+    await b.until(`document.getElementById("syncStatus").textContent.length > 20 && !document.getElementById("syncSubmit").disabled`);
+    await sleep(500);
+    const failed = await held();
+    await attempt("connect", "?27");
+    await previewed();
+    await b.click("#syncCancel");
+    await sleep(500);
+    return (same(failed, BOTH) && same(await held(), BOTH)) || [failed, await held()];
+  });
+  await step("SV-22", "a connection made meanwhile by another page keeps the permissions when this setup is cancelled", async () => {
+    await b.ev(`async () => browser.permissions.remove({ origins: ["https://localhost/*"], data_collection: ["authenticationInfo"] })`);
+    await attempt("connect", "?28");
+    if (!(await previewed())) return await b.text("syncStatus");
+    const { token } = await b.ok("syncPreview", { address: ADDRESS, user: USER, appPassword: APP, sharedPassword: PW, masterPassword: PW });
+    await b.ok("syncConnect", { token });
+    await b.click("#syncCancel");
+    await sleep(500);
+    await b.ok("syncNow");
+    return same(await held(), BOTH) || await held();
+  });
   await step("SV-13", "a third, empty profile opens the vault with only the file and the password", async () => {
     await b.ff.close(); b = null;
     b = await profile(9363);
@@ -294,4 +354,4 @@ try {
 }
 const failed = results.filter((r) => !r.ok).length;
 console.log(`${results.length - failed}/${results.length} checks passed (${DAV ? "Nextcloud" : "in-memory server"})`);
-process.exit(failed || results.length < 18 ? 1 : 0);
+process.exit(failed || results.length < 22 ? 1 : 0);
