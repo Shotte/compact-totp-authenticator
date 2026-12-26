@@ -1,6 +1,7 @@
 // Entry-level merge for the shared vault (#24, KeePass 2 model). Pure: no storage, no network, no
 // clock, no keys. A state is what one device knows:
-//   entries { id: { account, v, at } }   live entries
+//   entries { id: { account, v, at, pos } } live entries; pos = place in the common order (order.js),
+//                                          missing in files from before it existed
 //   deleted { id: { v, at, k?, merged? } } deletion markers; k = hash of the TOTP configuration
 //   review  { "id:edit": { account, at } } versions that lost a conflict, kept until the user decides
 //   closed  [ "id:edit" ]                  review items the user has decided
@@ -9,6 +10,7 @@
 // A version that another one builds on is superseded; two versions that do not know each other are a
 // conflict. The rules are the same on every device and in every order, so all devices end up equal.
 import { addAccount, groupFavorites } from "./accounts.js";
+import { sorted, movedKeys, appendKeys, isKey } from "./order.js";
 
 // shortcut: an edit older than this many falls out of v; a device that far behind gets a review item
 // instead of a silent update. Raise it if that shows up in practice.
@@ -34,30 +36,43 @@ export async function configHash(a) {
 const desc = (list) => [...new Set(list)].sort().reverse().slice(0, MAX_EDITS);
 const randomPart = () => [...crypto.getRandomValues(new Uint8Array(8))].map((b) => b.toString(16).padStart(2, "0")).join("");
 const nextEdit = (v, part) => `${String((v.length ? Number(v[0].slice(0, 8)) : 0) + 1).padStart(8, "0")}-${part}`;
+// Entries with new positions; a position is an edit of its own, beside the content.
+const placed = (entries, keys, random) => (keys.size === 0 ? entries : { ...entries, ...Object.fromEntries([...keys].map(([id, p]) =>
+  [id, { ...entries[id], pos: { p, e: nextEdit(entries[id].pos ? [entries[id].pos.e] : [], random()) } }])) });
+const lastMove = (list) => list.map((e) => e.pos).filter(Boolean).sort((x, y) => (x.e < y.e ? 1 : -1))[0];
 const knows = (a, b) => a.v.includes(b.v[0]);
 
 // The user's own changes since `state`: compares the vault's entries with it. An entry whose ID was
 // deleted before was brought back on purpose (previous vault restored) and gets a new ID, because a
-// deletion marker is final. Returns the new state and the entry list with those IDs.
+// deletion marker is final. New entries at the end get their position from place().
+// Returns the new state and the entry list with those IDs.
 export async function capture(state, accounts, { at, newId, random = randomPart }) {
-  const entries = {}, deleted = { ...state.deleted }, list = [];
+  let entries = {};
+  const deleted = { ...state.deleted }, list = [];
   for (const a of accounts) {
     const id = Object.hasOwn(state.deleted, a.id) || !ID.test(a.id) ? newId() : a.id;
     const old = Object.hasOwn(state.entries, id) ? state.entries[id] : null;
     list.push({ ...a, id });
     entries[id] = old && same(old.account, a) ? old
-      : { account: content(a), v: desc([nextEdit(old?.v ?? [], random()), ...(old?.v ?? [])]), at };
+      : { account: content(a), v: desc([nextEdit(old?.v ?? [], random()), ...(old?.v ?? [])]), at, ...(old?.pos ? { pos: old.pos } : {}) };
   }
   for (const [id, old] of Object.entries(state.entries)) {
     if (Object.hasOwn(entries, id)) continue;
     deleted[id] = { v: desc([nextEdit(old.v, random()), ...old.v]), at, k: await configHash(old.account) };
   }
+  const blocks = [list.filter((a) => a.favorite === true), list.filter((a) => a.favorite !== true)];
+  for (const b of blocks) entries = placed(entries, movedKeys(entries, b.map((a) => a.id)), random);
   return { state: { ...state, entries, deleted }, accounts: list };
 }
 
+// Entries without a position go to the end: first those in `ids`, in that order. Run after the merge
+// and before storing or uploading, so the order of a file always comes from one device.
+export const place = (state, ids, random = randomPart) => ({ ...state, entries: placed(state.entries, appendKeys(state.entries, ids), random) });
+
 // A device with entries joins a shared state it has no history with. An entry with the same TOTP
 // configuration is the same entry, and the shared version applies; an entry the shared vault deleted
-// earlier goes to review; everything else is added. Returns the state, the entry list and what happens.
+// earlier goes to review; everything else is added behind the shared entries, in this device's order.
+// Returns the state, the entry list and what happens.
 export async function join(shared, accounts, { at, newId, random = randomPart }) {
   const byConfig = new Map(Object.entries(shared.entries).map(([id, e]) => [configOf(e.account), id]));
   const gone = new Set(Object.values(shared.deleted).map((d) => d.k).filter(Boolean));
@@ -82,8 +97,8 @@ export async function join(shared, accounts, { at, newId, random = randomPart })
     list.push({ ...a, id });
   }
   info.incoming = Object.entries(shared.entries).filter(([id]) => !taken.has(id)).map(([, e]) => e.account.name);
-  const state = merge(shared, local);
-  return { state, accounts: project(state, list), info };
+  const state = place(merge(shared, local), [...Object.keys(shared.entries), ...list.map((a) => a.id)], random);
+  return { state, accounts: project(state), info };
 }
 
 // Commutative and idempotent. Nothing is dropped unless a newer version builds on it; everything
@@ -106,7 +121,8 @@ export function merge(a, b) {
     }
     const [win, lose] = live.length === 1 || live[0].v[0] >= live[1].v[0] ? live : [live[1], live[0]];
     if (lose && !knows(win, lose) && !sameForUser(win.account, lose.account)) keep(id, lose);
-    entries[id] = { ...win, v };
+    const pos = lastMove(live);
+    entries[id] = { ...win, v, ...(pos ? { pos } : {}) };
   }
   // The same TOTP configuration added on two devices becomes one entry (lowest ID).
   const byConfig = new Map();
@@ -122,13 +138,8 @@ export function merge(a, b) {
   return { entries, deleted, review, closed };
 }
 
-// The vault's entry list for a state: the device keeps its own order, new entries follow at the end.
-export function project(state, accounts) {
-  const list = accounts.filter((a) => Object.hasOwn(state.entries, a.id));
-  const have = new Set(list.map((a) => a.id));
-  const added = Object.keys(state.entries).filter((id) => !have.has(id)).sort();
-  return groupFavorites([...list.map((a) => a.id), ...added].map((id) => ({ id, ...state.entries[id].account })));
-}
+// The vault's entry list for a state whose entries all have a position: the same on every device.
+export const project = (state) => groupFavorites(sorted(state.entries).map(({ id, account }) => ({ id, ...account })));
 
 const canonical = (x) => (Array.isArray(x) ? x.map(canonical) : x && typeof x === "object"
   ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, canonical(x[k])])) : x);
@@ -157,7 +168,8 @@ export function validateState(s) {
   // Same rules as manual entry; a value they would change is not one CTA wrote.
   const account = (a) => { if (!same(addAccount([], a, "x")[0], { ...a, favorite: undefined })) bad(); };
   if (!s || typeof s !== "object") bad();
-  for (const [id, e] of map(s.entries)) { if (!ID.test(id) || Object.hasOwn(s.deleted ?? {}, id)) bad(); version(e); account(e.account); }
+  for (const [id, e] of map(s.entries)) { if (!ID.test(id) || Object.hasOwn(s.deleted ?? {}, id)) bad(); version(e); account(e.account);
+    if (e.pos !== undefined && !(isKey(e.pos?.p) && EDIT.test(e.pos.e))) bad(); }
   for (const [id, d] of map(s.deleted)) {
     if (!ID.test(id)) bad();
     version(d);

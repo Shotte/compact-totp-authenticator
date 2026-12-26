@@ -1278,7 +1278,7 @@ Design and decisions: `docs/S2-ARCHITECTURE-1.2.md` (approved 2026-12-10). Imple
 ## 18. Shared vault (#24, 1.3.0 pilot, Firefox only)
 
 Not part of a published version yet. Model: KeePass 2, one encrypted file, one master password, a local
-copy on every device. Code: `src/lib/merge.js` (rules), `shared-file.js` (format), `webdav.js`
+copy on every device. Code: `src/lib/merge.js` (rules), `order.js` (order), `shared-file.js` (format), `webdav.js`
 (transport), `sync.js` (flows); tests: `test/merge.test.mjs`, `test/sync.test.mjs`,
 `test/browser/shared-vault.mjs`.
 
@@ -1299,6 +1299,11 @@ copy on every device. Code: `src/lib/merge.js` (rules), `shared-file.js` (format
   shows how many are open; the count is part of the encrypted code view. Pages receive names and addresses
   of the versions, never a secret, only the fact that it differs. Which edits were made on this device
   (for the wording "from this device") is noted in the local encrypted vault only.
+- **Order:** the manual order is part of the shared file (`src/lib/order.js`). Every entry carries its own
+  position, so moves of different entries on two devices both apply; for the same entry one move wins
+  without a question. New entries go to the end. A device that connects takes the shared order; its own
+  entries follow. Positions say nothing beyond the order and are only stored encrypted. Files without
+  them stay readable; the first sync adds them.
 - **Network:** one `fetch()` in `background.js`, used by `webdav.js` for the configured file and a
   short-lived test file beside it. HTTPS only, no cookies, no redirects, 20 s timeout, bounded size. The
   host permission is requested for the one host when the user sets it up, and removed on disconnecting.

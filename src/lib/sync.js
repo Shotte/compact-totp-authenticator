@@ -9,7 +9,7 @@
 import { InputError } from "./accounts.js";
 import { encryptJson, decryptJson } from "./crypto.js";
 import { deriveKey, MAX_PASSWORD_LENGTH } from "./kdf.js";
-import { capture, merge, join, project, sameState, decideReview, emptyState, configOf, same } from "./merge.js";
+import { capture, merge, join, place, project, sameState, decideReview, emptyState, configOf, same } from "./merge.js";
 import { sealShared, parseShared, openShared } from "./shared-file.js";
 import { fileUrl } from "./webdav.js";
 
@@ -24,7 +24,7 @@ function ownEdits(own, state) {
   const used = new Set([...Object.values(state.entries).map((e) => e.v[0]), ...Object.keys(state.review).map((rid) => rid.split(":")[1])]);
   return [...new Set(own)].filter((e) => used.has(e));
 }
-const newEdits = (base, state) => Object.entries(state.entries).filter(([id, e]) => e !== base.entries[id]).map(([, e]) => e.v[0]);
+const newEdits = (base, state) => Object.entries(state.entries).filter(([id, e]) => e.v[0] !== base.entries[id]?.v[0]).map(([, e]) => e.v[0]);
 const pendingAad = (p) => `cta-connect-v1|${p.sessionId}|${p.generation}|${p.revision}|${p.token}|${p.expiresAt}`;
 
 export function createSync({ transport, store, session, local, alarms, now, randomId, exclusive, requireSession, recheck,
@@ -62,7 +62,8 @@ export function createSync({ transport, store, session, local, alarms, now, rand
     return exclusive(async () => {
       const cur = await still(auth);
       const { vault } = await store.read();
-      const { state, accounts } = await capture(emptyState(), cur.accounts, { at: now(), newId: randomId });
+      const mine = await capture(emptyState(), cur.accounts, { at: now(), newId: randomId });
+      const state = place(mine.state, mine.accounts.map((a) => a.id)), accounts = project(state);
       const text = await sealShared(auth.key, vault.kdf, state);
       const r = await commitAccounts(auth.ctx, auth.key, accounts, cur.revision, { ...cur.payload, sync: { conn, state, own: newEdits(emptyState(), state) } });
       await local.remove("sync_status");
@@ -146,15 +147,17 @@ export function createSync({ transport, store, session, local, alarms, now, rand
       const mine = await capture(base, cur.accounts, { at: now(), newId: randomId });
       const gone = Object.keys(mine.state.deleted).filter((id) => Object.hasOwn(base.entries, id)).length;
       if (!confirmed && isMass(gone, Object.keys(base.entries).length)) throw new InputError("sync-confirm-out");
-      const state = merge(mine.state, shared);
-      const accounts = project(state, mine.accounts);
+      const state = place(merge(mine.state, shared), mine.accounts.map((a) => a.id));
+      const accounts = project(state);
       const own = ownEdits([...(cur.payload.sync.own ?? []), ...newEdits(base, mine.state)], state);
       const lost = mine.accounts.filter((a) => !Object.hasOwn(state.entries, a.id) && !state.deleted[a.id]?.merged).length;
       if (!confirmed && isMass(lost, mine.accounts.length)) throw new InputError("sync-confirm-in");
       const moved = JSON.stringify(accounts) !== JSON.stringify(cur.accounts);
       const changed = moved || String(Object.keys(state.review)) !== String(Object.keys(base.review)); // what pages show
       if (changed || !sameState(state, base)) {
-        await commitAccounts(ctx, ctx.s.key, accounts, cur.revision, { ...cur.payload, sync: { conn, state, own } }, { activity: false });
+        // The entry list is the same from revision `from` to `to`: an open page may go on with either (mutate()).
+        const q = cur.payload.sync.quiet, quiet = moved ? undefined : { from: q?.to === cur.revision ? q.from : cur.revision, to: cur.revision + 1 };
+        await commitAccounts(ctx, ctx.s.key, accounts, cur.revision, { ...cur.payload, sync: { conn, state, own, ...(quiet ? { quiet } : {}) } }, { activity: false });
       }
       return { changed, text: sameState(state, shared) ? null : await sealShared(ctx.s.key, file.kdf, state) };
     });

@@ -12,7 +12,7 @@ distribution release.
   the user's Nextcloud or WebDAV server, with one master password. Set up in the Vault tab; opt-in,
   requests go only to the configured server (#24). Devices synchronize by themselves; "Sync now" stays as a
   fallback. The popup shows how many conflicts are open and leads to them; Settings shows both versions of
-  an entry side by side and says what each choice does.
+  an entry side by side and says what each choice does. The manual order is shared too; new entries go to the end.
 - **Password forms:** every password field in Settings and in the popup can be shown or hidden. Initial
   setup, master-password change and export show what is wrong at the field, also in Firefox for Android.
   Refused entries stay and only need correcting; a wrong current password when changing the master

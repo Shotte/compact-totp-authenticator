@@ -4,7 +4,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createService, levelOf } from "../src/lib/service.js";
 import { createWebdav, fileUrl, originOf, FILE_NAME } from "../src/lib/webdav.js";
-import { MAX_SHARED_LENGTH, parseShared } from "../src/lib/shared-file.js";
+import { MAX_SHARED_LENGTH, parseShared, openShared, sealShared } from "../src/lib/shared-file.js";
+import { deriveKey } from "../src/lib/kdf.js";
 import { fakeArea, fakeAlarms, clock } from "./helpers/fakes.mjs";
 import { fakeWebdav } from "./helpers/fake-webdav.mjs";
 
@@ -25,6 +26,8 @@ function device(server) {
     setup: async (pw, ...accounts) => { await call("setup", { password: pw, confirm: pw }); for (const a of accounts) await d.add(a); return d; },
     add: async (a) => call("addAccount", { account: a, revision: (await call("listAccounts")).revision }),
     rename: async (from, to) => { const { accounts, revision } = await call("listAccounts"); return call("updateAccount", { id: accounts.find((a) => a.name === from).id, patch: { name: to }, revision }); },
+    order: async () => (await list()).map((a) => a.name.replace("Example ", "")).join(" "),
+    move: async (name, toIndex) => { const { accounts, revision } = await call("listAccounts"); return call("moveAccount", { id: accounts.find((a) => a.name === name).id, toIndex, revision }); },
     remove: async (name) => { const { accounts, revision } = await call("listAccounts"); return call("deleteAccount", { id: accounts.find((a) => a.name === name).id, revision }); },
     sync: () => call("syncNow"),
     connect: async (masterPassword, sharedPassword = PW) => { const p = await call("syncPreview", { ...ACCESS, masterPassword, sharedPassword }); await call("syncConnect", { token: p.token }); return p; } };
@@ -89,6 +92,55 @@ test("both edit the same entry: one applies on both, the other waits for review 
   await a.sync(); await b.sync();
   assert.deepEqual(await b.names(), [item.name]);
   assert.deepEqual((await b.call("syncInfo")).review, []);
+});
+
+test("order: moves in both directions, adding after a manual sort, and reconnecting after offline changes", async () => {
+  const { server, a, b } = await pair(account(1), account(2), account(3), account(4));
+  assert.equal(await b.order(), "1 2 3 4");
+  await a.move("Example 4", 0); await a.sync(); await b.sync();
+  assert.equal(await b.order(), "4 1 2 3");
+  await b.move("Example 1", 3); await b.add(account(5)); await b.sync(); await a.sync();
+  assert.equal(await a.order(), "4 2 3 1 5");
+  await offline(server, async () => { await a.move("Example 5", 0); await a.remove("Example 2"); await a.add(account(6)); await b.move("Example 4", 3); await b.add(account(7)); });
+  await a.sync(); await b.sync(); await a.sync();
+  assert.equal(await a.order(), "5 3 1 4 6 7");
+  assert.equal(await b.order(), await a.order());
+  assert.deepEqual((await a.call("syncInfo")).review, []);
+  server.log.length = 0;
+  await b.sync(); await a.sync();
+  assert.ok(!server.log.some((l) => l.startsWith("PUT")), "nothing left to write");
+});
+
+test("order: the first connection keeps the shared order; a file without positions is read and completed", async () => {
+  const server = fakeWebdav();
+  const a = await device(server).setup(PW, account(1), account(2), account(3));
+  await a.move("Example 3", 0);
+  await a.call("syncCreate", { ...ACCESS, masterPassword: PW });
+  const [url] = server.files.keys(), file = parseShared(server.files.get(url)), key = await deriveKey(PW, file.kdf);
+  const state = await openShared(key, file);
+  for (const e of Object.values(state.entries)) { assert.ok(e.pos); delete e.pos; }
+  server.files.set(url, await sealShared(key, file.kdf, state));
+  const b = await device(server).setup(OTHER, account(5), account(1), account(4));
+  await b.connect(OTHER);
+  assert.equal(await b.order(), "3 1 2 5 4");
+  await b.sync(); await a.sync();
+  assert.equal(await a.order(), "3 1 2 5 4");
+});
+
+test("a page can go on after its own change was synchronized, but not after the list changed", async () => {
+  const { server, a, b } = await pair(account(1), account(2), account(3));
+  const id = (await a.list())[0].id;
+  let { revision } = await a.call("listAccounts");
+  for (const toIndex of [1, 2]) { ({ revision } = await a.call("moveAccount", { id, toIndex, revision })); await settle(); await a.sync(); }
+  assert.ok((await a.call("listAccounts")).revision > revision, "the sync stored its state meanwhile");
+  assert.equal(await a.order(), "2 3 1");
+  const old = revision;
+  ({ revision } = await a.call("moveAccount", { id, toIndex: 0, revision }));
+  assert.equal(await a.reason("moveAccount", { id, toIndex: 1, revision: old }), "conflict"); // changed here
+  await settle(); await a.sync(); await b.sync();
+  await b.move("Example 3", 0); await b.sync(); await a.sync();
+  assert.equal(await a.reason("moveAccount", { id, toIndex: 0, revision }), "conflict"); // changed by the other device
+  assert.equal(await a.order(), "3 1 2");
 });
 
 test("an offline device does not bring a deleted entry back; an edited one waits for review", async () => {
