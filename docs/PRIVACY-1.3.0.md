@@ -74,8 +74,8 @@ for two things: access to that one server, and consent to send login information
 **What is sent to your server.**
 - Your user name and app password for that server, with every request, over HTTPS. CTA does not use unencrypted
   connections.
-- One file, `cta-shared-vault.json`. It holds your entries (names, websites, secrets, code settings and favorite
-  marks), the time of each change, information about deleted entries, and versions that wait for your decision. All of this is encrypted with AES-256-GCM on your
+- One file, `cta-shared-vault.json`. It holds your entries (names, websites, secrets, code settings, favorite
+  marks and their order), the time of each change, information about deleted entries, and versions that wait for your decision. All of this is encrypted with AES-256-GCM on your
   device, under a key derived from the vault's master password (PBKDF2-SHA-256, 600,000 iterations). Only the technical
   details needed to decrypt it, such as the salt and the number of iterations, are readable.
 - During setup, a small test file without personal data. CTA uses it to check that the server protects the file against
