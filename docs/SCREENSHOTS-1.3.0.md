@@ -3,7 +3,8 @@
 Status: **desktop images taken and each one reviewed on 2026-12-26** (RC-11): 114 images, Windows 11, Firefox 162.0.2, Chrome
 159.0.8154.113, Edge 159.0.4402.78, German and English, extension code of PR #182 `1901bd1`. They are in `<out>` (below), not
 in the repository. The S24 images (RC-12) are still missing. Retake the affected images after every UI change before the release; `manifest.json` names the commit.
-Later commits of #182 changed when Firefox permissions are given back, not what these views show. Only the folders
+The six full views of the "2FA entries" tab were retaken for `925a650` (eye button at the secret key; nothing else differs).
+Only the folders
 `firefox`, `chrome` and `edge` are for submission, never images of trial runs.
 
 ## Rules
