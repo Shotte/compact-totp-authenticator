@@ -800,9 +800,6 @@
   "replaceConflict": {
     "message": "Seu cofre foi alterado após a verificação. Nada foi substituído. Verifique o backup novamente."
   },
-  "replaceTooMany": {
-    "message": "O backup contém mais de 1.000 entradas 2FA. Nada foi alterado."
-  },
   "replaceInvalidFile": {
     "message": "O arquivo não é um backup CTA criptografado válido. Nada foi alterado."
   },

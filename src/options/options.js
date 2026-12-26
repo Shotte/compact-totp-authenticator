@@ -836,7 +836,7 @@ function checkFailed(e) {
   const f = $("restoreExportForm").elements;
   const field = e.reason === "current-password" ? f.masterPassword
     : ["import-decrypt", "password"].includes(e.reason) ? f.password : null;
-  const key = { "current-password": "restoreWrongMaster", "import-decrypt": "restoreDecryptFailed", "import-too-many": "replaceTooMany",
+  const key = { "current-password": "restoreWrongMaster", "import-decrypt": "restoreDecryptFailed",
     "replace-too-large": "replaceTooLarge", malformed: "replaceInvalidFile" }[e.reason ?? e.code];
   say(key ? t(key) : errorText(e), "error", "restoreStatus");
   for (const x of f) x.disabled = false; // a disabled field cannot take the focus
