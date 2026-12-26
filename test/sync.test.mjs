@@ -175,6 +175,18 @@ test("setup errors say what is wrong and change nothing", async () => {
   assert.deepEqual([...server.files.keys()].filter((k) => k.includes(".test-")), [], "test files are removed");
 });
 
+test("a file locked by another device's write is tried again, for download and upload", async () => {
+  const { server, a, b } = await pair(account(1));
+  await offline(server, () => a.add(account(2)));
+  server.rules.locked = 2;
+  server.rules.beforePut = () => { server.rules.fail = 423; setTimeout(() => { server.rules.fail = 0; }, 0); };
+  server.log.length = 0;
+  await a.sync();
+  assert.ok(server.log.filter((l) => l.startsWith("PUT")).length >= 2, "the locked upload was repeated");
+  await b.sync();
+  assert.deepEqual(await b.names(), ["Example 1", "Example 2"]);
+});
+
 test("an upload the server let through unseen is repaired by the next sync of the other device", async () => {
   const { server, a, b } = await pair(account(1));
   const [url] = server.files.keys(), before = server.files.get(url);

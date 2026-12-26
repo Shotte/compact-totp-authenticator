@@ -33,7 +33,7 @@ function isSettled(r) {
   return !(date - changed < 2000); // without these headers there is nothing to wait for
 }
 
-export function createWebdav({ fetch: doFetch, maxLength, pause = () => new Promise((ok) => setTimeout(ok, 1000)) }) {
+export function createWebdav({ fetch: doFetch, maxLength, pause = () => new Promise((ok) => setTimeout(ok, 1000 + Math.random() * 1000)) }) { // random: two devices must not retry in step
   async function request(conn, method, { url = conn.url, headers = {}, body } = {}) {
     const auth = btoa(String.fromCharCode(...new TextEncoder().encode(`${conn.user}:${conn.password}`)));
     let r;
@@ -48,7 +48,8 @@ export function createWebdav({ fetch: doFetch, maxLength, pause = () => new Prom
 
   // { text, tag, settled }, or null if there is no file. Write only over a settled version.
   async function read(conn, url) {
-    const r = await request(conn, "GET", { url });
+    let r = await request(conn, "GET", { url });
+    for (let i = 0; r.status === 423 && i < 5; i++) { await pause(); r = await request(conn, "GET", { url }); }
     if (r.status === 404) return null;
     if (r.status !== 200) throw failed(r);
     if (Number(r.headers.get("content-length")) > maxLength) throw new InputError("sync-damaged");
@@ -57,10 +58,11 @@ export function createWebdav({ fetch: doFetch, maxLength, pause = () => new Prom
     if (text.length > maxLength) throw new InputError("sync-damaged");
     return { text, tag: tagOf(r), settled: isSettled(r) };
   }
-  // tag null: create only. False if the server refused because the file is not the expected one.
+  // tag null: create only. False if the server refused: not the expected file, or being written.
   async function write(conn, text, tag, url) {
     const r = await request(conn, "PUT", { url, body: text, headers: { "Content-Type": "application/octet-stream", ...(tag ? { "If-Match": tag } : { "If-None-Match": "*" }) } });
     if (r.status === 412) return false;
+    if (r.status === 423) { await pause(); return false; } // locked: another device is writing right now
     if (![200, 201, 204].includes(r.status)) throw failed(r);
     return true;
   }

@@ -5,12 +5,13 @@
 // unless the transport pauses, so unit tests always run in that hardest case.
 export function fakeWebdav({ user = "tester", password = "synthetic-app-password", now = null } = {}) {
   const clock = { t: 1_800_000_000_000 }, time = () => Math.floor((now ? now() : clock.t) / 1000);
-  const files = new Map(), changed = new Map(), log = [], rules = { ignoreConditions: false, noTag: false, offline: false, weak: false, fail: 0, beforePut: null };
+  const files = new Map(), changed = new Map(), log = [], rules = { ignoreConditions: false, noTag: false, locked: 0, offline: false, weak: false, fail: 0, beforePut: null };
   const tag = (url) => `"${url.length}-${changed.get(url)}"`;
   const http = (seconds) => new Date(seconds * 1000).toUTCString();
   function handle(method, url, headers, body) {
     log.push(`${method} ${new URL(url).pathname}`);
     if (rules.fail) return { status: rules.fail };
+    if (rules.locked > 0) { rules.locked--; return { status: 423 }; }
     if (headers.authorization !== `Basic ${Buffer.from(`${user}:${password}`).toString("base64")}`) return { status: 401 };
     if (method === "PUT" && rules.beforePut && !url.includes(".test-")) { const f = rules.beforePut; rules.beforePut = null; f(files, url); if (rules.fail) return { status: rules.fail }; }
     const old = files.get(url), etag = old === undefined ? null : tag(url);
