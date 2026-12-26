@@ -800,9 +800,6 @@
   "replaceConflict": {
     "message": "Votre coffre a changé après la vérification. Rien n'a été remplacé. Veuillez vérifier à nouveau la sauvegarde."
   },
-  "replaceTooMany": {
-    "message": "La sauvegarde contient plus de 1 000 entrées 2FA. Rien n'a été modifié."
-  },
   "replaceInvalidFile": {
     "message": "Le fichier n'est pas une sauvegarde CTA chiffrée valide. Rien n'a été modifié."
   },

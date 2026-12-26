@@ -800,9 +800,6 @@
   "replaceConflict": {
     "message": "La cassaforte è stata modificata dopo la verifica. Non è stato sostituito nulla. Verificare di nuovo il backup."
   },
-  "replaceTooMany": {
-    "message": "Il backup contiene più di 1.000 voci 2FA. Non è stato modificato nulla."
-  },
   "replaceInvalidFile": {
     "message": "Il file non è un backup CTA crittografato valido. Non è stato modificato nulla."
   },

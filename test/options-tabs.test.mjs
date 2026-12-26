@@ -142,6 +142,6 @@ test("Show/Hide toggles: every password field in Settings and popup has one", ()
 
 // #175: Firefox for Android blocks an invalid form without a message, so these forms are checked by the page.
 test("setup, password change and export are checked by CTA, not by the browser", () => {
-  for (const id of ["setupForm", "changeForm", "exportForm"]) assert.match(now, new RegExp(`<form id="${id}"[^>]* novalidate`), id);
+  for (const id of ["setupForm", "changeForm", "exportForm", "unlockForm", "recoveryForm", "restoreExportForm", "previousForm", "bioForm", "accountForm"]) assert.match(now, new RegExp(`<form id="${id}"[^>]* novalidate`), id);
   assert.match(now, /aria-describedby="exportPasswordRules"[\s\S]{0,1200}<p id="exportPasswordRules" class="note" data-i18n="passwordRules">/);
 });

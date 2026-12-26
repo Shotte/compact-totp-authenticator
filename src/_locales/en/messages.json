@@ -800,9 +800,6 @@
   "replaceConflict": {
     "message": "Your vault changed after the check. Nothing was replaced. Please check the backup again."
   },
-  "replaceTooMany": {
-    "message": "The backup holds more than 1,000 2FA entries. Nothing was changed."
-  },
   "replaceInvalidFile": {
     "message": "The file is not a valid encrypted CTA backup. Nothing was changed."
   },

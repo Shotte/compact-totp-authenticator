@@ -800,9 +800,6 @@
   "replaceConflict": {
     "message": "Dein Tresor wurde nach der Prüfung geändert. Es wurde nichts ersetzt. Prüfe die Sicherung bitte erneut."
   },
-  "replaceTooMany": {
-    "message": "Die Sicherung enthält mehr als 1.000 2FA-Einträge. Es wurde nichts geändert."
-  },
   "replaceInvalidFile": {
     "message": "Die Datei ist keine gültige verschlüsselte CTA-Sicherung. Es wurde nichts geändert."
   },

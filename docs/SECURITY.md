@@ -800,7 +800,8 @@ approved as [PLAN-25-REPLACE-V2.md](PLAN-25-REPLACE-V2.md); service `replacePrev
      session id, key generation, revision, SHA-256 of a 128-bit single-use token, creation
      and expiry time (creation + 180 s), entry count and the sealed accounts. All of these
      bindings are the AES-GCM additional data, so a changed field makes the copy unusable.
-     A sealed copy above 2 MB is refused (`replace-too-large`).
+     A sealed copy larger than a stored vault can be (8 MB of ciphertext) is refused
+     (`replace-too-large`). There is no entry limit: every backup CTA creates can be restored (#166).
    - The page receives the token and keeps it only in a script variable. Both password
      fields are cleared after a successful check. After a refusal they keep the entry,
      masked, so it can be corrected (#175); a tab switch, a lock or closing the page
@@ -841,7 +842,7 @@ approved as [PLAN-25-REPLACE-V2.md](PLAN-25-REPLACE-V2.md); service `replacePrev
 | success | `{ replaced, previous, keptPrevious, locked }` | new contents; previous kept |
 | wrong master password (check) | `current-password` | unchanged; nothing pending |
 | wrong export password or damaged file (check) | `import-decrypt` | unchanged; nothing pending |
-| sealed copy above 2 MB (check) | `replace-too-large` | unchanged; nothing pending |
+| sealed copy above the vault limit of 8 MB (check) | `replace-too-large` | unchanged; nothing pending |
 | pending replacement expired (180 s) | `replace-expired` | unchanged; consumed |
 | writing the copy failed, or the commit was rolled back | `replace-failed` | unchanged ("failed without data loss"); a new check is needed |
 | vault changed, other session, wrong, missing or reused token, cancelled, tampered pending data | `conflict` | unchanged |
@@ -938,10 +939,11 @@ Owner decisions D-I1, D-I2 and BR3-a (docs/PLAN-1.2-1.3.md §2.4, docs/UI-PROPOS
   session and key generation, not expired, the sealed copy opens, vault still at the checked
   revision, expiry checked again right before the write). The plan is computed again in the
   background from the sealed copy and the current vault; the page sends only row indexes
-  (`selected`, at most 1,000 non-negative integers) and names for unnamed rows. Append-only:
+  (`selected`, non-negative integers) and names for unnamed rows. Append-only:
   existing accounts are never changed. Rows with the same normalized secret and the same
   parameters are `duplicate`; the same secret with a different algorithm, digits or period is
-  `conflict`; neither can be selected or imported. The 1,000-entry limit applies to the result.
+  `conflict`; neither can be selected or imported. The 1,000-entry limit of files from other
+  sources does not apply to CTA's own backups (#166).
   Favorites from the backup are kept and appended at the end of the favorites block.
 - **Full replacement** stays the §13.4a flow. It is reached only through the secondary link
   under the selection and only for a populated vault; its preview starts with a warning that

@@ -800,9 +800,6 @@
   "replaceConflict": {
     "message": "Twój sejf zmienił się po sprawdzeniu. Nic nie zostało zastąpione. Sprawdź kopię zapasową ponownie."
   },
-  "replaceTooMany": {
-    "message": "Kopia zapasowa zawiera ponad 1000 wpisów 2FA. Nic nie zostało zmienione."
-  },
   "replaceInvalidFile": {
     "message": "Plik nie jest prawidłową zaszyfrowaną kopią zapasową CTA. Nic nie zostało zmienione."
   },

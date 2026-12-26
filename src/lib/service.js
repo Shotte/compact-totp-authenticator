@@ -10,7 +10,7 @@ import { decodeBase32 } from "./base32.js";
 import * as acc from "./accounts.js";
 import { planImport, planEntries, MAX_IMPORT_BYTES, MAX_IMPORT_ENTRIES } from "./legacy.js";
 import { loadSettings, validateSettings } from "./settings.js";
-import { createVaultStore, validateVault, isValidKdf, VaultError } from "./vault.js";
+import { createVaultStore, validateVault, isValidKdf, VaultError, MAX_CIPHERTEXT_LENGTH } from "./vault.js";
 import { deriveKey, newKdf, checkNewPassword, normalizePassword, MAX_PASSWORD_LENGTH } from "./kdf.js";
 import { parseExport, sealExport, openExport, plainExport, legacyExport, uriListExport, accountsFromPortable, sameAccounts,
   MAX_EXPORT_BYTES } from "./export.js";
@@ -19,9 +19,11 @@ import * as cv from "./codeview.js";
 import { createSync } from "./sync.js";
 
 // #25 V2: a checked replacement stays valid for at most this long (operator decision 2), and
-// its sealed copy of the backup may not exceed this size in storage.session.
+// its sealed copy of the backup may not exceed this size in storage.session. #166: the same bound
+// as a stored vault, so the copy of any vault CTA could store (and export) fits; both browsers
+// allow about 10 MB in storage.session.
 export const REPLACE_TTL_MS = 180_000;
-export const MAX_STAGED_CHARS = 2 * 1024 * 1024;
+export const MAX_STAGED_CHARS = MAX_CIPHERTEXT_LENGTH;
 const replaceAad = (p) => `cta-replace-v2|${p.sessionId}|${p.generation}|${p.revision}|${p.tokenHash}|${p.createdAt}|${p.expiresAt}`;
 
 export class LockedError extends Error {
@@ -383,7 +385,8 @@ export function createService({ session, local, alarms, now = Date.now,
   // BR1 (A-R1): appends the chosen candidates of a plan; selected: the row indexes the user ticked
   // (undefined = every importable row, the 1.1 behaviour of importApply). Names for rows without
   // one come from the page and are validated like manual entry. Favorites stay grouped first.
-  function appendSelected(accounts, candidates, selected, names) {
+  // max: the 1,000-entry limit of files from other sources; CTA's own backups have none (#166).
+  function appendSelected(accounts, candidates, selected, names, max = Infinity) {
     const chosen = selected === undefined ? candidates : candidates.filter((c) => selected.has(c.index));
     if (!chosen.length) throw new acc.InputError("import-nothing");
     let next = accounts;
@@ -394,7 +397,7 @@ export function createService({ session, local, alarms, now = Date.now,
       next = acc.addAccount(next, { ...fields, name }, randomId()); // validated like manual entry
       if (favorite) next[next.length - 1] = { ...next[next.length - 1], favorite: true };
     }
-    if (next.length > MAX_IMPORT_ENTRIES) throw new acc.InputError("import-too-many");
+    if (next.length > max) throw new acc.InputError("import-too-many");
     return { next: acc.groupFavorites(next), imported: chosen.length };
   }
 
@@ -711,7 +714,6 @@ export function createService({ session, local, alarms, now = Date.now,
         await dropReplace();
         const auth = await authorizeSensitive(masterPassword);
         const incoming = await openBackup(text, password);
-        if (incoming.length > MAX_IMPORT_ENTRIES) throw new acc.InputError("import-too-many");
         await recheck(auth.ctx); // lock, expiry or re-unlock during PBKDF2 aborts
         const { revision, accounts } = await readVault(auth.ctx);
         if (revision !== auth.revision) throw new ConflictError();
@@ -750,7 +752,7 @@ export function createService({ session, local, alarms, now = Date.now,
           || typeof token !== "string" || await sha256(token) !== pending.tokenHash) throw new ConflictError();
         let next;
         try { next = await decryptJson(key, pending.staged, replaceAad(pending)); } catch { throw new ConflictError(); }
-        if (!Array.isArray(next) || next.length !== pending.backupCount || next.length > MAX_IMPORT_ENTRIES) throw new ConflictError();
+        if (!Array.isArray(next) || next.length !== pending.backupCount) throw new ConflictError();
         await recheck(ctx);
         const current = await readVault(ctx); // another writer may have changed the vault
         if (current.revision !== pending.revision) throw new ConflictError();
@@ -777,7 +779,7 @@ export function createService({ session, local, alarms, now = Date.now,
           || typeof token !== "string" || await sha256(token) !== pending.tokenHash) throw new ConflictError();
         let incoming;
         try { incoming = await decryptJson(key, pending.staged, replaceAad(pending)); } catch { throw new ConflictError(); }
-        if (!Array.isArray(incoming) || incoming.length !== pending.backupCount || incoming.length > MAX_IMPORT_ENTRIES) throw new ConflictError();
+        if (!Array.isArray(incoming) || incoming.length !== pending.backupCount) throw new ConflictError();
         await recheck(ctx);
         const current = await readVault(ctx); // another writer may have changed the vault
         if (current.revision !== pending.revision) throw new ConflictError();
@@ -861,7 +863,7 @@ export function createService({ session, local, alarms, now = Date.now,
           if (await sha256(text) !== pending.fileHash) throw new ConflictError(); // not the previewed file
           const { accounts } = auth.payload;
           const { candidates } = planImport(text, accounts);
-          const { next, imported } = appendSelected(accounts, candidates, selected, names);
+          const { next, imported } = appendSelected(accounts, candidates, selected, names, MAX_IMPORT_ENTRIES);
           await recheck(auth.ctx);
           const current = await readVault(auth.ctx); // another writer may have changed the vault
           if (current.revision !== revision) throw new ConflictError();
@@ -1024,7 +1026,7 @@ export function createService({ session, local, alarms, now = Date.now,
       return { text: m.text, password: str(m.password), masterPassword: str(m.masterPassword) };
     },
     replaceApply: (m) => ({ token: str(m.token) }),
-    replaceAdd: (m) => ({ token: str(m.token), selected: selection(m), names: importNames(m) }),
+    replaceAdd: (m) => ({ token: str(m.token), selected: selection(m, Infinity), names: importNames(m) }),
     setSecuritySettings: (m) => ({ autoLockMinutes: m.autoLockMinutes, idleLock: m.idleLock, idleLockMinutes: m.idleLockMinutes }),
     bioEnrol: (m) => ({ masterPassword: str(m.masterPassword), credentialId: str(m.credentialId), prfSalt: str(m.prfSalt),
       prf: str(m.prf), backupEligible: m.backupEligible === true, backedUp: m.backedUp === true }),
@@ -1045,9 +1047,9 @@ export function createService({ session, local, alarms, now = Date.now,
     },
   };
   // BR1: the ticked row indexes; absent = all importable rows (1.1 callers).
-  function selection(m) {
+  function selection(m, max = MAX_IMPORT_ENTRIES) {
     if (m.selected === undefined) return undefined;
-    if (!Array.isArray(m.selected) || m.selected.length > MAX_IMPORT_ENTRIES || !m.selected.every((i) => Number.isInteger(i) && i >= 0)) {
+    if (!Array.isArray(m.selected) || m.selected.length > max || !m.selected.every((i) => Number.isInteger(i) && i >= 0)) {
       throw new acc.InputError("import-selection");
     }
     return new Set(m.selected);

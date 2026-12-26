@@ -800,9 +800,6 @@
   "replaceConflict": {
     "message": "Je kluis is na de controle gewijzigd. Er is niets vervangen. Controleer de back-up opnieuw."
   },
-  "replaceTooMany": {
-    "message": "De back-up bevat meer dan 1.000 2FA-items. Er is niets gewijzigd."
-  },
   "replaceInvalidFile": {
     "message": "Het bestand is geen geldige versleutelde CTA-back-up. Er is niets gewijzigd."
   },

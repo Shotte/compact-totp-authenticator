@@ -12,5 +12,39 @@ need separate approval.
 | RC-1 | Screen reader, Vault tab (PR #173): switch to the tab, import, export, check a backup. | Tab, headings, fields and status messages are announced; every step can be completed. | `not_tested` |
 | RC-2 | Screen reader, password forms (PR #176): popup unlock, setup, password change, export and backup check, each with one refused entry. | The eye button announces its name and state; the message at the field is announced. | `not_tested` |
 | RC-3 | Desktop, setup form by hand (PR #176): password too short, then two different passwords. | A message at the field gives the reason; the entries stay for correcting. | `not_tested` by hand; covered by automated tests |
+| RC-4 | S24, empty password fields (#177, PR #180): tap the button with an empty field in Settings unlock, popup unlock and backup check, keyboard open. | "Please fill in this field." at the field (popup: in the status line); other entries stay. | `not_tested`; emulator and desktop covered in CI |
+| RC-5 | Shared vault, Firefox desktop by hand (#24, PR #182): real permission prompt, create, connect with preview, review list, disconnect. | As in the PR; no request before the consent. | `not_tested`; two-profile check automated |
+| RC-6 | Shared vault, S24 (#24, PR #182): connect to the desktop's vault, codes in airplane mode, changes in both directions, offline deletion. | Codes appear at once; no entry lost or brought back. | `not_tested` |
+| RC-7 | Update from 1.2.2 to the 1.3.0 candidate with a filled vault, Firefox desktop. | Vault, codes and settings survive; no new prompt. | `not_tested` until a candidate exists |
 
 Manual results already recorded for these changes: PR #173 and PR #176 (desktop and S24).
+
+## Open items for 1.3.0
+
+| Item | Next step |
+|---|---|
+| #166 backups above 1,000 entries | Merge decision for PR #179 |
+| #177 empty password fields | Merge decision for PR #180, then RC-4 |
+| #24 shared vault | Review PR #181 (merge rules), then PR #182 (pilot); RC-5 and RC-6. Before a release: changing the shared master password, public privacy policy, store texts and data declaration |
+| Six languages without native review | Shipped as reviewed drafts, as in 1.2.x; corrections welcome in #158 |
+
+## Carried over from 1.2.2
+
+| Item | Status and next step |
+|---|---|
+| Installed Chrome update to 1.2.2 | `not_tested`; compare version and vault in an installed copy when convenient |
+| Installed Edge update to 1.2.2 | `not_tested`; same |
+| AMO update on the S24 | `not_tested`; check the version in the add-on list and that the vault opens |
+
+## Open issues outside 1.3.0
+
+| Issue | Reason for deferral and next step |
+|---|---|
+| #143, #144, #146 | Deferred by owner decision |
+| #46 arrow keys in the popup | Shipped in 1.2.0. Open: real keys on Linux, screen reader. RC-1 and RC-2 are the occasion for the screen reader part |
+| #105 further formats | Shipped in 1.2.0. Open: a real import into one third-party app chosen by the owner |
+| #130 stale setup tab | Not reachable through the visible UI; fix when the setup view changes |
+| #145 Android coverage | Remaining device scenarios; the S24 session for RC-4 and RC-6 can cover some |
+| #158 localization | Needs native speakers |
+| #31, #75, #115, #126, #135, #138 CI failures without a known cause | Diagnostics are in place. Each new occurrence is recorded in its issue. A recurrence of #135 blocks the release until explained |
+| #128 Android emulator crash (exit code 139) | Rerun and record. Possible improvement: stop at once when the emulator is gone |
