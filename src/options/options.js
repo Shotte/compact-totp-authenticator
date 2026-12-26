@@ -2,7 +2,7 @@ import { call, t, msg, localize, loadLanguage, uiLanguage, applyAppearance, erro
 import { LOCALES, LANGUAGE_NAMES } from "../lib/i18n.js";
 import { loadSettings, validateSettings, DEFAULT_SETTINGS, APPEARANCE_KEYS } from "../lib/settings.js";
 import { rowHeightPx, contrast, TEXT_CONTRAST } from "../lib/appearance.js";
-import { MAX_IMPORT_BYTES } from "../lib/legacy.js";
+import { MAX_IMPORT_BYTES, MAX_BACKUP_BYTES } from "../lib/legacy.js";
 import { checkNewPassword } from "../lib/password-rules.js";
 import { decodeMigrationUri } from "../lib/import-formats.js";
 import { legacyCompatibility, secretWarnings } from "../lib/accounts.js";
@@ -381,7 +381,7 @@ async function previewFile() {
   clearReplace(true);
   $("restoreExportForm").hidden = true;
   say("", "ok", "restoreStatus");
-  if (file && file.size <= MAX_IMPORT_BYTES && await isBackup(file)) {
+  if (file && file.size <= MAX_BACKUP_BYTES && await isBackup(file)) {
     clearImport();
     say("", "ok", "importStatus");
     $("restoreExportForm").hidden = false;
@@ -836,7 +836,7 @@ function checkFailed(e) {
   const f = $("restoreExportForm").elements;
   const field = e.reason === "current-password" ? f.masterPassword
     : ["import-decrypt", "password"].includes(e.reason) ? f.password : null;
-  const key = { "current-password": "restoreWrongMaster", "import-decrypt": "restoreDecryptFailed", "import-too-many": "replaceTooMany",
+  const key = { "current-password": "restoreWrongMaster", "import-decrypt": "restoreDecryptFailed",
     "replace-too-large": "replaceTooLarge", malformed: "replaceInvalidFile" }[e.reason ?? e.code];
   say(key ? t(key) : errorText(e), "error", "restoreStatus");
   for (const x of f) x.disabled = false; // a disabled field cannot take the focus
