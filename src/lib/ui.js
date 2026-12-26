@@ -117,3 +117,14 @@ export function initReveal() {
   }
   document.addEventListener("reset", (ev) => hidePasswords(ev.target));
 }
+
+// #24: an unlocked CTA page in front keeps the shared vault current: when it opens, comes back to the
+// front (Android: Firefox was in the background), is online again, and every 15 seconds. Without a shared
+// vault this does nothing; it never counts as user activity.
+export function keepSynced() {
+  const wake = () => { if (document.visibilityState === "visible" && document.body.dataset.state === "unlocked") call("syncWake").catch(() => {}); };
+  document.addEventListener("visibilitychange", wake);
+  for (const type of ["online", "pageshow", "focus"]) window.addEventListener(type, wake);
+  setInterval(wake, 15_000); // another device may still be uploading when this page opens
+  wake();
+}

@@ -3,15 +3,13 @@
 //   node test/browser/shared-vault.mjs                      in-memory WebDAV server
 //   CTA_DAV=http://localhost:8080 CTA_DAV_USER=… CTA_DAV_PASSWORD=… node …   a real, disposable Nextcloud
 // The HTTPS end point lives in this process, so it can cut the connection to simulate an offline device.
-import { createServer } from "node:https";
 import { request as httpRequest } from "node:http";
-import { execFileSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { launchFirefox, sleep } from "./bidi.mjs";
 import { fakeWebdav } from "../helpers/fake-webdav.mjs";
+import { httpsServer } from "../helpers/https-server.mjs";
 import { createWebdav, fileUrl } from "../../src/lib/webdav.js";
 import { MAX_SHARED_LENGTH } from "../../src/lib/shared-file.js";
 
@@ -24,15 +22,12 @@ const results = [];
 const record = (id, name, ok, detail = "") => { results.push({ id, ok }); console.log(`${ok ? "PASS" : "FAIL"} ${id} ${name}${ok ? "" : ` ${JSON.stringify(detail)}`}`); };
 
 // HTTPS end point: the in-memory server or a proxy to the real one.
-const dir = mkdtempSync(join(tmpdir(), "cta-dav-"));
-execFileSync("openssl", ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1", "-subj", "/CN=localhost", "-addext", "subjectAltName=DNS:localhost",
-  "-keyout", join(dir, "key.pem"), "-out", join(dir, "cert.pem")], { stdio: "ignore", env: { ...process.env, MSYS_NO_PATHCONV: "1" } });
 const fake = fakeWebdav({ user: USER, password: APP, now: Date.now });
 let cut = false;
 // Requests and version headers for a failure report; never the Authorization header or a body.
 const wire = [];
 const trace = (req, status, h = {}) => wire.push([req.method, req.url.slice(-24), ...["if-match", "if-none-match", "accept-encoding", "origin"].map((k) => `${k}=${req.headers[k] ?? "-"}`), "->", status, ...["etag", "oc-etag", "content-encoding"].map((k) => `${k}=${h[k] ?? "-"}`)].join(" "));
-const server = createServer({ key: readFileSync(join(dir, "key.pem")), cert: readFileSync(join(dir, "cert.pem")) }, async (req, res) => {
+const server = await httpsServer(async (req, res) => {
   if (cut) { req.socket.destroy(); return; }
   const chunks = [];
   for await (const c of req) chunks.push(c);
@@ -47,7 +42,6 @@ const server = createServer({ key: readFileSync(join(dir, "key.pem")), cert: rea
   trace(req, r.status, r.headers);
   res.writeHead(r.status, r.headers).end(r.body);
 });
-await new Promise((ok) => server.listen(0, "localhost", ok));
 const ADDRESS = `https://localhost:${server.address().port}`;
 const conn = { url: fileUrl(ADDRESS, USER), user: USER, password: APP };
 
@@ -72,26 +66,31 @@ async function profile(port) {
   const top = (await call("browsingContext.getTree", { "moz:scope": "chrome" })).contexts[0].context;
   const uuid = await evaluate(top, `async () => JSON.parse(Services.prefs.getStringPref("extensions.webextensions.uuids"))[${JSON.stringify(extension)}]`);
   const { context } = await call("browsingContext.create", { type: "tab" });
+  const until = async (ev, cond, ms = 20_000) => { for (const end = Date.now() + ms; Date.now() < end;) { if (await ev(`async () => !!(${cond})`)) return true; await sleep(150); } return false; };
+  const click = async (context, sel) => { // a real pointer click: permissions.request() needs a user gesture
+      await evaluate(context, `async () => { document.querySelector(${JSON.stringify(sel)}).scrollIntoView({ block: "center" }); }`);
+      const r = await call("script.evaluate", { target: { context }, awaitPromise: false, expression: `document.querySelector(${JSON.stringify(sel)})`, resultOwnership: "root" });
+      await call("input.performActions", { context, actions: [{ type: "pointer", id: "m", parameters: { pointerType: "mouse" }, actions: [
+        { type: "pointerMove", x: 0, y: 0, origin: { type: "element", element: { sharedId: r.result.sharedId } } }, { type: "pointerDown", button: 0 }, { type: "pointerUp", button: 0 }] }] }); };
+  const shot = async (context, name) => { if (!OUT) return; mkdirSync(OUT, { recursive: true });
+      const s = await call("browsingContext.captureScreenshot", { context, origin: "document" }).catch(() => null); if (s) writeFileSync(join(OUT, `shared-vault-${name}.png`), Buffer.from(s.data, "base64")); };
+  const page = (context) => { const ev = (src) => evaluate(context, src); return { context, ev, click: (sel) => click(context, sel), until: (cond, ms) => until(ev, cond, ms),
+    shot: (name) => shot(context, name), text: (id) => ev(`async () => document.getElementById("${id}").innerText`) }; };
   const ev = (src) => evaluate(context, src);
   const d = {
-    ff, ev,
+    ff, ...page(context),
+    tabs: async (path) => (await call("browsingContext.getTree", {})).contexts.filter((c) => c.url.includes(path)).map((c) => page(c.context)),
+    close: (p) => call("browsingContext.close", { context: p.context }).catch(() => {}),
+    // An extension page in a tab of its own, ready to use.
+    tab: async (path) => { const c = await call("browsingContext.create", { type: "tab" }); await call("browsingContext.navigate", { context: c.context, url: `moz-extension://${uuid}/${path}`, wait: "complete" }); const p = page(c.context); await p.until(`!!document.body.dataset.state`); return p; },
     open: async (q = "") => { await call("browsingContext.navigate", { context, url: `moz-extension://${uuid}/options/options.html${q}#vault`, wait: "complete" }); await d.until(`!!document.body.dataset.state`); },
-    until: async (cond, ms = 20_000) => { for (const end = Date.now() + ms; Date.now() < end;) { if (await ev(`async () => !!(${cond})`)) return true; await sleep(150); } return false; },
     send: (cmd, args = {}) => ev(`async () => browser.runtime.sendMessage(${JSON.stringify({ cmd, ...args })})`),
     ok: async (cmd, args) => { const r = await d.send(cmd, args); if (!r.ok) throw new Error(`${cmd}: ${r.error} ${r.reason}`); return r.result; },
     names: async () => (await d.ok("listAccounts")).accounts.map((a) => a.name).sort(),
     add: async (a) => d.ok("addAccount", { account: a, revision: (await d.ok("listAccounts")).revision }),
     change: async (name, patch) => { const { accounts, revision } = await d.ok("listAccounts"); const id = accounts.find((a) => a.name === name).id;
       return patch ? d.ok("updateAccount", { id, patch, revision }) : d.ok("deleteAccount", { id, revision }); },
-    click: async (sel) => { // a real pointer click: permissions.request() needs a user gesture
-      await ev(`async () => { document.querySelector(${JSON.stringify(sel)}).scrollIntoView({ block: "center" }); }`);
-      const r = await call("script.evaluate", { target: { context }, awaitPromise: false, expression: `document.querySelector(${JSON.stringify(sel)})`, resultOwnership: "root" });
-      await call("input.performActions", { context, actions: [{ type: "pointer", id: "m", parameters: { pointerType: "mouse" }, actions: [
-        { type: "pointerMove", x: 0, y: 0, origin: { type: "element", element: { sharedId: r.result.sharedId } } }, { type: "pointerDown", button: 0 }, { type: "pointerUp", button: 0 }] }] }); },
     fill: (values) => ev(`async () => { const e = document.getElementById("syncForm").elements; for (const [k, v] of Object.entries(${JSON.stringify(values)})) e[k].value = v; }`),
-    shot: async (name) => { if (!OUT) return; mkdirSync(OUT, { recursive: true });
-      const s = await call("browsingContext.captureScreenshot", { context, origin: "document" }).catch(() => null); if (s) writeFileSync(join(OUT, `shared-vault-${name}.png`), Buffer.from(s.data, "base64")); },
-    text: (id) => ev(`async () => document.getElementById("${id}").innerText`),
   };
   await d.open("?1");
   return d;
@@ -99,7 +98,7 @@ async function profile(port) {
 const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
 
 let a, b;
-const deadline = setTimeout(() => { console.log("FAIL SV-00 no result in time"); process.exit(1); }, 230_000);
+const deadline = setTimeout(() => { console.log("FAIL SV-00 no result in time"); process.exit(1); }, 400_000);
 try {
   [a, b] = await Promise.all([profile(9361), profile(9362)]);
   await step("SV-03", "device A creates the shared vault in the Vault tab", async () => {
@@ -166,13 +165,91 @@ try {
     await b.change("Example 3", { name: "Edited offline" }); await sleep(500); cut = false;
     await a.ok("syncNow"); await b.ok("syncNow"); await a.ok("syncNow");
     const [x, y] = [await a.names(), await b.names()], { review } = await b.ok("syncInfo");
-    return (same(x, y) && !x.some((n) => ["Example 2", "Example 3", "Edited offline"].includes(n)) && review.some((r) => r.name === "Edited offline" && r.deleted)) || [x, y, review];
+    return (same(x, y) && !x.some((n) => ["Example 2", "Example 3", "Edited offline"].includes(n)) && review.some((r) => r.name === "Edited offline" && r.kind === "deleted" && r.local)) || [x, y, review];
   });
   await step("SV-10", "both upload at the same moment: neither update is lost", async () => {
     cut = true; await a.add(account(5)); await b.add(account(6)); await sleep(500); cut = false;
     await Promise.all([a.ok("syncNow"), b.ok("syncNow")]); await a.ok("syncNow"); await b.ok("syncNow");
     const [x, y] = [await a.names(), await b.names()];
     return (same(x, y) && x.includes("Example 5") && x.includes("Example 6")) || [x, y];
+  });
+  await step("SV-14", "automatic sync in both directions, without the button: popup and Settings fetch when opened", async () => {
+    await a.add(account(7));
+    let pop = await b.tab("popup/popup.html");
+    if (!(await pop.until(`document.getElementById("list").innerText.includes("Example 7")`, 25_000))) return ["B popup", await pop.text("list")];
+    await b.add(account(8));
+    await a.open("?14");
+    if (!(await a.until(`document.getElementById("accounts").textContent.includes("Example 8")`, 25_000))) return ["A settings", await a.names()];
+    // Still open when the change arrives: shown without reopening.
+    await a.add(account(10));
+    const shown = await pop.until(`document.getElementById("list").innerText.includes("Example 10")`, 25_000);
+    await b.close(pop);
+    return shown || "open popup not updated";
+  });
+  await step("SV-15", "automatic sync after an interruption, without the button", async () => {
+    cut = true; await b.add(account(11)); await sleep(800);
+    const queued = (await b.ok("syncInfo")).error, unseen = !(await a.names()).includes("Example 11");
+    const alarm = await b.ev(`async () => browser.alarms.get("sync").then((x) => x.scheduledTime - Date.now())`);
+    cut = false;
+    await sleep(Math.min(70_000, alarm + 3000)); // nothing is opened: only the alarm
+    await a.ok("syncWake");
+    for (let i = 0; i < 40 && !(await a.names()).includes("Example 11"); i++) await sleep(250);
+    return (queued === "sync-network" && unseen && alarm < 61_000 && (await a.names()).includes("Example 11")) || [queued, unseen, alarm, await a.names()];
+  });
+  await step("SV-16", "the popup notice counts the open conflicts and opens the list; an open settings tab is used again", async () => {
+    const pop = await b.tab("popup/popup.html");
+    await pop.until(`!document.getElementById("conflicts").hidden`);
+    const notice = await pop.text("conflictsText");
+    await pop.shot("popup-notice");
+    const before = (await b.tabs("options/options.html")).length;
+    await b.ev(`async () => { document.getElementById("tab-general").click(); }`);
+    await pop.click("#conflictsBtn");
+    const there = await b.until(`document.activeElement?.id === "syncReviewTitle" && !document.getElementById("panel-vault").hidden`, 5000);
+    const reused = (await b.tabs("options/options.html")).length === before;
+    // A settings page with unsaved input stays as it is; another tab opens.
+    await b.ev(`async () => { document.getElementById("tab-entries").click(); document.getElementById("accountForm").elements.name.value = "unsaved"; }`);
+    for (const p of await b.tabs("popup/popup.html")) await b.close(p);
+    const again = await b.tab("popup/popup.html");
+    await again.until(`!document.getElementById("conflicts").hidden`);
+    await again.click("#conflictsBtn");
+    let pages = [];
+    for (let i = 0; i < 40 && pages.length <= before; i++) { await sleep(150); pages = await b.tabs("options/options.html"); }
+    const fresh = pages.find((p) => p.context !== b.context), opened = !!fresh && await fresh.until(`document.activeElement?.id === "syncReviewTitle"`, 5000);
+    const kept = await b.ev(`async () => document.getElementById("accountForm").elements.name.value + document.getElementById("panel-entries").hidden`);
+    for (const p of [fresh, ...(await b.tabs("popup/popup.html"))]) if (p) await b.close(p);
+    return (/1/.test(notice) && there && reused && opened && kept === "unsavedfalse") || [notice, there, reused, opened, kept];
+  });
+  await step("SV-17", "a deletion conflict decided offline: both versions and effects shown, the other device follows after the sync", async () => {
+    await b.open("?17");
+    await b.until(`document.querySelector("#syncReviewList button")`);
+    await b.shot("conflict-deleted");
+    const shown = await b.text("syncReviewList");
+    cut = true;
+    await b.click("#syncReviewList button");
+    await b.until(`document.getElementById("syncReview").hidden`);
+    await sleep(500);
+    const [status, here, there] = [await b.text("syncStatus"), (await b.names()).includes("Edited offline"), (await a.names()).includes("Edited offline")];
+    cut = false;
+    await b.open("?18"); // opening Settings is enough
+    for (let i = 0; i < 40 && (await b.ok("syncInfo")).error; i++) await sleep(250);
+    const pop = await a.tab("popup/popup.html");
+    const after = await pop.until(`document.getElementById("list").innerText.includes("Edited offline") && document.getElementById("conflicts").hidden`, 25_000);
+    await a.close(pop);
+    return (shown.includes("Edited offline") && status.length > 20 && here && !there && after) || [shown, status, here, there, after];
+  });
+  await step("SV-18", "competing edits: changed fields side by side; the choice reaches the other device", async () => {
+    cut = true; await a.change("Example 7", { name: "Edit on A", url: "https://a.example" }); await b.change("Example 7", { name: "Edit on B" }); await sleep(500); cut = false;
+    await a.ok("syncNow"); await b.ok("syncNow"); await a.ok("syncNow");
+    const live = (await b.names()).find((n) => n.startsWith("Edit on")), { review } = await b.ok("syncInfo"), other = review[0];
+    await b.open("?19");
+    await b.until(`document.querySelector("#syncReviewList button")`);
+    await b.shot("conflict-edited");
+    const shown = await b.text("syncReviewList"), local = other.local === (other.name === "Edit on B");
+    await b.click("#syncReviewList div:last-child button"); // keep the shared version
+    await b.until(`document.getElementById("syncReview").hidden`);
+    let left; // the settings page of A is open in front: it fetches by itself
+    for (const end = Date.now() + 25_000; Date.now() < end; await sleep(300)) if (!(left = (await a.ok("syncInfo")).review.length)) break;
+    return (review.length === 1 && [live, other.name, "https://a.example"].every((x) => shown.includes(x)) && local && left === 0 && (await a.names()).includes(live)) || [review, shown, left, await a.names()];
   });
   await step("SV-11", "without a connection the codes are there at once and the tab says why", async () => {
     cut = true;
@@ -214,8 +291,7 @@ try {
   clearTimeout(deadline);
   await Promise.all([a, b].map((d) => d?.ff.close().catch(() => {})));
   server.close(); server.closeAllConnections();
-  rmSync(dir, { recursive: true, force: true });
 }
 const failed = results.filter((r) => !r.ok).length;
 console.log(`${results.length - failed}/${results.length} checks passed (${DAV ? "Nextcloud" : "in-memory server"})`);
-process.exit(failed || results.length < 13 ? 1 : 0);
+process.exit(failed || results.length < 18 ? 1 : 0);

@@ -1573,39 +1573,117 @@
   "syncStopped": {
     "message": "Rozłączono. Wpisy pozostają na tym urządzeniu."
   },
+  "syncConflicts": {
+    "message": "Nierozwiązane konflikty: $N$",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncConflictsButton": {
+    "message": "Pokaż konflikty"
+  },
   "syncReviewTitle": {
     "message": "Wymaga Twojej decyzji"
   },
   "syncReviewNote": {
-    "message": "Tych wersji nie zastosowano, ponieważ wpis został jednocześnie zmieniony lub usunięty na innym urządzeniu. Pozostaną do czasu Twojej decyzji."
+    "message": "Ten sam wpis został zmieniony lub usunięty w innym miejscu. Zdecyduj osobno o każdym wpisie; wybór dotyczy tylko wskazanego wpisu. Inne urządzenia otrzymają Twoją decyzję po udanej synchronizacji."
   },
-  "syncReviewChanged": {
-    "message": "obecna wersja: „$NAME$”",
+  "syncEntry": {
+    "message": "Wpis „$NAME$”",
     "placeholders": {
       "name": {
         "content": "$1"
       }
     }
   },
-  "syncReviewDeleted": {
-    "message": "usunięty na innym urządzeniu"
+  "syncShared": {
+    "message": "Obecny stan we wspólnym sejfie"
   },
-  "syncRestore": {
-    "message": "Użyj tej wersji"
+  "syncPending": {
+    "message": "Wersja czekająca na Twoją decyzję"
   },
-  "syncDismiss": {
-    "message": "Odrzuć"
+  "syncPendingLocal": {
+    "message": "Wersja z tego urządzenia czekająca na Twoją decyzję"
+  },
+  "syncAddressField": {
+    "message": "Adres"
+  },
+  "syncDeletedState": {
+    "message": "Usunięty"
+  },
+  "syncKeyDiffers": {
+    "message": "Różny (nie jest pokazywany)"
+  },
+  "syncWaitingHere": {
+    "message": "To urządzenie używa już „$NAME$”. Ta zmiana czeka jeszcze na udaną synchronizację.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncWaitingDeleted": {
+    "message": "Wpis jest już usunięty na tym urządzeniu. Ta zmiana czeka jeszcze na udaną synchronizację."
+  },
+  "syncRestoreDeleted": {
+    "message": "Przywróć we wspólnym sejfie"
+  },
+  "syncRestoreEffect": {
+    "message": "Oczekująca wersja znów stanie się wpisem. Następna udana synchronizacja zapisze ją we wspólnym sejfie; potem będzie znów dostępna na pozostałych urządzeniach."
+  },
+  "syncKeepDeleted": {
+    "message": "Pozostaw usunięty"
+  },
+  "syncKeepDeletedEffect": {
+    "message": "Oczekująca wersja zostanie odrzucona. Wpis pozostanie usunięty we wspólnym sejfie."
+  },
+  "syncUseLocal": {
+    "message": "Użyj wersji lokalnej we wspólnym sejfie"
+  },
+  "syncUseOther": {
+    "message": "Użyj tej wersji we wspólnym sejfie"
+  },
+  "syncUseEffect": {
+    "message": "Oczekująca wersja zastąpi nazwę i adres wpisu. Następna udana synchronizacja zapisze ją we wspólnym sejfie."
+  },
+  "syncAddVersion": {
+    "message": "Dodaj także do wspólnego sejfu"
+  },
+  "syncAddEffect": {
+    "message": "Oczekująca wersja stanie się dodatkowym wpisem i trafi do wspólnego sejfu przy następnej udanej synchronizacji. Istniejący wpis pozostanie bez zmian."
+  },
+  "syncKeepShared": {
+    "message": "Zachowaj wspólną wersję"
+  },
+  "syncKeepSharedEffect": {
+    "message": "Oczekująca wersja zostanie odrzucona. Wpis we wspólnym sejfie pozostanie bez zmian."
+  },
+  "syncKeepCurrent": {
+    "message": "Zachowaj obecną wersję"
+  },
+  "syncKeepCurrentEffect": {
+    "message": "Oczekująca wersja zostanie odrzucona. Wpis pozostanie taki, jaki jest na tym urządzeniu, i trafi do wspólnego sejfu przy następnej udanej synchronizacji."
   },
   "syncRestored": {
-    "message": "Przywrócono „$NAME$”.",
+    "message": "„$NAME$” zastosowano na tym urządzeniu. Inne urządzenia otrzymają tę wersję po udanej synchronizacji.",
     "placeholders": {
       "name": {
         "content": "$1"
       }
     }
   },
-  "syncDismissed": {
-    "message": "Odrzucono drugą wersję „$NAME$”.",
+  "syncKept": {
+    "message": "„$NAME$” pozostaje w użyciu; druga wersja została odrzucona. Inne urządzenia otrzymają Twoją decyzję po udanej synchronizacji.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncStaysDeleted": {
+    "message": "„$NAME$” pozostaje usunięty; zmieniona wersja została odrzucona. Inne urządzenia otrzymają Twoją decyzję po udanej synchronizacji.",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -1622,7 +1700,7 @@
     "message": "Serwer odrzucił logowanie. Sprawdź nazwę użytkownika i hasło aplikacji."
   },
   "syncErr_network": {
-    "message": "Nie można połączyć się z serwerem. Kody nadal działają; CTA spróbuje ponownie później."
+    "message": "Nie można połączyć się z serwerem. Kody nadal działają. Zmiany dotrą na inne urządzenia po udanej synchronizacji; CTA spróbuje ponownie później."
   },
   "syncErr_server": {
     "message": "Serwer zgłosił błąd. Sprawdź adres lub spróbuj ponownie później."
@@ -1677,13 +1755,5 @@
   },
   "syncErr_internal": {
     "message": "Synchronizacja nie powiodła się. Wpisy nie zostały zmienione."
-  },
-  "syncReviewSecret": {
-    "message": "obecna wersja: „$NAME$”, z innym kluczem lub innymi ustawieniami kodu",
-    "placeholders": {
-      "name": {
-        "content": "$1"
-      }
-    }
   }
 }

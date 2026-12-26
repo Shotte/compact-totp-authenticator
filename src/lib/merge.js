@@ -21,7 +21,7 @@ export const emptyState = () => ({ entries: {}, deleted: {}, review: {}, closed:
 
 const content = ({ name, url, secret, algorithm, digits, period, favorite }) =>
   ({ name, url: url ?? "", secret, algorithm, digits, period, ...(favorite === true ? { favorite: true } : {}) });
-const same = (a, b) => JSON.stringify(content(a)) === JSON.stringify(content(b));
+export const same = (a, b) => JSON.stringify(content(a)) === JSON.stringify(content(b));
 export const configOf = (a) => `${a.secret}|${a.algorithm}|${a.digits}|${a.period}`;
 // A favorite mark alone is no reason to ask the user.
 const sameForUser = (a, b) => configOf(a) === configOf(b) && a.name === b.name && (a.url ?? "") === (b.url ?? "");

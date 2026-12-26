@@ -1573,39 +1573,117 @@
   "syncStopped": {
     "message": "Scollegato. Le voci restano su questo dispositivo."
   },
+  "syncConflicts": {
+    "message": "Conflitti da risolvere: $N$",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncConflictsButton": {
+    "message": "Vedi conflitti"
+  },
   "syncReviewTitle": {
     "message": "In attesa della tua decisione"
   },
   "syncReviewNote": {
-    "message": "Queste versioni non sono state applicate perché la voce è stata modificata o eliminata contemporaneamente su un altro dispositivo. Restano disponibili finché non decidi."
+    "message": "La stessa voce è stata modificata o eliminata altrove. Decidi per ogni voce separatamente; una scelta vale solo per la voce indicata. Gli altri dispositivi riceveranno la tua decisione dopo una sincronizzazione riuscita."
   },
-  "syncReviewChanged": {
-    "message": "versione attuale: \"$NAME$\"",
+  "syncEntry": {
+    "message": "Voce \"$NAME$\"",
     "placeholders": {
       "name": {
         "content": "$1"
       }
     }
   },
-  "syncReviewDeleted": {
-    "message": "eliminata su un altro dispositivo"
+  "syncShared": {
+    "message": "Stato attuale nella cassaforte condivisa"
   },
-  "syncRestore": {
-    "message": "Usa questa versione"
+  "syncPending": {
+    "message": "Versione in attesa della tua decisione"
   },
-  "syncDismiss": {
-    "message": "Scarta"
+  "syncPendingLocal": {
+    "message": "Versione di questo dispositivo in attesa della tua decisione"
+  },
+  "syncAddressField": {
+    "message": "Indirizzo"
+  },
+  "syncDeletedState": {
+    "message": "Eliminata"
+  },
+  "syncKeyDiffers": {
+    "message": "Diversa (non mostrata)"
+  },
+  "syncWaitingHere": {
+    "message": "Questo dispositivo usa già \"$NAME$\". Questa modifica attende ancora una sincronizzazione riuscita.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncWaitingDeleted": {
+    "message": "La voce è già eliminata su questo dispositivo. Questa modifica attende ancora una sincronizzazione riuscita."
+  },
+  "syncRestoreDeleted": {
+    "message": "Ripristina nella cassaforte condivisa"
+  },
+  "syncRestoreEffect": {
+    "message": "La versione in attesa torna a essere una voce. La prossima sincronizzazione riuscita la scrive nella cassaforte condivisa; poi è di nuovo disponibile sugli altri dispositivi."
+  },
+  "syncKeepDeleted": {
+    "message": "Lascia eliminata"
+  },
+  "syncKeepDeletedEffect": {
+    "message": "La versione in attesa viene scartata. La voce resta eliminata nella cassaforte condivisa."
+  },
+  "syncUseLocal": {
+    "message": "Usa la versione locale nella cassaforte condivisa"
+  },
+  "syncUseOther": {
+    "message": "Usa questa versione nella cassaforte condivisa"
+  },
+  "syncUseEffect": {
+    "message": "La versione in attesa sostituisce nome e indirizzo della voce. La prossima sincronizzazione riuscita la scrive nella cassaforte condivisa."
+  },
+  "syncAddVersion": {
+    "message": "Aggiungi anche alla cassaforte condivisa"
+  },
+  "syncAddEffect": {
+    "message": "La versione in attesa diventa una voce aggiuntiva e arriva nella cassaforte condivisa con la prossima sincronizzazione riuscita. La voce esistente resta invariata."
+  },
+  "syncKeepShared": {
+    "message": "Mantieni la versione condivisa"
+  },
+  "syncKeepSharedEffect": {
+    "message": "La versione in attesa viene scartata. La voce nella cassaforte condivisa resta invariata."
+  },
+  "syncKeepCurrent": {
+    "message": "Mantieni la versione attuale"
+  },
+  "syncKeepCurrentEffect": {
+    "message": "La versione in attesa viene scartata. La voce resta com'è su questo dispositivo e arriva nella cassaforte condivisa con la prossima sincronizzazione riuscita."
   },
   "syncRestored": {
-    "message": "\"$NAME$\" è stata ripristinata.",
+    "message": "\"$NAME$\" è applicata su questo dispositivo. Gli altri dispositivi riceveranno questa versione dopo una sincronizzazione riuscita.",
     "placeholders": {
       "name": {
         "content": "$1"
       }
     }
   },
-  "syncDismissed": {
-    "message": "L'altra versione di \"$NAME$\" è stata scartata.",
+  "syncKept": {
+    "message": "\"$NAME$\" resta in uso; l'altra versione è stata scartata. Gli altri dispositivi riceveranno la tua decisione dopo una sincronizzazione riuscita.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncStaysDeleted": {
+    "message": "\"$NAME$\" resta eliminata; la versione modificata è stata scartata. Gli altri dispositivi riceveranno la tua decisione dopo una sincronizzazione riuscita.",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -1622,7 +1700,7 @@
     "message": "Il server ha rifiutato l'accesso. Controlla il nome utente e la password dell'app."
   },
   "syncErr_network": {
-    "message": "Il server non è raggiungibile. I codici continuano a funzionare; CTA riproverà più tardi."
+    "message": "Il server non è raggiungibile. I codici continuano a funzionare. Le modifiche arriveranno sugli altri dispositivi dopo una sincronizzazione riuscita; CTA riproverà più tardi."
   },
   "syncErr_server": {
     "message": "Il server ha segnalato un errore. Controlla l'indirizzo o riprova più tardi."
@@ -1677,13 +1755,5 @@
   },
   "syncErr_internal": {
     "message": "La sincronizzazione non è riuscita. Le voci non sono state modificate."
-  },
-  "syncReviewSecret": {
-    "message": "versione attuale: \"$NAME$\", con un'altra chiave o altre impostazioni del codice",
-    "placeholders": {
-      "name": {
-        "content": "$1"
-      }
-    }
   }
 }

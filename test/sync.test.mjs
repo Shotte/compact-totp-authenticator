@@ -84,7 +84,7 @@ test("both edit the same entry: one applies on both, the other waits for review 
   assert.deepEqual(await a.names(), await b.names());
   const [item] = (await a.call("syncInfo")).review;
   assert.deepEqual([...(await a.names()), item.name].sort(), ["From A", "From B"]);
-  assert.equal(item.deleted, false);
+  assert.equal(item.kind, "changed");
   await a.call("syncDecide", { rid: item.rid, restore: true });
   await a.sync(); await b.sync();
   assert.deepEqual(await b.names(), [item.name]);
@@ -98,7 +98,7 @@ test("an offline device does not bring a deleted entry back; an edited one waits
   assert.deepEqual(await a.names(), ["Example 3", "Example 4"]);
   assert.deepEqual(await b.names(), await a.names());
   const { review } = await b.call("syncInfo");
-  assert.deepEqual(review.map((r) => [r.name, r.deleted]), [["Edited offline", true]]);
+  assert.deepEqual(review.map((r) => [r.name, r.kind, r.local]), [["Edited offline", "deleted", true]]);
 });
 
 test("another device writes between download and upload, even within the same second: nothing is overwritten", async () => {
@@ -302,10 +302,130 @@ test("password change is refused while connected, and exports never contain the 
   assert.ok(Object.keys(st).every((k) => ["at", "error", "changed"].includes(k)), "times and an error code only");
 });
 
+test("automatic sync: opening CTA fetches changes; a run that did not finish is tried again", async () => {
+  const { server, a, b } = await pair(account(1));
+  assert.deepEqual(b.alarms.alarms.get("sync"), { periodInMinutes: 15 });
+  await a.add(account(2)); await settle(); // uploaded by itself
+  await b.call("syncWake"); await settle();
+  assert.deepEqual(await b.names(), ["Example 1", "Example 2"]);
+  const deadline = (await b.session.get("session")).session.deadline;
+  b.time.advance(1000);
+  await b.call("syncWake"); await settle();
+  assert.equal((await b.session.get("session")).session.deadline, deadline, "never counts as user activity");
+
+  // Unlocked without a connection, then nothing but the alarm: this was never tried again before.
+  await offline(server, async () => { await b.call("lock"); await b.alarms.clear("sync"); await b.call("unlock", { password: PW }); await settle(); await b.add(account(3)); });
+  assert.deepEqual(b.alarms.alarms.get("sync"), { delayInMinutes: 1, periodInMinutes: 15 });
+  b.svc.onSyncAlarm(); await settle();
+  assert.deepEqual(b.alarms.alarms.get("sync"), { periodInMinutes: 15 });
+  await a.call("syncWake"); await settle();
+  assert.deepEqual(await a.names(), ["Example 1", "Example 2", "Example 3"]);
+
+  const c = await device(server).setup(PW, account(9)); // not connected: nothing stays scheduled
+  const before = server.log.length;
+  await c.call("syncWake"); await settle();
+  assert.equal(server.log.length, before);
+  assert.equal(c.alarms.alarms.has("sync"), false);
+});
+
+// Both devices change the same entry without a connection; then both sync.
+async function conflict(changeA, changeB, ...accounts) {
+  const p = await pair(...accounts);
+  await offline(p.server, async () => { await changeA(p.a); await changeB(p.b); });
+  await p.a.sync(); await p.b.sync(); await p.a.sync();
+  p.items = async (d) => (await d.call("syncInfo")).review;
+  p.count = async (d) => (await d.call("getCodes")).review;
+  return p;
+}
+
+test("conflicts: count for the popup, and only a version from this device is called local", async () => {
+  const p = await conflict((d) => d.rename("Example 1", "From A"), (d) => d.rename("Example 1", "From B"), account(1));
+  const [[x], [y]] = [await p.items(p.a), await p.items(p.b)];
+  assert.equal(x.rid, y.rid);
+  assert.equal(x.local, x.name === "From A");
+  assert.equal(y.local, y.name === "From B");
+  assert.deepEqual([x.kind, x.current.waiting, y.current.waiting], ["changed", false, false]);
+  assert.deepEqual(x.fields, [{ field: "name", shared: x.current.name, kept: x.name }]); // only what differs
+  assert.deepEqual([await p.count(p.a), await p.count(p.b)], [1, 1]);
+  // An unsent change of the current entry is not "the shared version".
+  await offline(p.server, () => p.a.rename(x.current.name, "Newer on A"));
+  assert.deepEqual((await p.items(p.a))[0].current, { name: "Newer on A", url: "", waiting: true });
+  assert.equal((await p.items(p.a))[0].fields[0].shared, x.current.name, "the shared column shows the last sync, not the unsent change");
+  await p.a.sync();
+  assert.equal((await p.items(p.a))[0].current.waiting, false);
+  // Resolved on one device: the count goes to zero on both.
+  await p.a.call("syncDecide", { rid: x.rid, restore: false }); await settle();
+  await p.b.call("syncWake"); await settle();
+  assert.deepEqual([await p.count(p.a), await p.count(p.b)], [0, 0]);
+  assert.deepEqual([await p.a.names(), await p.b.names()], [["Newer on A"], ["Newer on A"]]);
+});
+
+for (const restore of [true, false]) {
+  test(`deletion conflict decided offline: ${restore ? "restore in the shared vault" : "keep deleted"}`, async () => {
+    const p = await conflict((d) => d.remove("Example 1"), (d) => d.rename("Example 1", "Edited"), account(1), account(2));
+    const [item] = await p.items(p.b);
+    assert.deepEqual([item.kind, item.local, item.current], ["deleted", true, null]);
+    assert.deepEqual([item.inShared, item.fields], [false, [{ field: "name", shared: null, kept: "Edited" }]]);
+    assert.equal((await p.items(p.a))[0].local, false);
+    const file = () => [...p.server.files.values()][0], old = file();
+    await offline(p.server, () => p.b.call("syncDecide", { rid: item.rid, restore }));
+    const want = restore ? ["Edited", "Example 2"] : ["Example 2"];
+    assert.deepEqual(await p.b.names(), want); // at once on this device
+    assert.equal(file(), old); // not yet in the shared vault
+    assert.deepEqual(await p.a.names(), ["Example 2"]);
+    p.b.svc.onSyncAlarm(); await settle();
+    await p.a.call("syncWake"); await settle();
+    assert.deepEqual(await p.a.names(), want);
+    assert.deepEqual([await p.count(p.a), await p.count(p.b)], [0, 0]);
+  });
+
+  test(`competing edits decided offline: ${restore ? "use this version" : "keep the shared version"}`, async () => {
+    const p = await conflict((d) => d.rename("Example 1", "From A"), (d) => d.rename("Example 1", "From B"), account(1));
+    const [item] = await p.items(p.b), want = [restore ? item.name : item.current.name];
+    await offline(p.server, () => p.b.call("syncDecide", { rid: item.rid, restore }));
+    assert.deepEqual(await p.b.names(), want);
+    assert.deepEqual(await p.a.names(), [item.current.name]); // unchanged until the sync
+    p.b.svc.onSyncAlarm(); await settle();
+    await p.a.call("syncWake"); await settle();
+    assert.deepEqual([await p.a.names(), await p.b.names()], [want, want]);
+  });
+}
+
+test("an entry deleted here but not yet synced is still shown as present in the shared vault", async () => {
+  const p = await conflict((d) => d.rename("Example 1", "From A"), (d) => d.rename("Example 1", "From B"), account(1));
+  const live = (await p.b.names())[0];
+  await offline(p.server, () => p.b.remove(live));
+  const [item] = await p.items(p.b);
+  assert.deepEqual([item.kind, item.current, item.inShared, item.fields[0].shared], ["deleted", null, true, live]);
+  await p.b.sync();
+  assert.equal((await p.items(p.b))[0].inShared, false);
+});
+
+test("another key on both sides: the other version is added, it replaces nothing", async () => {
+  const key = (n) => async (d) => { const { accounts, revision } = await d.call("listAccounts"); await d.call("updateAccount", { id: accounts[0].id, patch: { name: `Key ${n}`, secret: account(n).secret }, revision }); };
+  const p = await conflict(key(7), key(8), account(1));
+  const [item] = await p.items(p.b);
+  assert.equal(item.kind, "secret");
+  assert.equal(item.otherKey, true);
+  assert.ok(![7, 8].some((n) => JSON.stringify(item).includes(account(n).secret)), "no key leaves the background");
+  await p.b.call("syncDecide", { rid: item.rid, restore: true }); await settle();
+  assert.deepEqual(await p.b.names(), ["Key 7", "Key 8"]);
+});
+
+test("a kept version whose key is in use again replaces that entry's name", async () => {
+  const p = await conflict((d) => d.remove("Example 1"), (d) => d.rename("Example 1", "Edited"), account(1));
+  await p.b.add(account(1, "Added again"));
+  const [item] = await p.items(p.b);
+  assert.deepEqual([item.kind, item.current.name], ["changed", "Added again"]);
+  assert.deepEqual([item.inShared, item.current.waiting], [false, true]);
+  await p.b.call("syncDecide", { rid: item.rid, restore: true });
+  assert.deepEqual(await p.b.names(), ["Edited"]);
+});
+
 test("every sync command needs a password session", async () => {
   const { a } = await pair();
   const cmds = a.svc.commands.filter((c) => c.startsWith("sync"));
-  assert.equal(cmds.length, 8);
+  assert.equal(cmds.length, 9);
   for (const c of cmds) assert.equal(levelOf(c), "password", c);
   await a.call("lock");
   for (const c of ["syncInfo", "syncNow", "syncStop"]) assert.equal((await a.raw(c)).error, "locked");

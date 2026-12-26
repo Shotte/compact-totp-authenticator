@@ -213,5 +213,11 @@ legend { padding: 0; margin-bottom: 6px; }
 
 /* #24: review list of the shared vault. */
 #syncReviewList { padding: 0; list-style: none; }
-#syncReviewList li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 6px 0; border-bottom: 1px solid var(--line); }
-#syncReviewList span { flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
+#syncReviewList li { padding: 8px 0 14px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+#syncReviewList h4 { margin: 0 0 6px; font-size: 1em; }
+#syncReviewList table { width: 100%; max-width: 44rem; table-layout: fixed; border-collapse: collapse; }
+#syncReviewList :is(th, td) { padding: 5px 8px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+#syncReviewList :is(thead td, tbody th) { width: 22%; font-weight: 400; color: var(--muted); }
+#syncReviewList p { margin: 8px 0 0; }
+#syncReviewList div { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; max-width: 44rem; margin-top: 10px; }
+#syncReviewList div span { flex: 1 1 16rem; color: var(--muted); }

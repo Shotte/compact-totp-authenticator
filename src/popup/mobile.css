@@ -30,6 +30,8 @@
 :root[data-platform="android"] .icon { grid-area: icon; }
 :root[data-platform="android"] .icon, :root[data-platform="android"] .icon svg { width: 22px; height: 22px; }
 :root[data-platform="android"] .empty { height: auto; line-height: 1.4; padding: 16px; }
+:root[data-platform="android"] #conflicts { padding: 8px 16px; font-size: 1rem; }
+:root[data-platform="android"] #conflictsBtn { min-height: 48px; height: auto; padding: 0 16px; border-radius: 8px; }
 :root[data-platform="android"] footer {
   position: sticky; bottom: 0; height: 56px; padding: 0 8px 0 16px; gap: 8px;
   background: var(--bg); font-size: 1rem;

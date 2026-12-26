@@ -7,8 +7,10 @@ const supported = () => !!browser.runtime.getManifest().optional_host_permission
 // The host of the configured server plus Firefox's data consent (encrypted vault, server login).
 const access = (origin) => ({ origins: [origin], data_collection: ["authenticationInfo"] });
 
+const label = (a) => (a.url ? `${a.name} (${a.url})` : a.name);
+
 export function setupSync({ t, say, run, call, passwordForm, refresh, showLocked, holdsUserState, reveal, when }) {
-  let token = null, host = null;
+  let token = null, host = null, shownReview = "", stale = false;
   const where = "syncStatus";
 
   function showMode() {
@@ -42,25 +44,57 @@ export function setupSync({ t, say, run, call, passwordForm, refresh, showLocked
     $("syncError").hidden = !failed;
     $("syncConfirm").hidden = !s.error?.startsWith("sync-confirm-");
     $("syncReview").hidden = !s.review.length;
-    $("syncReviewList").replaceChildren(...s.review.map((r) => {
-      const li = document.createElement("li"), text = document.createElement("span");
-      const entry = r.url ? `${r.name} (${r.url})` : r.name;
-      text.textContent = `${entry} – ${r.deleted ? t("syncReviewDeleted") : t(r.otherSecret ? "syncReviewSecret" : "syncReviewChanged", [r.current])}`;
-      li.append(text, ...[["syncRestore", true], ["syncDismiss", false]].map(([key, restore]) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.textContent = t(key);
-        b.setAttribute("aria-label", `${t(key)}: ${r.name}`);
-        b.addEventListener("click", () => run(async () => {
-          await call("syncDecide", { rid: r.rid, restore });
-          await refresh(false);
-          say(t(restore ? "syncRestored" : "syncDismissed", [r.name]), "ok", where);
-          $("syncNow").focus();
-        }, where));
-        return b;
-      }));
-      return li;
-    }));
+    const key = JSON.stringify(s.review);
+    if (key === shownReview) return; // a regular sync must not take the focus out of the list
+    shownReview = key;
+    $("syncReviewList").replaceChildren(...s.review.map(conflict));
+  }
+
+  // One conflict: both versions side by side, then each choice with what it does to them.
+  function conflict(r) {
+    const li = document.createElement("li"), cur = r.current && label(r.current), name = r.current?.name ?? r.name;
+    const add = (parent, tag, text = "") => { const el = document.createElement(tag); el.textContent = text; parent.append(el); return el; };
+    add(li, "h4", t("syncEntry", [name]));
+    const table = add(li, "table"), head = add(add(table, "thead"), "tr"), body = add(table, "tbody");
+    add(head, "td");
+    for (const key of ["syncShared", r.local ? "syncPendingLocal" : "syncPending"]) add(head, "th", t(key)).scope = "col";
+    r.fields.forEach((f, i) => {
+      const tr = add(body, "tr");
+      add(tr, "th", t({ name: "fieldName", url: "syncAddressField", algorithm: "fieldAlgorithm", digits: "fieldDigits", period: "fieldPeriod" }[f.field])).scope = "row";
+      if (r.inShared) add(tr, "td", f.shared || "–");
+      else if (!i) add(tr, "td", t("syncDeletedState")).rowSpan = r.fields.length;
+      add(tr, "td", f.kept || "–");
+    });
+    if (r.otherKey) { // the keys themselves are never shown
+      const tr = add(body, "tr");
+      add(tr, "th", t("fieldSecret")).scope = "row";
+      add(tr, "td", t("syncKeyDiffers")).colSpan = 2;
+    }
+    if (r.current?.waiting) add(li, "p", t("syncWaitingHere", [cur]));
+    else if (!r.current && r.inShared) add(li, "p", t("syncWaitingDeleted"));
+    const choices = { deleted: [["syncRestoreDeleted", "syncRestoreEffect"], ["syncKeepDeleted", "syncKeepDeletedEffect"]],
+      changed: [[r.local ? "syncUseLocal" : "syncUseOther", "syncUseEffect"]], secret: [["syncAddVersion", "syncAddEffect"]] }[r.kind];
+    if (r.current) choices.push(r.current.waiting ? ["syncKeepCurrent", "syncKeepCurrentEffect"] : ["syncKeepShared", "syncKeepSharedEffect"]);
+    choices.forEach(([key, effect], i) => {
+      const box = add(li, "div"), b = add(box, "button", t(key)), note = add(box, "span", t(effect));
+      note.id = `effect-${r.rid}-${i}`;
+      b.type = "button";
+      b.setAttribute("aria-label", `${t(key)}: ${name}`);
+      b.setAttribute("aria-describedby", note.id);
+      b.addEventListener("click", () => run(async () => {
+        await call("syncDecide", { rid: r.rid, restore: !i });
+        await refresh(false);
+        say(!i ? t("syncRestored", [r.name]) : cur ? t("syncKept", [cur]) : t("syncStaysDeleted", [r.name]), "ok", where);
+        (document.querySelector("#syncReviewList button") ?? $("syncNow")).focus();
+      }, where));
+    });
+    return li;
+  }
+
+  // From the popup notice: the list of open conflicts, or the section if none is left.
+  async function showReview() {
+    await show();
+    reveal($($("syncOn").hidden || $("syncReview").hidden ? "syncTitle" : "syncReviewTitle"));
   }
 
   function showPreview(p) {
@@ -130,10 +164,17 @@ export function setupSync({ t, say, run, call, passwordForm, refresh, showLocked
   browser.storage.onChanged.addListener((changes, area) => {
     const c = area === "local" && changes.sync_status;
     if (!c || document.body.dataset.state !== "unlocked") return;
-    if (c.newValue?.changed !== c.oldValue?.changed && !holdsUserState()) refresh(false).catch(() => {});
+    stale ||= c.newValue?.changed !== c.oldValue?.changed;
+    if (stale && !holdsUserState()) { stale = false; refresh(false).catch(() => {}); }
     else show().catch(() => {});
   });
   window.addEventListener("pagehide", () => clear(true));
   showMode();
-  return { show, clear, open: () => !!token };
+  // The popup asks an open settings page first; a page in use says no and the popup opens another one.
+  window.addEventListener("cta-conflicts", (ev) => {
+    if (!document.body.dataset.state || holdsUserState()) return;
+    ev.preventDefault();
+    location.hash = "conflicts";
+  });
+  return { show, showReview, clear, open: () => !!token };
 }

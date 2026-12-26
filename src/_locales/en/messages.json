@@ -1573,39 +1573,117 @@
   "syncStopped": {
     "message": "Disconnected. The entries stay on this device."
   },
+  "syncConflicts": {
+    "message": "Open conflicts: $N$",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncConflictsButton": {
+    "message": "View conflicts"
+  },
   "syncReviewTitle": {
     "message": "For you to decide"
   },
   "syncReviewNote": {
-    "message": "These versions were not applied because the entry was changed or deleted on another device at the same time. They are kept until you decide."
+    "message": "The same entry was changed or deleted elsewhere. Decide for each entry separately; a choice applies only to the entry named. Other devices receive your decision after a successful sync."
   },
-  "syncReviewChanged": {
-    "message": "current version: \"$NAME$\"",
+  "syncEntry": {
+    "message": "Entry \"$NAME$\"",
     "placeholders": {
       "name": {
         "content": "$1"
       }
     }
   },
-  "syncReviewDeleted": {
-    "message": "deleted on another device"
+  "syncShared": {
+    "message": "Current state in the shared vault"
   },
-  "syncRestore": {
-    "message": "Use this version"
+  "syncPending": {
+    "message": "Version awaiting your decision"
   },
-  "syncDismiss": {
-    "message": "Discard"
+  "syncPendingLocal": {
+    "message": "Version from this device awaiting your decision"
+  },
+  "syncAddressField": {
+    "message": "Address"
+  },
+  "syncDeletedState": {
+    "message": "Deleted"
+  },
+  "syncKeyDiffers": {
+    "message": "Different (not shown)"
+  },
+  "syncWaitingHere": {
+    "message": "This device already uses \"$NAME$\". That change is still waiting for a successful sync.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncWaitingDeleted": {
+    "message": "The entry is already deleted on this device. That change is still waiting for a successful sync."
+  },
+  "syncRestoreDeleted": {
+    "message": "Restore in shared vault"
+  },
+  "syncRestoreEffect": {
+    "message": "The pending version becomes an entry again. The next successful sync writes it to the shared vault; it is then available on your other devices again."
+  },
+  "syncKeepDeleted": {
+    "message": "Keep deleted"
+  },
+  "syncKeepDeletedEffect": {
+    "message": "The pending version is discarded. The entry stays deleted in the shared vault."
+  },
+  "syncUseLocal": {
+    "message": "Use local version in shared vault"
+  },
+  "syncUseOther": {
+    "message": "Use this version in shared vault"
+  },
+  "syncUseEffect": {
+    "message": "The pending version replaces the entry's name and address. The next successful sync writes it to the shared vault."
+  },
+  "syncAddVersion": {
+    "message": "Also add to shared vault"
+  },
+  "syncAddEffect": {
+    "message": "The pending version becomes an additional entry and reaches the shared vault with the next successful sync. The existing entry stays unchanged."
+  },
+  "syncKeepShared": {
+    "message": "Keep shared version"
+  },
+  "syncKeepSharedEffect": {
+    "message": "The pending version is discarded. The entry in the shared vault stays unchanged."
+  },
+  "syncKeepCurrent": {
+    "message": "Keep current version"
+  },
+  "syncKeepCurrentEffect": {
+    "message": "The pending version is discarded. The entry stays as it is on this device and reaches the shared vault with the next successful sync."
   },
   "syncRestored": {
-    "message": "\"$NAME$\" was restored.",
+    "message": "\"$NAME$\" is applied on this device. Other devices receive this version after a successful sync.",
     "placeholders": {
       "name": {
         "content": "$1"
       }
     }
   },
-  "syncDismissed": {
-    "message": "The other version of \"$NAME$\" was discarded.",
+  "syncKept": {
+    "message": "\"$NAME$\" stays in use; the other version is discarded. Other devices receive your decision after a successful sync.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncStaysDeleted": {
+    "message": "\"$NAME$\" stays deleted; the edited version is discarded. Other devices receive your decision after a successful sync.",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -1622,7 +1700,7 @@
     "message": "The server refused the login. Check the user name and app password."
   },
   "syncErr_network": {
-    "message": "The server cannot be reached. Your codes keep working; CTA tries again later."
+    "message": "The server cannot be reached. Your codes keep working. Changes reach your other devices after a successful sync; CTA tries again later."
   },
   "syncErr_server": {
     "message": "The server reported an error. Check the address or try again later."
@@ -1677,13 +1755,5 @@
   },
   "syncErr_internal": {
     "message": "The sync failed. Your entries were not changed."
-  },
-  "syncReviewSecret": {
-    "message": "current version: \"$NAME$\", with another key or other code settings",
-    "placeholders": {
-      "name": {
-        "content": "$1"
-      }
-    }
   }
 }

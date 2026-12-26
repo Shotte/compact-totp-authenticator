@@ -69,7 +69,9 @@ function vaultSecurity(payload) {
   return { ...v, biometric: ok ? { credentialId: b.credentialId, spki: b.spki } : null };
 }
 // The code-view copy (S2 §2): what the biometric view needs, nothing for administration.
+const reviewCount = (payload) => Object.keys(payload.sync?.state.review ?? {}).length; // open sync conflicts (#24)
 const storeContent = (payload) => ({
+  review: reviewCount(payload),
   accounts: payload.accounts.map(({ id, name, url, secret, algorithm, digits, period, favorite }) =>
     ({ id, name, url, secret, algorithm, digits, period, favorite: favorite === true })),
   security: payload.security,
@@ -240,7 +242,7 @@ export function createService({ session, local, alarms, now = Date.now,
     let content;
     try { content = await cv.openStore({ cvKey: ctx.s.key, publicKey: ctx.s.publicKey, store: st }); } catch { content = null; }
     if (!Array.isArray(content?.accounts)) { await wipe(); throw new LockedError("codeview"); }
-    return { revision: st.vaultRevision, accounts: content.accounts, asOf: st.createdAt };
+    return { revision: st.vaultRevision, accounts: content.accounts, asOf: st.createdAt, review: content.review };
   }
 
   async function recheck({ s, e }) {
@@ -579,7 +581,8 @@ export function createService({ session, local, alarms, now = Date.now,
     async getCodes() {
       const ctx = await requireSession("biometric");
       const bio = ctx.s.level === "biometric";
-      const { revision, accounts, asOf } = bio ? await readCodeView(ctx) : await readVault(ctx);
+      const { revision, accounts, asOf, ...r } = bio ? await readCodeView(ctx) : await readVault(ctx);
+      const review = (bio ? r.review : reviewCount(r.payload)) || 0; // a count only
       const time = now();
       const codes = await Promise.all(accounts.map(async (a) => {
         const { code, validUntil } = await totp(decodeBase32(a.secret),
@@ -587,7 +590,7 @@ export function createService({ session, local, alarms, now = Date.now,
         return { id: a.id, name: a.name, url: a.url, period: a.period, ...(a.favorite === true ? { favorite: true } : {}), code, validUntil };
       }));
       await recheck(ctx);
-      return bio ? { revision, codes, level: "biometric", asOf } : { revision, codes, level: "password" };
+      return { revision, codes, review, ...(bio ? { level: "biometric", asOf } : { level: "password" }) };
     },
 
     async listAccounts() {

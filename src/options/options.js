@@ -1,4 +1,4 @@
-import { call, t, msg, localize, loadLanguage, uiLanguage, applyAppearance, errorText, initReveal, hidePasswords } from "../lib/ui.js";
+import { call, t, msg, localize, loadLanguage, uiLanguage, applyAppearance, keepSynced, errorText, initReveal, hidePasswords } from "../lib/ui.js";
 import { LOCALES, LANGUAGE_NAMES } from "../lib/i18n.js";
 import { loadSettings, validateSettings, DEFAULT_SETTINGS, APPEARANCE_KEYS } from "../lib/settings.js";
 import { rowHeightPx, contrast, TEXT_CONTRAST } from "../lib/appearance.js";
@@ -68,8 +68,21 @@ function initTabs() {
     ev.preventDefault();
     selectTab(TABS[(next + TABS.length) % TABS.length], { focus: true });
   });
-  addEventListener("hashchange", () => selectTab(location.hash.slice(1)));
-  selectTab(location.hash.slice(1));
+  addEventListener("hashchange", followHash);
+  followHash();
+}
+// "#conflicts" (popup notice, #24): the Vault tab at the open sync conflicts, after the unlock if needed.
+let conflictsWanted = false;
+function followHash() {
+  const name = location.hash.slice(1);
+  if (name === "conflicts") conflictsWanted = true;
+  selectTab(name === "conflicts" ? "vault" : name);
+  showConflicts();
+}
+function showConflicts() {
+  if (!conflictsWanted || document.body.dataset.state !== "unlocked") return;
+  conflictsWanted = false;
+  sync.showReview().catch(() => {});
 }
 
 // Vault-dependent parts of every tab are shown only while unlocked; a hint points to the
@@ -256,6 +269,7 @@ async function refresh(clearMessage = true) {
   await sync.show();
   await showPrevious(); // before the state flips, so "unlocked" means the page is complete
   document.body.dataset.state = "unlocked";
+  showConflicts();
   await resumeScan(); // a scan started from the popup while the vault was locked
 }
 
@@ -1244,6 +1258,7 @@ async function init() {
     starting = false;
   } });
   await load();
+  keepSynced();
 }
 
 // #86: a first refresh() that fails must not leave an empty page. Only a transport failure (the

@@ -27,6 +27,11 @@
   </section>
 
   <section id="unlocked" hidden>
+    <!-- #24: stays until every sync conflict is resolved in Settings. -->
+    <div id="conflicts" hidden>
+      <span id="conflictsText" role="status"></span>
+      <button id="conflictsBtn" type="button" data-i18n="syncConflictsButton"></button>
+    </div>
     <!-- 1.2 U1 (A-U1): hidden until opened, so the compact default is unchanged. The query is never stored. -->
     <input id="search" type="search" hidden maxlength="100" autocomplete="off" spellcheck="false" aria-controls="list"
       data-i18n-attr="placeholder:searchAccounts;aria-label:searchAccounts">

@@ -179,7 +179,7 @@
       <div class="needs-vault" hidden>
         <!-- #24 (KeePass 2 model): one encrypted vault file on the user's server, a copy on every device. -->
         <section id="syncSection" hidden>
-          <h2 data-i18n="syncTitle"></h2>
+          <h2 id="syncTitle" data-i18n="syncTitle" tabindex="-1"></h2>
           <div id="syncSetup">
             <p class="note" data-i18n="syncNote"></p>
             <form id="syncForm" class="auth" autocomplete="off" novalidate>
@@ -216,7 +216,7 @@
               <button id="syncConfirm" type="button" class="danger" data-i18n="syncConfirmButton" hidden></button>
               <button id="syncStop" type="button" data-i18n="syncStopButton"></button></div>
             <div id="syncReview" hidden>
-              <h3 data-i18n="syncReviewTitle"></h3>
+              <h3 id="syncReviewTitle" data-i18n="syncReviewTitle" tabindex="-1"></h3>
               <p class="note" data-i18n="syncReviewNote"></p>
               <ul id="syncReviewList"></ul>
             </div>

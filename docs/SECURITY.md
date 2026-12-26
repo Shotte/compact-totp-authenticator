@@ -1289,6 +1289,15 @@ copy on every device. Code: `src/lib/merge.js` (rules), `shared-file.js` (format
   never part of an export, a status record or a message to a page.
 - **Levels:** every sync command needs a password session. A biometric session shows entries already
   committed on the device; it holds no key to apply or upload anything. A sync never extends a session.
+- **When a sync runs:** after unlocking and after every change; when the popup or Settings is opened, comes
+  back to the front or the device is online again, and every 15 seconds while one of them is visible;
+  otherwise by alarm every 15 minutes, and one minute after a run that did not finish. Always only with a
+  password session. After a refused login or a question to the user, only "Sync now" tries again. While the
+  browser is suspended (Firefox for Android in the background) nothing runs; it catches up on returning.
+- **Conflicts:** the losing version waits inside the shared file, so every device can decide. The popup
+  shows how many are open; the count is part of the encrypted code view. Pages receive names and addresses
+  of the versions, never a secret, only the fact that it differs. Which edits were made on this device
+  (for the wording "from this device") is noted in the local encrypted vault only.
 - **Network:** one `fetch()` in `background.js`, used by `webdav.js` for the configured file and a
   short-lived test file beside it. HTTPS only, no cookies, no redirects, 20 s timeout, bounded size. The
   host permission is requested for the one host when the user sets it up, and removed on disconnecting.

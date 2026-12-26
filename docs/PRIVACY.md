@@ -62,6 +62,8 @@ An unencrypted export is created only after an explicit warning and confirmation
 - When set up, CTA stores one encrypted file with your entries on the Nextcloud or WebDAV server **you**
   choose, and downloads it from there. The server sees the file's size and the access times, your
   user name and your app password, but not your entries or your master password.
+- While the vault is unlocked with the master password, CTA contacts that server by itself: after changes,
+  every 15 seconds while the popup or the settings page is visible, and otherwise about every 15 minutes.
 - The server address, user name and app password are stored in your encrypted vault.
 - Firefox asks for access to that server and for your consent to send login information. Both are
   removed when you disconnect. The file stays on the server until you delete it there.

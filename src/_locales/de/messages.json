@@ -1573,39 +1573,117 @@
   "syncStopped": {
     "message": "Verbindung getrennt. Die Einträge bleiben auf diesem Gerät."
   },
+  "syncConflicts": {
+    "message": "Offene Konflikte: $N$",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncConflictsButton": {
+    "message": "Konflikte ansehen"
+  },
   "syncReviewTitle": {
     "message": "Deine Entscheidung nötig"
   },
   "syncReviewNote": {
-    "message": "Diese Versionen wurden nicht übernommen, weil der Eintrag gleichzeitig auf einem anderen Gerät geändert oder gelöscht wurde. Sie bleiben bis zu deiner Entscheidung erhalten."
+    "message": "Derselbe Eintrag wurde an anderer Stelle geändert oder gelöscht. Entscheide für jeden Eintrag einzeln; eine Auswahl gilt nur für den genannten Eintrag. Andere Geräte erhalten deine Entscheidung nach einem erfolgreichen Abgleich."
   },
-  "syncReviewChanged": {
-    "message": "aktuell gilt „$NAME$“",
+  "syncEntry": {
+    "message": "Eintrag „$NAME$“",
     "placeholders": {
       "name": {
         "content": "$1"
       }
     }
   },
-  "syncReviewDeleted": {
-    "message": "auf einem anderen Gerät gelöscht"
+  "syncShared": {
+    "message": "Aktueller Stand im gemeinsamen Tresor"
   },
-  "syncRestore": {
-    "message": "Diese Version übernehmen"
+  "syncPending": {
+    "message": "Version, die auf deine Entscheidung wartet"
   },
-  "syncDismiss": {
-    "message": "Verwerfen"
+  "syncPendingLocal": {
+    "message": "Version von diesem Gerät, die auf deine Entscheidung wartet"
+  },
+  "syncAddressField": {
+    "message": "Adresse"
+  },
+  "syncDeletedState": {
+    "message": "Gelöscht"
+  },
+  "syncKeyDiffers": {
+    "message": "Unterschiedlich (wird nicht angezeigt)"
+  },
+  "syncWaitingHere": {
+    "message": "Auf diesem Gerät gilt bereits „$NAME$“. Diese Änderung wartet noch auf einen erfolgreichen Abgleich.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncWaitingDeleted": {
+    "message": "Auf diesem Gerät ist der Eintrag bereits gelöscht. Diese Änderung wartet noch auf einen erfolgreichen Abgleich."
+  },
+  "syncRestoreDeleted": {
+    "message": "Im gemeinsamen Tresor wiederherstellen"
+  },
+  "syncRestoreEffect": {
+    "message": "Die wartende Version wird wieder ein Eintrag. Der nächste erfolgreiche Abgleich schreibt sie in den gemeinsamen Tresor; danach ist sie auch auf den anderen Geräten wieder verfügbar."
+  },
+  "syncKeepDeleted": {
+    "message": "Gelöscht lassen"
+  },
+  "syncKeepDeletedEffect": {
+    "message": "Die wartende Version wird verworfen. Der Eintrag bleibt im gemeinsamen Tresor gelöscht."
+  },
+  "syncUseLocal": {
+    "message": "Lokale Version im gemeinsamen Tresor verwenden"
+  },
+  "syncUseOther": {
+    "message": "Diese Version im gemeinsamen Tresor verwenden"
+  },
+  "syncUseEffect": {
+    "message": "Die wartende Version ersetzt Name und Adresse des Eintrags. Der nächste erfolgreiche Abgleich schreibt sie in den gemeinsamen Tresor."
+  },
+  "syncAddVersion": {
+    "message": "Zusätzlich in den gemeinsamen Tresor aufnehmen"
+  },
+  "syncAddEffect": {
+    "message": "Die wartende Version wird ein zusätzlicher Eintrag und kommt mit dem nächsten erfolgreichen Abgleich in den gemeinsamen Tresor. Der bisherige Eintrag bleibt unverändert."
+  },
+  "syncKeepShared": {
+    "message": "Gemeinsame Version behalten"
+  },
+  "syncKeepSharedEffect": {
+    "message": "Die wartende Version wird verworfen. Der Eintrag im gemeinsamen Tresor bleibt unverändert."
+  },
+  "syncKeepCurrent": {
+    "message": "Aktuelle Version behalten"
+  },
+  "syncKeepCurrentEffect": {
+    "message": "Die wartende Version wird verworfen. Der Eintrag bleibt so, wie er auf diesem Gerät ist, und kommt mit dem nächsten erfolgreichen Abgleich in den gemeinsamen Tresor."
   },
   "syncRestored": {
-    "message": "„$NAME$“ wurde übernommen.",
+    "message": "„$NAME$“ ist auf diesem Gerät übernommen. Andere Geräte erhalten die Version nach einem erfolgreichen Abgleich.",
     "placeholders": {
       "name": {
         "content": "$1"
       }
     }
   },
-  "syncDismissed": {
-    "message": "Die andere Version von „$NAME$“ wurde verworfen.",
+  "syncKept": {
+    "message": "„$NAME$“ bleibt gültig, die andere Version ist verworfen. Andere Geräte erhalten deine Entscheidung nach einem erfolgreichen Abgleich.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncStaysDeleted": {
+    "message": "„$NAME$“ bleibt gelöscht, die geänderte Version ist verworfen. Andere Geräte erhalten deine Entscheidung nach einem erfolgreichen Abgleich.",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -1622,7 +1700,7 @@
     "message": "Der Server hat die Anmeldung abgelehnt. Prüfe Benutzername und App-Passwort."
   },
   "syncErr_network": {
-    "message": "Der Server ist nicht erreichbar. Deine Codes funktionieren weiter; CTA versucht es später erneut."
+    "message": "Der Server ist nicht erreichbar. Deine Codes funktionieren weiter. Änderungen erreichen andere Geräte nach einem erfolgreichen Abgleich; CTA versucht es später erneut."
   },
   "syncErr_server": {
     "message": "Der Server hat einen Fehler gemeldet. Prüfe die Adresse oder versuche es später erneut."
@@ -1677,13 +1755,5 @@
   },
   "syncErr_internal": {
     "message": "Die Synchronisation ist fehlgeschlagen. Deine Einträge wurden nicht geändert."
-  },
-  "syncReviewSecret": {
-    "message": "aktuell gilt „$NAME$“ mit anderem Schlüssel oder anderen Code-Einstellungen",
-    "placeholders": {
-      "name": {
-        "content": "$1"
-      }
-    }
   }
 }

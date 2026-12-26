@@ -1573,39 +1573,117 @@
   "syncStopped": {
     "message": "Déconnecté. Les entrées restent sur cet appareil."
   },
+  "syncConflicts": {
+    "message": "Conflits à résoudre : $N$",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncConflictsButton": {
+    "message": "Voir les conflits"
+  },
   "syncReviewTitle": {
     "message": "À vous de décider"
   },
   "syncReviewNote": {
-    "message": "Ces versions n'ont pas été appliquées, car l'entrée a été modifiée ou supprimée en même temps sur un autre appareil. Elles sont conservées jusqu'à votre décision."
+    "message": "La même entrée a été modifiée ou supprimée ailleurs. Décidez pour chaque entrée séparément ; un choix ne concerne que l'entrée indiquée. Les autres appareils recevront votre décision après une synchronisation réussie."
   },
-  "syncReviewChanged": {
-    "message": "version actuelle : « $NAME$ »",
+  "syncEntry": {
+    "message": "Entrée « $NAME$ »",
     "placeholders": {
       "name": {
         "content": "$1"
       }
     }
   },
-  "syncReviewDeleted": {
-    "message": "supprimée sur un autre appareil"
+  "syncShared": {
+    "message": "État actuel dans le coffre partagé"
   },
-  "syncRestore": {
-    "message": "Utiliser cette version"
+  "syncPending": {
+    "message": "Version en attente de votre décision"
   },
-  "syncDismiss": {
-    "message": "Ignorer"
+  "syncPendingLocal": {
+    "message": "Version de cet appareil en attente de votre décision"
+  },
+  "syncAddressField": {
+    "message": "Adresse"
+  },
+  "syncDeletedState": {
+    "message": "Supprimée"
+  },
+  "syncKeyDiffers": {
+    "message": "Différente (non affichée)"
+  },
+  "syncWaitingHere": {
+    "message": "Cet appareil utilise déjà « $NAME$ ». Cette modification attend encore une synchronisation réussie.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncWaitingDeleted": {
+    "message": "L'entrée est déjà supprimée sur cet appareil. Cette modification attend encore une synchronisation réussie."
+  },
+  "syncRestoreDeleted": {
+    "message": "Restaurer dans le coffre partagé"
+  },
+  "syncRestoreEffect": {
+    "message": "La version en attente redevient une entrée. La prochaine synchronisation réussie l'écrit dans le coffre partagé ; elle est ensuite de nouveau disponible sur vos autres appareils."
+  },
+  "syncKeepDeleted": {
+    "message": "Laisser supprimée"
+  },
+  "syncKeepDeletedEffect": {
+    "message": "La version en attente est abandonnée. L'entrée reste supprimée dans le coffre partagé."
+  },
+  "syncUseLocal": {
+    "message": "Utiliser la version locale dans le coffre partagé"
+  },
+  "syncUseOther": {
+    "message": "Utiliser cette version dans le coffre partagé"
+  },
+  "syncUseEffect": {
+    "message": "La version en attente remplace le nom et l'adresse de l'entrée. La prochaine synchronisation réussie l'écrit dans le coffre partagé."
+  },
+  "syncAddVersion": {
+    "message": "Ajouter aussi au coffre partagé"
+  },
+  "syncAddEffect": {
+    "message": "La version en attente devient une entrée supplémentaire et arrive dans le coffre partagé à la prochaine synchronisation réussie. L'entrée existante reste inchangée."
+  },
+  "syncKeepShared": {
+    "message": "Garder la version partagée"
+  },
+  "syncKeepSharedEffect": {
+    "message": "La version en attente est abandonnée. L'entrée du coffre partagé reste inchangée."
+  },
+  "syncKeepCurrent": {
+    "message": "Garder la version actuelle"
+  },
+  "syncKeepCurrentEffect": {
+    "message": "La version en attente est abandonnée. L'entrée reste telle qu'elle est sur cet appareil et arrive dans le coffre partagé à la prochaine synchronisation réussie."
   },
   "syncRestored": {
-    "message": "« $NAME$ » a été restaurée.",
+    "message": "« $NAME$ » est appliquée sur cet appareil. Les autres appareils recevront cette version après une synchronisation réussie.",
     "placeholders": {
       "name": {
         "content": "$1"
       }
     }
   },
-  "syncDismissed": {
-    "message": "L'autre version de « $NAME$ » a été ignorée.",
+  "syncKept": {
+    "message": "« $NAME$ » reste utilisée ; l'autre version est abandonnée. Les autres appareils recevront votre décision après une synchronisation réussie.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncStaysDeleted": {
+    "message": "« $NAME$ » reste supprimée ; la version modifiée est abandonnée. Les autres appareils recevront votre décision après une synchronisation réussie.",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -1622,7 +1700,7 @@
     "message": "Le serveur a refusé la connexion. Vérifiez le nom d'utilisateur et le mot de passe d'application."
   },
   "syncErr_network": {
-    "message": "Le serveur est injoignable. Vos codes continuent de fonctionner ; CTA réessaiera plus tard."
+    "message": "Le serveur est injoignable. Vos codes continuent de fonctionner. Les modifications arriveront sur vos autres appareils après une synchronisation réussie ; CTA réessaiera plus tard."
   },
   "syncErr_server": {
     "message": "Le serveur a signalé une erreur. Vérifiez l'adresse ou réessayez plus tard."
@@ -1677,13 +1755,5 @@
   },
   "syncErr_internal": {
     "message": "La synchronisation a échoué. Vos entrées n'ont pas été modifiées."
-  },
-  "syncReviewSecret": {
-    "message": "version actuelle : « $NAME$ », avec une autre clé ou d'autres réglages de code",
-    "placeholders": {
-      "name": {
-        "content": "$1"
-      }
-    }
   }
 }

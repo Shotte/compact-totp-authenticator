@@ -1573,39 +1573,117 @@
   "syncStopped": {
     "message": "Verbinding verbroken. De items blijven op dit apparaat."
   },
+  "syncConflicts": {
+    "message": "Open conflicten: $N$",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncConflictsButton": {
+    "message": "Conflicten bekijken"
+  },
   "syncReviewTitle": {
     "message": "Jouw keuze nodig"
   },
   "syncReviewNote": {
-    "message": "Deze versies zijn niet toegepast omdat het item tegelijk op een ander apparaat is gewijzigd of verwijderd. Ze blijven bewaard totdat je kiest."
+    "message": "Hetzelfde item is elders gewijzigd of verwijderd. Kies per item; een keuze geldt alleen voor het genoemde item. Andere apparaten krijgen je keuze na een geslaagde synchronisatie."
   },
-  "syncReviewChanged": {
-    "message": "huidige versie: '$NAME$'",
+  "syncEntry": {
+    "message": "Item '$NAME$'",
     "placeholders": {
       "name": {
         "content": "$1"
       }
     }
   },
-  "syncReviewDeleted": {
-    "message": "verwijderd op een ander apparaat"
+  "syncShared": {
+    "message": "Huidige stand in de gedeelde kluis"
   },
-  "syncRestore": {
-    "message": "Deze versie gebruiken"
+  "syncPending": {
+    "message": "Versie die op je keuze wacht"
   },
-  "syncDismiss": {
-    "message": "Verwerpen"
+  "syncPendingLocal": {
+    "message": "Versie van dit apparaat die op je keuze wacht"
+  },
+  "syncAddressField": {
+    "message": "Adres"
+  },
+  "syncDeletedState": {
+    "message": "Verwijderd"
+  },
+  "syncKeyDiffers": {
+    "message": "Verschillend (niet getoond)"
+  },
+  "syncWaitingHere": {
+    "message": "Dit apparaat gebruikt al '$NAME$'. Die wijziging wacht nog op een geslaagde synchronisatie.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncWaitingDeleted": {
+    "message": "Het item is op dit apparaat al verwijderd. Die wijziging wacht nog op een geslaagde synchronisatie."
+  },
+  "syncRestoreDeleted": {
+    "message": "Herstellen in gedeelde kluis"
+  },
+  "syncRestoreEffect": {
+    "message": "De wachtende versie wordt weer een item. De volgende geslaagde synchronisatie schrijft die naar de gedeelde kluis; daarna is die weer beschikbaar op je andere apparaten."
+  },
+  "syncKeepDeleted": {
+    "message": "Verwijderd laten"
+  },
+  "syncKeepDeletedEffect": {
+    "message": "De wachtende versie wordt verworpen. Het item blijft verwijderd in de gedeelde kluis."
+  },
+  "syncUseLocal": {
+    "message": "Lokale versie in gedeelde kluis gebruiken"
+  },
+  "syncUseOther": {
+    "message": "Deze versie in gedeelde kluis gebruiken"
+  },
+  "syncUseEffect": {
+    "message": "De wachtende versie vervangt naam en adres van het item. De volgende geslaagde synchronisatie schrijft die naar de gedeelde kluis."
+  },
+  "syncAddVersion": {
+    "message": "Ook aan gedeelde kluis toevoegen"
+  },
+  "syncAddEffect": {
+    "message": "De wachtende versie wordt een extra item en komt met de volgende geslaagde synchronisatie in de gedeelde kluis. Het bestaande item blijft ongewijzigd."
+  },
+  "syncKeepShared": {
+    "message": "Gedeelde versie behouden"
+  },
+  "syncKeepSharedEffect": {
+    "message": "De wachtende versie wordt verworpen. Het item in de gedeelde kluis blijft ongewijzigd."
+  },
+  "syncKeepCurrent": {
+    "message": "Huidige versie behouden"
+  },
+  "syncKeepCurrentEffect": {
+    "message": "De wachtende versie wordt verworpen. Het item blijft zoals het op dit apparaat is en komt met de volgende geslaagde synchronisatie in de gedeelde kluis."
   },
   "syncRestored": {
-    "message": "'$NAME$' is hersteld.",
+    "message": "'$NAME$' is op dit apparaat toegepast. Andere apparaten krijgen deze versie na een geslaagde synchronisatie.",
     "placeholders": {
       "name": {
         "content": "$1"
       }
     }
   },
-  "syncDismissed": {
-    "message": "De andere versie van '$NAME$' is verworpen.",
+  "syncKept": {
+    "message": "'$NAME$' blijft in gebruik; de andere versie is verworpen. Andere apparaten krijgen je keuze na een geslaagde synchronisatie.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncStaysDeleted": {
+    "message": "'$NAME$' blijft verwijderd; de gewijzigde versie is verworpen. Andere apparaten krijgen je keuze na een geslaagde synchronisatie.",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -1622,7 +1700,7 @@
     "message": "De server heeft de aanmelding geweigerd. Controleer de gebruikersnaam en het app-wachtwoord."
   },
   "syncErr_network": {
-    "message": "De server is niet bereikbaar. Je codes blijven werken; CTA probeert het later opnieuw."
+    "message": "De server is niet bereikbaar. Je codes blijven werken. Wijzigingen bereiken je andere apparaten na een geslaagde synchronisatie; CTA probeert het later opnieuw."
   },
   "syncErr_server": {
     "message": "De server meldt een fout. Controleer het adres of probeer het later opnieuw."
@@ -1677,13 +1755,5 @@
   },
   "syncErr_internal": {
     "message": "Het synchroniseren is mislukt. Je items zijn niet gewijzigd."
-  },
-  "syncReviewSecret": {
-    "message": "huidige versie: '$NAME$', met een andere sleutel of andere code-instellingen",
-    "placeholders": {
-      "name": {
-        "content": "$1"
-      }
-    }
   }
 }

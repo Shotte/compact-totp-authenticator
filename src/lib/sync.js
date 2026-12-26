@@ -9,15 +9,22 @@
 import { InputError } from "./accounts.js";
 import { encryptJson, decryptJson } from "./crypto.js";
 import { deriveKey, MAX_PASSWORD_LENGTH } from "./kdf.js";
-import { capture, merge, join, project, sameState, decideReview, emptyState, configOf } from "./merge.js";
+import { capture, merge, join, project, sameState, decideReview, emptyState, configOf, same } from "./merge.js";
 import { sealShared, parseShared, openShared } from "./shared-file.js";
 import { fileUrl } from "./webdav.js";
 
-export const SYNC_MINUTES = 15;
+export const SYNC_MINUTES = 15, RETRY_MINUTES = 1;
 export const CONNECT_TTL_MS = 180_000; // as for a checked replacement (#25)
-const ROUNDS = 10, NAMES = 20;
+const ROUNDS = 10, NAMES = 20, FIELDS = ["name", "url", "algorithm", "digits", "period"];
 // A sync that would remove more than half of the entries, and at least five, asks first.
 const isMass = (removed, of) => removed >= 5 && removed * 2 > of;
+// Edits made on this device, as far as an entry or a kept version still refers to them: only such a
+// version is called "local". Device-only; the shared file never says which device made an edit.
+function ownEdits(own, state) {
+  const used = new Set([...Object.values(state.entries).map((e) => e.v[0]), ...Object.keys(state.review).map((rid) => rid.split(":")[1])]);
+  return [...new Set(own)].filter((e) => used.has(e));
+}
+const newEdits = (base, state) => Object.entries(state.entries).filter(([id, e]) => e !== base.entries[id]).map(([, e]) => e.v[0]);
 const pendingAad = (p) => `cta-connect-v1|${p.sessionId}|${p.generation}|${p.revision}|${p.token}|${p.expiresAt}`;
 
 export function createSync({ transport, store, session, local, alarms, now, randomId, exclusive, requireSession, recheck,
@@ -57,7 +64,7 @@ export function createSync({ transport, store, session, local, alarms, now, rand
       const { vault } = await store.read();
       const { state, accounts } = await capture(emptyState(), cur.accounts, { at: now(), newId: randomId });
       const text = await sealShared(auth.key, vault.kdf, state);
-      const r = await commitAccounts(auth.ctx, auth.key, accounts, cur.revision, { ...cur.payload, sync: { conn, state } });
+      const r = await commitAccounts(auth.ctx, auth.key, accounts, cur.revision, { ...cur.payload, sync: { conn, state, own: newEdits(emptyState(), state) } });
       await local.remove("sync_status");
       return { ...r, text, conn };
     }).then(async ({ text, conn: c, ...r }) => {
@@ -113,7 +120,8 @@ export function createSync({ transport, store, session, local, alarms, now, rand
       const cur = await readVault(ctx);
       if (cur.revision !== p.revision || cur.payload.sync) throw new InputError("sync-changed");
       const { state, accounts } = await join(shared, cur.accounts, { at: now(), newId: randomId });
-      const payload = { ...cur.payload, accounts, sync: { conn, state } };
+      const own = Object.keys(state.review).filter((rid) => !Object.hasOwn(shared.review, rid)).map((rid) => rid.split(":")[1]).filter((e) => e.startsWith("00000000-")); // join()
+      const payload = { ...cur.payload, accounts, sync: { conn, state, own } };
       await local.remove("sync_status");
       const r = p.file.kdf.salt === ctx.s.generation // this device already uses the shared password
         ? await commitAccounts(ctx, ctx.s.key, accounts, cur.revision, payload)
@@ -140,11 +148,13 @@ export function createSync({ transport, store, session, local, alarms, now, rand
       if (!confirmed && isMass(gone, Object.keys(base.entries).length)) throw new InputError("sync-confirm-out");
       const state = merge(mine.state, shared);
       const accounts = project(state, mine.accounts);
+      const own = ownEdits([...(cur.payload.sync.own ?? []), ...newEdits(base, mine.state)], state);
       const lost = mine.accounts.filter((a) => !Object.hasOwn(state.entries, a.id) && !state.deleted[a.id]?.merged).length;
       if (!confirmed && isMass(lost, mine.accounts.length)) throw new InputError("sync-confirm-in");
-      const changed = JSON.stringify(accounts) !== JSON.stringify(cur.accounts);
+      const moved = JSON.stringify(accounts) !== JSON.stringify(cur.accounts);
+      const changed = moved || String(Object.keys(state.review)) !== String(Object.keys(base.review)); // what pages show
       if (changed || !sameState(state, base)) {
-        await commitAccounts(ctx, ctx.s.key, accounts, cur.revision, { ...cur.payload, sync: { conn, state } }, { activity: false });
+        await commitAccounts(ctx, ctx.s.key, accounts, cur.revision, { ...cur.payload, sync: { conn, state, own } }, { activity: false });
       }
       return { changed, text: sameState(state, shared) ? null : await sealShared(ctx.s.key, file.kdf, state) };
     });
@@ -159,12 +169,18 @@ export function createSync({ transport, store, session, local, alarms, now, rand
       return { ctx, conn: (await readVault(ctx)).payload.sync?.conn };
     });
     if (!start.conn) return { connected: false };
+    // Set before the network is used: it also brings back a sync that ends with a suspended event page.
+    await alarms.create("sync", { delayInMinutes: RETRY_MINUTES, periodInMinutes: SYNC_MINUTES });
     let changed = false;
     try {
       for (let i = 0; i < ROUNDS; i++) {
         const r = await round(start.ctx, start.conn, confirmed);
         changed ||= r.changed;
-        if (r.done) { await status({ at: now(), error: null, ...(changed ? { changed: now() } : {}) }); return { connected: true, changed }; }
+        if (r.done) {
+          await alarms.create("sync", { periodInMinutes: SYNC_MINUTES });
+          await status({ at: now(), error: null, ...(changed ? { changed: now() } : {}) });
+          return { connected: true, changed };
+        }
       }
       throw new InputError("sync-busy");
     } catch (e) {
@@ -180,7 +196,9 @@ export function createSync({ transport, store, session, local, alarms, now, rand
     running = run(options).finally(() => { running = null; });
     return running;
   }
-  // Automatic runs never disturb: no session, no connection or an open preview means nothing happens;
+  // Automatic runs: after the unlock and every change, when a CTA page is opened or comes back to the front
+  // (syncWake), by alarm every 15 minutes, and one minute after a run that did not finish.
+  // They never disturb: no session, no connection or an open preview means nothing happens;
   // after a refused login or a question to the user only "Sync now" tries again.
   const NEEDS_USER = ["sync-login", "sync-confirm-in", "sync-confirm-out", "sync-password-changed", "sync-missing", "sync-damaged", "sync-newer"];
   async function kick() {
@@ -189,26 +207,35 @@ export function createSync({ transport, store, session, local, alarms, now, rand
       if (!s.session || s.session.level === "biometric" || s.pendingImport || s.pendingReplace) return;
       const { sync_status: st } = await local.get("sync_status");
       if (NEEDS_USER.includes(st?.error)) return;
-      const r = await syncNow();
-      if (!r.connected) return void await alarms.clear("sync");
-      await alarms.create("sync", { periodInMinutes: SYNC_MINUTES });
-      if (again) { again = false; await syncNow(); }
+      do {
+        again = false;
+        if (!(await syncNow()).connected) return void await alarms.clear("sync");
+      } while (again);
     } catch { /* the status shows it */ }
   }
+
+  const wake = async () => { if (!running) kick(); return {}; }; // the answer never waits for the network
 
   function info() {
     return exclusive(async () => {
       const ctx = await requireSession();
-      const { payload } = await readVault(ctx);
+      const { payload, accounts } = await readVault(ctx);
       const { sync_status: st } = await local.get("sync_status");
       await recheck(ctx);
       if (!payload.sync) return { connected: false };
-      const { conn, state } = payload.sync;
+      const { conn, state, own = [] } = payload.sync;
       return { connected: true, host: new URL(conn.url).host, user: conn.user, at: st?.at ?? null, error: st?.error ?? null,
-        // For each kept version: the entry's current name, null if it is deleted; never a secret.
+        // For each kept version what decideReview() would do now, from this vault's entries (a change may
+        // still wait for its sync); never a secret. "changed": it replaces name and address of `current`;
+        // "secret": it becomes an entry of its own beside `current`; "deleted": it comes back.
         review: Object.entries(state.review).map(([rid, r]) => {
-          const e = state.entries[rid.split(":")[0]]?.account ?? null;
-          return { rid, name: r.account.name, url: r.account.url, deleted: !e, current: e?.name ?? null, otherSecret: !!e && configOf(e) !== configOf(r.account) };
+          const [id, edit] = rid.split(":"), target = accounts.find((a) => configOf(a) === configOf(r.account));
+          const current = target ?? accounts.find((a) => a.id === id), shared = state.entries[current?.id ?? id]?.account;
+          // Shown side by side: what the shared vault held at the last sync, and the kept version.
+          const differs = (f) => f === "name" || (shared ? shared[f] !== r.account[f] : f === "url" && r.account.url);
+          const fields = FIELDS.filter(differs).map((f) => ({ field: f, shared: shared ? String(shared[f]) : null, kept: String(r.account[f]) }));
+          return { rid, name: r.account.name, url: r.account.url, fields, inShared: !!shared, otherKey: !!shared && shared.secret !== r.account.secret, local: own.includes(edit), kind: target ? "changed" : current ? "secret" : "deleted",
+            current: current ? { name: current.name, url: current.url, waiting: !shared || !same(shared, current) } : null };
         }) };
     });
   }
@@ -239,7 +266,7 @@ export function createSync({ transport, store, session, local, alarms, now, rand
   const s = (v) => (typeof v === "string" ? v : undefined);
   return {
     kick,
-    api: { syncInfo: info, syncCreate: create, syncPreview: preview, syncConnect: connect, syncCancel: cancel, syncNow, syncStop: stop, syncDecide: decide },
+    api: { syncInfo: info, syncCreate: create, syncPreview: preview, syncConnect: connect, syncCancel: cancel, syncWake: wake, syncNow, syncStop: stop, syncDecide: decide },
     args: {
       syncCreate: (m) => ({ address: s(m.address), user: s(m.user), appPassword: s(m.appPassword), masterPassword: s(m.masterPassword) }),
       syncPreview: (m) => ({ address: s(m.address), user: s(m.user), appPassword: s(m.appPassword), masterPassword: s(m.masterPassword), sharedPassword: s(m.sharedPassword) }),
