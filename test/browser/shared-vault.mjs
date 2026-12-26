@@ -29,18 +29,22 @@ execFileSync("openssl", ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days
   "-keyout", join(dir, "key.pem"), "-out", join(dir, "cert.pem")], { stdio: "ignore", env: { ...process.env, MSYS_NO_PATHCONV: "1" } });
 const fake = fakeWebdav({ user: USER, password: APP });
 let cut = false;
+// Requests and version headers for a failure report; never the Authorization header or a body.
+const wire = [];
+const trace = (req, status, h = {}) => wire.push([req.method, req.url.slice(-24), ...["if-match", "if-none-match", "accept-encoding", "origin"].map((k) => `${k}=${req.headers[k] ?? "-"}`), "->", status, ...["etag", "oc-etag", "content-encoding"].map((k) => `${k}=${h[k] ?? "-"}`)].join(" "));
 const server = createServer({ key: readFileSync(join(dir, "key.pem")), cert: readFileSync(join(dir, "cert.pem")) }, async (req, res) => {
   if (cut) { req.socket.destroy(); return; }
   const chunks = [];
   for await (const c of req) chunks.push(c);
   const body = Buffer.concat(chunks);
   if (DAV) {
-    const up = httpRequest(new URL(req.url, DAV), { method: req.method, headers: { ...req.headers, host: new URL(DAV).host } }, (r) => { res.writeHead(r.statusCode, r.headers); r.pipe(res); });
+    const up = httpRequest(new URL(req.url, DAV), { method: req.method, headers: { ...req.headers, host: new URL(DAV).host } }, (r) => { trace(req, r.statusCode, r.headers); res.writeHead(r.statusCode, r.headers); r.pipe(res); });
     up.on("error", () => res.destroy());
     up.end(body);
     return;
   }
   const r = fake.handle(req.method, `https://${req.headers.host}${req.url}`, req.headers, body.toString());
+  trace(req, r.status, r.headers);
   res.writeHead(r.status, r.headers).end(r.body);
 });
 await new Promise((ok) => server.listen(0, "localhost", ok));
@@ -50,7 +54,9 @@ const conn = { url: fileUrl(ADDRESS, USER), user: USER, password: APP };
 // 1. The server itself: conditional writes, with the extension's own transport code.
 process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0"; // this process only: the certificate above
 const dav = createWebdav({ fetch: (...a) => fetch(...a), maxLength: MAX_SHARED_LENGTH });
-const step = async (id, name, fn) => { try { const d = await fn(); record(id, name, d === true, d); } catch (e) { record(id, name, false, e.reason ?? e.message); } };
+const step = async (id, name, fn) => { try { const d = await fn(); record(id, name, d === true, d); } catch (e) { record(id, name, false, e.reason ?? e.message); }
+  if (!results.at(-1).ok && !traced) { traced = true; console.log(wire.slice(-16).join("\n")); } }; // the first failure explains the rest
+let traced = false;
 await step("SV-01", "conditional writes: create once, replace only the known version", async () => { await dav.check(conn); return true; });
 await step("SV-02", "wrong app password is refused as such", async () => { try { await dav.read({ ...conn, password: "wrong" }); return "accepted"; } catch (e) { return e.reason === "sync-login" || e.reason; } });
 
