@@ -825,6 +825,34 @@ test("a full server is reported as needing the user and is still tried again; an
   assert.equal((await status(a)).action, false);
 });
 
+// docs/USER-GUIDE.md, "Shared vault password forgotten": nothing here uses the shared password or touches the old file.
+test("forgotten shared password: verified backup, then a replacement vault in another folder; waiting edits kept, old file untouched", async () => {
+  const { server, a, b } = await pair(account(1), account(2));
+  const [old] = server.files.keys();
+  await offline(server, async () => { await a.add(account(3)); await b.rename("Example 2", "Edited on B"); await b.add(account(4)); });
+  const file = server.files.get(old), BACKUP = "synthetic export pw 1", FRESH = "synthetic replacement pw 1";
+  for (const d of [a, b]) {
+    const { text, count } = await d.call("exportVault", { kind: "encrypted", password: d.pw, exportPassword: BACKUP, confirm: BACKUP });
+    const vault = structuredClone(d.local.map.get("vault")), check = await d.call("replacePreview", { text, password: BACKUP, masterPassword: d.pw });
+    assert.deepEqual([count, check.counts.duplicate], [(await d.names()).length, count], "the backup holds every entry, the waiting edits too");
+    await d.call("replaceCancel");
+    assert.deepEqual(d.local.map.get("vault"), vault, "checking changes nothing");
+  }
+  const folder = { ...ACCESS, address: `${old.slice(0, old.lastIndexOf("/"))}/CTA-new` };
+  await a.call("syncStop"); await b.call("syncStop");
+  await a.call("syncCreate", { ...folder, masterPassword: LOCAL, sharedPassword: FRESH, sharedConfirm: FRESH });
+  const p = await b.call("syncPreview", { ...folder, masterPassword: OTHER, sharedPassword: FRESH });
+  await b.call("syncConnect", { token: p.token });
+  await b.sync(); await a.sync();
+  for (const { rid } of (await a.call("syncInfo")).review) await a.call("syncDecide", { rid, restore: true });
+  await a.sync(); await b.sync();
+  assert.deepEqual(await a.names(), ["Edited on B", "Example 1", "Example 3", "Example 4"]);
+  assert.deepEqual(await b.names(), await a.names());
+  assert.equal(server.files.get(old), file);
+  assert.equal(server.files.size, 2);
+  await reopen(a); await reopen(b);
+});
+
 test("every sync command needs a password session", async () => {
   const { a } = await pair();
   const cmds = a.svc.commands.filter((c) => c.startsWith("sync"));

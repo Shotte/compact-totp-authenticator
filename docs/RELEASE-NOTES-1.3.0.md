@@ -23,6 +23,8 @@ RC-21 to RC-25 ([RELEASE-CHECKLIST-1.3.0.md](RELEASE-CHECKLIST-1.3.0.md)) and th
     for the shared file. Joining, or changing one of them, never changes the other.
   - You can change the shared vault password on any device if you know the current one. Your other devices keep working offline and ask for the
     new one once. The popup also tells you when a sync needs you, for example after a refused login.
+  - Store the shared vault password safely: nobody can reset it. If it is lost, do not delete the file on the server; the
+    [user guide](USER-GUIDE.md) (section 5) describes how to move to a replacement without losing entries.
   - Without a shared vault, CTA makes no network requests. With one, it contacts only the server you entered.
 - **New "Vault" tab in Settings** (#24): import and restore, export and backup are now in one place.
 - **New name:** the former "master password" is now called "local CTA password". It stays valid unchanged.
@@ -54,6 +56,9 @@ RC-21 to RC-25 ([RELEASE-CHECKLIST-1.3.0.md](RELEASE-CHECKLIST-1.3.0.md)) and th
   - Das Passwort des gemeinsamen Tresors kannst du auf jedem Gerät ändern, wenn du das aktuelle kennst. Deine anderen Geräte funktionieren offline
     weiter und fragen einmal nach dem neuen. Das Popup zeigt auch, wenn ein Abgleich dich braucht, etwa nach einer
     abgelehnten Anmeldung.
+  - Bewahre das Passwort des gemeinsamen Tresors sicher auf: Niemand kann es zurücksetzen. Ist es verloren, lösche die Datei
+    auf dem Server nicht; die [Anleitung](USER-GUIDE.md) (Abschnitt 5, Englisch) beschreibt den Umzug in einen Ersatztresor ohne
+    Verlust von Einträgen.
   - Ohne gemeinsamen Tresor sendet CTA keine Netzwerkanfragen. Mit ihm nimmt CTA nur Verbindung zu dem Server auf,
     den du eingetragen hast.
 - **Neuer Tab „Tresor“ in den Einstellungen** (#24): Import, Wiederherstellung, Export und Sicherung stehen jetzt an

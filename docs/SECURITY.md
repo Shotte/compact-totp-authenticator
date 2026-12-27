@@ -1360,4 +1360,7 @@ password* opens the copy of one installation, the *shared vault password* opens 
   A new shared password does not lock out someone who holds the old password and an older version of the file,
   nor a device that still has the app password from writing to the server. If a local password is forgotten, that
   device has to be reset and connected again. If the shared password is forgotten, connected devices
-  go on, but it cannot be changed and no device can join: disconnect, delete the file on the server and create a new shared vault.
+  go on, but it cannot be changed and no device can join. Recovery never starts with the server file: it stays
+  untouched while the local copies and waiting edits are checked and a verified encrypted backup is made; then a replacement
+  shared vault is created in a separate folder ([USER-GUIDE.md](USER-GUIDE.md), section 5). Disconnecting drops the key and the versions
+  waiting for a decision, so conflicts are decided and backups made first.

@@ -29,7 +29,7 @@ browsers ask for the same permissions.
    Alt+Shift+A, which opens the View menu in German Firefox). You can change it under
    about:addons → gear → "Manage Extension Shortcuts". Firefox refuses its own shortcuts there,
    but it does not check menu access keys: avoid Alt+letter on Windows and Linux.
-4. On first use, open the settings page from the popup and create a master password: at
+4. On first use, open the settings page from the popup and create a local CTA password: at
    least 12 characters, entered twice. **Remember it:** without it, your accounts cannot
    be recovered (see §5).
 
@@ -38,8 +38,8 @@ The settings page has six tabs:
 - **Vault** (1.3; up to 1.2.2 these controls were in General): import, export and backup, restore
   and previous vault state;
 - **General**: language and popup sorting;
-- **Security** (1.2): automatic lock, idle lock, biometric unlock and changing the master password.
-  The lock settings can only be changed while CTA is unlocked with the master password;
+- **Security** (1.2): automatic lock, idle lock, biometric unlock and changing the local CTA password.
+  The lock settings can only be changed while CTA is unlocked with the local CTA password;
 - **Appearance**: preview, theme, colors, font size, row height;
 - **QR Scanner** (1.1): preferred scan method, camera, capabilities.
 
@@ -47,18 +47,18 @@ While the vault is locked, the setup or unlock form appears above the tabs.
 
 ## 2. Daily use
 
-- **Unlock:** enter the master password in the popup. CTA locks again after 15 minutes
+- **Unlock:** enter the local CTA password in the popup. CTA locks again after 15 minutes
   without activity (adjustable), when you click the lock button, and when Firefox
   restarts. Optionally it also locks when the computer is idle: settings → Security → "Also lock when
   the computer is idle". This asks for the browser's optional "idle" permission.
   From 1.2 these lock settings are stored inside the encrypted vault, so they can only be changed
-  while CTA is unlocked with the master password.
+  while CTA is unlocked with the local CTA password.
 - **Biometric unlock (1.2, optional):** settings → Security → "Open with fingerprint or device
-  lock (view codes only)". Confirm with the master password; the browser then asks for a
+  lock (view codes only)". Confirm with the local CTA password; the browser then asks for a
   permission and your device creates a passkey. Afterwards the locked popup shows "Unlock with
   biometrics". This opens the codes only, marked "Codes only · as of <time>". Adding, editing,
-  importing, exporting and changing settings still need the master password; entering it turns
-  the session into a full one. Turn the box off (with the master password) to remove it. If the
+  importing, exporting and changing settings still need the local CTA password; entering it turns
+  the session into a full one. Turn the box off (with the local CTA password) to remove it. If the
   passkey syncs to your other devices through your passkey provider, the code view can be opened
   there too. Offered only where it has been tested on real devices, currently Firefox for
   Android.
@@ -108,8 +108,8 @@ without one.
 
 - **Encrypted export (recommended):** Settings → Vault → "Export and backup" → "Encrypted CTA backup
   (recommended)". Choose an export
-  password (at least 12 characters, different from the master password unless you tick
-  the option) and confirm it with your master password. The file `cta-export-<date>.json`
+  password (at least 12 characters, different from the local CTA password unless you tick
+  the option) and confirm it with your local CTA password. The file `cta-export-<date>.json`
   is handed to the browser for saving. Check the browser's downloads that it was saved.
   Store the file and the export password in different places.
 - **Backup reminder:** the same section shows a short note when an encrypted backup is due:
@@ -125,7 +125,7 @@ without one.
   and delete them when no longer needed.
 - **otpauth link list (1.2):** an unencrypted text file with one `otpauth://` link per account,
   for moving to another authenticator app. It is not a CTA backup: website, favorites and order
-  are not included. Same warning, confirmation and master password as above.
+  are not included. Same warning, confirmation and local CTA password as above.
 
 ## 4. Migration and restore
 
@@ -136,13 +136,13 @@ without one.
   - invalid (skipped, with a reason);
   - no name: an editable generated name such as "Unnamed 1".
 
-  Untick entries you do not want, enter your master password and click "Add selected".
+  Untick entries you do not want, enter your local CTA password and click "Add selected".
   Existing accounts are never changed.
   Afterwards, delete `totp.json`: it contains your keys in plain text. Details:
   [MIGRATION.md](MIGRATION.md).
 - **CTA unencrypted export:** same import, with every parameter kept.
 - **Restore or add from an encrypted export** (new computer, new profile, or a few entries
-  back): set up CTA with a master password, then Settings → Vault → "Import and restore" and
+  back): set up CTA with a local CTA password, then Settings → Vault → "Import and restore" and
   choose the file. For an encrypted backup CTA asks for its export password and your master
   password once; "Check backup" changes nothing yet. The preview lists every entry with a
   checkbox: "Add selected" appends the ticked entries and never changes existing ones.
@@ -152,17 +152,53 @@ without one.
 - **Replace the whole vault** instead: below the preview, "Replace the whole vault with this
   backup instead …" shows what would be lost and asks once for confirmation. The previous
   vault state is kept as an encrypted copy that you can restore or discard in the same tab:
-  enter your master password once and click "Restore previous vault" (swaps the two states,
+  enter your local CTA password once and click "Restore previous vault" (swaps the two states,
   nothing is lost) or "Delete previous vault state" (irreversible). One dialog asks for
   confirmation; Cancel is preselected.
 
-## 5. Updates and recovery
+## 5. Shared vault (1.3, Firefox only)
+
+Settings → Vault → "Shared vault" keeps the same entries on several devices through one encrypted file on your
+own Nextcloud or WebDAV server. There are two independent passwords:
+
+- The **local CTA password** unlocks CTA on one device. Up to 1.2 it was called "master password".
+- The **shared vault password** is needed to connect a device and to change that password itself. Store it safely, for
+  example in a password manager. CTA cannot show it, and nobody can reset it.
+
+### Shared vault password forgotten
+
+Connected devices go on working and synchronizing. But no further device can join, and the password cannot be
+changed. You can move to a replacement shared vault without losing entries. **Do not delete, move or rename the old
+file, and do not disconnect any device before step 4.** Connected devices are the only ones that can still open that file.
+
+1. **Look at every device.** Unlock CTA with its local CTA password and open Settings → Vault. Choose "Sync now". Decide all
+   open conflicts: waiting versions are lost when you disconnect and are not part of a backup. If the device asks for a new shared
+   vault password or cannot reach the server, its latest changes exist only there. Do not reset it.
+   If a device asks for a new password, somebody has changed it: find out the new one first, then you need no replacement.
+2. **Make an encrypted backup** on every device whose entries or changes are not on another one, at least on the most complete one
+   (section 3). Save it outside this device, with its own export password.
+3. **Verify each backup.** On the same device, choose the file under "Import and restore", enter the export password and the local
+   CTA password, and click "Check backup". It must say "Backup verified successfully", and all entries must appear as already present.
+   Then click "Cancel". Checking changes nothing.
+4. **Create a new, empty folder** on the server, for example `CTA-new`. CTA does not create folders.
+5. **On the most complete device:** "Disconnect", then "Create a shared vault". As the server address enter the full WebDAV
+   address of the new folder; for Nextcloud `https://cloud.example.org/remote.php/dav/files/<user>/CTA-new`. Only the server name
+   would lead to the old place. Set a new shared vault password and store it.
+6. **On every other device,** one after the other: "Disconnect", then "Connect to an existing shared vault" with the same
+   address and the new password. Check the preview before you confirm. An entry that was deleted elsewhere but still exists on this
+   device comes back; delete it again.
+7. **Compare.** "Sync now" on all devices, decide conflicts, and check that all show the same entries and codes. Keep the old
+   file and the backups until then. What happens to them afterwards is your decision.
+
+No device's local CTA password changes in this process.
+
+## 6. Updates and recovery
 
 - **Updates:** the public version from [addons.mozilla.org](https://addons.mozilla.org/firefox/addon/compact-totp-authenticator/) updates automatically through
   Firefox like other add-ons (RELEASE.md §4). Your encrypted data, settings and account
-  order are kept. After an update, unlock with your usual master password. Make a fresh
+  order are kept. After an update, unlock with your usual local CTA password. Make a fresh
   encrypted export before major updates anyway.
-- **Forgotten master password:** the accounts cannot be decrypted, and nobody (including
+- **Forgotten local CTA password:** the accounts cannot be decrypted, and nobody (including
   the developers) can recover them. Remove CTA's data (uninstall the add-on), install it
   again and restore your last encrypted export (§4).
 - **Damaged data:** if CTA reports damaged data at unlock, it offers to restore the
@@ -172,7 +208,7 @@ without one.
   add-on), install it again and restore your last encrypted export (§4).
 - **Lost computer or profile:** install CTA elsewhere and restore your encrypted export.
 
-## 6. Security notes and limitations
+## 7. Security notes and limitations
 
 - Secrets are stored encrypted (AES-256-GCM). The key is derived from your master
   password (PBKDF2-SHA-256, 600,000 iterations) and held by CTA only while it is unlocked (the browser may cache the derived key
@@ -183,6 +219,6 @@ without one.
   not detected by Firefox; use the idle option if you want that.
 - Codes copied to the clipboard stay there until something else is copied.
 - CTA protects your keys on disk and against websites. It cannot protect against malware
-  on your computer or against someone who knows your master password.
+  on your computer or against someone who knows your local CTA password.
 - Download success is shown only in the browser's downloads; CTA does not see it.
 - Technical details and known limitations: [SECURITY.md](SECURITY.md).
