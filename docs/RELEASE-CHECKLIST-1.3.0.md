@@ -22,8 +22,8 @@ need separate approval.
 | RC-12 | Screenshots, S24: popup and Vault tab. | As RC-11; the line with the server address is not in the image. | `not_tested` |
 | RC-13 | Texts for the release: privacy policy, AMO listing, Chrome and Edge descriptions. | "No network access" is gone from the Firefox texts; sync is named for Firefox only. | Drafts for review, privacy policy included ([PRIVACY-1.3.0.md](PRIVACY-1.3.0.md)). It replaces PRIVACY.md with the version PR |
 | RC-14 | Permission after a cancelled setup, S24 (#24, PR #182), without an existing connection: set up to connect, grant access, cancel in the preview, set up again and finish. | Firefox asks for access again on the second attempt. | PASS on 2026-12-26 (owner), signed test build 1.2.2.15 (`a809bc0`) |
-| RC-15 | Corrections after that run, S24 and PC (PR #182): type a new entry with an invalid key and save, use the eye button; meanwhile add an entry on the other device. | The key stays, masked, with a message at the field; the eye shows it; the other entry appears in the list while typing. | `not_tested` by hand; automated on desktop |
-| RC-16 | Manual order, PC and S24 (PR #182), sorting set to manual: move an entry with the arrow buttons on the PC, another one on the S24, then add an entry; one move while the S24 is offline. | Both devices show the same order in Settings and popup; the new entry is at the end; nothing is missing or twice. | `not_tested` by hand; automated on desktop and Android |
+| RC-15 | Corrections after that run, S24 and PC (PR #182): type a new entry with an invalid key and save, use the eye button; meanwhile add an entry on the other device. | The key stays, masked, with a message at the field; the eye shows it; the other entry appears in the list while typing. | **Partly confirmed** on 2026-12-27 (owner), signed test build 1.2.2.17 (`6bcf5af`), PC and S24. Confirmed: with the form open, a new entry from the other device appeared in the list, in both directions; the S24 refused `ABCD9999` as invalid Base32. Unconfirmed by hand: the unfinished input stayed; the message stood at the field; the eye showed the retained key. All three are automated on desktop |
+| RC-16 | Manual order, PC and S24 (PR #182), sorting set to manual: move an entry with the arrow buttons on the PC, another one on the S24, then add an entry; one move while the S24 is offline. | Both devices show the same order in Settings and popup; the new entry is at the end; nothing is missing or twice. | PASS on 2026-12-27 (owner), signed test build 1.2.2.17 (`6bcf5af`): a move on either device gave the same order on the other; after the S24 was offline, both showed the moved entry at its new place and the new entry at the end, nothing missing or twice |
 | RC-7 | Update from 1.2.2 to the 1.3.0 candidate with a filled vault, Firefox desktop. | Vault, codes and settings survive; no new prompt. | `not_tested` until a candidate exists |
 
 Manual results already recorded for these changes: PR #173 and PR #176 (desktop and S24).
@@ -32,9 +32,9 @@ Manual results already recorded for these changes: PR #173 and PR #176 (desktop 
 
 | Item | Next step |
 |---|---|
-| #166 backups above 1,000 entries | Merge decision for PR #179 |
-| #177 empty password fields | Merge decision for PR #180, then RC-4 |
-| #24 shared vault | Review PR #181 (merge rules), then PR #182 (pilot); RC-8 to RC-10. Before a release: changing the shared master password, public privacy policy, store texts and data declaration |
+| #166 backups above 1,000 entries | Done: PR #179 merged, issue closed |
+| #177 empty password fields | PR #180 merged, RC-4 passed; the owner decides on closing the issue |
+| #24 shared vault | Merge decision for PR #182 (pilot); open by hand: three details of RC-15. Before a release: changing the shared master password, public privacy policy, store texts and data declaration |
 | Six languages without native review | Shipped as reviewed drafts, as in 1.2.x; corrections welcome in #158 |
 
 ## Carried over from 1.2.2
