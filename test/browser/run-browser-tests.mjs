@@ -2617,6 +2617,7 @@ try {
     const afterReload = selected(await tabState());
     await evalJson(opt, `async () => { const el = document.querySelector("[name=sort]"); el.value = "alpha";
       el.dispatchEvent(new Event("change", { bubbles: true })); await new Promise((r) => setTimeout(r, 300)); }`);
+    await waitFor(opt, `document.getElementById("behaviorStatus").textContent`); // it follows the stored value; on a slow runner later than 300 ms
     const save = await evalJson(opt, `async () => ({ text: document.getElementById("behaviorStatus").textContent, kind: document.getElementById("behaviorStatus").dataset.kind,
       stored: (await browser.storage.local.get("settings")).settings?.sort })`);
     const afterSave = selected(await tabState());
