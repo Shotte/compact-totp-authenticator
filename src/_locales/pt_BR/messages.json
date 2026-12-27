@@ -1620,6 +1620,9 @@
   "syncRekeyNote": {
     "message": "Vale para todos os dispositivos conectados: cada um pede uma vez a nova senha do cofre compartilhado. Cada dispositivo mantém sua senha local do CTA. Requer conexão com o servidor."
   },
+  "syncRekeyCurrent": {
+    "message": "Senha atual do cofre compartilhado"
+  },
   "syncRekeyConfirm": {
     "message": "Repetir nova senha do cofre compartilhado"
   },

@@ -1620,6 +1620,9 @@
   "syncRekeyNote": {
     "message": "S’applique à tous les appareils connectés : chacun demande une fois le nouveau mot de passe du coffre partagé. Chaque appareil garde son mot de passe local de CTA. Nécessite une connexion au serveur."
   },
+  "syncRekeyCurrent": {
+    "message": "Mot de passe actuel du coffre partagé"
+  },
   "syncRekeyConfirm": {
     "message": "Répéter le nouveau mot de passe du coffre partagé"
   },

@@ -480,7 +480,7 @@ test("a kept version whose key is in use again replaces that entry's name", asyn
 });
 
 const NEW = "synthetic new shared pw 3", WRONG = "wrong password 9";
-const rekey = (d, args = {}) => d.raw("syncRekey", { masterPassword: d.pw, next: NEW, confirm: NEW, ...args });
+const rekey = (d, args = {}) => d.raw("syncRekey", { current: PW, next: NEW, confirm: NEW, ...args });
 const status = async (d) => (await d.local.get("sync_status")).sync_status;
 const unlocked = async (d) => (await d.raw("status")).result.unlocked;
 const reopen = async (d, password = d.pw) => { await d.call("lock"); await d.call("unlock", { password }); await settle(); };
@@ -539,7 +539,7 @@ test("shared password change: both local passwords stay; the other device takes 
   assert.equal((await c.names()).length, 4);
 });
 
-test("shared password change refused: rules, wrong local password (does not lock), offline; nothing changes", async () => {
+test("shared password change refused: rules, wrong current shared password (does not lock), offline; nothing changes", async () => {
   const { server, a } = await pair(account(1));
   await settle();
   const file = [...server.files.values()][0];
@@ -547,12 +547,46 @@ test("shared password change refused: rules, wrong local password (does not lock
     assert.equal([...server.files.values()][0], file); assert.equal((await a.call("syncInfo")).unconfirmed, false); assert.equal(await unlocked(a), true); };
   await refused({ next: "short", confirm: "short" }, "password-short");
   await refused({ confirm: OTHER }, "password-mismatch");
-  await refused({ masterPassword: WRONG }, "current-password");
-  await refused({ masterPassword: PW }, "current-password"); // the shared one is not the local one
+  await refused({ current: WRONG }, "sync-password");
+  await refused({ current: LOCAL }, "sync-password"); // the local one is not the shared one
+  await refused({ current: undefined }, "sync-password");
   server.rules.offline = true; await refused({}, "sync-network"); server.rules.offline = false;
   server.rules.beforePut = () => { server.rules.fail = 507; queueMicrotask(() => { server.rules.fail = 0; }); };
   await refused({}, "sync-full");
   await reopen(a); await a.sync();
+});
+
+test("shared password change with a wrong current one: file, local vault, access and a waiting edit stay as they are, nothing is written", async () => {
+  const { server, a, b } = await pair(account(1));
+  await settle();
+  await offline(server, () => a.add(account(2)));
+  const file = [...server.files.values()][0], vault = structuredClone(a.local.map.get("vault"));
+  server.log.length = 0;
+  for (const current of [WRONG, LOCAL, NEW]) assert.equal((await rekey(a, { current })).reason, "sync-password");
+  assert.deepEqual(server.log.filter((l) => !l.startsWith("GET")), [], "only reads");
+  assert.equal([...server.files.values()][0], file);
+  assert.deepEqual(a.local.map.get("vault"), vault);
+  assert.equal(await unlocked(a), true);
+  await a.call("lock"); await offline(server, () => a.call("unlock", { password: LOCAL }));
+  assert.deepEqual(await a.names(), ["Example 1", "Example 2"]);
+  await a.sync(); await b.sync();
+  assert.deepEqual(await b.names(), ["Example 1", "Example 2"], "the waiting edit is uploaded by the next sync");
+  assert.deepEqual([await opens(server, PW), await opens(server, NEW)], [true, false]);
+});
+
+test("after an unconfirmed change the current password is the one the file has", async () => {
+  const { server, a } = await pair(account(1));
+  await settle();
+  const third = { next: "synthetic shared pw 8", confirm: "synthetic shared pw 8" };
+  server.rules.cutPut = true; // not stored: still PW
+  assert.equal((await rekey(a)).reason, "sync-rekey-unsure");
+  assert.equal((await rekey(a, { current: NEW, ...third })).reason, "sync-password");
+  server.rules.lost = () => { server.rules.offline = true; }; // stored, unknown to the device: now NEW
+  assert.equal((await rekey(a)).reason, "sync-rekey-unsure");
+  server.rules.offline = false;
+  assert.equal((await rekey(a, third)).reason, "sync-password");
+  assert.ok((await rekey(a, { current: NEW, ...third })).ok);
+  assert.equal(await opens(server, third.next), true);
 });
 
 test("shared password change with a lost answer: read back at once, or finished by the next sync without asking", async () => {
@@ -562,7 +596,7 @@ test("shared password change with a lost answer: read back at once, or finished 
   assert.ok((await rekey(a)).ok);
   assert.equal(await opens(server, NEW), true);
   server.rules.lost = () => { server.rules.offline = true; }; // and the server cannot be asked either
-  assert.equal((await rekey(a, { next: "synthetic shared pw 6", confirm: "synthetic shared pw 6" })).reason, "sync-rekey-unsure");
+  assert.equal((await rekey(a, { current: NEW, next: "synthetic shared pw 6", confirm: "synthetic shared pw 6" })).reason, "sync-rekey-unsure");
   assert.equal((await a.call("syncInfo")).unconfirmed, true);
   server.rules.offline = false;
   await reopen(a); await a.sync();

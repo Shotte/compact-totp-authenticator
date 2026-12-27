@@ -1620,6 +1620,9 @@
   "syncRekeyNote": {
     "message": "Dotyczy wszystkich połączonych urządzeń: każde raz poprosi o nowe hasło wspólnego sejfu. Każde urządzenie zachowuje swoje lokalne hasło CTA. Wymaga połączenia z serwerem."
   },
+  "syncRekeyCurrent": {
+    "message": "Obecne hasło wspólnego sejfu"
+  },
   "syncRekeyConfirm": {
     "message": "Powtórz nowe hasło wspólnego sejfu"
   },

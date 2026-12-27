@@ -291,14 +291,19 @@ try {
   });
   // Three passwords: LA opens device A, LOCAL opens device B, PW opens the shared vault.
   await step("SV-25", "shared password changed on A: both local passwords stay; B is told in the popup, stays usable offline, never overwrites, enters the new one and keeps its offline edit", async () => {
-    cut = true; await b.add(account(14)); await sleep(500); cut = false;
+    cut = true; await b.add(account(14)); await a.add(account(18)); await sleep(500); cut = false;
+    const saltOf = async () => JSON.parse((await dav.read(conn)).text).kdf.salt, salt = await saltOf();
     await a.open("?25");
     await a.ev(`async () => { document.getElementById("syncRekey").open = true; }`);
-    const rekey = async (own) => { await a.ev(`async () => { const e = document.getElementById("syncRekeyForm").elements; e.next.value = e.confirm.value = ${JSON.stringify(PW2)}; e.masterPassword.value = ${JSON.stringify(own)}; }`); await a.click("#syncRekeyForm button[type=submit]"); };
+    const rekey = async (current) => { await a.ev(`async () => { const e = document.getElementById("syncRekeyForm").elements; e.next.value = e.confirm.value = ${JSON.stringify(PW2)}; e.current.value = ${JSON.stringify(current)}; }`); await a.click("#syncRekeyForm button[type=submit]"); };
     await rekey("synthetic-wrong-24-x");
-    const refused = await a.until(`document.querySelector("#syncRekeyForm .field-error")`);
+    const atField = `document.activeElement === document.getElementById("syncRekeyForm").elements.current && document.querySelector("#syncRekeyForm .field-error")`;
+    let refused = await a.until(atField);
     await a.shot("password-change");
-    await rekey(LA);
+    await rekey(LA); // the local password is not the shared one
+    await sleep(300);
+    refused = refused && await a.until(atField) && await saltOf() === salt && (await a.names()).includes("Example 18");
+    await rekey(PW);
     if (!(await a.until(`!document.getElementById("syncRekey").open && document.getElementById("syncStatus").dataset.kind === "ok"`))) return ["A", await a.text("syncSection")];
     await a.ok("lock"); const sharedOnA = await a.send("unlock", { password: PW2 }); await a.ok("unlock", { password: LA });
     let pop = await b.tab("popup/popup.html");
@@ -338,7 +343,7 @@ try {
     await b.close(pop);
     await b.ok("lock"); const sharedOnB = await b.send("unlock", { password: PW2 }); await b.ok("unlock", { password: LOCAL });
     PW = PW2;
-    return (refused && sharedOnA.reason === "unlock" && notice && hint && wrong && kept && same(x, y) && x.includes("Example 14") && x.includes("Example 15") && codes > 0 && untouched && quiet && sharedOnB.reason === "unlock") || [refused, sharedOnA, notice, hint, wrong, kept, x, y, codes, untouched, quiet, sharedOnB];
+    return (refused && sharedOnA.reason === "unlock" && notice && hint && wrong && kept && same(x, y) && x.includes("Example 14") && x.includes("Example 15") && x.includes("Example 18") && codes > 0 && untouched && quiet && sharedOnB.reason === "unlock") || [refused, sharedOnA, notice, hint, wrong, kept, x, y, codes, untouched, quiet, sharedOnB];
   });
   await step("SV-27", "local password changed on A: only A changes, the shared file stays, sync goes on in both directions", async () => {
     const before = (await dav.read(conn)).text;
@@ -356,12 +361,13 @@ try {
   });
   await step("SV-28", "shared password change with the answer lost after the write: no success is reported, the next sync settles it without a new entry", async () => {
     cutAfterPut = true;
-    const r = await a.send("syncRekey", { masterPassword: LA, next: PW3, confirm: PW3 });
+    const r = await a.send("syncRekey", { current: PW, next: PW3, confirm: PW3 });
     await a.open("?28");
     const shown = await a.until(`!document.getElementById("syncUnconfirmed").hidden`);
     await a.ok("lock"); await a.ok("unlock", { password: LA }); // offline, not settled: the local copy opens as ever
     cutAfterPut = cut = false;
-    await a.ok("syncNow");
+    // A sync from before the lock may still be ending; its result is "locked", so ask again.
+    for (let i = 0; i < 20 && !(await a.send("syncNow")).ok; i++) await sleep(500);
     const { unconfirmed, error } = await a.ok("syncInfo");
     PW = PW3;
     const told = await b.send("syncNow"); await b.ok("syncAdopt", { password: PW }); await b.ok("syncNow");

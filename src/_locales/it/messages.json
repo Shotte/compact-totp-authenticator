@@ -1620,6 +1620,9 @@
   "syncRekeyNote": {
     "message": "Vale per tutti i dispositivi collegati: ognuno chiede una volta la nuova password della cassaforte condivisa. Ogni dispositivo mantiene la sua password locale di CTA. Richiede una connessione al server."
   },
+  "syncRekeyCurrent": {
+    "message": "Password attuale della cassaforte condivisa"
+  },
   "syncRekeyConfirm": {
     "message": "Ripeti la nuova password della cassaforte condivisa"
   },

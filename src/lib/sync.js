@@ -202,8 +202,10 @@ export function createSync({ transport, store, session, local, alarms, now, rand
   }
 
   // This device goes on with another shared key; the local password has no part in it.
-  function switched({ next: _done, ...sync }, shared) {
-    return { ...sync, shared, retired: [...(sync.shared ? [sync.shared.kdf.salt] : []), ...(sync.retired ?? [])].slice(0, 20) };
+  // Of the unconfirmed keys (newest first) only those prepared after this one can still get a file.
+  function switched({ next = [], ...sync }, shared) {
+    const later = next.slice(0, Math.max(0, next.indexOf(shared)));
+    return { ...sync, shared, ...(later.length ? { next: later } : {}), retired: [...(sync.shared ? [sync.shared.kdf.salt] : []), ...(sync.retired ?? [])].slice(0, 20) };
   }
   const saveSync = (ctx, change) => exclusive(async () => {
     await recheck(ctx);
@@ -214,15 +216,32 @@ export function createSync({ transport, store, session, local, alarms, now, rand
     await commitAccounts(ctx, ctx.s.key, accounts, revision, { ...payload, sync }, { activity: false });
   });
 
-  // A new password for the shared vault, from this device; every local password stays. The new key is kept
+  // Is this the password the file on the server has now? Only reads. The file decides, not the vault: after an
+  // unconfirmed change (`next`) either password could be the current one.
+  async function checkCurrent(sync, current) {
+    const got = await transport.read(sync.conn);
+    if (!got) throw new InputError("sync-missing");
+    const { salt } = parseShared(got.text).kdf;
+    const held = [sync.shared, ...(sync.next ?? [])].find((k) => k?.kdf.salt === salt) ?? (sync.retired?.includes(salt) ? sync.shared : null);
+    if (!held) throw new InputError("sync-password-changed");
+    if ((await newShared(current, held.kdf)).key !== held.key) throw new InputError("sync-password");
+  }
+
+  // A new password for the shared vault, authorized by the current one, from this device; every local password stays. The new key is kept
   // as `next` before the upload, so wherever this stops, a later sync finds the file under a key this device
   // has and goes on with it (round). Success means: the file was read back and opened with the new key.
   const REFUSED = ["sync-full", "sync-login", "sync-permission"]; // certainly not stored
-  async function rekey({ masterPassword, next, confirm }) {
+  async function rekey({ current, next, confirm }) {
     const password = checkNewPassword(next, confirm ?? "");
-    const { ctx, payload } = await exclusive(() => authorizeSensitive(masterPassword));
-    if (!payload.sync) throw new InputError("sync-changed");
-    const { conn } = payload.sync, fresh = await newShared(password, newKdf()), key = await keyOf(fresh);
+    enteredPassword(current);
+    const { ctx, sync } = await exclusive(async () => {
+      const c = await requireSession();
+      return { ctx: c, sync: (await readVault(c)).payload.sync };
+    });
+    if (!sync) throw new InputError("sync-changed");
+    const { conn } = sync;
+    await checkCurrent(sync, current).catch(async (e) => { if (NEEDS_USER.includes(e?.reason)) await status({ error: e.reason }); throw e; });
+    const fresh = await newShared(password, newKdf()), key = await keyOf(fresh);
     await saveSync(ctx, (s) => ({ ...s, next: [fresh, ...(s.next ?? [])].slice(0, 3) })); // an earlier upload may still arrive
     let maybe = false, failed = null;
     try {
@@ -242,7 +261,7 @@ export function createSync({ transport, store, session, local, alarms, now, rand
     } catch (e) {
       if (e?.code === "locked") throw e; // the next sync settles it
       if (maybe) throw new InputError("sync-rekey-unsure");
-      await saveSync(ctx, ({ next: list, ...s }) => { const rest = list.filter((n) => n.kdf.salt !== fresh.kdf.salt); return rest.length ? { ...s, next: rest } : s; }).catch(() => {});
+      await saveSync(ctx, ({ next: list = [], ...s }) => { const rest = list.filter((n) => n.kdf.salt !== fresh.kdf.salt); return rest.length ? { ...s, next: rest } : s; }).catch(() => {});
       if (NEEDS_USER.includes(e?.reason)) await status({ error: e.reason });
       throw e;
     }
@@ -370,7 +389,7 @@ export function createSync({ transport, store, session, local, alarms, now, rand
       syncPreview: (m) => ({ address: s(m.address), user: s(m.user), appPassword: s(m.appPassword), masterPassword: s(m.masterPassword), sharedPassword: s(m.sharedPassword) }),
       syncConnect: (m) => ({ token: s(m.token) }),
       syncAdopt: (m) => ({ password: s(m.password) }),
-      syncRekey: (m) => ({ masterPassword: s(m.masterPassword), next: s(m.next), confirm: s(m.confirm) }),
+      syncRekey: (m) => ({ current: s(m.current), next: s(m.next), confirm: s(m.confirm) }),
       syncNow: (m) => ({ confirmed: m.confirmed === true }),
       syncDecide: (m) => ({ rid: s(m.rid), restore: m.restore === true }),
     },

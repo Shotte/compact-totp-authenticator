@@ -1620,6 +1620,9 @@
   "syncRekeyNote": {
     "message": "Gilt für alle verbundenen Geräte: Jedes fragt einmal nach dem neuen Passwort des gemeinsamen Tresors. Jedes Gerät behält sein lokales CTA-Passwort. Braucht eine Verbindung zum Server."
   },
+  "syncRekeyCurrent": {
+    "message": "Aktuelles Passwort des gemeinsamen Tresors"
+  },
   "syncRekeyConfirm": {
     "message": "Neues Passwort des gemeinsamen Tresors wiederholen"
   },
