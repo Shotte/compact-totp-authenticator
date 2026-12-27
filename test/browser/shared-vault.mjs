@@ -479,6 +479,26 @@ try {
     for (let i = 0; i < 2; i++) { [x, y] = [await codes(a), await codes(b)]; if (same(x, y)) break; } // a period may end in between
     return (same(x, y) && x.length > 0) || [x.length, y.length];
   });
+  await step("SV-29", "replacement shared vault in a separate folder (forgotten shared password): offline edits kept, the old file stays as it is", async () => {
+    const folder = conn.url.replace(/\/[^/]+$/, "/CTA-new"), auth = { Authorization: `Basic ${Buffer.from(`${USER}:${APP}`).toString("base64")}` };
+    if (DAV) { const r = await fetch(folder, { method: "MKCOL", headers: auth }); if (r.status !== 201) return `folder: ${r.status}`; }
+    await a.ok("syncNow"); await b.ok("syncNow");
+    const before = (await dav.read(conn)).text;
+    cut = true; await a.add(account(20)); await b.add(account(21)); await sleep(500);
+    await a.ok("syncStop"); await b.ok("syncStop"); cut = false;
+    await a.open("?29"); await b.open("?29");
+    await a.fill({ address: folder, user: USER, appPassword: APP, sharedPassword: PW2, sharedConfirm: PW2, masterPassword: LA });
+    await a.click("#syncSubmit");
+    if (!(await a.until(`!document.getElementById("syncOn").hidden`))) return ["A", await a.text("syncSection")];
+    await b.click('#syncForm input[value="connect"]');
+    await b.fill({ address: folder, user: USER, appPassword: APP, sharedPassword: PW2, masterPassword: LOCAL });
+    await b.click("#syncSubmit");
+    if (!(await b.until(`!document.getElementById("syncPreview").hidden`))) return ["B", await b.text("syncSection")];
+    await b.click("#syncConnect"); await b.until(`!document.getElementById("syncOn").hidden`);
+    await b.ok("syncNow"); await a.ok("syncNow");
+    const [x, y] = [await a.names(), await b.names()];
+    return (same(x, y) && x.includes("Example 20") && x.includes("Example 21") && (await dav.read(conn)).text === before) || [x, y];
+  });
 } catch (e) { record("SV-00", "run completed", false, e.message); } finally {
   clearTimeout(deadline);
   await Promise.all([a, b].map((d) => d?.ff.close().catch(() => {})));
@@ -486,4 +506,4 @@ try {
 }
 const failed = results.filter((r) => !r.ok).length;
 console.log(`${results.length - failed}/${results.length} checks passed (${DAV ? "Nextcloud" : "in-memory server"})`);
-process.exit(failed || results.length < 28 ? 1 : 0);
+process.exit(failed || results.length < 29 ? 1 : 0);
