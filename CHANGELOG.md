@@ -13,6 +13,12 @@ distribution release.
   requests go only to the configured server (#24). Devices synchronize by themselves; "Sync now" stays as a
   fallback. The popup shows how many conflicts are open and leads to them; Settings shows both versions of
   an entry side by side and says what each choice does. The manual order is shared too; new entries go to the end.
+  The master password can be changed on any device; the others keep working and ask for the new one once.
+  The popup also shows, until it is solved, when a sync needs the user (new password, refused login,
+  withdrawn permission, full server and similar).
+- **Feedback where you act:** after saving an edited entry, moving it or marking it as a favorite, the result
+  stands in the entry's row and the focus stays there. A refused name or interval is explained at its field.
+  Messages in Settings stay in view while their section is on the screen, in Firefox for Android also above the keyboard.
 - **Password forms:** every password field in Settings and in the popup can be shown or hidden. Initial
   setup, master-password change and export show what is wrong at the field, also in Firefox for Android.
   Refused entries stay and only need correcting; a wrong current password when changing the master

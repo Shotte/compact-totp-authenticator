@@ -1590,6 +1590,27 @@
   "syncConflictsButton": {
     "message": "Vedi conflitti"
   },
+  "syncAttention": {
+    "message": "La cassaforte condivisa richiede la tua attenzione"
+  },
+  "syncAttentionButton": {
+    "message": "Apri"
+  },
+  "syncAdoptLabel": {
+    "message": "Nuova password principale della cassaforte condivisa"
+  },
+  "syncAdoptButton": {
+    "message": "Usa la nuova password"
+  },
+  "syncAdopted": {
+    "message": "Questo dispositivo usa ora la nuova password principale. D’ora in poi sbloccalo con quella."
+  },
+  "syncOldPassword": {
+    "message": "La password principale della cassaforte condivisa è stata cambiata su un altro dispositivo. Sblocca ancora una volta con la password precedente di questo dispositivo; poi CTA chiederà quella nuova."
+  },
+  "syncChangeNote": {
+    "message": "Questo cambia anche la password della cassaforte condivisa e richiede una connessione al server. Sugli altri dispositivi sblocca ancora una volta con la password precedente, poi inserisci quella nuova nella scheda «Cassaforte»."
+  },
   "syncReviewTitle": {
     "message": "In attesa della tua decisione"
   },
@@ -1748,10 +1769,13 @@
     "message": "Altri dispositivi stanno scrivendo contemporaneamente. CTA riproverà più tardi."
   },
   "syncErr_password_changed": {
-    "message": "La cassaforte condivisa usa ora un'altra password principale. Scollegati e ricollegati con quella nuova."
+    "message": "La password principale della cassaforte condivisa è stata cambiata su un altro dispositivo. Inserisci quella nuova una volta nella scheda «Cassaforte». Le modifiche su questo dispositivo vengono conservate."
   },
-  "syncErr_password_fixed": {
-    "message": "La password principale non può essere cambiata finché questo dispositivo è collegato a una cassaforte condivisa. La password non è stata modificata."
+  "syncErr_rekey_unsure": {
+    "message": "Non è certo che il server abbia accettato la nuova password. Questo dispositivo usa ancora quella precedente. Se CTA chiede la nuova password nella scheda «Cassaforte», inseriscila lì."
+  },
+  "syncErr_permission": {
+    "message": "CTA non ha più accesso a questo server. Scegli «Sincronizza ora» per consentirlo di nuovo."
   },
   "syncErr_confirm_out": {
     "message": "Su questo dispositivo è stata eliminata più della metà delle voci. Continua solo se devono essere eliminate anche su tutti gli altri dispositivi."

@@ -1590,6 +1590,27 @@
   "syncConflictsButton": {
     "message": "Konflikte ansehen"
   },
+  "syncAttention": {
+    "message": "Gemeinsamer Tresor braucht deine Aufmerksamkeit"
+  },
+  "syncAttentionButton": {
+    "message": "Öffnen"
+  },
+  "syncAdoptLabel": {
+    "message": "Neues Master-Passwort des gemeinsamen Tresors"
+  },
+  "syncAdoptButton": {
+    "message": "Neues Passwort verwenden"
+  },
+  "syncAdopted": {
+    "message": "Dieses Gerät verwendet jetzt das neue Master-Passwort. Entsperre es ab sofort damit."
+  },
+  "syncOldPassword": {
+    "message": "Das Master-Passwort des gemeinsamen Tresors wurde auf einem anderen Gerät geändert. Entsperre noch einmal mit dem bisherigen Passwort dieses Geräts; danach fragt CTA nach dem neuen."
+  },
+  "syncChangeNote": {
+    "message": "Das ändert auch das Passwort des gemeinsamen Tresors und braucht eine Verbindung zum Server. Entsperre deine anderen Geräte noch einmal mit dem bisherigen Passwort und gib dann im Tab „Tresor“ das neue ein."
+  },
   "syncReviewTitle": {
     "message": "Deine Entscheidung nötig"
   },
@@ -1748,10 +1769,13 @@
     "message": "Andere Geräte schreiben gerade gleichzeitig. CTA versucht es später erneut."
   },
   "syncErr_password_changed": {
-    "message": "Der gemeinsame Tresor hat jetzt ein anderes Master-Passwort. Trenne die Verbindung und verbinde dich mit dem neuen erneut."
+    "message": "Das Master-Passwort des gemeinsamen Tresors wurde auf einem anderen Gerät geändert. Gib das neue einmal im Tab „Tresor“ ein. Deine Änderungen auf diesem Gerät bleiben erhalten."
   },
-  "syncErr_password_fixed": {
-    "message": "Solange dieses Gerät mit einem gemeinsamen Tresor verbunden ist, lässt sich das Master-Passwort nicht ändern. Dein Passwort wurde nicht geändert."
+  "syncErr_rekey_unsure": {
+    "message": "Es ist nicht sicher, ob der Server das neue Passwort übernommen hat. Dieses Gerät verwendet weiterhin das bisherige. Wenn CTA im Tab „Tresor“ nach dem neuen Passwort fragt, gib es dort ein."
+  },
+  "syncErr_permission": {
+    "message": "CTA hat keinen Zugriff mehr auf diesen Server. Wähle „Jetzt synchronisieren“, um ihn wieder zu erlauben."
   },
   "syncErr_confirm_out": {
     "message": "Auf diesem Gerät wurde mehr als die Hälfte der Einträge gelöscht. Fahre nur fort, wenn sie auch auf allen anderen Geräten gelöscht werden sollen."

@@ -46,7 +46,7 @@ export const LEVELS = Object.freeze({
 });
 export const levelOf = (cmd) => LEVELS[cmd] ?? "password";
 // After these the shared vault is synced: the unlock and every change of entries (#24).
-const SYNC_AFTER = new Set(["unlock", "restore", "addAccount", "updateAccount", "deleteAccount", "setFavorite", "importExport",
+const SYNC_AFTER = new Set(["unlock", "restore", "addAccount", "updateAccount", "deleteAccount", "moveAccount", "setFavorite", "importExport",
   "importApply", "replaceApply", "replaceAdd", "restorePrevious", "syncConnect", "syncDecide"]);
 const CV_RECORDS = ["cv_store", "cv_wrap_pw", "cv_wrap_bio", "cv_sign"];
 const MIN_MS = 60_000;
@@ -455,6 +455,14 @@ export function createService({ session, local, alarms, now = Date.now,
     } catch { await local.remove(CV_RECORDS); }
   }
 
+  async function checkChange(next, confirm, discardPrevious) {
+    const p = checkNewPassword(next, confirm ?? "");
+    // A kept previous vault (#25) belongs to the old password and is dropped by the
+    // rotation. Never silently: the user must have been told and agreed (review B).
+    if ((await local.get("vault_previous")).vault_previous && discardPrevious !== true) throw new acc.InputError("previous-exists");
+    return p;
+  }
+
   // Shared vault (#24): this device moves to the key of the shared master password, together with the
   // merged entries, in one rotation. Locked first, like a password change; both keys were verified.
   async function switchKey(ctx, { newKey, kdf, revision, payload }) {
@@ -469,7 +477,7 @@ export function createService({ session, local, alarms, now = Date.now,
     return { revision: r.revision, locked: false };
   }
   const sync = transport && createSync({ transport, store, session, local, alarms, now, randomId, exclusive, requireSession, recheck,
-    readVault, commitAccounts, patchSession, dropConnect, authorizeSensitive, switchKey });
+    readVault, commitAccounts, patchSession, dropConnect, authorizeSensitive, switchKey, lock: wipe });
 
   const api = {
     ...sync?.api,
@@ -546,19 +554,18 @@ export function createService({ session, local, alarms, now = Date.now,
     // the vault header). On success the session is locked (C2-A3): no key of the old
     // generation stays usable; the user unlocks again with the new password. On failure the
     // session is locked too, so it never looks unlocked while the vault state is uncertain.
-    changePassword({ current, next, confirm, discardPrevious }) {
+    // Connected to a shared vault: the shared file changes with it (sync.js, rekey).
+    async changePassword({ current, next, confirm, discardPrevious }) {
+      if (sync && await exclusive(async () => {
+        const { payload } = await readVault(await requireSession());
+        if (payload.sync) await checkChange(next, confirm, discardPrevious);
+        return !!payload.sync;
+      })) return sync.changePassword({ current, next });
       return exclusive(async () => {
         const ctx = await requireSession();
-        const p = checkNewPassword(next, confirm ?? "");
-        // A kept previous vault (#25) belongs to the old password and is dropped by the
-        // rotation. Never silently: the user must have been told and agreed (review B).
-        if ((await local.get("vault_previous")).vault_previous && discardPrevious !== true) {
-          throw new acc.InputError("previous-exists");
-        }
+        const p = await checkChange(next, confirm, discardPrevious);
         const { revision, payload } = await readVault(ctx);
-        // shortcut: a connected vault keeps its password, because the shared file and the other devices
-        // use it too; upgrade when a shared password change is designed (#24).
-        if (payload.sync) throw new acc.InputError("sync-password-fixed");
+        if (payload.sync) throw new ConflictError(); // connected since the check above
         // Lock before any key work: operations racing the change can no longer use the
         // old session key (their re-check fails); the user unlocks again afterwards.
         await wipe();

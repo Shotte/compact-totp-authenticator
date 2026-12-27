@@ -1590,6 +1590,27 @@
   "syncConflictsButton": {
     "message": "Ver conflitos"
   },
+  "syncAttention": {
+    "message": "O cofre compartilhado precisa da sua atenção"
+  },
+  "syncAttentionButton": {
+    "message": "Abrir"
+  },
+  "syncAdoptLabel": {
+    "message": "Nova senha mestra do cofre compartilhado"
+  },
+  "syncAdoptButton": {
+    "message": "Usar a nova senha"
+  },
+  "syncAdopted": {
+    "message": "Este dispositivo agora usa a nova senha mestra. Desbloqueie-o com ela a partir de agora."
+  },
+  "syncOldPassword": {
+    "message": "A senha mestra do cofre compartilhado foi alterada em outro dispositivo. Desbloqueie mais uma vez com a senha anterior deste dispositivo; depois o CTA pedirá a nova."
+  },
+  "syncChangeNote": {
+    "message": "Isso também altera a senha do cofre compartilhado e exige conexão com o servidor. Nos seus outros dispositivos, desbloqueie mais uma vez com a senha anterior e depois digite a nova na guia “Cofre”."
+  },
   "syncReviewTitle": {
     "message": "Aguardando sua decisão"
   },
@@ -1748,10 +1769,13 @@
     "message": "Outros dispositivos estão gravando ao mesmo tempo. O CTA tentará novamente mais tarde."
   },
   "syncErr_password_changed": {
-    "message": "O cofre compartilhado agora usa outra senha mestra. Desconecte e conecte novamente com a nova."
+    "message": "A senha mestra do cofre compartilhado foi alterada em outro dispositivo. Digite a nova uma vez na guia “Cofre”. Suas alterações neste dispositivo são mantidas."
   },
-  "syncErr_password_fixed": {
-    "message": "A senha mestra não pode ser alterada enquanto este dispositivo estiver conectado a um cofre compartilhado. Sua senha não foi alterada."
+  "syncErr_rekey_unsure": {
+    "message": "Não é certo que o servidor tenha aceitado a nova senha. Este dispositivo ainda usa a anterior. Se o CTA pedir a nova senha na guia “Cofre”, digite-a lá."
+  },
+  "syncErr_permission": {
+    "message": "O CTA não tem mais acesso a este servidor. Escolha “Sincronizar agora” para permitir novamente."
   },
   "syncErr_confirm_out": {
     "message": "Mais da metade das entradas foi excluída neste dispositivo. Continue somente se elas também devem ser excluídas em todos os outros dispositivos."

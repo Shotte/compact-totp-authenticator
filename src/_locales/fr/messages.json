@@ -1590,6 +1590,27 @@
   "syncConflictsButton": {
     "message": "Voir les conflits"
   },
+  "syncAttention": {
+    "message": "Le coffre partagé demande votre attention"
+  },
+  "syncAttentionButton": {
+    "message": "Ouvrir"
+  },
+  "syncAdoptLabel": {
+    "message": "Nouveau mot de passe principal du coffre partagé"
+  },
+  "syncAdoptButton": {
+    "message": "Utiliser le nouveau mot de passe"
+  },
+  "syncAdopted": {
+    "message": "Cet appareil utilise maintenant le nouveau mot de passe principal. Déverrouillez-le désormais avec celui-ci."
+  },
+  "syncOldPassword": {
+    "message": "Le mot de passe principal du coffre partagé a été modifié sur un autre appareil. Déverrouillez encore une fois avec l’ancien mot de passe de cet appareil ; CTA demandera ensuite le nouveau."
+  },
+  "syncChangeNote": {
+    "message": "Cela modifie aussi le mot de passe du coffre partagé et nécessite une connexion au serveur. Sur vos autres appareils, déverrouillez encore une fois avec l’ancien mot de passe, puis saisissez le nouveau dans l’onglet « Coffre »."
+  },
   "syncReviewTitle": {
     "message": "À vous de décider"
   },
@@ -1748,10 +1769,13 @@
     "message": "D'autres appareils écrivent en même temps. CTA réessaiera plus tard."
   },
   "syncErr_password_changed": {
-    "message": "Le coffre partagé utilise désormais un autre mot de passe principal. Déconnectez-vous, puis reconnectez-vous avec le nouveau."
+    "message": "Le mot de passe principal du coffre partagé a été modifié sur un autre appareil. Saisissez le nouveau une fois dans l’onglet « Coffre ». Vos modifications sur cet appareil sont conservées."
   },
-  "syncErr_password_fixed": {
-    "message": "Le mot de passe principal ne peut pas être modifié tant que cet appareil est connecté à un coffre partagé. Votre mot de passe n'a pas été modifié."
+  "syncErr_rekey_unsure": {
+    "message": "Il n’est pas certain que le serveur ait accepté le nouveau mot de passe. Cet appareil utilise toujours l’ancien. Si CTA demande le nouveau mot de passe dans l’onglet « Coffre », saisissez-le à cet endroit."
+  },
+  "syncErr_permission": {
+    "message": "CTA n’a plus accès à ce serveur. Choisissez « Synchroniser maintenant » pour l’autoriser à nouveau."
   },
   "syncErr_confirm_out": {
     "message": "Plus de la moitié des entrées ont été supprimées sur cet appareil. Continuez seulement si elles doivent aussi être supprimées sur tous les autres appareils."

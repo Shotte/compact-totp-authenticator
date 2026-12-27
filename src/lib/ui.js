@@ -101,6 +101,12 @@ export function errorText(e) {
   return t(key ?? "errInternal");
 }
 
+// A refused unlock. If the shared vault got a new password elsewhere (#24), the previous one is needed once more.
+export async function unlockFailedText() {
+  const { sync_status: s } = await browser.storage.local.get("sync_status").catch(() => ({}));
+  return s?.error === "sync-password-changed" ? `${t("unlockFailed")} ${t("syncOldPassword")}` : t("unlockFailed");
+}
+
 // #152, #175: icon-only Show/Hide button at the right edge of every password field and the secret key field. Masked by default and after
 // every submit, reset, tab switch or lock; switching keeps the text and the caret, and never submits the form.
 function setReveal(button, on) {

@@ -11,7 +11,7 @@ const label = (a) => (a.url ? `${a.name} (${a.url})` : a.name);
 
 export function setupSync({ t, say, run, call, passwordForm, refresh, showLocked, holdsUserState, reveal, when }) {
   let added = null; // the permissions granted for the setup in progress, not those that were there before
-  let token = null, host = null, shownReview = "", stale = false;
+  let token = null, host = null, shownReview = "", stale = false, problem = null;
   const where = "syncStatus";
 
   function showMode() {
@@ -42,14 +42,16 @@ export function setupSync({ t, say, run, call, passwordForm, refresh, showLocked
     try { s = await call("syncInfo"); } catch { /* locked: the section is hidden */ }
     host = s.connected ? s.host : null;
     $("syncSetup").hidden = s.connected || !!token;
-    $("syncOn").hidden = !s.connected;
+    $("syncOn").hidden = $("changeShared").hidden = !s.connected;
     if (!s.connected) return;
     $("syncServer").textContent = t("syncServer", [s.host, s.user]);
     $("syncLast").textContent = s.at ? t("syncLast", [when(s.at)]) : t("syncNever");
     const failed = s.error ? t(`syncErr_${s.error.replace(/^sync-/, "").replace(/-/g, "_")}`) : "";
     $("syncError").textContent = failed;
     $("syncError").hidden = !failed;
+    problem = s.error;
     $("syncConfirm").hidden = !s.error?.startsWith("sync-confirm-");
+    $("syncAdoptForm").hidden = s.error !== "sync-password-changed";
     $("syncReview").hidden = !s.review.length;
     const key = JSON.stringify(s.review);
     if (key === shownReview) return; // a regular sync must not take the focus out of the list
@@ -98,9 +100,10 @@ export function setupSync({ t, say, run, call, passwordForm, refresh, showLocked
     return li;
   }
 
-  // From the popup notice: the list of open conflicts, or the section if none is left.
+  // From the popup notice: the new password if it is asked for, else the list of open conflicts, or the section.
   async function showReview() {
     await show();
+    if (!$("syncOn").hidden && !$("syncAdoptForm").hidden) { reveal($("syncAdoptForm").elements.password, $("syncError")); return; }
     reveal($($("syncOn").hidden || $("syncReview").hidden ? "syncTitle" : "syncReviewTitle"));
   }
 
@@ -148,7 +151,17 @@ export function setupSync({ t, say, run, call, passwordForm, refresh, showLocked
   }, where));
   $("syncCancel").addEventListener("click", async () => { await release(); clear(true); await show(); say("", "ok", where); $("syncForm").elements.address.focus(); });
 
+  passwordForm("syncAdoptForm", async ({ password }) => {
+    await call("syncAdopt", { password });
+    await call("syncNow").catch(() => {}); // what is left to solve is shown above the button
+    await refresh(false);
+    say(t("syncAdopted"), "ok", where);
+    $("syncNow").focus();
+  }, { progress: "syncWorking", fieldOf: { "sync-password": "password" } });
+
   const syncNow = (confirmed) => run(async () => {
+    // Withdrawn in the browser: ask again. permissions.request() must be the first await of the user's click.
+    if (problem === "sync-permission" && !(await browser.permissions.request(access(originOf(`https://${host}`))).catch(() => false))) { say(t("syncPermissionDenied"), "error", where); return; }
     say(t("syncWorking"), "progress", where);
     try { await call("syncNow", { confirmed }); } catch (e) { await show(); if (e.code !== "invalid") throw e; say("", "ok", where); $("syncError").scrollIntoView({ block: "nearest" }); return; }
     await refresh(false);

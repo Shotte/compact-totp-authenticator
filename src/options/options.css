@@ -8,7 +8,13 @@ h2 { font-size: 16px; margin: 24px 0 8px; }
 .note { color: var(--muted); margin: 4px 0 8px; }
 .generated { color: var(--muted); font-size: 0.9em; }
 #message { min-height: 1.45em; margin: 4px 0; }
+/* A message stays in view while its section is on the screen, without scrolling (Android: above the keyboard,
+   see interactive-widget in options.html). */
+.status:not(.sr-only) { position: sticky; top: 0; bottom: 0; z-index: 1; margin: 8px 0; padding: 4px 0; background: var(--bg); }
 .status:empty { display: none; }
+td[data-note]::after { content: attr(data-note) / ""; display: block; font-weight: 600; color: var(--ok); }
+td[data-note][data-kind="error"]::after { color: var(--err); }
+#accounts tr { scroll-margin: 16px; }
 .status[data-kind="error"] { color: var(--err); }
 .status[data-kind="ok"] { color: var(--ok); }
 .status[data-kind="progress"] { color: var(--muted); }

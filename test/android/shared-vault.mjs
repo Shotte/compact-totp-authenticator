@@ -10,8 +10,8 @@ import { fakeWebdav } from "../helpers/fake-webdav.mjs";
 import { httpsServer } from "../helpers/https-server.mjs";
 import { syntheticSecret } from "../helpers/fixtures.mjs";
 
-const USER = "tester", APP = "synthetic-app-password", OTHER = "synthetic-second-device-24";
-export const SHARED_SECRETS = [APP, OTHER, ...[51, 52, 53, 54].map(syntheticSecret)];
+const USER = "tester", APP = "synthetic-app-password", OTHER = "synthetic-second-device-24", NEXT = "synthetic-next-shared-24";
+export const SHARED_SECRETS = [APP, OTHER, NEXT, ...[51, 52, 53, 54].map(syntheticSecret)];
 
 export async function sharedVaultChecks({ call, evalIn, record, adb, sleep, shot, topActivity, ensureForeground, PKG, BASE, ctx, password }) {
   const fake = fakeWebdav({ user: USER, password: APP, now: Date.now });
@@ -166,6 +166,29 @@ export async function sharedVaultChecks({ call, evalIn, record, adb, sleep, shot
       const after = await until(async () => { await pc.ok("syncNow"); [x, y] = [await phone.names(), await pc.names()];
         return JSON.stringify(x) === JSON.stringify(y) && !(await pc.ok("syncInfo")).review.length && !(await phone.ok("syncInfo")).review.length; });
       return (["Edit on the PC", "Edit on the phone"].every((n) => shown.includes(n)) && !wide && after && x.includes(live)) || { shown, wide, live, after, x, y };
+    });
+    await step("V-password", "password changed on the PC: the popup says so, the phone takes it over once; changed back on the phone, the PC is asked", async () => {
+      const r = await svc.handle({ cmd: "changePassword", current: password, next: NEXT, confirm: NEXT });
+      if (!r.ok) return r;
+      await pc.ok("unlock", { password: NEXT });
+      await phone.ok("syncWake");
+      if (!(await inPage(popup, `/./.test(document.getElementById("conflictsText").textContent) && !document.getElementById("conflicts").hidden`, 60_000))) return "no notice in the popup";
+      shot("V-password-notice");
+      await settings();
+      const submit = (form, values) => evalIn(ctx, `(async () => { const f = document.getElementById(${JSON.stringify(form)}); for (const [k, v] of Object.entries(${JSON.stringify(values)})) f.elements[k].value = v; f.requestSubmit(); return true; })()`);
+      if (!(await inPage(ctx, `!document.getElementById("syncAdoptForm").hidden`))) return "not asked for the new password";
+      const wide = !(await evalIn(ctx, `Promise.resolve(${fits})`));
+      shot("V-password-adopt");
+      await submit("syncAdoptForm", { password: NEXT });
+      if (!(await inPage(ctx, `document.getElementById("syncAdoptForm").hidden && document.getElementById("syncStatus").dataset.kind === "ok"`, 90_000))) return await evalIn(ctx, `Promise.resolve(document.getElementById("syncSection").innerText.slice(0, 900))`);
+      const quiet = await inPage(popup, `document.getElementById("conflicts").hidden`, 60_000);
+      await settings("#security");
+      await submit("changeForm", { current: NEXT, next: password, confirm: password });
+      if (!(await inPage(ctx, `document.body.dataset.locked === "unlock"`, 90_000))) return await evalIn(ctx, `Promise.resolve(document.getElementById("panel-security").innerText.slice(0, 900))`);
+      await phone.ok("unlock", { password });
+      const asked = await svc.handle({ cmd: "syncNow" });
+      await pc.ok("syncAdopt", { password }); await pc.ok("syncNow");
+      return (!wide && quiet && asked.reason === "sync-password-changed" && JSON.stringify(await phone.names()) === JSON.stringify(await pc.names())) || { wide, quiet, asked };
     });
     await step("V-stop", "disconnecting keeps the entries", async () => {
       const before = await phone.names();

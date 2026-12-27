@@ -1590,6 +1590,27 @@
   "syncConflictsButton": {
     "message": "Conflicten bekijken"
   },
+  "syncAttention": {
+    "message": "Gedeelde kluis heeft je aandacht nodig"
+  },
+  "syncAttentionButton": {
+    "message": "Openen"
+  },
+  "syncAdoptLabel": {
+    "message": "Nieuw hoofdwachtwoord van de gedeelde kluis"
+  },
+  "syncAdoptButton": {
+    "message": "Nieuw wachtwoord gebruiken"
+  },
+  "syncAdopted": {
+    "message": "Dit apparaat gebruikt nu het nieuwe hoofdwachtwoord. Ontgrendel het vanaf nu daarmee."
+  },
+  "syncOldPassword": {
+    "message": "Het hoofdwachtwoord van de gedeelde kluis is op een ander apparaat gewijzigd. Ontgrendel nog één keer met het vorige wachtwoord van dit apparaat; daarna vraagt CTA om het nieuwe."
+  },
+  "syncChangeNote": {
+    "message": "Dit wijzigt ook het wachtwoord van de gedeelde kluis en vereist een verbinding met de server. Ontgrendel je andere apparaten nog één keer met het vorige wachtwoord en voer daarna het nieuwe in op het tabblad ‘Kluis’."
+  },
   "syncReviewTitle": {
     "message": "Jouw keuze nodig"
   },
@@ -1748,10 +1769,13 @@
     "message": "Andere apparaten schrijven tegelijkertijd. CTA probeert het later opnieuw."
   },
   "syncErr_password_changed": {
-    "message": "De gedeelde kluis gebruikt nu een ander hoofdwachtwoord. Verbreek de verbinding en maak opnieuw verbinding met het nieuwe."
+    "message": "Het hoofdwachtwoord van de gedeelde kluis is op een ander apparaat gewijzigd. Voer het nieuwe één keer in op het tabblad ‘Kluis’. Je wijzigingen op dit apparaat blijven behouden."
   },
-  "syncErr_password_fixed": {
-    "message": "Het hoofdwachtwoord kan niet worden gewijzigd zolang dit apparaat met een gedeelde kluis is verbonden. Je wachtwoord is niet gewijzigd."
+  "syncErr_rekey_unsure": {
+    "message": "Het is niet zeker of de server het nieuwe wachtwoord heeft geaccepteerd. Dit apparaat gebruikt nog het vorige. Als CTA op het tabblad ‘Kluis’ om het nieuwe wachtwoord vraagt, voer het daar in."
+  },
+  "syncErr_permission": {
+    "message": "CTA heeft geen toegang meer tot deze server. Kies ‘Nu synchroniseren’ om dit weer toe te staan."
   },
   "syncErr_confirm_out": {
     "message": "Op dit apparaat is meer dan de helft van de items verwijderd. Ga alleen verder als ze ook op alle andere apparaten moeten worden verwijderd."

@@ -1590,6 +1590,27 @@
   "syncConflictsButton": {
     "message": "Ver conflictos"
   },
+  "syncAttention": {
+    "message": "La bóveda compartida requiere tu atención"
+  },
+  "syncAttentionButton": {
+    "message": "Abrir"
+  },
+  "syncAdoptLabel": {
+    "message": "Nueva contraseña maestra de la bóveda compartida"
+  },
+  "syncAdoptButton": {
+    "message": "Usar la nueva contraseña"
+  },
+  "syncAdopted": {
+    "message": "Este dispositivo usa ahora la nueva contraseña maestra. Desbloquéalo con ella a partir de ahora."
+  },
+  "syncOldPassword": {
+    "message": "La contraseña maestra de la bóveda compartida se cambió en otro dispositivo. Desbloquea una vez más con la contraseña anterior de este dispositivo; después CTA pedirá la nueva."
+  },
+  "syncChangeNote": {
+    "message": "Esto también cambia la contraseña de la bóveda compartida y requiere conexión con el servidor. En tus otros dispositivos, desbloquea una vez más con la contraseña anterior e introduce después la nueva en la pestaña «Bóveda»."
+  },
   "syncReviewTitle": {
     "message": "Pendiente de tu decisión"
   },
@@ -1748,10 +1769,13 @@
     "message": "Otros dispositivos están escribiendo al mismo tiempo. CTA lo intentará más tarde."
   },
   "syncErr_password_changed": {
-    "message": "La bóveda compartida usa ahora otra contraseña maestra. Desconecta y vuelve a conectar con la nueva."
+    "message": "La contraseña maestra de la bóveda compartida se cambió en otro dispositivo. Introduce la nueva una vez en la pestaña «Bóveda». Tus cambios en este dispositivo se conservan."
   },
-  "syncErr_password_fixed": {
-    "message": "La contraseña maestra no se puede cambiar mientras este dispositivo esté conectado a una bóveda compartida. Tu contraseña no se ha cambiado."
+  "syncErr_rekey_unsure": {
+    "message": "No es seguro que el servidor haya aceptado la nueva contraseña. Este dispositivo sigue usando la anterior. Si CTA pide la nueva contraseña en la pestaña «Bóveda», introdúcela allí."
+  },
+  "syncErr_permission": {
+    "message": "CTA ya no tiene acceso a este servidor. Elige «Sincronizar ahora» para permitirlo de nuevo."
   },
   "syncErr_confirm_out": {
     "message": "En este dispositivo se eliminó más de la mitad de las entradas. Continúa solo si también deben eliminarse en los demás dispositivos."
