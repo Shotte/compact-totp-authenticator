@@ -799,11 +799,12 @@ try {
     await resetVault(40);
     await open(opt, "options/options.html");
     await waitFor(opt, "document.querySelectorAll('#accounts tbody tr').length === 40");
+    // note(): the rendered height, because ESR 140 and 153 report content as "attr(data-note)".
     const lib = `const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), $ = (id) => document.getElementById(id), form = $("accountForm"), f = form.elements;
       const rows = () => [...document.querySelectorAll("#accounts tbody tr")], act = (r, i) => r.querySelectorAll("button")[i];
       const seen = (el) => { const b = el.getBoundingClientRect(); return b.height > 0 && b.top >= 0 && b.bottom <= innerHeight + 1; };
       const until = async (c) => { for (let i = 0; i < 100; i++) { if (c()) return true; await sleep(50); } return false; };
-      const note = (id) => { const td = rows().find((r) => r.dataset.id === id)?.querySelector("td.name"); return td?.dataset.note && getComputedStyle(td, "::after").content.includes(td.dataset.note) ? td.dataset.note : ""; };`;
+      const note = (id) => { const td = rows().find((r) => r.dataset.id === id)?.querySelector("td.name"); return td?.dataset.note && parseFloat(getComputedStyle(td, "::after").height) > 0 ? td.dataset.note : ""; };`;
     const field = await evalJson(opt, `async () => { ${lib}
       act(rows()[1], 3).click(); f.name.value = "   "; form.requestSubmit();
       const name = await until(() => $("accountForm-name-error")) && [document.activeElement === f.name, seen($("accountForm-name-error")), f.name.getAttribute("aria-describedby")];

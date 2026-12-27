@@ -206,6 +206,12 @@ condition in RF.1. Nothing has started. Tracked in #185, milestone `Mobile apps`
 | R6.1 | **First milestone, prototype with synthetic accounts:** open the existing shared vault (file format and rules of SECURITY.md §18), show the codes offline, and sync one edit in both directions with the extension | Basis for every further decision (technology, stores, security model of the local storage) |
 | R6.2 | **Long-term goal:** broader feature parity with the extension | Scope decided after the prototype |
 
+## After 1.3.0 — Recovery key (confirmed by the owner on 2026-12-27, no version assigned)
+
+| # | Requirement | Note |
+|---|---|---|
+| R2.15 | Emergency backup with a separately printable recovery key: works after losing all devices or forgetting the master password | #24, revision 2, section 8 (proposal, not approved in detail). Needs its own security review and design approval before implementation. Not part of 1.3.0 |
+
 ## Not scheduled after the consolidation (historical placements)
 
 | # | Requirement | Note |

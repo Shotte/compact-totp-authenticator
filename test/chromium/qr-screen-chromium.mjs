@@ -128,11 +128,11 @@ try {
   // SC-1c: the save fails (empty name): the tab stays with the error, nothing stored, even with the setting on.
   const runF = await scanNext(SECRET_FAIL, "Chromium Fail");
   await runF.cap.ev(`document.getElementById("qrName").value = "", document.getElementById("qrAdd").click(), true`);
-  await waitFor(runF.cap, `document.getElementById("qrStatus").dataset.kind === "error"`);
+  await waitFor(runF.cap, `!!document.querySelector("#qrPreview .field-error")`);
   await sleep(1000);
-  const cF = { preview: runF.preview, kept: (await ids()).includes(runF.cap.targetId), error: await runF.cap.ev(`document.getElementById("qrStatus").dataset.kind ?? null`) };
-  record("SC-1c", "a failed save (empty name) keeps the scan-only tab open with its error and stores nothing, also with scanCloseCapture on",
-    cF.preview && cF.kept && cF.error === "error" && (await accounts()).length === n0 + 1, cF);
+  const cF = { preview: runF.preview, kept: (await ids()).includes(runF.cap.targetId), error: await runF.cap.ev(`(() => { const p = document.querySelector("#qrPreview .field-error"); return { text: p?.textContent ?? "", field: document.activeElement?.id, linked: !!p && document.getElementById("qrName").getAttribute("aria-describedby") === p.id }; })()`) };
+  record("SC-1c", "a failed save (empty name) keeps the scan-only tab open with the error at the name field and stores nothing, also with scanCloseCapture on",
+    cF.preview && cF.kept && cF.error.text.length > 5 && cF.error.field === "qrName" && cF.error.linked && (await accounts()).length === n0 + 1, cF);
   await br.cdp("Target.closeTarget", { targetId: runF.cap.targetId });
 
   // SC-1d: an options tab the user opened (not for a scan) stays after a saved add, with the setting on.
