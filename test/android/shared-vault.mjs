@@ -169,7 +169,7 @@ export async function sharedVaultChecks({ call, evalIn, record, adb, sleep, shot
     });
     await step("V-password", "shared password changed on the PC: the popup says so, the phone keeps its own password and an offline edit, refuses a wrong shared password and takes over the new one", async () => {
       const before = await phone.names();
-      await pc.ok("syncRekey", { masterPassword: OTHER, next: NEXT, confirm: NEXT });
+      await pc.ok("syncRekey", { current: SHARED, next: NEXT, confirm: NEXT });
       await phone.ok("syncWake");
       if (!(await inPage(popup, `/./.test(document.getElementById("conflictsText").textContent) && !document.getElementById("conflicts").hidden`, 60_000))) return "no notice in the popup";
       shot("V-password-notice");
@@ -193,7 +193,7 @@ export async function sharedVaultChecks({ call, evalIn, record, adb, sleep, shot
     });
     await step("V-password-phone", "shared password changed on the phone in the Vault tab: the phone keeps its own password, the PC is asked and keeps its own", async () => {
       await settings();
-      await evalIn(ctx, `(async () => { document.getElementById("syncRekey").open = true; const f = document.getElementById("syncRekeyForm"); f.scrollIntoView(); for (const [k, v] of Object.entries(${JSON.stringify({ next: SHARED, confirm: SHARED, masterPassword: password })})) f.elements[k].value = v; return true; })()`);
+      await evalIn(ctx, `(async () => { document.getElementById("syncRekey").open = true; const f = document.getElementById("syncRekeyForm"); f.scrollIntoView(); for (const [k, v] of Object.entries(${JSON.stringify({ current: NEXT, next: SHARED, confirm: SHARED })})) f.elements[k].value = v; return true; })()`);
       const wide = !(await evalIn(ctx, `Promise.resolve(${fits})`));
       shot("V-password-phone");
       await evalIn(ctx, `Promise.resolve(document.getElementById("syncRekeyForm").requestSubmit() ?? true)`);

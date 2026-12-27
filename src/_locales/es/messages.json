@@ -1620,6 +1620,9 @@
   "syncRekeyNote": {
     "message": "Se aplica a todos los dispositivos conectados: cada uno pide una vez la nueva contraseña de la bóveda compartida. Cada dispositivo conserva su contraseña local de CTA. Requiere conexión con el servidor."
   },
+  "syncRekeyCurrent": {
+    "message": "Contraseña actual de la bóveda compartida"
+  },
   "syncRekeyConfirm": {
     "message": "Repetir nueva contraseña de la bóveda compartida"
   },

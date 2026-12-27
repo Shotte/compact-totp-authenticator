@@ -1332,8 +1332,10 @@ password* opens the copy of one installation, the *shared vault password* opens 
   session key. The local password, its key and the session stay as they are.
 - **Changing the local password** (section 7) concerns this installation only. The connection moves along
   inside the vault; nothing is sent.
-- **Changing the shared password** (`rekey` in `sync.js`) is authorized by the local password, so it also works
-  if the shared one was forgotten but a device is still connected. CTA stores the new key as pending, syncs, and uploads
+- **Changing the shared password** (`rekey` in `sync.js`) is authorized by the current shared password, inside an open
+  password session. CTA reads the file and compares the entry with the key it holds for exactly that file, so after an
+  unconfirmed change the password the file really has counts. A wrong entry changes nothing, neither the file nor the local
+  vault with its waiting edits, and does not lock. Then CTA stores the new key as pending, syncs, and uploads
   the same state under a new salt and key with `If-Match`. Success is reported only after the new
   file was read back from the server and opened. If that is not possible, CTA says that the outcome is uncertain; the
   next sync finds the file under the old or the pending key and settles it without another entry. After a certain refusal
@@ -1354,4 +1356,5 @@ password* opens the copy of one installation, the *shared vault password* opens 
 - **Limits of the pilot:** there is no device list and no revocation (revoke the app password on the server).
   A new shared password does not lock out someone who holds the old password and an older version of the file,
   nor a device that still has the app password from writing to the server. If a local password is forgotten, that
-  device has to be reset and connected again. If the shared password is forgotten, any connected device can set a new one.
+  device has to be reset and connected again. If the shared password is forgotten, connected devices
+  go on, but it cannot be changed and no device can join: disconnect, delete the file on the server and create a new shared vault.

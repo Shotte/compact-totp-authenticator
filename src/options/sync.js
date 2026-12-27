@@ -164,13 +164,13 @@ export function setupSync({ t, say, run, call, passwordForm, refresh, showLocked
     $("syncNow").focus();
   }, { progress: "syncWorking", fieldOf: { "sync-password": "password" } });
 
-  passwordForm("syncRekeyForm", async ({ next, confirm, masterPassword }) => {
-    try { await call("syncRekey", { next, confirm, masterPassword }); } catch (e) { await show(); throw e; }
+  passwordForm("syncRekeyForm", async ({ current, next, confirm }) => {
+    try { await call("syncRekey", { current, next, confirm }); } catch (e) { await show(); throw e; }
     $("syncRekey").open = false;
     await refresh(false);
     say(t("syncRekeyed"), "ok", where);
     $("syncNow").focus();
-  }, { progress: "syncWorking", fieldOf: { "current-password": "masterPassword" } });
+  }, { progress: "syncWorking", fieldOf: { "sync-password": "current" } });
 
   const syncNow = (confirmed) => run(async () => {
     // Withdrawn in the browser: ask again. permissions.request() must be the first await of the user's click.

@@ -1620,6 +1620,9 @@
   "syncRekeyNote": {
     "message": "Applies to all connected devices: each asks for the new shared vault password once. Every device keeps its local CTA password. Needs a connection to the server."
   },
+  "syncRekeyCurrent": {
+    "message": "Current shared vault password"
+  },
   "syncRekeyConfirm": {
     "message": "Repeat new shared vault password"
   },

@@ -57,7 +57,7 @@ const REVEAL_IDS = ["setupPasswordLabel", "setupConfirmLabel", "changeNextLabel"
   "exportPasswordLabel", "exportConfirmLabel", "restoreExportPasswordLabel", "exportPasswordRules",
   "unlockPasswordLabel", "recoveryPasswordLabel", "restoreMasterLabel", "importMasterPasswordLabel", "exportMasterLabel", "previousMasterLabel", "bioMasterLabel", "changeCurrentLabel", "secretLabel"]; // #175: and the rule at the export password
 // #24: the section "Shared vault".
-const SYNC_NAMES = ["password", "mode", "mode", "address", "user", "appPassword", "sharedPassword", "sharedConfirm", "masterPassword", "next", "confirm", "masterPassword"];
+const SYNC_NAMES = ["password", "mode", "mode", "address", "user", "appPassword", "sharedPassword", "sharedConfirm", "masterPassword", "current", "next", "confirm"];
 test("no control or element is lost or duplicated", () => {
   assert.deepEqual(names(now), [...names(before), ...BACKUP_NAMES, ...URIS_NAMES, "columns", "columns", ...SYNC_NAMES].sort(), "same form controls, same counts (plus the backup reminder, the link-list export and the two column choices)");
   const cur = ids(now);

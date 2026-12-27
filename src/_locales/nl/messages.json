@@ -1620,6 +1620,9 @@
   "syncRekeyNote": {
     "message": "Geldt voor alle verbonden apparaten: elk apparaat vraagt één keer om het nieuwe wachtwoord van de gedeelde kluis. Elk apparaat behoudt zijn lokale CTA-wachtwoord. Vereist een verbinding met de server."
   },
+  "syncRekeyCurrent": {
+    "message": "Huidig wachtwoord van de gedeelde kluis"
+  },
   "syncRekeyConfirm": {
     "message": "Nieuw wachtwoord van de gedeelde kluis herhalen"
   },
