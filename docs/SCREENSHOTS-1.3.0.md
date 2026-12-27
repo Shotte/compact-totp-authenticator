@@ -2,10 +2,14 @@
 
 Status: **desktop images taken and each one reviewed on 2026-12-26** (RC-11): 114 images, Windows 11, Firefox 162.0.2, Chrome
 159.0.8154.113, Edge 159.0.4402.78, German and English, extension code of PR #182 `1901bd1`. They are in `<out>` (below), not
-in the repository. The S24 images (RC-12) are still missing. Retake the affected images after every UI change before the release; `manifest.json` names the commit.
+in the repository. **S24 images taken by the owner and reviewed on 2026-12-27** (RC-12), test build 1.2.2.17, `6bcf5af`. Retake the affected images after every UI change before the release; `manifest.json` names the commit.
 The six full views of the "2FA entries" tab were retaken for `925a650` (eye button at the secret key; nothing else differs).
 Only the folders
-`firefox`, `chrome` and `edge` are for submission, never images of trial runs.
+`firefox`, `chrome`, `edge` and `s24/store` are for submission, never images of trial runs.
+
+The files in `s24/store` are cut from the originals in `s24` and scaled onto 1280 × 800; nothing is drawn over. Cut off:
+status and navigation bar, the lower rows, and the metadata of the phone. The originals themselves are not for submission.
+`s24/manifest.json` holds the checksums. `vault_de.jpg` and `vault_en.jpg` show the empty setup form and are not selected.
 
 ## Rules
 - Synthetic accounts and secrets, disposable profiles. No password, app password, setup QR code or private server
@@ -21,7 +25,7 @@ Only the folders
 | [Edge Add-ons](https://learn.microsoft.com/en-us/microsoft-edge/extensions/publish/publish-extension) | optional, at most 6; 1280 × 800 or 640 × 480 | per language |
 | [AMO](https://extensionworkshop.com/documentation/develop/create-an-appealing-listing/) | no practical limit; 1280 × 800 recommended, else ratio 1.6:1 | captions per language, images shared by all |
 
-All images are PNG, 1280 × 800. S24 images are upright and only fit AMO, on a 1280 × 800 background.
+All images are PNG, 1280 × 800. S24 images only fit AMO.
 
 ## Commands
 Run from a clean checkout of the candidate (`npm ci`, `node scripts/build-targets.mjs chromium`). `<out>` is
@@ -50,8 +54,8 @@ Without a visible window (trial): `MOZ_HEADLESS=1` without `--native`, and `CHRO
 | 5 | `vault-conflicts` | Changed in two places? Compare both versions and choose. | An zwei Stellen geändert? Beide Versionen vergleichen und auswählen. |
 | 6 | `settings-entries` | Manage, edit and reorder your entries. | Einträge verwalten, bearbeiten und sortieren. |
 | 7 | `popup-dark` | Dark theme. | Dunkles Design. |
-| 8 | S24 popup | Firefox for Android: large rows, tap to copy. | Firefox für Android: große Zeilen, Tippen kopiert. |
-| 9 | S24 Vault tab | The same shared vault on your phone. | Derselbe gemeinsame Tresor auf dem Smartphone. |
+| 8 | `s24/store/popup` | Firefox for Android: large rows, tap to copy. | Firefox für Android: große Zeilen, Tippen kopiert. |
+| 9 | `s24/store/en-vault` (German: `de-vault`) | The same shared vault on your phone. | Derselbe gemeinsame Tresor auf dem Smartphone. |
 
 ### Chrome Web Store (1 to 5) and Edge Add-ons (1 to 6)
 No picture of the shared vault: these versions do not have it. The dashboards have no caption field that we know of;
