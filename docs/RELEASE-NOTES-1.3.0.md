@@ -21,7 +21,7 @@ RC-21 to RC-25 ([RELEASE-CHECKLIST-1.3.0.md](RELEASE-CHECKLIST-1.3.0.md)) and th
   - Anyone who gets hold of the file can try to guess the shared vault password, so use a strong one.
   - **Two independent passwords:** the local CTA password unlocks CTA on one device, the shared vault password is only
     for the shared file. Joining, or changing one of them, never changes the other.
-  - You can change the shared vault password on any device. Your other devices keep working offline and ask for the
+  - You can change the shared vault password on any device if you know the current one. Your other devices keep working offline and ask for the
     new one once. The popup also tells you when a sync needs you, for example after a refused login.
   - Without a shared vault, CTA makes no network requests. With one, it contacts only the server you entered.
 - **New "Vault" tab in Settings** (#24): import and restore, export and backup are now in one place.
@@ -51,7 +51,7 @@ RC-21 to RC-25 ([RELEASE-CHECKLIST-1.3.0.md](RELEASE-CHECKLIST-1.3.0.md)) and th
     starkes.
   - **Zwei unabhängige Passwörter:** Das lokale CTA-Passwort entsperrt CTA auf einem Gerät, das Passwort des gemeinsamen
     Tresors gilt nur für die gemeinsame Datei. Verbinden oder eines davon ändern ändert nie das andere.
-  - Das Passwort des gemeinsamen Tresors kannst du auf jedem Gerät ändern. Deine anderen Geräte funktionieren offline
+  - Das Passwort des gemeinsamen Tresors kannst du auf jedem Gerät ändern, wenn du das aktuelle kennst. Deine anderen Geräte funktionieren offline
     weiter und fragen einmal nach dem neuen. Das Popup zeigt auch, wenn ein Abgleich dich braucht, etwa nach einer
     abgelehnten Anmeldung.
   - Ohne gemeinsamen Tresor sendet CTA keine Netzwerkanfragen. Mit ihm nimmt CTA nur Verbindung zu dem Server auf,
