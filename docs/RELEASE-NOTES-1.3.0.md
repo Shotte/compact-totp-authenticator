@@ -1,7 +1,7 @@
 # Release notes 1.3.0
 
-Status: **draft, not released.** The shared-vault part becomes final only after the owner's manual checks RC-8 to
-RC-10 ([RELEASE-CHECKLIST-1.3.0.md](RELEASE-CHECKLIST-1.3.0.md)) and the merge of PR #182.
+Status: **draft, not released.** The shared-vault part becomes final only after the owner's manual checks RC-15 and
+RC-17 to RC-19 ([RELEASE-CHECKLIST-1.3.0.md](RELEASE-CHECKLIST-1.3.0.md)) and the merge of PR #182.
 
 | Feature | Firefox desktop (140+) | Firefox for Android (142+) | Chrome, Edge (148+) |
 |---|---|---|---|
@@ -18,13 +18,16 @@ RC-10 ([RELEASE-CHECKLIST-1.3.0.md](RELEASE-CHECKLIST-1.3.0.md)) and the merge o
     Android, CTA catches up when you return to it. Your codes keep working offline.
   - If an entry was changed or deleted in two places, the popup shows how many decisions are open and takes you to
     them. Settings shows both versions side by side and says what each choice does.
-  - Anyone who gets hold of the file can try to guess the master password, so use a strong one. The master password
-    cannot be changed while a shared vault is connected.
+  - Anyone who gets hold of the file can try to guess the master password, so use a strong one.
+  - You can change the master password on any device. Your other devices keep working with the previous one and ask
+    for the new one once. The popup also tells you when a sync needs you, for example after a refused login.
   - Without a shared vault, CTA makes no network requests. With one, it contacts only the server you entered.
 - **New "Vault" tab in Settings** (#24): import and restore, export and backup are now in one place.
 - **Easier password entry** (#175, #177): every password field has a button to show what you typed. Messages
   appear at the field, and what you entered stays so that you only correct it. A wrong current password when
   changing the master password still locks the vault.
+- **Clearer feedback in Settings:** after editing, moving or marking an entry, the result stands at that entry, and
+  messages stay in view without scrolling.
 - **Fixed** (#166): encrypted backups with more than 1,000 entries can be restored, including ones you already have.
 - **Translations:** the new texts other than German and English are machine-assisted drafts without native-speaker
   review.
@@ -41,8 +44,10 @@ RC-10 ([RELEASE-CHECKLIST-1.3.0.md](RELEASE-CHECKLIST-1.3.0.md)) and the merge o
     funktionieren auch offline.
   - Wurde ein Eintrag an zwei Stellen geändert oder gelöscht, zeigt das Popup die Zahl der offenen Entscheidungen
     und führt dich dorthin. Die Einstellungen zeigen beide Versionen nebeneinander und sagen, was jede Auswahl bewirkt.
-  - Wer an die Datei gelangt, kann versuchen, das Master-Passwort zu erraten. Verwende deshalb ein starkes. Solange
-    ein gemeinsamer Tresor verbunden ist, lässt sich das Master-Passwort nicht ändern.
+  - Wer an die Datei gelangt, kann versuchen, das Master-Passwort zu erraten. Verwende deshalb ein starkes.
+  - Das Master-Passwort kannst du auf jedem Gerät ändern. Deine anderen Geräte funktionieren mit dem bisherigen weiter
+    und fragen einmal nach dem neuen. Das Popup zeigt auch, wenn ein Abgleich dich braucht, etwa nach einer
+    abgelehnten Anmeldung.
   - Ohne gemeinsamen Tresor sendet CTA keine Netzwerkanfragen. Mit ihm nimmt CTA nur Verbindung zu dem Server auf,
     den du eingetragen hast.
 - **Neuer Tab „Tresor“ in den Einstellungen** (#24): Import, Wiederherstellung, Export und Sicherung stehen jetzt an
@@ -50,6 +55,8 @@ RC-10 ([RELEASE-CHECKLIST-1.3.0.md](RELEASE-CHECKLIST-1.3.0.md)) and the merge o
 - **Passwörter leichter eingeben** (#175, #177): Jedes Passwortfeld hat einen Knopf zum Anzeigen. Meldungen stehen
   direkt am Feld, und deine Eingaben bleiben zum Korrigieren stehen. Ein falsches aktuelles Passwort beim Ändern des
   Master-Passworts sperrt den Tresor weiterhin.
+- **Klarere Rückmeldungen in den Einstellungen:** Nach dem Bearbeiten, Verschieben oder Markieren steht das Ergebnis
+  direkt beim Eintrag, und Meldungen bleiben ohne Scrollen sichtbar.
 - **Behoben** (#166): Verschlüsselte Sicherungen mit mehr als 1.000 Einträgen lassen sich wiederherstellen, auch
   bereits vorhandene.
 - **Übersetzungen:** Die neuen Texte außer Deutsch und Englisch sind maschinengestützte Entwürfe ohne Prüfung durch

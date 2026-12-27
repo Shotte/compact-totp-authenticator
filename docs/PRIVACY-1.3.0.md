@@ -86,7 +86,8 @@ Your master password and your settings are not sent.
 **What the server can see.** Your user name and app password, the size of the file and when it is read or changed, and, as
 with any connection, your IP address and what Firefox tells every server about itself. It cannot read your entries.
 Whoever has the file, the server's operator included, can try to guess the master password, so choose a strong one. The
-server may keep older versions and backups of the file. Your server's operator is responsible for that data under its
+server may keep older versions and backups of the file. Changing the master password does not change those: they stay
+readable with the password they were written with. Your server's operator is responsible for that data under its
 own privacy policy.
 
 **When CTA contacts the server.** During setup, when you choose "Sync now", and by itself while the vault is unlocked with

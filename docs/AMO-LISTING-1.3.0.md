@@ -74,8 +74,9 @@ a translation decision; no draft here.
 ```text
 - Neu, freiwillig: gemeinsamer Tresor für Firefox am Computer und unter Android über eine verschlüsselte Datei auf deinem eigenen Nextcloud- oder WebDAV-Server (Einstellungen → Tresor). Der Abgleich läuft automatisch, Codes funktionieren auch offline. CTA für Chrome und Edge hat diese Funktion nicht.
 - Neu: Wurde ein Eintrag an zwei Stellen geändert oder gelöscht, zeigt das Popup einen Hinweis. Du siehst beide Versionen nebeneinander und entscheidest.
+- Neu: Das Master-Passwort des gemeinsamen Tresors lässt sich auf jedem Gerät ändern; die anderen fragen einmal nach dem neuen.
 - Neu: Tab „Tresor“ mit Import, Export und Sicherung.
-- Verbessert: Jedes Passwortfeld lässt sich anzeigen; Meldungen stehen direkt am Feld, Eingaben bleiben zum Korrigieren stehen.
+- Verbessert: Jedes Passwortfeld lässt sich anzeigen; Meldungen stehen direkt am Feld, Eingaben bleiben zum Korrigieren stehen. Nach dem Bearbeiten steht das Ergebnis beim Eintrag.
 - Behoben: Sicherungen mit mehr als 1.000 Einträgen lassen sich wiederherstellen.
 - Neue Berechtigungen fragt Firefox nur ab, wenn du einen gemeinsamen Tresor einrichtest. Deine Daten bleiben beim Update erhalten.
 ```
@@ -85,8 +86,9 @@ a translation decision; no draft here.
 ```text
 - New, optional: a shared vault for Firefox on desktop and Android, through one encrypted file on your own Nextcloud or WebDAV server (Settings → Vault). It syncs by itself, and codes keep working offline. CTA for Chrome and Edge does not have this feature.
 - New: if an entry was changed or deleted in two places, the popup tells you. You see both versions side by side and decide.
+- New: the master password of the shared vault can be changed on any device; the others ask for the new one once.
 - New: a "Vault" tab with import, export and backup.
-- Improved: every password field can be shown; messages appear at the field, and what you entered stays for correcting.
+- Improved: every password field can be shown; messages appear at the field, and what you entered stays for correcting. After editing, the result stands at the entry.
 - Fixed: backups with more than 1,000 entries can be restored.
 - Firefox asks for new permissions only when you set up a shared vault. Your data is kept on update.
 ```
