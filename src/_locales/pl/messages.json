@@ -1590,6 +1590,27 @@
   "syncConflictsButton": {
     "message": "Pokaż konflikty"
   },
+  "syncAttention": {
+    "message": "Wspólny sejf wymaga uwagi"
+  },
+  "syncAttentionButton": {
+    "message": "Otwórz"
+  },
+  "syncAdoptLabel": {
+    "message": "Nowe hasło główne wspólnego sejfu"
+  },
+  "syncAdoptButton": {
+    "message": "Użyj nowego hasła"
+  },
+  "syncAdopted": {
+    "message": "To urządzenie używa teraz nowego hasła głównego. Od teraz odblokowuj je tym hasłem."
+  },
+  "syncOldPassword": {
+    "message": "Hasło główne wspólnego sejfu zmieniono na innym urządzeniu. Odblokuj jeszcze raz poprzednim hasłem tego urządzenia; potem CTA poprosi o nowe."
+  },
+  "syncChangeNote": {
+    "message": "Zmienia to także hasło wspólnego sejfu i wymaga połączenia z serwerem. Na pozostałych urządzeniach odblokuj jeszcze raz poprzednim hasłem, a potem wpisz nowe na karcie „Sejf”."
+  },
   "syncReviewTitle": {
     "message": "Wymaga Twojej decyzji"
   },
@@ -1748,10 +1769,13 @@
     "message": "Inne urządzenia zapisują w tym samym czasie. CTA spróbuje ponownie później."
   },
   "syncErr_password_changed": {
-    "message": "Wspólny sejf ma teraz inne hasło główne. Rozłącz się i połącz ponownie, używając nowego."
+    "message": "Hasło główne wspólnego sejfu zmieniono na innym urządzeniu. Wpisz nowe raz na karcie „Sejf”. Zmiany na tym urządzeniu zostaną zachowane."
   },
-  "syncErr_password_fixed": {
-    "message": "Hasła głównego nie można zmienić, dopóki to urządzenie jest połączone ze wspólnym sejfem. Hasło nie zostało zmienione."
+  "syncErr_rekey_unsure": {
+    "message": "Nie ma pewności, czy serwer przyjął nowe hasło. To urządzenie nadal używa poprzedniego. Jeśli CTA poprosi o nowe hasło na karcie „Sejf”, wpisz je tam."
+  },
+  "syncErr_permission": {
+    "message": "CTA nie ma już dostępu do tego serwera. Wybierz „Synchronizuj teraz”, aby ponownie na to zezwolić."
   },
   "syncErr_confirm_out": {
     "message": "Na tym urządzeniu usunięto ponad połowę wpisów. Kontynuuj tylko wtedy, gdy mają zostać usunięte także na wszystkich innych urządzeniach."

@@ -5,7 +5,7 @@
 // unless the transport pauses, so unit tests always run in that hardest case.
 export function fakeWebdav({ user = "tester", password = "synthetic-app-password", now = null } = {}) {
   const clock = { t: 1_800_000_000_000 }, time = () => Math.floor((now ? now() : clock.t) / 1000);
-  const files = new Map(), changed = new Map(), log = [], rules = { ignoreConditions: false, noTag: false, locked: 0, offline: false, weak: false, fail: 0, beforePut: null };
+  const files = new Map(), changed = new Map(), log = [], rules = { ignoreConditions: false, noTag: false, locked: 0, offline: false, weak: false, fail: 0, beforePut: null, lost: null, denied: false, cutPut: false, pretend: false, failRead: false };
   const tag = (url) => `"${url.length}-${changed.get(url)}"`;
   const http = (seconds) => new Date(seconds * 1000).toUTCString();
   function handle(method, url, headers, body) {
@@ -30,7 +30,15 @@ export function fakeWebdav({ user = "tester", password = "synthetic-app-password
   const fetch = async (url, { method, headers, body, redirect, credentials }) => {
     if (rules.offline) throw new TypeError("offline");
     if (redirect !== "error" || credentials !== "omit") throw new Error("unsafe request options");
+    const real = !url.includes(".test-");
+    if (method === "PUT" && real) {
+      if (rules.cutPut) { rules.cutPut = false; throw new TypeError("connection lost"); }
+      if (rules.pretend) return new Response(null, { status: 204 });
+      if (rules.failRead) rules.failRead = "now";
+    }
+    if (method === "GET" && rules.failRead === "now") throw new TypeError("connection lost");
     const r = handle(method, url, Object.fromEntries(Object.entries(headers).map(([k, v]) => [k.toLowerCase(), v])), body);
+    if (method === "PUT" && rules.lost && !url.includes(".test-")) { const f = rules.lost; rules.lost = null; if (typeof f === "function") f(); throw new TypeError("answer lost"); }
     return new Response(r.body ?? null, { status: r.status, headers: r.headers });
   };
   return { files, changed, clock, log, rules, handle, fetch, pause: async () => { clock.t += 1000; } };

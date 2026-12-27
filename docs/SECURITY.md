@@ -1322,5 +1322,20 @@ copy on every device. Code: `src/lib/merge.js` (rules), `order.js` (order), `sha
   sync that would delete more than half of the entries, and at least five, asks first.
 - **Connecting** re-keys the local vault to the shared password in one verified rotation (section 7),
   after a preview bound to session, vault revision and a 180-second token.
-- **Limits of the pilot:** the master password cannot be changed while connected; there is no device list
-  and no revocation (revoke the app password on the server).
+- **Changing the shared master password** (`rekey`, `adopt` in `sync.js`): the change on one device verifies
+  the current password, syncs, uploads the same state under a new salt and key with `If-Match`, and only then
+  rotates its own vault; it ends locked. If it stops in between, this device is where every other one is:
+  it opens with the previous password and asks for the new one. Success is reported only after CTA has read the
+  new file back from the server, whatever the answer to the upload was. If it cannot be read back, or the
+  connection broke during the upload, CTA says that the outcome is uncertain and keeps the previous password. Two changes at once: the second is refused.
+  Other devices keep working with their previous password, upload nothing and ask once for the new one in the
+  Vault tab. That step only switches the key; the normal sync then merges offline changes with all its
+  questions. A wrong entry there does not lock, as when connecting. The salts of up to 20 former passwords are
+  kept in the encrypted vault: a file under one of them is an old copy, contributes nothing and is replaced.
+- **A notice that stays:** `sync_status` holds times, an error code and whether only the user can solve it
+  (`action`). The popup shows that until a sync succeeds. It is not secret and names no server.
+- **Withdrawn permission:** checked before every request; without it nothing is sent, and "Sync now" asks again.
+- **Limits of the pilot:** there is no device list and no revocation (revoke the app password on the server).
+  A new master password does not lock out someone who holds the old password and an older version of the file,
+  nor a device that still has the app password from writing to the server. If the previous password of another
+  device is forgotten, that device has to be reset and connected again.

@@ -1590,6 +1590,27 @@
   "syncConflictsButton": {
     "message": "View conflicts"
   },
+  "syncAttention": {
+    "message": "Shared vault needs your attention"
+  },
+  "syncAttentionButton": {
+    "message": "Open"
+  },
+  "syncAdoptLabel": {
+    "message": "New master password of the shared vault"
+  },
+  "syncAdoptButton": {
+    "message": "Use new password"
+  },
+  "syncAdopted": {
+    "message": "This device now uses the new master password. Unlock with it from now on."
+  },
+  "syncOldPassword": {
+    "message": "The master password of the shared vault was changed on another device. Unlock once more with this device's previous password; CTA then asks for the new one."
+  },
+  "syncChangeNote": {
+    "message": "This also changes the password of the shared vault and needs a connection to the server. On your other devices, unlock once more with the previous password, then enter the new one in the “Vault” tab."
+  },
   "syncReviewTitle": {
     "message": "For you to decide"
   },
@@ -1748,10 +1769,13 @@
     "message": "Other devices are writing at the same time. CTA tries again later."
   },
   "syncErr_password_changed": {
-    "message": "The shared vault now uses another master password. Disconnect, then connect again with the new one."
+    "message": "The master password of the shared vault was changed on another device. Enter the new one once in the “Vault” tab. Your changes on this device are kept."
   },
-  "syncErr_password_fixed": {
-    "message": "The master password cannot be changed while this device is connected to a shared vault. Your password was not changed."
+  "syncErr_rekey_unsure": {
+    "message": "It is not certain whether the server accepted the new password. This device still uses the previous one. If CTA asks for the new password in the “Vault” tab, enter it there."
+  },
+  "syncErr_permission": {
+    "message": "CTA no longer has access to this server. Choose “Sync now” to allow it again."
   },
   "syncErr_confirm_out": {
     "message": "More than half of the entries were deleted on this device. Continue only if they should also be deleted on all other devices."

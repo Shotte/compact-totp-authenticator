@@ -28,6 +28,7 @@ const status = (key, kind = "error", subs) => deps.say(deps.t(key, subs), kind, 
 export function clearQr() {
   pending = null;
   shown = false;
+  if ($("qrPreview")) deps?.clearFieldErrors($("qrPreview"));
   for (const id of ["qrName", "qrUri", "qrCameraInput", "qrImageInput"]) if ($(id)) $(id).value = "";
   for (const id of ["qrIssuerValue", "qrAccountValue", "qrAlgorithmValue", "qrDigitsValue", "qrPeriodValue", "qrSecretValue", "qrDuplicateText"]) if ($(id)) $(id).textContent = "";
   if ($("qrDuplicate")) $("qrDuplicate").hidden = true;
@@ -343,13 +344,14 @@ export function setupQrImport(d) {
     $("qrToggleSecret").setAttribute("aria-pressed", String(shown));
     $("qrToggleSecret").textContent = d.t(shown ? "qrHideSecret" : "qrShowSecret");
   });
+  $("qrName").addEventListener("input", () => d.clearFieldErrors($("qrPreview")));
   $("qrCancel").addEventListener("click", () => { clearQr(); delete document.body.dataset.qrPreview; d.say(d.t("qrDiscarded"), "ok", "qrStatus"); });
   $("qrAdd").addEventListener("click", async () => {
     if (!pending) return;
     const { secret, algorithm, digits, period } = pending;
     const account = { name: $("qrName").value, url: "", secret, algorithm, digits, period };
     const back = returnFor === pending && d.getSettings().scanCloseCapture;
-    const ok = await d.mutate("addAccount", { account }, undefined, "qrStatus");
+    const ok = await d.mutate("addAccount", { account }, undefined, "qrStatus", { fields: { name: $("qrName") } });
     if (ok) { clearQr(); delete document.body.dataset.qrPreview; }
     if (ok && back) await returnToSource(); // source page gone: the tab stays with the saved status
   });

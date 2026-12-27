@@ -17,7 +17,8 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const FIREFOX = process.env.FIREFOX_BIN ?? { win32: "C:/Program Files/Mozilla Firefox/firefox.exe", darwin: "/Applications/Firefox.app/Contents/MacOS/firefox" }[process.platform] ?? "firefox";
 const OUT = process.env.RESULTS_DIR; // screenshots
 const DAV = process.env.CTA_DAV, USER = process.env.CTA_DAV_USER ?? "tester", APP = process.env.CTA_DAV_PASSWORD ?? "synthetic-app-password";
-const PW = "synthetic-shared-24-a", LOCAL = "synthetic-local-24-b";
+let PW = "synthetic-shared-24-a";
+const PW2 = "synthetic-shared-24-c", LOCAL = "synthetic-local-24-b";
 const results = [];
 const record = (id, name, ok, detail = "") => { results.push({ id, ok }); console.log(`${ok ? "PASS" : "FAIL"} ${id} ${name}${ok ? "" : ` ${JSON.stringify(detail)}`}`); };
 
@@ -282,6 +283,70 @@ try {
     await a.close(pop);
     return names.every((n, i) => !i || text.indexOf(names[i - 1]) < text.indexOf(n)) || ["popup", names, text];
   });
+  await step("SV-25", "password change on A: B is told in the popup, unlocks once more with its old password, enters the new one, and keeps its offline edit", async () => {
+    await b.ok("syncStop"); // connected again below, with its own setup, so that this check stands alone
+    await b.open("?25x");
+    await b.click('#syncForm input[value="connect"]');
+    await b.fill({ address: ADDRESS, user: USER, appPassword: APP, sharedPassword: PW, masterPassword: PW });
+    await b.click("#syncSubmit"); await b.until(`!document.getElementById("syncPreview").hidden`); await b.click("#syncConnect");
+    await b.until(`!document.getElementById("syncOn").hidden`); await b.ok("syncNow"); await a.ok("syncNow");
+    cut = true; await b.add(account(14)); await sleep(500); cut = false;
+    await a.open("?25");
+    await a.ev(`async () => { document.getElementById("tab-security").click(); const e = document.getElementById("changeForm").elements; e.current.value = ${JSON.stringify(PW)}; e.next.value = e.confirm.value = ${JSON.stringify(PW2)}; }`);
+    const told = await a.ev(`async () => document.getElementById("changeShared").offsetHeight > 0`);
+    await a.shot("password-change");
+    await a.click("#changeForm button[type=submit]");
+    if (!(await a.until(`document.body.dataset.locked === "unlock"`))) return ["A", await a.text("panel-security")];
+    await a.ok("unlock", { password: PW2 });
+    let pop = await b.tab("popup/popup.html");
+    const notice = await pop.until(`!document.getElementById("conflicts").hidden`, 25_000) && await pop.text("conflictsText");
+    await pop.shot("popup-password-notice");
+    // Locked: the new password is refused with a hint, the previous one still opens this device.
+    await b.ok("lock");
+    await pop.until(`document.body.dataset.state === "locked"`);
+    await pop.ev(`async () => { document.getElementById("password").value = ${JSON.stringify(PW2)}; document.getElementById("unlockForm").requestSubmit(); }`);
+    const hint = await pop.until(`document.getElementById("lockedMsg").textContent.length > 100`) && await pop.text("lockedMsg");
+    // Still stale and now offline: the local copy opens, codes are there, an edit is kept.
+    cut = true;
+    await b.ok("unlock", { password: PW });
+    const codes = (await b.ok("getCodes")).codes.length;
+    await b.add(account(15)); await sleep(500);
+    cut = false;
+    const rotated = (await dav.read(conn)).text;
+    await b.send("syncWake"); await b.send("syncNow"); await sleep(500);
+    const untouched = (await dav.read(conn)).text === rotated;
+    await b.close(pop);
+    pop = await b.tab("popup/popup.html");
+    await pop.until(`!document.getElementById("conflicts").hidden`);
+    await b.open("?25b"); // free to be used again
+    await pop.click("#conflictsBtn");
+    if (!(await b.until(`document.activeElement === document.getElementById("syncAdoptForm").elements.password`))) return ["not at the field", await b.text("syncOn")];
+    const enter = async (pw) => { await b.ev(`async () => { document.getElementById("syncAdoptForm").elements.password.value = ${JSON.stringify(pw)}; }`); await b.click("#syncAdoptForm button[type=submit]"); };
+    await enter("synthetic-wrong-24-x");
+    const wrong = await b.until(`document.querySelector("#syncAdoptForm .field-error")`);
+    await b.shot("password-adopt");
+    await enter(PW2);
+    if (!(await b.until(`document.getElementById("syncAdoptForm").hidden && document.getElementById("syncStatus").dataset.kind === "ok"`))) return ["B", await b.text("syncSection")];
+    await a.ok("syncNow"); await b.ok("syncNow");
+    const [x, y] = [await a.names(), await b.names()];
+    pop = await b.tab("popup/popup.html");
+    await pop.until(`document.getElementById("list").innerText.includes("Example 14")`);
+    const quiet = await pop.until(`document.getElementById("conflicts").hidden`, 5000);
+    await b.close(pop);
+    await b.ok("lock"); const old = await b.send("unlock", { password: PW }); await b.ok("unlock", { password: PW2 });
+    PW = PW2;
+    return (told && notice && hint && wrong && same(x, y) && x.includes("Example 14") && x.includes("Example 15") && codes > 0 && untouched && quiet && old.reason === "unlock") || [told, notice, hint, wrong, x, y, codes, untouched, quiet, old];
+  });
+  await step("SV-26", "permission withdrawn in the browser: nothing is sent, the popup says so, 'Sync now' asks for it again", async () => {
+    await b.open("?26");
+    await b.ev(`async () => browser.permissions.remove({ origins: ["https://localhost/*"] })`);
+    const sent = wire.length, r = await b.send("syncNow"), silent = wire.length === sent;
+    const shown = await b.until(`!document.getElementById("syncError").hidden`);
+    const { action } = await b.ev(`async () => (await browser.storage.local.get("sync_status")).sync_status`);
+    await b.click("#syncNow");
+    const back = await b.until(`document.getElementById("syncError").hidden && document.getElementById("syncStatus").dataset.kind === "ok"`);
+    return (r.reason === "sync-permission" && silent && shown && action && back) || [r, silent, shown, action, back, await b.text("syncSection")];
+  });
   await step("SV-11", "without a connection the codes are there at once and the tab says why", async () => {
     cut = true;
     await a.ok("lock"); await a.ok("unlock", { password: PW });
@@ -385,4 +450,4 @@ try {
 }
 const failed = results.filter((r) => !r.ok).length;
 console.log(`${results.length - failed}/${results.length} checks passed (${DAV ? "Nextcloud" : "in-memory server"})`);
-process.exit(failed || results.length < 24 ? 1 : 0);
+process.exit(failed || results.length < 26 ? 1 : 0);

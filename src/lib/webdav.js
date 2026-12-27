@@ -33,9 +33,10 @@ function isSettled(r) {
   return !(date - changed < 2000); // without these headers there is nothing to wait for
 }
 
-export function createWebdav({ fetch: doFetch, maxLength, pause = () => new Promise((ok) => setTimeout(ok, 1000 + Math.random() * 1000)) }) { // random: two devices must not retry in step
+export function createWebdav({ fetch: doFetch, allowed = async () => true, maxLength, pause = () => new Promise((ok) => setTimeout(ok, 1000 + Math.random() * 1000)) }) { // random: two devices must not retry in step
   async function request(conn, method, { url = conn.url, headers = {}, body } = {}) {
     const auth = btoa(String.fromCharCode(...new TextEncoder().encode(`${conn.user}:${conn.password}`)));
+    if (!(await allowed(url))) throw new InputError("sync-permission"); // withdrawn in the browser: nothing is sent
     let r;
     try {
       r = await doFetch(url, { method, body, headers: { ...headers, Authorization: `Basic ${auth}` },

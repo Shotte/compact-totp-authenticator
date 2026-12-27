@@ -487,7 +487,7 @@ export async function keyboardChecks({ call, evalIn, record, notTested, adb, sle
   const imeShown = () => /mInputShown=true/.test(adb("shell", "dumpsys", "input_method"));
   const view = (sel) => page(`const i = document.querySelector(${JSON.stringify(sel)}), b = i.nextElementSibling, v = visualViewport, box = (e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, above: r.top >= v.offsetTop - 0.5 && r.bottom <= v.offsetTop + v.height + 0.5 }; };
     const err = [...document.querySelectorAll(".field-error")][0];
-    return { type: i.type, focused: document.activeElement === i, length: i.value.length, field: box(i), eye: box(b), error: err ? { text: err.textContent, ...box(err) } : null, viewport: [innerWidth, innerHeight, Math.round(v.height)],
+    return { type: i.type, focused: document.activeElement === i, length: i.value.length, field: box(i), eye: b ? box(b) : null, error: err ? { text: err.textContent, ...box(err) } : null, viewport: [innerWidth, innerHeight, Math.round(v.height)],
       screen: [mozInnerScreenX, mozInnerScreenY, devicePixelRatio, v.offsetLeft, v.offsetTop, v.scale] };`);
   const tap = async (sel, part) => { const s = await view(sel), r = s[part], [sx, sy, dpr, ox, oy, z] = s.screen;
     const at = [(sx + (r.x + r.w / 2 - ox) * z) * dpr, (sy + (r.y + r.h / 2 - oy) * z) * dpr].map((n) => String(Math.round(n)));
@@ -515,6 +515,23 @@ export async function keyboardChecks({ call, evalIn, record, notTested, adb, sle
     if (exp.ok) { adb("shell", "input", "keyevent", "KEYCODE_ENTER"); await sleep(2500); sent = { ...(await view(sel)), ime: imeShown() }; shot("ime-export-error"); }
     if (!popup.open || !exp.open || !popup.before.focused || !exp.before.focused) { notTested("M-ime", NAME, `keyboard or focus not reached by the tap: ${JSON.stringify({ popup, exp }).slice(0, 1500)}`); return; }
     record("M-ime", NAME, popup.ok && exp.ok === true && !!sent?.error?.above && sent.focused && sent.length === 11 && sent.ime, { popup, export: exp, afterEnter: sent });
+    // Editing an entry with the keyboard open: a refused name is explained above the keyboard; after saving, the
+    // result stands in the entry's row, in view.
+    const EDIT = "editing an entry with the on-screen keyboard open: a refused name is explained at the field above the keyboard; the saved result is shown in the entry's row, in view", nameSel = '#accountForm input[name="name"]';
+    const kept = await page(`document.getElementById("tab-entries").click(); const row = document.querySelector("#accounts tbody tr"); row.querySelectorAll("button")[3].click();
+      const f = document.getElementById("accountForm").elements.name, old = f.value; f.value = "   "; f.scrollIntoView({ block: "center" }); return { old, id: row.dataset.id };`);
+    await sleep(500);
+    await tap(nameSel, "field");
+    const open = imeShown(), focused = (await view(nameSel)).focused;
+    if (!open || !focused) { notTested("M-edit", EDIT, `keyboard or focus not reached by the tap: ${JSON.stringify({ open, focused })}`); return; }
+    adb("shell", "input", "keyevent", "KEYCODE_ENTER"); await sleep(1500);
+    const refused = { ...(await view(nameSel)), ime: imeShown() }; shot("ime-edit-error");
+    await page(`document.getElementById("accountForm").elements.name.value = ${JSON.stringify(kept.old)}; return true;`);
+    adb("shell", "input", "keyevent", "KEYCODE_ENTER"); await sleep(2500);
+    const saved = await page(`const td = document.querySelector('#accounts tr[data-id="${kept.id}"] td.name'), r = td.getBoundingClientRect(), v = visualViewport;
+      return { note: td.dataset.note ?? "", inView: r.top >= v.offsetTop - 0.5 && r.bottom <= v.offsetTop + v.height + 0.5, focus: td.parentElement.contains(document.activeElement), announced: document.getElementById("listStatus").textContent };`);
+    shot("ime-edit-saved");
+    record("M-edit", EDIT, !!refused.error?.above && refused.focused && refused.ime && !!saved.note && saved.inView && saved.focus && saved.announced === saved.note, { refused, saved });
   } finally {
     if (hardBefore === "null") adb("shell", "settings", "delete", "secure", "show_ime_with_hard_keyboard"); else adb("shell", "settings", "put", "secure", "show_ime_with_hard_keyboard", hardBefore);
     if (imeShown()) { adb("shell", "input", "keyevent", "KEYCODE_BACK"); await sleep(800); }
