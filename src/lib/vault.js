@@ -221,12 +221,11 @@ export function createVaultStore(area) {
     //   5 remove vault_next
     // Before 3 the old password opens the vault; from 3 on the new one. A damaged switch
     // leaves the verified staged copy, recoverable with the new password.
-    // `replace` (#24): the payload to store under the new key instead of the current one.
-    rotate(oldKey, newKey, { expectedRevision, kdf, replace }) {
+    rotate(oldKey, newKey, { expectedRevision, kdf }) {
       return exclusive(async () => {
         const { vault: current } = await authenticated(oldKey, expectedRevision);
         if (kdf.salt === current.kdf.salt) throw new VaultError("generation");
-        const payload = replace ?? await openVault(oldKey, current);
+        const payload = await openVault(oldKey, current);
         const next = await sealVault(newKey, payload, { revision: expectedRevision + 1, kdf });
         try {
           await area.set({ vault_next: next });

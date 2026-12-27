@@ -1,6 +1,9 @@
 // Shared vault (#24, KeePass 2 model): create, connect, sync, disconnect. Background only.
-// The vault payload holds `sync: { conn, state }`: the server access and the state of the last sync.
-// Both exist only inside the encrypted vault; every write path keeps them (commitAccounts, base).
+// The vault payload holds `sync: { conn, shared, state }`: the server access, the key of the shared file and
+// the state of the last sync. They exist only inside the encrypted vault; every write path keeps them
+// (commitAccounts, base). Two independent passwords: the local one opens this vault, the shared one opens the
+// file. Neither is stored; `shared` is { kdf, key }, the key derived from the shared password. `next` holds
+// new shared keys whose upload is not confirmed yet (rekey), `retired` the salts of replaced ones.
 // All of this needs a password session: these commands are missing in LEVELS on purpose.
 //
 // A sync downloads the file, merges it into the vault, and uploads only if the file differs. Every
@@ -8,7 +11,7 @@
 // network is never used while the vault is held (exclusive), so codes and edits do not wait for it.
 import { InputError } from "./accounts.js";
 import { encryptJson, decryptJson } from "./crypto.js";
-import { deriveKey, newKdf, normalizePassword, MAX_PASSWORD_LENGTH } from "./kdf.js";
+import { deriveRaw, importRaw, newKdf, checkNewPassword, MAX_PASSWORD_LENGTH } from "./kdf.js";
 import { capture, merge, join, place, project, sameState, decideReview, emptyState, configOf, same } from "./merge.js";
 import { sealShared, parseShared, openShared } from "./shared-file.js";
 import { fileUrl } from "./webdav.js";
@@ -28,7 +31,7 @@ const newEdits = (base, state) => Object.entries(state.entries).filter(([id, e])
 const pendingAad = (p) => `cta-connect-v1|${p.sessionId}|${p.generation}|${p.revision}|${p.token}|${p.expiresAt}`;
 
 export function createSync({ transport, store, session, local, alarms, now, randomId, exclusive, requireSession, recheck,
-  readVault, commitAccounts, patchSession, dropConnect, authorizeSensitive, switchKey, lock }) {
+  readVault, commitAccounts, dropConnect, authorizeSensitive }) {
   const status = async (patch) => {
     const { sync_status: old } = await local.get("sync_status");
     // times, an error code, and whether only the user can solve it (the popup shows that)
@@ -55,19 +58,23 @@ export function createSync({ transport, store, session, local, alarms, now, rand
     return cur;
   }
 
-  // A new shared vault from this device's entries, with this device's master password.
+  const newShared = async (password, kdf) => ({ kdf, key: await deriveRaw(password, kdf) });
+  const keyOf = (shared) => importRaw(shared.key);
+  const enteredPassword = (p) => { if (typeof p !== "string" || !p || [...p].length > MAX_PASSWORD_LENGTH) throw new InputError("sync-password"); return p; };
+
+  // A new shared vault from this device's entries, under a shared password of its own.
   async function create(m) {
-    const conn = connection(m);
+    const conn = connection(m), password = checkNewPassword(m.sharedPassword, m.sharedConfirm ?? "");
     const auth = await authorized(m.masterPassword);
     if (await transport.read(conn)) throw new InputError("sync-exists");
     await transport.check(conn);
+    const shared = await newShared(password, newKdf());
     return exclusive(async () => {
       const cur = await still(auth);
-      const { vault } = await store.read();
       const mine = await capture(emptyState(), cur.accounts, { at: now(), newId: randomId });
       const state = place(mine.state, mine.accounts.map((a) => a.id)), accounts = project(state);
-      const text = await sealShared(auth.key, vault.kdf, state);
-      const r = await commitAccounts(auth.ctx, auth.key, accounts, cur.revision, { ...cur.payload, sync: { conn, state, own: newEdits(emptyState(), state) } });
+      const text = await sealShared(await keyOf(shared), shared.kdf, state);
+      const r = await commitAccounts(auth.ctx, auth.key, accounts, cur.revision, { ...cur.payload, sync: { conn, shared, state, own: newEdits(emptyState(), state) } });
       await local.remove("sync_status");
       return { ...r, text, conn };
     }).then(async ({ text, conn: c, ...r }) => {
@@ -85,23 +92,20 @@ export function createSync({ transport, store, session, local, alarms, now, rand
   // Step 1 of connecting: opens the shared file, changes nothing, says what a merge would do.
   async function preview(m) {
     await cancel();
-    const conn = connection(m);
-    if (typeof m.sharedPassword !== "string" || !m.sharedPassword || [...m.sharedPassword].length > MAX_PASSWORD_LENGTH) throw new InputError("sync-password");
+    const conn = connection(m), password = enteredPassword(m.sharedPassword);
     const auth = await authorized(m.masterPassword);
-    if ((await local.get("vault_previous")).vault_previous) throw new InputError("sync-previous"); // the new key could not open it
     const got = await transport.read(conn);
     if (!got) throw new InputError("sync-missing");
     const file = parseShared(got.text);
-    const key = await deriveKey(m.sharedPassword, file.kdf);
-    const shared = await openShared(key, file).catch((e) => { throw e.reason === "sync-decrypt" ? new InputError("sync-password") : e; });
+    const keep = await newShared(password, file.kdf);
+    const shared = await openShared(await keyOf(keep), file).catch((e) => { throw e.reason === "sync-decrypt" ? new InputError("sync-password") : e; });
     await transport.check(conn);
     return exclusive(async () => {
       const cur = await still(auth);
       const { info } = await join(shared, cur.accounts, { at: now(), newId: randomId });
       const p = { sessionId: auth.ctx.s.id, generation: auth.ctx.s.generation, revision: cur.revision, token: randomId(), expiresAt: now() + CONNECT_TTL_MS };
-      p.conn = await encryptJson(key, conn, pendingAad(p));
+      p.sealed = await encryptJson(auth.ctx.s.key, { conn, shared: keep }, pendingAad(p)); // the session's own key
       p.file = file; // still encrypted
-      await patchSession(auth.ctx, { connectKey: key }); // non-extractable; ends with the session
       await session.set({ pendingConnect: p });
       const list = (names) => ({ count: names.length, names: names.slice(0, NAMES) });
       return { token: p.token, expiresAt: p.expiresAt, total: cur.accounts.length,
@@ -109,26 +113,22 @@ export function createSync({ transport, store, session, local, alarms, now, rand
     });
   }
 
-  // Step 2: one write replaces the vault with the merged entries under the shared master password.
+  // Step 2: one ordinary write with the merged entries. The local password and the session stay.
   function connect({ token }) {
     return exclusive(async () => {
       const ctx = await requireSession();
       const { pendingConnect: p } = await session.get("pendingConnect");
-      const key = ctx.s.connectKey;
       await dropConnect(); // single use
-      if (!p || !key || p.token !== token || p.sessionId !== ctx.s.id || p.generation !== ctx.s.generation || !(now() < p.expiresAt)) throw new InputError("sync-changed");
-      const conn = await decryptJson(key, p.conn, pendingAad(p));
-      const shared = await openShared(key, p.file);
+      if (!p || p.token !== token || p.sessionId !== ctx.s.id || p.generation !== ctx.s.generation || !(now() < p.expiresAt)) throw new InputError("sync-changed");
+      const { conn, shared: keep } = await decryptJson(ctx.s.key, p.sealed, pendingAad(p));
+      const shared = await openShared(await keyOf(keep), p.file);
       await recheck(ctx);
       const cur = await readVault(ctx);
       if (cur.revision !== p.revision || cur.payload.sync) throw new InputError("sync-changed");
       const { state, accounts } = await join(shared, cur.accounts, { at: now(), newId: randomId });
       const own = Object.keys(state.review).filter((rid) => !Object.hasOwn(shared.review, rid)).map((rid) => rid.split(":")[1]).filter((e) => e.startsWith("00000000-")); // join()
-      const payload = { ...cur.payload, accounts, sync: { conn, state, own } };
       await local.remove("sync_status");
-      const r = p.file.kdf.salt === ctx.s.generation // this device already uses the shared password
-        ? await commitAccounts(ctx, ctx.s.key, accounts, cur.revision, payload)
-        : await switchKey(ctx, { newKey: key, kdf: p.file.kdf, revision: cur.revision, payload });
+      const r = await commitAccounts(ctx, ctx.s.key, accounts, cur.revision, { ...cur.payload, sync: { conn, shared: keep, state, own } });
       await alarms.create("sync", { periodInMinutes: SYNC_MINUTES });
       return { ...r, count: accounts.length };
     });
@@ -143,11 +143,15 @@ export function createSync({ transport, store, session, local, alarms, now, rand
       await recheck(ctx);
       const cur = await readVault(ctx);
       if (cur.payload.sync?.conn.url !== conn.url) throw new InputError("sync-changed"); // disconnected meanwhile
+      // The file is under a new password from this device whose upload was not confirmed (rekey): it is now.
+      const fresh = cur.payload.sync.next?.find((n) => n.kdf.salt === file.kdf.salt);
+      if (fresh) cur.payload.sync = switched(cur.payload.sync, fresh);
       // A file under a password this device has already replaced is an older copy: it cannot be opened any
       // more, tells nothing new (a device still using it keeps its changes), and is replaced below.
-      const old = cur.payload.sync.retired?.includes(file.kdf.salt);
-      if (!old && file.kdf.salt !== ctx.s.generation) throw new InputError("sync-password-changed");
-      const shared = old ? emptyState() : await openShared(ctx.s.key, file).catch((e) => { throw e.reason === "sync-decrypt" ? new InputError("sync-damaged") : e; });
+      const { shared: mineKey, retired } = cur.payload.sync, old = retired?.includes(file.kdf.salt);
+      if (!mineKey || (!old && file.kdf.salt !== mineKey.kdf.salt)) throw new InputError("sync-password-changed");
+      const key = await keyOf(mineKey);
+      const shared = old ? emptyState() : await openShared(key, file).catch((e) => { throw e.reason === "sync-decrypt" ? new InputError("sync-damaged") : e; });
       const base = cur.payload.sync.state;
       const mine = await capture(base, cur.accounts, { at: now(), newId: randomId });
       const gone = Object.keys(mine.state.deleted).filter((id) => Object.hasOwn(base.entries, id)).length;
@@ -159,17 +163,16 @@ export function createSync({ transport, store, session, local, alarms, now, rand
       if (!confirmed && isMass(lost, mine.accounts.length)) throw new InputError("sync-confirm-in");
       const moved = JSON.stringify(accounts) !== JSON.stringify(cur.accounts);
       const changed = moved || String(Object.keys(state.review)) !== String(Object.keys(base.review)); // what pages show
-      if (changed || !sameState(state, base)) {
+      if (changed || fresh || !sameState(state, base)) {
         // The entry list is the same from revision `from` to `to`: an open page may go on with either (mutate()).
         const { quiet: q, ...rest } = cur.payload.sync, quiet = moved ? undefined : { from: q?.to === cur.revision ? q.from : cur.revision, to: cur.revision + 1 };
         await commitAccounts(ctx, ctx.s.key, accounts, cur.revision, { ...cur.payload, sync: { ...rest, state, own, ...(quiet ? { quiet } : {}) } }, { activity: false });
       }
-      const kdf = old ? (await store.read()).vault.kdf : file.kdf;
-      return { changed, state, text: !old && sameState(state, shared) ? null : await sealShared(ctx.s.key, kdf, state) };
+      return { changed, state, salt: mineKey.kdf.salt, text: !old && sameState(state, shared) ? null : await sealShared(key, mineKey.kdf, state) };
     });
     // Written or refused: the next round looks again. Changed a moment ago: wait, then look again (webdav.js).
     if (step.text) await (got.settled ? transport.write(conn, step.text, got.tag) : transport.pause());
-    return { changed: step.changed, done: !step.text, state: step.state, got };
+    return { changed: step.changed, done: !step.text, state: step.state, salt: step.salt, got };
   }
 
   async function run({ confirmed = false } = {}) {
@@ -198,63 +201,83 @@ export function createSync({ transport, store, session, local, alarms, now, rand
     }
   }
 
-  // A new master password for the shared vault, from this device. The file goes first: if anything stops
-  // in between, this device is in the same position as every other one, still opens with its previous
-  // password and asks for the new one (adopt). Ends locked, like every password change.
-  async function rekey({ current, next }) {
-    const { ctx, payload } = await exclusive(async () => {
-      try { return await authorizeSensitive(current); }
-      catch (e) { if (e?.reason === "current-password") await lock(); throw e; }
-    });
-    const { conn } = payload.sync, kdf = newKdf(), key = await deriveKey(normalizePassword(next), kdf);
-    let written = false;
-    for (let i = 0; i < ROUNDS && !written; i++) {
-      const r = await round(ctx, conn, false); // the new file starts with everything the others uploaded
-      if (!r.done) continue;
-      if (!r.got.settled) { await transport.pause(); continue; }
-      const text = await sealShared(key, kdf, r.state);
-      let failed = null;
-      await transport.write(conn, text, r.got.tag).catch((e) => { failed = e; });
-      // Whatever the answer was: only the file read back counts.
-      const got = await transport.read(conn).catch(() => { throw new InputError("sync-rekey-unsure"); });
-      written = got?.text === text;
-      if (!written && failed) throw failed.reason === "sync-network" ? new InputError("sync-rekey-unsure") : failed; // it could still arrive late
-    }
-    if (!written) throw new InputError("sync-busy");
-    try { await exclusive(async () => { await switchTo(ctx, key, kdf, conn); await lock(); }); }
-    catch { await status({ error: "sync-password-changed" }); throw new InputError("sync-rekey-unsure"); }
-    await status({ at: now(), error: null });
-    return { locked: true, connected: true };
+  // This device goes on with another shared key; the local password has no part in it.
+  function switched({ next: _done, ...sync }, shared) {
+    return { ...sync, shared, retired: [...(sync.shared ? [sync.shared.kdf.salt] : []), ...(sync.retired ?? [])].slice(0, 20) };
   }
-  // Inside exclusive(): the local vault under the shared vault's new password, entries untouched.
-  async function switchTo(ctx, newKey, kdf, conn) {
+  const saveSync = (ctx, change) => exclusive(async () => {
     await recheck(ctx);
-    const { payload, revision } = await readVault(ctx);
-    if (payload.sync?.conn.url !== conn.url) throw new InputError("sync-changed");
-    const retired = [ctx.s.generation, ...(payload.sync.retired ?? [])].slice(0, 20);
-    await switchKey(ctx, { newKey, kdf, revision, payload: { ...payload, sync: { ...payload.sync, retired } } });
+    const { payload, revision, accounts } = await readVault(ctx);
+    if (!payload.sync) throw new InputError("sync-changed"); // disconnected meanwhile
+    const q = payload.sync.quiet; // the entry list stays as an open page knows it (round)
+    const sync = { ...change(payload.sync), quiet: { from: q?.to === revision ? q.from : revision, to: revision + 1 } };
+    await commitAccounts(ctx, ctx.s.key, accounts, revision, { ...payload, sync }, { activity: false });
+  });
+
+  // A new password for the shared vault, from this device; every local password stays. The new key is kept
+  // as `next` before the upload, so wherever this stops, a later sync finds the file under a key this device
+  // has and goes on with it (round). Success means: the file was read back and opened with the new key.
+  const REFUSED = ["sync-full", "sync-login", "sync-permission"]; // certainly not stored
+  async function rekey({ masterPassword, next, confirm }) {
+    const password = checkNewPassword(next, confirm ?? "");
+    const { ctx, payload } = await exclusive(() => authorizeSensitive(masterPassword));
+    if (!payload.sync) throw new InputError("sync-changed");
+    const { conn } = payload.sync, fresh = await newShared(password, newKdf()), key = await keyOf(fresh);
+    await saveSync(ctx, (s) => ({ ...s, next: [fresh, ...(s.next ?? [])].slice(0, 3) })); // an earlier upload may still arrive
+    let maybe = false, failed = null;
+    try {
+      for (let i = 0; i < ROUNDS; i++) {
+        const r = await round(ctx, conn, false); // the new file starts with everything the others uploaded
+        if (r.salt === fresh.kdf.salt) {
+          await status({ at: now(), error: null });
+          return { connected: true };
+        }
+        if (failed) throw failed;
+        if (!r.done) continue;
+        if (!r.got.settled) { await transport.pause(); continue; }
+        try { maybe = (await transport.write(conn, await sealShared(key, fresh.kdf, r.state), r.got.tag)) || maybe; }
+        catch (e) { failed = e; maybe ||= !REFUSED.includes(e?.reason); }
+      }
+      throw new InputError("sync-busy");
+    } catch (e) {
+      if (e?.code === "locked") throw e; // the next sync settles it
+      if (maybe) throw new InputError("sync-rekey-unsure");
+      await saveSync(ctx, ({ next: list, ...s }) => { const rest = list.filter((n) => n.kdf.salt !== fresh.kdf.salt); return rest.length ? { ...s, next: rest } : s; }).catch(() => {});
+      if (NEEDS_USER.includes(e?.reason)) await status({ error: e.reason });
+      throw e;
+    }
   }
 
-  // The password was changed on another device: the user enters it once here. Changes only the password;
-  // the merge is the normal sync afterwards, with all its questions.
+  // The shared password was changed on another device: the user enters it once here. The merge is the
+  // normal sync afterwards, with all its questions. A wrong entry changes nothing.
   async function adopt({ password }) {
-    if (typeof password !== "string" || !password || [...password].length > MAX_PASSWORD_LENGTH) throw new InputError("sync-password");
+    enteredPassword(password);
     const { ctx, sync } = await exclusive(async () => {
       const c = await requireSession();
-      if ((await local.get("vault_previous")).vault_previous) throw new InputError("sync-previous"); // the new key could not open it
       return { ctx: c, sync: (await readVault(c)).payload.sync };
     });
     if (!sync) throw new InputError("sync-changed");
     const got = await transport.read(sync.conn);
     if (!got) throw new InputError("sync-missing");
-    const file = parseShared(got.text);
-    if (file.kdf.salt !== ctx.s.generation && !sync.retired?.includes(file.kdf.salt)) {
-      const key = await deriveKey(password, file.kdf);
-      await openShared(key, file).catch((e) => { throw e.reason === "sync-decrypt" ? new InputError("sync-password") : e; });
-      await exclusive(() => switchTo(ctx, key, file.kdf, sync.conn));
+    const file = parseShared(got.text), known = [sync.shared, ...(sync.next ?? [])].some((k) => k?.kdf.salt === file.kdf.salt);
+    if (!known && !(sync.shared && sync.retired?.includes(file.kdf.salt))) {
+      const fresh = await newShared(password, file.kdf);
+      await openShared(await keyOf(fresh), file).catch((e) => { throw e.reason === "sync-decrypt" ? new InputError("sync-password") : e; });
+      await saveSync(ctx, (s) => { if (s.conn.url !== sync.conn.url) throw new InputError("sync-changed"); return switched(s, fresh); });
     }
     await status({ error: null });
     return { connected: true };
+  }
+
+  // Vaults from test builds before the two passwords: there, the local password was the shared one. Called
+  // at the unlock with that password, before the session starts; it stays valid for both from here on.
+  async function upgrade(key, password, r) {
+    const s = r.payload.sync;
+    if (!s || s.shared) return r;
+    try {
+      const payload = { ...r.payload, sync: { ...s, shared: await newShared(password, (await store.read()).vault.kdf) } };
+      return { ...r, payload, revision: await store.commit(key, payload, { expectedRevision: r.revision }) };
+    } catch { return r; } // the vault is unchanged; the next unlock tries again
   }
 
   // One sync at a time; a request during a run is served by one more run afterwards.
@@ -299,7 +322,7 @@ export function createSync({ transport, store, session, local, alarms, now, rand
       await recheck(ctx);
       if (!payload.sync) return { connected: false };
       const { conn, state, own = [] } = payload.sync;
-      return { connected: true, host: new URL(conn.url).host, user: conn.user, at: st?.at ?? null, error: st?.error ?? null,
+      return { connected: true, host: new URL(conn.url).host, user: conn.user, unconfirmed: !!payload.sync.next, at: st?.at ?? null, error: st?.error ?? null,
         // For each kept version what decideReview() would do now, from this vault's entries (a change may
         // still wait for its sync); never a secret. "changed": it replaces name and address of `current`;
         // "secret": it becomes an entry of its own beside `current`; "deleted": it comes back.
@@ -340,13 +363,14 @@ export function createSync({ transport, store, session, local, alarms, now, rand
 
   const s = (v) => (typeof v === "string" ? v : undefined);
   return {
-    kick, changePassword: (m) => alone(() => rekey(m)),
-    api: { syncInfo: info, syncCreate: create, syncPreview: preview, syncConnect: connect, syncCancel: cancel, syncWake: wake, syncNow, syncStop: stop, syncDecide: decide, syncAdopt: (m) => alone(() => adopt(m)) },
+    kick, upgrade,
+    api: { syncInfo: info, syncCreate: create, syncPreview: preview, syncConnect: connect, syncCancel: cancel, syncWake: wake, syncNow, syncStop: stop, syncDecide: decide, syncAdopt: (m) => alone(() => adopt(m)), syncRekey: (m) => alone(() => rekey(m)) },
     args: {
-      syncCreate: (m) => ({ address: s(m.address), user: s(m.user), appPassword: s(m.appPassword), masterPassword: s(m.masterPassword) }),
+      syncCreate: (m) => ({ address: s(m.address), user: s(m.user), appPassword: s(m.appPassword), masterPassword: s(m.masterPassword), sharedPassword: s(m.sharedPassword), sharedConfirm: s(m.sharedConfirm) }),
       syncPreview: (m) => ({ address: s(m.address), user: s(m.user), appPassword: s(m.appPassword), masterPassword: s(m.masterPassword), sharedPassword: s(m.sharedPassword) }),
       syncConnect: (m) => ({ token: s(m.token) }),
       syncAdopt: (m) => ({ password: s(m.password) }),
+      syncRekey: (m) => ({ masterPassword: s(m.masterPassword), next: s(m.next), confirm: s(m.confirm) }),
       syncNow: (m) => ({ confirmed: m.confirmed === true }),
       syncDecide: (m) => ({ rid: s(m.rid), restore: m.restore === true }),
     },

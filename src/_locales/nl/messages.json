@@ -180,10 +180,10 @@
     "message": "Toestemming niet verleend; vergrendelen bij inactiviteit blijft uit."
   },
   "lockSettingsNeedUnlock": {
-    "message": "Ontgrendel met je hoofdwachtwoord om de vergrendelingsinstellingen te wijzigen. Er is niets gewijzigd."
+    "message": "Ontgrendel met je lokale CTA-wachtwoord om de vergrendelingsinstellingen te wijzigen. Er is niets gewijzigd."
   },
   "lockSettingsLocked": {
-    "message": "De vergrendelingsinstellingen kunnen alleen worden gewijzigd na ontgrendelen met het hoofdwachtwoord."
+    "message": "De vergrendelingsinstellingen kunnen alleen worden gewijzigd na ontgrendelen met het lokale CTA-wachtwoord."
   },
   "bioUnlockButton": {
     "message": "Ontgrendelen met biometrie"
@@ -221,16 +221,16 @@
     "message": "Openen met vingerafdruk of apparaatvergrendeling (alleen codes bekijken)"
   },
   "bioSettingNote": {
-    "message": "Items, instellingen en export beheren vereist nog steeds het hoofdwachtwoord. Als de passkey met je andere apparaten wordt gesynchroniseerd, kan de codeweergave daar ook worden geopend."
+    "message": "Items, instellingen en export beheren vereist nog steeds het lokale CTA-wachtwoord. Als de passkey met je andere apparaten wordt gesynchroniseerd, kan de codeweergave daar ook worden geopend."
   },
   "bioConfirm": {
     "message": "Bevestigen"
   },
   "bioWorking": {
-    "message": "Hoofdwachtwoord wordt gecontroleerd…"
+    "message": "Lokaal CTA-wachtwoord wordt gecontroleerd…"
   },
   "bioWrongPassword": {
-    "message": "Het hoofdwachtwoord is onjuist. Er is niets gewijzigd."
+    "message": "Het lokale CTA-wachtwoord is onjuist. Er is niets gewijzigd."
   },
   "bioEnabledDone": {
     "message": "Biometrisch ontgrendelen is ingesteld."
@@ -260,7 +260,7 @@
     "message": "Importeren en herstellen"
   },
   "importPreviewNote": {
-    "message": "Kies een versleutelde CTA-back-up of een onversleuteld bestand; vink daarna de items aan die je wilt toevoegen. Ondersteund: totp.json van de oorspronkelijke extensie, de onversleutelde CTA-export en tekstbestanden met otpauth://-links of Google Authenticator-exports (otpauth-migration://), één per regel. Kies een bestand om een voorbeeld te zien. Er wordt pas iets opgeslagen nadat je bevestigt met je hoofdwachtwoord. Bestaande 2FA-items worden nooit gewijzigd; duplicaten worden overgeslagen; items met dezelfde naam blijven behouden."
+    "message": "Kies een versleutelde CTA-back-up of een onversleuteld bestand; vink daarna de items aan die je wilt toevoegen. Ondersteund: totp.json van de oorspronkelijke extensie, de onversleutelde CTA-export en tekstbestanden met otpauth://-links of Google Authenticator-exports (otpauth-migration://), één per regel. Kies een bestand om een voorbeeld te zien. Er wordt pas iets opgeslagen nadat je bevestigt met je lokale CTA-wachtwoord. Bestaande 2FA-items worden nooit gewijzigd; duplicaten worden overgeslagen; items met dezelfde naam blijven behouden."
   },
   "importApply": {
     "message": "Selectie toevoegen"
@@ -304,7 +304,7 @@
     "message": "Vergrendeld. Ontgrendel eerst."
   },
   "errPasswordRequired": {
-    "message": "Hiervoor is het hoofdwachtwoord nodig. Ontgrendel met je wachtwoord."
+    "message": "Hiervoor is het lokale CTA-wachtwoord nodig. Ontgrendel met je wachtwoord."
   },
   "errConflict": {
     "message": "De gegevens zijn intussen gewijzigd; de lijst is opnieuw geladen. Probeer het opnieuw."
@@ -414,7 +414,7 @@
     "message": "Gedrag"
   },
   "passwordLabel": {
-    "message": "Hoofdwachtwoord"
+    "message": "Lokaal CTA-wachtwoord"
   },
   "unlockButton": {
     "message": "Ontgrendelen"
@@ -435,22 +435,22 @@
     "message": "Ontgrendelen mislukt. Controleer het wachtwoord."
   },
   "notInitialized": {
-    "message": "Nog niet ingesteld. Maak in de instellingen een hoofdwachtwoord aan."
+    "message": "Nog niet ingesteld. Maak in de instellingen een lokaal CTA-wachtwoord aan."
   },
   "setupButton": {
     "message": "Instellen"
   },
   "setupTitle": {
-    "message": "Hoofdwachtwoord aanmaken"
+    "message": "Lokaal CTA-wachtwoord aanmaken"
   },
   "setupWarning": {
     "message": "Je 2FA-items worden met dit wachtwoord versleuteld. Het kan op geen enkele manier worden hersteld: als je het vergeet, ben je je 2FA-items kwijt. Bewaar het veilig, bijvoorbeeld in een wachtwoordmanager."
   },
   "newPassword": {
-    "message": "Nieuw hoofdwachtwoord"
+    "message": "Nieuw lokaal CTA-wachtwoord"
   },
   "confirmPassword": {
-    "message": "Nieuw hoofdwachtwoord herhalen"
+    "message": "Nieuw lokaal CTA-wachtwoord herhalen"
   },
   "showPassword": {
     "message": "Wachtwoord tonen"
@@ -474,7 +474,7 @@
     "message": "Minimaal 12 tekens. Lange wachtzinnen zijn welkom; geen regels voor speciale tekens."
   },
   "setupDone": {
-    "message": "Hoofdwachtwoord aangemaakt. De kluis is ontgrendeld."
+    "message": "Lokaal CTA-wachtwoord aangemaakt. De kluis is ontgrendeld."
   },
   "openRecovery": {
     "message": "Herstel openen in instellingen"
@@ -486,7 +486,7 @@
     "message": "De huidige kluis is beschadigd, maar er is een gecontroleerde back-up van dezelfde wachtwoordgeneratie beschikbaar. Bij het herstellen kan de laatste wijziging verloren gaan."
   },
   "vaultDamaged": {
-    "message": "De opgeslagen gegevens zijn beschadigd en kunnen niet veilig worden hersteld. Het wachtwoord opnieuw proberen helpt niet. Alleen als je een versleuteld CTA-back-upbestand hebt en het exportwachtwoord ervan kent: verwijder CTA (daarbij worden de beschadigde gegevens gewist), installeer het opnieuw en stel een hoofdwachtwoord in. Kies daarna onder “Importeren en herstellen” (tabblad “Kluis”) het back-upbestand, voer het exportwachtwoord en je hoofdwachtwoord in, en klik op “Back-up controleren” en vervolgens op “Selectie toevoegen”. Heb je zo’n back-up niet, laat CTA dan geïnstalleerd: verwijderen brengt je items niet terug."
+    "message": "De opgeslagen gegevens zijn beschadigd en kunnen niet veilig worden hersteld. Het wachtwoord opnieuw proberen helpt niet. Alleen als je een versleuteld CTA-back-upbestand hebt en het exportwachtwoord ervan kent: verwijder CTA (daarbij worden de beschadigde gegevens gewist), installeer het opnieuw en stel een lokaal CTA-wachtwoord in. Kies daarna onder “Importeren en herstellen” (tabblad “Kluis”) het back-upbestand, voer het exportwachtwoord en je lokale CTA-wachtwoord in, en klik op “Back-up controleren” en vervolgens op “Selectie toevoegen”. Heb je zo’n back-up niet, laat CTA dan geïnstalleerd: verwijderen brengt je items niet terug."
   },
   "vaultDamagedShort": {
     "message": "De opgeslagen gegevens zijn beschadigd. Open de instellingen om te zien hoe je je 2FA-items herstelt uit een versleutelde export."
@@ -501,10 +501,10 @@
     "message": "Back-up hersteld. De kluis is ontgrendeld."
   },
   "changePasswordTitle": {
-    "message": "Hoofdwachtwoord wijzigen"
+    "message": "Lokaal CTA-wachtwoord wijzigen"
   },
   "currentPassword": {
-    "message": "Huidig hoofdwachtwoord"
+    "message": "Huidig lokaal CTA-wachtwoord"
   },
   "changePasswordButton": {
     "message": "Wachtwoord wijzigen"
@@ -513,7 +513,10 @@
     "message": "Na de wijziging wordt de kluis vergrendeld; ontgrendel hem met het nieuwe wachtwoord."
   },
   "passwordChanged": {
-    "message": "Hoofdwachtwoord gewijzigd. Ontgrendel met het nieuwe wachtwoord."
+    "message": "Lokaal CTA-wachtwoord gewijzigd. Ontgrendel met het nieuwe wachtwoord."
+  },
+  "changeWrongCurrent": {
+    "message": "Het huidige lokale CTA-wachtwoord was onjuist. Er is niets gewijzigd; ontgrendel met je vorige lokale CTA-wachtwoord."
   },
   "reason_password": {
     "message": "wachtwoord ontbreekt of is te lang"
@@ -570,7 +573,7 @@
     "message": "Exportwachtwoord herhalen"
   },
   "exportUseMaster": {
-    "message": "In plaats daarvan mijn hoofdwachtwoord als exportwachtwoord gebruiken (niet aanbevolen)"
+    "message": "In plaats daarvan mijn lokale CTA-wachtwoord als exportwachtwoord gebruiken (niet aanbevolen)"
   },
   "exportPlainWarning": {
     "message": "Let op: dit bestand bevat alle geheime sleutels onversleuteld. Iedereen die het in handen krijgt, kan je codes genereren. Maak het alleen aan als het nodig is, bewaar het offline en verwijder het daarna."
@@ -612,7 +615,7 @@
     }
   },
   "reason_export_password_same": {
-    "message": "het exportwachtwoord moet verschillen van het hoofdwachtwoord (of kies de optie voor het hoofdwachtwoord)"
+    "message": "het exportwachtwoord moet verschillen van het lokale CTA-wachtwoord (of kies de optie voor het lokale CTA-wachtwoord)"
   },
   "reason_kind": {
     "message": "onbekend exportformaat"
@@ -686,10 +689,10 @@
     "message": "Importeren geannuleerd. Er is niets opgeslagen."
   },
   "importScanned": {
-    "message": "Google Authenticator-export gescand. Controleer de accounts hieronder en bevestig met je hoofdwachtwoord."
+    "message": "Google Authenticator-export gescand. Controleer de accounts hieronder en bevestig met je lokale CTA-wachtwoord."
   },
   "importScannedBatch": {
-    "message": "Google Authenticator-export gescand (QR-code $PART$ van $TOTAL$). Controleer de accounts hieronder, bevestig met je hoofdwachtwoord en scan daarna de volgende QR-code.",
+    "message": "Google Authenticator-export gescand (QR-code $PART$ van $TOTAL$). Controleer de accounts hieronder, bevestig met je lokale CTA-wachtwoord en scan daarna de volgende QR-code.",
     "placeholders": {
       "part": {
         "content": "$1"
@@ -747,7 +750,7 @@
     "message": "De sessie is verlopen of vergrendeld (automatische vergrendeling). De actie is niet uitgevoerd en er is niets gewijzigd. Ontgrendel CTA en probeer het opnieuw."
   },
   "restoreWrongMaster": {
-    "message": "Het hoofdwachtwoord van deze kluis is onjuist. Er is niets hersteld."
+    "message": "Het lokale CTA-wachtwoord van deze kluis is onjuist. Er is niets hersteld."
   },
   "restoreDecryptFailed": {
     "message": "De back-up kon niet worden ontsleuteld: het exportwachtwoord is onjuist of het bestand is beschadigd. Er is niets hersteld."
@@ -781,7 +784,7 @@
     }
   },
   "replaceKeepsCopy": {
-    "message": "Vóór het vervangen wordt je huidige stand als versleutelde kopie opgeslagen en gecontroleerd. Je kunt die daarna terugzetten onder “Vorige kluisversie”, totdat je de kopie verwijdert, opnieuw vervangt of je hoofdwachtwoord wijzigt."
+    "message": "Vóór het vervangen wordt je huidige stand als versleutelde kopie opgeslagen en gecontroleerd. Je kunt die daarna terugzetten onder “Vorige kluisversie”, totdat je de kopie verwijdert, opnieuw vervangt of je lokale CTA-wachtwoord wijzigt."
   },
   "replacing": {
     "message": "Bezig …"
@@ -810,7 +813,7 @@
     "message": "Het bestand is geen geldige versleutelde CTA-back-up. Er is niets gewijzigd."
   },
   "previousText": {
-    "message": "Vorige kluisversie van $WHEN$ met $COUNT$ 2FA-items – versleuteld bewaard, te openen met je hoofdwachtwoord.",
+    "message": "Vorige kluisversie van $WHEN$ met $COUNT$ 2FA-items – versleuteld bewaard, te openen met je lokale CTA-wachtwoord.",
     "placeholders": {
       "when": {
         "content": "$1"
@@ -852,7 +855,7 @@
     }
   },
   "changePreviousText": {
-    "message": "Alleen van belang als je het hoofdwachtwoord wijzigt: de vorige kluisversie van $WHEN$ is versleuteld met je huidige hoofdwachtwoord en wordt bij de wijziging verwijderd. Heb je die nog nodig, haal hem dan eerst terug met “Vorige kluis herstellen” onder “Vorige kluisversie” (tabblad “Kluis”). Hij wisselt dan van plaats met de huidige versie; controleer dus vóór het wijzigen welke versie je wilt houden.",
+    "message": "Alleen van belang als je het lokale CTA-wachtwoord wijzigt: de vorige kluisversie van $WHEN$ is versleuteld met je huidige lokale CTA-wachtwoord en wordt bij de wijziging verwijderd. Heb je die nog nodig, haal hem dan eerst terug met “Vorige kluis herstellen” onder “Vorige kluisversie” (tabblad “Kluis”). Hij wisselt dan van plaats met de huidige versie; controleer dus vóór het wijzigen welke versie je wilt houden.",
     "placeholders": {
       "when": {
         "content": "$1"
@@ -887,7 +890,7 @@
     "message": "Vergrendelen en ontgrendelen"
   },
   "lockedHint": {
-    "message": "De kluis is vergrendeld of nog niet ingesteld. Ontgrendel hem hierboven met je hoofdwachtwoord, of stel daar een hoofdwachtwoord in."
+    "message": "De kluis is vergrendeld of nog niet ingesteld. Ontgrendel hem hierboven met je lokale CTA-wachtwoord, of stel daar een lokaal CTA-wachtwoord in."
   },
   "replaceCheckNote": {
     "message": "Controleren wijzigt nog niets."
@@ -1365,7 +1368,7 @@
     "message": "Back-up genoteerd"
   },
   "importEncryptedNote": {
-    "message": "Versleutelde CTA-back-up. Voer het exportwachtwoord en je hoofdwachtwoord in; CTA controleert het bestand en toont daarna de items om te kiezen."
+    "message": "Versleutelde CTA-back-up. Voer het exportwachtwoord en je lokale CTA-wachtwoord in; CTA controleert het bestand en toont daarna de items om te kiezen."
   },
   "importSelectAll": {
     "message": "Alles selecteren"
@@ -1457,7 +1460,7 @@
     "message": "Verbinden met een bestaande gedeelde kluis"
   },
   "syncCreateNote": {
-    "message": "De gedeelde kluis gebruikt het huidige hoofdwachtwoord van dit apparaat. Wie het bestand in handen krijgt, kan het wachtwoord proberen te raden. Gebruik daarom een sterk wachtwoord."
+    "message": "Stel een wachtwoord in voor de gedeelde kluis. Elk apparaat heeft het één keer nodig om te verbinden. Het staat los van het lokale CTA-wachtwoord, dat ongewijzigd blijft. Wie het bestand in handen krijgt, kan het wachtwoord proberen te raden. Gebruik daarom een sterk wachtwoord."
   },
   "syncConnectNote": {
     "message": "Je ziet eerst wat er wordt samengevoegd. Er verandert niets totdat je bevestigt."
@@ -1475,7 +1478,10 @@
     "message": "Maak een app-wachtwoord aan in de beveiligingsinstellingen van Nextcloud. Het geeft toegang tot alle bestanden van dat Nextcloud-account. Een apart account voor CTA is daarom veiliger."
   },
   "syncSharedPassword": {
-    "message": "Hoofdwachtwoord van de gedeelde kluis"
+    "message": "Wachtwoord van de gedeelde kluis"
+  },
+  "syncSharedConfirm": {
+    "message": "Wachtwoord van de gedeelde kluis herhalen"
   },
   "syncCreateButton": {
     "message": "Gedeelde kluis maken"
@@ -1528,7 +1534,7 @@
     }
   },
   "syncPreviewPassword": {
-    "message": "Na het verbinden ontgrendel je dit apparaat met het hoofdwachtwoord van de gedeelde kluis."
+    "message": "Na het verbinden ontgrendel je dit apparaat nog steeds met het lokale CTA-wachtwoord. Dat verandert niet."
   },
   "syncConnectButton": {
     "message": "Verbinden"
@@ -1574,7 +1580,7 @@
     "message": "Verbinding met de gedeelde kluis verbreken?"
   },
   "syncStopText": {
-    "message": "Dit apparaat behoudt zijn items en hoofdwachtwoord, maar wijzigingen worden niet meer uitgewisseld. Het versleutelde bestand blijft op de server staan."
+    "message": "Dit apparaat behoudt zijn items en lokale CTA-wachtwoord, maar wijzigingen worden niet meer uitgewisseld. Het versleutelde bestand blijft op de server staan."
   },
   "syncStopped": {
     "message": "Verbinding verbroken. De items blijven op dit apparaat."
@@ -1597,19 +1603,34 @@
     "message": "Openen"
   },
   "syncAdoptLabel": {
-    "message": "Nieuw hoofdwachtwoord van de gedeelde kluis"
+    "message": "Nieuw wachtwoord van de gedeelde kluis"
   },
   "syncAdoptButton": {
     "message": "Nieuw wachtwoord gebruiken"
   },
   "syncAdopted": {
-    "message": "Dit apparaat gebruikt nu het nieuwe hoofdwachtwoord. Ontgrendel het vanaf nu daarmee."
+    "message": "Wachtwoord van de gedeelde kluis geaccepteerd. Dit apparaat ontgrendel je nog steeds met het lokale CTA-wachtwoord."
   },
-  "syncOldPassword": {
-    "message": "Het hoofdwachtwoord van de gedeelde kluis is op een ander apparaat gewijzigd. Ontgrendel nog één keer met het vorige wachtwoord van dit apparaat; daarna vraagt CTA om het nieuwe."
+  "syncUnlockHint": {
+    "message": "Gebruik het lokale CTA-wachtwoord van dit apparaat, niet het wachtwoord van de gedeelde kluis."
+  },
+  "syncRekeyTitle": {
+    "message": "Wachtwoord van de gedeelde kluis wijzigen"
+  },
+  "syncRekeyNote": {
+    "message": "Geldt voor alle verbonden apparaten: elk apparaat vraagt één keer om het nieuwe wachtwoord van de gedeelde kluis. Elk apparaat behoudt zijn lokale CTA-wachtwoord. Vereist een verbinding met de server."
+  },
+  "syncRekeyConfirm": {
+    "message": "Nieuw wachtwoord van de gedeelde kluis herhalen"
+  },
+  "syncRekeyed": {
+    "message": "Wachtwoord van de gedeelde kluis gewijzigd. Je lokale CTA-wachtwoord blijft hetzelfde. Je andere apparaten vragen één keer om het nieuwe wachtwoord van de gedeelde kluis."
+  },
+  "syncUnconfirmed": {
+    "message": "Een wijziging van het wachtwoord van de gedeelde kluis is nog niet bevestigd. Tot dan geldt het vorige. CTA controleert dit bij elke synchronisatie; je kunt het ook opnieuw wijzigen."
   },
   "syncChangeNote": {
-    "message": "Dit wijzigt ook het wachtwoord van de gedeelde kluis en vereist een verbinding met de server. Ontgrendel je andere apparaten nog één keer met het vorige wachtwoord en voer daarna het nieuwe in op het tabblad ‘Kluis’."
+    "message": "Dit wijzigt alleen het lokale CTA-wachtwoord van deze installatie. Het wachtwoord van de gedeelde kluis blijft hetzelfde; je kunt het wijzigen op het tabblad ‘Kluis’."
   },
   "syncReviewTitle": {
     "message": "Jouw keuze nodig"
@@ -1745,7 +1766,7 @@
     "message": "Er staat daar geen gedeelde kluis."
   },
   "syncErr_password": {
-    "message": "Het hoofdwachtwoord van de gedeelde kluis is onjuist."
+    "message": "Het wachtwoord van de gedeelde kluis is onjuist."
   },
   "syncErr_damaged": {
     "message": "Het gedeelde bestand is beschadigd. Er is niets gewijzigd. Nextcloud heeft mogelijk nog een eerdere versie."
@@ -1755,9 +1776,6 @@
   },
   "syncErr_too_large": {
     "message": "De kluis is te groot om te delen."
-  },
-  "syncErr_previous": {
-    "message": "Dit apparaat bewaart nog een eerdere kluis die het nieuwe wachtwoord niet kan openen. Herstel of verwijder die eerst, verderop op dit tabblad."
   },
   "syncErr_changed": {
     "message": "Het voorbeeld is niet meer geldig. Controleer opnieuw."
@@ -1769,10 +1787,10 @@
     "message": "Andere apparaten schrijven tegelijkertijd. CTA probeert het later opnieuw."
   },
   "syncErr_password_changed": {
-    "message": "Het hoofdwachtwoord van de gedeelde kluis is op een ander apparaat gewijzigd. Voer het nieuwe één keer in op het tabblad ‘Kluis’. Je wijzigingen op dit apparaat blijven behouden."
+    "message": "Het wachtwoord van de gedeelde kluis is op een ander apparaat gewijzigd. Voer het nieuwe één keer in op het tabblad ‘Kluis’. Je lokale CTA-wachtwoord en je wijzigingen op dit apparaat blijven behouden."
   },
   "syncErr_rekey_unsure": {
-    "message": "Het is niet zeker of de server het nieuwe wachtwoord heeft geaccepteerd. Dit apparaat gebruikt nog het vorige. Als CTA op het tabblad ‘Kluis’ om het nieuwe wachtwoord vraagt, voer het daar in."
+    "message": "Het is niet zeker of de server het nieuwe wachtwoord van de gedeelde kluis heeft geaccepteerd. CTA controleert dit bij de volgende synchronisatie en rondt de wijziging dan zelf af. Je lokale CTA-wachtwoord is niet gewijzigd."
   },
   "syncErr_permission": {
     "message": "CTA heeft geen toegang meer tot deze server. Kies ‘Nu synchroniseren’ om dit weer toe te staan."

@@ -21,8 +21,8 @@ Without a shared vault, all of this stays on your device.
 
 - **Your TOTP accounts:** name, optional website, secret and code settings.
   - They are stored in your browser profile, encrypted with AES-256-GCM under a key derived from
-    your master password (PBKDF2-SHA-256, 600,000 iterations).
-- **Your master password:**
+    your local CTA password (PBKDF2-SHA-256, 600,000 iterations).
+- **Your local CTA password** (called "master password" before 1.3):
   - It is used only to derive the key and is never stored.
   - While the vault is unlocked, the non-extractable key is kept in memory: in Chrome and Edge
     in the extension's service worker, in Firefox in the browser's session storage. It is
@@ -76,32 +76,32 @@ for two things: access to that one server, and consent to send login information
   connections.
 - One file, `cta-shared-vault.json`. It holds your entries (names, websites, secrets, code settings, favorite
   marks and their order), the time of each change, information about deleted entries, and versions that wait for your decision. All of this is encrypted with AES-256-GCM on your
-  device, under a key derived from the vault's master password (PBKDF2-SHA-256, 600,000 iterations). Only the technical
+  device, under a key derived from the shared vault password (PBKDF2-SHA-256, 600,000 iterations). Only the technical
   details needed to decrypt it, such as the salt and the number of iterations, are readable.
 - During setup, a small test file without personal data. CTA uses it to check that the server protects the file against
   being overwritten by accident, and then deletes it.
 
-Your master password and your settings are not sent.
+Neither your local CTA password nor the shared vault password is sent, nor are your settings.
 
 **What the server can see.** Your user name and app password, the size of the file and when it is read or changed, and, as
 with any connection, your IP address and what Firefox tells every server about itself. It cannot read your entries.
-Whoever has the file, the server's operator included, can try to guess the master password, so choose a strong one. The
-server may keep older versions and backups of the file. Changing the master password does not change those: they stay
+Whoever has the file, the server's operator included, can try to guess the shared vault password, so choose a strong one. The
+server may keep older versions and backups of the file. Changing the shared vault password does not change those: they stay
 readable with the password they were written with. Your server's operator is responsible for that data under its
 own privacy policy.
 
 **When CTA contacts the server.** During setup, when you choose "Sync now", and by itself while the vault is unlocked with
-the master password: after unlocking and after changes, when you open or return to the popup or the settings page or your
+the local CTA password: after unlocking and after changes, when you open or return to the popup or the settings page or your
 device is online again, about every 15 seconds while one of them is visible, and otherwise about every 15 minutes. If a
 sync does not finish, CTA tries again after about a minute. While the vault is locked, or only the biometric code view is
 open, CTA does not contact the server.
 
-**What is stored on your device.** The server address, user name and app password, only inside your encrypted vault. They
-are not part of an export. The time and result of the last sync are stored without account data.
+**What is stored on your device.** The server address, user name and app password, and the key derived from the shared
+vault password, only inside your encrypted vault. The shared vault password itself is not stored. None of this is part of an export. The time and result of the last sync are stored without account data.
 
-**How to stop.** "Disconnect" in Settings → Vault ends the sync, deletes the server's login information from your vault and
+**How to stop.** "Disconnect" in Settings → Vault ends the sync, deletes the server's login information and the shared vault's key from your vault and
 withdraws both permissions. Your entries stay on the device. If you restored or
-replaced your vault before, its kept encrypted copy can still contain the login information. **The file stays on the server until you delete it there.** You can
+replaced your vault before, its kept encrypted copy can still contain them. **The file stays on the server until you delete it there.** You can
 also revoke the app password on the server. If a setup fails or you cancel it, CTA withdraws the permissions you granted for
 that attempt; permissions that were there before stay. If Firefox is closed during a setup, they can remain
 until you remove them in Firefox's add-on settings; CTA does not contact the server without a shared vault.

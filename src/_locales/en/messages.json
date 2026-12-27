@@ -180,10 +180,10 @@
     "message": "Permission not granted; the idle lock stays off."
   },
   "lockSettingsNeedUnlock": {
-    "message": "Unlock with your master password to change the lock settings. Nothing was changed."
+    "message": "Unlock with your local CTA password to change the lock settings. Nothing was changed."
   },
   "lockSettingsLocked": {
-    "message": "The lock settings can only be changed after unlocking with the master password."
+    "message": "The lock settings can only be changed after unlocking with the local CTA password."
   },
   "bioUnlockButton": {
     "message": "Unlock with biometrics"
@@ -221,16 +221,16 @@
     "message": "Open with fingerprint or device lock (view codes only)"
   },
   "bioSettingNote": {
-    "message": "Managing entries, settings and exports still needs the master password. If the passkey syncs to your other devices, the code view can be opened there too."
+    "message": "Managing entries, settings and exports still needs the local CTA password. If the passkey syncs to your other devices, the code view can be opened there too."
   },
   "bioConfirm": {
     "message": "Confirm"
   },
   "bioWorking": {
-    "message": "Checking the master password…"
+    "message": "Checking the local CTA password…"
   },
   "bioWrongPassword": {
-    "message": "The master password is wrong. Nothing was changed."
+    "message": "The local CTA password is wrong. Nothing was changed."
   },
   "bioEnabledDone": {
     "message": "Biometric unlock is set up."
@@ -260,7 +260,7 @@
     "message": "Import and restore"
   },
   "importPreviewNote": {
-    "message": "Choose an encrypted CTA backup or an unencrypted file; you then tick the entries to add. Supported: totp.json of the original extension, the CTA unencrypted export, and text files with otpauth:// links or Google Authenticator exports (otpauth-migration://), one per line. Choose a file to see a preview. Nothing is saved until you confirm with your master password. Existing 2FA entries are never changed; duplicates are skipped; entries with the same name are kept."
+    "message": "Choose an encrypted CTA backup or an unencrypted file; you then tick the entries to add. Supported: totp.json of the original extension, the CTA unencrypted export, and text files with otpauth:// links or Google Authenticator exports (otpauth-migration://), one per line. Choose a file to see a preview. Nothing is saved until you confirm with your local CTA password. Existing 2FA entries are never changed; duplicates are skipped; entries with the same name are kept."
   },
   "importApply": {
     "message": "Add selected"
@@ -304,7 +304,7 @@
     "message": "Locked. Please unlock."
   },
   "errPasswordRequired": {
-    "message": "This needs the master password. Unlock with your password."
+    "message": "This needs the local CTA password. Unlock with your password."
   },
   "errConflict": {
     "message": "The data changed in the meantime; the list was reloaded. Please try again."
@@ -414,7 +414,7 @@
     "message": "Behavior"
   },
   "passwordLabel": {
-    "message": "Master password"
+    "message": "Local CTA password"
   },
   "unlockButton": {
     "message": "Unlock"
@@ -435,22 +435,22 @@
     "message": "Unlock failed. Please check the password."
   },
   "notInitialized": {
-    "message": "Not set up yet. Create a master password in the settings."
+    "message": "Not set up yet. Create a local CTA password in the settings."
   },
   "setupButton": {
     "message": "Set up"
   },
   "setupTitle": {
-    "message": "Create master password"
+    "message": "Create local CTA password"
   },
   "setupWarning": {
     "message": "Your 2FA entries are encrypted with this password. There is no way to recover it: if you forget it, your 2FA entries are lost. Store it safely, e.g. in a password manager."
   },
   "newPassword": {
-    "message": "New master password"
+    "message": "New local CTA password"
   },
   "confirmPassword": {
-    "message": "Repeat new master password"
+    "message": "Repeat new local CTA password"
   },
   "showPassword": {
     "message": "Show password"
@@ -474,7 +474,7 @@
     "message": "At least 12 characters. Long passphrases are welcome; no special character rules."
   },
   "setupDone": {
-    "message": "Master password created. The vault is unlocked."
+    "message": "Local CTA password created. The vault is unlocked."
   },
   "openRecovery": {
     "message": "Open recovery in settings"
@@ -486,7 +486,7 @@
     "message": "The current vault is damaged, but a verified backup of the same password generation is available. Restoring it may lose the most recent change."
   },
   "vaultDamaged": {
-    "message": "The stored data is damaged and cannot be restored safely. Trying the password again does not help. Only if you have an encrypted CTA backup file and know its export password: remove CTA (this deletes the damaged data), install it again and set a master password. Then, under “Import and restore” (Vault tab), choose the backup file, enter its export password and your master password, select “Check backup” and then “Add selected”. Without such a backup, keep CTA installed: removing it cannot bring your entries back."
+    "message": "The stored data is damaged and cannot be restored safely. Trying the password again does not help. Only if you have an encrypted CTA backup file and know its export password: remove CTA (this deletes the damaged data), install it again and set a local CTA password. Then, under “Import and restore” (Vault tab), choose the backup file, enter its export password and your local CTA password, select “Check backup” and then “Add selected”. Without such a backup, keep CTA installed: removing it cannot bring your entries back."
   },
   "vaultDamagedShort": {
     "message": "The stored data is damaged. Open the settings to see how to restore your 2FA entries from an encrypted export."
@@ -501,10 +501,10 @@
     "message": "Backup restored. The vault is unlocked."
   },
   "changePasswordTitle": {
-    "message": "Change master password"
+    "message": "Change local CTA password"
   },
   "currentPassword": {
-    "message": "Current master password"
+    "message": "Current local CTA password"
   },
   "changePasswordButton": {
     "message": "Change password"
@@ -513,7 +513,10 @@
     "message": "After the change the vault is locked; unlock it with the new password."
   },
   "passwordChanged": {
-    "message": "Master password changed. Please unlock with the new password."
+    "message": "Local CTA password changed. Please unlock with the new password."
+  },
+  "changeWrongCurrent": {
+    "message": "The current local CTA password was wrong. Nothing was changed; unlock with your previous local CTA password."
   },
   "reason_password": {
     "message": "password missing or too long"
@@ -570,7 +573,7 @@
     "message": "Repeat export password"
   },
   "exportUseMaster": {
-    "message": "Use my master password as export password instead (not recommended)"
+    "message": "Use my local CTA password as export password instead (not recommended)"
   },
   "exportPlainWarning": {
     "message": "Warning: this file contains all secrets unencrypted. Anyone who gets it can generate your codes. Create it only when needed, keep it offline and delete it afterwards."
@@ -612,7 +615,7 @@
     }
   },
   "reason_export_password_same": {
-    "message": "the export password must differ from the master password (or choose the master-password option)"
+    "message": "the export password must differ from the local CTA password (or choose the local-password option)"
   },
   "reason_kind": {
     "message": "unknown export format"
@@ -686,10 +689,10 @@
     "message": "Import cancelled. Nothing was saved."
   },
   "importScanned": {
-    "message": "Google Authenticator export scanned. Check the accounts below and confirm with your master password."
+    "message": "Google Authenticator export scanned. Check the accounts below and confirm with your local CTA password."
   },
   "importScannedBatch": {
-    "message": "Google Authenticator export scanned (QR code $PART$ of $TOTAL$). Check the accounts below and confirm with your master password, then scan the next QR code.",
+    "message": "Google Authenticator export scanned (QR code $PART$ of $TOTAL$). Check the accounts below and confirm with your local CTA password, then scan the next QR code.",
     "placeholders": {
       "part": {
         "content": "$1"
@@ -747,7 +750,7 @@
     "message": "The session expired or was locked (automatic lock). The action was not carried out and nothing was changed. Unlock CTA and try again."
   },
   "restoreWrongMaster": {
-    "message": "The master password of this vault is wrong. Nothing was restored."
+    "message": "The local CTA password of this vault is wrong. Nothing was restored."
   },
   "restoreDecryptFailed": {
     "message": "The backup could not be decrypted: the export password is wrong or the file is damaged. Nothing was restored."
@@ -781,7 +784,7 @@
     }
   },
   "replaceKeepsCopy": {
-    "message": "Before the replacement, your current state is saved and verified as an encrypted copy. You can bring it back afterwards under \"Previous vault state\" until you discard the copy, replace again or change your master password."
+    "message": "Before the replacement, your current state is saved and verified as an encrypted copy. You can bring it back afterwards under \"Previous vault state\" until you discard the copy, replace again or change your local CTA password."
   },
   "replacing": {
     "message": "Working …"
@@ -810,7 +813,7 @@
     "message": "The file is not a valid encrypted CTA backup. Nothing was changed."
   },
   "previousText": {
-    "message": "Previous vault state from $WHEN$ with $COUNT$ 2FA entries – kept encrypted, opened by your master password.",
+    "message": "Previous vault state from $WHEN$ with $COUNT$ 2FA entries – kept encrypted, opened by your local CTA password.",
     "placeholders": {
       "when": {
         "content": "$1"
@@ -852,7 +855,7 @@
     }
   },
   "changePreviousText": {
-    "message": "Only relevant if you change the master password: the previous vault state from $WHEN$ is encrypted with your current master password and would be deleted by the change. If you still need it, bring it back first with “Restore previous vault” under “Previous vault state” (Vault tab). This swaps it with the current state, so check which state you want to keep before you change the password.",
+    "message": "Only relevant if you change the local CTA password: the previous vault state from $WHEN$ is encrypted with your current local CTA password and would be deleted by the change. If you still need it, bring it back first with “Restore previous vault” under “Previous vault state” (Vault tab). This swaps it with the current state, so check which state you want to keep before you change the password.",
     "placeholders": {
       "when": {
         "content": "$1"
@@ -887,7 +890,7 @@
     "message": "Locking and unlocking"
   },
   "lockedHint": {
-    "message": "The vault is locked or not set up yet. Unlock it above with your master password, or set one there."
+    "message": "The vault is locked or not set up yet. Unlock it above with your local CTA password, or set one there."
   },
   "replaceCheckNote": {
     "message": "Checking changes nothing yet."
@@ -1365,7 +1368,7 @@
     "message": "Backup recorded"
   },
   "importEncryptedNote": {
-    "message": "Encrypted CTA backup. Enter its export password and your master password; CTA checks the file and then shows its entries for selection."
+    "message": "Encrypted CTA backup. Enter its export password and your local CTA password; CTA checks the file and then shows its entries for selection."
   },
   "importSelectAll": {
     "message": "Select all"
@@ -1457,7 +1460,7 @@
     "message": "Connect to an existing shared vault"
   },
   "syncCreateNote": {
-    "message": "The shared vault uses the current master password of this device. Whoever obtains the file can try to guess the password, so use a strong one."
+    "message": "Set a password for the shared vault. Every device needs it once to connect. It is independent of the local CTA password, which stays as it is. Whoever obtains the file can try to guess the password, so use a strong one."
   },
   "syncConnectNote": {
     "message": "First you see what will be merged. Nothing is changed until you confirm."
@@ -1475,7 +1478,10 @@
     "message": "Create an app password in the security settings of Nextcloud. It gives access to all files of that Nextcloud account, so a separate account for CTA is safer."
   },
   "syncSharedPassword": {
-    "message": "Master password of the shared vault"
+    "message": "Shared vault password"
+  },
+  "syncSharedConfirm": {
+    "message": "Repeat shared vault password"
   },
   "syncCreateButton": {
     "message": "Create shared vault"
@@ -1528,7 +1534,7 @@
     }
   },
   "syncPreviewPassword": {
-    "message": "After connecting, unlock this device with the master password of the shared vault."
+    "message": "After connecting, you still unlock this device with its local CTA password. It does not change."
   },
   "syncConnectButton": {
     "message": "Connect"
@@ -1574,7 +1580,7 @@
     "message": "Disconnect from the shared vault?"
   },
   "syncStopText": {
-    "message": "This device keeps its entries and its master password, but changes are no longer exchanged. The encrypted file stays on the server."
+    "message": "This device keeps its entries and its local CTA password, but changes are no longer exchanged. The encrypted file stays on the server."
   },
   "syncStopped": {
     "message": "Disconnected. The entries stay on this device."
@@ -1597,19 +1603,34 @@
     "message": "Open"
   },
   "syncAdoptLabel": {
-    "message": "New master password of the shared vault"
+    "message": "New shared vault password"
   },
   "syncAdoptButton": {
     "message": "Use new password"
   },
   "syncAdopted": {
-    "message": "This device now uses the new master password. Unlock with it from now on."
+    "message": "Shared vault password accepted. You still unlock this device with its local CTA password."
   },
-  "syncOldPassword": {
-    "message": "The master password of the shared vault was changed on another device. Unlock once more with this device's previous password; CTA then asks for the new one."
+  "syncUnlockHint": {
+    "message": "Use the local CTA password of this device, not the shared vault password."
+  },
+  "syncRekeyTitle": {
+    "message": "Change shared vault password"
+  },
+  "syncRekeyNote": {
+    "message": "Applies to all connected devices: each asks for the new shared vault password once. Every device keeps its local CTA password. Needs a connection to the server."
+  },
+  "syncRekeyConfirm": {
+    "message": "Repeat new shared vault password"
+  },
+  "syncRekeyed": {
+    "message": "Shared vault password changed. Your local CTA password stays the same. Your other devices ask for the new shared vault password once."
+  },
+  "syncUnconfirmed": {
+    "message": "A change of the shared vault password is not confirmed yet. Until then, the previous one applies. CTA checks this with every sync; you can also change it again."
   },
   "syncChangeNote": {
-    "message": "This also changes the password of the shared vault and needs a connection to the server. On your other devices, unlock once more with the previous password, then enter the new one in the “Vault” tab."
+    "message": "This changes only the local CTA password of this installation. The shared vault password stays the same; you can change it in the “Vault” tab."
   },
   "syncReviewTitle": {
     "message": "For you to decide"
@@ -1745,7 +1766,7 @@
     "message": "There is no shared vault in this place."
   },
   "syncErr_password": {
-    "message": "The master password of the shared vault is wrong."
+    "message": "The shared vault password is wrong."
   },
   "syncErr_damaged": {
     "message": "The shared file is damaged. Nothing was changed. Nextcloud may still have an earlier version of it."
@@ -1755,9 +1776,6 @@
   },
   "syncErr_too_large": {
     "message": "The vault is too large to share."
-  },
-  "syncErr_previous": {
-    "message": "This device still keeps a previous vault, which the new password could not open. Restore or delete it first, further down on this tab."
   },
   "syncErr_changed": {
     "message": "The preview is no longer valid. Please check again."
@@ -1769,10 +1787,10 @@
     "message": "Other devices are writing at the same time. CTA tries again later."
   },
   "syncErr_password_changed": {
-    "message": "The master password of the shared vault was changed on another device. Enter the new one once in the “Vault” tab. Your changes on this device are kept."
+    "message": "The shared vault password was changed on another device. Enter the new one once in the “Vault” tab. Your local CTA password and your changes on this device are kept."
   },
   "syncErr_rekey_unsure": {
-    "message": "It is not certain whether the server accepted the new password. This device still uses the previous one. If CTA asks for the new password in the “Vault” tab, enter it there."
+    "message": "It is not certain whether the server accepted the new shared vault password. CTA checks this with the next sync and, if so, finishes the change by itself. Your local CTA password has not changed."
   },
   "syncErr_permission": {
     "message": "CTA no longer has access to this server. Choose “Sync now” to allow it again."

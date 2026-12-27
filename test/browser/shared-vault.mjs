@@ -18,28 +18,31 @@ const FIREFOX = process.env.FIREFOX_BIN ?? { win32: "C:/Program Files/Mozilla Fi
 const OUT = process.env.RESULTS_DIR; // screenshots
 const DAV = process.env.CTA_DAV, USER = process.env.CTA_DAV_USER ?? "tester", APP = process.env.CTA_DAV_PASSWORD ?? "synthetic-app-password";
 let PW = "synthetic-shared-24-a";
-const PW2 = "synthetic-shared-24-c", LOCAL = "synthetic-local-24-b";
+let LA = "synthetic-local-24-a";
+const LA2 = "synthetic-local-24-a2", PW2 = "synthetic-shared-24-c", PW3 = "synthetic-shared-24-d", LOCAL = "synthetic-local-24-b";
 const results = [];
 const record = (id, name, ok, detail = "") => { results.push({ id, ok }); console.log(`${ok ? "PASS" : "FAIL"} ${id} ${name}${ok ? "" : ` ${JSON.stringify(detail)}`}`); };
 
 // HTTPS end point: the in-memory server or a proxy to the real one.
 const fake = fakeWebdav({ user: USER, password: APP, now: Date.now });
-let cut = false;
+let cut = false, cutAfterPut = false; // cutAfterPut: the next write reaches the server, its answer and everything after it are lost
 // Requests and version headers for a failure report; never the Authorization header or a body.
 const wire = [];
 const trace = (req, status, h = {}) => wire.push([req.method, req.url.slice(-24), ...["if-match", "if-none-match", "accept-encoding", "origin"].map((k) => `${k}=${req.headers[k] ?? "-"}`), "->", status, ...["etag", "oc-etag", "content-encoding"].map((k) => `${k}=${h[k] ?? "-"}`)].join(" "));
+const lost = (req, res, status) => { if (!cutAfterPut || req.method !== "PUT" || status >= 300) return false; cut = true; res.destroy(); return true; };
 const server = await httpsServer(async (req, res) => {
   if (cut) { req.socket.destroy(); return; }
   const chunks = [];
   for await (const c of req) chunks.push(c);
   const body = Buffer.concat(chunks);
   if (DAV) {
-    const up = httpRequest(new URL(req.url, DAV), { method: req.method, headers: { ...req.headers, host: new URL(DAV).host } }, (r) => { trace(req, r.statusCode, r.headers); res.writeHead(r.statusCode, r.headers); r.pipe(res); });
+    const up = httpRequest(new URL(req.url, DAV), { method: req.method, headers: { ...req.headers, host: new URL(DAV).host } }, (r) => { if (lost(req, res, r.statusCode)) return; trace(req, r.statusCode, r.headers); res.writeHead(r.statusCode, r.headers); r.pipe(res); });
     up.on("error", () => res.destroy());
     up.end(body);
     return;
   }
   const r = fake.handle(req.method, `https://${req.headers.host}${req.url}`, req.headers, body.toString());
+  if (lost(req, res, r.status)) return;
   trace(req, r.status, r.headers);
   res.writeHead(r.status, r.headers).end(r.body);
 });
@@ -103,11 +106,14 @@ const deadline = setTimeout(() => { console.log("FAIL SV-00 no result in time");
 try {
   [a, b] = await Promise.all([profile(9361), profile(9362)]);
   await step("SV-03", "device A creates the shared vault in the Vault tab", async () => {
-    await a.ok("setup", { password: PW, confirm: PW });
+    await a.ok("setup", { password: LA, confirm: LA });
     await a.add(account(1)); await a.add(account(2));
     await a.open("?2");
-    await a.fill({ address: ADDRESS, user: USER, appPassword: APP, masterPassword: PW });
-    if (await a.ev(`async () => document.getElementById("syncSharedLabel").offsetHeight`)) return "field for connecting shown while creating";
+    const typed = { address: ADDRESS, user: USER, appPassword: APP, sharedPassword: PW, sharedConfirm: `${PW}x`, masterPassword: LA };
+    await a.fill(typed);
+    await a.click("#syncSubmit");
+    if (!(await a.until(`document.querySelector("#syncForm .field-error")`)) || wire.some((x) => x.startsWith("PUT") && x.includes(".cta"))) return "a wrong confirmation was not refused";
+    await a.fill({ ...typed, sharedConfirm: PW });
     await a.shot("create");
     await a.click("#syncSubmit");
     if (!(await a.until(`!document.getElementById("syncOn").hidden`))) return [await a.text("syncStatus"), await a.text("syncSetup")];
@@ -117,7 +123,7 @@ try {
   });
   await step("SV-04", "the file on the server holds no name, secret, user or password in clear text", async () => {
     const { text } = await dav.read(conn);
-    return !["Example", account(1).secret, APP, PW].some((x) => text.includes(x));
+    return !["Example", account(1).secret, APP, PW, LA].some((x) => text.includes(x));
   });
   await step("SV-05", "a fresh profile with one entry sees what will be merged; nothing changes before", async () => {
     await b.ok("setup", { password: LOCAL, confirm: LOCAL });
@@ -131,13 +137,13 @@ try {
     const list = await b.text("syncPreviewList");
     return (["Example 1", "Example 2", "Only on B"].every((n) => list.includes(n)) && same(await b.names(), ["Only on B"])) || list;
   });
-  await step("SV-06", "after connecting, B has all entries and opens with the shared password only", async () => {
+  await step("SV-06", "after connecting, B has all entries and still opens with its local password only", async () => {
     await b.click("#syncConnect");
     await b.until(`!document.getElementById("syncOn").hidden`);
     const names = await b.names();
     await b.ok("lock");
-    const old = await b.send("unlock", { password: LOCAL });
-    await b.ok("unlock", { password: PW });
+    const old = await b.send("unlock", { password: PW });
+    await b.ok("unlock", { password: LOCAL });
     return (same(names, ["Example 1", "Example 2", "Only on B"]) && old.reason === "unlock") || [names, old];
   });
   await step("SV-07", "both devices add different entries: both end up with all", async () => {
@@ -283,32 +289,28 @@ try {
     await a.close(pop);
     return names.every((n, i) => !i || text.indexOf(names[i - 1]) < text.indexOf(n)) || ["popup", names, text];
   });
-  await step("SV-25", "password change on A: B is told in the popup, unlocks once more with its old password, enters the new one, and keeps its offline edit", async () => {
-    await b.ok("syncStop"); // connected again below, with its own setup, so that this check stands alone
-    await b.open("?25x");
-    await b.click('#syncForm input[value="connect"]');
-    await b.fill({ address: ADDRESS, user: USER, appPassword: APP, sharedPassword: PW, masterPassword: PW });
-    await b.click("#syncSubmit"); await b.until(`!document.getElementById("syncPreview").hidden`); await b.click("#syncConnect");
-    await b.until(`!document.getElementById("syncOn").hidden`); await b.ok("syncNow"); await a.ok("syncNow");
+  // Three passwords: LA opens device A, LOCAL opens device B, PW opens the shared vault.
+  await step("SV-25", "shared password changed on A: both local passwords stay; B is told in the popup, stays usable offline, never overwrites, enters the new one and keeps its offline edit", async () => {
     cut = true; await b.add(account(14)); await sleep(500); cut = false;
     await a.open("?25");
-    await a.ev(`async () => { document.getElementById("tab-security").click(); const e = document.getElementById("changeForm").elements; e.current.value = ${JSON.stringify(PW)}; e.next.value = e.confirm.value = ${JSON.stringify(PW2)}; }`);
-    const told = await a.ev(`async () => document.getElementById("changeShared").offsetHeight > 0`);
+    await a.ev(`async () => { document.getElementById("syncRekey").open = true; }`);
+    const rekey = async (own) => { await a.ev(`async () => { const e = document.getElementById("syncRekeyForm").elements; e.next.value = e.confirm.value = ${JSON.stringify(PW2)}; e.masterPassword.value = ${JSON.stringify(own)}; }`); await a.click("#syncRekeyForm button[type=submit]"); };
+    await rekey("synthetic-wrong-24-x");
+    const refused = await a.until(`document.querySelector("#syncRekeyForm .field-error")`);
     await a.shot("password-change");
-    await a.click("#changeForm button[type=submit]");
-    if (!(await a.until(`document.body.dataset.locked === "unlock"`))) return ["A", await a.text("panel-security")];
-    await a.ok("unlock", { password: PW2 });
+    await rekey(LA);
+    if (!(await a.until(`!document.getElementById("syncRekey").open && document.getElementById("syncStatus").dataset.kind === "ok"`))) return ["A", await a.text("syncSection")];
+    await a.ok("lock"); const sharedOnA = await a.send("unlock", { password: PW2 }); await a.ok("unlock", { password: LA });
     let pop = await b.tab("popup/popup.html");
     const notice = await pop.until(`!document.getElementById("conflicts").hidden`, 25_000) && await pop.text("conflictsText");
     await pop.shot("popup-password-notice");
-    // Locked: the new password is refused with a hint, the previous one still opens this device.
+    // Locked and offline: the new shared password is refused with a hint, the local one opens; an edit is kept.
     await b.ok("lock");
     await pop.until(`document.body.dataset.state === "locked"`);
     await pop.ev(`async () => { document.getElementById("password").value = ${JSON.stringify(PW2)}; document.getElementById("unlockForm").requestSubmit(); }`);
     const hint = await pop.until(`document.getElementById("lockedMsg").textContent.length > 100`) && await pop.text("lockedMsg");
-    // Still stale and now offline: the local copy opens, codes are there, an edit is kept.
     cut = true;
-    await b.ok("unlock", { password: PW });
+    await b.ok("unlock", { password: LOCAL });
     const codes = (await b.ok("getCodes")).codes.length;
     await b.add(account(15)); await sleep(500);
     cut = false;
@@ -324,6 +326,7 @@ try {
     const enter = async (pw) => { await b.ev(`async () => { document.getElementById("syncAdoptForm").elements.password.value = ${JSON.stringify(pw)}; }`); await b.click("#syncAdoptForm button[type=submit]"); };
     await enter("synthetic-wrong-24-x");
     const wrong = await b.until(`document.querySelector("#syncAdoptForm .field-error")`);
+    const kept = (await b.names()).filter((n) => ["Example 14", "Example 15"].includes(n)).length === 2;
     await b.shot("password-adopt");
     await enter(PW2);
     if (!(await b.until(`document.getElementById("syncAdoptForm").hidden && document.getElementById("syncStatus").dataset.kind === "ok"`))) return ["B", await b.text("syncSection")];
@@ -333,9 +336,36 @@ try {
     await pop.until(`document.getElementById("list").innerText.includes("Example 14")`);
     const quiet = await pop.until(`document.getElementById("conflicts").hidden`, 5000);
     await b.close(pop);
-    await b.ok("lock"); const old = await b.send("unlock", { password: PW }); await b.ok("unlock", { password: PW2 });
+    await b.ok("lock"); const sharedOnB = await b.send("unlock", { password: PW2 }); await b.ok("unlock", { password: LOCAL });
     PW = PW2;
-    return (told && notice && hint && wrong && same(x, y) && x.includes("Example 14") && x.includes("Example 15") && codes > 0 && untouched && quiet && old.reason === "unlock") || [told, notice, hint, wrong, x, y, codes, untouched, quiet, old];
+    return (refused && sharedOnA.reason === "unlock" && notice && hint && wrong && kept && same(x, y) && x.includes("Example 14") && x.includes("Example 15") && codes > 0 && untouched && quiet && sharedOnB.reason === "unlock") || [refused, sharedOnA, notice, hint, wrong, kept, x, y, codes, untouched, quiet, sharedOnB];
+  });
+  await step("SV-27", "local password changed on A: only A changes, the shared file stays, sync goes on in both directions", async () => {
+    const before = (await dav.read(conn)).text;
+    await a.open("?27");
+    await a.ev(`async () => { document.getElementById("tab-security").click(); const e = document.getElementById("changeForm").elements; e.current.value = ${JSON.stringify(LA)}; e.next.value = e.confirm.value = ${JSON.stringify(LA2)}; }`);
+    const told = await a.ev(`async () => document.getElementById("changeShared").offsetHeight > 0`);
+    await a.click("#changeForm button[type=submit]");
+    if (!(await a.until(`document.body.dataset.locked === "unlock"`))) return ["A", await a.text("panel-security")];
+    const untouched = (await dav.read(conn)).text === before;
+    const old = await a.send("unlock", { password: LA }); LA = LA2; await a.ok("unlock", { password: LA });
+    await b.ok("lock"); await b.ok("unlock", { password: LOCAL });
+    await a.add(account(16)); await a.ok("syncNow"); await b.add(account(17)); await b.ok("syncNow"); await a.ok("syncNow");
+    const [x, y] = [await a.names(), await b.names()];
+    return (told && untouched && old.reason === "unlock" && same(x, y) && x.includes("Example 16") && x.includes("Example 17") && !(await b.ok("syncInfo")).error) || [told, untouched, old, x, y];
+  });
+  await step("SV-28", "shared password change with the answer lost after the write: no success is reported, the next sync settles it without a new entry", async () => {
+    cutAfterPut = true;
+    const r = await a.send("syncRekey", { masterPassword: LA, next: PW3, confirm: PW3 });
+    await a.open("?28");
+    const shown = await a.until(`!document.getElementById("syncUnconfirmed").hidden`);
+    await a.ok("lock"); await a.ok("unlock", { password: LA }); // offline, not settled: the local copy opens as ever
+    cutAfterPut = cut = false;
+    await a.ok("syncNow");
+    const { unconfirmed, error } = await a.ok("syncInfo");
+    PW = PW3;
+    const told = await b.send("syncNow"); await b.ok("syncAdopt", { password: PW }); await b.ok("syncNow");
+    return (!r.ok && r.reason === "sync-rekey-unsure" && shown && !unconfirmed && !error && told.reason === "sync-password-changed" && same(await a.names(), await b.names())) || [r, shown, unconfirmed, error, told];
   });
   await step("SV-26", "permission withdrawn in the browser: nothing is sent, the popup says so, 'Sync now' asks for it again", async () => {
     await b.open("?26");
@@ -349,7 +379,7 @@ try {
   });
   await step("SV-11", "without a connection the codes are there at once and the tab says why", async () => {
     cut = true;
-    await a.ok("lock"); await a.ok("unlock", { password: PW });
+    await a.ok("lock"); await a.ok("unlock", { password: LA });
     const { codes } = await a.ok("getCodes");
     const failed = await a.send("syncNow");
     await a.open("?3");
@@ -374,7 +404,7 @@ try {
   const attempt = async (mode, q) => {
     await b.open(q);
     await b.click(`#syncForm input[value="${mode}"]`);
-    await b.fill({ address: ADDRESS, user: USER, appPassword: APP, sharedPassword: mode === "connect" ? PW : "", masterPassword: PW });
+    await b.fill({ address: ADDRESS, user: USER, appPassword: APP, sharedPassword: PW, sharedConfirm: mode === "create" ? PW : "", masterPassword: LOCAL });
     await b.click("#syncSubmit");
   };
   const previewed = () => b.until(`!document.getElementById("syncPreview").hidden`);
@@ -391,7 +421,7 @@ try {
     await previewed();
     await b.click("#lockBtn");
     const locked = await settles(NONE);
-    await b.ok("unlock", { password: PW });
+    await b.ok("unlock", { password: LOCAL });
     return (button === true && left === true && locked === true) || [button, left, locked];
   });
   await step("SV-20", "failed setup (the file exists already): the new permissions are gone, the entries stay in the form", async () => {
@@ -420,7 +450,7 @@ try {
     await b.ev(`async () => browser.permissions.remove({ origins: ["https://localhost/*"], data_collection: ["authenticationInfo"] })`);
     await attempt("connect", "?28");
     if (!(await previewed())) return await b.text("syncStatus");
-    const { token } = await b.ok("syncPreview", { address: ADDRESS, user: USER, appPassword: APP, sharedPassword: PW, masterPassword: PW });
+    const { token } = await b.ok("syncPreview", { address: ADDRESS, user: USER, appPassword: APP, sharedPassword: PW, masterPassword: LOCAL });
     await b.ok("syncConnect", { token });
     await b.click("#syncCancel");
     await sleep(500);
@@ -450,4 +480,4 @@ try {
 }
 const failed = results.filter((r) => !r.ok).length;
 console.log(`${results.length - failed}/${results.length} checks passed (${DAV ? "Nextcloud" : "in-memory server"})`);
-process.exit(failed || results.length < 26 ? 1 : 0);
+process.exit(failed || results.length < 28 ? 1 : 0);

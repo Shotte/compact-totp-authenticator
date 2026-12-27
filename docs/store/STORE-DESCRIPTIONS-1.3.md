@@ -16,7 +16,7 @@ Status: **draft for the owner's review, not submitted.** One text for both store
 ```text
 Compact TOTP Authenticator shows your one-time codes (TOTP) in a very compact popup: one row per account, name on the left, code on the right. One click copies the code.
 
-- Encrypted storage (AES-256-GCM) under your master password (PBKDF2-SHA-256, 600,000 iterations).
+- Encrypted storage (AES-256-GCM) under your local CTA password (PBKDF2-SHA-256, 600,000 iterations).
 - Automatic lock after a configurable time and on browser restart.
 - Add accounts from a QR code: use the camera, capture a region of the current tab, choose an image or paste an otpauth:// link. Decoding happens on your device; you confirm a preview before anything is stored. Accounts that are already stored are not added twice.
 - CTA can highlight matching accounts using the address of the active browser tab. Processing takes place locally in your browser.
@@ -28,7 +28,7 @@ Compact TOTP Authenticator shows your one-time codes (TOTP) in a very compact po
 
 This version does not synchronize between devices. To move your accounts, use an encrypted export. (The optional shared vault exists only in CTA for Firefox.)
 
-Important: if you forget the master password, your accounts can only be restored from an export you made before.
+Important: if you forget the local CTA password, your accounts can only be restored from an export you made before.
 
 Open source (MIT). Based on the interface concept of Rayquaza01/authenticator (MIT); independent project.
 ```
@@ -38,7 +38,7 @@ Open source (MIT). Based on the interface concept of Rayquaza01/authenticator (M
 ```text
 Compact TOTP Authenticator zeigt deine Einmalcodes (TOTP) in einem sehr kompakten Popup: eine Zeile pro Konto, links der Name, rechts der Code. Ein Klick kopiert den Code.
 
-- Verschlüsselte Speicherung (AES-256-GCM) unter deinem Master-Passwort (PBKDF2-SHA-256, 600.000 Iterationen).
+- Verschlüsselte Speicherung (AES-256-GCM) unter deinem lokalen CTA-Passwort (PBKDF2-SHA-256, 600.000 Iterationen).
 - Automatische Sperre nach einstellbarer Zeit und beim Neustart des Browsers.
 - Konten per QR-Code hinzufügen: Kamera verwenden, Ausschnitt des aktuellen Tabs aufnehmen, Bild wählen oder otpauth://-Link einfügen. Die Erkennung läuft auf deinem Gerät; du bestätigst eine Vorschau, bevor etwas gespeichert wird. Bereits gespeicherte Konten werden nicht doppelt angelegt.
 - CTA kann passende Konten anhand der Adresse des aktiven Browser-Tabs hervorheben. Die Verarbeitung erfolgt lokal in deinem Browser.
@@ -50,7 +50,7 @@ Compact TOTP Authenticator zeigt deine Einmalcodes (TOTP) in einem sehr kompakte
 
 Diese Version gleicht nicht zwischen Geräten ab. Zum Übertragen deiner Konten nutzt du einen verschlüsselten Export. (Den freiwilligen gemeinsamen Tresor gibt es nur in CTA für Firefox.)
 
-Wichtig: Wenn du das Master-Passwort vergisst, lassen sich deine Konten nur aus einem vorher erstellten Export wiederherstellen.
+Wichtig: Wenn du das lokale CTA-Passwort vergisst, lassen sich deine Konten nur aus einem vorher erstellten Export wiederherstellen.
 
 Open Source (MIT). Basiert auf dem Bedienkonzept von Rayquaza01/authenticator (MIT); eigenständiges Projekt.
 ```

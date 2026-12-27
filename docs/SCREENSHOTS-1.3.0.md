@@ -4,7 +4,9 @@ Status: **desktop images taken and each one reviewed on 2026-12-26** (RC-11): 11
 159.0.8154.113, Edge 159.0.4402.78, German and English, extension code of PR #182 `1901bd1`. They are in `<out>` (below), not
 in the repository. **S24 images taken by the owner and reviewed on 2026-12-27** (RC-12), test build 1.2.2.17, `6bcf5af`. Retake the affected images after every UI change before the release; `manifest.json` names the commit.
 The six full views of the "2FA entries" tab were retaken for `925a650` (eye button at the secret key; nothing else differs).
-**Changed since then** (password change, popup notice, feedback in Settings): a note in the Security tab while a shared
+**All desktop images and the S24 vault image are outdated** by the two passwords (PR #182): new names "local CTA password" and "shared vault
+password", and "Change shared vault password" below the connected vault. Retake them from the next candidate.
+**Also changed since then** (password change, popup notice, feedback in Settings): a note in the Security tab while a shared
 vault is connected, and the spacing of status messages. The selected images show neither the note nor a changed text;
 retake the desktop set from the final candidate and compare.
 Only the folders

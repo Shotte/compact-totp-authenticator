@@ -180,10 +180,10 @@
     "message": "Permiso no concedido; el bloqueo por inactividad sigue desactivado."
   },
   "lockSettingsNeedUnlock": {
-    "message": "Desbloquee con su contraseña maestra para cambiar los ajustes de bloqueo. No se ha cambiado nada."
+    "message": "Desbloquee con su contraseña local de CTA para cambiar los ajustes de bloqueo. No se ha cambiado nada."
   },
   "lockSettingsLocked": {
-    "message": "Los ajustes de bloqueo solo pueden cambiarse después de desbloquear con la contraseña maestra."
+    "message": "Los ajustes de bloqueo solo pueden cambiarse después de desbloquear con la contraseña local de CTA."
   },
   "bioUnlockButton": {
     "message": "Desbloquear con biometría"
@@ -221,16 +221,16 @@
     "message": "Abrir con huella digital o bloqueo del dispositivo (solo ver códigos)"
   },
   "bioSettingNote": {
-    "message": "Gestionar entradas, ajustes y exportaciones sigue requiriendo la contraseña maestra. Si la llave de acceso se sincroniza con sus otros dispositivos, la vista de códigos también puede abrirse en ellos."
+    "message": "Gestionar entradas, ajustes y exportaciones sigue requiriendo la contraseña local de CTA. Si la llave de acceso se sincroniza con sus otros dispositivos, la vista de códigos también puede abrirse en ellos."
   },
   "bioConfirm": {
     "message": "Confirmar"
   },
   "bioWorking": {
-    "message": "Comprobando la contraseña maestra…"
+    "message": "Comprobando la contraseña local de CTA…"
   },
   "bioWrongPassword": {
-    "message": "La contraseña maestra es incorrecta. No se ha cambiado nada."
+    "message": "La contraseña local de CTA es incorrecta. No se ha cambiado nada."
   },
   "bioEnabledDone": {
     "message": "El desbloqueo biométrico está configurado."
@@ -260,7 +260,7 @@
     "message": "Importar y restaurar"
   },
   "importPreviewNote": {
-    "message": "Elige una copia de seguridad cifrada de CTA o un archivo sin cifrar; después marca las entradas que quieres añadir. Compatibles: totp.json de la extensión original, la exportación CTA sin cifrar y archivos de texto con enlaces otpauth:// o exportaciones de Google Authenticator (otpauth-migration://), uno por línea. Elija un archivo para ver una vista previa. No se guarda nada hasta que lo confirme con su contraseña maestra. Las entradas 2FA existentes nunca se modifican; los duplicados se omiten; las entradas con el mismo nombre se conservan."
+    "message": "Elige una copia de seguridad cifrada de CTA o un archivo sin cifrar; después marca las entradas que quieres añadir. Compatibles: totp.json de la extensión original, la exportación CTA sin cifrar y archivos de texto con enlaces otpauth:// o exportaciones de Google Authenticator (otpauth-migration://), uno por línea. Elija un archivo para ver una vista previa. No se guarda nada hasta que lo confirme con su contraseña local de CTA. Las entradas 2FA existentes nunca se modifican; los duplicados se omiten; las entradas con el mismo nombre se conservan."
   },
   "importApply": {
     "message": "Añadir seleccionadas"
@@ -304,7 +304,7 @@
     "message": "Bloqueado. Desbloquee primero."
   },
   "errPasswordRequired": {
-    "message": "Esta acción requiere la contraseña maestra. Desbloquee con su contraseña."
+    "message": "Esta acción requiere la contraseña local de CTA. Desbloquee con su contraseña."
   },
   "errConflict": {
     "message": "Los datos han cambiado entretanto; la lista se ha recargado. Inténtelo de nuevo."
@@ -414,7 +414,7 @@
     "message": "Comportamiento"
   },
   "passwordLabel": {
-    "message": "Contraseña maestra"
+    "message": "Contraseña local de CTA"
   },
   "unlockButton": {
     "message": "Desbloquear"
@@ -435,22 +435,22 @@
     "message": "Error al desbloquear. Compruebe la contraseña."
   },
   "notInitialized": {
-    "message": "Aún no configurado. Cree una contraseña maestra en los ajustes."
+    "message": "Aún no configurado. Cree una contraseña local de CTA en los ajustes."
   },
   "setupButton": {
     "message": "Configurar"
   },
   "setupTitle": {
-    "message": "Crear contraseña maestra"
+    "message": "Crear contraseña local de CTA"
   },
   "setupWarning": {
     "message": "Sus entradas 2FA se cifran con esta contraseña. No hay forma de recuperarla: si la olvida, sus entradas 2FA se pierden. Guárdela en un lugar seguro, p. ej. en un gestor de contraseñas."
   },
   "newPassword": {
-    "message": "Nueva contraseña maestra"
+    "message": "Nueva contraseña local de CTA"
   },
   "confirmPassword": {
-    "message": "Repetir nueva contraseña maestra"
+    "message": "Repetir nueva contraseña local de CTA"
   },
   "showPassword": {
     "message": "Mostrar contraseña"
@@ -474,7 +474,7 @@
     "message": "Al menos 12 caracteres. Las frases de contraseña largas son bienvenidas; sin reglas de caracteres especiales."
   },
   "setupDone": {
-    "message": "Contraseña maestra creada. La bóveda está desbloqueada."
+    "message": "Contraseña local de CTA creada. La bóveda está desbloqueada."
   },
   "openRecovery": {
     "message": "Abrir restauración en los ajustes"
@@ -486,7 +486,7 @@
     "message": "La bóveda actual está dañada, pero hay una copia de seguridad verificada de la misma generación de contraseña. Al restaurarla puede perderse el último cambio."
   },
   "vaultDamaged": {
-    "message": "Los datos guardados están dañados y no se pueden restaurar de forma segura. Volver a intentar la contraseña no sirve. Solo si tiene un archivo de copia de seguridad cifrada de CTA y conoce su contraseña de exportación: quite CTA (esto elimina los datos dañados), vuelva a instalarlo y establezca una contraseña maestra. Después, en «Importar y restaurar» (pestaña «Bóveda»), elija el archivo de la copia, introduzca su contraseña de exportación y su contraseña maestra, pulse «Comprobar copia» y luego «Añadir seleccionadas». Sin una copia así, mantenga CTA instalado: quitarlo no recuperará sus entradas."
+    "message": "Los datos guardados están dañados y no se pueden restaurar de forma segura. Volver a intentar la contraseña no sirve. Solo si tiene un archivo de copia de seguridad cifrada de CTA y conoce su contraseña de exportación: quite CTA (esto elimina los datos dañados), vuelva a instalarlo y establezca una contraseña local de CTA. Después, en «Importar y restaurar» (pestaña «Bóveda»), elija el archivo de la copia, introduzca su contraseña de exportación y su contraseña local de CTA, pulse «Comprobar copia» y luego «Añadir seleccionadas». Sin una copia así, mantenga CTA instalado: quitarlo no recuperará sus entradas."
   },
   "vaultDamagedShort": {
     "message": "Los datos guardados están dañados. Abra los ajustes para ver cómo restaurar sus entradas 2FA desde una exportación cifrada."
@@ -501,10 +501,10 @@
     "message": "Copia restaurada. La bóveda está desbloqueada."
   },
   "changePasswordTitle": {
-    "message": "Cambiar contraseña maestra"
+    "message": "Cambiar contraseña local de CTA"
   },
   "currentPassword": {
-    "message": "Contraseña maestra actual"
+    "message": "Contraseña local de CTA actual"
   },
   "changePasswordButton": {
     "message": "Cambiar contraseña"
@@ -513,7 +513,10 @@
     "message": "Tras el cambio la bóveda se bloquea; desbloquéela con la nueva contraseña."
   },
   "passwordChanged": {
-    "message": "Contraseña maestra cambiada. Desbloquee con la nueva contraseña."
+    "message": "Contraseña local de CTA cambiada. Desbloquee con la nueva contraseña."
+  },
+  "changeWrongCurrent": {
+    "message": "La contraseña local de CTA actual era incorrecta. No se ha cambiado nada; desbloquea con tu contraseña local de CTA anterior."
   },
   "reason_password": {
     "message": "falta la contraseña o es demasiado larga"
@@ -570,7 +573,7 @@
     "message": "Repetir contraseña de exportación"
   },
   "exportUseMaster": {
-    "message": "Usar en su lugar mi contraseña maestra como contraseña de exportación (no recomendado)"
+    "message": "Usar en su lugar mi contraseña local de CTA como contraseña de exportación (no recomendado)"
   },
   "exportPlainWarning": {
     "message": "Atención: este archivo contiene todas las claves secretas sin cifrar. Cualquiera que lo obtenga puede generar sus códigos. Créelo solo cuando sea necesario, guárdelo sin conexión y elimínelo después."
@@ -612,7 +615,7 @@
     }
   },
   "reason_export_password_same": {
-    "message": "la contraseña de exportación debe ser distinta de la contraseña maestra (o elija la opción de contraseña maestra)"
+    "message": "la contraseña de exportación debe ser distinta de la contraseña local de CTA (o elija la opción de contraseña local de CTA)"
   },
   "reason_kind": {
     "message": "tipo de exportación desconocido"
@@ -686,10 +689,10 @@
     "message": "Importación cancelada. No se ha guardado nada."
   },
   "importScanned": {
-    "message": "Exportación de Google Authenticator escaneada. Revise las cuentas de abajo y confirme con su contraseña maestra."
+    "message": "Exportación de Google Authenticator escaneada. Revise las cuentas de abajo y confirme con su contraseña local de CTA."
   },
   "importScannedBatch": {
-    "message": "Exportación de Google Authenticator escaneada (código QR $PART$ de $TOTAL$). Revise las cuentas de abajo, confirme con su contraseña maestra y luego escanee el siguiente código QR.",
+    "message": "Exportación de Google Authenticator escaneada (código QR $PART$ de $TOTAL$). Revise las cuentas de abajo, confirme con su contraseña local de CTA y luego escanee el siguiente código QR.",
     "placeholders": {
       "part": {
         "content": "$1"
@@ -747,7 +750,7 @@
     "message": "La sesión caducó o se bloqueó (bloqueo automático). La acción no se realizó y no se cambió nada. Desbloquee CTA e inténtelo de nuevo."
   },
   "restoreWrongMaster": {
-    "message": "La contraseña maestra de esta bóveda es incorrecta. No se ha restaurado nada."
+    "message": "La contraseña local de CTA de esta bóveda es incorrecta. No se ha restaurado nada."
   },
   "restoreDecryptFailed": {
     "message": "No se pudo descifrar la copia de seguridad: la contraseña de exportación es incorrecta o el archivo está dañado. No se ha restaurado nada."
@@ -781,7 +784,7 @@
     }
   },
   "replaceKeepsCopy": {
-    "message": "Antes de la sustitución, su estado actual se guarda y se verifica como copia cifrada. Después puede recuperarlo en «Estado anterior de la bóveda» hasta que descarte la copia, vuelva a sustituir o cambie su contraseña maestra."
+    "message": "Antes de la sustitución, su estado actual se guarda y se verifica como copia cifrada. Después puede recuperarlo en «Estado anterior de la bóveda» hasta que descarte la copia, vuelva a sustituir o cambie su contraseña local de CTA."
   },
   "replacing": {
     "message": "Procesando …"
@@ -810,7 +813,7 @@
     "message": "El archivo no es una copia de seguridad CTA cifrada válida. No se ha cambiado nada."
   },
   "previousText": {
-    "message": "Estado anterior de la bóveda del $WHEN$ con $COUNT$ entradas 2FA: se conserva cifrado y se abre con su contraseña maestra.",
+    "message": "Estado anterior de la bóveda del $WHEN$ con $COUNT$ entradas 2FA: se conserva cifrado y se abre con su contraseña local de CTA.",
     "placeholders": {
       "when": {
         "content": "$1"
@@ -852,7 +855,7 @@
     }
   },
   "changePreviousText": {
-    "message": "Solo importa si cambia la contraseña maestra: el estado anterior de la bóveda del $WHEN$ está cifrado con su contraseña maestra actual y se eliminaría con el cambio. Si aún lo necesita, recupérelo antes con «Restaurar bóveda anterior» en «Estado anterior de la bóveda» (pestaña «Bóveda»). Así se intercambia con el estado actual; compruebe qué estado quiere conservar antes de cambiar la contraseña.",
+    "message": "Solo importa si cambia la contraseña local de CTA: el estado anterior de la bóveda del $WHEN$ está cifrado con su contraseña local de CTA actual y se eliminaría con el cambio. Si aún lo necesita, recupérelo antes con «Restaurar bóveda anterior» en «Estado anterior de la bóveda» (pestaña «Bóveda»). Así se intercambia con el estado actual; compruebe qué estado quiere conservar antes de cambiar la contraseña.",
     "placeholders": {
       "when": {
         "content": "$1"
@@ -887,7 +890,7 @@
     "message": "Bloqueo y desbloqueo"
   },
   "lockedHint": {
-    "message": "La bóveda está bloqueada o aún no está configurada. Desbloquéela arriba con su contraseña maestra o cree una allí."
+    "message": "La bóveda está bloqueada o aún no está configurada. Desbloquéela arriba con su contraseña local de CTA o cree una allí."
   },
   "replaceCheckNote": {
     "message": "La comprobación aún no cambia nada."
@@ -1365,7 +1368,7 @@
     "message": "Copia de seguridad registrada"
   },
   "importEncryptedNote": {
-    "message": "Copia de seguridad cifrada de CTA. Introduce su contraseña de exportación y tu contraseña maestra; CTA comprueba el archivo y luego muestra sus entradas para seleccionarlas."
+    "message": "Copia de seguridad cifrada de CTA. Introduce su contraseña de exportación y tu contraseña local de CTA; CTA comprueba el archivo y luego muestra sus entradas para seleccionarlas."
   },
   "importSelectAll": {
     "message": "Seleccionar todo"
@@ -1457,7 +1460,7 @@
     "message": "Conectar con una bóveda compartida existente"
   },
   "syncCreateNote": {
-    "message": "La bóveda compartida usa la contraseña maestra actual de este dispositivo. Quien obtenga el archivo puede intentar adivinarla, así que usa una contraseña segura."
+    "message": "Establece una contraseña para la bóveda compartida. Cada dispositivo la necesita una vez para conectarse. Es independiente de la contraseña local de CTA, que no cambia. Quien obtenga el archivo puede intentar adivinarla, así que usa una contraseña segura."
   },
   "syncConnectNote": {
     "message": "Primero verás qué se va a combinar. No se cambia nada hasta que lo confirmes."
@@ -1475,7 +1478,10 @@
     "message": "Crea una contraseña de aplicación en los ajustes de seguridad de Nextcloud. Da acceso a todos los archivos de esa cuenta de Nextcloud, por lo que es más seguro usar una cuenta aparte para CTA."
   },
   "syncSharedPassword": {
-    "message": "Contraseña maestra de la bóveda compartida"
+    "message": "Contraseña de la bóveda compartida"
+  },
+  "syncSharedConfirm": {
+    "message": "Repetir contraseña de la bóveda compartida"
   },
   "syncCreateButton": {
     "message": "Crear bóveda compartida"
@@ -1528,7 +1534,7 @@
     }
   },
   "syncPreviewPassword": {
-    "message": "Después de conectar, desbloquea este dispositivo con la contraseña maestra de la bóveda compartida."
+    "message": "Después de conectar, seguirás desbloqueando este dispositivo con su contraseña local de CTA. No cambia."
   },
   "syncConnectButton": {
     "message": "Conectar"
@@ -1574,7 +1580,7 @@
     "message": "¿Desconectar de la bóveda compartida?"
   },
   "syncStopText": {
-    "message": "Este dispositivo conserva sus entradas y su contraseña maestra, pero ya no se intercambian cambios. El archivo cifrado permanece en el servidor."
+    "message": "Este dispositivo conserva sus entradas y su contraseña local de CTA, pero ya no se intercambian cambios. El archivo cifrado permanece en el servidor."
   },
   "syncStopped": {
     "message": "Desconectado. Las entradas permanecen en este dispositivo."
@@ -1597,19 +1603,34 @@
     "message": "Abrir"
   },
   "syncAdoptLabel": {
-    "message": "Nueva contraseña maestra de la bóveda compartida"
+    "message": "Nueva contraseña de la bóveda compartida"
   },
   "syncAdoptButton": {
     "message": "Usar la nueva contraseña"
   },
   "syncAdopted": {
-    "message": "Este dispositivo usa ahora la nueva contraseña maestra. Desbloquéalo con ella a partir de ahora."
+    "message": "Contraseña de la bóveda compartida aceptada. Este dispositivo se sigue desbloqueando con su contraseña local de CTA."
   },
-  "syncOldPassword": {
-    "message": "La contraseña maestra de la bóveda compartida se cambió en otro dispositivo. Desbloquea una vez más con la contraseña anterior de este dispositivo; después CTA pedirá la nueva."
+  "syncUnlockHint": {
+    "message": "Usa la contraseña local de CTA de este dispositivo, no la contraseña de la bóveda compartida."
+  },
+  "syncRekeyTitle": {
+    "message": "Cambiar contraseña de la bóveda compartida"
+  },
+  "syncRekeyNote": {
+    "message": "Se aplica a todos los dispositivos conectados: cada uno pide una vez la nueva contraseña de la bóveda compartida. Cada dispositivo conserva su contraseña local de CTA. Requiere conexión con el servidor."
+  },
+  "syncRekeyConfirm": {
+    "message": "Repetir nueva contraseña de la bóveda compartida"
+  },
+  "syncRekeyed": {
+    "message": "Contraseña de la bóveda compartida cambiada. Tu contraseña local de CTA no cambia. Tus otros dispositivos piden una vez la nueva contraseña de la bóveda compartida."
+  },
+  "syncUnconfirmed": {
+    "message": "Un cambio de la contraseña de la bóveda compartida aún no está confirmado. Hasta entonces se aplica la anterior. CTA lo comprueba en cada sincronización; también puedes cambiarla de nuevo."
   },
   "syncChangeNote": {
-    "message": "Esto también cambia la contraseña de la bóveda compartida y requiere conexión con el servidor. En tus otros dispositivos, desbloquea una vez más con la contraseña anterior e introduce después la nueva en la pestaña «Bóveda»."
+    "message": "Esto cambia solo la contraseña local de CTA de esta instalación. La contraseña de la bóveda compartida no cambia; puedes cambiarla en la pestaña «Bóveda»."
   },
   "syncReviewTitle": {
     "message": "Pendiente de tu decisión"
@@ -1745,7 +1766,7 @@
     "message": "No hay ninguna bóveda compartida en ese lugar."
   },
   "syncErr_password": {
-    "message": "La contraseña maestra de la bóveda compartida es incorrecta."
+    "message": "La contraseña de la bóveda compartida es incorrecta."
   },
   "syncErr_damaged": {
     "message": "El archivo compartido está dañado. No se ha cambiado nada. Puede que Nextcloud conserve una versión anterior."
@@ -1755,9 +1776,6 @@
   },
   "syncErr_too_large": {
     "message": "La bóveda es demasiado grande para compartirla."
-  },
-  "syncErr_previous": {
-    "message": "Este dispositivo aún conserva una bóveda anterior que la nueva contraseña no podría abrir. Restáurala o elimínala primero, más abajo en esta pestaña."
   },
   "syncErr_changed": {
     "message": "La vista previa ya no es válida. Vuelve a comprobar."
@@ -1769,10 +1787,10 @@
     "message": "Otros dispositivos están escribiendo al mismo tiempo. CTA lo intentará más tarde."
   },
   "syncErr_password_changed": {
-    "message": "La contraseña maestra de la bóveda compartida se cambió en otro dispositivo. Introduce la nueva una vez en la pestaña «Bóveda». Tus cambios en este dispositivo se conservan."
+    "message": "La contraseña de la bóveda compartida se cambió en otro dispositivo. Introduce la nueva una vez en la pestaña «Bóveda». Tu contraseña local de CTA y tus cambios en este dispositivo se conservan."
   },
   "syncErr_rekey_unsure": {
-    "message": "No es seguro que el servidor haya aceptado la nueva contraseña. Este dispositivo sigue usando la anterior. Si CTA pide la nueva contraseña en la pestaña «Bóveda», introdúcela allí."
+    "message": "No es seguro que el servidor haya aceptado la nueva contraseña de la bóveda compartida. CTA lo comprueba en la próxima sincronización y, si es así, completa el cambio por sí solo. Tu contraseña local de CTA no ha cambiado."
   },
   "syncErr_permission": {
     "message": "CTA ya no tiene acceso a este servidor. Elige «Sincronizar ahora» para permitirlo de nuevo."

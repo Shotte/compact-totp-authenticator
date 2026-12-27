@@ -16,8 +16,11 @@ export function setupSync({ t, say, run, call, passwordForm, refresh, showLocked
 
   function showMode() {
     const connect = $("syncForm").elements.mode.value === "connect";
-    $("syncSharedLabel").hidden = !connect;
-    $("syncForm").elements.sharedPassword.required = connect;
+    // Creating sets a new shared password (rules and confirmation, options.js), connecting enters the existing one.
+    const { sharedPassword, sharedConfirm } = $("syncForm").elements;
+    for (const f of [sharedPassword, sharedConfirm]) f.autocomplete = connect ? "off" : "new-password";
+    $("syncConfirmLabel").hidden = connect;
+    sharedConfirm.required = !connect;
     $("syncModeNote").textContent = t(connect ? "syncConnectNote" : "syncCreateNote");
     $("syncSubmit").textContent = t(connect ? "syncCheckButton" : "syncCreateButton");
   }
@@ -52,6 +55,8 @@ export function setupSync({ t, say, run, call, passwordForm, refresh, showLocked
     problem = s.error;
     $("syncConfirm").hidden = !s.error?.startsWith("sync-confirm-");
     $("syncAdoptForm").hidden = s.error !== "sync-password-changed";
+    $("syncRekey").hidden = !$("syncAdoptForm").hidden;
+    $("syncUnconfirmed").hidden = !s.unconfirmed || !$("syncAdoptForm").hidden;
     $("syncReview").hidden = !s.review.length;
     const key = JSON.stringify(s.review);
     if (key === shownReview) return; // a regular sync must not take the focus out of the list
@@ -121,7 +126,7 @@ export function setupSync({ t, say, run, call, passwordForm, refresh, showLocked
     reveal($("syncPreviewTitle"));
   }
 
-  passwordForm("syncForm", async ({ mode, address, user, appPassword, sharedPassword, masterPassword }) => {
+  passwordForm("syncForm", async ({ mode, address, user, appPassword, sharedPassword, sharedConfirm, masterPassword }) => {
     const origin = originOf(fileUrl(address, user.trim())); // a wrong address stops here, before any prompt
     const { origins, data_collection } = access(origin);
     const before = Promise.all([{ origins }, { data_collection }].map((p) => browser.permissions.contains(p).catch(() => true)));
@@ -131,7 +136,7 @@ export function setupSync({ t, say, run, call, passwordForm, refresh, showLocked
     if (!hadOrigin || !hadConsent) added = { origins: hadOrigin ? [] : origins, data_collection: hadConsent ? [] : data_collection };
     try {
       if (mode === "connect") { showPreview(await call("syncPreview", { address, user, appPassword, sharedPassword, masterPassword })); return; }
-      await call("syncCreate", { address, user, appPassword, masterPassword });
+      await call("syncCreate", { address, user, appPassword, sharedPassword, sharedConfirm, masterPassword });
     } catch (e) { await release(); throw e; }
     added = null; // connected: they stay until "Disconnect"
     clear();
@@ -158,6 +163,14 @@ export function setupSync({ t, say, run, call, passwordForm, refresh, showLocked
     say(t("syncAdopted"), "ok", where);
     $("syncNow").focus();
   }, { progress: "syncWorking", fieldOf: { "sync-password": "password" } });
+
+  passwordForm("syncRekeyForm", async ({ next, confirm, masterPassword }) => {
+    try { await call("syncRekey", { next, confirm, masterPassword }); } catch (e) { await show(); throw e; }
+    $("syncRekey").open = false;
+    await refresh(false);
+    say(t("syncRekeyed"), "ok", where);
+    $("syncNow").focus();
+  }, { progress: "syncWorking", fieldOf: { "current-password": "masterPassword" } });
 
   const syncNow = (confirmed) => run(async () => {
     // Withdrawn in the browser: ask again. permissions.request() must be the first await of the user's click.

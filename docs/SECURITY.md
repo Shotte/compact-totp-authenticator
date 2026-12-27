@@ -318,6 +318,9 @@ Sources (checked 2026-11-18):
 
 ## 11. Master password, key derivation and key lifetimes (C2)
 
+Since 1.3 the user interface calls this password the **local CTA password**. This document keeps "master password" for it;
+the password of a shared vault is a second, independent one (section 18).
+
 Implemented in [`src/lib/kdf.js`](../src/lib/kdf.js) and
 [`src/lib/service.js`](../src/lib/service.js); evidence in
 [evidence/phase-c2](evidence/phase-c2/README.md).
@@ -1277,12 +1280,13 @@ Design and decisions: `docs/S2-ARCHITECTURE-1.2.md` (approved 2026-12-10). Imple
 
 ## 18. Shared vault (#24, 1.3.0 pilot, Firefox only)
 
-Not part of a published version yet. Model: KeePass 2, one encrypted file, one master password, a local
-copy on every device. Code: `src/lib/merge.js` (rules), `order.js` (order), `shared-file.js` (format), `webdav.js`
+Not part of a published version yet. Model: one encrypted file, a local copy on every device, merged entry by
+entry as in KeePass 2. **Two independent passwords** (owner decision of 2026-12-27, #24): the *local CTA
+password* opens the copy of one installation, the *shared vault password* opens the file. Code: `src/lib/merge.js` (rules), `order.js` (order), `shared-file.js` (format), `webdav.js`
 (transport), `sync.js` (flows); tests: `test/merge.test.mjs`, `test/sync.test.mjs`,
 `test/browser/shared-vault.mjs`.
 
-- **Protection of the file:** AES-256-GCM with the key derived from the shared master password
+- **Protection of the file:** AES-256-GCM with the key derived from the shared vault password
   (PBKDF2-SHA-256, 600,000 iterations), authenticated format and KDF header. **Whoever obtains the file,
   the server operator included, can guess passwords offline.** Older versions on the server stay
   readable with the password they were written with.
@@ -1320,22 +1324,37 @@ copy on every device. Code: `src/lib/merge.js` (rules), `order.js` (order), `sha
   state back. A device connecting for the first time cannot detect an older file.
 - **Deletions** are markers with a SHA-256 hash of the TOTP configuration, inside the encrypted file. A
   sync that would delete more than half of the entries, and at least five, asks first.
-- **Connecting** re-keys the local vault to the shared password in one verified rotation (section 7),
-  after a preview bound to session, vault revision and a 180-second token.
-- **Changing the shared master password** (`rekey`, `adopt` in `sync.js`): the change on one device verifies
-  the current password, syncs, uploads the same state under a new salt and key with `If-Match`, and only then
-  rotates its own vault; it ends locked. If it stops in between, this device is where every other one is:
-  it opens with the previous password and asks for the new one. Success is reported only after CTA has read the
-  new file back from the server, whatever the answer to the upload was. If it cannot be read back, or the
-  connection broke during the upload, CTA says that the outcome is uncertain and keeps the previous password. Two changes at once: the second is refused.
-  Other devices keep working with their previous password, upload nothing and ask once for the new one in the
-  Vault tab. That step only switches the key; the normal sync then merges offline changes with all its
-  questions. A wrong entry there does not lock, as when connecting. The salts of up to 20 former passwords are
-  kept in the encrypted vault: a file under one of them is an old copy, contributes nothing and is replaced.
+- **What is stored where:** neither password is stored. The local vault holds, encrypted, the server access and
+  the key derived from the shared password (`payload.sync.shared`: KDF header and key). It is imported
+  non-extractable for each use, and is never part of an export, a status record or a message to a page.
+  Consequence: whoever opens a local copy can also read and write the shared file as far as the server allows it. So **the
+  weakest local password also protects the shared vault** once an attacker has that device's profile.
+- **Creating and connecting:** creating asks for a new shared password with confirmation, connecting for the
+  existing one; both need the local password as authorization. Connecting is one ordinary vault write after a
+  preview bound to session, vault revision and a 180-second token; the preview's access data and key are sealed with the
+  session key. The local password, its key and the session stay as they are.
+- **Changing the local password** (section 7) concerns this installation only. The connection moves along
+  inside the vault; nothing is sent.
+- **Changing the shared password** (`rekey` in `sync.js`) is authorized by the local password, so it also works
+  if the shared one was forgotten but a device is still connected. CTA stores the new key as pending, syncs, and uploads
+  the same state under a new salt and key with `If-Match`. Success is reported only after the new
+  file was read back from the server and opened. If that is not possible, CTA says that the outcome is uncertain; the
+  next sync finds the file under the old or the pending key and settles it without another entry. After a certain refusal
+  (login, permission, storage full, another device faster) the pending key is dropped. Local
+  passwords and local access are not touched at any point.
+- **On the other devices** (`adopt`): a file under an unknown salt is `sync-password-changed`. The device uploads
+  nothing, keeps its entries, its server access and offline changes, and asks for the new shared password in the Vault
+  tab. A wrong entry changes nothing and does not lock. The right one only replaces the stored key; the normal sync then merges.
+  Two changes at once: the second device is asked for the password of the first. The salts of up to 20 former
+  passwords are kept in the encrypted vault: a file under one of them is an old copy, contributes nothing and is replaced.
+- **Migration:** a vault without a connection (every published version up to 1.2.2) is not touched. The signed test
+  builds 1.2.2.13 to 1.2.2.90 used one password for both; `upgrade` derives the shared key from the password
+  entered at the first unlock and stores it. The password that opened the device goes on opening it, and pending edits stay. If that
+  write fails, the vault is unchanged and the next unlock tries again. The file format is unchanged.
 - **A notice that stays:** `sync_status` holds times, an error code and whether only the user can solve it
   (`action`). The popup shows that until a sync succeeds. It is not secret and names no server.
 - **Withdrawn permission:** checked before every request; without it nothing is sent, and "Sync now" asks again.
 - **Limits of the pilot:** there is no device list and no revocation (revoke the app password on the server).
-  A new master password does not lock out someone who holds the old password and an older version of the file,
-  nor a device that still has the app password from writing to the server. If the previous password of another
-  device is forgotten, that device has to be reset and connected again.
+  A new shared password does not lock out someone who holds the old password and an older version of the file,
+  nor a device that still has the app password from writing to the server. If a local password is forgotten, that
+  device has to be reset and connected again. If the shared password is forgotten, any connected device can set a new one.

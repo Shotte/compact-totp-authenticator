@@ -180,10 +180,10 @@
     "message": "Nie udzielono uprawnienia; blokada przy bezczynności pozostaje wyłączona."
   },
   "lockSettingsNeedUnlock": {
-    "message": "Odblokuj hasłem głównym, aby zmienić ustawienia blokady. Nic nie zostało zmienione."
+    "message": "Odblokuj lokalnym hasłem CTA, aby zmienić ustawienia blokady. Nic nie zostało zmienione."
   },
   "lockSettingsLocked": {
-    "message": "Ustawienia blokady można zmienić dopiero po odblokowaniu hasłem głównym."
+    "message": "Ustawienia blokady można zmienić dopiero po odblokowaniu lokalnym hasłem CTA."
   },
   "bioUnlockButton": {
     "message": "Odblokuj biometrią"
@@ -221,16 +221,16 @@
     "message": "Otwieraj odciskiem palca lub blokadą urządzenia (tylko podgląd kodów)"
   },
   "bioSettingNote": {
-    "message": "Zarządzanie wpisami, ustawieniami i eksportem nadal wymaga hasła głównego. Jeśli klucz dostępu jest synchronizowany z innymi urządzeniami, widok kodów można otworzyć także na nich."
+    "message": "Zarządzanie wpisami, ustawieniami i eksportem nadal wymaga lokalnego hasła CTA. Jeśli klucz dostępu jest synchronizowany z innymi urządzeniami, widok kodów można otworzyć także na nich."
   },
   "bioConfirm": {
     "message": "Potwierdź"
   },
   "bioWorking": {
-    "message": "Sprawdzanie hasła głównego…"
+    "message": "Sprawdzanie lokalnego hasła CTA…"
   },
   "bioWrongPassword": {
-    "message": "Hasło główne jest nieprawidłowe. Nic nie zostało zmienione."
+    "message": "Lokalne hasło CTA jest nieprawidłowe. Nic nie zostało zmienione."
   },
   "bioEnabledDone": {
     "message": "Odblokowanie biometryczne zostało skonfigurowane."
@@ -260,7 +260,7 @@
     "message": "Import i przywracanie"
   },
   "importPreviewNote": {
-    "message": "Wybierz zaszyfrowaną kopię zapasową CTA lub niezaszyfrowany plik; następnie zaznacz wpisy do dodania. Obsługiwane: totp.json oryginalnego rozszerzenia, nieszyfrowany eksport CTA oraz pliki tekstowe z linkami otpauth:// lub eksportami Google Authenticator (otpauth-migration://), jeden w wierszu. Wybierz plik, aby zobaczyć podgląd. Nic nie zostanie zapisane, dopóki nie potwierdzisz hasłem głównym. Istniejące wpisy 2FA nigdy nie są zmieniane; duplikaty są pomijane; wpisy o tej samej nazwie zostają zachowane."
+    "message": "Wybierz zaszyfrowaną kopię zapasową CTA lub niezaszyfrowany plik; następnie zaznacz wpisy do dodania. Obsługiwane: totp.json oryginalnego rozszerzenia, nieszyfrowany eksport CTA oraz pliki tekstowe z linkami otpauth:// lub eksportami Google Authenticator (otpauth-migration://), jeden w wierszu. Wybierz plik, aby zobaczyć podgląd. Nic nie zostanie zapisane, dopóki nie potwierdzisz lokalnym hasłem CTA. Istniejące wpisy 2FA nigdy nie są zmieniane; duplikaty są pomijane; wpisy o tej samej nazwie zostają zachowane."
   },
   "importApply": {
     "message": "Dodaj zaznaczone"
@@ -304,7 +304,7 @@
     "message": "Zablokowano. Odblokuj."
   },
   "errPasswordRequired": {
-    "message": "Ta czynność wymaga hasła głównego. Odblokuj hasłem."
+    "message": "Ta czynność wymaga lokalnego hasła CTA. Odblokuj hasłem."
   },
   "errConflict": {
     "message": "Dane zmieniły się w międzyczasie; lista została ponownie wczytana. Spróbuj ponownie."
@@ -414,7 +414,7 @@
     "message": "Zachowanie"
   },
   "passwordLabel": {
-    "message": "Hasło główne"
+    "message": "Lokalne hasło CTA"
   },
   "unlockButton": {
     "message": "Odblokuj"
@@ -435,22 +435,22 @@
     "message": "Odblokowanie nie powiodło się. Sprawdź hasło."
   },
   "notInitialized": {
-    "message": "Jeszcze nie skonfigurowano. Utwórz hasło główne w ustawieniach."
+    "message": "Jeszcze nie skonfigurowano. Utwórz lokalne hasło CTA w ustawieniach."
   },
   "setupButton": {
     "message": "Konfiguruj"
   },
   "setupTitle": {
-    "message": "Utwórz hasło główne"
+    "message": "Utwórz lokalne hasło CTA"
   },
   "setupWarning": {
     "message": "Twoje wpisy 2FA są szyfrowane tym hasłem. Nie ma możliwości jego odzyskania: jeśli je zapomnisz, Twoje wpisy 2FA zostaną utracone. Przechowuj je w bezpiecznym miejscu, np. w menedżerze haseł."
   },
   "newPassword": {
-    "message": "Nowe hasło główne"
+    "message": "Nowe lokalne hasło CTA"
   },
   "confirmPassword": {
-    "message": "Powtórz nowe hasło główne"
+    "message": "Powtórz nowe lokalne hasło CTA"
   },
   "showPassword": {
     "message": "Pokaż hasło"
@@ -474,7 +474,7 @@
     "message": "Co najmniej 12 znaków. Długie frazy hasłowe są mile widziane; brak wymagań co do znaków specjalnych."
   },
   "setupDone": {
-    "message": "Utworzono hasło główne. Sejf jest odblokowany."
+    "message": "Utworzono lokalne hasło CTA. Sejf jest odblokowany."
   },
   "openRecovery": {
     "message": "Otwórz przywracanie w ustawieniach"
@@ -486,7 +486,7 @@
     "message": "Bieżący sejf jest uszkodzony, ale dostępna jest zweryfikowana kopia zapasowa z tej samej generacji hasła. Jej przywrócenie może spowodować utratę ostatniej zmiany."
   },
   "vaultDamaged": {
-    "message": "Zapisane dane są uszkodzone i nie można ich bezpiecznie przywrócić. Ponowne wpisanie hasła nie pomoże. Tylko jeśli masz zaszyfrowany plik kopii zapasowej CTA i znasz jego hasło eksportu: usuń CTA (spowoduje to usunięcie uszkodzonych danych), zainstaluj je ponownie i ustaw hasło główne. Następnie w sekcji „Import i przywracanie” (karta „Sejf”) wybierz plik kopii, wpisz jego hasło eksportu i swoje hasło główne, kliknij „Sprawdź kopię”, a potem „Dodaj zaznaczone”. Bez takiej kopii pozostaw CTA zainstalowane: usunięcie go nie przywróci Twoich wpisów."
+    "message": "Zapisane dane są uszkodzone i nie można ich bezpiecznie przywrócić. Ponowne wpisanie hasła nie pomoże. Tylko jeśli masz zaszyfrowany plik kopii zapasowej CTA i znasz jego hasło eksportu: usuń CTA (spowoduje to usunięcie uszkodzonych danych), zainstaluj je ponownie i ustaw lokalne hasło CTA. Następnie w sekcji „Import i przywracanie” (karta „Sejf”) wybierz plik kopii, wpisz jego hasło eksportu i swoje lokalne hasło CTA, kliknij „Sprawdź kopię”, a potem „Dodaj zaznaczone”. Bez takiej kopii pozostaw CTA zainstalowane: usunięcie go nie przywróci Twoich wpisów."
   },
   "vaultDamagedShort": {
     "message": "Zapisane dane są uszkodzone. Otwórz ustawienia, aby zobaczyć, jak przywrócić wpisy 2FA z zaszyfrowanego eksportu."
@@ -501,10 +501,10 @@
     "message": "Przywrócono kopię zapasową. Sejf jest odblokowany."
   },
   "changePasswordTitle": {
-    "message": "Zmień hasło główne"
+    "message": "Zmień lokalne hasło CTA"
   },
   "currentPassword": {
-    "message": "Bieżące hasło główne"
+    "message": "Bieżące lokalne hasło CTA"
   },
   "changePasswordButton": {
     "message": "Zmień hasło"
@@ -513,7 +513,10 @@
     "message": "Po zmianie sejf zostanie zablokowany; odblokuj go nowym hasłem."
   },
   "passwordChanged": {
-    "message": "Zmieniono hasło główne. Odblokuj sejf nowym hasłem."
+    "message": "Zmieniono lokalne hasło CTA. Odblokuj sejf nowym hasłem."
+  },
+  "changeWrongCurrent": {
+    "message": "Bieżące lokalne hasło CTA było nieprawidłowe. Niczego nie zmieniono; odblokuj poprzednim lokalnym hasłem CTA."
   },
   "reason_password": {
     "message": "brak hasła lub hasło jest za długie"
@@ -570,7 +573,7 @@
     "message": "Powtórz hasło eksportu"
   },
   "exportUseMaster": {
-    "message": "Zamiast tego użyj mojego hasła głównego jako hasła eksportu (niezalecane)"
+    "message": "Zamiast tego użyj mojego lokalnego hasła CTA jako hasła eksportu (niezalecane)"
   },
   "exportPlainWarning": {
     "message": "Uwaga: ten plik zawiera wszystkie klucze tajne w postaci niezaszyfrowanej. Każdy, kto go zdobędzie, może generować Twoje kody. Twórz go tylko w razie potrzeby, przechowuj offline i usuń po użyciu."
@@ -612,7 +615,7 @@
     }
   },
   "reason_export_password_same": {
-    "message": "hasło eksportu musi różnić się od hasła głównego (lub wybierz opcję hasła głównego)"
+    "message": "hasło eksportu musi różnić się od lokalnego hasła CTA (lub wybierz opcję lokalnego hasła CTA)"
   },
   "reason_kind": {
     "message": "nieznany format eksportu"
@@ -686,10 +689,10 @@
     "message": "Import anulowany. Nic nie zostało zapisane."
   },
   "importScanned": {
-    "message": "Zeskanowano eksport z Google Authenticator. Sprawdź poniższe konta i potwierdź hasłem głównym."
+    "message": "Zeskanowano eksport z Google Authenticator. Sprawdź poniższe konta i potwierdź lokalnym hasłem CTA."
   },
   "importScannedBatch": {
-    "message": "Zeskanowano eksport z Google Authenticator (kod QR $PART$ z $TOTAL$). Sprawdź poniższe konta, potwierdź hasłem głównym, a następnie zeskanuj kolejny kod QR.",
+    "message": "Zeskanowano eksport z Google Authenticator (kod QR $PART$ z $TOTAL$). Sprawdź poniższe konta, potwierdź lokalnym hasłem CTA, a następnie zeskanuj kolejny kod QR.",
     "placeholders": {
       "part": {
         "content": "$1"
@@ -747,7 +750,7 @@
     "message": "Sesja wygasła lub została zablokowana (automatyczna blokada). Operacja nie została wykonana i nic nie zostało zmienione. Odblokuj CTA i spróbuj ponownie."
   },
   "restoreWrongMaster": {
-    "message": "Hasło główne tego sejfu jest nieprawidłowe. Nic nie zostało przywrócone."
+    "message": "Lokalne hasło CTA tego sejfu jest nieprawidłowe. Nic nie zostało przywrócone."
   },
   "restoreDecryptFailed": {
     "message": "Nie udało się odszyfrować kopii zapasowej: hasło eksportu jest nieprawidłowe lub plik jest uszkodzony. Nic nie zostało przywrócone."
@@ -781,7 +784,7 @@
     }
   },
   "replaceKeepsCopy": {
-    "message": "Przed zastąpieniem Twój bieżący stan zostaje zapisany i zweryfikowany jako zaszyfrowana kopia. Później możesz go przywrócić w sekcji „Poprzedni stan sejfu”, dopóki nie usuniesz kopii, ponownie nie zastąpisz sejfu lub nie zmienisz hasła głównego."
+    "message": "Przed zastąpieniem Twój bieżący stan zostaje zapisany i zweryfikowany jako zaszyfrowana kopia. Później możesz go przywrócić w sekcji „Poprzedni stan sejfu”, dopóki nie usuniesz kopii, ponownie nie zastąpisz sejfu lub nie zmienisz lokalnego hasła CTA."
   },
   "replacing": {
     "message": "Przetwarzanie …"
@@ -810,7 +813,7 @@
     "message": "Plik nie jest prawidłową zaszyfrowaną kopią zapasową CTA. Nic nie zostało zmienione."
   },
   "previousText": {
-    "message": "Poprzedni stan sejfu z $WHEN$ (wpisy 2FA: $COUNT$) – przechowywany w postaci zaszyfrowanej, otwierany hasłem głównym.",
+    "message": "Poprzedni stan sejfu z $WHEN$ (wpisy 2FA: $COUNT$) – przechowywany w postaci zaszyfrowanej, otwierany lokalnym hasłem CTA.",
     "placeholders": {
       "when": {
         "content": "$1"
@@ -852,7 +855,7 @@
     }
   },
   "changePreviousText": {
-    "message": "Ma znaczenie tylko przy zmianie hasła głównego: poprzedni stan sejfu z $WHEN$ jest zaszyfrowany Twoim obecnym hasłem głównym i zostałby usunięty podczas zmiany. Jeśli nadal go potrzebujesz, najpierw przywróć go przyciskiem „Przywróć poprzedni sejf” w sekcji „Poprzedni stan sejfu” (karta „Sejf”). Zamieni się on wtedy miejscami z bieżącym stanem, więc przed zmianą hasła sprawdź, który stan chcesz zachować.",
+    "message": "Ma znaczenie tylko przy zmianie lokalnego hasła CTA: poprzedni stan sejfu z $WHEN$ jest zaszyfrowany Twoim obecnym lokalnym hasłem CTA i zostałby usunięty podczas zmiany. Jeśli nadal go potrzebujesz, najpierw przywróć go przyciskiem „Przywróć poprzedni sejf” w sekcji „Poprzedni stan sejfu” (karta „Sejf”). Zamieni się on wtedy miejscami z bieżącym stanem, więc przed zmianą hasła sprawdź, który stan chcesz zachować.",
     "placeholders": {
       "when": {
         "content": "$1"
@@ -887,7 +890,7 @@
     "message": "Blokowanie i odblokowywanie"
   },
   "lockedHint": {
-    "message": "Sejf jest zablokowany lub jeszcze nieskonfigurowany. Odblokuj go powyżej hasłem głównym albo ustaw je tam."
+    "message": "Sejf jest zablokowany lub jeszcze nieskonfigurowany. Odblokuj go powyżej lokalnym hasłem CTA albo ustaw je tam."
   },
   "replaceCheckNote": {
     "message": "Sprawdzenie niczego jeszcze nie zmienia."
@@ -1365,7 +1368,7 @@
     "message": "Odnotowano kopię zapasową"
   },
   "importEncryptedNote": {
-    "message": "Zaszyfrowana kopia zapasowa CTA. Wpisz jej hasło eksportu i swoje hasło główne; CTA sprawdzi plik, a potem pokaże jego wpisy do wyboru."
+    "message": "Zaszyfrowana kopia zapasowa CTA. Wpisz jej hasło eksportu i swoje lokalne hasło CTA; CTA sprawdzi plik, a potem pokaże jego wpisy do wyboru."
   },
   "importSelectAll": {
     "message": "Zaznacz wszystko"
@@ -1457,7 +1460,7 @@
     "message": "Połącz z istniejącym wspólnym sejfem"
   },
   "syncCreateNote": {
-    "message": "Wspólny sejf używa bieżącego hasła głównego tego urządzenia. Kto zdobędzie plik, może próbować odgadnąć hasło, dlatego użyj silnego."
+    "message": "Ustaw hasło wspólnego sejfu. Każde urządzenie potrzebuje go raz, aby się połączyć. Jest niezależne od lokalnego hasła CTA, które pozostaje bez zmian. Kto zdobędzie plik, może próbować odgadnąć hasło, dlatego użyj silnego."
   },
   "syncConnectNote": {
     "message": "Najpierw zobaczysz, co zostanie scalone. Nic się nie zmieni, dopóki nie potwierdzisz."
@@ -1475,7 +1478,10 @@
     "message": "Utwórz hasło aplikacji w ustawieniach bezpieczeństwa Nextcloud. Daje ono dostęp do wszystkich plików tego konta Nextcloud, dlatego bezpieczniej jest użyć osobnego konta dla CTA."
   },
   "syncSharedPassword": {
-    "message": "Hasło główne wspólnego sejfu"
+    "message": "Hasło wspólnego sejfu"
+  },
+  "syncSharedConfirm": {
+    "message": "Powtórz hasło wspólnego sejfu"
   },
   "syncCreateButton": {
     "message": "Utwórz wspólny sejf"
@@ -1528,7 +1534,7 @@
     }
   },
   "syncPreviewPassword": {
-    "message": "Po połączeniu odblokowuj to urządzenie hasłem głównym wspólnego sejfu."
+    "message": "Po połączeniu nadal odblokowujesz to urządzenie jego lokalnym hasłem CTA. Nie zmienia się ono."
   },
   "syncConnectButton": {
     "message": "Połącz"
@@ -1574,7 +1580,7 @@
     "message": "Rozłączyć ze wspólnym sejfem?"
   },
   "syncStopText": {
-    "message": "To urządzenie zachowuje wpisy i hasło główne, ale zmiany nie są już wymieniane. Zaszyfrowany plik pozostaje na serwerze."
+    "message": "To urządzenie zachowuje wpisy i lokalne hasło CTA, ale zmiany nie są już wymieniane. Zaszyfrowany plik pozostaje na serwerze."
   },
   "syncStopped": {
     "message": "Rozłączono. Wpisy pozostają na tym urządzeniu."
@@ -1597,19 +1603,34 @@
     "message": "Otwórz"
   },
   "syncAdoptLabel": {
-    "message": "Nowe hasło główne wspólnego sejfu"
+    "message": "Nowe hasło wspólnego sejfu"
   },
   "syncAdoptButton": {
     "message": "Użyj nowego hasła"
   },
   "syncAdopted": {
-    "message": "To urządzenie używa teraz nowego hasła głównego. Od teraz odblokowuj je tym hasłem."
+    "message": "Przyjęto hasło wspólnego sejfu. To urządzenie nadal odblokowujesz jego lokalnym hasłem CTA."
   },
-  "syncOldPassword": {
-    "message": "Hasło główne wspólnego sejfu zmieniono na innym urządzeniu. Odblokuj jeszcze raz poprzednim hasłem tego urządzenia; potem CTA poprosi o nowe."
+  "syncUnlockHint": {
+    "message": "Użyj lokalnego hasła CTA tego urządzenia, a nie hasła wspólnego sejfu."
+  },
+  "syncRekeyTitle": {
+    "message": "Zmień hasło wspólnego sejfu"
+  },
+  "syncRekeyNote": {
+    "message": "Dotyczy wszystkich połączonych urządzeń: każde raz poprosi o nowe hasło wspólnego sejfu. Każde urządzenie zachowuje swoje lokalne hasło CTA. Wymaga połączenia z serwerem."
+  },
+  "syncRekeyConfirm": {
+    "message": "Powtórz nowe hasło wspólnego sejfu"
+  },
+  "syncRekeyed": {
+    "message": "Zmieniono hasło wspólnego sejfu. Twoje lokalne hasło CTA pozostaje bez zmian. Pozostałe urządzenia raz poproszą o nowe hasło wspólnego sejfu."
+  },
+  "syncUnconfirmed": {
+    "message": "Zmiana hasła wspólnego sejfu nie jest jeszcze potwierdzona. Do tego czasu obowiązuje poprzednie. CTA sprawdza to przy każdej synchronizacji; możesz też zmienić je ponownie."
   },
   "syncChangeNote": {
-    "message": "Zmienia to także hasło wspólnego sejfu i wymaga połączenia z serwerem. Na pozostałych urządzeniach odblokuj jeszcze raz poprzednim hasłem, a potem wpisz nowe na karcie „Sejf”."
+    "message": "Zmienia to tylko lokalne hasło CTA tej instalacji. Hasło wspólnego sejfu pozostaje bez zmian; możesz je zmienić na karcie „Sejf”."
   },
   "syncReviewTitle": {
     "message": "Wymaga Twojej decyzji"
@@ -1745,7 +1766,7 @@
     "message": "W tym miejscu nie ma wspólnego sejfu."
   },
   "syncErr_password": {
-    "message": "Hasło główne wspólnego sejfu jest nieprawidłowe."
+    "message": "Hasło wspólnego sejfu jest nieprawidłowe."
   },
   "syncErr_damaged": {
     "message": "Wspólny plik jest uszkodzony. Nic nie zostało zmienione. Nextcloud może mieć jego wcześniejszą wersję."
@@ -1755,9 +1776,6 @@
   },
   "syncErr_too_large": {
     "message": "Sejf jest zbyt duży, aby go udostępnić."
-  },
-  "syncErr_previous": {
-    "message": "Na tym urządzeniu jest jeszcze poprzedni sejf, którego nowe hasło nie otworzy. Najpierw przywróć go lub usuń, niżej na tej karcie."
   },
   "syncErr_changed": {
     "message": "Podgląd jest już nieaktualny. Sprawdź ponownie."
@@ -1769,10 +1787,10 @@
     "message": "Inne urządzenia zapisują w tym samym czasie. CTA spróbuje ponownie później."
   },
   "syncErr_password_changed": {
-    "message": "Hasło główne wspólnego sejfu zmieniono na innym urządzeniu. Wpisz nowe raz na karcie „Sejf”. Zmiany na tym urządzeniu zostaną zachowane."
+    "message": "Hasło wspólnego sejfu zmieniono na innym urządzeniu. Wpisz nowe raz na karcie „Sejf”. Twoje lokalne hasło CTA i zmiany na tym urządzeniu zostaną zachowane."
   },
   "syncErr_rekey_unsure": {
-    "message": "Nie ma pewności, czy serwer przyjął nowe hasło. To urządzenie nadal używa poprzedniego. Jeśli CTA poprosi o nowe hasło na karcie „Sejf”, wpisz je tam."
+    "message": "Nie ma pewności, czy serwer przyjął nowe hasło wspólnego sejfu. CTA sprawdzi to przy następnej synchronizacji i wtedy samo dokończy zmianę. Twoje lokalne hasło CTA się nie zmieniło."
   },
   "syncErr_permission": {
     "message": "CTA nie ma już dostępu do tego serwera. Wybierz „Synchronizuj teraz”, aby ponownie na to zezwolić."

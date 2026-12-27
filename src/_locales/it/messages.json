@@ -180,10 +180,10 @@
     "message": "Autorizzazione non concessa; il blocco per inattività resta disattivato."
   },
   "lockSettingsNeedUnlock": {
-    "message": "Sblocca con la password principale per modificare le impostazioni di blocco. Non è stato modificato nulla."
+    "message": "Sblocca con la password locale di CTA per modificare le impostazioni di blocco. Non è stato modificato nulla."
   },
   "lockSettingsLocked": {
-    "message": "Le impostazioni di blocco si possono modificare solo dopo lo sblocco con la password principale."
+    "message": "Le impostazioni di blocco si possono modificare solo dopo lo sblocco con la password locale di CTA."
   },
   "bioUnlockButton": {
     "message": "Sblocca con la biometria"
@@ -221,16 +221,16 @@
     "message": "Apri con impronta digitale o blocco del dispositivo (solo visualizzazione dei codici)"
   },
   "bioSettingNote": {
-    "message": "La gestione di voci, impostazioni ed esportazioni richiede sempre la password principale. Se la passkey è sincronizzata con gli altri tuoi dispositivi, la vista dei codici può essere aperta anche lì."
+    "message": "La gestione di voci, impostazioni ed esportazioni richiede sempre la password locale di CTA. Se la passkey è sincronizzata con gli altri tuoi dispositivi, la vista dei codici può essere aperta anche lì."
   },
   "bioConfirm": {
     "message": "Conferma"
   },
   "bioWorking": {
-    "message": "Verifica della password principale…"
+    "message": "Verifica della password locale di CTA…"
   },
   "bioWrongPassword": {
-    "message": "La password principale è errata. Non è stato modificato nulla."
+    "message": "La password locale di CTA è errata. Non è stato modificato nulla."
   },
   "bioEnabledDone": {
     "message": "Lo sblocco biometrico è configurato."
@@ -260,7 +260,7 @@
     "message": "Importa e ripristina"
   },
   "importPreviewNote": {
-    "message": "Scegli un backup CTA cifrato o un file non cifrato; poi seleziona le voci da aggiungere. Supportati: totp.json dell'estensione originale, l'esportazione CTA non crittografata e file di testo con link otpauth:// o esportazioni di Google Authenticator (otpauth-migration://), uno per riga. Scegliere un file per vedere un'anteprima. Nulla viene salvato prima della conferma con la password principale. Le voci 2FA esistenti non vengono mai modificate; i duplicati vengono saltati; le voci con lo stesso nome vengono mantenute."
+    "message": "Scegli un backup CTA cifrato o un file non cifrato; poi seleziona le voci da aggiungere. Supportati: totp.json dell'estensione originale, l'esportazione CTA non crittografata e file di testo con link otpauth:// o esportazioni di Google Authenticator (otpauth-migration://), uno per riga. Scegliere un file per vedere un'anteprima. Nulla viene salvato prima della conferma con la password locale di CTA. Le voci 2FA esistenti non vengono mai modificate; i duplicati vengono saltati; le voci con lo stesso nome vengono mantenute."
   },
   "importApply": {
     "message": "Aggiungi selezionate"
@@ -304,7 +304,7 @@
     "message": "Bloccato. Sbloccare per continuare."
   },
   "errPasswordRequired": {
-    "message": "Questa azione richiede la password principale. Sblocca con la tua password."
+    "message": "Questa azione richiede la password locale di CTA. Sblocca con la tua password."
   },
   "errConflict": {
     "message": "I dati sono stati modificati nel frattempo; l'elenco è stato ricaricato. Riprovare."
@@ -414,7 +414,7 @@
     "message": "Comportamento"
   },
   "passwordLabel": {
-    "message": "Password principale"
+    "message": "Password locale di CTA"
   },
   "unlockButton": {
     "message": "Sblocca"
@@ -435,22 +435,22 @@
     "message": "Sblocco non riuscito. Controllare la password."
   },
   "notInitialized": {
-    "message": "Non ancora configurato. Creare una password principale nelle impostazioni."
+    "message": "Non ancora configurato. Creare una password locale di CTA nelle impostazioni."
   },
   "setupButton": {
     "message": "Configura"
   },
   "setupTitle": {
-    "message": "Crea password principale"
+    "message": "Crea password locale di CTA"
   },
   "setupWarning": {
     "message": "Le voci 2FA vengono crittografate con questa password. Non esiste alcun modo per recuperarla: se viene dimenticata, le voci 2FA sono perse. Conservarla in un luogo sicuro, ad es. in un gestore di password."
   },
   "newPassword": {
-    "message": "Nuova password principale"
+    "message": "Nuova password locale di CTA"
   },
   "confirmPassword": {
-    "message": "Ripeti la nuova password principale"
+    "message": "Ripeti la nuova password locale di CTA"
   },
   "showPassword": {
     "message": "Mostra password"
@@ -474,7 +474,7 @@
     "message": "Almeno 12 caratteri. Le frasi lunghe sono benvenute; nessuna regola sui caratteri speciali."
   },
   "setupDone": {
-    "message": "Password principale creata. La cassaforte è sbloccata."
+    "message": "Password locale di CTA creata. La cassaforte è sbloccata."
   },
   "openRecovery": {
     "message": "Apri il ripristino nelle impostazioni"
@@ -486,7 +486,7 @@
     "message": "La cassaforte attuale è danneggiata, ma è disponibile un backup verificato della stessa generazione di password. Il ripristino può far perdere l'ultima modifica."
   },
   "vaultDamaged": {
-    "message": "I dati salvati sono danneggiati e non possono essere ripristinati in modo sicuro. Riprovare la password non serve. Solo se si dispone di un file di backup crittografato di CTA e se ne conosce la password di esportazione: rimuovere CTA (questo elimina i dati danneggiati), reinstallarlo e impostare una password principale. Poi, in «Importa e ripristina» (scheda «Cassaforte»), scegliere il file di backup, inserire la sua password di esportazione e la password principale, fare clic su «Verifica backup» e quindi su «Aggiungi selezionate». Senza un backup di questo tipo, lasciare CTA installato: rimuoverlo non recupera le voci."
+    "message": "I dati salvati sono danneggiati e non possono essere ripristinati in modo sicuro. Riprovare la password non serve. Solo se si dispone di un file di backup crittografato di CTA e se ne conosce la password di esportazione: rimuovere CTA (questo elimina i dati danneggiati), reinstallarlo e impostare una password locale di CTA. Poi, in «Importa e ripristina» (scheda «Cassaforte»), scegliere il file di backup, inserire la sua password di esportazione e la password locale di CTA, fare clic su «Verifica backup» e quindi su «Aggiungi selezionate». Senza un backup di questo tipo, lasciare CTA installato: rimuoverlo non recupera le voci."
   },
   "vaultDamagedShort": {
     "message": "I dati salvati sono danneggiati. Aprire le impostazioni per vedere come ripristinare le voci 2FA da un'esportazione crittografata."
@@ -501,10 +501,10 @@
     "message": "Backup ripristinato. La cassaforte è sbloccata."
   },
   "changePasswordTitle": {
-    "message": "Cambia password principale"
+    "message": "Cambia password locale di CTA"
   },
   "currentPassword": {
-    "message": "Password principale attuale"
+    "message": "Password locale di CTA attuale"
   },
   "changePasswordButton": {
     "message": "Cambia password"
@@ -513,7 +513,10 @@
     "message": "Dopo la modifica la cassaforte viene bloccata; sbloccarla con la nuova password."
   },
   "passwordChanged": {
-    "message": "Password principale cambiata. Sbloccare con la nuova password."
+    "message": "Password locale di CTA cambiata. Sbloccare con la nuova password."
+  },
+  "changeWrongCurrent": {
+    "message": "La password locale di CTA attuale era errata. Non è stato modificato nulla; sblocca con la password locale di CTA precedente."
   },
   "reason_password": {
     "message": "password mancante o troppo lunga"
@@ -570,7 +573,7 @@
     "message": "Ripeti password di esportazione"
   },
   "exportUseMaster": {
-    "message": "Usa invece la password principale come password di esportazione (sconsigliato)"
+    "message": "Usa invece la password locale di CTA come password di esportazione (sconsigliato)"
   },
   "exportPlainWarning": {
     "message": "Attenzione: questo file contiene tutte le chiavi segrete non crittografate. Chiunque lo ottenga può generare i codici. Crearlo solo se necessario, conservarlo offline ed eliminarlo subito dopo."
@@ -612,7 +615,7 @@
     }
   },
   "reason_export_password_same": {
-    "message": "la password di esportazione deve essere diversa dalla password principale (oppure scegliere l'opzione della password principale)"
+    "message": "la password di esportazione deve essere diversa dalla password locale di CTA (oppure scegliere l'opzione della password locale di CTA)"
   },
   "reason_kind": {
     "message": "formato esportazione sconosciuto"
@@ -686,10 +689,10 @@
     "message": "Importazione annullata. Non è stato salvato nulla."
   },
   "importScanned": {
-    "message": "Esportazione di Google Authenticator scansionata. Controllare gli account qui sotto e confermare con la password principale."
+    "message": "Esportazione di Google Authenticator scansionata. Controllare gli account qui sotto e confermare con la password locale di CTA."
   },
   "importScannedBatch": {
-    "message": "Esportazione di Google Authenticator scansionata (codice QR $PART$ di $TOTAL$). Controllare gli account qui sotto, confermare con la password principale e poi scansionare il codice QR successivo.",
+    "message": "Esportazione di Google Authenticator scansionata (codice QR $PART$ di $TOTAL$). Controllare gli account qui sotto, confermare con la password locale di CTA e poi scansionare il codice QR successivo.",
     "placeholders": {
       "part": {
         "content": "$1"
@@ -747,7 +750,7 @@
     "message": "La sessione è scaduta o è stata bloccata (blocco automatico). L'operazione non è stata eseguita e non è stato modificato nulla. Sbloccare CTA e riprovare."
   },
   "restoreWrongMaster": {
-    "message": "La password principale di questa cassaforte è errata. Non è stato ripristinato nulla."
+    "message": "La password locale di CTA di questa cassaforte è errata. Non è stato ripristinato nulla."
   },
   "restoreDecryptFailed": {
     "message": "Non è stato possibile decrittografare il backup: la password di esportazione è errata o il file è danneggiato. Non è stato ripristinato nulla."
@@ -781,7 +784,7 @@
     }
   },
   "replaceKeepsCopy": {
-    "message": "Prima della sostituzione, lo stato attuale viene salvato e verificato come copia crittografata. In seguito è possibile recuperarlo in «Cassaforte precedente» finché la copia non viene scartata, non si esegue un'altra sostituzione o non si cambia la password principale."
+    "message": "Prima della sostituzione, lo stato attuale viene salvato e verificato come copia crittografata. In seguito è possibile recuperarlo in «Cassaforte precedente» finché la copia non viene scartata, non si esegue un'altra sostituzione o non si cambia la password locale di CTA."
   },
   "replacing": {
     "message": "In corso…"
@@ -810,7 +813,7 @@
     "message": "Il file non è un backup CTA crittografato valido. Non è stato modificato nulla."
   },
   "previousText": {
-    "message": "Stato precedente della cassaforte del $WHEN$ con $COUNT$ voci 2FA – conservato in forma crittografata, apribile con la password principale.",
+    "message": "Stato precedente della cassaforte del $WHEN$ con $COUNT$ voci 2FA – conservato in forma crittografata, apribile con la password locale di CTA.",
     "placeholders": {
       "when": {
         "content": "$1"
@@ -852,7 +855,7 @@
     }
   },
   "changePreviousText": {
-    "message": "Rilevante solo se si cambia la password principale: lo stato precedente della cassaforte del $WHEN$ è crittografato con la password principale attuale e verrebbe eliminato dalla modifica. Se serve ancora, recuperarlo prima con «Ripristina cassaforte precedente» in «Cassaforte precedente» (scheda «Cassaforte»). In questo modo viene scambiato con lo stato attuale: verificare quale stato conservare prima di cambiare la password.",
+    "message": "Rilevante solo se si cambia la password locale di CTA: lo stato precedente della cassaforte del $WHEN$ è crittografato con la password locale di CTA attuale e verrebbe eliminato dalla modifica. Se serve ancora, recuperarlo prima con «Ripristina cassaforte precedente» in «Cassaforte precedente» (scheda «Cassaforte»). In questo modo viene scambiato con lo stato attuale: verificare quale stato conservare prima di cambiare la password.",
     "placeholders": {
       "when": {
         "content": "$1"
@@ -887,7 +890,7 @@
     "message": "Blocco e sblocco"
   },
   "lockedHint": {
-    "message": "La cassaforte è bloccata o non ancora configurata. Sbloccarla qui sopra con la password principale oppure impostarne una."
+    "message": "La cassaforte è bloccata o non ancora configurata. Sbloccarla qui sopra con la password locale di CTA oppure impostarne una."
   },
   "replaceCheckNote": {
     "message": "La verifica non modifica ancora nulla."
@@ -1365,7 +1368,7 @@
     "message": "Backup registrato"
   },
   "importEncryptedNote": {
-    "message": "Backup CTA cifrato. Inserisci la sua password di esportazione e la tua password principale; CTA verifica il file e poi mostra le voci da selezionare."
+    "message": "Backup CTA cifrato. Inserisci la sua password di esportazione e la tua password locale di CTA; CTA verifica il file e poi mostra le voci da selezionare."
   },
   "importSelectAll": {
     "message": "Seleziona tutto"
@@ -1457,7 +1460,7 @@
     "message": "Collega una cassaforte condivisa esistente"
   },
   "syncCreateNote": {
-    "message": "La cassaforte condivisa usa la password principale attuale di questo dispositivo. Chi ottiene il file può provare a indovinarla: usa una password robusta."
+    "message": "Imposta una password per la cassaforte condivisa. Ogni dispositivo ne ha bisogno una volta per collegarsi. È indipendente dalla password locale di CTA, che resta invariata. Chi ottiene il file può provare a indovinarla: usa una password robusta."
   },
   "syncConnectNote": {
     "message": "Prima vedi che cosa verrà unito. Non viene modificato nulla finché non confermi."
@@ -1475,7 +1478,10 @@
     "message": "Crea una password dell'app nelle impostazioni di sicurezza di Nextcloud. Dà accesso a tutti i file di quell'account Nextcloud: è più sicuro usare un account separato per CTA."
   },
   "syncSharedPassword": {
-    "message": "Password principale della cassaforte condivisa"
+    "message": "Password della cassaforte condivisa"
+  },
+  "syncSharedConfirm": {
+    "message": "Ripeti la password della cassaforte condivisa"
   },
   "syncCreateButton": {
     "message": "Crea cassaforte condivisa"
@@ -1528,7 +1534,7 @@
     }
   },
   "syncPreviewPassword": {
-    "message": "Dopo il collegamento, sblocca questo dispositivo con la password principale della cassaforte condivisa."
+    "message": "Dopo il collegamento continui a sbloccare questo dispositivo con la sua password locale di CTA. Non cambia."
   },
   "syncConnectButton": {
     "message": "Collega"
@@ -1574,7 +1580,7 @@
     "message": "Scollegare dalla cassaforte condivisa?"
   },
   "syncStopText": {
-    "message": "Questo dispositivo mantiene le voci e la password principale, ma le modifiche non vengono più scambiate. Il file cifrato resta sul server."
+    "message": "Questo dispositivo mantiene le voci e la password locale di CTA, ma le modifiche non vengono più scambiate. Il file cifrato resta sul server."
   },
   "syncStopped": {
     "message": "Scollegato. Le voci restano su questo dispositivo."
@@ -1597,19 +1603,34 @@
     "message": "Apri"
   },
   "syncAdoptLabel": {
-    "message": "Nuova password principale della cassaforte condivisa"
+    "message": "Nuova password della cassaforte condivisa"
   },
   "syncAdoptButton": {
     "message": "Usa la nuova password"
   },
   "syncAdopted": {
-    "message": "Questo dispositivo usa ora la nuova password principale. D’ora in poi sbloccalo con quella."
+    "message": "Password della cassaforte condivisa accettata. Questo dispositivo si sblocca ancora con la sua password locale di CTA."
   },
-  "syncOldPassword": {
-    "message": "La password principale della cassaforte condivisa è stata cambiata su un altro dispositivo. Sblocca ancora una volta con la password precedente di questo dispositivo; poi CTA chiederà quella nuova."
+  "syncUnlockHint": {
+    "message": "Usa la password locale di CTA di questo dispositivo, non la password della cassaforte condivisa."
+  },
+  "syncRekeyTitle": {
+    "message": "Cambia la password della cassaforte condivisa"
+  },
+  "syncRekeyNote": {
+    "message": "Vale per tutti i dispositivi collegati: ognuno chiede una volta la nuova password della cassaforte condivisa. Ogni dispositivo mantiene la sua password locale di CTA. Richiede una connessione al server."
+  },
+  "syncRekeyConfirm": {
+    "message": "Ripeti la nuova password della cassaforte condivisa"
+  },
+  "syncRekeyed": {
+    "message": "Password della cassaforte condivisa cambiata. La password locale di CTA resta la stessa. Gli altri dispositivi chiedono una volta la nuova password della cassaforte condivisa."
+  },
+  "syncUnconfirmed": {
+    "message": "Una modifica della password della cassaforte condivisa non è ancora confermata. Fino ad allora vale quella precedente. CTA lo verifica a ogni sincronizzazione; puoi anche cambiarla di nuovo."
   },
   "syncChangeNote": {
-    "message": "Questo cambia anche la password della cassaforte condivisa e richiede una connessione al server. Sugli altri dispositivi sblocca ancora una volta con la password precedente, poi inserisci quella nuova nella scheda «Cassaforte»."
+    "message": "Questo cambia solo la password locale di CTA di questa installazione. La password della cassaforte condivisa resta la stessa; puoi cambiarla nella scheda «Cassaforte»."
   },
   "syncReviewTitle": {
     "message": "In attesa della tua decisione"
@@ -1745,7 +1766,7 @@
     "message": "In questa posizione non c'è alcuna cassaforte condivisa."
   },
   "syncErr_password": {
-    "message": "La password principale della cassaforte condivisa è errata."
+    "message": "La password della cassaforte condivisa è errata."
   },
   "syncErr_damaged": {
     "message": "Il file condiviso è danneggiato. Non è stato modificato nulla. Nextcloud potrebbe averne una versione precedente."
@@ -1755,9 +1776,6 @@
   },
   "syncErr_too_large": {
     "message": "La cassaforte è troppo grande per essere condivisa."
-  },
-  "syncErr_previous": {
-    "message": "Questo dispositivo conserva ancora una cassaforte precedente che la nuova password non potrebbe aprire. Prima ripristinala o eliminala, più in basso in questa scheda."
   },
   "syncErr_changed": {
     "message": "L'anteprima non è più valida. Ripeti la verifica."
@@ -1769,10 +1787,10 @@
     "message": "Altri dispositivi stanno scrivendo contemporaneamente. CTA riproverà più tardi."
   },
   "syncErr_password_changed": {
-    "message": "La password principale della cassaforte condivisa è stata cambiata su un altro dispositivo. Inserisci quella nuova una volta nella scheda «Cassaforte». Le modifiche su questo dispositivo vengono conservate."
+    "message": "La password della cassaforte condivisa è stata cambiata su un altro dispositivo. Inserisci quella nuova una volta nella scheda «Cassaforte». La password locale di CTA e le modifiche su questo dispositivo vengono conservate."
   },
   "syncErr_rekey_unsure": {
-    "message": "Non è certo che il server abbia accettato la nuova password. Questo dispositivo usa ancora quella precedente. Se CTA chiede la nuova password nella scheda «Cassaforte», inseriscila lì."
+    "message": "Non è certo che il server abbia accettato la nuova password della cassaforte condivisa. CTA lo verifica alla prossima sincronizzazione e, in tal caso, completa da sé la modifica. La password locale di CTA non è cambiata."
   },
   "syncErr_permission": {
     "message": "CTA non ha più accesso a questo server. Scegli «Sincronizza ora» per consentirlo di nuovo."

@@ -57,7 +57,7 @@ const REVEAL_IDS = ["setupPasswordLabel", "setupConfirmLabel", "changeNextLabel"
   "exportPasswordLabel", "exportConfirmLabel", "restoreExportPasswordLabel", "exportPasswordRules",
   "unlockPasswordLabel", "recoveryPasswordLabel", "restoreMasterLabel", "importMasterPasswordLabel", "exportMasterLabel", "previousMasterLabel", "bioMasterLabel", "changeCurrentLabel", "secretLabel"]; // #175: and the rule at the export password
 // #24: the section "Shared vault".
-const SYNC_NAMES = ["password", "mode", "mode", "address", "user", "appPassword", "sharedPassword", "masterPassword"];
+const SYNC_NAMES = ["password", "mode", "mode", "address", "user", "appPassword", "sharedPassword", "sharedConfirm", "masterPassword", "next", "confirm", "masterPassword"];
 test("no control or element is lost or duplicated", () => {
   assert.deepEqual(names(now), [...names(before), ...BACKUP_NAMES, ...URIS_NAMES, "columns", "columns", ...SYNC_NAMES].sort(), "same form controls, same counts (plus the backup reminder, the link-list export and the two column choices)");
   const cur = ids(now);
@@ -125,8 +125,8 @@ test("Show/Hide toggles: every password field in Settings and popup has one", ()
   const masked = (html) => [...html.matchAll(/<input (?:name|id)="(\w+)" type="password"/g)].map((m) => m[1]);
   assert.deepEqual(masked(now), toggled(now).map((m) => m[1]));
   assert.deepEqual(toggled(now).filter((m) => m[0].includes("showSecret")).map((m) => m[1]), ["secret"]);
-  assert.equal(toggled(now).length, 20);
-  assert.equal(now.split('type="password"').length - 1, 20, "no password field written in another way");
+  assert.equal(toggled(now).length, 24);
+  assert.equal(now.split('type="password"').length - 1, 24, "no password field written in another way");
   assert.deepEqual(masked(popup), ["password"]);
   assert.match(popup, /<span class="reveal-field"><input id="password" type="password"[^>]*><button type="button" class="reveal" data-i18n-attr="aria-label:showPassword">/);
   for (const page of ["../src/unlock/unlock.html"]) assert.doesNotMatch(read(page), /type="password"/);

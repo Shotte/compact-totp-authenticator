@@ -20,7 +20,7 @@ Google Chrome: Chrome Web Store,
 <https://microsoftedge.microsoft.com/addons/detail/ccpfliopooccdcimghfdpldnnlkibnbj>. Both stores
 update installed copies automatically.
 
-Accounts are stored encrypted under a master password. If the master password is forgotten,
+Accounts are stored encrypted under a local CTA password. If it is forgotten,
 the accounts can only be restored from an export made before. User guide:
 [docs/USER-GUIDE.md](docs/USER-GUIDE.md); changes: [CHANGELOG.md](CHANGELOG.md); release
 procedure: [docs/RELEASE.md](docs/RELEASE.md), [docs/SIGNING.md](docs/SIGNING.md).
@@ -49,7 +49,7 @@ Implemented (Phase C1–C2):
 
 - Persistent AES-256-GCM vault (versioned, authenticated metadata, safe writes with
   backup, verified read-back and explicit recovery).
-- Master password (12+ characters, NFC) with PBKDF2-SHA-256 (600,000 iterations); setup,
+- Local CTA password (12+ characters, NFC) with PBKDF2-SHA-256 (600,000 iterations); setup,
   unlock, confirmed recovery and password change (locks the session immediately).
 
 Implemented (Phase C3):
@@ -57,7 +57,7 @@ Implemented (Phase C3):
 - A changed auto-lock time applies to the running session (shorter at once).
 - Optional lock when the computer is idle (off by default; uses Firefox's optional
   `idle` permission; a locked screen alone is not detected by Firefox).
-- Fresh master-password check for sensitive operations.
+- Fresh check of the local CTA password for sensitive operations.
 
 Implemented (Phase C4):
 
@@ -68,7 +68,7 @@ Implemented (Phase C4):
 Implemented (Phase C5):
 
 - Import of a legacy `totp.json` or a CTA unencrypted export after a preview and the
-  master password: append-only, duplicates skipped, names for unnamed entries, one write.
+  local CTA password: append-only, duplicates skipped, names for unnamed entries, one write.
 
 Implemented (Phase C6, release verification):
 

@@ -23,7 +23,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const opt = (name, dflt) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? dflt;
 const LANG = opt("lang", "en"), OUT = resolve(opt("out")), SRC = resolve(opt("src", join(ROOT, "src"))), NATIVE = process.argv.includes("--native");
 const FIREFOX = process.env.FIREFOX_BIN ?? "C:/Program Files/Mozilla Firefox/firefox.exe";
-const HOST = "cloud.example.org", USER = "demo", APP = "synthetic-app-password", PW = "Synthetic-Screenshot-Master-2026", OTHER = "Synthetic-Second-Device-2026";
+const HOST = "cloud.example.org", USER = "demo", APP = "synthetic-app-password", PW = "Synthetic-Screenshot-Master-2026", OTHER = "Synthetic-Second-Device-2026", SHARED = "Synthetic-Shared-Vault-2026";
 const EXT_ID = "{f587432b-b553-483e-b08d-4feac6378113}", UUID = "6f1c2a7e-0b5d-4c3e-9a8f-1d2e3f4a5b6d", BASE = `moz-extension://${UUID}/`;
 const TABS = ["entries", "vault", "general", "security", "appearance", "scanner"];
 const NAMES = {
@@ -163,14 +163,14 @@ try {
   // Connect both devices.
   await go(opts, "options/options.html#vault");
   await ev(opts, `const e = document.getElementById("syncForm").elements;
-    for (const [k, v] of Object.entries(${JSON.stringify({ address: HOST, user: USER, appPassword: APP, masterPassword: PW })})) e[k].value = v;
+    for (const [k, v] of Object.entries(${JSON.stringify({ address: HOST, user: USER, appPassword: APP, sharedPassword: SHARED, sharedConfirm: SHARED, masterPassword: PW })})) e[k].value = v;
     document.getElementById("syncSubmit").scrollIntoView({ block: "center" });`);
   const { result } = await call("script.evaluate", { target: { context: opts }, awaitPromise: false, expression: `document.getElementById("syncSubmit")`, resultOwnership: "root" });
   await call("input.performActions", { context: opts, actions: [{ type: "pointer", id: "m", parameters: { pointerType: "mouse" }, actions: [
     { type: "pointerMove", x: 0, y: 0, origin: { type: "element", element: { sharedId: result.sharedId } } }, { type: "pointerDown", button: 0 }, { type: "pointerUp", button: 0 }] }] });
   await until(() => ev(opts, `return !document.getElementById("syncOn").hidden`), "shared vault created");
   await theirs.ok("setup", { password: OTHER, confirm: OTHER });
-  const { token } = await theirs.ok("syncPreview", { address: HOST, user: USER, appPassword: APP, masterPassword: OTHER, sharedPassword: PW });
+  const { token } = await theirs.ok("syncPreview", { address: HOST, user: USER, appPassword: APP, masterPassword: OTHER, sharedPassword: SHARED });
   await theirs.ok("syncConnect", { token });
   await theirs.ok("syncNow"); await mine.ok("syncNow");
   await page("vault-connected", "vault", "Vault tab with a connected shared vault");
