@@ -101,10 +101,10 @@ export function errorText(e) {
   return t(key ?? "errInternal");
 }
 
-// A refused unlock. If the shared vault got a new password elsewhere (#24), the previous one is needed once more.
+// A refused unlock. With a shared vault (#24; the status exists while connected) it says which of the two passwords is meant.
 export async function unlockFailedText() {
   const { sync_status: s } = await browser.storage.local.get("sync_status").catch(() => ({}));
-  return s?.error === "sync-password-changed" ? `${t("unlockFailed")} ${t("syncOldPassword")}` : t("unlockFailed");
+  return s ? `${t("unlockFailed")} ${t("syncUnlockHint")}` : t("unlockFailed");
 }
 
 // #152, #175: icon-only Show/Hide button at the right edge of every password field and the secret key field. Masked by default and after

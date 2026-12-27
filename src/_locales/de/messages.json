@@ -180,10 +180,10 @@
     "message": "Berechtigung nicht erteilt; die Leerlaufsperre bleibt aus."
   },
   "lockSettingsNeedUnlock": {
-    "message": "Entsperre mit deinem Master-Passwort, um die Sperr-Einstellungen zu ändern. Es wurde nichts geändert."
+    "message": "Entsperre mit deinem lokalen CTA-Passwort, um die Sperr-Einstellungen zu ändern. Es wurde nichts geändert."
   },
   "lockSettingsLocked": {
-    "message": "Die Sperr-Einstellungen lassen sich nur nach dem Entsperren mit dem Master-Passwort ändern."
+    "message": "Die Sperr-Einstellungen lassen sich nur nach dem Entsperren mit dem lokalen CTA-Passwort ändern."
   },
   "bioUnlockButton": {
     "message": "Mit Biometrie öffnen"
@@ -221,16 +221,16 @@
     "message": "Mit Fingerabdruck oder Gerätesperre öffnen (nur Codes ansehen)"
   },
   "bioSettingNote": {
-    "message": "Einträge, Einstellungen und Export brauchen weiter das Master-Passwort. Wird der Passkey mit deinen anderen Geräten synchronisiert, lässt sich die Codeansicht auch dort öffnen."
+    "message": "Einträge, Einstellungen und Export brauchen weiter das lokale CTA-Passwort. Wird der Passkey mit deinen anderen Geräten synchronisiert, lässt sich die Codeansicht auch dort öffnen."
   },
   "bioConfirm": {
     "message": "Bestätigen"
   },
   "bioWorking": {
-    "message": "Master-Passwort wird geprüft …"
+    "message": "Lokales CTA-Passwort wird geprüft …"
   },
   "bioWrongPassword": {
-    "message": "Das Master-Passwort ist falsch. Es wurde nichts geändert."
+    "message": "Das lokale CTA-Passwort ist falsch. Es wurde nichts geändert."
   },
   "bioEnabledDone": {
     "message": "Biometrie eingerichtet."
@@ -260,7 +260,7 @@
     "message": "Import und Wiederherstellen"
   },
   "importPreviewNote": {
-    "message": "Wähle eine verschlüsselte CTA-Sicherung oder eine unverschlüsselte Datei; danach hakst du die Einträge an, die hinzukommen sollen. Unterstützt: totp.json der Originalerweiterung, der unverschlüsselte CTA-Export und Textdateien mit otpauth://-Links oder Google-Authenticator-Exporten (otpauth-migration://), einer pro Zeile. Datei wählen, um eine Vorschau zu sehen. Gespeichert wird erst nach Bestätigung mit deinem Master-Passwort. Vorhandene 2FA-Einträge werden nie geändert; Duplikate werden übersprungen; Einträge mit gleichem Namen bleiben erhalten."
+    "message": "Wähle eine verschlüsselte CTA-Sicherung oder eine unverschlüsselte Datei; danach hakst du die Einträge an, die hinzukommen sollen. Unterstützt: totp.json der Originalerweiterung, der unverschlüsselte CTA-Export und Textdateien mit otpauth://-Links oder Google-Authenticator-Exporten (otpauth-migration://), einer pro Zeile. Datei wählen, um eine Vorschau zu sehen. Gespeichert wird erst nach Bestätigung mit deinem lokalen CTA-Passwort. Vorhandene 2FA-Einträge werden nie geändert; Duplikate werden übersprungen; Einträge mit gleichem Namen bleiben erhalten."
   },
   "importApply": {
     "message": "Ausgewählte hinzufügen"
@@ -304,7 +304,7 @@
     "message": "Gesperrt. Bitte entsperren."
   },
   "errPasswordRequired": {
-    "message": "Dafür ist das Master-Passwort nötig. Entsperre mit deinem Passwort."
+    "message": "Dafür ist das lokale CTA-Passwort nötig. Entsperre mit deinem Passwort."
   },
   "errConflict": {
     "message": "Die Daten wurden zwischenzeitlich geändert; die Liste wurde neu geladen. Bitte erneut versuchen."
@@ -414,7 +414,7 @@
     "message": "Verhalten"
   },
   "passwordLabel": {
-    "message": "Master-Passwort"
+    "message": "Lokales CTA-Passwort"
   },
   "unlockButton": {
     "message": "Entsperren"
@@ -435,22 +435,22 @@
     "message": "Entsperren fehlgeschlagen. Bitte das Passwort prüfen."
   },
   "notInitialized": {
-    "message": "Noch nicht eingerichtet. Lege in den Einstellungen ein Master-Passwort an."
+    "message": "Noch nicht eingerichtet. Lege in den Einstellungen ein lokales CTA-Passwort an."
   },
   "setupButton": {
     "message": "Einrichten"
   },
   "setupTitle": {
-    "message": "Master-Passwort anlegen"
+    "message": "Lokales CTA-Passwort anlegen"
   },
   "setupWarning": {
     "message": "Deine 2FA-Einträge werden mit diesem Passwort verschlüsselt. Es gibt keine Möglichkeit, es wiederherzustellen: Wenn du es vergisst, sind deine 2FA-Einträge verloren. Bewahre es sicher auf, z. B. in einem Passwort-Manager."
   },
   "newPassword": {
-    "message": "Neues Master-Passwort"
+    "message": "Neues lokales CTA-Passwort"
   },
   "confirmPassword": {
-    "message": "Neues Master-Passwort wiederholen"
+    "message": "Neues lokales CTA-Passwort wiederholen"
   },
   "showPassword": {
     "message": "Passwort anzeigen"
@@ -474,7 +474,7 @@
     "message": "Mindestens 12 Zeichen. Lange Passphrasen sind willkommen; keine Sonderzeichen-Regeln."
   },
   "setupDone": {
-    "message": "Master-Passwort angelegt. Der Tresor ist entsperrt."
+    "message": "Lokales CTA-Passwort angelegt. Der Tresor ist entsperrt."
   },
   "openRecovery": {
     "message": "Wiederherstellung in den Einstellungen öffnen"
@@ -486,7 +486,7 @@
     "message": "Der aktuelle Tresor ist beschädigt, aber eine geprüfte Sicherung derselben Passwort-Generation ist vorhanden. Beim Wiederherstellen kann die letzte Änderung verloren gehen."
   },
   "vaultDamaged": {
-    "message": "Die gespeicherten Daten sind beschädigt und lassen sich nicht sicher wiederherstellen. Ein weiterer Passwortversuch hilft nicht. Nur wenn du eine verschlüsselte CTA-Sicherungsdatei hast und ihr Export-Passwort kennst: CTA entfernen (dabei werden die beschädigten Daten gelöscht), neu installieren und ein Master-Passwort festlegen. Dann unter „Import und Wiederherstellen“ (Tab „Tresor“) die Sicherungsdatei wählen, ihr Export-Passwort und dein Master-Passwort eingeben, „Sicherung prüfen“ und danach „Ausgewählte hinzufügen“ anklicken. Ohne eine solche Sicherung lass CTA installiert: Entfernen bringt deine Einträge nicht zurück."
+    "message": "Die gespeicherten Daten sind beschädigt und lassen sich nicht sicher wiederherstellen. Ein weiterer Passwortversuch hilft nicht. Nur wenn du eine verschlüsselte CTA-Sicherungsdatei hast und ihr Export-Passwort kennst: CTA entfernen (dabei werden die beschädigten Daten gelöscht), neu installieren und ein lokales CTA-Passwort festlegen. Dann unter „Import und Wiederherstellen“ (Tab „Tresor“) die Sicherungsdatei wählen, ihr Export-Passwort und dein lokales CTA-Passwort eingeben, „Sicherung prüfen“ und danach „Ausgewählte hinzufügen“ anklicken. Ohne eine solche Sicherung lass CTA installiert: Entfernen bringt deine Einträge nicht zurück."
   },
   "vaultDamagedShort": {
     "message": "Die gespeicherten Daten sind beschädigt. Öffne die Einstellungen, um zu sehen, wie du deine 2FA-Einträge aus einem verschlüsselten Export wiederherstellst."
@@ -501,10 +501,10 @@
     "message": "Sicherung wiederhergestellt. Der Tresor ist entsperrt."
   },
   "changePasswordTitle": {
-    "message": "Master-Passwort ändern"
+    "message": "Lokales CTA-Passwort ändern"
   },
   "currentPassword": {
-    "message": "Aktuelles Master-Passwort"
+    "message": "Aktuelles lokales CTA-Passwort"
   },
   "changePasswordButton": {
     "message": "Passwort ändern"
@@ -513,7 +513,10 @@
     "message": "Nach der Änderung wird der Tresor gesperrt; entsperre ihn mit dem neuen Passwort."
   },
   "passwordChanged": {
-    "message": "Master-Passwort geändert. Bitte mit dem neuen Passwort entsperren."
+    "message": "Lokales CTA-Passwort geändert. Bitte mit dem neuen Passwort entsperren."
+  },
+  "changeWrongCurrent": {
+    "message": "Das aktuelle lokale CTA-Passwort war falsch. Es wurde nichts geändert; entsperre mit deinem bisherigen lokalen CTA-Passwort."
   },
   "reason_password": {
     "message": "Passwort fehlt oder ist zu lang"
@@ -570,7 +573,7 @@
     "message": "Export-Passwort wiederholen"
   },
   "exportUseMaster": {
-    "message": "Stattdessen mein Master-Passwort als Export-Passwort verwenden (nicht empfohlen)"
+    "message": "Stattdessen mein lokales CTA-Passwort als Export-Passwort verwenden (nicht empfohlen)"
   },
   "exportPlainWarning": {
     "message": "Achtung: Diese Datei enthält alle Secrets unverschlüsselt. Wer sie erhält, kann deine Codes erzeugen. Erstelle sie nur bei Bedarf, bewahre sie offline auf und lösche sie danach."
@@ -612,7 +615,7 @@
     }
   },
   "reason_export_password_same": {
-    "message": "das Export-Passwort muss sich vom Master-Passwort unterscheiden (oder wähle die Master-Passwort-Option)"
+    "message": "das Export-Passwort muss sich vom lokalen CTA-Passwort unterscheiden (oder wähle die Option für das lokale Passwort)"
   },
   "reason_kind": {
     "message": "unbekanntes Exportformat"
@@ -686,10 +689,10 @@
     "message": "Import abgebrochen. Es wurde nichts gespeichert."
   },
   "importScanned": {
-    "message": "Google-Authenticator-Export gescannt. Prüfe die Konten unten und bestätige mit deinem Master-Passwort."
+    "message": "Google-Authenticator-Export gescannt. Prüfe die Konten unten und bestätige mit deinem lokalen CTA-Passwort."
   },
   "importScannedBatch": {
-    "message": "Google-Authenticator-Export gescannt (QR-Code $PART$ von $TOTAL$). Prüfe die Konten unten, bestätige mit deinem Master-Passwort und scanne danach den nächsten QR-Code.",
+    "message": "Google-Authenticator-Export gescannt (QR-Code $PART$ von $TOTAL$). Prüfe die Konten unten, bestätige mit deinem lokalen CTA-Passwort und scanne danach den nächsten QR-Code.",
     "placeholders": {
       "part": {
         "content": "$1"
@@ -747,7 +750,7 @@
     "message": "Die Sitzung ist abgelaufen oder wurde gesperrt (automatische Sperre). Der Vorgang wurde nicht ausgeführt und nichts wurde geändert. Entsperre CTA und versuche es erneut."
   },
   "restoreWrongMaster": {
-    "message": "Das Master-Passwort dieses Tresors ist falsch. Es wurde nichts wiederhergestellt."
+    "message": "Das lokale CTA-Passwort dieses Tresors ist falsch. Es wurde nichts wiederhergestellt."
   },
   "restoreDecryptFailed": {
     "message": "Die Sicherung ließ sich nicht entschlüsseln: Das Export-Passwort ist falsch oder die Datei ist beschädigt. Es wurde nichts wiederhergestellt."
@@ -781,7 +784,7 @@
     }
   },
   "replaceKeepsCopy": {
-    "message": "Vor dem Ersetzen wird dein jetziger Stand als verschlüsselte Kopie gespeichert und geprüft. Du kannst ihn danach unter „Vorheriger Tresorstand“ zurückholen, bis du die Kopie verwirfst, erneut ersetzt oder dein Master-Passwort änderst."
+    "message": "Vor dem Ersetzen wird dein jetziger Stand als verschlüsselte Kopie gespeichert und geprüft. Du kannst ihn danach unter „Vorheriger Tresorstand“ zurückholen, bis du die Kopie verwirfst, erneut ersetzt oder dein lokales CTA-Passwort änderst."
   },
   "replacing": {
     "message": "Wird ausgeführt …"
@@ -810,7 +813,7 @@
     "message": "Die Datei ist keine gültige verschlüsselte CTA-Sicherung. Es wurde nichts geändert."
   },
   "previousText": {
-    "message": "Vorheriger Tresorstand vom $WHEN$ mit $COUNT$ 2FA-Einträgen – verschlüsselt aufbewahrt, entsperrbar mit deinem Master-Passwort.",
+    "message": "Vorheriger Tresorstand vom $WHEN$ mit $COUNT$ 2FA-Einträgen – verschlüsselt aufbewahrt, entsperrbar mit deinem lokalen CTA-Passwort.",
     "placeholders": {
       "when": {
         "content": "$1"
@@ -852,7 +855,7 @@
     }
   },
   "changePreviousText": {
-    "message": "Nur wichtig, wenn du das Master-Passwort änderst: Der vorherige Tresorstand vom $WHEN$ ist mit deinem jetzigen Master-Passwort verschlüsselt und würde beim Ändern gelöscht. Brauchst du ihn noch, hole ihn vorher mit „Vorherigen Tresor wiederherstellen“ unter „Vorheriger Tresorstand“ (Tab „Tresor“) zurück. Dabei tauscht er die Plätze mit dem aktuellen Stand; prüfe also vor dem Ändern, welchen Stand du behalten willst.",
+    "message": "Nur wichtig, wenn du das lokale CTA-Passwort änderst: Der vorherige Tresorstand vom $WHEN$ ist mit deinem jetzigen lokalen CTA-Passwort verschlüsselt und würde beim Ändern gelöscht. Brauchst du ihn noch, hole ihn vorher mit „Vorherigen Tresor wiederherstellen“ unter „Vorheriger Tresorstand“ (Tab „Tresor“) zurück. Dabei tauscht er die Plätze mit dem aktuellen Stand; prüfe also vor dem Ändern, welchen Stand du behalten willst.",
     "placeholders": {
       "when": {
         "content": "$1"
@@ -887,7 +890,7 @@
     "message": "Sperren und Entsperren"
   },
   "lockedHint": {
-    "message": "Der Tresor ist gesperrt oder noch nicht eingerichtet. Entsperre ihn oben mit deinem Master-Passwort oder lege dort eines fest."
+    "message": "Der Tresor ist gesperrt oder noch nicht eingerichtet. Entsperre ihn oben mit deinem lokalen CTA-Passwort oder lege dort eines fest."
   },
   "replaceCheckNote": {
     "message": "Prüfen ändert noch nichts."
@@ -1365,7 +1368,7 @@
     "message": "Sicherung vermerkt"
   },
   "importEncryptedNote": {
-    "message": "Verschlüsselte CTA-Sicherung. Gib ihr Export-Passwort und dein Master-Passwort ein; CTA prüft die Datei und zeigt dir dann ihre Einträge zur Auswahl."
+    "message": "Verschlüsselte CTA-Sicherung. Gib ihr Export-Passwort und dein lokales CTA-Passwort ein; CTA prüft die Datei und zeigt dir dann ihre Einträge zur Auswahl."
   },
   "importSelectAll": {
     "message": "Alle auswählen"
@@ -1457,7 +1460,7 @@
     "message": "Mit einem vorhandenen Tresor verbinden"
   },
   "syncCreateNote": {
-    "message": "Der gemeinsame Tresor verwendet das aktuelle Master-Passwort dieses Geräts. Wer an die Datei gelangt, kann versuchen, das Passwort zu erraten. Verwende deshalb ein starkes."
+    "message": "Lege ein Passwort für den gemeinsamen Tresor fest. Jedes Gerät braucht es einmal zum Verbinden. Es ist unabhängig vom lokalen CTA-Passwort, das unverändert bleibt. Wer an die Datei gelangt, kann versuchen, das Passwort zu erraten. Verwende deshalb ein starkes."
   },
   "syncConnectNote": {
     "message": "Du siehst zuerst, was zusammengeführt wird. Bis zu deiner Bestätigung wird nichts geändert."
@@ -1475,7 +1478,10 @@
     "message": "Erstelle in den Sicherheitseinstellungen von Nextcloud ein App-Passwort. Es erlaubt den Zugriff auf alle Dateien dieses Nextcloud-Kontos. Sicherer ist deshalb ein eigenes Konto für CTA."
   },
   "syncSharedPassword": {
-    "message": "Master-Passwort des gemeinsamen Tresors"
+    "message": "Passwort des gemeinsamen Tresors"
+  },
+  "syncSharedConfirm": {
+    "message": "Passwort des gemeinsamen Tresors wiederholen"
   },
   "syncCreateButton": {
     "message": "Gemeinsamen Tresor anlegen"
@@ -1528,7 +1534,7 @@
     }
   },
   "syncPreviewPassword": {
-    "message": "Nach dem Verbinden entsperrst du dieses Gerät mit dem Master-Passwort des gemeinsamen Tresors."
+    "message": "Nach dem Verbinden entsperrst du dieses Gerät weiterhin mit seinem lokalen CTA-Passwort. Es ändert sich nicht."
   },
   "syncConnectButton": {
     "message": "Verbinden"
@@ -1574,7 +1580,7 @@
     "message": "Vom gemeinsamen Tresor trennen?"
   },
   "syncStopText": {
-    "message": "Dieses Gerät behält seine Einträge und sein Master-Passwort, tauscht aber keine Änderungen mehr aus. Die verschlüsselte Datei bleibt auf dem Server."
+    "message": "Dieses Gerät behält seine Einträge und sein lokales CTA-Passwort, tauscht aber keine Änderungen mehr aus. Die verschlüsselte Datei bleibt auf dem Server."
   },
   "syncStopped": {
     "message": "Verbindung getrennt. Die Einträge bleiben auf diesem Gerät."
@@ -1597,19 +1603,34 @@
     "message": "Öffnen"
   },
   "syncAdoptLabel": {
-    "message": "Neues Master-Passwort des gemeinsamen Tresors"
+    "message": "Neues Passwort des gemeinsamen Tresors"
   },
   "syncAdoptButton": {
     "message": "Neues Passwort verwenden"
   },
   "syncAdopted": {
-    "message": "Dieses Gerät verwendet jetzt das neue Master-Passwort. Entsperre es ab sofort damit."
+    "message": "Passwort des gemeinsamen Tresors übernommen. Dieses Gerät entsperrst du weiterhin mit seinem lokalen CTA-Passwort."
   },
-  "syncOldPassword": {
-    "message": "Das Master-Passwort des gemeinsamen Tresors wurde auf einem anderen Gerät geändert. Entsperre noch einmal mit dem bisherigen Passwort dieses Geräts; danach fragt CTA nach dem neuen."
+  "syncUnlockHint": {
+    "message": "Verwende das lokale CTA-Passwort dieses Geräts, nicht das Passwort des gemeinsamen Tresors."
+  },
+  "syncRekeyTitle": {
+    "message": "Passwort des gemeinsamen Tresors ändern"
+  },
+  "syncRekeyNote": {
+    "message": "Gilt für alle verbundenen Geräte: Jedes fragt einmal nach dem neuen Passwort des gemeinsamen Tresors. Jedes Gerät behält sein lokales CTA-Passwort. Braucht eine Verbindung zum Server."
+  },
+  "syncRekeyConfirm": {
+    "message": "Neues Passwort des gemeinsamen Tresors wiederholen"
+  },
+  "syncRekeyed": {
+    "message": "Passwort des gemeinsamen Tresors geändert. Dein lokales CTA-Passwort bleibt gleich. Deine anderen Geräte fragen einmal nach dem neuen Passwort des gemeinsamen Tresors."
+  },
+  "syncUnconfirmed": {
+    "message": "Eine Änderung des Passworts des gemeinsamen Tresors ist noch nicht bestätigt. Bis dahin gilt das bisherige. CTA prüft das bei jedem Abgleich; du kannst es auch erneut ändern."
   },
   "syncChangeNote": {
-    "message": "Das ändert auch das Passwort des gemeinsamen Tresors und braucht eine Verbindung zum Server. Entsperre deine anderen Geräte noch einmal mit dem bisherigen Passwort und gib dann im Tab „Tresor“ das neue ein."
+    "message": "Das ändert nur das lokale CTA-Passwort dieser Installation. Das Passwort des gemeinsamen Tresors bleibt gleich; ändern kannst du es im Tab „Tresor“."
   },
   "syncReviewTitle": {
     "message": "Deine Entscheidung nötig"
@@ -1745,7 +1766,7 @@
     "message": "Dort liegt kein gemeinsamer Tresor."
   },
   "syncErr_password": {
-    "message": "Das Master-Passwort des gemeinsamen Tresors ist falsch."
+    "message": "Das Passwort des gemeinsamen Tresors ist falsch."
   },
   "syncErr_damaged": {
     "message": "Die gemeinsame Datei ist beschädigt. Es wurde nichts geändert. In Nextcloud gibt es möglicherweise noch eine frühere Version."
@@ -1755,9 +1776,6 @@
   },
   "syncErr_too_large": {
     "message": "Der Tresor ist zu groß zum Teilen."
-  },
-  "syncErr_previous": {
-    "message": "Auf diesem Gerät liegt noch ein früherer Tresor, den das neue Passwort nicht öffnen könnte. Stelle ihn zuerst weiter unten auf dieser Seite wieder her oder lösche ihn."
   },
   "syncErr_changed": {
     "message": "Die Vorschau gilt nicht mehr. Bitte prüfe erneut."
@@ -1769,10 +1787,10 @@
     "message": "Andere Geräte schreiben gerade gleichzeitig. CTA versucht es später erneut."
   },
   "syncErr_password_changed": {
-    "message": "Das Master-Passwort des gemeinsamen Tresors wurde auf einem anderen Gerät geändert. Gib das neue einmal im Tab „Tresor“ ein. Deine Änderungen auf diesem Gerät bleiben erhalten."
+    "message": "Das Passwort des gemeinsamen Tresors wurde auf einem anderen Gerät geändert. Gib das neue einmal im Tab „Tresor“ ein. Dein lokales CTA-Passwort und deine Änderungen auf diesem Gerät bleiben erhalten."
   },
   "syncErr_rekey_unsure": {
-    "message": "Es ist nicht sicher, ob der Server das neue Passwort übernommen hat. Dieses Gerät verwendet weiterhin das bisherige. Wenn CTA im Tab „Tresor“ nach dem neuen Passwort fragt, gib es dort ein."
+    "message": "Es ist nicht sicher, ob der Server das neue Passwort des gemeinsamen Tresors übernommen hat. CTA prüft das beim nächsten Abgleich und schließt die Änderung dann selbst ab. Dein lokales CTA-Passwort wurde nicht geändert."
   },
   "syncErr_permission": {
     "message": "CTA hat keinen Zugriff mehr auf diesen Server. Wähle „Jetzt synchronisieren“, um ihn wieder zu erlauben."

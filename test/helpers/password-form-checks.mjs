@@ -81,7 +81,7 @@ export async function passwordFormChecks({ ev, record, forms, password, wrong = 
   const masked = ["password", text.show], shown = ["text", text.hide]; // the secret key names itself
   const eyeOf = (x, type) => (x.name === "accountForm.secret" ? { password: ["password", text.showKey], text: ["text", text.hideKey] } : { password: masked, text: shown })[type];
   record("PF-eyes", "#175: every password field in Settings and the secret key field has its own Show/Hide button: masked at first, independent, name switches, text kept",
-    eq(eyes.bare, []) && eyes.fields.length === 20 && eyes.fields.every((x) => eq(x.before, eyeOf(x, "password")) && eq(x.on, eyeOf(x, "text")) && eq(x.off, eyeOf(x, "password")) && x.alone && x.kept), eyes);
+    eq(eyes.bare, []) && eyes.fields.length === 24 && eyes.fields.every((x) => eq(x.before, eyeOf(x, "password")) && eq(x.on, eyeOf(x, "text")) && eq(x.off, eyeOf(x, "password")) && x.alone && x.kept), eyes);
 
   // Masked again after a tab switch, a reset, a cancelled biometric form and a lock of the page.
   const again = await ev(`async () => { const out = {}, f = (id) => document.getElementById(id), rev = (i) => { i.value = "Synthetic-175"; i.nextElementSibling.click(); return i.type === "text"; };
@@ -126,7 +126,7 @@ export async function changeWrongPasswordCheck({ ev, record, wrong = "synthetic-
   for (let i = 0; i < 100; i++) {
     r = await ev(`async () => { const m = document.getElementById("message"), b = m.getBoundingClientRect(), f = document.getElementById("unlockForm");
       return { locked: document.body.dataset.locked ?? null, message: m.textContent, kind: m.dataset.kind, inView: b.top >= 0 && b.bottom <= innerHeight, focusOnUnlock: document.activeElement === f.elements.password,
-        cleared: [...document.getElementById("changeForm").elements].every((e) => e.type !== "password" || !e.value), masked: !document.querySelector('.reveal-field input[type="text"]'), expected: browser.i18n.getMessage("errInvalid", [browser.i18n.getMessage("reason_current_password")]) }; }`);
+        cleared: [...document.getElementById("changeForm").elements].every((e) => e.type !== "password" || !e.value), masked: !document.querySelector('.reveal-field input[type="text"]'), expected: browser.i18n.getMessage("changeWrongCurrent") }; }`);
     if (r.kind === "error" && r.message) break;
     await sleep(200);
   }

@@ -112,7 +112,7 @@ export function createService({ session, local, alarms, now = Date.now,
   // whether or not "pendingReplace" itself was removed yet. No password, no derived key and
   // no plaintext entry is kept.
   const dropReplace = () => dropSealed("pendingReplace", "replaceKey");
-  const dropConnect = () => dropSealed("pendingConnect", "connectKey"); // the same for a shared vault preview (#24)
+  const dropConnect = () => session.remove("pendingConnect"); // a shared vault preview (#24), sealed with the session key
   async function dropSealed(record, keyName) {
     const e = epoch;
     await session.remove(record);
@@ -463,21 +463,8 @@ export function createService({ session, local, alarms, now = Date.now,
     return p;
   }
 
-  // Shared vault (#24): this device moves to the key of the shared master password, together with the
-  // merged entries, in one rotation. Locked first, like a password change; both keys were verified.
-  async function switchKey(ctx, { newKey, kdf, revision, payload }) {
-    const { key: oldKey, generation } = ctx.s;
-    if (ctx.e !== epoch) throw new LockedError("changed");
-    await wipe();
-    let r;
-    try { r = await store.rotate(oldKey, newKey, { expectedRevision: revision, kdf, replace: payload }); }
-    catch (e) { if (e instanceof VaultError && e.reason === "conflict") throw new ConflictError(); throw e; }
-    await rewrapCodeView(payload, oldKey, newKey, generation, kdf.salt);
-    await passwordSession(newKey, { payload, revision: r.revision });
-    return { revision: r.revision, locked: false };
-  }
   const sync = transport && createSync({ transport, store, session, local, alarms, now, randomId, exclusive, requireSession, recheck,
-    readVault, commitAccounts, patchSession, dropConnect, authorizeSensitive, switchKey, lock: wipe });
+    readVault, commitAccounts, dropConnect, authorizeSensitive });
 
   const api = {
     ...sync?.api,
@@ -524,7 +511,7 @@ export function createService({ session, local, alarms, now = Date.now,
         if (r.status === "recoverable") {
           return { unlocked: false, recoverable: true, damage: r.damage, generationVerified: r.generationVerified };
         }
-        await passwordSession(key, r);
+        await passwordSession(key, sync ? await sync.upgrade(key, password, r) : r);
         return { unlocked: true };
       });
     },
@@ -539,7 +526,7 @@ export function createService({ session, local, alarms, now = Date.now,
         let r;
         try { r = await store.load(key); } catch { r = null; }
         if (r?.status !== "ok") throw new acc.InputError("restore");
-        await passwordSession(key, r);
+        await passwordSession(key, sync ? await sync.upgrade(key, password, r) : r);
         return { unlocked: true };
       });
     },
@@ -554,18 +541,12 @@ export function createService({ session, local, alarms, now = Date.now,
     // the vault header). On success the session is locked (C2-A3): no key of the old
     // generation stays usable; the user unlocks again with the new password. On failure the
     // session is locked too, so it never looks unlocked while the vault state is uncertain.
-    // Connected to a shared vault: the shared file changes with it (sync.js, rekey).
-    async changePassword({ current, next, confirm, discardPrevious }) {
-      if (sync && await exclusive(async () => {
-        const { payload } = await readVault(await requireSession());
-        if (payload.sync) await checkChange(next, confirm, discardPrevious);
-        return !!payload.sync;
-      })) return sync.changePassword({ current, next });
+    // Only this installation: a connection to a shared vault moves along, its password stays (#24).
+    changePassword({ current, next, confirm, discardPrevious }) {
       return exclusive(async () => {
         const ctx = await requireSession();
         const p = await checkChange(next, confirm, discardPrevious);
         const { revision, payload } = await readVault(ctx);
-        if (payload.sync) throw new ConflictError(); // connected since the check above
         // Lock before any key work: operations racing the change can no longer use the
         // old session key (their re-check fails); the user unlocks again afterwards.
         await wipe();

@@ -39,7 +39,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 mkdirSync(OUT, { recursive: true });
 
 const CRITICAL = ["A-install", "A-setup", "A-totp", "A-key", "A-lock", "Q-image", "Q-confirm", "Q-cancel", "Q-reject", "Q-storage", "Q-nolog", "K-derive", "K-store",
-  "V-create", "V-auto", "V-background", "V-offline", "V-order", "V-notice", "V-deleted", "V-edited", "V-password", "V-stop"];
+  "V-create", "V-auto", "V-background", "V-offline", "V-order", "V-notice", "V-deleted", "V-edited", "V-password", "V-password-phone", "V-stop"];
 // Same rules as the Chromium harness (B2, test/chromium/report.mjs; kept separate until both are merged):
 // FAIL, ERROR, or a critical check that is NOT_TESTED or missing fails the run.
 const environment = () => process.env.GITHUB_ACTIONS

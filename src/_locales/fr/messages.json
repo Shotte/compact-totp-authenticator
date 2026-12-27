@@ -180,10 +180,10 @@
     "message": "Autorisation non accordée ; le verrouillage en cas d'inactivité reste désactivé."
   },
   "lockSettingsNeedUnlock": {
-    "message": "Déverrouillez avec votre mot de passe principal pour modifier les réglages de verrouillage. Rien n'a été modifié."
+    "message": "Déverrouillez avec votre mot de passe local de CTA pour modifier les réglages de verrouillage. Rien n'a été modifié."
   },
   "lockSettingsLocked": {
-    "message": "Les réglages de verrouillage ne peuvent être modifiés qu'après un déverrouillage avec le mot de passe principal."
+    "message": "Les réglages de verrouillage ne peuvent être modifiés qu'après un déverrouillage avec le mot de passe local de CTA."
   },
   "bioUnlockButton": {
     "message": "Déverrouiller par biométrie"
@@ -221,16 +221,16 @@
     "message": "Ouvrir avec l'empreinte digitale ou le verrouillage de l'appareil (consultation des codes uniquement)"
   },
   "bioSettingNote": {
-    "message": "La gestion des entrées, des réglages et des exportations nécessite toujours le mot de passe principal. Si la clé d'accès est synchronisée avec vos autres appareils, l'affichage des codes peut aussi y être ouvert."
+    "message": "La gestion des entrées, des réglages et des exportations nécessite toujours le mot de passe local de CTA. Si la clé d'accès est synchronisée avec vos autres appareils, l'affichage des codes peut aussi y être ouvert."
   },
   "bioConfirm": {
     "message": "Confirmer"
   },
   "bioWorking": {
-    "message": "Vérification du mot de passe principal…"
+    "message": "Vérification du mot de passe local de CTA…"
   },
   "bioWrongPassword": {
-    "message": "Le mot de passe principal est incorrect. Rien n'a été modifié."
+    "message": "Le mot de passe local de CTA est incorrect. Rien n'a été modifié."
   },
   "bioEnabledDone": {
     "message": "Le déverrouillage biométrique est configuré."
@@ -260,7 +260,7 @@
     "message": "Importer et restaurer"
   },
   "importPreviewNote": {
-    "message": "Choisissez une sauvegarde CTA chiffrée ou un fichier non chiffré ; cochez ensuite les entrées à ajouter. Formats pris en charge : totp.json de l'extension d'origine, l'export CTA non chiffré et les fichiers texte contenant des liens otpauth:// ou des exports Google Authenticator (otpauth-migration://), un par ligne. Choisissez un fichier pour voir un aperçu. Rien n'est enregistré avant votre confirmation avec votre mot de passe principal. Les entrées 2FA existantes ne sont jamais modifiées ; les doublons sont ignorés ; les entrées portant le même nom sont conservées."
+    "message": "Choisissez une sauvegarde CTA chiffrée ou un fichier non chiffré ; cochez ensuite les entrées à ajouter. Formats pris en charge : totp.json de l'extension d'origine, l'export CTA non chiffré et les fichiers texte contenant des liens otpauth:// ou des exports Google Authenticator (otpauth-migration://), un par ligne. Choisissez un fichier pour voir un aperçu. Rien n'est enregistré avant votre confirmation avec votre mot de passe local de CTA. Les entrées 2FA existantes ne sont jamais modifiées ; les doublons sont ignorés ; les entrées portant le même nom sont conservées."
   },
   "importApply": {
     "message": "Ajouter la sélection"
@@ -304,7 +304,7 @@
     "message": "Verrouillé. Veuillez déverrouiller."
   },
   "errPasswordRequired": {
-    "message": "Cette action nécessite le mot de passe principal. Déverrouillez avec votre mot de passe."
+    "message": "Cette action nécessite le mot de passe local de CTA. Déverrouillez avec votre mot de passe."
   },
   "errConflict": {
     "message": "Les données ont changé entre-temps ; la liste a été rechargée. Veuillez réessayer."
@@ -414,7 +414,7 @@
     "message": "Comportement"
   },
   "passwordLabel": {
-    "message": "Mot de passe principal"
+    "message": "Mot de passe local de CTA"
   },
   "unlockButton": {
     "message": "Déverrouiller"
@@ -435,22 +435,22 @@
     "message": "Échec du déverrouillage. Vérifiez le mot de passe."
   },
   "notInitialized": {
-    "message": "Pas encore configuré. Créez un mot de passe principal dans les paramètres."
+    "message": "Pas encore configuré. Créez un mot de passe local de CTA dans les paramètres."
   },
   "setupButton": {
     "message": "Configurer"
   },
   "setupTitle": {
-    "message": "Créer le mot de passe principal"
+    "message": "Créer le mot de passe local de CTA"
   },
   "setupWarning": {
     "message": "Vos entrées 2FA sont chiffrées avec ce mot de passe. Il est impossible de le récupérer : si vous l'oubliez, vos entrées 2FA sont perdues. Conservez-le en lieu sûr, par exemple dans un gestionnaire de mots de passe."
   },
   "newPassword": {
-    "message": "Nouveau mot de passe principal"
+    "message": "Nouveau mot de passe local de CTA"
   },
   "confirmPassword": {
-    "message": "Répéter le nouveau mot de passe principal"
+    "message": "Répéter le nouveau mot de passe local de CTA"
   },
   "showPassword": {
     "message": "Afficher le mot de passe"
@@ -474,7 +474,7 @@
     "message": "Au moins 12 caractères. Les longues phrases de passe sont les bienvenues ; aucune règle de caractères spéciaux."
   },
   "setupDone": {
-    "message": "Mot de passe principal créé. Le coffre est déverrouillé."
+    "message": "Mot de passe local de CTA créé. Le coffre est déverrouillé."
   },
   "openRecovery": {
     "message": "Ouvrir la restauration dans les paramètres"
@@ -486,7 +486,7 @@
     "message": "Le coffre actuel est endommagé, mais une sauvegarde vérifiée de la même génération de mot de passe est disponible. La restaurer peut faire perdre la modification la plus récente."
   },
   "vaultDamaged": {
-    "message": "Les données enregistrées sont endommagées et ne peuvent pas être restaurées de façon sûre. Réessayer le mot de passe n'y changera rien. Uniquement si vous disposez d'un fichier de sauvegarde chiffrée de CTA et connaissez son mot de passe d'export : supprimez CTA (cela efface les données endommagées), réinstallez-le et définissez un mot de passe principal. Ensuite, dans « Importer et restaurer » (onglet « Coffre »), choisissez le fichier de sauvegarde, saisissez son mot de passe d'export et votre mot de passe principal, cliquez sur « Vérifier » puis sur « Ajouter la sélection ». Sans une telle sauvegarde, gardez CTA installé : le supprimer ne vous rendra pas vos entrées."
+    "message": "Les données enregistrées sont endommagées et ne peuvent pas être restaurées de façon sûre. Réessayer le mot de passe n'y changera rien. Uniquement si vous disposez d'un fichier de sauvegarde chiffrée de CTA et connaissez son mot de passe d'export : supprimez CTA (cela efface les données endommagées), réinstallez-le et définissez un mot de passe local de CTA. Ensuite, dans « Importer et restaurer » (onglet « Coffre »), choisissez le fichier de sauvegarde, saisissez son mot de passe d'export et votre mot de passe local de CTA, cliquez sur « Vérifier » puis sur « Ajouter la sélection ». Sans une telle sauvegarde, gardez CTA installé : le supprimer ne vous rendra pas vos entrées."
   },
   "vaultDamagedShort": {
     "message": "Les données enregistrées sont endommagées. Ouvrez les paramètres pour savoir comment restaurer vos entrées 2FA depuis un export chiffré."
@@ -501,10 +501,10 @@
     "message": "Sauvegarde restaurée. Le coffre est déverrouillé."
   },
   "changePasswordTitle": {
-    "message": "Modifier le mot de passe principal"
+    "message": "Modifier le mot de passe local de CTA"
   },
   "currentPassword": {
-    "message": "Mot de passe principal actuel"
+    "message": "Mot de passe local de CTA actuel"
   },
   "changePasswordButton": {
     "message": "Modifier le mot de passe"
@@ -513,7 +513,10 @@
     "message": "Après la modification, le coffre est verrouillé ; déverrouillez-le avec le nouveau mot de passe."
   },
   "passwordChanged": {
-    "message": "Mot de passe principal modifié. Veuillez déverrouiller avec le nouveau mot de passe."
+    "message": "Mot de passe local de CTA modifié. Veuillez déverrouiller avec le nouveau mot de passe."
+  },
+  "changeWrongCurrent": {
+    "message": "Le mot de passe local de CTA actuel était incorrect. Rien n’a été modifié ; déverrouillez avec votre ancien mot de passe local de CTA."
   },
   "reason_password": {
     "message": "mot de passe manquant ou trop long"
@@ -570,7 +573,7 @@
     "message": "Répéter le mot de passe d'export"
   },
   "exportUseMaster": {
-    "message": "Utiliser plutôt mon mot de passe principal comme mot de passe d'export (déconseillé)"
+    "message": "Utiliser plutôt mon mot de passe local de CTA comme mot de passe d'export (déconseillé)"
   },
   "exportPlainWarning": {
     "message": "Attention : ce fichier contient tous les secrets en clair. Toute personne qui l'obtient peut générer vos codes. Créez-le uniquement si nécessaire, conservez-le hors ligne et supprimez-le ensuite."
@@ -612,7 +615,7 @@
     }
   },
   "reason_export_password_same": {
-    "message": "le mot de passe d'export doit être différent du mot de passe principal (ou choisissez l'option du mot de passe principal)"
+    "message": "le mot de passe d'export doit être différent du mot de passe local de CTA (ou choisissez l'option du mot de passe local de CTA)"
   },
   "reason_kind": {
     "message": "format d'export inconnu"
@@ -686,10 +689,10 @@
     "message": "Importation annulée. Rien n'a été enregistré."
   },
   "importScanned": {
-    "message": "Export Google Authenticator scanné. Vérifiez les comptes ci-dessous et confirmez avec votre mot de passe principal."
+    "message": "Export Google Authenticator scanné. Vérifiez les comptes ci-dessous et confirmez avec votre mot de passe local de CTA."
   },
   "importScannedBatch": {
-    "message": "Export Google Authenticator scanné (code QR $PART$ sur $TOTAL$). Vérifiez les comptes ci-dessous, confirmez avec votre mot de passe principal, puis scannez le code QR suivant.",
+    "message": "Export Google Authenticator scanné (code QR $PART$ sur $TOTAL$). Vérifiez les comptes ci-dessous, confirmez avec votre mot de passe local de CTA, puis scannez le code QR suivant.",
     "placeholders": {
       "part": {
         "content": "$1"
@@ -747,7 +750,7 @@
     "message": "La session a expiré ou a été verrouillée (verrouillage automatique). L'action n'a pas été effectuée et rien n'a été modifié. Déverrouillez CTA et réessayez."
   },
   "restoreWrongMaster": {
-    "message": "Le mot de passe principal de ce coffre est incorrect. Rien n'a été restauré."
+    "message": "Le mot de passe local de CTA de ce coffre est incorrect. Rien n'a été restauré."
   },
   "restoreDecryptFailed": {
     "message": "La sauvegarde n'a pas pu être déchiffrée : le mot de passe d'export est incorrect ou le fichier est endommagé. Rien n'a été restauré."
@@ -781,7 +784,7 @@
     }
   },
   "replaceKeepsCopy": {
-    "message": "Avant le remplacement, votre état actuel est enregistré et vérifié sous forme de copie chiffrée. Vous pourrez ensuite le rétablir sous « État précédent du coffre », tant que vous ne supprimez pas la copie, ne remplacez pas à nouveau le coffre et ne modifiez pas votre mot de passe principal."
+    "message": "Avant le remplacement, votre état actuel est enregistré et vérifié sous forme de copie chiffrée. Vous pourrez ensuite le rétablir sous « État précédent du coffre », tant que vous ne supprimez pas la copie, ne remplacez pas à nouveau le coffre et ne modifiez pas votre mot de passe local de CTA."
   },
   "replacing": {
     "message": "En cours…"
@@ -810,7 +813,7 @@
     "message": "Le fichier n'est pas une sauvegarde CTA chiffrée valide. Rien n'a été modifié."
   },
   "previousText": {
-    "message": "État précédent du coffre du $WHEN$ avec $COUNT$ entrées 2FA – conservé chiffré, ouvert avec votre mot de passe principal.",
+    "message": "État précédent du coffre du $WHEN$ avec $COUNT$ entrées 2FA – conservé chiffré, ouvert avec votre mot de passe local de CTA.",
     "placeholders": {
       "when": {
         "content": "$1"
@@ -852,7 +855,7 @@
     }
   },
   "changePreviousText": {
-    "message": "Concerne uniquement la modification du mot de passe principal : l'état précédent du coffre du $WHEN$ est chiffré avec votre mot de passe principal actuel et serait supprimé par la modification. Si vous en avez encore besoin, rétablissez-le d'abord avec « Restaurer le coffre précédent » sous « État précédent du coffre » (onglet « Coffre »). Il est alors échangé avec l'état actuel ; vérifiez donc quel état vous voulez conserver avant de modifier le mot de passe.",
+    "message": "Concerne uniquement la modification du mot de passe local de CTA : l'état précédent du coffre du $WHEN$ est chiffré avec votre mot de passe local de CTA actuel et serait supprimé par la modification. Si vous en avez encore besoin, rétablissez-le d'abord avec « Restaurer le coffre précédent » sous « État précédent du coffre » (onglet « Coffre »). Il est alors échangé avec l'état actuel ; vérifiez donc quel état vous voulez conserver avant de modifier le mot de passe.",
     "placeholders": {
       "when": {
         "content": "$1"
@@ -887,7 +890,7 @@
     "message": "Verrouillage et déverrouillage"
   },
   "lockedHint": {
-    "message": "Le coffre est verrouillé ou pas encore configuré. Déverrouillez-le ci-dessus avec votre mot de passe principal, ou créez-en un au même endroit."
+    "message": "Le coffre est verrouillé ou pas encore configuré. Déverrouillez-le ci-dessus avec votre mot de passe local de CTA, ou créez-en un au même endroit."
   },
   "replaceCheckNote": {
     "message": "La vérification ne modifie encore rien."
@@ -1365,7 +1368,7 @@
     "message": "Sauvegarde notée"
   },
   "importEncryptedNote": {
-    "message": "Sauvegarde CTA chiffrée. Saisissez son mot de passe d'exportation et votre mot de passe principal ; CTA vérifie le fichier puis affiche ses entrées pour la sélection."
+    "message": "Sauvegarde CTA chiffrée. Saisissez son mot de passe d'exportation et votre mot de passe local de CTA ; CTA vérifie le fichier puis affiche ses entrées pour la sélection."
   },
   "importSelectAll": {
     "message": "Tout sélectionner"
@@ -1457,7 +1460,7 @@
     "message": "Se connecter à un coffre partagé existant"
   },
   "syncCreateNote": {
-    "message": "Le coffre partagé utilise le mot de passe principal actuel de cet appareil. Quiconque obtient le fichier peut tenter de le deviner : choisissez un mot de passe fort."
+    "message": "Définissez un mot de passe pour le coffre partagé. Chaque appareil en a besoin une fois pour se connecter. Il est indépendant du mot de passe local de CTA, qui reste inchangé. Quiconque obtient le fichier peut tenter de le deviner : choisissez un mot de passe fort."
   },
   "syncConnectNote": {
     "message": "Vous voyez d'abord ce qui sera fusionné. Rien n'est modifié avant votre confirmation."
@@ -1475,7 +1478,10 @@
     "message": "Créez un mot de passe d'application dans les paramètres de sécurité de Nextcloud. Il donne accès à tous les fichiers de ce compte Nextcloud : un compte séparé pour CTA est plus sûr."
   },
   "syncSharedPassword": {
-    "message": "Mot de passe principal du coffre partagé"
+    "message": "Mot de passe du coffre partagé"
+  },
+  "syncSharedConfirm": {
+    "message": "Répéter le mot de passe du coffre partagé"
   },
   "syncCreateButton": {
     "message": "Créer le coffre partagé"
@@ -1528,7 +1534,7 @@
     }
   },
   "syncPreviewPassword": {
-    "message": "Après la connexion, déverrouillez cet appareil avec le mot de passe principal du coffre partagé."
+    "message": "Après la connexion, vous déverrouillez toujours cet appareil avec son mot de passe local de CTA. Il ne change pas."
   },
   "syncConnectButton": {
     "message": "Connecter"
@@ -1574,7 +1580,7 @@
     "message": "Se déconnecter du coffre partagé ?"
   },
   "syncStopText": {
-    "message": "Cet appareil conserve ses entrées et son mot de passe principal, mais les modifications ne sont plus échangées. Le fichier chiffré reste sur le serveur."
+    "message": "Cet appareil conserve ses entrées et son mot de passe local de CTA, mais les modifications ne sont plus échangées. Le fichier chiffré reste sur le serveur."
   },
   "syncStopped": {
     "message": "Déconnecté. Les entrées restent sur cet appareil."
@@ -1597,19 +1603,34 @@
     "message": "Ouvrir"
   },
   "syncAdoptLabel": {
-    "message": "Nouveau mot de passe principal du coffre partagé"
+    "message": "Nouveau mot de passe du coffre partagé"
   },
   "syncAdoptButton": {
     "message": "Utiliser le nouveau mot de passe"
   },
   "syncAdopted": {
-    "message": "Cet appareil utilise maintenant le nouveau mot de passe principal. Déverrouillez-le désormais avec celui-ci."
+    "message": "Mot de passe du coffre partagé accepté. Cet appareil se déverrouille toujours avec son mot de passe local de CTA."
   },
-  "syncOldPassword": {
-    "message": "Le mot de passe principal du coffre partagé a été modifié sur un autre appareil. Déverrouillez encore une fois avec l’ancien mot de passe de cet appareil ; CTA demandera ensuite le nouveau."
+  "syncUnlockHint": {
+    "message": "Utilisez le mot de passe local de CTA de cet appareil, pas le mot de passe du coffre partagé."
+  },
+  "syncRekeyTitle": {
+    "message": "Modifier le mot de passe du coffre partagé"
+  },
+  "syncRekeyNote": {
+    "message": "S’applique à tous les appareils connectés : chacun demande une fois le nouveau mot de passe du coffre partagé. Chaque appareil garde son mot de passe local de CTA. Nécessite une connexion au serveur."
+  },
+  "syncRekeyConfirm": {
+    "message": "Répéter le nouveau mot de passe du coffre partagé"
+  },
+  "syncRekeyed": {
+    "message": "Mot de passe du coffre partagé modifié. Votre mot de passe local de CTA reste le même. Vos autres appareils demandent une fois le nouveau mot de passe du coffre partagé."
+  },
+  "syncUnconfirmed": {
+    "message": "Une modification du mot de passe du coffre partagé n’est pas encore confirmée. D’ici là, l’ancien reste valable. CTA le vérifie à chaque synchronisation ; vous pouvez aussi le modifier à nouveau."
   },
   "syncChangeNote": {
-    "message": "Cela modifie aussi le mot de passe du coffre partagé et nécessite une connexion au serveur. Sur vos autres appareils, déverrouillez encore une fois avec l’ancien mot de passe, puis saisissez le nouveau dans l’onglet « Coffre »."
+    "message": "Cela modifie uniquement le mot de passe local de CTA de cette installation. Le mot de passe du coffre partagé reste le même ; vous pouvez le modifier dans l’onglet « Coffre »."
   },
   "syncReviewTitle": {
     "message": "À vous de décider"
@@ -1745,7 +1766,7 @@
     "message": "Aucun coffre partagé ne se trouve à cet endroit."
   },
   "syncErr_password": {
-    "message": "Le mot de passe principal du coffre partagé est incorrect."
+    "message": "Le mot de passe du coffre partagé est incorrect."
   },
   "syncErr_damaged": {
     "message": "Le fichier partagé est endommagé. Rien n'a été modifié. Nextcloud en conserve peut-être une version antérieure."
@@ -1755,9 +1776,6 @@
   },
   "syncErr_too_large": {
     "message": "Le coffre est trop volumineux pour être partagé."
-  },
-  "syncErr_previous": {
-    "message": "Cet appareil conserve encore un ancien coffre que le nouveau mot de passe ne pourrait pas ouvrir. Restaurez-le ou supprimez-le d'abord, plus bas dans cet onglet."
   },
   "syncErr_changed": {
     "message": "L'aperçu n'est plus valable. Veuillez vérifier à nouveau."
@@ -1769,10 +1787,10 @@
     "message": "D'autres appareils écrivent en même temps. CTA réessaiera plus tard."
   },
   "syncErr_password_changed": {
-    "message": "Le mot de passe principal du coffre partagé a été modifié sur un autre appareil. Saisissez le nouveau une fois dans l’onglet « Coffre ». Vos modifications sur cet appareil sont conservées."
+    "message": "Le mot de passe du coffre partagé a été modifié sur un autre appareil. Saisissez le nouveau une fois dans l’onglet « Coffre ». Votre mot de passe local de CTA et vos modifications sur cet appareil sont conservés."
   },
   "syncErr_rekey_unsure": {
-    "message": "Il n’est pas certain que le serveur ait accepté le nouveau mot de passe. Cet appareil utilise toujours l’ancien. Si CTA demande le nouveau mot de passe dans l’onglet « Coffre », saisissez-le à cet endroit."
+    "message": "Il n’est pas certain que le serveur ait accepté le nouveau mot de passe du coffre partagé. CTA le vérifie à la prochaine synchronisation et, le cas échéant, termine lui-même la modification. Votre mot de passe local de CTA n’a pas changé."
   },
   "syncErr_permission": {
     "message": "CTA n’a plus accès à ce serveur. Choisissez « Synchroniser maintenant » pour l’autoriser à nouveau."

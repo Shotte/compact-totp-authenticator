@@ -1234,7 +1234,7 @@ async function init() {
     }
     await showLocked("unlock"); // the old session is gone; unlock with the new password
     say(t("passwordChanged"));
-  }, { errors: { "previous-exists": "changePreviousNeeded" } });
+  }, { errors: { "previous-exists": "changePreviousNeeded", "current-password": "changeWrongCurrent" } });
   passwordForm("exportForm", submitExport, { progress: "exporting", after: updateExportForm,
     fieldOf: { "current-password": "password", "export-password-same": "exportPassword" } });
   $("previousForm").addEventListener("submit", askPrevious);
