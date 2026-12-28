@@ -73,7 +73,7 @@ Disponible pour Firefox sur ordinateur et Android. L’affichage sur deux colonn
 6. Gérez, modifiez et réorganisez vos entrées.
 7. Thème sombre.
 8. Firefox pour Android : grandes lignes, un appui copie le code.
-9. Le même coffre partagé sur votre téléphone.
+9. Le même coffre partagé sur votre téléphone, avec son propre mot de passe.
 
 ## Italiano (it)
 
@@ -140,7 +140,7 @@ Disponibile per Firefox su computer e Android. Il layout a due colonne e l’alt
 6. Gestisci, modifica e riordina le tue voci.
 7. Tema scuro.
 8. Firefox per Android: righe grandi, un tocco copia il codice.
-9. La stessa cassaforte condivisa sul telefono.
+9. La stessa cassaforte condivisa sul telefono, con una propria password.
 
 ## Nederlands (nl)
 
@@ -207,7 +207,7 @@ Beschikbaar voor Firefox op de computer en op Android. Twee kolommen en een inst
 6. Beheer, bewerk en sorteer je items.
 7. Donker thema.
 8. Firefox voor Android: grote rijen, tikken kopieert de code.
-9. Dezelfde gedeelde kluis op je telefoon.
+9. Dezelfde gedeelde kluis op je telefoon, met een eigen wachtwoord.
 
 ## Polski (pl)
 
@@ -274,7 +274,7 @@ Dostępne w Firefoksie na komputerze i na Androidzie. Dwie kolumny i regulacja w
 6. Zarządzaj wpisami, edytuj je i zmieniaj ich kolejność.
 7. Ciemny motyw.
 8. Firefox na Androida: duże wiersze, dotknięcie kopiuje kod.
-9. Ten sam wspólny sejf na telefonie.
+9. Ten sam wspólny sejf na telefonie, z własnym hasłem.
 
 ## Português do Brasil (pt-BR)
 
@@ -341,7 +341,7 @@ Disponível para Firefox no computador e no Android. O layout de duas colunas e 
 6. Gerencie, edite e reordene suas entradas.
 7. Tema escuro.
 8. Firefox para Android: linhas grandes, um toque copia o código.
-9. O mesmo cofre compartilhado no seu celular.
+9. O mesmo cofre compartilhado no seu celular, com senha própria.
 
 ## Español (es-ES)
 
@@ -408,4 +408,4 @@ Disponible para Firefox en ordenador y Android. Las dos columnas y la altura aju
 6. Gestiona, edita y ordena tus entradas.
 7. Tema oscuro.
 8. Firefox para Android: filas grandes, un toque copia el código.
-9. La misma bóveda compartida en tu teléfono.
+9. La misma bóveda compartida en tu teléfono, con su propia contraseña.

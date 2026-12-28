@@ -4,14 +4,14 @@ Status: **desktop images taken and reviewed on 2026-12-28** (RC-11): 114 images,
 159.0.8154.113, Edge 159.0.4402.78, German and English, extension code of the accepted candidate (`7afce6f`), visible run with the
 real toolbar popup. They are in `<out>` (below), not in the repository. Retake the affected images after every UI change before the
 release; `manifest.json` names the commit.
-**S24 images** (RC-12) were taken by the owner on 2026-12-27 with the test build 1.2.2.17 (`6bcf5af`). The popup is still valid; the
-**Vault tab is outdated** by the two passwords and needs a new photo in German and English.
+**S24 images** (RC-12) were taken by the owner: the popup on 2026-12-27 with the test build 1.2.2.17 (`6bcf5af`), the Vault tab in
+German and English on 2026-12-28 with 1.2.2.20 (`7afce6f`), which shows the two passwords.
 Only the folders
 `firefox`, `chrome`, `edge` and `s24/store` are for submission, never images of trial runs.
 
 The files in `s24/store` are cut from the originals in `s24` and scaled onto 1280 × 800; nothing is drawn over. Cut off:
 status and navigation bar, the lower rows, and the metadata of the phone. The originals themselves are not for submission.
-`s24/manifest.json` holds the checksums. `vault_de.jpg` and `vault_en.jpg` show the empty setup form and are not selected.
+`s24/manifest.json` holds the checksums. `vault_synced_de.jpg` and `vault_synced_en.jpg` are the older Vault photos and are not selected.
 
 ## Rules
 - Synthetic accounts and secrets, disposable profiles. No password, app password, setup QR code or private server
@@ -57,10 +57,10 @@ Without a visible window (trial): `MOZ_HEADLESS=1` without `--native`, and `CHRO
 | 6 | `settings-entries` | Manage, edit and reorder your entries. | Einträge verwalten, bearbeiten und sortieren. |
 | 7 | `popup-dark` | Dark theme. | Dunkles Design. |
 | 8 | `s24/store/popup` | Firefox for Android: large rows, tap to copy. | Firefox für Android: große Zeilen, Tippen kopiert. |
-| 9 | `s24/store/en-vault` (German: `de-vault`) | The same shared vault on your phone. | Derselbe gemeinsame Tresor auf dem Smartphone. |
+| 9 | `s24/store/en-vault` (German: `de-vault`) | The same shared vault on your phone, with a password of its own. | Derselbe gemeinsame Tresor auf dem Smartphone, mit eigenem Passwort. |
 
-AMO gets the popup on a neutral background (owner's decision, 2026-12-28), not the `-native` images. Image 9 waits for the new
-photos; do not submit the current `en-vault` and `de-vault`. Captions in the other six languages:
+AMO gets the popup on a neutral background (owner's decision, 2026-12-28), not the `-native` images.
+Captions in the other six languages:
 [AMO-LISTING-1.3.0-TRANSLATIONS.md](AMO-LISTING-1.3.0-TRANSLATIONS.md).
 
 ### Chrome Web Store (1 to 5) and Edge Add-ons (1 to 6)
