@@ -58,8 +58,14 @@ try {
   npx web-ext sign --channel listed --amo-metadata docs/amo-metadata-1.3.0.json --source-dir dist/signing/1.3.0/source --artifacts-dir dist/signing/1.3.0/signed
 } finally { Remove-Item Env:WEB_EXT_API_KEY, Env:WEB_EXT_API_SECRET -ErrorAction SilentlyContinue }
 ```
-- If AMO refuses the request, no version is created. Fix the cause and run the command again.
-- `web-ext` may stop waiting before Mozilla's review is done. That is not a failure.
+- **Never repeat the command on the strength of its output alone.** After a timeout, a lost connection, an error message or any
+  other unclear outcome, first open the add-on's version list in the AMO Developer Hub ("Manage Status & Versions") and look for 1.3.0,
+  in any state (awaiting review, approved, disabled).
+  - **1.3.0 is there:** the submission arrived. Do not run the command again; go on with the check below and part C.
+  - **1.3.0 is not there:** reload the page after a few minutes and look again. Only when it is confirmed that no version was created, fix the
+    cause and run the command again.
+  - **Not clear, or the Developer Hub cannot be reached:** wait; do not retry.
+- `web-ext` may stop waiting before Mozilla's review is done. That is not a failure, and the version exists.
 - **Right after the submission,** on the version's Developer Hub page: both platforms, release notes in eight languages, reviewer notes, privacy policy. Record any deviation.
 
 ### C. After AMO approval
@@ -84,4 +90,5 @@ try {
 - `compare-release` is not EQUIVALENT.
 - `verify-signed` fails, or the installed `signedState` is below 2.
 - The update test loses data or settings, or the update asks for a permission.
+- The outcome of the submission is unclear: no retry before the Developer Hub shows that no version 1.3.0 exists.
 - A new release-blocking finding comes up.

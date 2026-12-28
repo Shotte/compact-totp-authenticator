@@ -127,6 +127,10 @@ redirects, and contacts only the server the user entered.
 What is sent: user name and app password for that server (HTTP Basic), and the file
 cta-shared-vault.json, encrypted on the device with AES-256-GCM. No password of the vault is sent.
 Nothing is sent to the developer.
+Setup also writes a temporary test file next to it, cta-shared-vault.json.test-<16 random hex
+digits>. It holds a single digit and no user data. CTA overwrites it to prove that the server
+honors If-Match and If-None-Match, then deletes it, also when the check fails. If the DELETE
+request itself fails, the file can stay on the server; the user can delete it there.
 
 Why the optional host permission https://*/*: the server is chosen by the user, so its address
 is not known in advance. CTA requests only https://<that host>/* together with the data
