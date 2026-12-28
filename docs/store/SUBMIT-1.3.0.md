@@ -2,6 +2,9 @@
 
 Status (2026-12-28): **prepared, nothing uploaded or submitted.** Each store needs its own approval by the owner.
 
+**1.3.0 is submitted by hand in the dashboards** (owner's decision, 2026-12-28): the texts and images need the dashboard anyway, and the
+submission is certain to contain both. Use the two sections "Dashboard steps". The API part is for later updates that change only the package.
+
 | | |
 |---|---|
 | Package | `C:\Workspace\_cta-release-1.3.0\dist\targets\chromium.zip`, 68 files, 1,330,994 bytes, built from `2d76c58f1d5cb236b621045626bea32b0ba5458e` |
@@ -11,7 +14,48 @@ Status (2026-12-28): **prepared, nothing uploaded or submitted.** Each store nee
 | Images | selection in [SCREENSHOTS-1.3.0.md](../SCREENSHOTS-1.3.0.md): 5 for Chrome, 6 for Edge, German and English |
 | Upload set | `C:\Workspace\_scratch\compact-totp-authenticator\1.3.0-stores\` (`chrome`, `edge`, `SHA256SUMS.txt`) |
 
-## What the APIs can and cannot do (official pages, read 2026-12-28)
+## Order: package, then listing, then one submission
+
+Both stores keep one draft per extension; package and listing go to review together. Upload first, because name, short description and the list
+of languages come from the package; submit once, when both are in the draft. Submitting the package first would leave the listing out of that
+review. While a submission is in review, Chrome's listing can only be edited after cancelling the review; in Edge, publishing a change restarts it.
+
+**Both stores publish automatically after the review.** Chrome offers to hold the approved version back (untick automatic publishing, 30 days);
+Edge documents no such option.
+
+## Dashboard steps, Chrome (<https://chrome.google.com/webstore/devconsole>)
+
+1. Open Compact TOTP Authenticator. Stop if it shows "Pending review" or if **Package** has a draft besides the published 1.2.2.
+2. **Package** → Upload new package → `chrome\compact-totp-authenticator-1.3.0-chromium.zip`. The draft must show version 1.3.0 and no new permission.
+3. **Store listing**, for each of the 8 languages: replace the description with `chrome\texte\<language>.txt`.
+4. Screenshots: delete the 4 old ones; German gets `chrome\bilder-de\1` to `5`, English `chrome\bilder-en\1` to `5`, in that order. The other languages
+   use the English images: replace them wherever the old ones are shown (global or localized screenshots).
+5. Icon, promo tile, category, website and support address stay as they are.
+6. **Privacy:** change nothing. Check: permissions `storage`, `alarms`, `activeTab`, optional `idle`; remote code "No"; policy link `…/blob/main/docs/PRIVACY.md`.
+7. **Test instructions:** replace the text with `chrome\pruefhinweis.txt`. If the field is too short, stop; the text is then shortened first.
+8. **Save draft**, reload the page, check version 1.3.0 and every language.
+9. After the owner's approval for Chrome: **Submit for review**, once. If the page hangs, reload and read the status first; "Pending review" means it was received.
+
+## Dashboard steps, Edge (<https://partner.microsoft.com/dashboard/microsoftedge/overview>)
+
+1. Open Compact TOTP Authenticator. Stop if it shows "In draft" or "In review" instead of "In the store".
+2. **Packages** → replace the package with `edge\compact-totp-authenticator-1.3.0-chromium.zip`; version 1.3.0 must be shown.
+3. **Store listings:** keep all 8 languages. Each: Edit details, replace the description with `edge\texte\<language>.txt`. French may be listed as French (Canada).
+4. Screenshots: delete the 4 old ones. First English `edge\bilder-en\1` to `6` and "Duplicate" for all languages, then replace the German ones with `edge\bilder-de\1` to `6`.
+5. Logo, promo tile, search terms, availability and properties stay as they are. **Privacy:** change nothing, same check as for Chrome.
+6. **Save draft** in every language; the status column must say "Complete" for all 8.
+7. After the owner's approval for Edge: **Publish**, paste `edge\pruefhinweis.txt` into "Notes for certification" and submit, once. If the page hangs,
+   reload and read the status first; "In review" means it was received.
+
+## After publication (no credentials)
+
+```powershell
+$T = "C:\Workspace\_worktrees\cta-130-chromium-stores"
+node $T\scripts\store-release.mjs chrome verify --version 1.3.0 --texts $T\docs\store\STORE-DESCRIPTIONS-1.3.md
+node $T\scripts\store-release.mjs edge verify --version 1.3.0 --texts $T\docs\store\STORE-DESCRIPTIONS-1.3.md
+```
+
+## Later, package-only updates: what the APIs can and cannot do (official pages, read 2026-12-28)
 
 | | [Chrome Web Store API v2](https://developer.chrome.com/docs/webstore/using-api) | [Edge Update API v1.1](https://learn.microsoft.com/en-us/microsoft-edge/extensions/update/api/using-addons-api) |
 |---|---|---|
@@ -25,22 +69,7 @@ After a timeout it sends nothing again: Chrome submissions and Edge operations a
 owner's answer from the dashboard (`resolve upload yes|no`, `resolve submit yes|no`). It refuses a ZIP with another hash, a version that
 is not newer, and, for Chrome, a second submission while one is active.
 
-## Order: package, then listing, then one submission
-
-Both stores keep one draft per extension; package and listing go to review together.
-
-1. **Look:** no foreign draft, no pending submission. While a submission is in review the listing cannot be edited in Chrome without cancelling
-   the review; in Edge, publishing a change restarts it.
-2. **Upload the package.** Name, short description and the list of languages come from the package.
-3. **Texts and images** in the dashboard, **Save draft**, then reload the page and check package version 1.3.0 and every language.
-4. **Submit once**, when both are in the draft. Do not submit the package first: the listing would be missing from that review.
-5. After publication: `verify` compares version and descriptions; look at the images on the store page.
-
-Neither API page says in so many words that the API submission includes listing edits saved in the dashboard; the draft model implies it.
-If the owner wants certainty, press the dashboard's own submit button in step 4 instead. For Chrome, `status` then shows the submission; for Edge, only Partner Center does.
-**Both stores publish automatically after the review.** Chrome could hold the approved version back (`STAGED_PUBLISH`, 30 days); Edge documents no such option.
-
-## Access, set up once by the owner
+## Later, package-only updates: access, set up once by the owner
 
 - **Chrome:** Google Cloud project with the Chrome Web Store API enabled, OAuth client, access token (valid about one hour) from the OAuth
   Playground, signed in with the account that owns the item. Scope for `status`: `https://www.googleapis.com/auth/chromewebstore.readonly`; for
@@ -50,7 +79,9 @@ If the owner wants certainty, press the dashboard's own submit button in step 4 
 
 Credentials are entered in the owner's terminal only, never in chat, files or GitHub.
 
-## Commands (PowerShell)
+## Later, package-only updates: commands (PowerShell)
+
+Neither API page says in so many words that a submission through the API includes listing edits saved in the dashboard; use it only without such edits.
 
 ```powershell
 $T = "C:\Workspace\_worktrees\cta-130-chromium-stores"
@@ -71,29 +102,4 @@ node $T\scripts\store-release.mjs edge upload --no-other-draft @P         # afte
 node $T\scripts\store-release.mjs edge submit --listing-saved --notes $T\docs\store\REVIEWER-NOTE-1.3.txt @P
 Remove-Item Env:EDGE_CLIENT_ID, Env:EDGE_PRODUCT_ID, Env:EDGE_API_KEY
 
-# after publication, no credentials
-node $T\scripts\store-release.mjs chrome verify --version 1.3.0 --texts $T\docs\store\STORE-DESCRIPTIONS-1.3.md
-node $T\scripts\store-release.mjs edge verify --version 1.3.0 --texts $T\docs\store\STORE-DESCRIPTIONS-1.3.md
 ```
-
-## Dashboard steps, Chrome (<https://chrome.google.com/webstore/devconsole>)
-
-1. Open Compact TOTP Authenticator. **Before the upload:** is the status "Published" without "Pending review", and does **Package** show only 1.2.2?
-2. **After the upload:** Package shows a draft with version 1.3.0 and no new permission.
-3. **Store listing**, for each of the 8 languages in the language list: replace the description with `chrome\texte\<language>.txt`.
-4. Screenshots: delete the 4 old ones, add `chrome\bilder-de\1` to `5` for German and `chrome\bilder-en\1` to `5` for English, in that order. Other languages
-   use the English images: replace them wherever the 4 old ones are shown (either as global or as localized screenshots).
-5. Icon, promo tile, category, website and support address stay as they are.
-6. **Privacy:** change nothing. Check only: permissions `storage`, `alarms`, `activeTab`, optional `idle`; remote code "No"; the policy link points to `docs/PRIVACY.md`.
-7. **Test instructions:** replace the text with `chrome\pruefhinweis.txt` (says "no network requests" and explains the unused `fetch()`). If the field is too short, stop and shorten the text together.
-8. **Save draft**, reload, check every language once more. Do not press "Submit for review" unless this replaces the API submission.
-
-## Dashboard steps, Edge (<https://partner.microsoft.com/dashboard/microsoftedge/overview>)
-
-1. Open Compact TOTP Authenticator. **Before the upload:** is the status "In the store", without "In draft" or "In review"?
-2. **After the upload:** Packages shows 1.3.0.
-3. **Store listings:** keep all 8 languages. For each: Edit details, replace the description with `edge\texte\<language>.txt`. French may be listed as French (Canada).
-4. Screenshots: delete the 4 old ones; German gets `edge\bilder-de\1` to `6`, English `edge\bilder-en\1` to `6`. The other six languages get the English images
-   ("Duplicate" copies to **all** languages: use it for English first, then set German).
-5. Logo, promo tile, search terms, availability and properties stay as they are. **Privacy:** change nothing, same check as for Chrome.
-6. **Save draft** in every language; the status column must say "Complete" for all 8. Do not press "Publish" unless this replaces the API submission.
