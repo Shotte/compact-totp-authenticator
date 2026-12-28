@@ -15,7 +15,7 @@ Status: **draft for the owner's review, not submitted.** One text for both store
 ## en
 
 ```text
-Compact TOTP Authenticator shows your one-time codes (TOTP) in a compact popup. Use one column or switch to two to see more accounts at once. Click any code to copy it to your clipboard.
+Compact TOTP Authenticator shows your one-time codes (TOTP) in a compact popup. On desktop, you can switch to two columns to see more accounts at once and adjust the height of the popup. Click any code to copy it to your clipboard.
 
 Features
 
@@ -28,7 +28,7 @@ Features
 - Encrypted backup and restoration with a preview.
 - Eight interface languages with manual or automatic language selection.
 - Search for accounts directly in the popup and pin favorites to the top of the list.
-- Customize the popup under Settings → Appearance. Choose one or two columns, and drag the grip below the footer to adjust the height. Your chosen height is saved. The popup uses one column temporarily if there is not enough room for two.
+- On desktop, customize the popup under Settings → Appearance. Choose one or two columns, and drag the grip below the footer to adjust the height. Your chosen height is saved. The popup uses one column temporarily if there is not enough room for two.
 - Show or hide what you type in every password field.
 
 Privacy and security
@@ -48,7 +48,7 @@ https://github.com/Shotte/compact-totp-authenticator
 ## de
 
 ```text
-Compact TOTP Authenticator zeigt deine Einmalcodes (TOTP) in einem kompakten Popup an. Nutze eine Spalte oder wechsle zu zwei Spalten, um mehr Konten gleichzeitig zu sehen. Ein Klick auf einen Code kopiert ihn in die Zwischenablage.
+Compact TOTP Authenticator zeigt deine Einmalcodes (TOTP) in einem kompakten Popup an. Am Computer kannst du auf zwei Spalten umstellen, um mehr Konten gleichzeitig zu sehen, und die Höhe des Popups anpassen. Ein Klick auf einen Code kopiert ihn in die Zwischenablage.
 
 Funktionen
 
@@ -61,7 +61,7 @@ Funktionen
 - Verschlüsselte Sicherung und Wiederherstellung mit Vorschau.
 - Acht Oberflächensprachen mit manueller oder automatischer Sprachauswahl.
 - Suche direkt im Popup nach Konten und hefte Favoriten oben in der Liste an.
-- Passe das Popup unter Einstellungen → Darstellung an. Wähle eine oder zwei Spalten und ziehe am Griff unter der Fußleiste, um die Höhe zu ändern. Die gewählte Höhe wird gespeichert. Reicht der Platz für zwei Spalten nicht aus, zeigt das Popup vorübergehend eine Spalte.
+- Passe das Popup am Computer unter Einstellungen → Darstellung an. Wähle eine oder zwei Spalten und ziehe am Griff unter der Fußleiste, um die Höhe zu ändern. Die gewählte Höhe wird gespeichert. Reicht der Platz für zwei Spalten nicht aus, zeigt das Popup vorübergehend eine Spalte.
 - Jedes Passwortfeld lässt sich beim Eingeben anzeigen oder ausblenden.
 
 Datenschutz und Sicherheit

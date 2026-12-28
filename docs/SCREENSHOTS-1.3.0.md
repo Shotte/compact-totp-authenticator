@@ -1,16 +1,11 @@
 # Screenshots for 1.3.0
 
-Status: **desktop images taken and each one reviewed on 2026-12-26** (RC-11): 114 images, Windows 11, Firefox 162.0.2, Chrome
-159.0.8154.113, Edge 159.0.4402.78, German and English, extension code of PR #182 `1901bd1`. They are in `<out>` (below), not
-in the repository. **S24 images taken by the owner and reviewed on 2026-12-27** (RC-12), test build 1.2.2.17, `6bcf5af`. Retake the affected images after every UI change before the release; `manifest.json` names the commit.
-The six full views of the "2FA entries" tab were retaken for `925a650` (eye button at the secret key; nothing else differs).
-**All desktop images and the S24 vault image are outdated** by the two passwords (PR #182): new names "local CTA password" and "shared vault
-password", and "Change shared vault password" below the connected vault. A headless trial with the accepted candidate
-(`7afce6f`, 100 images, German and English, three browsers) was reviewed on 2026-12-28; the set for submission needs the
-visible run with the real toolbar popup, and the S24 vault image a new photo.
-**Also changed since then** (password change, popup notice, feedback in Settings): a note in the Security tab while a shared
-vault is connected, and the spacing of status messages. The selected images show neither the note nor a changed text;
-retake the desktop set from the final candidate and compare.
+Status: **desktop images taken and reviewed on 2026-12-28** (RC-11): 114 images, Windows 11, Firefox 162.0.2, Chrome
+159.0.8154.113, Edge 159.0.4402.78, German and English, extension code of the accepted candidate (`7afce6f`), visible run with the
+real toolbar popup. They are in `<out>` (below), not in the repository. Retake the affected images after every UI change before the
+release; `manifest.json` names the commit.
+**S24 images** (RC-12) were taken by the owner on 2026-12-27 with the test build 1.2.2.17 (`6bcf5af`). The popup is still valid; the
+**Vault tab is outdated** by the two passwords and needs a new photo in German and English.
 Only the folders
 `firefox`, `chrome`, `edge` and `s24/store` are for submission, never images of trial runs.
 
@@ -71,7 +66,7 @@ the captions are for the description or alternative texts.
 | # | File in `chrome/` or `edge/` | Caption (en) | Caption (de) |
 |---|---|---|---|
 | 1 | `<lang>-1-popup` | One compact row per account; click a code to copy it. | Eine kompakte Zeile pro Konto; ein Klick kopiert den Code. |
-| 2 | `<lang>-5-popup-two-columns` | Two columns, if you like. | Auf Wunsch zwei Spalten. |
+| 2 | `<lang>-5-popup-two-columns` | Two columns on the desktop, if you like. | Auf Wunsch zwei Spalten am Computer. |
 | 3 | `<lang>-3-qr-preview` | Scan a QR code and check it before saving; the key stays masked. | QR-Code scannen und vor dem Speichern prüfen; der Schlüssel bleibt verdeckt. |
 | 4 | `<lang>-2-accounts` | Manage, edit and reorder your entries. | Einträge verwalten, bearbeiten und sortieren. |
 | 5 | `<lang>-4-appearance` | Theme, colours, font size and row height. | Design, Farben, Schriftgröße und Zeilenhöhe. |

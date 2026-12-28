@@ -67,7 +67,8 @@ An unencrypted export is created only after an explicit warning and confirmation
 
 A shared vault lets you use the same entries in Firefox on several devices. CTA for Chrome and Edge does not have it.
 
-**When CTA asks for access.** Only when you set up a shared vault and submit the server address. Firefox then asks you
+**When CTA asks for access to your server.** When you set up a shared vault and submit the server address, and again only if you withdrew the access
+in Firefox and then choose "Sync now". Firefox asks you
 for two things: access to that one server, and consent to send login information (Firefox calls this data type
 "authentication information"). If you decline, nothing is sent.
 
@@ -91,9 +92,11 @@ readable with the password they were written with. Your server's operator is res
 own privacy policy.
 
 **When CTA contacts the server.** During setup, when you choose "Sync now", when you change the shared vault password or enter a changed one, and by itself while the vault is unlocked with
-the local CTA password: after unlocking and after changes, when you open or return to the popup or the settings page or your
-device is online again, about every 15 seconds while one of them is visible, and otherwise about every 15 minutes. If a
-sync does not finish, CTA tries again after about a minute. While the vault is locked, or only the biometric code view is
+the local CTA password: after unlocking and after changes, when you open or return to the popup or the settings page, when
+your device is online again while one of them is visible, about every 15 seconds while one of them is visible, and otherwise about every 15 minutes. If a
+sync does not finish, CTA tries again after about a minute. On Android, the system can pause Firefox in the background;
+CTA then contacts the server when you return to it and it is unlocked. After a refused login, withdrawn access or
+a changed shared vault password, CTA does not contact the server by itself until you have acted. While the vault is locked, or only the biometric code view is
 open, CTA does not contact the server.
 
 **What is stored on your device.** The server address, user name and app password, and the key derived from the shared

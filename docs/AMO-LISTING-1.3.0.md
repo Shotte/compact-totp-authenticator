@@ -26,7 +26,7 @@ policy must go live together with the version, not before.
 ## Description – Deutsch
 
 ```text
-Compact TOTP Authenticator zeigt deine Einmalcodes (TOTP) in einem kompakten Popup an. Nutze eine Spalte oder wechsle zu zwei Spalten, um mehr Konten gleichzeitig zu sehen. Ein Klick auf einen Code kopiert ihn in die Zwischenablage.
+Compact TOTP Authenticator zeigt deine Einmalcodes (TOTP) in einem kompakten Popup an. Am Computer kannst du auf zwei Spalten umstellen, um mehr Konten gleichzeitig zu sehen, und die Höhe des Popups anpassen. Ein Klick auf einen Code kopiert ihn in die Zwischenablage.
 
 Funktionen
 
@@ -39,12 +39,12 @@ Funktionen
 - Verschlüsselte Sicherung und Wiederherstellung mit Vorschau.
 - Acht Oberflächensprachen mit manueller oder automatischer Sprachauswahl.
 - Suche direkt im Popup nach Konten und hefte Favoriten oben in der Liste an.
-- Passe das Popup unter Einstellungen → Darstellung an. Wähle eine oder zwei Spalten und ziehe am Griff unter der Fußleiste, um die Höhe zu ändern. Die gewählte Höhe wird gespeichert. Reicht der Platz für zwei Spalten nicht aus, zeigt das Popup vorübergehend eine Spalte.
+- Passe das Popup am Computer unter Einstellungen → Darstellung an. Wähle eine oder zwei Spalten und ziehe am Griff unter der Fußleiste, um die Höhe zu ändern. Die gewählte Höhe wird gespeichert. Reicht der Platz für zwei Spalten nicht aus, zeigt das Popup vorübergehend eine Spalte.
 - Jedes Passwortfeld lässt sich beim Eingeben anzeigen oder ausblenden.
 
 Gemeinsamer Tresor (freiwillig)
 
-Nutze dieselben Konten in Firefox am Computer und unter Android. CTA speichert dafür eine verschlüsselte Datei auf einem Nextcloud- oder WebDAV-Server deiner Wahl. Änderungen werden automatisch abgeglichen, und deine Codes funktionieren auch offline. Wurde ein Konto an zwei Stellen geändert, entscheidest du, welche Version gilt. Der gemeinsame Tresor hat ein eigenes Passwort; jedes Gerät behält sein lokales CTA-Passwort. CTA für Chrome und Edge hat diese Funktion nicht.
+Nutze dieselben Konten in Firefox am Computer und unter Android. CTA speichert dafür eine verschlüsselte Datei auf einem Nextcloud- oder WebDAV-Server deiner Wahl. Änderungen werden automatisch abgeglichen, und deine Codes funktionieren auch offline. Wurde dasselbe Konto auf zwei Geräten unterschiedlich geändert oder auf einem gelöscht und auf dem anderen geändert, bleibt die zweite Version erhalten, bis du entscheidest. Der gemeinsame Tresor hat ein eigenes Passwort; jedes Gerät behält sein lokales CTA-Passwort. CTA für Chrome und Edge hat diese Funktion nicht.
 
 Datenschutz und Sicherheit
 
@@ -63,7 +63,7 @@ Verfügbar für Firefox am Computer und auf Android. Zwei Spalten und eine einst
 ## Description – English
 
 ```text
-Compact TOTP Authenticator shows your one-time codes (TOTP) in a compact popup. Use one column or switch to two to see more accounts at once. Click any code to copy it to your clipboard.
+Compact TOTP Authenticator shows your one-time codes (TOTP) in a compact popup. On desktop, you can switch to two columns to see more accounts at once and adjust the height of the popup. Click any code to copy it to your clipboard.
 
 Features
 
@@ -76,12 +76,12 @@ Features
 - Encrypted backup and restoration with a preview.
 - Eight interface languages with manual or automatic language selection.
 - Search for accounts directly in the popup and pin favorites to the top of the list.
-- Customize the popup under Settings → Appearance. Choose one or two columns, and drag the grip below the footer to adjust the height. Your chosen height is saved. The popup uses one column temporarily if there is not enough room for two.
+- On desktop, customize the popup under Settings → Appearance. Choose one or two columns, and drag the grip below the footer to adjust the height. Your chosen height is saved. The popup uses one column temporarily if there is not enough room for two.
 - Show or hide what you type in every password field.
 
 Shared vault (optional)
 
-Use the same accounts in Firefox on desktop and Android. CTA stores one encrypted file on a Nextcloud or WebDAV server you choose. Changes sync automatically, and your codes keep working offline. If an account was changed in two places, you decide which version applies. The shared vault has a password of its own; every device keeps its local CTA password. CTA for Chrome and Edge does not have this feature.
+Use the same accounts in Firefox on desktop and Android. CTA stores one encrypted file on a Nextcloud or WebDAV server you choose. Changes sync automatically, and your codes keep working offline. If the same account was changed differently on two devices, or deleted on one and changed on another, the second version is kept until you decide. The shared vault has a password of its own; every device keeps its local CTA password. CTA for Chrome and Edge does not have this feature.
 
 Privacy and security
 
@@ -107,26 +107,28 @@ listing shows no privacy policy yet; enter it with this version.
 
 ```text
 - Neu, freiwillig: gemeinsamer Tresor für Firefox am Computer und unter Android über eine verschlüsselte Datei auf einem Nextcloud- oder WebDAV-Server deiner Wahl (Einstellungen → Tresor). Der Abgleich läuft automatisch, Codes funktionieren auch offline. CTA für Chrome und Edge hat diese Funktion nicht.
-- Neu: Wurde ein Eintrag an zwei Stellen geändert oder gelöscht, zeigt das Popup einen Hinweis. Du siehst beide Versionen nebeneinander und entscheidest.
+- Neu: Wurde derselbe Eintrag auf zwei Geräten unterschiedlich geändert oder auf einem gelöscht und auf dem anderen geändert, zeigt das Popup einen Hinweis. Du siehst beide Stände nebeneinander und entscheidest.
+- Neu: Auch die manuelle Reihenfolge der Konten wird abgeglichen. Neue Einträge kommen ans Ende, Favoriten bleiben oben.
 - Neu: Der gemeinsame Tresor hat ein eigenes Passwort, unabhängig vom lokalen CTA-Passwort jedes Geräts. Mit dem aktuellen Passwort lässt es sich auf jedem verbundenen Gerät ändern; die anderen fragen einmal nach dem neuen.
 - Das bisherige „Master-Passwort“ heißt jetzt „lokales CTA-Passwort“. Es bleibt unverändert gültig.
 - Neu: Tab „Tresor“ mit Import, Export und Sicherung.
 - Verbessert: Jedes Passwortfeld lässt sich anzeigen; Meldungen stehen direkt am Feld, Eingaben bleiben zum Korrigieren stehen. Nach dem Bearbeiten steht das Ergebnis beim Eintrag.
 - Behoben: Sicherungen mit mehr als 1.000 Einträgen lassen sich wiederherstellen.
-- Neue Berechtigungen fragt Firefox nur ab, wenn du einen gemeinsamen Tresor einrichtest. Deine Daten bleiben beim Update erhalten.
+- Für den gemeinsamen Tresor fragt Firefox bei der Einrichtung nach dem Zugriff auf deinen Server und nach der Zustimmung zum Senden der Anmeldedaten. Das Update selbst verlangt keine neuen Berechtigungen, und deine Daten bleiben erhalten.
 ```
 
 **en:**
 
 ```text
 - New, optional: a shared vault for Firefox on desktop and Android, through one encrypted file on a Nextcloud or WebDAV server you choose (Settings → Vault). It syncs by itself, and codes keep working offline. CTA for Chrome and Edge does not have this feature.
-- New: if an entry was changed or deleted in two places, the popup tells you. You see both versions side by side and decide.
+- New: if the same entry was changed differently on two devices, or deleted on one and changed on another, the popup tells you. You see both states side by side and decide.
+- New: the manual order of your accounts is synced too. New entries go to the end, favorites stay on top.
 - New: the shared vault has a password of its own, independent of each device's local CTA password. With the current password you can change it on any connected device; the others ask for the new one once.
 - The former "master password" is now called "local CTA password". It stays valid unchanged.
 - New: a "Vault" tab with import, export and backup.
 - Improved: every password field can be shown; messages appear at the field, and what you entered stays for correcting. After editing, the result stands at the entry.
 - Fixed: backups with more than 1,000 entries can be restored.
-- Firefox asks for new permissions only when you set up a shared vault. Your data is kept on update.
+- For the shared vault, Firefox asks during setup for access to your server and for consent to send your login information. The update itself needs no new permissions, and your data is kept.
 ```
 
 Images and captions: [SCREENSHOTS-1.3.0.md](SCREENSHOTS-1.3.0.md).
