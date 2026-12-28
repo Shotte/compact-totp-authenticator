@@ -3,8 +3,9 @@
 Status: **draft for the owner's review, not submitted.** Valid only for the version that contains the shared vault
 (PR #182). RC-21 to RC-25 passed on 2026-12-28. `amo-metadata-1.3.0.json` follows with the version PR, together with its test.
 
-**The listing must change with this version.** The published texts say "no network access" and "No network access, no
-data collection". That is no longer true for Firefox once a shared vault is set up. Summary, description and privacy
+**Base:** the description that all three stores show publicly for 1.2.2 (read on 2026-12-28), changed only where 1.3.0 changes something.
+
+**The listing must change with this version.** The published descriptions say "no … external network access" in all eight languages. That is no longer true for Firefox once a shared vault is set up. Summary, description and privacy
 policy must go live together with the version, not before.
 
 ## Fixed fields
@@ -19,53 +20,86 @@ policy must go live together with the version, not before.
 
 ## Summary (max. 250 characters)
 
-- **de:** Kompakte TOTP-Codes: eine Zeile pro Konto, Klick kopiert. Verschlüsselt und offline nutzbar, QR-Import. Auf Wunsch gemeinsamer Tresor über einen Nextcloud- oder WebDAV-Server deiner Wahl.
-- **en:** Compact TOTP codes: one row per account, click to copy. Encrypted, works offline, QR import. Optional shared vault through a Nextcloud or WebDAV server you choose.
+- **de:** Kompakte 2FA-Codes in Firefox, auch offline. Per Klick oder Tippen kopieren, per QR-Code hinzufügen, verschlüsselt speichern. Auf Wunsch gemeinsamer Tresor über einen Nextcloud- oder WebDAV-Server deiner Wahl.
+- **en:** Compact 2FA codes for Firefox, also offline. Click or tap to copy, add accounts via QR code, store them encrypted. Optional shared vault through a Nextcloud or WebDAV server you choose.
 
 ## Description – Deutsch
 
 ```text
-Compact TOTP Authenticator zeigt deine Einmalcodes (TOTP) in einem sehr kompakten Popup: eine Zeile pro Konto, links der Name, rechts der Code. Ein Klick (oder Tippen) kopiert den Code.
+Compact TOTP Authenticator zeigt deine Einmalcodes (TOTP) in einem kompakten Popup an. Nutze eine Spalte oder wechsle zu zwei Spalten, um mehr Konten gleichzeitig zu sehen. Ein Klick auf einen Code kopiert ihn in die Zwischenablage.
 
-- Verschlüsselte Speicherung (AES-256-GCM) unter deinem lokalen CTA-Passwort (PBKDF2-SHA-256, 600.000 Iterationen).
-- Automatische Sperre nach einstellbarer Zeit und beim Neustart des Browsers.
-- Gemeinsamer Tresor (freiwillig): dieselben Einträge in Firefox am Computer und unter Android, über eine verschlüsselte Datei auf einem Nextcloud- oder WebDAV-Server deiner Wahl. Er hat ein eigenes Passwort; jedes Gerät behält sein lokales CTA-Passwort. Der Abgleich läuft automatisch; deine Codes funktionieren auch offline. CTA für Chrome und Edge hat diese Funktion nicht.
-- Konten per QR-Code hinzufügen: Ausschnitt des aktuellen Tabs aufnehmen, Bild wählen, Foto aufnehmen oder otpauth://-Link einfügen. Die Erkennung läuft auf deinem Gerät; du bestätigst eine Vorschau, bevor etwas gespeichert wird. Bereits gespeicherte Konten werden nicht doppelt angelegt.
-- CTA kann passende Konten anhand der Adresse des aktiven Browser-Tabs hervorheben. Die Verarbeitung erfolgt lokal in deinem Browser.
-- Popup am Computer mit einstellbarer Höhe und auf Wunsch zwei Spalten.
-- Keine Telemetrie, keine Werbung. Ohne gemeinsamen Tresor sendet CTA keine Netzwerkanfragen; mit ihm nur an den Server, den du einträgst.
-- SHA-1, SHA-256 und SHA-512, 6–8 Stellen, eigene Intervalle (RFC 6238).
-- Verschlüsselter Export und Wiederherstellung mit Vorschau; der vorherige Stand bleibt als verschlüsselte Kopie erhalten.
-- Firefox am Desktop und unter Android, mit Touch-Oberfläche auf dem Smartphone. Acht Sprachen, in den Einstellungen wählbar.
+Funktionen
 
-Wichtig: Wenn du das lokale CTA-Passwort vergisst, lassen sich deine Konten nur aus einem vorher erstellten Export wiederherstellen, oder aus dem gemeinsamen Tresor, wenn du einen nutzt und sein Passwort kennst. CTA hat keinen Wiederherstellungsschlüssel, und niemand kann eines der beiden Passwörter zurücksetzen.
+- Verschlüsselte lokale Speicherung mit AES-256-GCM und deinem lokalen CTA-Passwort (PBKDF2-SHA-256, 600.000 Iterationen).
+- Der Tresor wird nach einer einstellbaren Zeit ohne Aktivität und beim Neustart des Browsers automatisch gesperrt.
+- Füge Konten hinzu, indem du einen QR-Code aus einem Bildschirmbereich oder einer Bilddatei scannst oder einen otpauth://-Link einfügst. QR-Codes werden lokal ausgewertet. In der Vorschau sind die geheimen Schlüssel verdeckt, und CTA erkennt doppelte Einträge.
+- QR-Scans nutzen einen offenen Einstellungs-Tab erneut, wenn dort weder ungespeicherte Änderungen vorliegen noch ein Vorgang läuft. Andernfalls öffnet sich ein neuer Tab, und der vorhandene Tab bleibt unverändert.
+- CTA hebt passende Konten anhand der Adresse des aktiven Browser-Tabs hervor. Die Verarbeitung erfolgt lokal.
+- SHA-1, SHA-256 und SHA-512, 6 bis 8 Stellen und einstellbare Zeitintervalle (RFC 6238).
+- Verschlüsselte Sicherung und Wiederherstellung mit Vorschau.
+- Acht Oberflächensprachen mit manueller oder automatischer Sprachauswahl.
+- Suche direkt im Popup nach Konten und hefte Favoriten oben in der Liste an.
+- Passe das Popup unter Einstellungen → Darstellung an. Wähle eine oder zwei Spalten und ziehe am Griff unter der Fußleiste, um die Höhe zu ändern. Die gewählte Höhe wird gespeichert. Reicht der Platz für zwei Spalten nicht aus, zeigt das Popup vorübergehend eine Spalte.
+- Jedes Passwortfeld lässt sich beim Eingeben anzeigen oder ausblenden.
 
-Open Source (MIT). Basiert auf dem Bedienkonzept von Rayquaza01/authenticator (MIT); eigenständiges Projekt, nicht mit dem ursprünglichen Autor verbunden.
+Gemeinsamer Tresor (freiwillig)
+
+Nutze dieselben Konten in Firefox am Computer und unter Android. CTA speichert dafür eine verschlüsselte Datei auf einem Nextcloud- oder WebDAV-Server deiner Wahl. Änderungen werden automatisch abgeglichen, und deine Codes funktionieren auch offline. Wurde ein Konto an zwei Stellen geändert, entscheidest du, welche Version gilt. Der gemeinsame Tresor hat ein eigenes Passwort; jedes Gerät behält sein lokales CTA-Passwort. CTA für Chrome und Edge hat diese Funktion nicht.
+
+Datenschutz und Sicherheit
+
+CTA verwendet keine Telemetrie, Analysedienste oder Tracking. Ohne gemeinsamen Tresor funktioniert CTA vollständig offline und sendet keine Netzwerkanfragen. Mit ihm nimmt CTA nur Verbindung zu dem Server auf, den du einträgst. Im Tresor auf deinem Gerät und in der Datei auf dem Server sind deine geheimen TOTP-Schlüssel verschlüsselt.
+
+Wenn du dein lokales CTA-Passwort vergisst, kannst du den Tresor auf diesem Gerät nicht mehr entsperren. Deine Konten bekommst du aus einer verschlüsselten Sicherung zurück, wenn du die Datei und ihr Export-Passwort hast, oder aus dem gemeinsamen Tresor, wenn du ihn nutzt und sein Passwort kennst. CTA hat keinen Wiederherstellungsschlüssel, und niemand kann eines dieser Passwörter zurücksetzen.
+
+Quelloffen unter der MIT-Lizenz. Die Oberfläche basiert auf dem Konzept von Rayquaza01/authenticator. Compact TOTP Authenticator ist ein eigenständiges Projekt ohne Verbindung zum ursprünglichen Autor.
+
+Quellcode und Support
+https://github.com/Shotte/compact-totp-authenticator
+
+Verfügbar für Firefox am Computer und auf Android. Zwei Spalten und eine einstellbare Popup-Höhe gibt es am Computer.
 ```
 
 ## Description – English
 
 ```text
-Compact TOTP Authenticator shows your one-time codes (TOTP) in a very compact popup: one row per account, name on the left, code on the right. One click (or tap) copies the code.
+Compact TOTP Authenticator shows your one-time codes (TOTP) in a compact popup. Use one column or switch to two to see more accounts at once. Click any code to copy it to your clipboard.
 
-- Encrypted storage (AES-256-GCM) under your local CTA password (PBKDF2-SHA-256, 600,000 iterations).
-- Automatic lock after a configurable time and on browser restart.
-- Shared vault (optional): the same entries in Firefox on desktop and Android, through one encrypted file on a Nextcloud or WebDAV server you choose. It has a password of its own; every device keeps its local CTA password. It syncs by itself, and your codes keep working offline. CTA for Chrome and Edge does not have this feature.
-- Add accounts from a QR code: capture a region of the current tab, choose an image, take a photo or paste an otpauth:// link. Decoding happens on your device; you confirm a preview before anything is stored. Accounts that are already stored are not added twice.
-- CTA can highlight matching accounts using the address of the active browser tab. Processing takes place locally in your browser.
-- Desktop popup with adjustable height and, if you like, two columns.
-- No telemetry, no advertising. Without a shared vault CTA makes no network requests; with one, only to the server you enter.
-- SHA-1, SHA-256 and SHA-512, 6–8 digits, custom periods (RFC 6238).
-- Encrypted export and restore with a preview; the previous state stays as an encrypted copy.
-- Firefox on desktop and on Android, with a touch layout on phones. Eight languages, selectable in the settings.
+Features
 
-Important: if you forget the local CTA password, your accounts can only be restored from an export you made before, or from the shared vault if you use one and know its password. CTA has no recovery key, and nobody can reset either password.
+- Encrypted local storage using AES-256-GCM and your local CTA password (PBKDF2-SHA-256, 600,000 iterations).
+- Automatic vault locking after a configurable period of inactivity and when the browser restarts.
+- Add accounts by scanning a QR code from a screen region or an image, or by pasting an otpauth:// link. QR codes are decoded locally. You can preview entries with their secrets masked, and CTA detects duplicates.
+- QR scans reuse an open settings tab when it has no unsaved changes and no operation in progress. Otherwise, a new tab opens and the existing tab stays as it is.
+- Highlight matching accounts based on the address of the active browser tab. Processing takes place locally.
+- SHA-1, SHA-256 and SHA-512, 6–8 digits, with configurable time periods (RFC 6238).
+- Encrypted backup and restoration with a preview.
+- Eight interface languages with manual or automatic language selection.
+- Search for accounts directly in the popup and pin favorites to the top of the list.
+- Customize the popup under Settings → Appearance. Choose one or two columns, and drag the grip below the footer to adjust the height. Your chosen height is saved. The popup uses one column temporarily if there is not enough room for two.
+- Show or hide what you type in every password field.
 
-Open source (MIT). Based on the interface concept of Rayquaza01/authenticator (MIT); independent project, not affiliated with the original author.
+Shared vault (optional)
+
+Use the same accounts in Firefox on desktop and Android. CTA stores one encrypted file on a Nextcloud or WebDAV server you choose. Changes sync automatically, and your codes keep working offline. If an account was changed in two places, you decide which version applies. The shared vault has a password of its own; every device keeps its local CTA password. CTA for Chrome and Edge does not have this feature.
+
+Privacy and security
+
+CTA uses no telemetry, analytics or tracking. Without a shared vault, CTA works entirely offline and makes no network requests. With one, it connects only to the server you enter. Your TOTP secrets are encrypted in the vault on your device and in the file on the server.
+
+If you forget your local CTA password, you cannot unlock the vault on that device. You can get your accounts back from an encrypted backup if you have the file and its export password, or from the shared vault if you use one and know its password. CTA has no recovery key, and nobody can reset any of these passwords.
+
+Open source under the MIT license. Based on the interface concept of Rayquaza01/authenticator. Compact TOTP Authenticator is an independent project with no affiliation to the original author.
+
+Source code and support:
+https://github.com/Shotte/compact-totp-authenticator
+
+Available for Firefox on desktop and Android. The two-column layout and adjustable popup height are available on desktop.
 ```
 
-If AMO shows descriptions in the other six languages, their "no network access" line must be replaced too. That needs
-a translation decision; no draft here.
+The published descriptions in the other six languages (es, fr, it, nl, pl, pt-BR) also deny external network access, name the
+"master password" and list the 1.2.2 backup limitation. Translate the approved German and English text before the release. The
+listing shows no privacy policy yet; enter it with this version.
 
 ## Release notes (AMO "Release notes" field, version 1.3.0)
 
