@@ -1,7 +1,7 @@
 # CTA 1.3.0: release record (2026-12-28)
 
-CTA 1.3.0 is public on AMO for Firefox on the desktop and Firefox for Android, and as a GitHub release. The
-Chrome Web Store and Edge Add-ons submissions are **in review**; both stores still show 1.2.2. Candidate `1.2.2.92`
+CTA 1.3.0 is public on AMO for Firefox on the desktop and Firefox for Android, and as a GitHub release. It is
+public on Edge Add-ons too. The Chrome Web Store submission is **in review**; that store still shows 1.2.2. Candidate `1.2.2.92`
 (source `7afce6f`, acceptance in [../../RELEASE-CHECKLIST-1.3.0.md](../../RELEASE-CHECKLIST-1.3.0.md))
 shipped with only the version number changed.
 
@@ -16,7 +16,7 @@ shipped with only the version number changed.
 | Chrome/Edge package | `C:\Workspace\_cta-release-1.3.0\dist\targets\chromium.zip`, 68 files, 1,330,994 bytes, SHA-256 `3b8ff069587dcdd19549999f27b06d0d1d6701ed53e01641f99b58b905d75c27`; unsigned |
 | **GitHub release** | https://github.com/Shotte/compact-totp-authenticator/releases/tag/v1.3.0 · annotated tag `v1.3.0` (`1226dd1`) → commit `2d76c58f1d5cb236b621045626bea32b0ba5458e`; published 2026-12-28 15:44 UTC; assets below |
 | **Chrome Web Store** | https://chromewebstore.google.com/detail/nlhedlfeagijdbndopfnpgpggeogpoko · **in review**: 1.3.0 submitted once on 2026-12-28 (15:20 UTC); the dashboard shows "pending review" after a reload. Public: 1.2.2 (checked 2026-12-28 17:06 UTC) |
-| **Edge Add-ons** | https://microsoftedge.microsoft.com/addons/detail/ccpfliopooccdcimghfdpldnnlkibnbj · **in review**: 1.3.0 submitted once on 2026-12-28 (15:21 UTC); Partner Center shows "in review" after a reload and announces up to 7 working days. Public: 1.2.2 (checked 2026-12-28 17:06 UTC) |
+| **Edge Add-ons** | https://microsoftedge.microsoft.com/addons/detail/ccpfliopooccdcimghfdpldnnlkibnbj · public with **1.3.0** (seen 2026-12-28 17:50 UTC; the same check still returned 1.2.2 at 17:10 UTC); submitted once on 2026-12-28 (15:21 UTC) |
 
 Both stores publish by themselves after a positive review. A review status is changed here only with dashboard
 evidence, the public listing or the owner's confirmation.
@@ -42,6 +42,8 @@ GitHub release assets:
 | AMO update service (`versioncheck.addons.mozilla.org`, asked for 1.2.2) | offers 1.3.0 to desktop Firefox and to Firefox for Android, file 5485405, `update_hash` `sha256:bf1ddd05…98e0` |
 | GitHub release, all three assets downloaded | `sha256sum -c SHA256SUMS.txt` OK; the tag points to `2d76c58` |
 | Chrome and Edge drafts, reloaded before the submission | version 1.3.0; eight descriptions equal [STORE-DESCRIPTIONS-1.3.md](../../store/STORE-DESCRIPTIONS-1.3.md) (Chrome) and [EDGE-DESCRIPTIONS-1.3.md](../../store/EDGE-DESCRIPTIONS-1.3.md) (Edge); five screenshots in Chrome, six per language in Edge; notes for the reviewers: [Chrome](../../store/REVIEWER-NOTE-1.3-chrome.txt), [Edge](../../store/REVIEWER-NOTE-1.3.txt) |
+| Public Edge listing, 2026-12-28 17:51 UTC | version 1.3.0; descriptions equal the submitted texts in eight languages; all 48 screenshots (six per language, German images for German, English ones for the others) byte-identical to the submitted files and in order |
+| Public Edge package (CRX 1.3.0, 397,519 bytes, SHA-256 `3dac30a4af3d751d8e537f91190da057d1dee1c65d3d9ebda252dd4117516628`), downloaded | all 68 files of the release ZIP present; 67 byte-identical, `manifest.json` differs only in the `update_url` added by the store; one extra file, the store signature `_metadata/verified_contents.json` |
 
 ## Installed check and the real listed update (agent, 2026-12-28 15:17 UTC)
 
@@ -70,8 +72,9 @@ that must report a difference. The script triggers the update through Firefox's 
 ## Not covered
 
 - **Installed Chrome update 1.2.2 to 1.3.0: `not_tested`.** Waits for the public version.
-- **Installed Edge update 1.2.2 to 1.3.0: `not_tested`.** Waits for the public version.
-- Public Chrome and Edge listings and packages of 1.3.0: `not_tested`, not public yet.
+- **Installed Edge update 1.2.2 to 1.3.0: `not_tested`.** Tried on 2026-12-28: the store no longer serves 1.2.2, and headless Edge
+  159 did not install the saved store-signed 1.2.2 package.
+- Public Chrome listing and package of 1.3.0: `not_tested`, not public yet.
 - AMO update on the S24: `not_tested`. The device checks used the signed test builds listed in the checklist.
 - Shared vault: long background sync on the S24, WebDAV servers other than Nextcloud, and very large vaults: `not_tested`.
 - Languages other than German and English: no native review (#158).
