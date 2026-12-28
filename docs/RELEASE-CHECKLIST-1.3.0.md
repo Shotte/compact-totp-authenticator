@@ -44,7 +44,7 @@ Manual results already recorded for these changes: PR #173 and PR #176 (desktop 
 |---|---|
 | #166 backups above 1,000 entries | Done: PR #179 merged, issue closed |
 | #177 empty password fields | PR #180 merged, RC-4 passed; the owner decides on closing the issue |
-| #24 shared vault | Merge decision for PR #182 (pilot); RC-7 and RC-21 to RC-25 passed with 1.2.2.92 and 1.2.2.20. Before a release: public privacy policy, store texts and data declaration |
+| #24 shared vault | PR #182 merged on 2026-12-28 (`be47a48`); RC-7 and RC-21 to RC-25 passed with 1.2.2.92 and 1.2.2.20. Before a release: public privacy policy, store texts and data declaration |
 | Six languages without native review | Shipped as reviewed drafts, as in 1.2.x; corrections welcome in #158 |
 
 ## Carried over from 1.2.2
