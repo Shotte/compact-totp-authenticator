@@ -26,9 +26,9 @@ Compact TOTP Authenticator shows your one-time codes (TOTP) in a very compact po
 - Encrypted export and restore with a preview; the previous state stays as an encrypted copy.
 - Eight languages, selectable in the settings.
 
-This version does not synchronize between devices. To move your accounts, use an encrypted export. (The optional shared vault exists only in CTA for Firefox.)
+This version does not synchronize between devices. To move your accounts, use an encrypted export. (The optional shared vault exists only in CTA for Firefox on desktop and Android.)
 
-Important: if you forget the local CTA password, your accounts can only be restored from an export you made before.
+Important: if you forget the local CTA password, your accounts can only be restored from an export you made before. CTA has no recovery key, and nobody can reset the password.
 
 Open source (MIT). Based on the interface concept of Rayquaza01/authenticator (MIT); independent project.
 ```
@@ -48,9 +48,9 @@ Compact TOTP Authenticator zeigt deine Einmalcodes (TOTP) in einem sehr kompakte
 - Verschlüsselter Export und Wiederherstellung mit Vorschau; der vorherige Stand bleibt als verschlüsselte Kopie erhalten.
 - Acht Sprachen, in den Einstellungen wählbar.
 
-Diese Version gleicht nicht zwischen Geräten ab. Zum Übertragen deiner Konten nutzt du einen verschlüsselten Export. (Den freiwilligen gemeinsamen Tresor gibt es nur in CTA für Firefox.)
+Diese Version gleicht nicht zwischen Geräten ab. Zum Übertragen deiner Konten nutzt du einen verschlüsselten Export. (Den freiwilligen gemeinsamen Tresor gibt es nur in CTA für Firefox am Computer und unter Android.)
 
-Wichtig: Wenn du das lokale CTA-Passwort vergisst, lassen sich deine Konten nur aus einem vorher erstellten Export wiederherstellen.
+Wichtig: Wenn du das lokale CTA-Passwort vergisst, lassen sich deine Konten nur aus einem vorher erstellten Export wiederherstellen. CTA hat keinen Wiederherstellungsschlüssel, und niemand kann das Passwort zurücksetzen.
 
 Open Source (MIT). Basiert auf dem Bedienkonzept von Rayquaza01/authenticator (MIT); eigenständiges Projekt.
 ```

@@ -5,7 +5,9 @@ Status: **desktop images taken and each one reviewed on 2026-12-26** (RC-11): 11
 in the repository. **S24 images taken by the owner and reviewed on 2026-12-27** (RC-12), test build 1.2.2.17, `6bcf5af`. Retake the affected images after every UI change before the release; `manifest.json` names the commit.
 The six full views of the "2FA entries" tab were retaken for `925a650` (eye button at the secret key; nothing else differs).
 **All desktop images and the S24 vault image are outdated** by the two passwords (PR #182): new names "local CTA password" and "shared vault
-password", and "Change shared vault password" below the connected vault. Retake them from the next candidate.
+password", and "Change shared vault password" below the connected vault. A headless trial with the accepted candidate
+(`7afce6f`, 100 images, German and English, three browsers) was reviewed on 2026-12-28; the set for submission needs the
+visible run with the real toolbar popup, and the S24 vault image a new photo.
 **Also changed since then** (password change, popup notice, feedback in Settings): a note in the Security tab while a shared
 vault is connected, and the spacing of status messages. The selected images show neither the note nor a changed text;
 retake the desktop set from the final candidate and compare.
@@ -54,7 +56,7 @@ Without a visible window (trial): `MOZ_HEADLESS=1` without `--native`, and `CHRO
 |---|---|---|---|
 | 1 | `popup-native` | One compact row per account; click a code to copy it. | Eine kompakte Zeile pro Konto; ein Klick kopiert den Code. |
 | 2 | `popup-two-columns-native` | Two columns on the desktop, if you like. | Auf Wunsch zwei Spalten am Computer. |
-| 3 | `vault-connected` | Shared vault through your own Nextcloud or WebDAV server (Firefox on desktop and Android). | Gemeinsamer Tresor über deinen eigenen Nextcloud- oder WebDAV-Server (Firefox am Computer und unter Android). |
+| 3 | `vault-connected` | Shared vault through a Nextcloud or WebDAV server you choose (Firefox on desktop and Android). | Gemeinsamer Tresor über einen Nextcloud- oder WebDAV-Server deiner Wahl (Firefox am Computer und unter Android). |
 | 4 | `popup-conflicts-native` | The popup tells you when an entry needs your decision. | Das Popup zeigt, wenn ein Eintrag deine Entscheidung braucht. |
 | 5 | `vault-conflicts` | Changed in two places? Compare both versions and choose. | An zwei Stellen geändert? Beide Versionen vergleichen und auswählen. |
 | 6 | `settings-entries` | Manage, edit and reorder your entries. | Einträge verwalten, bearbeiten und sortieren. |

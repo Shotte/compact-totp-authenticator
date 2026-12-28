@@ -11,20 +11,21 @@ RC-21 to RC-25 ([RELEASE-CHECKLIST-1.3.0.md](RELEASE-CHECKLIST-1.3.0.md)). The t
 ## English
 
 - **Shared vault, optional, Firefox on desktop and Android only** (#24): use the same 2FA entries on several
-  devices. CTA keeps one encrypted file on your own Nextcloud or WebDAV server, protected by a shared vault password
+  devices. CTA keeps one encrypted file on a Nextcloud or WebDAV server you choose, protected by a shared vault password
   of its own. Set it up under Settings → Vault. Before a device joins, CTA shows what will be merged. **CTA for Chrome and Edge
   does not have this feature.**
-  - Changes sync by themselves while CTA is unlocked with your password; "Sync now" stays available. On
+  - Changes sync by themselves while CTA is unlocked with the local CTA password; "Sync now" stays available. On
     Android, CTA catches up when you return to it. Your codes keep working offline.
   - If an entry was changed or deleted in two places, the popup shows how many decisions are open and takes you to
     them. Settings shows both versions side by side and says what each choice does.
   - Anyone who gets hold of the file can try to guess the shared vault password, so use a strong one.
   - **Two independent passwords:** the local CTA password unlocks CTA on one device, the shared vault password is only
     for the shared file. Joining, or changing one of them, never changes the other.
-  - You can change the shared vault password on any device if you know the current one. Your other devices keep working offline and ask for the
+  - You can change the shared vault password on any connected device if you know the current one. Your other devices keep working offline and ask for the
     new one once. The popup also tells you when a sync needs you, for example after a refused login.
-  - Store the shared vault password safely: nobody can reset it. If it is lost, do not delete the file on the server; the
-    [user guide](USER-GUIDE.md) (section 5) describes how to move to a replacement without losing entries.
+  - Store the shared vault password safely: nobody can reset it, and CTA has no recovery key. If it is lost, do not delete
+    the file on the server and do not disconnect a device yet. As long as a device is still connected, you can move to a
+    replacement shared vault; the [user guide](USER-GUIDE.md) (section 5) describes the steps.
   - Without a shared vault, CTA makes no network requests. With one, it contacts only the server you entered.
 - **New "Vault" tab in Settings** (#24): import and restore, export and backup are now in one place.
 - **New name:** the former "master password" is now called "local CTA password". It stays valid unchanged.
@@ -40,11 +41,11 @@ RC-21 to RC-25 ([RELEASE-CHECKLIST-1.3.0.md](RELEASE-CHECKLIST-1.3.0.md)). The t
 ## Deutsch
 
 - **Gemeinsamer Tresor, freiwillig, nur in Firefox am Computer und unter Android** (#24): Nutze dieselben
-  2FA-Einträge auf mehreren Geräten. CTA legt dafür eine verschlüsselte Datei auf deinem eigenen Nextcloud- oder
-  WebDAV-Server ab, geschützt durch ein eigenes Tresor-Passwort. Du richtest das unter Einstellungen → Tresor
+  2FA-Einträge auf mehreren Geräten. CTA legt dafür eine verschlüsselte Datei auf einem Nextcloud- oder
+  WebDAV-Server deiner Wahl ab, geschützt durch ein eigenes Passwort des gemeinsamen Tresors. Du richtest das unter Einstellungen → Tresor
   ein. Bevor ein Gerät dazukommt, zeigt CTA, was zusammengeführt wird. **CTA für Chrome und Edge hat diese Funktion
   nicht.**
-  - Änderungen werden automatisch abgeglichen, solange CTA mit deinem Passwort entsperrt ist; „Jetzt
+  - Änderungen werden automatisch abgeglichen, solange CTA mit dem lokalen CTA-Passwort entsperrt ist; „Jetzt
     synchronisieren“ gibt es weiterhin. Unter Android holt CTA alles nach, sobald du zurückkehrst. Deine Codes
     funktionieren auch offline.
   - Wurde ein Eintrag an zwei Stellen geändert oder gelöscht, zeigt das Popup die Zahl der offenen Entscheidungen
@@ -53,12 +54,13 @@ RC-21 to RC-25 ([RELEASE-CHECKLIST-1.3.0.md](RELEASE-CHECKLIST-1.3.0.md)). The t
     starkes.
   - **Zwei unabhängige Passwörter:** Das lokale CTA-Passwort entsperrt CTA auf einem Gerät, das Passwort des gemeinsamen
     Tresors gilt nur für die gemeinsame Datei. Verbinden oder eines davon ändern ändert nie das andere.
-  - Das Passwort des gemeinsamen Tresors kannst du auf jedem Gerät ändern, wenn du das aktuelle kennst. Deine anderen Geräte funktionieren offline
+  - Das Passwort des gemeinsamen Tresors kannst du auf jedem verbundenen Gerät ändern, wenn du das aktuelle kennst. Deine anderen Geräte funktionieren offline
     weiter und fragen einmal nach dem neuen. Das Popup zeigt auch, wenn ein Abgleich dich braucht, etwa nach einer
     abgelehnten Anmeldung.
-  - Bewahre das Passwort des gemeinsamen Tresors sicher auf: Niemand kann es zurücksetzen. Ist es verloren, lösche die Datei
-    auf dem Server nicht; die [Anleitung](USER-GUIDE.md) (Abschnitt 5, Englisch) beschreibt den Umzug in einen Ersatztresor ohne
-    Verlust von Einträgen.
+  - Bewahre das Passwort des gemeinsamen Tresors sicher auf: Niemand kann es zurücksetzen, und CTA hat keinen
+    Wiederherstellungsschlüssel. Ist es verloren, lösche die Datei auf dem Server nicht und trenne vorerst kein Gerät. Solange
+    noch ein Gerät verbunden ist, kannst du in einen Ersatztresor umziehen; die [Anleitung](USER-GUIDE.md) (Abschnitt 5,
+    Englisch) beschreibt die Schritte.
   - Ohne gemeinsamen Tresor sendet CTA keine Netzwerkanfragen. Mit ihm nimmt CTA nur Verbindung zu dem Server auf,
     den du eingetragen hast.
 - **Neuer Tab „Tresor“ in den Einstellungen** (#24): Import, Wiederherstellung, Export und Sicherung stehen jetzt an

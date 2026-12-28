@@ -90,14 +90,14 @@ server may keep older versions and backups of the file. Changing the shared vaul
 readable with the password they were written with. Your server's operator is responsible for that data under its
 own privacy policy.
 
-**When CTA contacts the server.** During setup, when you choose "Sync now", and by itself while the vault is unlocked with
+**When CTA contacts the server.** During setup, when you choose "Sync now", when you change the shared vault password or enter a changed one, and by itself while the vault is unlocked with
 the local CTA password: after unlocking and after changes, when you open or return to the popup or the settings page or your
 device is online again, about every 15 seconds while one of them is visible, and otherwise about every 15 minutes. If a
 sync does not finish, CTA tries again after about a minute. While the vault is locked, or only the biometric code view is
 open, CTA does not contact the server.
 
 **What is stored on your device.** The server address, user name and app password, and the key derived from the shared
-vault password, only inside your encrypted vault. The shared vault password itself is not stored. None of this is part of an export. The time and result of the last sync are stored without account data.
+vault password (while a change of that password is not confirmed, also the new key), only inside your encrypted vault. The shared vault password itself is not stored. None of this is part of an export. The time and result of the last sync are stored without account data.
 
 **How to stop.** "Disconnect" in Settings → Vault ends the sync, deletes the server's login information and the shared vault's key from your vault and
 withdraws both permissions. Your entries stay on the device. If you restored or
@@ -109,7 +109,7 @@ until you remove them in Firefox's add-on settings; CTA does not contact the ser
 ## What the extension does not do
 
 - No data goes to the developer. There is no CTA account and no CTA server.
-- No data leaves your device through the extension, except to your own server when you use a shared vault.
+- No data leaves your device through the extension, except to the server you choose when you use a shared vault.
 - No advertising, no profiling, no use of data for unrelated purposes, no transfer to third
   parties other than the server you choose.
 

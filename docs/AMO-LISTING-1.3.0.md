@@ -19,8 +19,8 @@ policy must go live together with the version, not before.
 
 ## Summary (max. 250 characters)
 
-- **de:** Kompakte TOTP-Codes: eine Zeile pro Konto, Klick kopiert. Verschlüsselt und offline nutzbar, QR-Import. Auf Wunsch gemeinsamer Tresor über deinen eigenen Nextcloud- oder WebDAV-Server.
-- **en:** Compact TOTP codes: one row per account, click to copy. Encrypted, works offline, QR import. Optional shared vault through your own Nextcloud or WebDAV server.
+- **de:** Kompakte TOTP-Codes: eine Zeile pro Konto, Klick kopiert. Verschlüsselt und offline nutzbar, QR-Import. Auf Wunsch gemeinsamer Tresor über einen Nextcloud- oder WebDAV-Server deiner Wahl.
+- **en:** Compact TOTP codes: one row per account, click to copy. Encrypted, works offline, QR import. Optional shared vault through a Nextcloud or WebDAV server you choose.
 
 ## Description – Deutsch
 
@@ -29,7 +29,7 @@ Compact TOTP Authenticator zeigt deine Einmalcodes (TOTP) in einem sehr kompakte
 
 - Verschlüsselte Speicherung (AES-256-GCM) unter deinem lokalen CTA-Passwort (PBKDF2-SHA-256, 600.000 Iterationen).
 - Automatische Sperre nach einstellbarer Zeit und beim Neustart des Browsers.
-- Gemeinsamer Tresor (freiwillig): dieselben Einträge in Firefox am Computer und unter Android, über eine verschlüsselte Datei auf deinem eigenen Nextcloud- oder WebDAV-Server. Er hat ein eigenes Passwort; jedes Gerät behält sein lokales CTA-Passwort. Der Abgleich läuft automatisch; deine Codes funktionieren auch offline. CTA für Chrome und Edge hat diese Funktion nicht.
+- Gemeinsamer Tresor (freiwillig): dieselben Einträge in Firefox am Computer und unter Android, über eine verschlüsselte Datei auf einem Nextcloud- oder WebDAV-Server deiner Wahl. Er hat ein eigenes Passwort; jedes Gerät behält sein lokales CTA-Passwort. Der Abgleich läuft automatisch; deine Codes funktionieren auch offline. CTA für Chrome und Edge hat diese Funktion nicht.
 - Konten per QR-Code hinzufügen: Ausschnitt des aktuellen Tabs aufnehmen, Bild wählen, Foto aufnehmen oder otpauth://-Link einfügen. Die Erkennung läuft auf deinem Gerät; du bestätigst eine Vorschau, bevor etwas gespeichert wird. Bereits gespeicherte Konten werden nicht doppelt angelegt.
 - CTA kann passende Konten anhand der Adresse des aktiven Browser-Tabs hervorheben. Die Verarbeitung erfolgt lokal in deinem Browser.
 - Popup am Computer mit einstellbarer Höhe und auf Wunsch zwei Spalten.
@@ -38,7 +38,7 @@ Compact TOTP Authenticator zeigt deine Einmalcodes (TOTP) in einem sehr kompakte
 - Verschlüsselter Export und Wiederherstellung mit Vorschau; der vorherige Stand bleibt als verschlüsselte Kopie erhalten.
 - Firefox am Desktop und unter Android, mit Touch-Oberfläche auf dem Smartphone. Acht Sprachen, in den Einstellungen wählbar.
 
-Wichtig: Wenn du das lokale CTA-Passwort vergisst, lassen sich deine Konten nur aus einem vorher erstellten Export wiederherstellen, oder aus dem gemeinsamen Tresor, wenn du einen nutzt und sein Passwort kennst.
+Wichtig: Wenn du das lokale CTA-Passwort vergisst, lassen sich deine Konten nur aus einem vorher erstellten Export wiederherstellen, oder aus dem gemeinsamen Tresor, wenn du einen nutzt und sein Passwort kennst. CTA hat keinen Wiederherstellungsschlüssel, und niemand kann eines der beiden Passwörter zurücksetzen.
 
 Open Source (MIT). Basiert auf dem Bedienkonzept von Rayquaza01/authenticator (MIT); eigenständiges Projekt, nicht mit dem ursprünglichen Autor verbunden.
 ```
@@ -50,7 +50,7 @@ Compact TOTP Authenticator shows your one-time codes (TOTP) in a very compact po
 
 - Encrypted storage (AES-256-GCM) under your local CTA password (PBKDF2-SHA-256, 600,000 iterations).
 - Automatic lock after a configurable time and on browser restart.
-- Shared vault (optional): the same entries in Firefox on desktop and Android, through one encrypted file on your own Nextcloud or WebDAV server. It has a password of its own; every device keeps its local CTA password. It syncs by itself, and your codes keep working offline. CTA for Chrome and Edge does not have this feature.
+- Shared vault (optional): the same entries in Firefox on desktop and Android, through one encrypted file on a Nextcloud or WebDAV server you choose. It has a password of its own; every device keeps its local CTA password. It syncs by itself, and your codes keep working offline. CTA for Chrome and Edge does not have this feature.
 - Add accounts from a QR code: capture a region of the current tab, choose an image, take a photo or paste an otpauth:// link. Decoding happens on your device; you confirm a preview before anything is stored. Accounts that are already stored are not added twice.
 - CTA can highlight matching accounts using the address of the active browser tab. Processing takes place locally in your browser.
 - Desktop popup with adjustable height and, if you like, two columns.
@@ -59,7 +59,7 @@ Compact TOTP Authenticator shows your one-time codes (TOTP) in a very compact po
 - Encrypted export and restore with a preview; the previous state stays as an encrypted copy.
 - Firefox on desktop and on Android, with a touch layout on phones. Eight languages, selectable in the settings.
 
-Important: if you forget the local CTA password, your accounts can only be restored from an export you made before, or from the shared vault if you use one and know its password.
+Important: if you forget the local CTA password, your accounts can only be restored from an export you made before, or from the shared vault if you use one and know its password. CTA has no recovery key, and nobody can reset either password.
 
 Open source (MIT). Based on the interface concept of Rayquaza01/authenticator (MIT); independent project, not affiliated with the original author.
 ```
@@ -72,9 +72,9 @@ a translation decision; no draft here.
 **de:**
 
 ```text
-- Neu, freiwillig: gemeinsamer Tresor für Firefox am Computer und unter Android über eine verschlüsselte Datei auf deinem eigenen Nextcloud- oder WebDAV-Server (Einstellungen → Tresor). Der Abgleich läuft automatisch, Codes funktionieren auch offline. CTA für Chrome und Edge hat diese Funktion nicht.
+- Neu, freiwillig: gemeinsamer Tresor für Firefox am Computer und unter Android über eine verschlüsselte Datei auf einem Nextcloud- oder WebDAV-Server deiner Wahl (Einstellungen → Tresor). Der Abgleich läuft automatisch, Codes funktionieren auch offline. CTA für Chrome und Edge hat diese Funktion nicht.
 - Neu: Wurde ein Eintrag an zwei Stellen geändert oder gelöscht, zeigt das Popup einen Hinweis. Du siehst beide Versionen nebeneinander und entscheidest.
-- Neu: Der gemeinsame Tresor hat ein eigenes Passwort, unabhängig vom lokalen CTA-Passwort jedes Geräts. Es lässt sich auf jedem Gerät ändern; die anderen fragen einmal nach dem neuen.
+- Neu: Der gemeinsame Tresor hat ein eigenes Passwort, unabhängig vom lokalen CTA-Passwort jedes Geräts. Mit dem aktuellen Passwort lässt es sich auf jedem verbundenen Gerät ändern; die anderen fragen einmal nach dem neuen.
 - Das bisherige „Master-Passwort“ heißt jetzt „lokales CTA-Passwort“. Es bleibt unverändert gültig.
 - Neu: Tab „Tresor“ mit Import, Export und Sicherung.
 - Verbessert: Jedes Passwortfeld lässt sich anzeigen; Meldungen stehen direkt am Feld, Eingaben bleiben zum Korrigieren stehen. Nach dem Bearbeiten steht das Ergebnis beim Eintrag.
@@ -85,9 +85,9 @@ a translation decision; no draft here.
 **en:**
 
 ```text
-- New, optional: a shared vault for Firefox on desktop and Android, through one encrypted file on your own Nextcloud or WebDAV server (Settings → Vault). It syncs by itself, and codes keep working offline. CTA for Chrome and Edge does not have this feature.
+- New, optional: a shared vault for Firefox on desktop and Android, through one encrypted file on a Nextcloud or WebDAV server you choose (Settings → Vault). It syncs by itself, and codes keep working offline. CTA for Chrome and Edge does not have this feature.
 - New: if an entry was changed or deleted in two places, the popup tells you. You see both versions side by side and decide.
-- New: the shared vault has a password of its own, independent of each device's local CTA password. It can be changed on any device; the others ask for the new one once.
+- New: the shared vault has a password of its own, independent of each device's local CTA password. With the current password you can change it on any connected device; the others ask for the new one once.
 - The former "master password" is now called "local CTA password". It stays valid unchanged.
 - New: a "Vault" tab with import, export and backup.
 - Improved: every password field can be shown; messages appear at the field, and what you entered stays for correcting. After editing, the result stands at the entry.

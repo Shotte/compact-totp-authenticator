@@ -146,7 +146,7 @@ try {
       w.resizeTo(w.outerWidth + dw, w.outerHeight + dh); await new Promise((r) => setTimeout(r, 400)); } const b = w.gBrowser.selectedBrowser; return [b.clientWidth, b.clientHeight];`);
     keep(`full/${file}.png`, await png(opts, { origin: "document" }), shows);
     if (cw !== 1280 || ch !== 800) { console.log(`content area ${cw} x ${ch}: no store image of ${file}`); return; }
-    if (from) await ev(opts, `document.activeElement?.blur(); document.querySelector(${JSON.stringify(from)}).scrollIntoView({ block: "start" }); scrollBy(0, -24);`);
+    if (from) await ev(opts, `document.activeElement?.blur(); document.querySelector(${JSON.stringify(from)}).scrollIntoView({ block: "start" }); scrollBy(0, -8);`);
     await sleep(300);
     keep(`store/${file}.png`, await png(opts), shows);
   };

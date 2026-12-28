@@ -108,7 +108,8 @@ tab), not in public issues. Never include real TOTP secrets in issues or pull re
 
 ## Principles
 
-- Codes are generated locally, offline, with Web Crypto. No network access, no telemetry.
+- Codes are generated locally, offline, with Web Crypto. No telemetry. No network requests, except to the server
+  you choose if you set up the optional shared vault (Firefox on desktop and Android only, from 1.3).
 - Secrets are never stored in plaintext.
 - No runtime dependencies, no build step: the submitted source is the shipped source.
 - UI in German and English.
