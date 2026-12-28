@@ -318,6 +318,9 @@ Sources (checked 2026-11-18):
 
 ## 11. Master password, key derivation and key lifetimes (C2)
 
+Since 1.3 the user interface calls this password the **local CTA password**. This document keeps "master password" for it;
+the password of a shared vault is a second, independent one (section 18).
+
 Implemented in [`src/lib/kdf.js`](../src/lib/kdf.js) and
 [`src/lib/service.js`](../src/lib/service.js); evidence in
 [evidence/phase-c2](evidence/phase-c2/README.md).
