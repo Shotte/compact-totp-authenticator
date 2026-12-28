@@ -139,8 +139,14 @@ try {
       const url = ${SVC}.prefs.getCharPref("extensions.update.url", "");
       const install = await new Promise((res) => a.findUpdates({ onUpdateAvailable: (_a, i) => res(i), onNoUpdateAvailable: () => res(null) }, AM.UPDATE_WHEN_USER_REQUESTED));
       if (!install) return { found: false, updateService: url };
-      globalThis.__ctaInstall = install; globalThis.__ctaPrompts = 0;
-      install.promptHandler = async () => { globalThis.__ctaPrompts++; }; // called only if the update needs a new permission
+      globalThis.__ctaInstall = install; globalThis.__ctaPrompts = null;
+      // Firefox calls the handler for every install and asks the user only if this comparison is not empty (AddonManager.sys.mjs).
+      const { ExtensionData } = ChromeUtils.importESModule("resource://gre/modules/Extension.sys.mjs");
+      const n = (d) => d.origins.length + d.permissions.length + d.data_collection.length;
+      install.promptHandler = async ({ existingAddon, addon }) => {
+        const o = existingAddon.userPermissions, w = addon.userPermissions;
+        const control = n(ExtensionData.comparePermissions(o, { ...w, permissions: [...w.permissions, "tabs"] })) > 0;
+        globalThis.__ctaPrompts = control ? n(ExtensionData.comparePermissions(o, w)) : "control failed"; };
       return { found: true, version: install.version, sourceURI: install.sourceURI?.spec, hash: install.hash, updateService: url }; }`);
     console.log("step: found " + JSON.stringify(upd));
     // Start the install without awaiting it in the evaluation; progress is polled below.
