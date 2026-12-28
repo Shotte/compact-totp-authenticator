@@ -1,12 +1,14 @@
 # AMO copy for 1.3.0 (German and English)
 
 Status: **approved by the owner on 2026-12-28 at `c281738` as the source for the other six languages; not submitted.** Valid only for the version that contains the shared vault
-(PR #182). RC-21 to RC-25 passed on 2026-12-28. `amo-metadata-1.3.0.json` follows with the version PR, together with its test.
+(PR #182). RC-21 to RC-25 passed on 2026-12-28. The release notes in all eight languages and the reviewer notes below are submitted verbatim
+through [amo-metadata-1.3.0.json](amo-metadata-1.3.0.json); `test/amo-metadata.test.mjs` fails if they differ. The reviewer notes are new
+and wait for the owner's review. Summary, description and images are entered by hand ([RELEASE-VERIFY-1.3.0.md](RELEASE-VERIFY-1.3.0.md)).
 
 **Base:** the description that all three stores show publicly for 1.2.2 (read on 2026-12-28), changed only where 1.3.0 changes something.
 
-**The listing must change with this version.** The published descriptions say "no … external network access" in all eight languages. That is no longer true for Firefox once a shared vault is set up. Summary, description and privacy
-policy must go live together with the version, not before.
+**The listing must change with this version.** The published descriptions say "no … external network access" in all eight languages. That is no longer true for Firefox once a shared vault is set up. Summary and
+description belong to the version: change them when it is public, not before. The privacy policy is entered before the submission; it names the versions it applies to.
 
 ## Fixed fields
 
@@ -16,7 +18,7 @@ policy must go live together with the version, not before.
 | Platforms | Firefox for desktop and Firefox for Android; the shared vault works on both |
 | Data collection | required: none; **optional: `authenticationInfo`** (consent asked when a shared vault is set up) |
 | Optional host permission | `https://*/*`: lets Firefox ask for the **one** server the user enters. Requested at setup, removed on disconnecting |
-| Privacy policy | Draft: [PRIVACY-1.3.0.md](PRIVACY-1.3.0.md). It replaces [PRIVACY.md](PRIVACY.md) with the version; the current text ("does not … transmit", "no network requests", "No accounts, no cloud, no synchronization") contradicts the shared vault |
+| Privacy policy | [PRIVACY.md](PRIVACY.md), rewritten for 1.3.0; it links the previous policy for 1.2.2 and earlier |
 
 ## Summary (max. 250 characters)
 
@@ -100,6 +102,59 @@ Available for Firefox on desktop and Android. The two-column layout and adjustab
 The published descriptions in the other six languages (es, fr, it, nl, pl, pt-BR) also deny external network access, name the
 "master password" and list the 1.2.2 backup limitation. Their replacements, translated from the approved text, are in
 [AMO-LISTING-1.3.0-TRANSLATIONS.md](AMO-LISTING-1.3.0-TRANSLATIONS.md). The listing shows no privacy policy yet; enter it with this version.
+
+## Permissions
+
+Required, unchanged from 1.2.2: `storage`, `alarms`, `activeTab`. Optional: `idle` and `https://compact-totp-auth.github.io/*` as before
+(justification in [AMO-LISTING-1.2.0.md](AMO-LISTING-1.2.0.md)). New and optional: the host permission `https://*/*` and the data type
+`authenticationInfo`. CTA asks for both only for the one server the user enters.
+
+## Reviewer notes (AMO "Notes to Reviewer")
+
+```text
+No build step and no remote code. CTA's own code is unminified; the submitted files are the
+repository's src/ directory at the release commit (public repository, link in the listing).
+Third-party file unchanged since 1.1.0: src/vendor/zxing/zxing.min.js (@zxing/library 0.23.0,
+Apache-2.0, details in docs/THIRD-PARTY.md). Threat model and cryptography: docs/SECURITY.md
+(shared vault: section 18).
+
+New in 1.3.0: an optional shared vault. The user can keep the same entries on several devices
+through one encrypted file on a Nextcloud or WebDAV server of their own choice.
+
+Network: without a shared vault CTA makes no network requests. The only fetch() is in
+background.js and is used by lib/webdav.js. It uses HTTPS only, sends no cookies, follows no
+redirects, and contacts only the server the user entered.
+What is sent: user name and app password for that server (HTTP Basic), and the file
+cta-shared-vault.json, encrypted on the device with AES-256-GCM. No password of the vault is sent.
+Nothing is sent to the developer.
+Setup also writes a temporary test file next to it, cta-shared-vault.json.test-<16 random hex
+digits>. It holds a single digit and no user data. CTA overwrites it to prove that the server
+honors If-Match and If-None-Match, then deletes it, also when the check fails. If the DELETE
+request itself fails, the file can stay on the server; the user can delete it there.
+
+Why the optional host permission https://*/*: the server is chosen by the user, so its address
+is not known in advance. CTA requests only https://<that host>/* together with the data
+permission authenticationInfo, from the user's click during setup. If the setup fails or is
+cancelled, permissions newly granted for it are removed; "Disconnect" removes them too.
+
+Extension ID and required permissions are unchanged. The update from 1.2.2 was tested with
+signed builds.
+
+To test without a server:
+1. Install, open the options page and create a local CTA password (12+ characters).
+2. Add an account with the synthetic secret JBSWY3DPEHPK3PXP (2FA entries -> Add account
+   manually).
+3. Open the popup (toolbar button, or Ctrl+Shift+2) and click the code to copy it.
+4. Options page -> Vault: create an encrypted export and check it under "Import and restore".
+
+To test the shared vault you need a Nextcloud account with an app password, or a WebDAV folder
+that honors If-Match and If-None-Match:
+5. Options page -> Vault -> Shared vault: enter server, user name, app password and a new shared
+   vault password. Firefox asks for the permissions.
+6. In a second profile, connect to the same server with the same shared vault password. A preview
+   shows what will be merged.
+7. Change an entry in one profile. It appears in the other one while CTA is open and unlocked.
+```
 
 ## Release notes (AMO "Release notes" field, version 1.3.0)
 
