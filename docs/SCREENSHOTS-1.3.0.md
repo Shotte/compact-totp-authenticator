@@ -49,15 +49,19 @@ Without a visible window (trial): `MOZ_HEADLESS=1` without `--native`, and `CHRO
 ### AMO (Firefox)
 | # | File in `firefox/<lang>/store/` | Caption (en) | Caption (de) |
 |---|---|---|---|
-| 1 | `popup-native` | One compact row per account; click a code to copy it. | Eine kompakte Zeile pro Konto; ein Klick kopiert den Code. |
-| 2 | `popup-two-columns-native` | Two columns on the desktop, if you like. | Auf Wunsch zwei Spalten am Computer. |
+| 1 | `popup-light` | One compact row per account; click a code to copy it. | Eine kompakte Zeile pro Konto; ein Klick kopiert den Code. |
+| 2 | `popup-two-columns` | Two columns on the desktop, if you like. | Auf Wunsch zwei Spalten am Computer. |
 | 3 | `vault-connected` | Shared vault through a Nextcloud or WebDAV server you choose (Firefox on desktop and Android). | Gemeinsamer Tresor über einen Nextcloud- oder WebDAV-Server deiner Wahl (Firefox am Computer und unter Android). |
-| 4 | `popup-conflicts-native` | The popup tells you when an entry needs your decision. | Das Popup zeigt, wenn ein Eintrag deine Entscheidung braucht. |
+| 4 | `popup-conflicts` | The popup tells you when an entry needs your decision. | Das Popup zeigt, wenn ein Eintrag deine Entscheidung braucht. |
 | 5 | `vault-conflicts` | Changed in two places? Compare both versions and choose. | An zwei Stellen geändert? Beide Versionen vergleichen und auswählen. |
 | 6 | `settings-entries` | Manage, edit and reorder your entries. | Einträge verwalten, bearbeiten und sortieren. |
 | 7 | `popup-dark` | Dark theme. | Dunkles Design. |
 | 8 | `s24/store/popup` | Firefox for Android: large rows, tap to copy. | Firefox für Android: große Zeilen, Tippen kopiert. |
 | 9 | `s24/store/en-vault` (German: `de-vault`) | The same shared vault on your phone. | Derselbe gemeinsame Tresor auf dem Smartphone. |
+
+AMO gets the popup on a neutral background (owner's decision, 2026-12-28), not the `-native` images. Image 9 waits for the new
+photos; do not submit the current `en-vault` and `de-vault`. Captions in the other six languages:
+[AMO-LISTING-1.3.0-TRANSLATIONS.md](AMO-LISTING-1.3.0-TRANSLATIONS.md).
 
 ### Chrome Web Store (1 to 5) and Edge Add-ons (1 to 6)
 No picture of the shared vault: these versions do not have it. The dashboards have no caption field that we know of;

@@ -1,6 +1,6 @@
 # AMO copy for 1.3.0 (German and English)
 
-Status: **draft for the owner's review, not submitted.** Valid only for the version that contains the shared vault
+Status: **approved by the owner on 2026-12-28 at `c281738` as the source for the other six languages; not submitted.** Valid only for the version that contains the shared vault
 (PR #182). RC-21 to RC-25 passed on 2026-12-28. `amo-metadata-1.3.0.json` follows with the version PR, together with its test.
 
 **Base:** the description that all three stores show publicly for 1.2.2 (read on 2026-12-28), changed only where 1.3.0 changes something.
@@ -98,8 +98,8 @@ Available for Firefox on desktop and Android. The two-column layout and adjustab
 ```
 
 The published descriptions in the other six languages (es, fr, it, nl, pl, pt-BR) also deny external network access, name the
-"master password" and list the 1.2.2 backup limitation. Translate the approved German and English text before the release. The
-listing shows no privacy policy yet; enter it with this version.
+"master password" and list the 1.2.2 backup limitation. Their replacements, translated from the approved text, are in
+[AMO-LISTING-1.3.0-TRANSLATIONS.md](AMO-LISTING-1.3.0-TRANSLATIONS.md). The listing shows no privacy policy yet; enter it with this version.
 
 ## Release notes (AMO "Release notes" field, version 1.3.0)
 
