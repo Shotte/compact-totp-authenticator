@@ -1,0 +1,9 @@
+No build step beyond copying files; no minification; no remote code. Source: https://github.com/Shotte/compact-totp-authenticator (tag or commit of version 1.3.0); the package is produced by scripts/build-targets.mjs.
+
+Network: this version makes no network requests and has no host permissions. The package shares its code with the Firefox version, which offers an optional shared vault on a WebDAV server chosen by the user. That code contains one fetch() call. The feature is not offered in this browser: its section in the settings is hidden and it cannot be set up.
+
+Service worker keepalive: while the vault is unlocked, the service worker calls chrome.runtime.getPlatformInfo() every 20 seconds, which resets the idle timer as documented in the service worker lifecycle guide. The non-extractable session key lives only in the worker's memory and is never written to storage. The keepalive stops at the user's auto-lock deadline and on every lock; when the browser stops the worker for any reason, the vault is locked. No offscreen document.
+
+activeTab: used only after a user gesture, to highlight the matching account in the popup and, on request, to capture the visible tab once for QR code selection. The capture is decoded locally and discarded.
+
+To test: install, set a local CTA password (12 or more characters), add an account with the synthetic secret JBSWY3DPEHPK3PXP, open the popup (toolbar or Ctrl+Shift+2) and click a code.
