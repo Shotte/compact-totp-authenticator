@@ -1,6 +1,6 @@
 # Chrome Web Store and Edge Add-ons descriptions 1.3.0 (eight languages)
 
-Status: **not submitted.** German and English approved by the owner; the other six languages are drafts awaiting approval. One text for both stores; it does not contain
+Status: **not submitted.** All eight languages approved by the owner (the six translations on 2026-12-28). One text for both stores; it does not contain
 "Chrome" (Edge listing rule). The AMO text is separate: [AMO-LISTING-1.3.0.md](../AMO-LISTING-1.3.0.md).
 
 - **Base:** the description that all three stores show publicly for 1.2.2 (read on 2026-12-28), changed only where 1.3.0 changes something.
@@ -10,9 +10,9 @@ Status: **not submitted.** German and English approved by the owner; the other s
   package carries the shared code with one `fetch()` that is never set up there. Say "makes no network requests".
 - Privacy policy: one text for all stores, [PRIVACY.md](../PRIVACY.md). It says that these versions make no
   network requests. The privacy form stays "no data collected".
-- **The other six languages** are public in both stores and still carry the 1.2.2 text. Drafts below (2026-12-28): the AMO translations
+- **The other six languages** are public in both stores and still carry the 1.2.2 text. New texts below (2026-12-28): the AMO translations
   of 1.3.0, with the two privacy paragraphs of the public store text and one new paragraph ("does not sync"). Not reviewed by a native
-  speaker; **approval open**.
+  speaker; approved by the owner on 2026-12-28.
 
 ## en
 

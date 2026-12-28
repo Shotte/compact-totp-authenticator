@@ -1,4 +1,6 @@
-No build step beyond copying files; no minification; no remote code. Source: https://github.com/Shotte/compact-totp-authenticator (tag or commit of version 1.3.0); the package is produced by scripts/build-targets.mjs.
+No build step beyond copying files; no remote code. CTA's own code is unminified. The package includes the upstream minified ZXing library unchanged (@zxing/library 0.23.0). See docs/THIRD-PARTY.md for source and license details: https://github.com/Shotte/compact-totp-authenticator/blob/2d76c58f1d5cb236b621045626bea32b0ba5458e/docs/THIRD-PARTY.md
+
+Source of version 1.3.0: https://github.com/Shotte/compact-totp-authenticator/tree/2d76c58f1d5cb236b621045626bea32b0ba5458e (the package is produced by scripts/build-targets.mjs).
 
 Network: this version makes no network requests and has no host permissions. The package shares its code with the Firefox version, which offers an optional shared vault on a WebDAV server chosen by the user. That code contains one fetch() call. The feature is not offered in this browser: its section in the settings is hidden and it cannot be set up.
 
