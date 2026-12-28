@@ -1,9 +1,9 @@
 # AMO copy for 1.3.0 (German and English)
 
-Status: **approved by the owner on 2026-12-28 at `c281738` as the source for the other six languages; not submitted.** Valid only for the version that contains the shared vault
+Status: **approved by the owner on 2026-12-28 at `c281738` as the source for the other six languages; public on AMO since 2026-12-28** ([record](evidence/1.3.0/RELEASE-1.3.0.md))**.** Valid only for the version that contains the shared vault
 (PR #182). RC-21 to RC-25 passed on 2026-12-28. The release notes in all eight languages and the reviewer notes below are submitted verbatim
-through [amo-metadata-1.3.0.json](amo-metadata-1.3.0.json); `test/amo-metadata.test.mjs` fails if they differ. The reviewer notes are new
-and wait for the owner's review. Summary, description and images are entered by hand ([RELEASE-VERIFY-1.3.0.md](RELEASE-VERIFY-1.3.0.md)).
+through [amo-metadata-1.3.0.json](amo-metadata-1.3.0.json); `test/amo-metadata.test.mjs` fails if they differ. The reviewer notes were
+submitted with the version. Summary, description and images were entered after the publication ([RELEASE-VERIFY-1.3.0.md](RELEASE-VERIFY-1.3.0.md)).
 
 **Base:** the description that all three stores show publicly for 1.2.2 (read on 2026-12-28), changed only where 1.3.0 changes something.
 

@@ -4,8 +4,10 @@ Version numbers: numeric `major.minor.patch`. Each version can be signed by AMO 
 0.9.x is reserved for the signed update test builds (docs/SIGNING.md); 1.0.0 is the first
 distribution release.
 
-## 1.3.0 – unreleased
+## 1.3.0 – 2026-12-28
 
+Public on AMO (Firefox desktop and Android) and as GitHub release; Chrome and Edge submitted, in review.
+Release record: [docs/evidence/1.3.0/RELEASE-1.3.0.md](docs/evidence/1.3.0/RELEASE-1.3.0.md).
 Candidate `1.2.2.92` (`7afce6f`), verification in
 [docs/RELEASE-CHECKLIST-1.3.0.md](docs/RELEASE-CHECKLIST-1.3.0.md). Release notes:
 [docs/RELEASE-NOTES-1.3.0.md](docs/RELEASE-NOTES-1.3.0.md).
