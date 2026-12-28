@@ -9,7 +9,7 @@ submission is certain to contain both. Use the two sections "Dashboard steps". T
 |---|---|
 | Package | `C:\Workspace\_cta-release-1.3.0\dist\targets\chromium.zip`, 68 files, 1,330,994 bytes, built from `2d76c58f1d5cb236b621045626bea32b0ba5458e` |
 | SHA-256 | `3b8ff069587dcdd19549999f27b06d0d1d6701ed53e01641f99b58b905d75c27` |
-| Texts | [STORE-DESCRIPTIONS-1.3.md](STORE-DESCRIPTIONS-1.3.md); all eight languages approved by the owner |
+| Texts | Chrome: [STORE-DESCRIPTIONS-1.3.md](STORE-DESCRIPTIONS-1.3.md); Edge: [EDGE-DESCRIPTIONS-1.3.md](EDGE-DESCRIPTIONS-1.3.md) (without the sentence that names Firefox); all eight languages approved by the owner |
 | Reviewer note | [REVIEWER-NOTE-1.3.txt](REVIEWER-NOTE-1.3.txt), new for 1.3.0, corrected on 2026-12-28 (minified ZXing library named) |
 | Images | selection in [SCREENSHOTS-1.3.0.md](../SCREENSHOTS-1.3.0.md): 5 for Chrome, 6 for Edge, German and English |
 | Upload set | `C:\Workspace\_scratch\compact-totp-authenticator\1.3.0-stores\` (`chrome`, `edge`, `SHA256SUMS.txt`) |
@@ -52,7 +52,7 @@ Edge documents no such option.
 ```powershell
 $T = "C:\Workspace\_worktrees\cta-130-chromium-stores"
 node $T\scripts\store-release.mjs chrome verify --version 1.3.0 --texts $T\docs\store\STORE-DESCRIPTIONS-1.3.md
-node $T\scripts\store-release.mjs edge verify --version 1.3.0 --texts $T\docs\store\STORE-DESCRIPTIONS-1.3.md
+node $T\scripts\store-release.mjs edge verify --version 1.3.0 --texts $T\docs\store\EDGE-DESCRIPTIONS-1.3.md
 ```
 
 ## Later, package-only updates: what the APIs can and cannot do (official pages, read 2026-12-28)

@@ -113,3 +113,12 @@ test("store descriptions 1.3: eight languages, within the limits, no browser cla
     assert.equal(t.match(/^- /gm).length, all.en.match(/^- /gm).length, lang);
   }
 });
+
+test("Edge descriptions 1.3: the store text without the sentence that names Firefox, nothing else changed", () => {
+  const store = texts(readFileSync("docs/store/STORE-DESCRIPTIONS-1.3.md", "utf8")), edge = texts(readFileSync("docs/store/EDGE-DESCRIPTIONS-1.3.md", "utf8"));
+  assert.deepEqual(Object.keys(edge).sort(), Object.keys(store).sort());
+  for (const [lang, t] of Object.entries(edge)) {
+    assert.ok(!/firefo/i.test(t), lang);
+    assert.equal(t, store[lang].replace(/ [^.\n]*Firefo[^.\n]*\./, ""), lang);
+  }
+});
