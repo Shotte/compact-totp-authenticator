@@ -8,7 +8,7 @@ Status: **draft for the owner's review, not submitted.** One text for both store
   hidden (seen in both browsers, 2026-12-26). "No network access" therefore stays true here.
 - **Do not claim "contains no network APIs" for 1.3.0**, neither in reviewer notes nor in the privacy form: the
   package carries the shared code with one `fetch()` that is never set up there. Say "makes no network requests".
-- Privacy policy: one text for all stores, draft [PRIVACY-1.3.0.md](../PRIVACY-1.3.0.md). It says that these versions make no
+- Privacy policy: one text for all stores, [PRIVACY.md](../PRIVACY.md). It says that these versions make no
   network requests. The privacy form stays "no data collected".
 - The other six languages: if the dashboards hold them, "master password" and the 1.2.2 limitation must be replaced there too.
 
