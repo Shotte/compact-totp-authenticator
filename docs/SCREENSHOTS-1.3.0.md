@@ -57,7 +57,7 @@ Without a visible window (trial): `MOZ_HEADLESS=1` without `--native`, and `CHRO
 | 6 | `settings-entries` | Manage, edit and reorder your entries. | Einträge verwalten, bearbeiten und sortieren. |
 | 7 | `popup-dark` | Dark theme. | Dunkles Design. |
 | 8 | `s24/store/popup` | Firefox for Android: large rows, tap to copy. | Firefox für Android: große Zeilen, Tippen kopiert. |
-| 9 | `s24/store/en-vault` (German: `de-vault`) | The same shared vault on your phone, with a password of its own. | Derselbe gemeinsame Tresor auf dem Smartphone, mit eigenem Passwort. |
+| 9 | `s24/store/en-vault` (German: `de-vault`) | The same shared vault on your phone; the device keeps its local CTA password. | Derselbe gemeinsame Tresor auf dem Smartphone; das Gerät behält sein lokales CTA-Passwort. |
 
 AMO gets the popup on a neutral background (owner's decision, 2026-12-28), not the `-native` images.
 Captions in the other six languages:
