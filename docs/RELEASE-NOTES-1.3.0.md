@@ -1,7 +1,7 @@
 # Release notes 1.3.0
 
-Status: **draft, not released.** The shared-vault part becomes final only after the owner's manual checks
-RC-21 to RC-25 ([RELEASE-CHECKLIST-1.3.0.md](RELEASE-CHECKLIST-1.3.0.md)) and the merge of PR #182.
+Status: **draft, not released.** The manual checks of the shared vault passed on 2026-12-28:
+RC-21 to RC-25 ([RELEASE-CHECKLIST-1.3.0.md](RELEASE-CHECKLIST-1.3.0.md)). The text becomes final with the merge of PR #182.
 
 | Feature | Firefox desktop (140+) | Firefox for Android (142+) | Chrome, Edge (148+) |
 |---|---|---|---|

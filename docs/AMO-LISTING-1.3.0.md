@@ -1,7 +1,7 @@
 # AMO copy for 1.3.0 (German and English)
 
 Status: **draft for the owner's review, not submitted.** Valid only for the version that contains the shared vault
-(PR #182), after RC-21 to RC-25. `amo-metadata-1.3.0.json` follows with the version PR, together with its test.
+(PR #182). RC-21 to RC-25 passed on 2026-12-28. `amo-metadata-1.3.0.json` follows with the version PR, together with its test.
 
 **The listing must change with this version.** The published texts say "no network access" and "No network access, no
 data collection". That is no longer true for Firefox once a shared vault is set up. Summary, description and privacy
