@@ -32,7 +32,7 @@ Edge documents no such option.
    use the English images: replace them wherever the old ones are shown (global or localized screenshots).
 5. Icon, promo tile, category, website and support address stay as they are.
 6. **Privacy:** change nothing. Check: permissions `storage`, `alarms`, `activeTab`, optional `idle`; remote code "No"; policy link `…/blob/main/docs/PRIVACY.md`.
-7. **Test instructions:** replace the text with `chrome\pruefhinweis.txt`. If the field is too short, stop; the text is then shortened first.
+7. **Test instructions:** replace the text with `chrome\pruefhinweis.txt`. The field takes 500 characters; the approved short note is [REVIEWER-NOTE-1.3-chrome.txt](REVIEWER-NOTE-1.3-chrome.txt).
 8. **Save draft**, reload the page, check version 1.3.0 and every language.
 9. After the owner's approval for Chrome: **Submit for review**, once. If the page hangs, reload and read the status first; "Pending review" means it was received.
 
@@ -103,3 +103,12 @@ node $T\scripts\store-release.mjs edge submit --listing-saved --notes $T\docs\st
 Remove-Item Env:EDGE_CLIENT_ID, Env:EDGE_PRODUCT_ID, Env:EDGE_API_KEY
 
 ```
+
+## Submitted
+
+Each draft was submitted once on 2026-12-28 from the dashboard, after a reload check of package, eight texts, screenshots and note.
+
+| Store | Submitted | Status read after a reload |
+|---|---|---|
+| Chrome Web Store | 16:20 | 1.3.0 "Überprüfung ausstehend" (pending review), 1.2.2 still public; publishes automatically after approval |
+| Edge Add-ons | 16:21 | 1.3.0 "Wird geprüft" (in review), 1.2.2 live; answer announced within 7 working days |
