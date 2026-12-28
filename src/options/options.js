@@ -1,26 +1,30 @@
-import { call, t, msg, localize, loadLanguage, uiLanguage, applyAppearance, errorText, initReveal, hidePasswords } from "../lib/ui.js";
+import { call, t, msg, localize, loadLanguage, uiLanguage, applyAppearance, keepSynced, errorText, unlockFailedText, initReveal, hidePasswords } from "../lib/ui.js";
 import { LOCALES, LANGUAGE_NAMES } from "../lib/i18n.js";
 import { loadSettings, validateSettings, DEFAULT_SETTINGS, APPEARANCE_KEYS } from "../lib/settings.js";
 import { rowHeightPx, contrast, TEXT_CONTRAST } from "../lib/appearance.js";
 import { MAX_IMPORT_BYTES, MAX_BACKUP_BYTES } from "../lib/legacy.js";
 import { checkNewPassword } from "../lib/password-rules.js";
 import { decodeMigrationUri } from "../lib/import-formats.js";
-import { legacyCompatibility, secretWarnings } from "../lib/accounts.js";
+import { checkSecret, legacyCompatibility, secretWarnings } from "../lib/accounts.js";
 import { backupReminderDue, validBackupInfo, recordBackup } from "../lib/backup-reminder.js";
 import { biometricSupported, createPasskey, enrolBiometric, RP_ORIGINS } from "../lib/biometric.js";
 import { setupQrImport, clearQr, scanFromHash, resumeScan, scanBusy, showCapabilities } from "./qr-import.js";
+import { setupSync } from "./sync.js";
 import { answerScans } from "../lib/scan-tab.js";
 
 const $ = (id) => document.getElementById(id);
 let state = { revision: 0, accounts: [] };
 let editingId = null;
+let sync = null; // section "Shared vault" (#24)
 
 // Contextual status (operator feedback 01): every section has its own live region and the
 // message appears where the user acts. Only one region holds text at a time, so a message is
 // announced once. A region inside a hidden view (e.g. after a lock) falls back to the
 // first status of its section (e.g. step 2 of a replacement that was just closed, F3-3),
 // otherwise to the general vault status at the top.
-function say(text, kind = "ok", where = "message") {
+// entryId: the message also appears in that entry's row, where the user acted.
+let entryNote = null;
+function say(text, kind = "ok", where = "message", entryId = null) {
   let target = $(where);
   if (target?.closest("[hidden]")) target = target.closest("section")?.querySelector(".status");
   if (!target || target.closest("[hidden]")) target = $("message");
@@ -29,7 +33,17 @@ function say(text, kind = "ok", where = "message") {
   }
   target.textContent = text;
   target.dataset.kind = kind;
+  entryNote = entryId && text ? { id: entryId, text, kind } : null;
+  showEntryNote();
 }
+// The region below the list stays the one that is announced; the copy in the row is for the eye only (CSS).
+function showEntryNote() {
+  for (const el of document.querySelectorAll("#accounts [data-note]")) delete el.dataset.note;
+  const row = entryNote && rowOf(entryNote.id);
+  $("listStatus").classList.toggle("sr-only", !!row);
+  if (row) Object.assign(row.querySelector("td.name").dataset, { note: entryNote.text, kind: entryNote.kind });
+}
+const rowOf = (id) => [...$("accounts").tBodies[0].rows].find((r) => r.dataset.id === id);
 // A step with its own buttons names its status region (data-status), else the section's first.
 const areaOf = (el) => el.closest("[data-status]")?.dataset.status ?? el.closest("section")?.querySelector(".status")?.id ?? "message";
 // Bring a newly shown part into view and move the focus there (F3-3). Instant on purpose: it
@@ -66,8 +80,21 @@ function initTabs() {
     ev.preventDefault();
     selectTab(TABS[(next + TABS.length) % TABS.length], { focus: true });
   });
-  addEventListener("hashchange", () => selectTab(location.hash.slice(1)));
-  selectTab(location.hash.slice(1));
+  addEventListener("hashchange", followHash);
+  followHash();
+}
+// "#conflicts" (popup notice, #24): the Vault tab at the open sync conflicts, after the unlock if needed.
+let conflictsWanted = false;
+function followHash() {
+  const name = location.hash.slice(1);
+  if (name === "conflicts") conflictsWanted = true;
+  selectTab(name === "conflicts" ? "vault" : name);
+  showConflicts();
+}
+function showConflicts() {
+  if (!conflictsWanted || document.body.dataset.state !== "unlocked") return;
+  conflictsWanted = false;
+  sync.showReview().catch(() => {});
 }
 
 // Vault-dependent parts of every tab are shown only while unlocked; a hint points to the
@@ -77,10 +104,13 @@ function showVault(unlocked) {
   for (const el of document.querySelectorAll(".locked-only")) el.hidden = unlocked;
 }
 
-async function run(fn, where = "message") {
+// fields: service reason → input; such an error appears at that field instead of in `where`.
+async function run(fn, where = "message", { fields, entryId } = {}) {
   try { return await fn(); } catch (e) {
+    const field = e.code === "invalid" && fields?.[e.reason];
+    if (field) { say("", "ok", where); showFieldErrors(field.closest("form, #qrPreview"), new Map([[field, errorText(e)]])); return undefined; }
     if (e.code === "locked") await showLocked();
-    say(errorText(e), "error", where);
+    say(errorText(e), "error", where, entryId);
     if (e.code === "conflict" || e.code === "unknown") await refresh(false); // show what storage holds
     return undefined;
   }
@@ -95,6 +125,7 @@ async function showLocked(mode) {
   clearImport();
   clearQr();
   clearReplace();
+  sync.clear();
   dropBackupConfirm();
   $("previousBox").hidden = true;
   $("lockedView").hidden = false;
@@ -151,19 +182,20 @@ function clearFieldErrors(root) {
     p.remove();
   }
 }
-// errors: Map of input → text. The first field in the form gets the focus.
+// errors: Map of input → text. The first field in the form gets the focus (opened, if it is in a closed group).
 function showFieldErrors(form, errors) {
   clearFieldErrors(form);
   for (const [input, text] of errors) {
     const p = document.createElement("p");
-    p.id = `${form.id}-${input.name}-error`;
+    p.id = `${form.id}-${input.name || input.id}-error`;
     p.className = "field-error";
     p.textContent = text;
     input.closest("label").after(p);
     input.setAttribute("aria-invalid", "true");
     input.setAttribute("aria-describedby", `${p.id} ${input.getAttribute("aria-describedby") ?? ""}`.trim());
   }
-  const first = [...form.elements].find((f) => errors.has(f));
+  const first = [...form.querySelectorAll("input, select")].find((f) => errors.has(f));
+  for (let d = first.closest("details"); d; d = d.parentElement.closest("details")) d.open = true;
   first.focus({ preventScroll: true });
   first.closest("label").scrollIntoView({ block: "center" });
 }
@@ -221,7 +253,7 @@ function passwordForm(id, handler, { progress = "unlocking", after, errors = {},
       const key = (e.reason && errors[e.reason]) || errors[e.code];
       if (key && errors.onError) errors.onError(e);
       say(key ? t(key)
-        : e.reason === "unlock" || e.reason === "restore" ? t("unlockFailed") : e.reason === "damaged" ? t("vaultDamaged") : errorText(e), "error", where);
+        : e.reason === "unlock" || e.reason === "restore" ? await unlockFailedText() : e.reason === "damaged" ? t("vaultDamaged") : errorText(e), "error", where);
       if (e.code === "unknown") await refresh(false).catch(() => {}); // show what storage holds
     }
     finally {
@@ -250,8 +282,10 @@ async function refresh(clearMessage = true) {
   updateExportForm();
   await showBackupReminder();
   await showBiometric();
+  await sync.show();
   await showPrevious(); // before the state flips, so "unlocked" means the page is complete
   document.body.dataset.state = "unlocked";
+  showConflicts();
   await resumeScan(); // a scan started from the popup while the vault was locked
 }
 
@@ -273,13 +307,26 @@ function button(key, name, onClick, disabled = false, icon = "") {
   return b;
 }
 
+// Rows are rebuilt after every change: the focus stays on the same button of the same entry (or, if that is
+// disabled or the entry is gone, on the nearest one), and nothing scrolls.
 function renderAccounts() {
+  const tbody = $("accounts").tBodies[0], active = tbody.contains(document.activeElement) ? document.activeElement : null;
+  const at = active && { id: active.closest("tr").dataset.id, row: active.closest("tr").sectionRowIndex, button: [...active.parentElement.children].indexOf(active) };
+  drawAccounts();
+  showEntryNote();
+  if (!at) return;
+  const buttons = [...((rowOf(at.id) ?? tbody.rows[Math.min(at.row, tbody.rows.length - 1)]).querySelectorAll("button"))];
+  const next = buttons[at.button]?.disabled ? buttons.slice(1, 4).find((b) => !b.disabled) : buttons[at.button];
+  (next ?? $("panel-entries")).focus({ preventScroll: true });
+}
+function drawAccounts() {
   const list = state.accounts;
   const rows = list.map((a, i) => {
     const tr = document.createElement("tr");
+    tr.dataset.id = a.id;
     const actions = cell("actions", "");
     // U1: favorites are the first block; ↑/↓ stay inside a block (the service enforces it too).
-    const star = button("favorite", a.name, () => mutate("setFavorite", { id: a.id, favorite: !a.favorite }, undefined, "listStatus"), false, a.favorite ? "★" : "☆");
+    const star = button("favorite", a.name, () => mutate("setFavorite", { id: a.id, favorite: !a.favorite }, undefined, "listStatus", { entryId: a.id }), false, a.favorite ? "★" : "☆");
     star.setAttribute("aria-pressed", String(a.favorite === true));
     if (a.favorite && list[i + 1] && !list[i + 1].favorite) tr.className = "fav-last";
     actions.append(star,
@@ -300,18 +347,19 @@ function renderAccounts() {
   $("accounts").tBodies[0].replaceChildren(...rows);
 }
 
-const mutate = (cmd, args, done, where) => run(async () => {
+const mutate = (cmd, args, done, where, { fields, entryId } = {}) => run(async () => {
   const r = await call(cmd, { ...args, revision: state.revision });
   state.revision = r.revision;
   if (r.locked) { await showLocked(); say(t("savedLocked")); return true; }
   await refresh(false);
-  say(t(r.warnings?.includes("short-secret") ? "savedWeak" : done ?? "saved"), "ok", where);
+  say(t(r.warnings?.includes("short-secret") ? "savedWeak" : done ?? "saved"), "ok", where, entryId);
+  if (entryId) rowOf(entryId)?.scrollIntoView({ block: "nearest" }); // only if a move took it out of view
   return true;
-}, where);
+}, where, { fields, entryId });
 
-const move = (a, toIndex) => mutate("moveAccount", { id: a.id, toIndex }, undefined, "listStatus");
+const move = (a, toIndex) => mutate("moveAccount", { id: a.id, toIndex }, undefined, "listStatus", { entryId: a.id });
 function remove(a) {
-  if (confirm(t("confirmDelete", [a.name]))) mutate("deleteAccount", { id: a.id }, "deleted", "listStatus");
+  if (confirm(t("confirmDelete", [a.name]))) mutate("deleteAccount", { id: a.id }, "deleted", "listStatus", { entryId: a.id });
 }
 
 function edit(a) {
@@ -320,6 +368,8 @@ function edit(a) {
   f.name.value = a.name;
   f.url.value = a.url;
   f.secret.value = "";
+  f.secret.required = false; // empty keeps the stored key
+  f.secret.setAttribute("aria-describedby", "secretHint");
   const group = $("accountForm").closest("details"); // Android: the manual section may be collapsed
   if (group) group.open = true;
   $("formTitle").dataset.mode = "edit";
@@ -334,7 +384,10 @@ function edit(a) {
 
 function resetForm() {
   editingId = null;
-  $("accountForm").reset();
+  $("accountForm").reset(); // clears and masks the key
+  $("accountForm").elements.secret.required = true;
+  $("accountForm").elements.secret.removeAttribute("aria-describedby");
+  clearFieldErrors($("accountForm"));
   $("secretHint").hidden = true;
   $("secretWeak").hidden = true;
   $("cancelEdit").hidden = true;
@@ -344,17 +397,25 @@ function resetForm() {
 
 async function submitAccount(ev) {
   ev.preventDefault();
-  if (refusedInput($("accountForm"), "accountStatus")) return;
-  const f = $("accountForm").elements;
+  const form = $("accountForm"), f = form.elements;
+  hidePasswords(form);
+  if (refusedInput(form, "accountStatus")) return;
+  try { if (f.secret.value) checkSecret(f.secret.value); }
+  catch (e) { say("", "ok", "accountStatus"); showFieldErrors(form, new Map([[f.secret, errorText(e)]])); return; }
   const account = { name: f.name.value, url: f.url.value, algorithm: f.algorithm.value,
     digits: Number(f.digits.value), period: Number(f.period.value) };
   if (f.secret.value) account.secret = f.secret.value;
-  const ok = await (editingId
-    ? mutate("updateAccount", { id: editingId, patch: account }, undefined, "accountStatus")
-    : mutate("addAccount", { account }, undefined, "accountStatus"));
-  f.secret.value = ""; // never keep a secret in the page longer than needed
-  $("secretWeak").hidden = true;
-  if (ok) resetForm();
+  const fields = { name: f.name, url: f.url, "secret-format": f.secret, duplicate: f.secret, algorithm: f.algorithm, digits: f.digits, period: f.period };
+  const id = editingId;
+  const ok = await (id
+    ? mutate("updateAccount", { id, patch: account }, undefined, "accountStatus", { fields })
+    : mutate("addAccount", { account }, undefined, "accountStatus", { fields }));
+  if (ok && id && rowOf(id)) { // the form closes: back to the entry, with the result there
+    say($("accountStatus").textContent, "ok", "listStatus", id);
+    rowOf(id).querySelectorAll("button")[3].focus({ preventScroll: true });
+    rowOf(id).scrollIntoView({ block: "nearest" });
+  }
+  if (ok) resetForm(); // a refused key stays, masked, and only needs correcting; saving, a tab switch or a lock clears it
 }
 
 // Import (C5): the page keeps the preview's revision and file hash, the replacement names the
@@ -1053,13 +1114,13 @@ async function runPrevious(action) {
 // #84: true while the page holds anything a new scan could discard or disturb: typed or chosen input
 // outside the saved settings, an account being edited, an import or replacement preview, an open
 // dialog, a QR scan, a running operation. When in doubt the scan opens a new tab.
-function holdsUserState() {
-  if (editingId || importPlan || replacePlan || previousAction || importReading || scanBusy()) return true;
+function holdsUserState(ignoredForm) {
+  if (editingId || sync.open() || importPlan || replacePlan || previousAction || importReading || scanBusy()) return true;
   if (document.querySelector('dialog[open], .status[data-kind="progress"]:not(#message):not(#qrStatus)')) return true;
   if (document.activeElement?.matches('#settingsForm input[type="number"], input[form="settingsForm"][type="number"]')) return true; // maybe not saved yet
   const settingsForm = $("settingsForm");
   return [...document.querySelectorAll("input, textarea, select")].some((el) => {
-    if (el.form === settingsForm || el.id === "bioEnabled" || el.id === "importSelectAll") return false; // saved settings; set by the page
+    if (el.form === settingsForm || (ignoredForm && el.form === ignoredForm) || el.id === "bioEnabled" || el.id === "importSelectAll") return false; // saved settings; set by the page
     if (el.type === "file") return el.files.length > 0;
     if (el.type === "checkbox" || el.type === "radio") return el.checked !== el.defaultChecked;
     if (el.localName === "select") return el.selectedIndex !== Math.max(0, [...el.options].findIndex((o) => o.defaultSelected));
@@ -1079,7 +1140,7 @@ async function init() {
   initTabs();
   await initSettings();
   // Unified QR scanning on every platform (1.1); the manual form is grouped on Android only.
-  setupQrImport({ t, say, errorText, mutate, call, android, selectTab, importScanned: previewScanned, getSettings: () => settings,
+  setupQrImport({ t, say, errorText, mutate, clearFieldErrors, call, android, selectTab, importScanned: previewScanned, getSettings: () => settings,
     saveSettings: (next, where) => { fillSettingsForm(next); return saveSettings(next, where); },
     screenApi: typeof browser.tabs?.captureVisibleTab === "function" });
   $("tab-scanner").addEventListener("click", () => showCapabilities()); // re-evaluated whenever shown
@@ -1148,6 +1209,7 @@ async function init() {
       say(t("bioDisabledDone"), "ok", where);
     }
   }, { progress: "bioWorking", errors: { "current-password": "bioWrongPassword" } });
+  sync = setupSync({ t, say, run, call, passwordForm, refresh, showLocked, holdsUserState, reveal, when });
   initReveal();
   passwordForm("setupForm", async ({ password, confirm }) => {
     await call("setup", { password, confirm });
@@ -1166,13 +1228,13 @@ async function init() {
   });
   passwordForm("changeForm", async ({ current, next, confirm, discardPrevious }) => {
     try { await call("changePassword", { current, next, confirm, discardPrevious: discardPrevious === true }); }
-    catch (e) { if (e.code === "locked" || e.reason === "current-password") await showLocked();
+    catch (e) { if (e.code === "locked" || !(await call("status").catch(() => ({}))).unlocked) await showLocked();
       if (e.reason === "current-password") $("unlockForm").elements.password.focus(); // the vault is locked now; the message is right above
       throw e;
     }
     await showLocked("unlock"); // the old session is gone; unlock with the new password
     say(t("passwordChanged"));
-  }, { errors: { "previous-exists": "changePreviousNeeded" } });
+  }, { errors: { "previous-exists": "changePreviousNeeded", "current-password": "changeWrongCurrent" } });
   passwordForm("exportForm", submitExport, { progress: "exporting", after: updateExportForm,
     fieldOf: { "current-password": "password", "export-password-same": "exportPassword" } });
   $("previousForm").addEventListener("submit", askPrevious);
@@ -1239,6 +1301,7 @@ async function init() {
     starting = false;
   } });
   await load();
+  keepSynced();
 }
 
 // #86: a first refresh() that fails must not leave an empty page. Only a transport failure (the

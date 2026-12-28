@@ -19,13 +19,13 @@ test("manifest: MV3, approved ID, minimal permissions, no remote surface", () =>
   const m = json("manifest.json");
   assert.equal(m.manifest_version, 3);
   assert.equal(m.browser_specific_settings.gecko.id, "{f587432b-b553-483e-b08d-4feac6378113}");
-  assert.deepEqual(m.browser_specific_settings.gecko.data_collection_permissions, { required: ["none"] });
+  assert.deepEqual(m.browser_specific_settings.gecko.data_collection_permissions, { required: ["none"], optional: ["authenticationInfo"] }, "#24: optional, requested with the shared vault");
   assert.deepEqual(m.browser_specific_settings.gecko_android, { strict_min_version: "142.0" }, "1.1 (D-2): desktop and Android; data_collection_permissions needs Android 142");
   assert.equal(m.browser_specific_settings.gecko.strict_min_version, "140.0");
   assert.deepEqual([...m.permissions].sort(), ["activeTab", "alarms", "storage"]);
   assert.deepEqual(m.optional_permissions, ["idle"], "C3.4: only the optional idle lock");
   // 1.2 (S2 §7, owner decision 2026-12-03): the passkey RP ID, requested only on enrolment.
-  assert.deepEqual(m.optional_host_permissions, ["https://compact-totp-auth.github.io/*"], "only the RP ID, optional");
+  assert.deepEqual(m.optional_host_permissions, ["https://compact-totp-auth.github.io/*", "https://*/*"], "the RP ID; #24: the one server of the shared vault, requested by its host name");
   for (const k of ["host_permissions", "content_scripts", "web_accessible_resources",
     "externally_connectable", "content_security_policy", "update_url"]) {
     assert.equal(k in m, false, k);
@@ -38,9 +38,12 @@ test("no logging, no dynamic code, no HTML injection, no remote URLs", () => {
     // RSS reader, encoder); QRCodeReader does not log. Hash-pinned and audited (THIRD-PARTY.md).
     if (f !== "vendor/zxing/zxing.min.js") assert.doesNotMatch(src, /\bconsole\./, `${f}: console`);
     assert.doesNotMatch(src, /\beval\(|new Function\(|innerHTML|outerHTML|insertAdjacentHTML|document\.write/, `${f}: dynamic code/HTML`);
-    assert.doesNotMatch(src, /\bfetch\(|XMLHttpRequest|WebSocket|sendBeacon/, `${f}: network`);
+    // #24: the one network entry is the fetch() the background hands to lib/webdav.js.
+    if (f === "background.js") assert.equal(src.match(/\bfetch\(/g).length, 1, "background.js: one fetch");
+    else assert.doesNotMatch(src, /\bfetch\(/, `${f}: network`);
+    assert.doesNotMatch(src, /XMLHttpRequest|WebSocket|sendBeacon/, `${f}: network`);
     const urls = (src.match(/https?:\/\/[^\s"'`<>)]+/g) ?? [])
-      .filter((u) => u !== "http://www.w3.org/2000/svg" && !u.startsWith("https://${"));
+      .filter((u) => u !== "http://www.w3.org/2000/svg" && !u.startsWith("https://${") && !(u === "https://*/*" && ["background.js", "options/sync.js"].includes(f)));
     assert.deepEqual(urls, [], `${f}: remote URL`);
     assert.doesNotMatch(src, /<script(?![^>]*\bsrc=)[^>]*>/, `${f}: inline script`);
   }
@@ -112,7 +115,7 @@ test("locales: no unused keys", () => {
   const all = stripped.filter(([f]) => !f.startsWith("vendor/")).map(([, src]) => src).join("\n") + JSON.stringify(json("manifest.json"));
   const lit = (x) => all.includes(`"${x}"`) || all.includes(`'${x}'`);
   const used = (k) => k.startsWith("reason_") ? lit(k.slice(7).replace(/_/g, "-"))
-    : lit(k) || new RegExp(`[:;"]${k}[;"]`).test(all) || all.includes(`__MSG_${k}__`);
+    : k.startsWith("syncErr_") ? lit(`sync-${k.slice(8).replace(/_/g, "-")}`) : lit(k) || new RegExp(`[:;"]${k}[;"]`).test(all) || all.includes(`__MSG_${k}__`);
   const unused = Object.keys(en).filter((k) => !used(k));
   assert.deepEqual(unused, [], "unused locale keys (remove them or reference them)");
 });

@@ -794,6 +794,53 @@ try {
         sessionKeys: store.sessionKeys, previewCounts: resp.preview.result?.counts });
   }
 
+  // B4-2: feedback of account editing where the user acts, without scrolling
+  {
+    await resetVault(40);
+    await open(opt, "options/options.html");
+    await waitFor(opt, "document.querySelectorAll('#accounts tbody tr').length === 40");
+    // note(): the rendered height, because ESR 140 and 153 report content as "attr(data-note)".
+    const lib = `const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), $ = (id) => document.getElementById(id), form = $("accountForm"), f = form.elements;
+      const rows = () => [...document.querySelectorAll("#accounts tbody tr")], act = (r, i) => r.querySelectorAll("button")[i];
+      const seen = (el) => { const b = el.getBoundingClientRect(); return b.height > 0 && b.top >= 0 && b.bottom <= innerHeight + 1; };
+      const until = async (c) => { for (let i = 0; i < 100; i++) { if (c()) return true; await sleep(50); } return false; };
+      const note = (id) => { const td = rows().find((r) => r.dataset.id === id)?.querySelector("td.name"); return td?.dataset.note && parseFloat(getComputedStyle(td, "::after").height) > 0 ? td.dataset.note : ""; };`;
+    const field = await evalJson(opt, `async () => { ${lib}
+      act(rows()[1], 3).click(); f.name.value = "   "; form.requestSubmit();
+      const name = await until(() => $("accountForm-name-error")) && [document.activeElement === f.name, seen($("accountForm-name-error")), f.name.getAttribute("aria-describedby")];
+      f.name.value = "Kept"; f.period.value = "5"; form.querySelector("details").open = false; form.requestSubmit();
+      const period = await until(() => $("accountForm-period-error")) && [document.activeElement === f.period, seen($("accountForm-period-error")), f.name.value, $("accountForm-name-error") === null];
+      return { name, period, below: $("accountStatus").textContent }; }`);
+    record("B4-2", "a refused name or interval is reported at its field, focused and in view (also in the closed group); the other input stays",
+      JSON.stringify(field) === JSON.stringify({ name: [true, true, "accountForm-name-error"], period: [true, true, "Kept", true], below: "" }), field);
+    const saved = await evalJson(opt, `async () => { ${lib}
+      const id = rows()[1].dataset.id; f.name.value = "Renamed here"; f.period.value = "30"; form.requestSubmit();
+      const done = await until(() => note(id));
+      const row = rows()[1];
+      return { done, focus: document.activeElement === act(row, 3), row: seen(row), live: $("listStatus").textContent === note(id), hidden: $("listStatus").className, closed: !$("formTitle").dataset.mode }; }`);
+    record("B4-3", "after saving an edit: the result stands in the entry's row in view, the focus is on its Edit button, the status region announces it",
+      saved.done && saved.focus && saved.row && saved.live && saved.hidden.includes("sr-only") && saved.closed, saved);
+    const moved = await evalJson(opt, `async () => { ${lib}
+      const out = {}, id = rows()[20].dataset.id, row = () => rows().find((r) => r.dataset.id === id);
+      row().scrollIntoView({ block: "center" }); await sleep(100);
+      const y = scrollY; act(row(), 2).focus({ preventScroll: true }); act(row(), 2).click();
+      out.moved = await until(() => rows()[21].dataset.id === id && note(id)); out.focus = document.activeElement === act(row(), 2); out.jump = scrollY - y;
+      act(row(), 0).focus({ preventScroll: true }); act(row(), 0).click(); // to the top as a favorite: followed
+      out.star = await until(() => rows()[0].dataset.id === id && note(id) && document.activeElement === act(row(), 0)) && seen(row());
+      const gone = rows()[20].dataset.id; rows()[20].scrollIntoView({ block: "center" }); await sleep(100);
+      const y2 = scrollY; window.confirm = () => true; act(rows()[20], 4).focus({ preventScroll: true }); act(rows()[20], 4).click();
+      out.deleted = await until(() => !rows().some((r) => r.dataset.id === gone) && $("listStatus").textContent);
+      out.status = seen($("listStatus")) && !$("listStatus").classList.contains("sr-only"); out.next = document.activeElement === act(rows()[20], 4); out.jump2 = scrollY - y2;
+      return out; }`);
+    record("B4-4", "move, favorite and delete in a long list: the result is in view, the focus stays at the entry (or its neighbour), nothing jumps",
+      moved.moved && moved.focus && moved.jump === 0 && moved.star && moved.deleted && moved.status && moved.next && moved.jump2 === 0, moved);
+    const other = await evalJson(opt, `async () => { ${lib}
+      $("tab-appearance").click(); scrollTo(0, 0); const r = [...$("settingsForm").elements.theme].find((x) => !x.checked); r.click();
+      const ok = await until(() => $("appearanceStatus").textContent), out = { ok, seen: seen($("appearanceStatus")), y: scrollY };
+      $("settingsForm").elements.theme[0].click(); await sleep(200); return out; }`);
+    record("B4-5", "settings: the confirmation is in view without scrolling", other.ok && other.seen && other.y === 0, other);
+  }
+
   // B4: account management through the options UI
   {
     await resetVault(3);
@@ -801,6 +848,19 @@ try {
     await waitFor(opt, "document.querySelectorAll('#accounts tbody tr').length === 3");
     const names = () => evalJson(opt, `async () => [...document.querySelectorAll("#accounts td.name")].map((t) => t.textContent)`);
     const before = await names();
+    // A refused key: message at the field, entry kept and masked; the eye shows it for correcting.
+    const badKey = await evalJson(opt, `async () => { const form = document.getElementById("accountForm"), f = form.elements, eye = f.secret.nextElementSibling;
+      const label = eye.getAttribute("aria-label");
+      form.requestSubmit();
+      const empty = [...form.querySelectorAll(".field-error")].map((p) => p.id);
+      f.name.value = "UI Added"; f.secret.value = "NOT-BASE32-0189"; eye.click();
+      const shown = f.secret.type, hide = eye.getAttribute("aria-label");
+      form.requestSubmit(); await new Promise((r) => setTimeout(r, 300));
+      return { empty, shown, labels: label !== hide && !!label && !!hide, type: f.secret.type, value: f.secret.value, name: f.name.value, focus: document.activeElement === f.secret,
+        error: form.querySelector(".field-error")?.id, text: form.querySelector(".field-error")?.textContent, rows: document.querySelectorAll("#accounts tbody tr").length }; }`);
+    record("B4-0", "manual entry: empty and invalid key reported at the field; the refused key stays, masked, with a working eye button",
+      badKey.empty.join() === "accountForm-name-error,accountForm-secret-error" && badKey.shown === "text" && badKey.labels && badKey.type === "password" && badKey.value === "NOT-BASE32-0189" &&
+      badKey.name === "UI Added" && badKey.focus && badKey.error === "accountForm-secret-error" && badKey.text.length > 10 && badKey.rows === 3, badKey);
     await evalJson(opt, `async () => { const f = document.getElementById("accountForm").elements;
       f.name.value = "UI Added"; f.secret.value = "${syntheticAccounts(99)[98].secret.toLowerCase()}"; f.url.value = "ui.example";
       document.getElementById("accountForm").requestSubmit(); }`);
@@ -1248,7 +1308,7 @@ try {
     const unlocked = await waitFor(opt, "document.body.dataset.state === 'unlocked'", 15000);
     const cleared = await evalJson(opt, `async () => [...document.querySelectorAll("input[type=password]")].every((i) => i.value === "")`);
     const masked = await evalJson(opt, `async () => [...document.querySelectorAll(".reveal-field input")].every((i) => i.type === "password" && i.value === "") &&
-      [...document.querySelectorAll("button.reveal")].every((b) => b.getAttribute("aria-label") === ${JSON.stringify(show)})`);
+      [...document.querySelectorAll("button.reveal:not(#accountForm *)")].every((b) => b.getAttribute("aria-label") === ${JSON.stringify(show)})`);
     record("C2-reveal", "#152: independent icon-only Show/Hide toggles on the setup fields: masked by default, native type=button without aria-pressed or visible text, open/crossed-out eye, name switches Show/Hide, icon outside the text area, text and caret kept, no submit; masked as soon as the form is submitted (background answer delayed) and cleared after setup",
       revealOk && maskedWhilePending && masked, { ...reveal, maskedWhilePending: pendingMask, maskedAfterSubmit: masked });
     await evalJson(opt, `async () => { window.__delay?.restore(); return true; }`).catch(() => null);
@@ -2557,6 +2617,7 @@ try {
     const afterReload = selected(await tabState());
     await evalJson(opt, `async () => { const el = document.querySelector("[name=sort]"); el.value = "alpha";
       el.dispatchEvent(new Event("change", { bubbles: true })); await new Promise((r) => setTimeout(r, 300)); }`);
+    await waitFor(opt, `document.getElementById("behaviorStatus").textContent`); // it follows the stored value; on a slow runner later than 300 ms
     const save = await evalJson(opt, `async () => ({ text: document.getElementById("behaviorStatus").textContent, kind: document.getElementById("behaviorStatus").dataset.kind,
       stored: (await browser.storage.local.get("settings")).settings?.sort })`);
     const afterSave = selected(await tabState());

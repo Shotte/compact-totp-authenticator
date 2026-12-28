@@ -294,7 +294,8 @@ a write). Mutation checks: removing the generation check fails 8 tests; removing
 - Popup message `getCodes` returns `[{ id, name, url, code, validUntil }]`, never secrets.
 - Options page receives the account list without secrets. Secret fields are write-only
   (enter a new secret to replace it); no "show secret" in the first release.
-- The DOM never contains secrets except transiently in an input while the user enters one.
+- The DOM never contains secrets except transiently in an input while the user enters one. A refused
+  key stays there, masked, for correcting; saving, cancelling, a tab switch or a lock clears it.
 
 ## 10. Permissions, CSP, development rules, sources
 
@@ -1273,3 +1274,90 @@ Design and decisions: `docs/S2-ARCHITECTURE-1.2.md` (approved 2026-12-10). Imple
   options page and one checkbox there (`settings.backupReminder`, default on). Nothing in the
   popup, no system notification, no badge.
 - **Permissions (D-P1):** none added; no network access.
+
+## 18. Shared vault (#24, 1.3.0 pilot, Firefox only)
+
+Not part of a published version yet. Model: one encrypted file, a local copy on every device, merged entry by
+entry as in KeePass 2. **Two independent passwords** (owner decision of 2026-12-27, #24): the *local CTA
+password* opens the copy of one installation, the *shared vault password* opens the file. Code: `src/lib/merge.js` (rules), `order.js` (order), `shared-file.js` (format), `webdav.js`
+(transport), `sync.js` (flows); tests: `test/merge.test.mjs`, `test/sync.test.mjs`,
+`test/browser/shared-vault.mjs`.
+
+- **Protection of the file:** AES-256-GCM with the key derived from the shared vault password
+  (PBKDF2-SHA-256, 600,000 iterations), authenticated format and KDF header. **Whoever obtains the file,
+  the server operator included, can guess passwords offline.** Older versions on the server stay
+  readable with the password they were written with.
+- **Server access** (address, user name, app password) is stored only inside the encrypted vault. It is
+  never part of an export, a status record or a message to a page.
+- **Levels:** every sync command needs a password session. A biometric session shows entries already
+  committed on the device; it holds no key to apply or upload anything. A sync never extends a session.
+- **When a sync runs:** after unlocking and after every change; when the popup or Settings is opened, comes
+  back to the front or the device is online again, and every 15 seconds while one of them is visible;
+  otherwise by alarm every 15 minutes, and one minute after a run that did not finish. Always only with a
+  password session. After a refused login or a question to the user, only "Sync now" tries again. While the
+  browser is suspended (Firefox for Android in the background) nothing runs; it catches up on returning.
+- **Conflicts:** the losing version waits inside the shared file, so every device can decide. The popup
+  shows how many are open; the count is part of the encrypted code view. Pages receive names and addresses
+  of the versions, never a secret, only the fact that it differs. Which edits were made on this device
+  (for the wording "from this device") is noted in the local encrypted vault only.
+- **Order:** the manual order is part of the shared file (`src/lib/order.js`). Every entry carries its own
+  position, so moves of different entries on two devices both apply; for the same entry one move wins
+  without a question. New entries go to the end. A device that connects takes the shared order; its own
+  entries follow. Positions say nothing beyond the order and are only stored encrypted. Files without
+  them stay readable; the first sync adds them.
+- **Network:** one `fetch()` in `background.js`, used by `webdav.js` for the configured file and a
+  short-lived test file beside it. HTTPS only, no cookies, no redirects, 20 s timeout, bounded size. The
+  host permission is requested for the one host when the user sets it up, and removed on disconnecting.
+  A setup that fails or is cancelled (button, leaving the page, locking) gives back what was granted for
+  it; permissions held before and those of an existing connection stay. If the browser is ended during a
+  setup, they remain until the user removes them in the add-on settings.
+- **No silent overwrite:** every upload carries `If-Match` or `If-None-Match: *`. Setup proves on the
+  server that both are honored and refuses it otherwise. A missing, damaged, newer or re-keyed file is
+  reported and never replaced.
+  Nextcloud 35.0.4 keeps the version tag of a file that is written twice within one second, whatever the
+  content. CTA therefore uploads only over a version that is at least two seconds old by the server's own
+  clock, and otherwise waits and reads again; every later write then has another tag.
+- **Rollback:** an older file changes nothing that the device already knows; the device writes the newer
+  state back. A device connecting for the first time cannot detect an older file.
+- **Deletions** are markers with a SHA-256 hash of the TOTP configuration, inside the encrypted file. A
+  sync that would delete more than half of the entries, and at least five, asks first.
+- **What is stored where:** neither password is stored. The local vault holds, encrypted, the server access and
+  the key derived from the shared password (`payload.sync.shared`: KDF header and key). It is imported
+  non-extractable for each use, and is never part of an export, a status record or a message to a page.
+  Consequence: whoever opens a local copy can also read and write the shared file as far as the server allows it. So **the
+  weakest local password also protects the shared vault** once an attacker has that device's profile.
+- **Creating and connecting:** creating asks for a new shared password with confirmation, connecting for the
+  existing one; both need the local password as authorization. Connecting is one ordinary vault write after a
+  preview bound to session, vault revision and a 180-second token; the preview's access data and key are sealed with the
+  session key. The local password, its key and the session stay as they are.
+- **Changing the local password** (section 7) concerns this installation only. The connection moves along
+  inside the vault; nothing is sent.
+- **Changing the shared password** (`rekey` in `sync.js`) is authorized by the current shared password, inside an open
+  password session. CTA reads the file and compares the entry with the key it holds for exactly that file, so after an
+  unconfirmed change the password the file really has counts. A wrong entry changes nothing, neither the file nor the local
+  vault with its waiting edits, and does not lock. Then CTA stores the new key as pending, syncs, and uploads
+  the same state under a new salt and key with `If-Match`. Success is reported only after the new
+  file was read back from the server and opened. If that is not possible, CTA says that the outcome is uncertain; the
+  next sync finds the file under the old or the pending key and settles it without another entry. After a certain refusal
+  (login, permission, storage full, another device faster) the pending key is dropped. Local
+  passwords and local access are not touched at any point.
+- **On the other devices** (`adopt`): a file under an unknown salt is `sync-password-changed`. The device uploads
+  nothing, keeps its entries, its server access and offline changes, and asks for the new shared password in the Vault
+  tab. A wrong entry changes nothing and does not lock. The right one only replaces the stored key; the normal sync then merges.
+  Two changes at once: the second device is asked for the password of the first. The salts of up to 20 former
+  passwords are kept in the encrypted vault: a file under one of them is an old copy, contributes nothing and is replaced.
+- **Migration:** a vault without a connection (every published version up to 1.2.2) is not touched. The signed test
+  builds 1.2.2.13 to 1.2.2.90 used one password for both; `upgrade` derives the shared key from the password
+  entered at the first unlock and stores it. The password that opened the device goes on opening it, and pending edits stay. If that
+  write fails, the vault is unchanged and the next unlock tries again. The file format is unchanged.
+- **A notice that stays:** `sync_status` holds times, an error code and whether only the user can solve it
+  (`action`). The popup shows that until a sync succeeds. It is not secret and names no server.
+- **Withdrawn permission:** checked before every request; without it nothing is sent, and "Sync now" asks again.
+- **Limits of the pilot:** there is no device list and no revocation (revoke the app password on the server).
+  A new shared password does not lock out someone who holds the old password and an older version of the file,
+  nor a device that still has the app password from writing to the server. If a local password is forgotten, that
+  device has to be reset and connected again. If the shared password is forgotten, connected devices
+  go on, but it cannot be changed and no device can join. Recovery never starts with the server file: it stays
+  untouched while the local copies and waiting edits are checked and a verified encrypted backup is made; then a replacement
+  shared vault is created in a separate folder ([USER-GUIDE.md](USER-GUIDE.md), section 5). Disconnecting drops the key and the versions
+  waiting for a decision, so conflicts are decided and backups made first.

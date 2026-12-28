@@ -29,7 +29,15 @@ export async function deriveKey(password, kdf) {
     ["encrypt", "decrypt", "wrapKey", "unwrapKey"]); // 1.2: wraps K_cv and K_sign (S2 §1); same key bits
 }
 
-// Test hook for published PBKDF2 vectors; same import path as deriveKey, arbitrary salt.
+// The same key as base64, for the shared vault only (#24): kept inside the encrypted local vault, because the
+// shared password is not the one entered at the unlock. Imported non-extractable for every use.
+export async function deriveRaw(password, kdf) {
+  if (!isValidKdf(kdf)) throw new VaultError("header");
+  return toB64(await pbkdf2Bits(password, fromB64(kdf.salt), kdf.iterations, 256));
+}
+export const importRaw = (key) => crypto.subtle.importKey("raw", fromB64(key), "AES-GCM", false, ["encrypt", "decrypt"]);
+
+// Published PBKDF2 vectors and deriveRaw(); same import path as deriveKey, arbitrary salt.
 export async function pbkdf2Bits(password, salt, iterations, bits) {
   return new Uint8Array(await crypto.subtle.deriveBits(
     { name: "PBKDF2", hash: "SHA-256", iterations, salt }, await passwordKey(password), bits));

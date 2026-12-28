@@ -196,6 +196,22 @@ R4.5 moved to 1.2.0.
 Synchronization is the first feature that needs network access. It needs a separate
 permission, privacy and threat-model approval before implementation.
 
+## After 1.3.0 — Standalone apps for Android and iOS (owner decision 2026-12-27)
+
+A **separate project** with its own releases; it does not delay or extend 1.3.0. It supersedes the
+condition in RF.1. Nothing has started. Tracked in #185, milestone `Mobile apps`.
+
+| # | Requirement | Note |
+|---|---|---|
+| R6.1 | **First milestone, prototype with synthetic accounts:** open the existing shared vault (file format and rules of SECURITY.md §18), show the codes offline, and sync one edit in both directions with the extension | Basis for every further decision (technology, stores, security model of the local storage) |
+| R6.2 | **Long-term goal:** broader feature parity with the extension | Scope decided after the prototype |
+
+## After 1.3.0 — Recovery key (confirmed by the owner on 2026-12-27, no version assigned)
+
+| # | Requirement | Note |
+|---|---|---|
+| R2.15 | Emergency backup with a separately printable recovery key: works after losing all devices or forgetting the master password | #24, revision 2, section 8 (proposal, not approved in detail). Needs its own security review and design approval before implementation. Not part of 1.3.0 |
+
 ## Not scheduled after the consolidation (historical placements)
 
 | # | Requirement | Note |
@@ -208,7 +224,7 @@ permission, privacy and threat-model approval before implementation.
 
 | # | Requirement |
 |---|---|
-| RF.1 | Investigate a standalone Android application only if Firefox for Android proves inadequate (decision after the 1.1-B Android prototype) |
+| RF.1 | Investigate a standalone Android application only if Firefox for Android proves inadequate (decision after the 1.1-B Android prototype). **Superseded on 2026-12-27** by R6.1 |
 
 ## Status (updated 2026-11-30, evening; post-1.1 rows 2026-12-04)
 

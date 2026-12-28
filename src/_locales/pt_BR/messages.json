@@ -180,10 +180,10 @@
     "message": "Permissão não concedida; o bloqueio por inatividade continua desativado."
   },
   "lockSettingsNeedUnlock": {
-    "message": "Desbloqueie com sua senha mestra para alterar as configurações de bloqueio. Nada foi alterado."
+    "message": "Desbloqueie com sua senha local do CTA para alterar as configurações de bloqueio. Nada foi alterado."
   },
   "lockSettingsLocked": {
-    "message": "As configurações de bloqueio só podem ser alteradas após desbloquear com a senha mestra."
+    "message": "As configurações de bloqueio só podem ser alteradas após desbloquear com a senha local do CTA."
   },
   "bioUnlockButton": {
     "message": "Desbloquear com biometria"
@@ -221,16 +221,16 @@
     "message": "Abrir com impressão digital ou bloqueio do dispositivo (somente ver códigos)"
   },
   "bioSettingNote": {
-    "message": "Gerenciar entradas, configurações e exportações continua exigindo a senha mestra. Se a chave de acesso for sincronizada com seus outros dispositivos, a visualização de códigos também poderá ser aberta neles."
+    "message": "Gerenciar entradas, configurações e exportações continua exigindo a senha local do CTA. Se a chave de acesso for sincronizada com seus outros dispositivos, a visualização de códigos também poderá ser aberta neles."
   },
   "bioConfirm": {
     "message": "Confirmar"
   },
   "bioWorking": {
-    "message": "Verificando a senha mestra…"
+    "message": "Verificando a senha local do CTA…"
   },
   "bioWrongPassword": {
-    "message": "A senha mestra está incorreta. Nada foi alterado."
+    "message": "A senha local do CTA está incorreta. Nada foi alterado."
   },
   "bioEnabledDone": {
     "message": "O desbloqueio biométrico foi configurado."
@@ -260,7 +260,7 @@
     "message": "Importar e restaurar"
   },
   "importPreviewNote": {
-    "message": "Escolha um backup criptografado do CTA ou um arquivo não criptografado; depois marque as entradas a adicionar. Compatíveis: totp.json da extensão original, a exportação CTA não criptografada e arquivos de texto com links otpauth:// ou exportações do Google Authenticator (otpauth-migration://), um por linha. Escolha um arquivo para ver uma prévia. Nada é salvo até você confirmar com sua senha mestra. Entradas 2FA existentes nunca são alteradas; duplicatas são ignoradas; entradas com o mesmo nome são mantidas."
+    "message": "Escolha um backup criptografado do CTA ou um arquivo não criptografado; depois marque as entradas a adicionar. Compatíveis: totp.json da extensão original, a exportação CTA não criptografada e arquivos de texto com links otpauth:// ou exportações do Google Authenticator (otpauth-migration://), um por linha. Escolha um arquivo para ver uma prévia. Nada é salvo até você confirmar com sua senha local do CTA. Entradas 2FA existentes nunca são alteradas; duplicatas são ignoradas; entradas com o mesmo nome são mantidas."
   },
   "importApply": {
     "message": "Adicionar selecionadas"
@@ -304,7 +304,7 @@
     "message": "Bloqueado. Desbloqueie, por favor."
   },
   "errPasswordRequired": {
-    "message": "Esta ação exige a senha mestra. Desbloqueie com sua senha."
+    "message": "Esta ação exige a senha local do CTA. Desbloqueie com sua senha."
   },
   "errConflict": {
     "message": "Os dados foram alterados nesse meio-tempo; a lista foi recarregada. Tente novamente."
@@ -414,7 +414,7 @@
     "message": "Comportamento"
   },
   "passwordLabel": {
-    "message": "Senha mestra"
+    "message": "Senha local do CTA"
   },
   "unlockButton": {
     "message": "Desbloquear"
@@ -435,28 +435,34 @@
     "message": "Falha ao desbloquear. Verifique a senha."
   },
   "notInitialized": {
-    "message": "Ainda não configurado. Crie uma senha mestra nas configurações."
+    "message": "Ainda não configurado. Crie uma senha local do CTA nas configurações."
   },
   "setupButton": {
     "message": "Configurar"
   },
   "setupTitle": {
-    "message": "Criar senha mestra"
+    "message": "Criar senha local do CTA"
   },
   "setupWarning": {
     "message": "Suas entradas 2FA são criptografadas com esta senha. Não há como recuperá-la: se você esquecê-la, suas entradas 2FA serão perdidas. Guarde-a em local seguro, por exemplo, em um gerenciador de senhas."
   },
   "newPassword": {
-    "message": "Nova senha mestra"
+    "message": "Nova senha local do CTA"
   },
   "confirmPassword": {
-    "message": "Repetir nova senha mestra"
+    "message": "Repetir nova senha local do CTA"
   },
   "showPassword": {
     "message": "Mostrar senha"
   },
   "hidePassword": {
     "message": "Ocultar senha"
+  },
+  "showSecret": {
+    "message": "Mostrar chave"
+  },
+  "hideSecret": {
+    "message": "Ocultar chave"
   },
   "fieldRequired": {
     "message": "Preencha este campo."
@@ -468,7 +474,7 @@
     "message": "No mínimo 12 caracteres. Frases-senha longas são bem-vindas; sem regras de caracteres especiais."
   },
   "setupDone": {
-    "message": "Senha mestra criada. O cofre está desbloqueado."
+    "message": "Senha local do CTA criada. O cofre está desbloqueado."
   },
   "openRecovery": {
     "message": "Abrir recuperação nas configurações"
@@ -480,7 +486,7 @@
     "message": "O cofre atual está danificado, mas há um backup verificado da mesma geração de senha. Ao restaurá-lo, a alteração mais recente pode ser perdida."
   },
   "vaultDamaged": {
-    "message": "Os dados armazenados estão danificados e não podem ser restaurados com segurança. Tentar a senha de novo não ajuda. Somente se você tiver um arquivo de backup criptografado do CTA e souber a senha de exportação dele: remova o CTA (isso apaga os dados danificados), instale-o novamente e defina uma senha mestra. Depois, em “Importar e restaurar” (aba “Cofre”), escolha o arquivo de backup, digite a senha de exportação e sua senha mestra, clique em “Verificar backup” e depois em “Adicionar selecionadas”. Sem um backup assim, mantenha o CTA instalado: removê-lo não recupera suas entradas."
+    "message": "Os dados armazenados estão danificados e não podem ser restaurados com segurança. Tentar a senha de novo não ajuda. Somente se você tiver um arquivo de backup criptografado do CTA e souber a senha de exportação dele: remova o CTA (isso apaga os dados danificados), instale-o novamente e defina uma senha local do CTA. Depois, em “Importar e restaurar” (aba “Cofre”), escolha o arquivo de backup, digite a senha de exportação e sua senha local do CTA, clique em “Verificar backup” e depois em “Adicionar selecionadas”. Sem um backup assim, mantenha o CTA instalado: removê-lo não recupera suas entradas."
   },
   "vaultDamagedShort": {
     "message": "Os dados armazenados estão danificados. Abra as configurações para ver como restaurar suas entradas 2FA a partir de uma exportação criptografada."
@@ -495,10 +501,10 @@
     "message": "Backup restaurado. O cofre está desbloqueado."
   },
   "changePasswordTitle": {
-    "message": "Alterar senha mestra"
+    "message": "Alterar senha local do CTA"
   },
   "currentPassword": {
-    "message": "Senha mestra atual"
+    "message": "Senha local do CTA atual"
   },
   "changePasswordButton": {
     "message": "Alterar senha"
@@ -507,7 +513,10 @@
     "message": "Após a alteração, o cofre é bloqueado; desbloqueie-o com a nova senha."
   },
   "passwordChanged": {
-    "message": "Senha mestra alterada. Desbloqueie com a nova senha."
+    "message": "Senha local do CTA alterada. Desbloqueie com a nova senha."
+  },
+  "changeWrongCurrent": {
+    "message": "A senha local do CTA atual estava incorreta. Nada foi alterado; desbloqueie com a senha local do CTA anterior."
   },
   "reason_password": {
     "message": "senha ausente ou longa demais"
@@ -564,7 +573,7 @@
     "message": "Repetir senha de exportação"
   },
   "exportUseMaster": {
-    "message": "Usar minha senha mestra como senha de exportação (não recomendado)"
+    "message": "Usar minha senha local do CTA como senha de exportação (não recomendado)"
   },
   "exportPlainWarning": {
     "message": "Atenção: este arquivo contém todas as chaves secretas sem criptografia. Qualquer pessoa que o obtiver pode gerar seus códigos. Crie-o somente quando necessário, mantenha-o offline e exclua-o depois."
@@ -606,7 +615,7 @@
     }
   },
   "reason_export_password_same": {
-    "message": "a senha de exportação deve ser diferente da senha mestra (ou escolha a opção da senha mestra)"
+    "message": "a senha de exportação deve ser diferente da senha local do CTA (ou escolha a opção da senha local do CTA)"
   },
   "reason_kind": {
     "message": "formato de exportação desconhecido"
@@ -680,10 +689,10 @@
     "message": "Importação cancelada. Nada foi salvo."
   },
   "importScanned": {
-    "message": "Exportação do Google Authenticator escaneada. Confira as contas abaixo e confirme com sua senha mestra."
+    "message": "Exportação do Google Authenticator escaneada. Confira as contas abaixo e confirme com sua senha local do CTA."
   },
   "importScannedBatch": {
-    "message": "Exportação do Google Authenticator escaneada (código QR $PART$ de $TOTAL$). Confira as contas abaixo, confirme com sua senha mestra e depois escaneie o próximo código QR.",
+    "message": "Exportação do Google Authenticator escaneada (código QR $PART$ de $TOTAL$). Confira as contas abaixo, confirme com sua senha local do CTA e depois escaneie o próximo código QR.",
     "placeholders": {
       "part": {
         "content": "$1"
@@ -741,7 +750,7 @@
     "message": "A sessão expirou ou foi bloqueada (bloqueio automático). A ação não foi executada e nada foi alterado. Desbloqueie o CTA e tente novamente."
   },
   "restoreWrongMaster": {
-    "message": "A senha mestra deste cofre está incorreta. Nada foi restaurado."
+    "message": "A senha local do CTA deste cofre está incorreta. Nada foi restaurado."
   },
   "restoreDecryptFailed": {
     "message": "Não foi possível descriptografar o backup: a senha de exportação está incorreta ou o arquivo está danificado. Nada foi restaurado."
@@ -775,7 +784,7 @@
     }
   },
   "replaceKeepsCopy": {
-    "message": "Antes da substituição, seu estado atual é salvo e verificado como uma cópia criptografada. Depois, você pode recuperá-lo em “Estado anterior do cofre” até descartar a cópia, substituir novamente ou alterar sua senha mestra."
+    "message": "Antes da substituição, seu estado atual é salvo e verificado como uma cópia criptografada. Depois, você pode recuperá-lo em “Estado anterior do cofre” até descartar a cópia, substituir novamente ou alterar sua senha local do CTA."
   },
   "replacing": {
     "message": "Processando …"
@@ -804,7 +813,7 @@
     "message": "O arquivo não é um backup CTA criptografado válido. Nada foi alterado."
   },
   "previousText": {
-    "message": "Estado anterior do cofre de $WHEN$ com $COUNT$ entradas 2FA – guardado com criptografia, aberto com sua senha mestra.",
+    "message": "Estado anterior do cofre de $WHEN$ com $COUNT$ entradas 2FA – guardado com criptografia, aberto com sua senha local do CTA.",
     "placeholders": {
       "when": {
         "content": "$1"
@@ -846,7 +855,7 @@
     }
   },
   "changePreviousText": {
-    "message": "Só importa se você alterar a senha mestra: o estado anterior do cofre de $WHEN$ está criptografado com sua senha mestra atual e seria excluído com a alteração. Se ainda precisar dele, recupere-o antes com “Restaurar cofre anterior” em “Estado anterior do cofre” (aba “Cofre”). Ele troca de lugar com o estado atual; por isso, verifique qual estado deseja manter antes de alterar a senha.",
+    "message": "Só importa se você alterar a senha local do CTA: o estado anterior do cofre de $WHEN$ está criptografado com sua senha local do CTA atual e seria excluído com a alteração. Se ainda precisar dele, recupere-o antes com “Restaurar cofre anterior” em “Estado anterior do cofre” (aba “Cofre”). Ele troca de lugar com o estado atual; por isso, verifique qual estado deseja manter antes de alterar a senha.",
     "placeholders": {
       "when": {
         "content": "$1"
@@ -881,7 +890,7 @@
     "message": "Bloqueio e desbloqueio"
   },
   "lockedHint": {
-    "message": "O cofre está bloqueado ou ainda não foi configurado. Desbloqueie-o acima com sua senha mestra ou defina uma ali."
+    "message": "O cofre está bloqueado ou ainda não foi configurado. Desbloqueie-o acima com sua senha local do CTA ou defina uma ali."
   },
   "replaceCheckNote": {
     "message": "Verificar ainda não altera nada."
@@ -1359,7 +1368,7 @@
     "message": "Backup registrado"
   },
   "importEncryptedNote": {
-    "message": "Backup criptografado do CTA. Digite a senha de exportação dele e sua senha mestra; o CTA verifica o arquivo e depois mostra as entradas para seleção."
+    "message": "Backup criptografado do CTA. Digite a senha de exportação dele e sua senha local do CTA; o CTA verifica o arquivo e depois mostra as entradas para seleção."
   },
   "importSelectAll": {
     "message": "Selecionar tudo"
@@ -1434,5 +1443,368 @@
   },
   "columnsNote": {
     "message": "Duas colunas precisam de um pop-up mais largo. Se não couber, o pop-up mostra uma coluna por enquanto."
+  },
+  "syncTitle": {
+    "message": "Cofre compartilhado"
+  },
+  "syncNote": {
+    "message": "Use as mesmas entradas 2FA em vários dispositivos. O CTA salva um arquivo criptografado no seu servidor Nextcloud ou WebDAV. Seus códigos também funcionam offline."
+  },
+  "syncModeLabel": {
+    "message": "O que você quer fazer?"
+  },
+  "syncModeCreate": {
+    "message": "Criar um cofre compartilhado"
+  },
+  "syncModeConnect": {
+    "message": "Conectar a um cofre compartilhado existente"
+  },
+  "syncCreateNote": {
+    "message": "Defina uma senha para o cofre compartilhado. Cada dispositivo precisa dela uma vez para se conectar. Ela é independente da senha local do CTA, que não muda. Quem obtiver o arquivo pode tentar adivinhar a senha; por isso, use uma senha forte."
+  },
+  "syncConnectNote": {
+    "message": "Primeiro você vê o que será mesclado. Nada é alterado até você confirmar."
+  },
+  "syncAddress": {
+    "message": "Endereço do servidor"
+  },
+  "syncUser": {
+    "message": "Nome de usuário"
+  },
+  "syncAppPassword": {
+    "message": "Senha de aplicativo"
+  },
+  "syncAppPasswordNote": {
+    "message": "Crie uma senha de aplicativo nas configurações de segurança do Nextcloud. Ela dá acesso a todos os arquivos dessa conta do Nextcloud; por isso, uma conta separada para o CTA é mais segura."
+  },
+  "syncSharedPassword": {
+    "message": "Senha do cofre compartilhado"
+  },
+  "syncSharedConfirm": {
+    "message": "Repetir senha do cofre compartilhado"
+  },
+  "syncCreateButton": {
+    "message": "Criar cofre compartilhado"
+  },
+  "syncCheckButton": {
+    "message": "Verificar e mostrar prévia"
+  },
+  "syncWorking": {
+    "message": "Conectando ao servidor…"
+  },
+  "syncPermissionDenied": {
+    "message": "Sem acesso a este servidor, o CTA não consegue se conectar. Nada foi alterado."
+  },
+  "syncCreated": {
+    "message": "O cofre compartilhado foi criado."
+  },
+  "syncPreviewTitle": {
+    "message": "O que será mesclado"
+  },
+  "syncPreviewIncoming": {
+    "message": "Novas neste dispositivo ($N$):",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncPreviewAdded": {
+    "message": "Adicionadas ao cofre compartilhado ($N$):",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncPreviewBoth": {
+    "message": "Já em ambos ($N$):",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncPreviewReview": {
+    "message": "Alteradas ou excluídas no cofre compartilhado; sua versão fica guardada para você decidir ($N$):",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncPreviewPassword": {
+    "message": "Depois de conectar, você continua desbloqueando este dispositivo com a senha local do CTA. Ela não muda."
+  },
+  "syncConnectButton": {
+    "message": "Conectar"
+  },
+  "syncConnected": {
+    "message": "Este dispositivo está conectado ao cofre compartilhado."
+  },
+  "syncServer": {
+    "message": "Servidor: $HOST$, usuário: $USER$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      },
+      "user": {
+        "content": "$2"
+      }
+    }
+  },
+  "syncLast": {
+    "message": "Última sincronização: $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncNever": {
+    "message": "Ainda não sincronizado"
+  },
+  "syncNowButton": {
+    "message": "Sincronizar agora"
+  },
+  "syncDone": {
+    "message": "Sincronizado."
+  },
+  "syncConfirmButton": {
+    "message": "Excluir mesmo assim"
+  },
+  "syncStopButton": {
+    "message": "Desconectar"
+  },
+  "syncStopTitle": {
+    "message": "Desconectar do cofre compartilhado?"
+  },
+  "syncStopText": {
+    "message": "Este dispositivo mantém suas entradas e sua senha local do CTA, mas as alterações não são mais trocadas. O arquivo criptografado permanece no servidor."
+  },
+  "syncStopped": {
+    "message": "Desconectado. As entradas permanecem neste dispositivo."
+  },
+  "syncConflicts": {
+    "message": "Conflitos pendentes: $N$",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncConflictsButton": {
+    "message": "Ver conflitos"
+  },
+  "syncAttention": {
+    "message": "O cofre compartilhado precisa da sua atenção"
+  },
+  "syncAttentionButton": {
+    "message": "Abrir"
+  },
+  "syncAdoptLabel": {
+    "message": "Nova senha do cofre compartilhado"
+  },
+  "syncAdoptButton": {
+    "message": "Usar a nova senha"
+  },
+  "syncAdopted": {
+    "message": "Senha do cofre compartilhado aceita. Este dispositivo continua sendo desbloqueado com a senha local do CTA."
+  },
+  "syncUnlockHint": {
+    "message": "Use a senha local do CTA deste dispositivo, não a senha do cofre compartilhado."
+  },
+  "syncRekeyTitle": {
+    "message": "Alterar senha do cofre compartilhado"
+  },
+  "syncRekeyNote": {
+    "message": "Vale para todos os dispositivos conectados: cada um pede uma vez a nova senha do cofre compartilhado. Cada dispositivo mantém sua senha local do CTA. Requer conexão com o servidor."
+  },
+  "syncRekeyCurrent": {
+    "message": "Senha atual do cofre compartilhado"
+  },
+  "syncRekeyConfirm": {
+    "message": "Repetir nova senha do cofre compartilhado"
+  },
+  "syncRekeyed": {
+    "message": "Senha do cofre compartilhado alterada. Sua senha local do CTA permanece a mesma. Seus outros dispositivos pedem uma vez a nova senha do cofre compartilhado."
+  },
+  "syncUnconfirmed": {
+    "message": "Uma alteração da senha do cofre compartilhado ainda não foi confirmada. Até lá, vale a anterior. O CTA verifica isso a cada sincronização; você também pode alterá-la novamente."
+  },
+  "syncChangeNote": {
+    "message": "Isso altera apenas a senha local do CTA desta instalação. A senha do cofre compartilhado permanece a mesma; você pode alterá-la na guia “Cofre”."
+  },
+  "syncReviewTitle": {
+    "message": "Aguardando sua decisão"
+  },
+  "syncReviewNote": {
+    "message": "A mesma entrada foi alterada ou excluída em outro lugar. Decida para cada entrada separadamente; uma escolha vale somente para a entrada indicada. Os outros dispositivos recebem sua decisão após uma sincronização bem-sucedida."
+  },
+  "syncEntry": {
+    "message": "Entrada \"$NAME$\"",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncShared": {
+    "message": "Estado atual no cofre compartilhado"
+  },
+  "syncPending": {
+    "message": "Versão aguardando sua decisão"
+  },
+  "syncPendingLocal": {
+    "message": "Versão deste dispositivo aguardando sua decisão"
+  },
+  "syncAddressField": {
+    "message": "Endereço"
+  },
+  "syncDeletedState": {
+    "message": "Excluída"
+  },
+  "syncKeyDiffers": {
+    "message": "Diferente (não exibida)"
+  },
+  "syncWaitingHere": {
+    "message": "Este dispositivo já usa \"$NAME$\". Essa alteração ainda aguarda uma sincronização bem-sucedida.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncWaitingDeleted": {
+    "message": "A entrada já está excluída neste dispositivo. Essa alteração ainda aguarda uma sincronização bem-sucedida."
+  },
+  "syncRestoreDeleted": {
+    "message": "Restaurar no cofre compartilhado"
+  },
+  "syncRestoreEffect": {
+    "message": "A versão pendente volta a ser uma entrada. A próxima sincronização bem-sucedida a grava no cofre compartilhado; depois ela fica disponível novamente nos seus outros dispositivos."
+  },
+  "syncKeepDeleted": {
+    "message": "Manter excluída"
+  },
+  "syncKeepDeletedEffect": {
+    "message": "A versão pendente é descartada. A entrada continua excluída no cofre compartilhado."
+  },
+  "syncUseLocal": {
+    "message": "Usar a versão local no cofre compartilhado"
+  },
+  "syncUseOther": {
+    "message": "Usar esta versão no cofre compartilhado"
+  },
+  "syncUseEffect": {
+    "message": "A versão pendente substitui o nome e o endereço da entrada. A próxima sincronização bem-sucedida a grava no cofre compartilhado."
+  },
+  "syncAddVersion": {
+    "message": "Adicionar também ao cofre compartilhado"
+  },
+  "syncAddEffect": {
+    "message": "A versão pendente vira uma entrada adicional e chega ao cofre compartilhado na próxima sincronização bem-sucedida. A entrada existente não muda."
+  },
+  "syncKeepShared": {
+    "message": "Manter a versão compartilhada"
+  },
+  "syncKeepSharedEffect": {
+    "message": "A versão pendente é descartada. A entrada no cofre compartilhado não muda."
+  },
+  "syncKeepCurrent": {
+    "message": "Manter a versão atual"
+  },
+  "syncKeepCurrentEffect": {
+    "message": "A versão pendente é descartada. A entrada fica como está neste dispositivo e chega ao cofre compartilhado na próxima sincronização bem-sucedida."
+  },
+  "syncRestored": {
+    "message": "\"$NAME$\" foi aplicada neste dispositivo. Os outros dispositivos recebem esta versão após uma sincronização bem-sucedida.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncKept": {
+    "message": "\"$NAME$\" continua em uso; a outra versão foi descartada. Os outros dispositivos recebem sua decisão após uma sincronização bem-sucedida.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncStaysDeleted": {
+    "message": "\"$NAME$\" continua excluída; a versão alterada foi descartada. Os outros dispositivos recebem sua decisão após uma sincronização bem-sucedida.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncErr_address": {
+    "message": "Digite um endereço que comece com https:// ou apenas o nome do servidor."
+  },
+  "syncErr_user": {
+    "message": "Verifique o nome de usuário."
+  },
+  "syncErr_login": {
+    "message": "O servidor recusou o login. Verifique o nome de usuário e a senha de aplicativo."
+  },
+  "syncErr_network": {
+    "message": "Não foi possível acessar o servidor. Seus códigos continuam funcionando. As alterações chegam aos seus outros dispositivos após uma sincronização bem-sucedida; o CTA tentará novamente mais tarde."
+  },
+  "syncErr_server": {
+    "message": "O servidor informou um erro. Verifique o endereço ou tente novamente mais tarde."
+  },
+  "syncErr_full": {
+    "message": "Não há mais espaço no servidor."
+  },
+  "syncErr_unsafe": {
+    "message": "Este servidor não consegue impedir que um dispositivo sobrescreva as alterações de outro. O CTA não o utiliza."
+  },
+  "syncErr_exists": {
+    "message": "Já existe um cofre compartilhado nesse local. Conecte-se a ele."
+  },
+  "syncErr_missing": {
+    "message": "Não há nenhum cofre compartilhado nesse local."
+  },
+  "syncErr_password": {
+    "message": "A senha do cofre compartilhado está incorreta."
+  },
+  "syncErr_damaged": {
+    "message": "O arquivo compartilhado está danificado. Nada foi alterado. O Nextcloud talvez ainda tenha uma versão anterior."
+  },
+  "syncErr_newer": {
+    "message": "O cofre compartilhado foi gravado por uma versão mais recente do CTA. Atualize o CTA neste dispositivo."
+  },
+  "syncErr_too_large": {
+    "message": "O cofre é grande demais para ser compartilhado."
+  },
+  "syncErr_changed": {
+    "message": "A prévia não é mais válida. Verifique novamente."
+  },
+  "syncErr_connected": {
+    "message": "Este dispositivo já está conectado a um cofre compartilhado."
+  },
+  "syncErr_busy": {
+    "message": "Outros dispositivos estão gravando ao mesmo tempo. O CTA tentará novamente mais tarde."
+  },
+  "syncErr_password_changed": {
+    "message": "A senha do cofre compartilhado foi alterada em outro dispositivo. Digite a nova uma vez na guia “Cofre”. Sua senha local do CTA e suas alterações neste dispositivo são mantidas."
+  },
+  "syncErr_rekey_unsure": {
+    "message": "Não é certo que o servidor tenha aceitado a nova senha do cofre compartilhado. O CTA verifica isso na próxima sincronização e, se for o caso, conclui a alteração sozinho. Sua senha local do CTA não mudou."
+  },
+  "syncErr_permission": {
+    "message": "O CTA não tem mais acesso a este servidor. Escolha “Sincronizar agora” para permitir novamente."
+  },
+  "syncErr_confirm_out": {
+    "message": "Mais da metade das entradas foi excluída neste dispositivo. Continue somente se elas também devem ser excluídas em todos os outros dispositivos."
+  },
+  "syncErr_confirm_in": {
+    "message": "Mais da metade das entradas foi excluída em outro dispositivo. Aqui ainda não foi excluído nada. Continue somente se isso foi intencional."
+  },
+  "syncErr_internal": {
+    "message": "A sincronização falhou. Suas entradas não foram alteradas."
   }
 }

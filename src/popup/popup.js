@@ -1,4 +1,4 @@
-import { call, t, localize, loadLanguage, uiLanguage, applyAppearance, followSystemScheme, errorText, initReveal, hidePasswords } from "../lib/ui.js";
+import { call, t, localize, loadLanguage, uiLanguage, applyAppearance, followSystemScheme, keepSynced, errorText, unlockFailedText, initReveal, hidePasswords } from "../lib/ui.js";
 import { biometricSupported, RP_ORIGINS, unlockPageFirst, autoStart } from "../lib/biometric.js";
 import { loadSettings, validateSettings, LIST_HEIGHT, POPUP_HEIGHT, heightAfterDrag } from "../lib/settings.js";
 import { sortForView, matchesSite, matchesQuery } from "../lib/accounts.js";
@@ -64,7 +64,7 @@ async function unlock(ev) {
     if (e.reason !== "unlock") input.value = ""; // a wrong password stays (masked) for correcting (#175)
     // Delivery failed (event page restarting): ask the background instead of guessing.
     if (e.code === "unknown" && (await call("status").catch(() => ({}))).unlocked) { await showUnlocked(); return; }
-    showLocked("unlock", e.reason === "unlock" ? t("unlockFailed") : e.reason === "damaged" ? t("vaultDamagedShort") : errorText(e));
+    showLocked("unlock", e.reason === "unlock" ? await unlockFailedText() : e.reason === "damaged" ? t("vaultDamagedShort") : errorText(e));
   } finally {
     $("unlockBtn").disabled = eye.disabled = input.disabled = false;
     if (lockedMode === "unlock" && !$("locked").hidden) input.focus();
@@ -94,6 +94,8 @@ async function refresh() {
     if (r.level === "biometric") {
       $("viewOnly").textContent = t("bioViewOnly", [new Date(r.asOf).toLocaleString(uiLanguage().replace("_", "-"), { dateStyle: "short", timeStyle: "short" })]);
     }
+    const { sync_status: sync } = await browser.storage.local.get("sync_status");
+    showNotice(r.review, !!sync?.action);
     render();
   } catch (e) {
     if (e.code === "locked") showLocked();
@@ -101,6 +103,32 @@ async function refresh() {
   } finally {
     refreshing = false;
   }
+}
+
+// #24: shown until all sync conflicts are resolved and until a sync that waits for the user (new password,
+// refused login, a question …) went through. The text changes only with these, so it is announced once.
+function showNotice(count, action) {
+  const text = [action && t("syncAttention"), count && t("syncConflicts", [String(count)])].filter(Boolean).join(" · ");
+  if ($("conflictsText").textContent === text) return;
+  $("conflicts").hidden = !text;
+  $("conflictsBtn").textContent = t(action ? "syncAttentionButton" : "syncConflictsButton");
+  $("conflictsText").textContent = text;
+  if (!android()) updateListCap();
+}
+// The section or conflict list in Settings: an open settings tab unless it holds unsaved input, else a new one.
+async function openConflicts() {
+  const incognito = browser.extension.inIncognitoContext;
+  for (const view of browser.extension.getViews({ type: "tab" })) {
+    if (view.location.pathname !== "/options/options.html" || view.browser.extension.inIncognitoContext !== incognito) continue;
+    if (view.dispatchEvent(new view.CustomEvent("cta-conflicts", { cancelable: true }))) continue; // in use
+    const tab = await view.browser.tabs.getCurrent();
+    await browser.tabs.update(tab.id, { active: true });
+    await browser.windows?.update(tab.windowId, { focused: true }).catch(() => {});
+    window.close();
+    return;
+  }
+  await browser.tabs.create({ url: browser.runtime.getURL("options/options.html#conflicts") });
+  window.close();
 }
 
 const icon = (id) => $(id).content.cloneNode(true);
@@ -407,7 +435,7 @@ async function updateListCap() {
   const room = (screen.availTop ?? 0) + screen.availHeight - top;
   const list = $("list");
   // Footer (24 px + border) and grip (10 px) as laid out; the fallbacks while the list is hidden.
-  const other = parseFloat(getComputedStyle(list).paddingTop) + (document.querySelector("#unlocked > footer").offsetHeight || 25) + ($("resizeGrip").offsetHeight || 10);
+  const other = $("conflicts").offsetHeight + parseFloat(getComputedStyle(list).paddingTop) + (document.querySelector("#unlocked > footer").offsetHeight || 25) + ($("resizeGrip").offsetHeight || 10);
   const cap = Math.max(LIST_HEIGHT.min, Math.floor(Math.min(POPUP_HEIGHT, win?.height ?? POPUP_HEIGHT, room) - other));
   if (cap !== listCap) { listCap = cap; document.documentElement.style.setProperty("--list-cap", `${cap}px`); }
   await updateColumns();
@@ -465,6 +493,7 @@ async function init() {
 
   initReveal();
   $("unlockForm").addEventListener("submit", unlock);
+  $("conflictsBtn").addEventListener("click", openConflicts);
   $("list").addEventListener("keydown", moveFocus);
   $("searchBtn").addEventListener("click", () => { if ($("search").hidden) openSearch(); else closeSearch(); });
   $("search").addEventListener("input", () => setQuery($("search").value));
@@ -496,6 +525,12 @@ async function init() {
   } else {
     showLocked(st.initialized ? "unlock" : "setup", "", { onOpen: true });
   }
+  // #24: entries that arrive while the popup is open show at once.
+  browser.storage.onChanged.addListener((changes, area) => {
+    const c = area === "local" && changes.sync_status;
+    if (c && ["changed", "action"].some((k) => c.newValue?.[k] !== c.oldValue?.[k]) && document.body.dataset.state === "unlocked") refresh().catch(() => {});
+  });
+  keepSynced();
 }
 
 init();
