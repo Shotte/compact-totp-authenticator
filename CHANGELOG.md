@@ -6,7 +6,7 @@ distribution release.
 
 ## 1.3.0 – 2026-12-28
 
-Public on AMO (Firefox desktop and Android) and as GitHub release; Chrome and Edge submitted, in review.
+Public on AMO (Firefox desktop and Android), in the Chrome Web Store, on Edge Add-ons and as GitHub release.
 Release record: [docs/evidence/1.3.0/RELEASE-1.3.0.md](docs/evidence/1.3.0/RELEASE-1.3.0.md).
 Candidate `1.2.2.92` (`7afce6f`), verification in
 [docs/RELEASE-CHECKLIST-1.3.0.md](docs/RELEASE-CHECKLIST-1.3.0.md). Release notes:

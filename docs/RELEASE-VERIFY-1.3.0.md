@@ -1,6 +1,6 @@
 # Artifact verification plan 1.3.0
 
-Status: **parts A to D and step 13 done on 2026-12-28; step 14 submitted, both stores in review.** Results: [RELEASE-1.3.0.md](evidence/1.3.0/RELEASE-1.3.0.md). Each step that signs, tags, publishes or submits needs its own explicit owner
+Status: **all steps done; 1.3.0 is public on AMO, GitHub, Chrome Web Store and Edge Add-ons.** Results: [RELEASE-1.3.0.md](evidence/1.3.0/RELEASE-1.3.0.md). Each step that signs, tags, publishes or submits needs its own explicit owner
 approval (AGENTS.md, SIGNING.md). AMO credentials stay in the owner's own terminal: they never appear in chat, logs or
 commands written by an agent.
 
