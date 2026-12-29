@@ -1,6 +1,6 @@
 # Release checklist 1.3.0
 
-Status: **accepted; 1.3.0 published on 2026-12-28** ([record](evidence/1.3.0/RELEASE-1.3.0.md)). Chrome and Edge are in review. The signed candidate 1.2.2.90 / 1.2.2.18 (`bfccafa`) is **superseded and not releasable**: it used one password for the device and the shared
+Status: **accepted; 1.3.0 published on 2026-12-28** ([record](evidence/1.3.0/RELEASE-1.3.0.md)). Chrome and Edge are public too. The signed candidate 1.2.2.90 / 1.2.2.18 (`bfccafa`) is **superseded and not releasable**: it used one password for the device and the shared
 vault (owner decision of 2026-12-27, #24). The accepted signed candidate is 1.2.2.92 with the S24 test build 1.2.2.20 (`7afce6f`). Manual checks for 1.3.0, in addition to the automated suites.
 Use a disposable profile and synthetic accounts only. Record browser version, commit and result per row; a
 check that did not run stays `not_tested`. More rows follow with the candidate and with synchronization (#24).
@@ -51,8 +51,9 @@ Manual results already recorded for these changes: PR #173 and PR #176 (desktop 
 
 | Item | Status and next step |
 |---|---|
-| Installed Chrome update 1.2.2 to 1.3.0 | `not_tested`; when the store shows 1.3.0 |
-| Installed Edge update 1.2.2 to 1.3.0 | `not_tested`; same |
+| Installed Chrome update 1.2.2 to 1.3.0 | PASS on 2026-12-29 (agent; the owner added 1.2.2 from the store), 8/8, synthetic data ([record](evidence/1.3.0/RELEASE-1.3.0.md)) |
+| Installed Edge update 1.2.2 to 1.3.0 | `not_tested`; the store no longer serves 1.2.2. For the next version, install the old one before the store switches |
+| AMO update 1.2.2 to 1.3.0 on the S24 | `not_tested` |
 | AMO update 1.2.2 to 1.3.0, Firefox desktop | PASS on 2026-12-28 (agent), 10/10, headless, synthetic data ([record](evidence/1.3.0/RELEASE-1.3.0.md)) |
 
 ## Carried over from 1.2.2

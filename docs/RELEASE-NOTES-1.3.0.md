@@ -1,7 +1,7 @@
 # Release notes 1.3.0
 
 Status: **published on 2026-12-28** on [AMO](https://addons.mozilla.org/firefox/addon/compact-totp-authenticator/) (version ID `6941404`) and as
-[GitHub release v1.3.0](https://github.com/Shotte/compact-totp-authenticator/releases/tag/v1.3.0). Chrome Web Store and Edge Add-ons: submitted on 2026-12-28, in review.
+[GitHub release v1.3.0](https://github.com/Shotte/compact-totp-authenticator/releases/tag/v1.3.0). Chrome Web Store and Edge Add-ons: public, checked on 2026-12-29 and 2026-12-28.
 Record: [RELEASE-1.3.0.md](evidence/1.3.0/RELEASE-1.3.0.md). The manual checks of the shared vault passed on 2026-12-28:
 RC-21 to RC-25 ([RELEASE-CHECKLIST-1.3.0.md](RELEASE-CHECKLIST-1.3.0.md)).
 
