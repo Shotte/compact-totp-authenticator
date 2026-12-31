@@ -1278,9 +1278,9 @@ Design and decisions: `docs/S2-ARCHITECTURE-1.2.md` (approved 2026-12-10). Imple
   popup, no system notification, no badge.
 - **Permissions (D-P1):** none added; no network access.
 
-## 18. Shared vault (#24, 1.3.0 pilot, Firefox only)
+## 18. Shared vault (#24, since 1.3.0, Firefox only)
 
-Not part of a published version yet. Model: one encrypted file, a local copy on every device, merged entry by
+Published with 1.3.0. Model: one encrypted file, a local copy on every device, merged entry by
 entry as in KeePass 2. **Two independent passwords** (owner decision of 2026-12-27, #24): the *local CTA
 password* opens the copy of one installation, the *shared vault password* opens the file. Code: `src/lib/merge.js` (rules), `order.js` (order), `shared-file.js` (format), `webdav.js`
 (transport), `sync.js` (flows); tests: `test/merge.test.mjs`, `test/sync.test.mjs`,
@@ -1356,7 +1356,7 @@ password* opens the copy of one installation, the *shared vault password* opens 
 - **A notice that stays:** `sync_status` holds times, an error code and whether only the user can solve it
   (`action`). The popup shows that until a sync succeeds. It is not secret and names no server.
 - **Withdrawn permission:** checked before every request; without it nothing is sent, and "Sync now" asks again.
-- **Limits of the pilot:** there is no device list and no revocation (revoke the app password on the server).
+- **Limits:** there is no device list and no revocation (#192; revoke the app password on the server).
   A new shared password does not lock out someone who holds the old password and an older version of the file,
   nor a device that still has the app password from writing to the server. If a local password is forgotten, that
   device has to be reset and connected again. If the shared password is forgotten, connected devices

@@ -206,6 +206,19 @@ condition in RF.1. Nothing has started. Tracked in #185, milestone `Mobile apps`
 | R6.1 | **First milestone, prototype with synthetic accounts:** open the existing shared vault (file format and rules of SECURITY.md §18), show the codes offline, and sync one edit in both directions with the extension | Basis for every further decision (technology, stores, security model of the local storage) |
 | R6.2 | **Long-term goal:** broader feature parity with the extension | Scope decided after the prototype |
 
+## After 1.3.0 — Shared vault, deferred parts (no version assigned)
+
+1.3.0 shipped the optional shared vault over WebDAV/Nextcloud in Firefox desktop and Firefox for Android (#24).
+These agreed parts were not included:
+
+| # | Requirement | Tracked in |
+|---|---|---|
+| R2.3 (open part) | Shared vault in Chrome and Edge | #193 |
+| R2.6, R2.10, R2.13 (revocation) | Device management: list, approval of a new device, removal | #192 |
+| R2.16 | OneDrive as second backend, after WebDAV | #191 |
+
+Firefox Sync (R2.2) stays a documented option, not an agreed item.
+
 ## After 1.3.0 — Recovery key (confirmed by the owner on 2026-12-27, no version assigned)
 
 | # | Requirement | Note |
@@ -247,7 +260,7 @@ is closed without it.
 | R3.1–R3.7 Usability | **1.2.0**, in progress (2026-12-10): U3 arrow keys and U1 search in open PRs | #46 (R3.3, R3.7), #60 (R3.1, R3.2, R3.4–R3.6) | #103 (U3), #104 (U1 search, stacked on #103) | acceptance criteria PLAN-1.2-1.3 §2.1; favorites, ordering and popup sizing not started |
 | R3.8 1.1.x defects | milestone `1.1.1` (focused maintenance release); 1.2.0 package M1 only for anything not shipped | #84, #85, #86, #93, #94, #100 | #101 (#100) | PLAN-1.2-1.3 §2.2 M1 |
 | R5.1–R5.10 Biometric unlocking | **1.2.0**; S0 feasibility PASS (Android); S1 matrix and S2 architecture in PR #102, **S2 §11 approved and S3 authorized by the owner on 2026-12-10**; S3, S4 not started | #61 | #102 | S0 evidence `docs/evidence/1.1-b3/S0-DEVICE-FINDINGS-1.md`; S3 gates G-S3-1..6 (`S2-ARCHITECTURE-1.2.md` §12) |
-| R2.1–R2.14 Synchronization | shared vault over WebDAV/Nextcloud **shipped in 1.3.0** on 2026-12-28 (Firefox desktop and Android) | #24 | #182 | [record](evidence/1.3.0/RELEASE-1.3.0.md) |
+| R2.1–R2.14 Synchronization | shared vault over WebDAV/Nextcloud **shipped in 1.3.0** on 2026-12-28 (Firefox desktop and Android). **Not included:** Chrome and Edge (R2.3), device list, approval and revocation (R2.6, R2.10, part of R2.13) | #24; open: #193, #192 | #182 | [record](evidence/1.3.0/RELEASE-1.3.0.md) |
 | R4.4–R4.5 Backup and recovery | **1.2.0** since 2026-12-10 (was 1.3.0), not started; decisions D-I1, D-I2, D-K1, D-K2, D-P1 approved 2026-12-10, so BR1–BR3 are unblocked (UX gates apply) | #17 (R4.5), #106 (R4.4) | – | packages BR0–BR3 |
 | R4.2–R4.3 Further formats | **1.2.0** since 2026-12-10 (was not scheduled), not started; D-F1–D-F4 approved 2026-12-10; F1/F2 follow the F0 assessment | #105 | – | packages F0–F2 |
 | RF.1 Android app (fallback) | depends on the R1.1 result | – | – | – |
@@ -284,5 +297,6 @@ All requirements (R1.1–RF.1) stay tracked. The owner confirmed this on 2026-11
 replaces the earlier reference to "24 previously discussed requirements".
 - Count: 32 at the 2026-11-29 approval.
 - Added since: R2.9 and R2.10 (2026-12-03), R5.1–R5.9 (2026-12-03), R5.10 and R2.11–R2.14
-  (2026-12-04), R3.8 (2026-12-10).
-- Total now: **49**. None was removed.
+  (2026-12-04), R3.8 (2026-12-10),
+  R2.15 and R6.1–R6.2 (2026-12-27), R2.16 (2026-12-31, agreed in #24 on 2026-12-22).
+- Total now: **53**. None was removed.
