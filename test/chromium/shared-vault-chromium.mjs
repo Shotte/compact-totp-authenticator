@@ -27,7 +27,7 @@ const DAV = process.env.CTA_DAV, USER = process.env.CTA_DAV_USER ?? "tester", AP
 const PROMPT = process.env.CTA_PROMPT, DENY = process.env.CTA_PROMPT_DENY, OUT = process.env.RESULTS_DIR;
 const SHARED = "synthetic-shared-193", LF = "synthetic-local-193-f", LC = "synthetic-local-193-c";
 const PACKAGE = join(ROOT, "dist/targets/chromium"), B32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
-const account = (n, name = `Example ${n}`) => ({ name, url: "", secret: "A".repeat(15) + B32[n] });
+const account = (n, name = `Example ${n}`) => ({ name, url: "", secret: "CTASYNTH" + "ETICQX" + B32[n].repeat(2) }); // distinct: searched for in the whole profile
 const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
 const results = [];
 const record = (id, name, verdict, detail = "") => { results.push(verdict); console.log(`${verdict} ${id} ${name}${verdict === "PASS" ? "" : ` ${JSON.stringify(detail)}`}`); };
@@ -123,7 +123,7 @@ const alarm = (d) => d.ev(`async () => !!(await browser.alarms.get("sync"))`);
 const prompt = async (cmd) => { await sleep(1500); execSync(cmd, { stdio: "inherit" }); };
 const quiet = async (d) => { for (let n = -1; n !== log.length;) { n = log.length; await sleep(1200); } return d; }; // no request for a while
 
-let f, c, extensionDir = PACKAGE;
+let f, c, extensionDir = PACKAGE, profile;
 const deadline = setTimeout(() => { console.log("FAIL no result in time"); process.exit(1); }, 420_000);
 try {
   if (process.env.CTA_OLD) await update();
@@ -231,19 +231,44 @@ try {
     const text = await got.text(), kdf = JSON.parse(text).kdf;
     const secrets = { shared: SHARED, local: LC, app: APP, login: btoa(`${USER}:${APP}`), key: await deriveRaw(SHARED, kdf), secret: account(3).secret };
     const inStorage = Object.keys(secrets).filter((k) => dump.includes(secrets[k])), inFile = Object.keys(secrets).filter((k) => text.includes(secrets[k]));
-    const marker = await c.ev(`async () => (await browser.storage.session.get("session")).session`), profile = c.br.profile;
+    const marker = await c.ev(`async () => (await browser.storage.session.get("session")).session`), scanned = c.br.profile;
+    profile = scanned;
     await c.close({ keepProfile: true }); c = null;
     const walk = (p) => readdirSync(p).flatMap((n) => { const q = join(p, n), s = statSync(q); return s.isDirectory() ? walk(q) : s.size < 60e6 ? [q] : []; });
     const onDisk = new Set(); let files = 0, control = false; // control: the scan does find what is stored in the clear
-    for (const p of walk(profile)) { let b; try { b = readFileSync(p); files++; } catch { continue; } control ||= b.includes("sync_status"); for (const k in secrets) if (b.includes(secrets[k]) || b.includes(Buffer.from(secrets[k], "utf16le"))) onDisk.add(`${k}: ${p.slice(profile.length)}`); }
-    rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
+    for (const p of walk(scanned)) { let b; try { b = readFileSync(p); files++; } catch { continue; } control ||= b.includes("sync_status"); for (const k in secrets) if (b.includes(secrets[k]) || b.includes(Buffer.from(secrets[k], "utf16le"))) onDisk.add(`${k}: ${p.slice(scanned.length)}`); }
     return (!inStorage.length && !inFile.length && !onDisk.size && control && JSON.stringify(marker).includes("$memKey")) || { inStorage, inFile, onDisk: [...onDisk], files, control };
+  });
+  await step("CV-12", "browser started again: locked; after the unlock it gets what changed meanwhile", async () => {
+    await f.rename("Slower edit", "While closed"); await quiet();
+    c = await chromium({ dir: extensionDir, profile }); await c.open();
+    const locked = (await c.send("getCodes")).error;
+    await c.ok("unlock", { password: LC });
+    const got = await c.gets("While closed");
+    return (locked === "locked" && got === true) || { locked, got };
+  });
+  if (PROMPT) await step("CV-13", "permission withdrawn: nothing is sent and CTA says so; Sync now asks for it again", async () => {
+    await quiet(); await c.ev(`async () => browser.permissions.remove({ origins: ["https://localhost/*"] })`);
+    const before = mine().length, r = await c.send("syncNow"); await c.rename("Only on C", "Edited without access"); await sleep(1500);
+    const sent = mine().length - before;
+    await c.open(); await c.until(`!document.getElementById("syncError").hidden`); await c.click("#syncNow"); await sleep(1500);
+    const asked = !(await origins(c)).length; if (asked) await prompt(PROMPT);
+    const got = await f.gets("Edited without access");
+    console.log(`     asked again by the browser: ${asked}`);
+    return (r.reason === "sync-permission" && !sent && got === true) || { r, sent, got };
+  }); else record("CV-13", "permission withdrawn", "not_tested", "test-only copy");
+  await step("CV-14", "disconnect: permission and schedule are gone, the entries stay, no further request", async () => {
+    await quiet(); const names = await c.names(); await c.open();
+    await c.click("#syncStop"); await c.until(`document.getElementById("syncDialog").open`); await c.click("#syncDialogConfirm");
+    const off = await c.until(`!document.getElementById("syncSetup").hidden`); await sleep(1000);
+    const before = mine().length, o = await origins(c); await c.add(account(6, "After")); await c.ok("syncWake"); await sleep(2000);
+    return (off && same(o, PROMPT ? [] : ["https://localhost/*"]) && !(await alarm(c)) && mine().length === before && same(await c.names(), [...names, "After"].sort())) || { off, o, sent: mine().length - before, names: await c.names() };
   });
 } catch (e) { record("CV-00", "the run itself", "FAIL", e.stack); } finally {
   clearTimeout(deadline);
-  await Promise.all([f?.close(), c?.close()].map((p) => p?.catch?.(() => {})));
+  await Promise.all([f?.close(), c?.close({ keepProfile: !!profile })].map((p) => p?.catch?.(() => {})));
   server.closeAllConnections(); server.close();
-  rmSync(work, { recursive: true, force: true, maxRetries: 5 });
+  for (const d of [work, profile]) if (d) rmSync(d, { recursive: true, force: true, maxRetries: 5 });
 }
 console.log(`${results.filter((r) => r === "PASS").length}/${results.length} passed, ${results.filter((r) => r === "not_tested").length} not tested`);
 process.exit(results.includes("FAIL") ? 1 : 0);
