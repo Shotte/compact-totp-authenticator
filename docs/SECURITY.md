@@ -1361,6 +1361,8 @@ password* opens the copy of one installation, the *shared vault password* opens 
   a permission back without a prompt, so CTA does not rely on one. Access is checked before every
   request. If it is missing, or the check itself fails, nothing is sent and automatic sync pauses. "Sync now" never asks
   for access; "Allow server access again" shows the dialog. Access given back in the browser's own settings also counts.
+  CTA remembers a withdrawal (`sync_withdrawn`), because Chrome and Edge 159 bring access that was withdrawn in their
+  settings back at the next start: until the user agrees again or gives access back in the browser, sync stays paused.
   What a setup is granted is noted in `storage.local` (`sync_setup`: the host and the data type, no login) until it is
   connected or given back. If the browser ends in between, the next password unlock gives it back.
 - **Limits:** there is no device list and no revocation (#192; revoke the app password on the server).

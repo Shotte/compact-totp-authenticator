@@ -9,6 +9,16 @@ import { RP_ID } from "./lib/codeview.js";
 import { createWebdav, accessTo } from "./lib/webdav.js";
 import { MAX_SHARED_LENGTH } from "./lib/shared-file.js";
 
+// #193: may CTA use the shared vault's server? In doubt no. A withdrawal is remembered: Chromium brings access that
+// was withdrawn in its settings back at the next start. It ends when the user agrees again (options/sync.js)
+// or gives access back in the browser (onAdded below).
+async function serverAllowed(url) {
+  const has = await browser.permissions.contains(accessTo(url)).catch(() => null);
+  if (has === false) await browser.storage.local.set({ sync_withdrawn: true });
+  return has === true && !(await browser.storage.local.get("sync_withdrawn")).sync_withdrawn;
+}
+const isServer = (p) => !!p.data_collection?.length || !!p.origins?.some((o) => !o.includes(RP_ID));
+
 const service = createService({
   session,
   local: browser.storage.local,
@@ -17,7 +27,7 @@ const service = createService({
   // #24: only where the manifest can ask for a server's host permission (#193: Chromium too).
   transport: browser.runtime.getManifest().optional_host_permissions?.includes("https://*/*")
     ? createWebdav({ fetch: (...a) => fetch(...a), maxLength: MAX_SHARED_LENGTH,
-      allowed: (url) => browser.permissions.contains(accessTo(url)).catch(() => false) }) : null, // in doubt nothing is sent
+      allowed: serverAllowed }) : null,
 });
 
 // Belt and braces: session storage is memory-only, but never trust it across restarts.
@@ -54,10 +64,13 @@ watchIdle();
 configureIdle();
 browser.permissions.onAdded.addListener((p) => {
   if (p.permissions?.includes("idle")) { watchIdle(); configureIdle(); }
+  if (isServer(p)) browser.storage.local.remove("sync_withdrawn");
 });
 // 1.2: revoking the passkey host permission ends a biometric session (S2 §7).
-browser.permissions.onRemoved.addListener((p) => {
+browser.permissions.onRemoved.addListener(async (p) => {
   if (p.origins?.some((o) => o.includes(RP_ID))) service.onBioPermissionRemoved();
+  // Access to all sites may go while that to the server stays: the check before the next request tells.
+  if (isServer(p) && !p.origins?.includes("https://*/*") && await browser.alarms.get("sync")) await browser.storage.local.set({ sync_withdrawn: true });
 });
 
 // QR scan from the screen (1.1, docs/QR-SCAN-1.1.md): the popup asks for a capture of the

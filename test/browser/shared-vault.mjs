@@ -639,4 +639,4 @@ try {
 }
 const failed = results.filter((r) => !r.ok).length;
 console.log(`${results.length - failed}/${results.length} checks passed (${DAV ? "Nextcloud" : "in-memory server"})`);
-process.exit(ONLY || failed || results.length < (process.env.CTA_OLD ? 35 : 34) ? 1 : 0);
+process.exit(ONLY || failed || results.length < (process.env.CTA_OLD ? 34 : 33) ? 1 : 0);

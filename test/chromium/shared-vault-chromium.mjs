@@ -141,13 +141,14 @@ async function chromium({ dir, installed, profile }) {
 }
 // CTA's own question, then the browser's, if it shows one: Chromium may give access back without asking.
 const dialogOpen = (d) => d.until(`document.getElementById("syncConsent").open`, 5000);
+let restored = false; // the browser itself brought withdrawn access back at its start
 const missing = async (d) => same(await origins(d), []);
 const shows = (d) => d.until(`!document.getElementById("syncError").hidden && !document.getElementById("syncAllow").hidden`);
 const synced = (d) => d.until(`document.getElementById("syncError").hidden && document.getElementById("syncAllow").hidden && document.getElementById("syncStatus").dataset.kind === "ok"`);
 async function agree(d, answer = PROMPT) {
   if (!(await dialogOpen(d))) throw new Error(`no consent dialog: ${await d.text("syncSection")}`);
   const before = mine().length;
-  if (PROMPT && !(await missing(d))) throw new Error("access before the agreement");
+  if (PROMPT && !restored && !(await missing(d))) throw new Error("access before the agreement");
   await d.click("#syncConsentAgree");
   if (!PROMPT) return "test-only copy";
   for (let i = 0; i < 12; i++) { await sleep(150); if (mine().length !== before || !(await missing(d))) { console.log("     the browser showed no prompt"); return "no prompt"; } }
@@ -367,21 +368,25 @@ try {
         const r = await c.send("syncRekey", { current: SHARED, next: `${SHARED}-2`, confirm: `${SHARED}-2` }); await check("password change");
         return (!bad.length && r.reason === "sync-permission") || { bad, r };
       });
-      if (EXTERNAL && n === 1) await step("RV-03", "browser started again while withdrawn: still withdrawn, nothing sent", async () => {
+      restored = false;
+      if (EXTERNAL) await step("RV-03", "browser started again: paused also if the browser itself brings the access back; 'Sync now' sends nothing", async () => {
         const before = mine().length; profile = c.br.profile;
         await c.close({ keepProfile: true }); c = await chromium({ dir: extensionDir, installed, profile });
         await c.open(); await c.ok("unlock", { password: LC }); await c.open(); await sleep(2000);
-        return (mine().length === before && await missing(c) && await shows(c)) || { sent: mine().length - before, o: await origins(c) };
+        restored = !(await missing(c)); console.log(`     access after the start: ${restored ? "brought back by the browser" : "still withdrawn"}`);
+        await c.click("#syncNow"); await sleep(1500);
+        return (mine().length === before && await shows(c)) || { sent: mine().length - before, o: await origins(c) };
       });
       await step("RA-01", "'Allow server access again', cancelled: nothing changes", async () => {
         const before = mine().length; await c.click("#syncAllow");
         if (!(await dialogOpen(c))) return "no dialog";
         await sleep(1200); await c.shot("consent-again");
         const text = await c.text("syncConsent"); await c.click("#syncConsentCancel"); await sleep(600);
-        return (text.includes(new URL(ADDRESS).host) && mine().length === before && await missing(c) && await shows(c)) || [text, mine().length - before, await origins(c)];
+        return (text.includes(new URL(ADDRESS).host) && mine().length === before && (restored || await missing(c)) && await shows(c)) || [text, mine().length - before, await origins(c)];
       });
       await step("RA-02", `after ${way}: access returns only by agreeing, for this host only; both devices' edits survive; automatic sync goes on`, async () => {
         await c.click("#syncAllow"); const how = await agree(c);
+        restored = false;
         if (!(await synced(c))) return [how, await c.text("syncSection")];
         const got = await c.gets(`Meanwhile ${n}`), sent = await f.gets(`Waits ${n}`), o = await origins(c);
         await f.rename(`Meanwhile ${n}`, `Later ${n}`); const auto = await c.gets(`Later ${n}`);

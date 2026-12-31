@@ -49,7 +49,10 @@ export function setupSync({ t, say, run, call, passwordForm, refresh, showLocked
       $("syncConsentAgree").onclick = () => { // permissions.request() must run in the user's click itself
         pending = setup;
         const noted = setup ? noteNew() : null, asked = browser.permissions.request(access).catch(() => false);
-        answer = Promise.all([asked, noted]).then(([granted]) => granted);
+        answer = Promise.all([asked, noted]).then(async ([granted]) => {
+          if (granted) await browser.storage.local.remove("sync_withdrawn"); // the user's answer to a withdrawal
+          return granted;
+        });
         dialog.close();
       };
       const watch = setInterval(() => call("status").then((s) => { if (!s.unlocked) return showLocked(); }).catch(() => {}), 2000); // locked meanwhile: closes it
