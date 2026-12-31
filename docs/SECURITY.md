@@ -1355,7 +1355,14 @@ password* opens the copy of one installation, the *shared vault password* opens 
   write fails, the vault is unchanged and the next unlock tries again. The file format is unchanged.
 - **A notice that stays:** `sync_status` holds times, an error code and whether only the user can solve it
   (`action`). The popup shows that until a sync succeeds. It is not secret and names no server.
-- **Withdrawn permission:** checked before every request; without it nothing is sent, and "Sync now" asks again.
+- **Consent and withdrawn access (#193):** CTA asks for a server only from its own dialog, which names the server
+  and what is sent (`consent` in `options/sync.js`, the only `permissions.request()` for a server). Nothing is sent
+  before the user agrees. The browser's own prompt, and in Firefox its data consent, follow; Chromium may give
+  a permission back without a prompt, so CTA does not rely on one. Access is checked before every
+  request. If it is missing, or the check itself fails, nothing is sent and automatic sync pauses. "Sync now" never asks
+  for access; "Allow server access again" shows the dialog. Access given back in the browser's own settings also counts.
+  What a setup is granted is noted in `storage.local` (`sync_setup`: the host and the data type, no login) until it is
+  connected or given back. If the browser ends in between, the next password unlock gives it back.
 - **Limits:** there is no device list and no revocation (#192; revoke the app password on the server).
   A new shared password does not lock out someone who holds the old password and an older version of the file,
   nor a device that still has the app password from writing to the server. If a local password is forgotten, that

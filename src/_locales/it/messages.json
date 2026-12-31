@@ -1495,6 +1495,63 @@
   "syncPermissionDenied": {
     "message": "Senza accesso a questo server, CTA non può collegarsi. Non è stato modificato nulla."
   },
+  "syncConsentTitle": {
+    "message": "Configura una cassaforte condivisa"
+  },
+  "syncConsentServer": {
+    "message": "Server: $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncConsentStart": {
+    "message": "«Accetta e continua» avvia la configurazione. Prima di allora CTA non invia nulla a questo server."
+  },
+  "syncConsentData": {
+    "message": "A ogni accesso CTA invia il tuo nome utente WebDAV e la password dell’app a $HOST$ tramite HTTPS. Durante la configurazione CTA verifica il collegamento con un file di prova temporaneo che non contiene dati della cassaforte. Per sincronizzare le tue voci 2FA, CTA le trasferisce in un file cifrato della cassaforte. La password locale di CTA e la password della cassaforte condivisa restano sul tuo dispositivo.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncConsentConnect": {
+    "message": "Poi vedi un’anteprima. Le voci vengono unite solo quando lì scegli «Collega»."
+  },
+  "syncConsentCreate": {
+    "message": "CTA crea poi subito la cassaforte condivisa e trasferisce le tue voci in forma cifrata."
+  },
+  "syncConsentAuto": {
+    "message": "Dopo la configurazione, CTA sincronizza automaticamente le modifiche finché la cassaforte è sbloccata con la password locale di CTA. Puoi interrompere la sincronizzazione in Cassaforte → Scollega. Se annulli ora, continui a usare CTA solo su questo dispositivo."
+  },
+  "syncConsentBrowser": {
+    "message": "Anche il browser potrebbe chiedere l’accesso a questo server."
+  },
+  "syncConsentAgree": {
+    "message": "Accetta e continua"
+  },
+  "syncAllowButton": {
+    "message": "Consenti di nuovo l’accesso al server"
+  },
+  "syncAllowTitle": {
+    "message": "Consentire di nuovo l’accesso al server?"
+  },
+  "syncAllowText": {
+    "message": "CTA invierà di nuovo il tuo nome utente WebDAV, la password dell’app e il file cifrato della cassaforte a $HOST$ tramite HTTPS. La sincronizzazione parte subito e poi continua automaticamente finché la cassaforte è sbloccata con la password locale di CTA. Il browser potrebbe non mostrare una propria richiesta.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncAllowConfirm": {
+    "message": "Consenti accesso"
+  },
+  "syncAllowDenied": {
+    "message": "L’accesso non è stato consentito. La sincronizzazione resta in pausa."
+  },
   "syncCreated": {
     "message": "La cassaforte condivisa è stata creata."
   },
@@ -1796,7 +1853,7 @@
     "message": "Non è certo che il server abbia accettato la nuova password della cassaforte condivisa. CTA lo verifica alla prossima sincronizzazione e, in tal caso, completa da sé la modifica. La password locale di CTA non è cambiata."
   },
   "syncErr_permission": {
-    "message": "CTA non ha più accesso a questo server. Scegli «Sincronizza ora» per consentirlo di nuovo."
+    "message": "CTA non ha più accesso a questo server. La sincronizzazione è in pausa. I codici continuano a funzionare e le modifiche restano salvate su questo dispositivo."
   },
   "syncErr_confirm_out": {
     "message": "Su questo dispositivo è stata eliminata più della metà delle voci. Continua solo se devono essere eliminate anche su tutti gli altri dispositivi."

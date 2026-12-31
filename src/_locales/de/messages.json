@@ -1495,6 +1495,63 @@
   "syncPermissionDenied": {
     "message": "Ohne Zugriff auf diesen Server kann CTA keine Verbindung herstellen. Es wurde nichts geändert."
   },
+  "syncConsentTitle": {
+    "message": "Gemeinsamen Tresor einrichten"
+  },
+  "syncConsentServer": {
+    "message": "Server: $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncConsentStart": {
+    "message": "Mit „Zustimmen und weiter“ beginnt die Einrichtung. Vorher sendet CTA nichts an diesen Server."
+  },
+  "syncConsentData": {
+    "message": "CTA sendet deinen WebDAV-Benutzernamen und das App-Passwort bei jedem Zugriff über HTTPS an $HOST$. Bei der Einrichtung prüft CTA die Verbindung mit einer kurzlebigen Testdatei ohne Tresordaten. Für den Abgleich überträgt CTA deine 2FA-Einträge als verschlüsselte Tresordatei. Dein lokales CTA-Passwort und das Passwort des gemeinsamen Tresors bleiben auf deinem Gerät.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncConsentConnect": {
+    "message": "Danach siehst du eine Vorschau. Erst wenn du dort „Verbinden“ wählst, werden Einträge zusammengeführt."
+  },
+  "syncConsentCreate": {
+    "message": "CTA legt den gemeinsamen Tresor danach sofort an und überträgt deine Einträge verschlüsselt."
+  },
+  "syncConsentAuto": {
+    "message": "Nach der Einrichtung gleicht CTA Änderungen automatisch ab, solange der Tresor mit dem lokalen CTA-Passwort entsperrt ist. Unter Tresor → Verbindung trennen kannst du den Abgleich beenden. Wenn du jetzt abbrichst, nutzt du CTA weiter nur auf diesem Gerät."
+  },
+  "syncConsentBrowser": {
+    "message": "Dein Browser fragt möglicherweise zusätzlich nach dem Zugriff auf diesen Server."
+  },
+  "syncConsentAgree": {
+    "message": "Zustimmen und weiter"
+  },
+  "syncAllowButton": {
+    "message": "Serverzugriff wieder erlauben"
+  },
+  "syncAllowTitle": {
+    "message": "Serverzugriff wieder erlauben?"
+  },
+  "syncAllowText": {
+    "message": "CTA sendet dann wieder deinen WebDAV-Benutzernamen, das App-Passwort und die verschlüsselte Tresordatei über HTTPS an $HOST$. Der Abgleich startet sofort und läuft danach automatisch, solange der Tresor mit dem lokalen CTA-Passwort entsperrt ist. Dein Browser zeigt dabei möglicherweise keine eigene Abfrage.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncAllowConfirm": {
+    "message": "Zugriff erlauben"
+  },
+  "syncAllowDenied": {
+    "message": "Der Zugriff wurde nicht erlaubt. Der Abgleich bleibt angehalten."
+  },
   "syncCreated": {
     "message": "Der gemeinsame Tresor wurde angelegt."
   },
@@ -1796,7 +1853,7 @@
     "message": "Es ist nicht sicher, ob der Server das neue Passwort des gemeinsamen Tresors übernommen hat. CTA prüft das beim nächsten Abgleich und schließt die Änderung dann selbst ab. Dein lokales CTA-Passwort wurde nicht geändert."
   },
   "syncErr_permission": {
-    "message": "CTA hat keinen Zugriff mehr auf diesen Server. Wähle „Jetzt synchronisieren“, um ihn wieder zu erlauben."
+    "message": "CTA hat keinen Zugriff mehr auf diesen Server. Der Abgleich ist angehalten. Deine Codes funktionieren weiter, Änderungen bleiben auf diesem Gerät gespeichert."
   },
   "syncErr_confirm_out": {
     "message": "Auf diesem Gerät wurde mehr als die Hälfte der Einträge gelöscht. Fahre nur fort, wenn sie auch auf allen anderen Geräten gelöscht werden sollen."

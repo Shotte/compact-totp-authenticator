@@ -28,9 +28,11 @@ const fake = fakeWebdav({ user: USER, password: APP, now: Date.now });
 let cut = false, cutAfterPut = false; // cutAfterPut: the next write reaches the server, its answer and everything after it are lost
 // Requests and version headers for a failure report; never the Authorization header or a body.
 const wire = [];
+let fromB = 0; // requests of device B, known by its user agent
 const trace = (req, status, h = {}) => wire.push([req.method, req.url.slice(-24), ...["if-match", "if-none-match", "accept-encoding", "origin"].map((k) => `${k}=${req.headers[k] ?? "-"}`), "->", status, ...["etag", "oc-etag", "content-encoding"].map((k) => `${k}=${h[k] ?? "-"}`)].join(" "));
 const lost = (req, res, status) => { if (!cutAfterPut || req.method !== "PUT" || status >= 300) return false; cut = true; res.destroy(); return true; };
 const server = await httpsServer(async (req, res) => {
+  if (/DeviceB/.test(req.headers["user-agent"])) fromB++;
   if (cut) { req.socket.destroy(); return; }
   const chunks = [];
   for await (const c of req) chunks.push(c);
@@ -52,7 +54,8 @@ const conn = { url: fileUrl(ADDRESS, USER), user: USER, password: APP };
 // 1. The server itself: conditional writes, with the extension's own transport code.
 process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0"; // this process only: the certificate above
 const dav = createWebdav({ fetch: (...a) => fetch(...a), maxLength: MAX_SHARED_LENGTH });
-const step = async (id, name, fn) => { try { const d = await fn(); record(id, name, d === true, d); } catch (e) { record(id, name, false, e.reason ?? e.message); }
+const ONLY = process.env.CTA_ONLY && new RegExp(process.env.CTA_ONLY); // for work on single checks; such a run never passes
+const step = async (id, name, fn) => { if (ONLY && !ONLY.test(id)) return; try { const d = await fn(); record(id, name, d === true, d); } catch (e) { record(id, name, false, e.reason ?? e.message); }
   if (!results.at(-1).ok && !traced) { traced = true; console.log(wire.slice(-16).join("\n")); } }; // the first failure explains the rest
 let traced = false;
 await step("SV-01", "conditional writes: create once, replace only the known version", async () => { await dav.check(conn); return true; });
@@ -60,16 +63,17 @@ await step("SV-02", "wrong app password is refused as such", async () => { try {
 
 const B32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 const account = (n, name = `Example ${n}`) => ({ name, url: "", secret: "A".repeat(15) + B32[n] });
-async function profile(port) {
-  const ff = await launchFirefox({ firefox: FIREFOX, port, prefs: { "extensions.webextOptionalPermissionPrompts": false, "intl.locale.requested": process.env.CTA_LANG ?? "en-US" } });
+async function profile(port, src = process.env.CTA_SRC ?? join(ROOT, "src")) {
+  const ff = await launchFirefox({ firefox: FIREFOX, port, prefs: { "extensions.webextOptionalPermissionPrompts": false, "intl.locale.requested": process.env.CTA_LANG ?? "en-US",
+    ...(port === 9361 ? {} : { "general.useragent.override": "Mozilla/5.0 Gecko/20100101 Firefox/140.0 DeviceB" }) } });
   const { call } = ff;
   await call("session.new", { capabilities: { alwaysMatch: { acceptInsecureCerts: true } } });
-  const { extension } = await call("webExtension.install", { extensionData: { type: "path", path: process.env.CTA_SRC ?? join(ROOT, "src") } });
+  const { extension } = await call("webExtension.install", { extensionData: { type: "path", path: src } });
   const evaluate = async (context, src) => { const r = await call("script.evaluate", { target: { context }, awaitPromise: true, expression: `(${src})().then((v) => JSON.stringify(v ?? null))` });
     if (r.type === "exception") throw new Error(r.exceptionDetails.text); return JSON.parse(r.result.value); };
   const top = (await call("browsingContext.getTree", { "moz:scope": "chrome" })).contexts[0].context;
   const uuid = await evaluate(top, `async () => JSON.parse(Services.prefs.getStringPref("extensions.webextensions.uuids"))[${JSON.stringify(extension)}]`);
-  const { context } = await call("browsingContext.create", { type: "tab" });
+  let { context } = await call("browsingContext.create", { type: "tab" });
   const until = async (ev, cond, ms = 20_000) => { for (const end = Date.now() + ms; Date.now() < end;) { if (await ev(`async () => !!(${cond})`)) return true; await sleep(150); } return false; };
   const click = async (context, sel) => { // a real pointer click: permissions.request() needs a user gesture
       await evaluate(context, `async () => { document.querySelector(${JSON.stringify(sel)}).scrollIntoView({ block: "center" }); }`);
@@ -83,6 +87,9 @@ async function profile(port) {
   const ev = (src) => evaluate(context, src);
   const d = {
     ff, ...page(context),
+    chrome: (src) => evaluate(top, src), extension,
+    // Another version over this one, as an update does; its open pages are closed by Firefox.
+    update: async (dir) => { await call("webExtension.install", { extensionData: { type: "path", path: dir } }); ({ context } = await call("browsingContext.create", { type: "tab" })); Object.assign(d, page(context)); await d.open("?updated"); },
     tabs: async (path) => (await call("browsingContext.getTree", {})).contexts.filter((c) => c.url.includes(path)).map((c) => page(c.context)),
     close: (p) => call("browsingContext.close", { context: p.context }).catch(() => {}),
     // An extension page in a tab of its own, ready to use.
@@ -100,9 +107,24 @@ async function profile(port) {
   return d;
 }
 const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
+// CTA's own question (#193). Until "Agree" nothing may have been sent.
+const asked = (d) => d.until(`document.getElementById("syncConsent").open`, 5000);
+const agree = async (d) => { if (!(await asked(d))) throw new Error(`no consent dialog: ${await d.text("syncSection")}`); await d.click("#syncConsentAgree"); };
+// What Firefox's own add-on settings do with the server access and the data consent.
+const inSettings = (d, what, { origins = ["https://localhost/*"], data_collection = ["authenticationInfo"] } = {}) => d.chrome(`async () => {
+  const { ExtensionPermissions } = ChromeUtils.importESModule("resource://gre/modules/ExtensionPermissions.sys.mjs");
+  await ExtensionPermissions.${what}(${JSON.stringify(d.extension)}, { permissions: [], origins: ${JSON.stringify(origins)}, data_collection: ${JSON.stringify(data_collection)} }, WebExtensionPolicy.getByID(${JSON.stringify(d.extension)}).extension); }`);
+// Firefox's own prompt: switched on, waited for, answered.
+const native = {
+  on: (d, yes) => d.chrome(`async () => Services.prefs.setBoolPref("extensions.webextOptionalPermissionPrompts", ${yes})`),
+  open: (d) => d.chrome(`async () => { const w = Services.wm.getMostRecentWindow("navigator:browser"), n = w.document.getElementById("addon-webext-permissions-notification"); return w.PopupNotifications.panel.state === "open" && n ? n.textContent.replace(/\\s+/g, " ") : ""; }`),
+  answer: async (d, button) => { let text = ""; for (let i = 0; i < 40 && !text; i++) { await sleep(150); text = await native.open(d); }
+    if (text) { await sleep(1200); await d.chrome(`async () => Services.wm.getMostRecentWindow("navigator:browser").document.getElementById("addon-webext-permissions-notification").${button}.click()`); }
+    return text; },
+};
 
 let a, b;
-const deadline = setTimeout(() => { console.log("FAIL SV-00 no result in time"); process.exit(1); }, 400_000);
+const deadline = setTimeout(() => { console.log("FAIL SV-00 no result in time"); process.exit(1); }, 600_000);
 try {
   [a, b] = await Promise.all([profile(9361), profile(9362)]);
   await step("SV-03", "device A creates the shared vault in the Vault tab", async () => {
@@ -112,10 +134,20 @@ try {
     const typed = { address: ADDRESS, user: USER, appPassword: APP, sharedPassword: PW, sharedConfirm: `${PW}x`, masterPassword: LA };
     await a.fill(typed);
     await a.click("#syncSubmit");
-    if (!(await a.until(`document.querySelector("#syncForm .field-error")`)) || wire.some((x) => x.startsWith("PUT") && x.includes(".cta"))) return "a wrong confirmation was not refused";
+    if (!(await a.until(`document.querySelector("#syncForm .field-error")`)) || await a.ev(`async () => document.getElementById("syncConsent").open`)) return "a wrong confirmation was not refused";
     await a.fill({ ...typed, sharedConfirm: PW });
     await a.shot("create");
+    const sent = wire.length;
     await a.click("#syncSubmit");
+    if (!(await asked(a))) return "no consent dialog";
+    await a.shot("consent-create");
+    const text = await a.text("syncConsent"), none = await a.ev(`async () => browser.permissions.getAll()`);
+    if (!text.includes(new URL(ADDRESS).host) || !text.includes("creates the shared vault at once") || text.includes("preview")) return text;
+    if (wire.length !== sent || none.origins.length || none.data_collection?.length) return ["before the agreement", wire.slice(sent), none];
+    await a.click("#syncConsentCancel"); await sleep(500);
+    const back = await a.ev(`async () => { const e = document.getElementById("syncForm").elements; return [e.address.value, e.appPassword.value, e.appPassword.type, document.activeElement.id]; }`);
+    if (wire.length !== sent || !same(back, [ADDRESS, APP, "password", "syncSubmit"])) return ["cancelled", wire.slice(sent), back.with(1, "")];
+    await a.click("#syncSubmit"); await agree(a);
     if (!(await a.until(`!document.getElementById("syncOn").hidden`))) return [await a.text("syncStatus"), await a.text("syncSetup")];
     await a.shot("connected");
     const granted = await a.ev(`async () => browser.permissions.getAll()`);
@@ -132,6 +164,9 @@ try {
     await b.click('#syncForm input[value="connect"]');
     await b.fill({ address: ADDRESS, user: USER, appPassword: APP, sharedPassword: PW, masterPassword: LOCAL });
     await b.click("#syncSubmit");
+    if (!(await asked(b)) || !(await b.text("syncConsentText")).includes("Next you see a preview")) return await b.text("syncSection");
+    await b.shot("consent-connect");
+    await agree(b);
     if (!(await b.until(`!document.getElementById("syncPreview").hidden`))) return await b.text("syncSection");
     await b.shot("preview");
     const list = await b.text("syncPreviewList");
@@ -373,15 +408,54 @@ try {
     const told = await b.send("syncNow"); await b.ok("syncAdopt", { password: PW }); await b.ok("syncNow");
     return (!r.ok && r.reason === "sync-rekey-unsure" && shown && !unconfirmed && !error && told.reason === "sync-password-changed" && same(await a.names(), await b.names())) || [r, shown, unconfirmed, error, told];
   });
-  await step("SV-26", "permission withdrawn in the browser: nothing is sent, the popup says so, 'Sync now' asks for it again", async () => {
-    await b.open("?26");
-    await b.ev(`async () => browser.permissions.remove({ origins: ["https://localhost/*"] })`);
-    const sent = wire.length, r = await b.send("syncNow"), silent = wire.length === sent;
-    const shown = await b.until(`!document.getElementById("syncError").hidden`);
+  const shows = (d) => d.until(`!document.getElementById("syncError").hidden && !document.getElementById("syncAllow").hidden`);
+  const gone = async (d) => { const g = await d.ev(`async () => browser.permissions.getAll()`); return !g.origins.length; };
+  const synced = (d) => d.until(`document.getElementById("syncError").hidden && document.getElementById("syncAllow").hidden && document.getElementById("syncStatus").dataset.kind === "ok"`);
+  await step("SV-26", "access withdrawn in Firefox's settings: automatic runs and 'Sync now' send nothing and never ask; the edit waits", async () => {
+    await native.on(b, true); await b.open("?26"); await sleep(1500);
+    await inSettings(b, "remove");
+    const sent = fromB;
+    await b.add(account(19)); await b.ok("syncWake"); await sleep(1000);
+    if (!(await shows(b))) return ["not shown", await b.text("syncSection")];
+    await b.shot("access-withdrawn");
+    await b.click("#syncNow"); await sleep(1200);
+    const quiet = [fromB === sent, await gone(b), !(await native.open(b)), !(await b.ev(`async () => document.getElementById("syncConsent").open`)), await shows(b)];
+    const rekey = await b.send("syncRekey", { current: PW, next: PW2, confirm: PW2 });
     const { action } = await b.ev(`async () => (await browser.storage.local.get("sync_status")).sync_status`);
+    const pop = await b.tab("popup/popup.html"); await pop.until(`!document.getElementById("conflicts").hidden`);
+    await pop.click("#conflictsBtn");
+    const there = await b.until(`document.activeElement?.id === "syncAllow"`, 5000); await b.close(pop);
+    return (quiet.every(Boolean) && rekey.reason === "sync-permission" && fromB === sent && action && there && (await b.names()).includes("Example 19")) || [quiet, rekey, action, there];
+  });
+  await step("SV-30", "'Allow server access again': cancel and Firefox's refusal change nothing; accepted: both permissions back, the waiting edit arrives", async () => {
+    const sent = fromB;
+    await b.click("#syncAllow");
+    if (!(await asked(b))) return "no dialog";
+    await b.shot("consent-again");
+    const text = await b.text("syncConsent"), early = await native.open(b);
+    await b.click("#syncConsentCancel"); await sleep(600);
+    if (early || fromB !== sent || !(await gone(b)) || !text.includes(new URL(ADDRESS).host)) return ["cancelled", early, text];
+    await b.click("#syncAllow"); await agree(b);
+    const prompt = await native.answer(b, "secondaryButton"); await sleep(800);
+    const refused = await b.text("syncStatus");
+    if (!prompt || fromB !== sent || !(await gone(b)) || !/not allowed/.test(refused) || !(await shows(b))) return ["refused", prompt, refused];
+    console.log(`     Firefox's own prompt: ${prompt.slice(0, 400)}`);
+    await b.click("#syncAllow"); await agree(b);
+    await native.answer(b, "button");
+    if (!(await synced(b))) return ["accepted", await b.text("syncSection")];
+    await a.ok("syncNow");
+    const p = await b.ev(`async () => browser.permissions.getAll()`);
+    return (same(p.origins, ["https://localhost/*"]) && same(p.data_collection, ["authenticationInfo"]) && (await a.names()).includes("Example 19") && /localhost/.test(prompt) && /authentication/i.test(prompt)) || [p, prompt];
+  });
+  await step("SV-31", "only the data consent withdrawn: paused as well; given back in Firefox's settings: 'Sync now' works without a question", async () => {
+    await sleep(1500); await inSettings(b, "remove", { origins: [] });
+    const sent = fromB; await b.click("#syncNow");
+    if (!(await shows(b)) || fromB !== sent) return ["not paused", fromB - sent];
+    await inSettings(b, "add", { origins: [] });
     await b.click("#syncNow");
-    const back = await b.until(`document.getElementById("syncError").hidden && document.getElementById("syncStatus").dataset.kind === "ok"`);
-    return (r.reason === "sync-permission" && silent && shown && action && back) || [r, silent, shown, action, back, await b.text("syncSection")];
+    const ok = await synced(b);
+    const silent = !(await native.open(b)); await native.on(b, false);
+    return (ok && silent && !(await b.ev(`async () => document.getElementById("syncConsent").open`))) || await b.text("syncSection");
   });
   await step("SV-11", "without a connection the codes are there at once and the tab says why", async () => {
     cut = true;
@@ -407,11 +481,12 @@ try {
   const NONE = [[], []], BOTH = [["https://localhost/*"], ["authenticationInfo"]];
   const held = async (p = b) => { const g = await p.ev(`async () => browser.permissions.getAll()`); return [g.origins, g.data_collection ?? []]; };
   const settles = async (want) => { let is; for (let i = 0; i < 30 && !same(is = await held(), want); i++) await sleep(150); return same(is, want) || is; };
-  const attempt = async (mode, q) => {
+  const attempt = async (mode, q, yes = true) => {
     await b.open(q);
     await b.click(`#syncForm input[value="${mode}"]`);
     await b.fill({ address: ADDRESS, user: USER, appPassword: APP, sharedPassword: PW, sharedConfirm: mode === "create" ? PW : "", masterPassword: LOCAL });
     await b.click("#syncSubmit");
+    if (yes) await agree(b);
   };
   const previewed = () => b.until(`!document.getElementById("syncPreview").hidden`);
   await step("SV-19", "setup cancelled in the preview, by the button, by leaving the page and by locking: the new permissions are gone", async () => {
@@ -436,6 +511,45 @@ try {
     const kept = await b.ev(`async () => document.getElementById("syncForm").elements.address.value`);
     const gone = await settles(NONE);
     return (failed && kept === ADDRESS && gone === true && !(await b.ok("syncInfo")).connected) || [failed, kept, gone];
+  });
+  await step("SV-32", "setup stopped before the agreement, by Escape, by closing the page and by a lock; and refused in Firefox's own prompt: nothing sent, nothing granted", async () => {
+    const sent = fromB, out = [];
+    const state = async (what) => { await sleep(400); if (fromB !== sent || !same(await held(), NONE)) out.push([what, fromB - sent, await held()]); };
+    await attempt("connect", "?40", false); await asked(b);
+    await b.ff.call("input.performActions", { context: b.context, actions: [{ type: "key", id: "k", actions: [{ type: "keyDown", value: "\uE00C" }, { type: "keyUp", value: "\uE00C" }] }] });
+    if (!(await b.until(`!document.getElementById("syncConsent").open`, 3000))) out.push("Escape did not close it");
+    await state("Escape");
+    await attempt("connect", "?41", false); await asked(b); await b.open("?42"); await state("page closed");
+    await attempt("connect", "?43", false); await asked(b); await b.ok("lock");
+    if (!(await b.until(`!document.getElementById("syncConsent").open && document.body.dataset.state === "locked"`, 6000))) out.push("a lock did not close it");
+    await state("locked"); await b.ok("unlock", { password: LOCAL });
+    await native.on(b, true);
+    await attempt("connect", "?44"); const prompt = await native.answer(b, "secondaryButton");
+    if (!prompt) out.push("no prompt of Firefox");
+    await b.until(`document.getElementById("syncStatus").textContent.length > 20`); await state("refused");
+    await attempt("connect", "?45"); const again = await native.answer(b, "button");
+    if (!again || !(await previewed())) out.push(["accepted", again, await b.text("syncStatus")]);
+    if (!same(await held(), BOTH)) out.push(["not granted", await held()]);
+    await b.click("#syncCancel"); if ((await settles(NONE)) !== true) out.push("not given back");
+    await native.on(b, false);
+    const { sync_setup: left } = await b.ev(`async () => browser.storage.local.get("sync_setup")`);
+    return (!out.length && !left) || [out, left];
+  });
+  await step("SV-33", "both dialogs in all eight languages at 340 px: nothing cut off", async () => {
+    const bad = [], before = await a.ev(`async () => browser.storage.local.get(["settings", "sync_status"])`);
+    const fits = `async () => { const d = document.getElementById("syncConsent"), r = d.getBoundingClientRect(); return innerWidth === 340 && d.open && d.scrollWidth <= d.clientWidth && r.left >= 0 && r.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth + 1 && [...d.querySelectorAll("button, p")].every((x) => x.scrollWidth <= x.clientWidth + 1 || getComputedStyle(x).display === "inline"); }`;
+    const width = (d, w) => d.chrome(`async () => { for (const x of Services.wm.getMostRecentWindow("navigator:browser").gBrowser.browsers) x.style.maxWidth = "${w}"; }`);
+    for (const d of [a, b]) await width(d, "340px");
+    for (const lang of ["de", "en", "es", "fr", "it", "nl", "pl", "pt_BR"]) {
+      for (const d of [a, b]) await d.ev(`async () => { const { settings } = await browser.storage.local.get("settings"); await browser.storage.local.set({ settings: { ...settings, language: "${lang}" } }); }`);
+      await attempt("connect", `?l-${lang}`, false); await asked(b);
+      await a.open(`?l-${lang}`); await a.ev(`async () => browser.storage.local.set({ sync_status: { error: "sync-permission", action: true } })`);
+      await shows(a); await a.click("#syncAllow"); await asked(a);
+      for (const [d, name] of [[b, "setup"], [a, "again"]]) { await d.shot(`consent-${name}-${lang}`); if (!(await d.ev(fits))) bad.push([lang, name]); await d.click("#syncConsentCancel"); }
+    }
+    for (const d of [a, b]) { await width(d, ""); await d.ev(`async () => { const { settings } = await browser.storage.local.get("settings"); await browser.storage.local.set({ settings: { ...settings, language: "en" } }); }`); }
+    await a.ev(`async () => browser.storage.local.set(${JSON.stringify({ sync_status: before.sync_status })})`);
+    return !bad.length || bad;
   });
   await step("SV-21", "permissions that were there before stay after a failure and after cancelling", async () => {
     await b.open("?25");
@@ -470,7 +584,7 @@ try {
     await b.open("?2");
     await b.click('#syncForm input[value="connect"]');
     await b.fill({ address: ADDRESS, user: USER, appPassword: APP, sharedPassword: PW, masterPassword: LOCAL });
-    await b.click("#syncSubmit");
+    await b.click("#syncSubmit"); await agree(b);
     await b.until(`!document.getElementById("syncPreview").hidden`);
     await b.click("#syncConnect");
     await b.until(`!document.getElementById("syncOn").hidden`);
@@ -488,16 +602,35 @@ try {
     await a.ok("syncStop"); await b.ok("syncStop"); cut = false;
     await a.open("?29"); await b.open("?29");
     await a.fill({ address: folder, user: USER, appPassword: APP, sharedPassword: PW2, sharedConfirm: PW2, masterPassword: LA });
-    await a.click("#syncSubmit");
+    await a.click("#syncSubmit"); await agree(a);
     if (!(await a.until(`!document.getElementById("syncOn").hidden`))) return ["A", await a.text("syncSection")];
     await b.click('#syncForm input[value="connect"]');
     await b.fill({ address: folder, user: USER, appPassword: APP, sharedPassword: PW2, masterPassword: LOCAL });
-    await b.click("#syncSubmit");
+    await b.click("#syncSubmit"); await agree(b);
     if (!(await b.until(`!document.getElementById("syncPreview").hidden`))) return ["B", await b.text("syncSection")];
     await b.click("#syncConnect"); await b.until(`!document.getElementById("syncOn").hidden`);
     await b.ok("syncNow"); await a.ok("syncNow");
     const [x, y] = [await a.names(), await b.names()];
     return (same(x, y) && x.includes("Example 20") && x.includes("Example 21") && (await dav.read(conn)).text === before) || [x, y];
+  });
+  if (process.env.CTA_OLD) await step("SV-34", "a connection made with the released version goes on after the update: no question, same permissions, edits in both directions", async () => {
+    await b.ff.close(); b = null; b = await profile(9364, process.env.CTA_OLD);
+    const version = `async () => [browser.runtime.getManifest().version, !!document.getElementById("syncConsent")]`, was = await b.ev(version);
+    await b.ok("setup", { password: LOCAL, confirm: LOCAL }); await b.add(account(22)); await b.open("?2");
+    await b.click('#syncForm input[value="connect"]');
+    await b.fill({ address: conn.url.replace(/\/[^/]+$/, "/CTA-new"), user: USER, appPassword: APP, sharedPassword: PW2, masterPassword: LOCAL });
+    await b.click("#syncSubmit"); await b.until(`!document.getElementById("syncPreview").hidden`);
+    await b.click("#syncConnect"); if (!(await b.until(`!document.getElementById("syncOn").hidden`))) return ["old version", await b.text("syncSection")];
+    await b.ok("syncNow"); const before = [await held(), await b.names()];
+    await native.on(b, true); // a request would now show
+    await b.update(process.env.CTA_SRC ?? join(ROOT, "src"));
+    const is = await b.ev(version); await b.ok("unlock", { password: LOCAL }); await b.open("?46");
+    const after = [await held(), await b.names()];
+    await a.add(account(23)); await a.ok("syncNow");
+    let down = false; for (let i = 0; i < 60 && !down; i++) { await b.ok("syncWake"); await sleep(300); down = (await b.names()).includes("Example 23"); }
+    await b.add(account(24)); let up = false; for (let i = 0; i < 60 && !up; i++) { await a.ok("syncWake"); await sleep(300); up = (await a.names()).includes("Example 24"); }
+    await b.click("#syncNow"); const ok = await synced(b);
+    return (!was[1] && is[1] && same(before, after) && same(before[0], BOTH) && down && up && ok && !(await native.open(b))) || [was, is, before, after, down, up, ok];
   });
 } catch (e) { record("SV-00", "run completed", false, e.message); } finally {
   clearTimeout(deadline);
@@ -506,4 +639,4 @@ try {
 }
 const failed = results.filter((r) => !r.ok).length;
 console.log(`${results.length - failed}/${results.length} checks passed (${DAV ? "Nextcloud" : "in-memory server"})`);
-process.exit(failed || results.length < 29 ? 1 : 0);
+process.exit(ONLY || failed || results.length < (process.env.CTA_OLD ? 35 : 34) ? 1 : 0);

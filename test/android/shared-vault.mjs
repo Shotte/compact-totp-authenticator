@@ -73,10 +73,16 @@ export async function sharedVaultChecks({ call, evalIn, record, adb, sleep, shot
         e.mode.value = "create"; f.dispatchEvent(new Event("change"));
         for (const [k, v] of Object.entries(${JSON.stringify({ address, user: USER, appPassword: APP, sharedPassword: SHARED, sharedConfirm: SHARED, masterPassword: password })})) e[k].value = v;
         document.getElementById("syncSubmit").scrollIntoView({ block: "center" }); return true; })()`);
-      // A real tap: permissions.request() needs a user gesture.
-      const { result } = await call("script.evaluate", { target: { context: ctx }, awaitPromise: false, expression: `document.getElementById("syncSubmit")`, resultOwnership: "root" });
-      await call("input.performActions", { context: ctx, actions: [{ type: "pointer", id: "t", parameters: { pointerType: "touch" }, actions: [
-        { type: "pointerMove", x: 0, y: 0, origin: { type: "element", element: { sharedId: result.sharedId } } }, { type: "pointerDown", button: 0 }, { type: "pointerUp", button: 0 }] }] });
+      // Real taps: permissions.request() needs a user gesture. CTA's own question comes first (#193).
+      const tap = async (id) => {
+        const { result } = await call("script.evaluate", { target: { context: ctx }, awaitPromise: false, expression: `(document.getElementById("${id}").scrollIntoView({ block: "center" }), document.getElementById("${id}"))`, resultOwnership: "root" });
+        await call("input.performActions", { context: ctx, actions: [{ type: "pointer", id: "t", parameters: { pointerType: "touch" }, actions: [
+          { type: "pointerMove", x: 0, y: 0, origin: { type: "element", element: { sharedId: result.sharedId } } }, { type: "pointerDown", button: 0 }, { type: "pointerUp", button: 0 }] }] });
+      };
+      await tap("syncSubmit");
+      if (!(await inPage(ctx, `document.getElementById("syncConsent").open`, 15_000))) return "no consent dialog";
+      if (!(await evalIn(ctx, `Promise.resolve(((d) => d.scrollWidth <= d.clientWidth && d.getBoundingClientRect().right <= innerWidth)(document.getElementById("syncConsent")))`))) return "consent dialog cut off";
+      await tap("syncConsentAgree");
       if (!(await inPage(ctx, `!document.getElementById("syncOn").hidden`, 90_000))) return await evalIn(ctx, `Promise.resolve([document.getElementById("syncSection").innerText.slice(0, 900)])`);
       await pc.ok("setup", { password: OTHER, confirm: OTHER });
       const { token } = await pc.ok("syncPreview", { address, user: USER, appPassword: APP, masterPassword: OTHER, sharedPassword: SHARED });

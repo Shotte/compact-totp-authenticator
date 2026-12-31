@@ -1495,6 +1495,63 @@
   "syncPermissionDenied": {
     "message": "Sin acceso a este servidor, CTA no puede conectarse. No se ha cambiado nada."
   },
+  "syncConsentTitle": {
+    "message": "Configurar una bóveda compartida"
+  },
+  "syncConsentServer": {
+    "message": "Servidor: $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncConsentStart": {
+    "message": "«Aceptar y continuar» inicia la configuración. Hasta entonces, CTA no envía nada a este servidor."
+  },
+  "syncConsentData": {
+    "message": "En cada acceso, CTA envía tu nombre de usuario de WebDAV y la contraseña de aplicación por HTTPS a $HOST$. Durante la configuración, CTA comprueba la conexión con un archivo de prueba temporal que no contiene datos de la bóveda. Para sincronizar tus entradas 2FA, CTA las transfiere en un archivo de bóveda cifrado. Tu contraseña local de CTA y la contraseña de la bóveda compartida permanecen en tu dispositivo.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncConsentConnect": {
+    "message": "Después verás una vista previa. Las entradas solo se combinan cuando eliges «Conectar» allí."
+  },
+  "syncConsentCreate": {
+    "message": "Después, CTA crea de inmediato la bóveda compartida y transfiere tus entradas cifradas."
+  },
+  "syncConsentAuto": {
+    "message": "Tras la configuración, CTA sincroniza los cambios automáticamente mientras la bóveda esté desbloqueada con la contraseña local de CTA. Puedes detener la sincronización en Bóveda → Desconectar. Si cancelas ahora, seguirás usando CTA solo en este dispositivo."
+  },
+  "syncConsentBrowser": {
+    "message": "Es posible que tu navegador también pida acceso a este servidor."
+  },
+  "syncConsentAgree": {
+    "message": "Aceptar y continuar"
+  },
+  "syncAllowButton": {
+    "message": "Permitir de nuevo el acceso al servidor"
+  },
+  "syncAllowTitle": {
+    "message": "¿Permitir de nuevo el acceso al servidor?"
+  },
+  "syncAllowText": {
+    "message": "CTA volverá a enviar tu nombre de usuario de WebDAV, la contraseña de aplicación y el archivo de bóveda cifrado por HTTPS a $HOST$. La sincronización empieza de inmediato y después se realiza automáticamente mientras la bóveda esté desbloqueada con la contraseña local de CTA. Es posible que tu navegador no muestre su propia solicitud.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncAllowConfirm": {
+    "message": "Permitir acceso"
+  },
+  "syncAllowDenied": {
+    "message": "No se ha permitido el acceso. La sincronización sigue en pausa."
+  },
   "syncCreated": {
     "message": "Se ha creado la bóveda compartida."
   },
@@ -1796,7 +1853,7 @@
     "message": "No es seguro que el servidor haya aceptado la nueva contraseña de la bóveda compartida. CTA lo comprueba en la próxima sincronización y, si es así, completa el cambio por sí solo. Tu contraseña local de CTA no ha cambiado."
   },
   "syncErr_permission": {
-    "message": "CTA ya no tiene acceso a este servidor. Elige «Sincronizar ahora» para permitirlo de nuevo."
+    "message": "CTA ya no tiene acceso a este servidor. La sincronización está en pausa. Tus códigos siguen funcionando y los cambios quedan guardados en este dispositivo."
   },
   "syncErr_confirm_out": {
     "message": "En este dispositivo se eliminó más de la mitad de las entradas. Continúa solo si también deben eliminarse en los demás dispositivos."

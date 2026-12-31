@@ -4,6 +4,15 @@ Version numbers: numeric `major.minor.patch`. Each version can be signed by AMO 
 0.9.x is reserved for the signed update test builds (docs/SIGNING.md); 1.0.0 is the first
 distribution release.
 
+## Unreleased
+
+- **Shared vault, consent (#193):** before anything is sent, CTA names the server and says what it sends, and starts only
+  after "Agree and continue". Cancelling changes nothing. The browser's own prompt still follows.
+- **Shared vault, withdrawn access (#193):** "Sync now" no longer asks for access again. The Vault tab explains why sync is
+  paused and offers "Allow server access again". Existing connections keep working without a new question.
+- **Shared vault in Chrome and Edge (#193, not released):** the same feature as in Firefox. Only the server
+  entered at setup is requested; without a shared vault CTA still makes no network requests there.
+
 ## 1.3.0 – 2026-12-28
 
 Public on AMO (Firefox desktop and Android), in the Chrome Web Store, on Edge Add-ons and as GitHub release.

@@ -17,7 +17,7 @@ const service = createService({
   // #24: only where the manifest can ask for a server's host permission (#193: Chromium too).
   transport: browser.runtime.getManifest().optional_host_permissions?.includes("https://*/*")
     ? createWebdav({ fetch: (...a) => fetch(...a), maxLength: MAX_SHARED_LENGTH,
-      allowed: (url) => browser.permissions.contains(accessTo(url)).catch(() => true) }) : null,
+      allowed: (url) => browser.permissions.contains(accessTo(url)).catch(() => false) }) : null, // in doubt nothing is sent
 });
 
 // Belt and braces: session storage is memory-only, but never trust it across restarts.
@@ -121,11 +121,23 @@ function scanTake(kind) {
 }
 
 // #24: a shared vault setup that failed or was cancelled gives back the permissions granted for it. Done
-// here, so it also works for a page that is closing and for a locked vault.
-async function syncRelease({ cmd: _, ...granted }) {
+// here, so it also works for a page that is closing and for a locked vault. `sync_setup` names them; it stays
+// if the browser has not granted them yet, and the next unlock looks again.
+async function syncRelease() {
   await service.handle({ cmd: "syncCancel" }); // waits for a connection being written, ends an open preview
-  if (!(await browser.alarms.get("sync"))) await browser.permissions.remove(granted); // the alarm exists while connected
+  const { sync_setup: granted } = await browser.storage.local.get("sync_setup");
+  if (!granted || await browser.alarms.get("sync")) return { ok: true, result: {} }; // the alarm exists while connected
+  if (await browser.permissions.remove(granted).catch(() => false)) await browser.storage.local.remove("sync_setup");
   return { ok: true, result: {} };
+}
+// The page or the browser ended during a setup: a password unlock shows whether it led to a connection.
+async function unlock(msg) {
+  const r = await service.handle(msg);
+  if (!r.ok || !(await browser.storage.local.get("sync_setup")).sync_setup) return r;
+  const info = await service.handle({ cmd: "syncInfo" });
+  if (info.ok && !info.result.connected) await syncRelease();
+  if (info.ok) await browser.storage.local.remove("sync_setup");
+  return r;
 }
 
 const OWN_ORIGIN = browser.runtime.getURL("");
@@ -138,6 +150,7 @@ browser.runtime.onMessage.addListener((msg, sender) => {
   if (msg?.cmd === "scanOpen") return scanOpen(msg.method);
   if (msg?.cmd === "scanRecapture") return sender.tab?.id ? sources.recapture(sender.tab.id) : Promise.resolve({ ok: false, error: "invalid", reason: "screen-no-source" });
   if (msg?.cmd === "scanShowSource") return sender.tab?.id ? sources.show(sender.tab.id) : Promise.resolve({ ok: false, error: "invalid", reason: "screen-no-source" });
-  if (msg?.cmd === "syncRelease") return syncRelease(msg);
+  if (msg?.cmd === "syncRelease") return syncRelease();
+  if (msg?.cmd === "unlock") return unlock(msg);
   return service.handle(msg);
 });

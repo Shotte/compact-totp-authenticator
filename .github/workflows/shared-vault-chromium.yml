@@ -1,17 +1,18 @@
-# Prototype (#193), this branch only: a shared vault between Firefox and Chrome or Edge against a real Nextcloud,
+# Shared vault in Chrome and Edge (#193): between Firefox and Chrome or Edge against a real Nextcloud,
 # with the unchanged package and the browser's own permission prompt on a virtual display. The server is a
 # throwaway container of this job with synthetic data and a random password; nothing is kept.
-name: Shared vault (Chromium prototype)
+name: Shared vault (Chromium)
 
 on:
-  push:
-    branches: [feat/193-chromium-shared-vault]
+  pull_request:
+    paths: ["src/**", "platforms/chromium/**", "scripts/build-targets.mjs", "test/chromium/shared-vault-chromium.mjs", "test/chromium/cdp.mjs", "test/chromium/answer-prompt.sh",
+      "test/browser/bidi.mjs", "test/helpers/**", ".github/workflows/shared-vault-chromium.yml"]
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:

@@ -232,14 +232,14 @@ function passwordForm(id, handler, { progress = "unlocking", after, errors = {},
     const form = $(id), fields = [...form.elements], where = areaOf(form);
     const value = (f) => (f.type === "checkbox" ? f.checked : f.type === "file" ? f.files[0] : f.value);
     if (refusedInput(form, where)) return;
-    let refused = null, kept = false;
+    let refused = null, kept = false, stopped = false; // stopped: the user said no (handler returns false)
     const shownState = document.body.dataset.state;
     const values = Object.fromEntries(fields.filter((f) => f.name && f.type !== "submit" && (f.type !== "radio" || f.checked)).map((f) => [f.name, value(f)]));
     values.action = ev.submitter?.value; // forms with more than one action (#25)
     hidePasswords(form); // masked at once, not only after the background answers (#152)
     fields.forEach((f) => { f.disabled = true; });
     say(t(progress), "progress", where);
-    try { await handler(values, where); }
+    try { kept = stopped = (await handler(values, where)) === false; }
     catch (e) {
       if (e.code === "locked") {
         if (document.body.dataset.state === "unlocked") await showLocked();
@@ -260,7 +260,7 @@ function passwordForm(id, handler, { progress = "unlocking", after, errors = {},
       hidePasswords(form);
       fields.forEach((f) => { f.disabled = false; if (f.type === "password" && !kept) f.value = ""; });
       after?.();
-      if (kept && !refused) form.querySelector('input[type="password"]').focus();
+      if (kept && !refused) ((stopped && ev.submitter) || form.querySelector('input[type="password"]')).focus();
       if (refused) showFieldErrors(form, refused); // the fields can take the focus again
     }
   });

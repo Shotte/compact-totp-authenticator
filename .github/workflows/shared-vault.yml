@@ -22,6 +22,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0 # the released version, for the update check
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
@@ -37,7 +38,9 @@ jobs:
           echo "CTA_DAV_PASSWORD=$APP" >> "$GITHUB_ENV"
       - name: Two Firefox profiles against it
         env: { MOZ_HEADLESS: "1", CTA_DAV: "http://localhost:8080", CTA_DAV_USER: tester, RESULTS_DIR: shared-vault-results }
-        run: node test/browser/shared-vault.mjs
+        run: |
+          mkdir ../released && git archive v1.3.0 src | tar -x -C ../released
+          CTA_OLD="$(realpath ../released)/src" node test/browser/shared-vault.mjs
       - name: Server log on failure
         if: failure()
         run: docker logs --tail 60 nc
