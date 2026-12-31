@@ -35,6 +35,13 @@ jobs:
           node-version: 24
       - name: Virtual display
         run: sudo apt-get update -q && sudo apt-get install -yq xvfb openbox xdotool imagemagick >/dev/null
+      - name: Edge starts (its sandbox needs user namespaces, which this Ubuntu blocks for Edge)
+        if: matrix.browser == 'edge'
+        run: |
+          start() { timeout 15 ${{ matrix.bin }} --headless=new --user-data-dir="$(mktemp -d)" --dump-dom about:blank 2>&1 | head -5; }
+          echo "before:"; start
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          echo "after:"; start
       - name: Build this package and the released one (v1.3.0)
         run: |
           node scripts/build-targets.mjs chromium

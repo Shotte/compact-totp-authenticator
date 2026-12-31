@@ -26,7 +26,6 @@ const FIREFOX = process.env.FIREFOX_BIN ?? { win32: "C:/Program Files/Mozilla Fi
 const DAV = process.env.CTA_DAV, USER = process.env.CTA_DAV_USER ?? "tester", APP = process.env.CTA_DAV_PASSWORD ?? "synthetic-app-password";
 const PROMPT = process.env.CTA_PROMPT, DENY = process.env.CTA_PROMPT_DENY, OUT = process.env.RESULTS_DIR;
 const SHARED = "synthetic-shared-193", LF = "synthetic-local-193-f", LC = "synthetic-local-193-c";
-const PORT = process.platform === "linux" && /edge/.test(BROWSER); // Edge on Linux drops the DevTools pipe at its start
 const PACKAGE = join(ROOT, "dist/targets/chromium"), B32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 const account = (n, name = `Example ${n}`) => ({ name, url: "", secret: "A".repeat(15) + B32[n] });
 const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
@@ -102,7 +101,7 @@ async function firefox() {
 
 const work = mkdtempSync(join(tmpdir(), "cta-193-"));
 async function chromium({ dir, profile }) {
-  const br = await launchChromium({ browser: BROWSER, extensionDir: dir, profile, lang: "en-US", port: PORT, args: ["--ignore-certificate-errors", "--window-size=1100,900"] });
+  const br = await launchChromium({ browser: BROWSER, extensionDir: dir, profile, lang: "en-US", args: ["--ignore-certificate-errors", "--window-size=1100,900"] });
   let tab, n = 0;
   const d = device((src) => tab.ev(`(${src})()`));
   const worker = async () => (await br.targets()).find((x) => x.type === "service_worker" && x.url === `chrome-extension://${br.extensionId}/background.js`);
@@ -255,7 +254,7 @@ async function update() {
   const [before, after] = [process.env.CTA_OLD, PACKAGE].map((d) => JSON.parse(readFileSync(join(d, "manifest.json"), "utf8")));
   await step("CU-01", "the update adds no permission warning (what makes a browser ask again)", async () => {
     mkdirSync(helper); writeFileSync(join(helper, "manifest.json"), JSON.stringify({ manifest_version: 3, name: "helper", version: "1", permissions: ["management"], background: { service_worker: "w.js" } })); for (const p of ["p.html", "w.js"]) writeFileSync(join(helper, p), "");
-    const br = await launchChromium({ browser: BROWSER, extensionDir: helper, lang: "en-US", port: PORT });
+    const br = await launchChromium({ browser: BROWSER, extensionDir: helper, lang: "en-US" });
     try {
       const t = await br.openTab("p.html");
       for (let i = 0; i < 40 && !(await t.ev("!!globalThis.chrome?.management")); i++) await sleep(100);
