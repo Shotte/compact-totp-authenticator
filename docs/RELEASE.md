@@ -110,6 +110,11 @@ The project is open source: MIT, with the attribution to Rayquaza01/authenticato
 The source is published unminified and without a build step, so no separate source upload
 is required.
 
+## 4c. Chrome Web Store and Edge Add-ons
+
+Dashboard steps, script for package-only updates, and how to go on after a timeout:
+[store/STORE-RELEASE.md](store/STORE-RELEASE.md).
+
 ## 5. Release checklist (Phase D)
 
 **1.1.0:** the release follows [PLAN-WP8-RC-1.1.0.md](PLAN-WP8-RC-1.1.0.md), with the owner checks in
