@@ -66,6 +66,10 @@ jobs:
           CTA_PROMPT_DENY: bash test/chromium/answer-prompt.sh refuse
         run: |
           export CTA_OLD="$(realpath ../released)/dist/targets/chromium"
+          # where Chrome and Edge look for external extensions on Linux
+          dirs="${{ matrix.browser == 'edge' && '/opt/microsoft/msedge/extensions:/usr/share/microsoft-edge/extensions' || '/opt/google/chrome/extensions' }}"
+          for d in ${dirs//:/ }; do sudo mkdir -p "$d"; sudo chown "$USER" "$d"; done
+          export CTA_EXTERNAL="$dirs"
           xvfb-run -a -s "-screen 0 1280x1000x24" bash -c 'openbox & sleep 1; node test/chromium/shared-vault-chromium.mjs ${{ matrix.bin }}'
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()

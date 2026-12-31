@@ -5,10 +5,14 @@
 //   CTA_PROMPT="command"   uses the unchanged package and runs the command to accept the browser's own permission
 //                          prompt (CTA_PROMPT_DENY: to refuse it). Without it a TEST-ONLY copy of the package has
 //                          access to localhost from the start; the checks of the prompt are then not_tested.
+//   CTA_EXTERNAL="dir:dir"  (Linux, with CTA_PROMPT) where the browser looks for external extensions: the package is
+//                          installed as a CRX, so a restart and the update are ordinary ones. An extension loaded
+//                          through DevTools is installed anew at every start and loses what the user granted.
 //   CTA_OLD=<dir>          a released Chromium package: also checks the update from it
 // build:targets chromium first. The HTTPS end point lives here, so it can cut or hold a request.
 import { request as httpRequest } from "node:http";
-import { execSync } from "node:child_process";
+import { execSync, execFileSync } from "node:child_process";
+import { createHash, generateKeyPairSync } from "node:crypto";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve, dirname } from "node:path";
@@ -100,8 +104,23 @@ async function firefox() {
 }
 
 const work = mkdtempSync(join(tmpdir(), "cta-193-"));
-async function chromium({ dir, profile }) {
-  const br = await launchChromium({ browser: BROWSER, extensionDir: dir, profile, lang: "en-US", args: ["--ignore-certificate-errors", "--window-size=1100,900"] });
+// Packs a copy as version `version` with this run's key and tells the browser to install it at its next start.
+const EXTERNAL = process.env.CTA_EXTERNAL?.split(":");
+const pair = generateKeyPairSync("rsa", { modulusLength: 2048 });
+const extensionId = [...createHash("sha256").update(pair.publicKey.export({ type: "spki", format: "der" })).digest("hex").slice(0, 32)].map((h) => String.fromCharCode(97 + parseInt(h, 16))).join("");
+function install(from, version) {
+  const dir = join(work, `crx-${version}`), key = join(work, "key.pem");
+  rmSync(dir, { recursive: true, force: true }); rmSync(`${dir}.crx`, { force: true });
+  cpSync(from, dir, { recursive: true });
+  writeFileSync(join(dir, "manifest.json"), JSON.stringify({ ...JSON.parse(readFileSync(join(from, "manifest.json"), "utf8")), version }));
+  writeFileSync(key, pair.privateKey.export({ type: "pkcs8", format: "pem" }));
+  execFileSync(BROWSER, [`--pack-extension=${dir}`, `--pack-extension-key=${key}`, "--no-message-box", `--user-data-dir=${join(work, "pack")}`], { stdio: "inherit" });
+  for (const d of EXTERNAL) writeFileSync(join(d, `${extensionId}.json`), JSON.stringify({ external_crx: `${dir}.crx`, external_version: version }));
+  return { id: extensionId, version };
+}
+
+async function chromium({ dir, installed, profile }) {
+  const br = await launchChromium({ browser: BROWSER, extensionDir: dir, installed, profile, lang: "en-US", args: ["--ignore-certificate-errors", "--window-size=1100,900"] });
   let tab, n = 0;
   const d = device((src) => tab.ev(`(${src})()`));
   const worker = async () => (await br.targets()).find((x) => x.type === "service_worker" && x.url === `chrome-extension://${br.extensionId}/background.js`);
@@ -123,7 +142,7 @@ const alarm = (d) => d.ev(`async () => !!(await browser.alarms.get("sync"))`);
 const prompt = async (cmd) => { await sleep(1500); execSync(cmd, { stdio: "inherit" }); };
 const quiet = async (d) => { for (let n = -1; n !== log.length;) { n = log.length; await sleep(1200); } return d; }; // no request for a while
 
-let f, c, extensionDir = PACKAGE, profile;
+let f, c, extensionDir = PACKAGE, installed, profile;
 const deadline = setTimeout(() => { console.log("FAIL no result in time"); process.exit(1); }, 420_000);
 try {
   if (process.env.CTA_OLD) await update();
@@ -132,8 +151,9 @@ try {
     const m = JSON.parse(readFileSync(join(extensionDir, "manifest.json"), "utf8"));
     writeFileSync(join(extensionDir, "manifest.json"), JSON.stringify({ ...m, host_permissions: ["https://localhost/*"] }));
   }
-  [f, c] = await Promise.all([firefox(), chromium({ dir: extensionDir })]);
-  console.log(`${c.br.version}, ${PROMPT ? "unchanged package, real prompt" : "test-only copy with access to localhost"}, ${DAV ? "Nextcloud" : "in-memory WebDAV"}`);
+  if (EXTERNAL) installed = install(PACKAGE, "1.3.0.1");
+  [f, c] = await Promise.all([firefox(), chromium({ dir: extensionDir, installed })]);
+  console.log(`${c.br.version}, ${PROMPT ? `${EXTERNAL ? "installed as a CRX" : "unchanged package"}, real prompt` : "test-only copy with access to localhost"}, ${DAV ? "Nextcloud" : "in-memory WebDAV"}`);
 
   await step("CV-01", "local vault only: no request and no permission during ordinary use", async () => {
     await c.open(); await c.watch();
@@ -241,11 +261,11 @@ try {
   });
   await step("CV-12", "browser started again: locked; after the unlock it gets what changed meanwhile", async () => {
     await f.rename("Slower edit", "While closed"); await quiet();
-    c = await chromium({ dir: extensionDir, profile }); await c.open();
+    c = await chromium({ dir: extensionDir, installed, profile }); await c.open();
     const locked = (await c.send("getCodes")).error;
     await c.ok("unlock", { password: LC });
-    const got = await c.gets("While closed");
-    return (locked === "locked" && got === true) || { locked, got };
+    const got = await c.gets("While closed"), o = await origins(c);
+    return (locked === "locked" && got === true && same(o, ["https://localhost/*"])) || { locked, got, o };
   });
   if (PROMPT) await step("CV-13", "permission withdrawn: nothing is sent and CTA says so; Sync now asks for it again", async () => {
     await quiet(); await c.ev(`async () => browser.permissions.remove({ origins: ["https://localhost/*"] })`);
@@ -291,13 +311,13 @@ async function update() {
   });
   await step("CU-02", "after the update: same vault and settings, still enabled, no permission, no request", async () => {
     cpSync(process.env.CTA_OLD, dir, { recursive: true }); mkdirSync(profile);
-    let d = await chromium({ dir, profile });
+    let d = await chromium({ dir, profile, installed: EXTERNAL && install(process.env.CTA_OLD, "1.3.0") });
     await d.open(); await d.ok("setup", { password: LC, confirm: LC }); await d.add(account(1)); await d.add(account(2));
     await d.ev(`async () => browser.storage.local.set({ settings: { theme: "dark", fontSize: 18 } })`);
     const old = [d.br.extensionId, await d.names(), await d.ev(`async () => (await browser.storage.local.get("settings")).settings`)], was = await d.ev(`async () => browser.runtime.getManifest().optional_host_permissions ?? null`);
     await d.close({ keepProfile: true });
     rmSync(dir, { recursive: true }); cpSync(PACKAGE, dir, { recursive: true });
-    d = await chromium({ dir, profile });
+    d = await chromium({ dir, profile, installed: EXTERNAL && install(PACKAGE, "1.3.0.1") });
     try {
       await d.open(); await d.watch(); await d.ok("unlock", { password: LC });
       const now = [d.br.extensionId, await d.names(), await d.ev(`async () => (await browser.storage.local.get("settings")).settings`)], has = await d.ev(`async () => browser.runtime.getManifest().optional_host_permissions ?? null`);
