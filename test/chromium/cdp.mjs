@@ -141,13 +141,18 @@ export async function launchChromium({ browser, extensionDir, installed, profile
       if (!extensionId) await sleep(250);
     }
     if (!extensionId) throw new Error("extension not loaded (--load-extension ignored?)");
-  } else if (installed) { // { id, version }: the browser installs it by itself (#193); wait until it runs
+  } else if (installed) { // { id, versions }: the browser installs it by itself (#193); wait until one of them runs
     for (let i = 0; i < 60 && !extensionId; i++) {
       const { targetId } = await cdp("Target.createTarget", { url: `chrome-extension://${installed.id}/options/options.html` });
-      try { const s = await attach(targetId); await sleep(400); if (await evaluate(s, "browser.runtime.getManifest().version") === installed.version) extensionId = installed.id; } catch { /* not yet */ }
+      try { const s = await attach(targetId); await sleep(400); if (installed.versions.includes(await evaluate(s, "browser.runtime.getManifest().version"))) extensionId = installed.id; } catch { /* not yet */ }
       await cdp("Target.closeTarget", { targetId }).catch(() => {});
     }
-    if (!extensionId) throw new Error(`extension not installed by the browser: ${JSON.stringify(installed)}`);
+    if (!extensionId) {
+      const { targetId } = await cdp("Target.createTarget", { url: "chrome://extensions/" }), s = await attach(targetId);
+      await sleep(1500);
+      const info = await evaluate(s, `chrome.developerPrivate.getExtensionInfo("${installed.id}").then((e) => [e.version, e.state, e.location, Object.entries(e.disableReasons).filter(([, v]) => v)], (e) => e.message)`).catch((e) => e.message);
+      throw new Error(`extension not installed by the browser: ${JSON.stringify(installed)}, state ${JSON.stringify(info)}`);
+    }
   } else {
     extensionId = (await cdp("Extensions.loadUnpacked", { path: extensionDir })).id;
   }

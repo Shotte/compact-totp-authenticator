@@ -116,7 +116,7 @@ function install(from, version) {
   writeFileSync(key, pair.privateKey.export({ type: "pkcs8", format: "pem" }));
   execFileSync(BROWSER, [`--pack-extension=${dir}`, `--pack-extension-key=${key}`, "--no-message-box", `--user-data-dir=${join(work, "pack")}`], { stdio: "inherit" });
   for (const d of EXTERNAL) writeFileSync(join(d, `${extensionId}.json`), JSON.stringify({ external_crx: `${dir}.crx`, external_version: version }));
-  return { id: extensionId, version };
+  return { id: extensionId, versions: [version] };
 }
 
 async function chromium({ dir, installed, profile }) {
@@ -317,7 +317,13 @@ async function update() {
     const old = [d.br.extensionId, await d.names(), await d.ev(`async () => (await browser.storage.local.get("settings")).settings`)], was = await d.ev(`async () => browser.runtime.getManifest().optional_host_permissions ?? null`);
     await d.close({ keepProfile: true });
     rmSync(dir, { recursive: true }); cpSync(PACKAGE, dir, { recursive: true });
-    d = await chromium({ dir, profile, installed: EXTERNAL && install(PACKAGE, "1.3.0.1") });
+    const next = EXTERNAL && install(PACKAGE, "1.3.0.1");
+    if (next) { // a browser puts an update in place once the extension is idle, or at its next start
+      d = await chromium({ dir, profile, installed: { id: next.id, versions: ["1.3.0", "1.3.0.1"] } });
+      await sleep(15_000); await d.close({ keepProfile: true });
+    }
+    d = await chromium({ dir, profile, installed: next });
+    console.log(`     version after the update: ${await d.br.openTab("popup/popup.html").then((t) => t.ev("browser.runtime.getManifest().version"))}`);
     try {
       await d.open(); await d.watch(); await d.ok("unlock", { password: LC });
       const now = [d.br.extensionId, await d.names(), await d.ev(`async () => (await browser.storage.local.get("settings")).settings`)], has = await d.ev(`async () => browser.runtime.getManifest().optional_host_permissions ?? null`);
