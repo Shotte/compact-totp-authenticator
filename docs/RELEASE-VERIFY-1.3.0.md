@@ -1,6 +1,6 @@
 # Artifact verification plan 1.3.0
 
-Status: **planned, nothing submitted.** Each step that signs, tags, publishes or submits needs its own explicit owner
+Status: **all steps done; 1.3.0 is public on AMO, GitHub, Chrome Web Store and Edge Add-ons.** Results: [RELEASE-1.3.0.md](evidence/1.3.0/RELEASE-1.3.0.md). Each step that signs, tags, publishes or submits needs its own explicit owner
 approval (AGENTS.md, SIGNING.md). AMO credentials stay in the owner's own terminal: they never appear in chat, logs or
 commands written by an agent.
 
@@ -83,7 +83,7 @@ try {
 ### E. Separate approvals after publication
 
 13. Tag `v1.3.0` on the merge commit and a GitHub release with the verified AMO-signed XPI, the Chromium ZIP recorded in step A3 and `SHA256SUMS`.
-14. Chrome Web Store and Edge Add-ons: one submission each, with its own approval, the texts of [STORE-DESCRIPTIONS-1.3.md](store/STORE-DESCRIPTIONS-1.3.md) and the ZIP of step A3, its SHA-256 checked again before upload.
+14. Chrome Web Store and Edge Add-ons: one submission each, with its own approval, the texts of [STORE-DESCRIPTIONS-1.3.md](store/STORE-DESCRIPTIONS-1.3.md) (Edge: [EDGE-DESCRIPTIONS-1.3.md](store/EDGE-DESCRIPTIONS-1.3.md)) and the ZIP of step A3, its SHA-256 checked again before upload.
 
 ## Stop conditions
 

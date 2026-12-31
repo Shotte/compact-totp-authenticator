@@ -1,7 +1,7 @@
 # Release checklist 1.3.0
 
-Status: **open.** The signed candidate 1.2.2.90 / 1.2.2.18 (`bfccafa`) is **superseded and not releasable**: it used one password for the device and the shared
-vault (owner decision of 2026-12-27, #24). The current signed candidate is 1.2.2.92 with the S24 test build 1.2.2.20 (`7afce6f`). Manual checks for 1.3.0, in addition to the automated suites.
+Status: **accepted; 1.3.0 published on 2026-12-28** ([record](evidence/1.3.0/RELEASE-1.3.0.md)). Chrome and Edge are public too. The signed candidate 1.2.2.90 / 1.2.2.18 (`bfccafa`) is **superseded and not releasable**: it used one password for the device and the shared
+vault (owner decision of 2026-12-27, #24). The accepted signed candidate is 1.2.2.92 with the S24 test build 1.2.2.20 (`7afce6f`). Manual checks for 1.3.0, in addition to the automated suites.
 Use a disposable profile and synthetic accounts only. Record browser version, commit and result per row; a
 check that did not run stays `not_tested`. More rows follow with the candidate and with synchronization (#24).
 
@@ -21,7 +21,7 @@ need separate approval.
 | RC-10 | Conflict choices, PC and S24: one deletion conflict (restore, and once keep deleted) and one with two edits; look at the second device after its sync. | Both devices show what the chosen text said. | PASS on 2026-12-26 (owner), signed test build 1.2.2.15 (`a809bc0`) |
 | RC-11 | Screenshots, desktop, German and English ([SCREENSHOTS-1.3.0.md](SCREENSHOTS-1.3.0.md)): every Settings tab, the real toolbar popup with one and two columns, connected shared vault, conflict notice, both kinds of conflict. | Complete set with commit, browser, platform and locale; no password, QR code or private address in it. | **PASS** on 2026-12-28 for the code of the accepted candidate `7afce6f`: 114 images from the visible run, reviewed, checksums confirmed. Retake after a UI change |
 | RC-12 | Screenshots, S24: popup and Vault tab. | As RC-11; the line with the server address is not in the image. | **PASS** on 2026-12-28: taken by the owner on the S24, the popup on 2026-12-27 with the signed test build 1.2.2.17 (`6bcf5af`), the Vault tab in German and English on 2026-12-28 with 1.2.2.20 (`7afce6f`, two passwords); each image reviewed: test accounts only, no server address, user name or notification text. Store images are cropped ([SCREENSHOTS-1.3.0.md](SCREENSHOTS-1.3.0.md)). |
-| RC-13 | Texts for the release: privacy policy, AMO listing, Chrome and Edge descriptions. | "No network access" is gone from the Firefox texts; sync is named for Firefox only. | Final drafts presented to the owner on 2026-12-28, checked against the code of `7afce6f`. The owner approved the German and English copy at `c281738` as the source for the other six AMO languages; these are translated ([AMO-LISTING-1.3.0-TRANSLATIONS.md](AMO-LISTING-1.3.0-TRANSLATIONS.md)), without a native speaker's review. Open: the owner's approval for submission. The version PR puts the new [PRIVACY.md](PRIVACY.md) in place; steps in [RELEASE-VERIFY-1.3.0.md](RELEASE-VERIFY-1.3.0.md) |
+| RC-13 | Texts for the release: privacy policy, AMO listing, Chrome and Edge descriptions. | "No network access" is gone from the Firefox texts; sync is named for Firefox only. | Final drafts presented to the owner on 2026-12-28, checked against the code of `7afce6f`. The owner approved the German and English copy at `c281738` as the source for the other six AMO languages; these are translated ([AMO-LISTING-1.3.0-TRANSLATIONS.md](AMO-LISTING-1.3.0-TRANSLATIONS.md)), without a native speaker's review. **Done** on 2026-12-28: approved by the owner; texts, images and the privacy policy (English, German) are public on AMO, the Chrome and Edge texts are submitted |
 | RC-14 | Permission after a cancelled setup, S24 (#24, PR #182), without an existing connection: set up to connect, grant access, cancel in the preview, set up again and finish. | Firefox asks for access again on the second attempt. | PASS on 2026-12-26 (owner), signed test build 1.2.2.15 (`a809bc0`) |
 | RC-15 | Corrections after that run, S24 and PC (PR #182): type a new entry with an invalid key and save, use the eye button; meanwhile add an entry on the other device. | The key stays, masked, with a message at the field; the eye shows it; the other entry appears in the list while typing. | PASS on 2026-12-27 (owner), PC and S24: list refresh with 1.2.2.17 (`6bcf5af`), the kept input, the message at the field and the eye button with the signed candidate 1.2.2.90 and test build 1.2.2.18 (`bfccafa`) |
 | RC-16 | Manual order, PC and S24 (PR #182), sorting set to manual: move an entry with the arrow buttons on the PC, another one on the S24, then add an entry; one move while the S24 is offline. | Both devices show the same order in Settings and popup; the new entry is at the end; nothing is missing or twice. | PASS on 2026-12-27 (owner), signed test build 1.2.2.17 (`6bcf5af`): a move on either device gave the same order on the other; after the S24 was offline, both showed the moved entry at its new place and the new entry at the end, nothing missing or twice |
@@ -44,8 +44,17 @@ Manual results already recorded for these changes: PR #173 and PR #176 (desktop 
 |---|---|
 | #166 backups above 1,000 entries | Done: PR #179 merged, issue closed |
 | #177 empty password fields | PR #180 merged, RC-4 passed; the owner decides on closing the issue |
-| #24 shared vault | PR #182 merged on 2026-12-28 (`be47a48`); RC-7 and RC-21 to RC-25 passed with 1.2.2.92 and 1.2.2.20. Before a release: public privacy policy, store texts and data declaration |
+| #24 shared vault | PR #182 merged on 2026-12-28 (`be47a48`); RC-7 and RC-21 to RC-25 passed with 1.2.2.92 and 1.2.2.20. Shipped in 1.3.0; the owner decides on closing the issue |
 | Six languages without native review | Shipped as reviewed drafts, as in 1.2.x; corrections welcome in #158 |
+
+## Store updates to 1.3.0
+
+| Item | Status and next step |
+|---|---|
+| Installed Chrome update 1.2.2 to 1.3.0 | PASS on 2026-12-29 (agent; the owner added 1.2.2 from the store), 8/8, synthetic data ([record](evidence/1.3.0/RELEASE-1.3.0.md)) |
+| Installed Edge update 1.2.2 to 1.3.0 | `not_tested`; the store no longer serves 1.2.2. For the next version, install the old one before the store switches |
+| AMO update 1.2.2 to 1.3.0 on the S24 | `not_tested` |
+| AMO update 1.2.2 to 1.3.0, Firefox desktop | PASS on 2026-12-28 (agent), 10/10, headless, synthetic data ([record](evidence/1.3.0/RELEASE-1.3.0.md)) |
 
 ## Carried over from 1.2.2
 

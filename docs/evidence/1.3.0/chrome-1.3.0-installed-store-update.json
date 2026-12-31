@@ -1,0 +1,267 @@
+{
+ "note": "1.2.2 was added from the Chrome Web Store by the owner in a visible window of a throwaway profile on 2026-12-28; everything else ran headless.",
+ "seed": {
+  "startedAt": "2026-12-28T19:49:59.903Z",
+  "headless": true,
+  "checks": [
+   {
+    "id": "U-1",
+    "name": "1.2.2 installed from the store, enabled",
+    "verdict": "PASS",
+    "details": {
+     "old": {
+      "id": "nlhedlfeagijdbndopfnpgpggeogpoko",
+      "version": "1.2.2",
+      "state": "ENABLED",
+      "location": "FROM_STORE",
+      "disableReasons": {
+       "blockedByPolicy": false,
+       "corruptInstall": false,
+       "custodianApprovalRequired": false,
+       "disabledByAnotherExtension": false,
+       "parentDisabledPermissions": false,
+       "publishedInStoreRequired": false,
+       "reloading": false,
+       "suspiciousInstall": false,
+       "unsupportedDeveloperExtension": false,
+       "unsupportedManifestVersion": false,
+       "updateRequired": false
+      },
+      "permissions": {
+       "runtimeHostPermissions": {
+        "hasAllHosts": false,
+        "hostAccess": "ON_ALL_SITES",
+        "hosts": []
+       },
+       "simplePermissions": []
+      },
+      "updateUrl": "https://clients2.google.com/service/update2/crx"
+     }
+    }
+   },
+   {
+    "id": "U-2",
+    "name": "synthetic vault and non-default settings; codes equal RFC 6238",
+    "verdict": "PASS",
+    "details": {
+     "codesBefore": {
+      "ok": true,
+      "count": 3,
+      "mismatches": []
+     },
+     "settings": {
+      "autoLockMinutes": 30,
+      "backupReminder": false,
+      "bg": "#102030",
+      "columns": 2,
+      "customColors": true,
+      "fg": "#f0f0f0",
+      "fontSize": 18,
+      "idleLock": false,
+      "idleLockMinutes": 5,
+      "language": "de",
+      "listMaxHeight": "auto",
+      "rowHeight": 30,
+      "scanCameraDenied": false,
+      "scanCameraId": "",
+      "scanCloseCapture": true,
+      "scanMethod": "image",
+      "scanVibrate": true,
+      "sort": "manual",
+      "theme": "dark"
+     }
+    }
+   }
+  ],
+  "browser": "Chrome/159.0.8154.113",
+  "finishedAt": "2026-12-28T19:50:01.967Z"
+ },
+ "update": {
+  "startedAt": "2026-12-29T11:40:14.800Z",
+  "headless": true,
+  "checks": [
+   {
+    "id": "U-3",
+    "name": "the browser fetched 1.3.0 from the store; same ID; enabled, no pending question",
+    "verdict": "PASS",
+    "details": {
+     "seconds": 1,
+     "now": {
+      "id": "nlhedlfeagijdbndopfnpgpggeogpoko",
+      "version": "1.3.0",
+      "state": "ENABLED",
+      "location": "FROM_STORE",
+      "disableReasons": {
+       "blockedByPolicy": false,
+       "corruptInstall": false,
+       "custodianApprovalRequired": false,
+       "disabledByAnotherExtension": false,
+       "parentDisabledPermissions": false,
+       "publishedInStoreRequired": false,
+       "reloading": false,
+       "suspiciousInstall": false,
+       "unsupportedDeveloperExtension": false,
+       "unsupportedManifestVersion": false,
+       "updateRequired": false
+      },
+      "permissions": {
+       "runtimeHostPermissions": {
+        "hasAllHosts": false,
+        "hostAccess": "ON_ALL_SITES",
+        "hosts": []
+       },
+       "simplePermissions": []
+      },
+      "updateUrl": "https://clients2.google.com/service/update2/crx"
+     }
+    }
+   },
+   {
+    "id": "U-4",
+    "name": "permissions unchanged by the update",
+    "verdict": "PASS",
+    "details": {
+     "old": {
+      "runtimeHostPermissions": {
+       "hasAllHosts": false,
+       "hostAccess": "ON_ALL_SITES",
+       "hosts": []
+      },
+      "simplePermissions": []
+     },
+     "now": {
+      "runtimeHostPermissions": {
+       "hasAllHosts": false,
+       "hostAccess": "ON_ALL_SITES",
+       "hosts": []
+      },
+      "simplePermissions": []
+     }
+    }
+   },
+   {
+    "id": "U-5",
+    "name": "installed files equal the release package except manifest.json, _locales and icons, which the browser rewrites on installation",
+    "verdict": "PASS",
+    "details": {
+     "files": 68,
+     "differ": [
+      "icons\\action-16.png",
+      "icons\\action-32.png",
+      "icons\\icon-128.png",
+      "icons\\icon-16.png",
+      "icons\\icon-32.png",
+      "icons\\icon-48.png",
+      "manifest.json",
+      "_locales\\de\\messages.json",
+      "_locales\\en\\messages.json",
+      "_locales\\es\\messages.json",
+      "_locales\\fr\\messages.json",
+      "_locales\\it\\messages.json",
+      "_locales\\nl\\messages.json",
+      "_locales\\pl\\messages.json",
+      "_locales\\pt_BR\\messages.json"
+     ]
+    }
+   },
+   {
+    "id": "U-6",
+    "name": "after the update: starts locked; vault and settings unchanged; wrong password refused, right one unlocks; accounts and order unchanged; codes equal RFC 6238",
+    "verdict": "PASS",
+    "details": {
+     "locked": "locked",
+     "vaultSame": true,
+     "settings": true,
+     "wrong": "invalid",
+     "unlock": true,
+     "names": [
+      [
+       "8a655ebd-ced1-4d5a-9e6e-ece5c8599d27",
+       "Store One"
+      ],
+      [
+       "cf99201e-ef48-4442-8164-92bcaa1a541d",
+       "Store Two"
+      ],
+      [
+       "81981430-7613-429b-b4cd-953228744c3f",
+       "Store Three"
+      ]
+     ],
+     "codes": {
+      "ok": true,
+      "count": 3,
+      "mismatches": []
+     }
+    }
+   },
+   {
+    "id": "U-7",
+    "name": "after a browser restart 1.3.0 is still installed and enabled",
+    "verdict": "PASS",
+    "details": {
+     "id": "nlhedlfeagijdbndopfnpgpggeogpoko",
+     "version": "1.3.0",
+     "state": "ENABLED",
+     "location": "FROM_STORE",
+     "disableReasons": {
+      "blockedByPolicy": false,
+      "corruptInstall": false,
+      "custodianApprovalRequired": false,
+      "disabledByAnotherExtension": false,
+      "parentDisabledPermissions": false,
+      "publishedInStoreRequired": false,
+      "reloading": false,
+      "suspiciousInstall": false,
+      "unsupportedDeveloperExtension": false,
+      "unsupportedManifestVersion": false,
+      "updateRequired": false
+     },
+     "permissions": {
+      "runtimeHostPermissions": {
+       "hasAllHosts": false,
+       "hostAccess": "ON_ALL_SITES",
+       "hosts": []
+      },
+      "simplePermissions": []
+     },
+     "updateUrl": "https://clients2.google.com/service/update2/crx"
+    }
+   },
+   {
+    "id": "U-8",
+    "name": "after the restart: starts locked; vault and settings unchanged; wrong password refused, right one unlocks; accounts and order unchanged; codes equal RFC 6238",
+    "verdict": "PASS",
+    "details": {
+     "locked": "locked",
+     "vaultSame": true,
+     "settings": true,
+     "wrong": "invalid",
+     "unlock": true,
+     "names": [
+      [
+       "8a655ebd-ced1-4d5a-9e6e-ece5c8599d27",
+       "Store One"
+      ],
+      [
+       "cf99201e-ef48-4442-8164-92bcaa1a541d",
+       "Store Two"
+      ],
+      [
+       "81981430-7613-429b-b4cd-953228744c3f",
+       "Store Three"
+      ]
+     ],
+     "codes": {
+      "ok": true,
+      "count": 3,
+      "mismatches": []
+     }
+    }
+   }
+  ],
+  "browser": "Chrome/159.0.8154.113",
+  "versionAtStart": "1.2.2",
+  "finishedAt": "2026-12-29T11:40:20.910Z"
+ }
+}

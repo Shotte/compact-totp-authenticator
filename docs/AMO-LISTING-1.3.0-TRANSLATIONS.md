@@ -1,6 +1,6 @@
 # AMO copy for 1.3.0: French, Italian, Dutch, Polish, Brazilian Portuguese, Spanish
 
-Status: **translated on 2026-12-28, not submitted.** Source: the German and English copy in [AMO-LISTING-1.3.0.md](AMO-LISTING-1.3.0.md),
+Status: **translated on 2026-12-28, public on AMO since the same day.** Source: the German and English copy in [AMO-LISTING-1.3.0.md](AMO-LISTING-1.3.0.md),
 approved by the owner at `c281738` as the source for these six languages. Base: the descriptions published for 1.2.2, changed only where
 the source changed. Names of settings and passwords are those of the extension's own interface in each language.
 No native speaker has reviewed these texts.

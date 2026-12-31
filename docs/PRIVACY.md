@@ -1,5 +1,7 @@
 # Privacy policy – Compact TOTP Authenticator
 
+**Deutsch:** [Datenschutzerklärung auf Deutsch](PRIVACY.de.md)
+
 This policy applies to Compact TOTP Authenticator (CTA) 1.3.0 and later, for Firefox (desktop and
 Android), Chrome and Edge.
 

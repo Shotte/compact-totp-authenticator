@@ -247,7 +247,7 @@ is closed without it.
 | R3.1–R3.7 Usability | **1.2.0**, in progress (2026-12-10): U3 arrow keys and U1 search in open PRs | #46 (R3.3, R3.7), #60 (R3.1, R3.2, R3.4–R3.6) | #103 (U3), #104 (U1 search, stacked on #103) | acceptance criteria PLAN-1.2-1.3 §2.1; favorites, ordering and popup sizing not started |
 | R3.8 1.1.x defects | milestone `1.1.1` (focused maintenance release); 1.2.0 package M1 only for anything not shipped | #84, #85, #86, #93, #94, #100 | #101 (#100) | PLAN-1.2-1.3 §2.2 M1 |
 | R5.1–R5.10 Biometric unlocking | **1.2.0**; S0 feasibility PASS (Android); S1 matrix and S2 architecture in PR #102, **S2 §11 approved and S3 authorized by the owner on 2026-12-10**; S3, S4 not started | #61 | #102 | S0 evidence `docs/evidence/1.1-b3/S0-DEVICE-FINDINGS-1.md`; S3 gates G-S3-1..6 (`S2-ARCHITECTURE-1.2.md` §12) |
-| R2.1–R2.14 Synchronization | planned for **1.3.0**, not started | #24 | – | WebDAV first decided; analysis and threat model are the first 1.3 package (PLAN-1.2-1.3 §3.2) |
+| R2.1–R2.14 Synchronization | shared vault over WebDAV/Nextcloud **shipped in 1.3.0** on 2026-12-28 (Firefox desktop and Android) | #24 | #182 | [record](evidence/1.3.0/RELEASE-1.3.0.md) |
 | R4.4–R4.5 Backup and recovery | **1.2.0** since 2026-12-10 (was 1.3.0), not started; decisions D-I1, D-I2, D-K1, D-K2, D-P1 approved 2026-12-10, so BR1–BR3 are unblocked (UX gates apply) | #17 (R4.5), #106 (R4.4) | – | packages BR0–BR3 |
 | R4.2–R4.3 Further formats | **1.2.0** since 2026-12-10 (was not scheduled), not started; D-F1–D-F4 approved 2026-12-10; F1/F2 follow the F0 assessment | #105 | – | packages F0–F2 |
 | RF.1 Android app (fallback) | depends on the R1.1 result | – | – | – |
