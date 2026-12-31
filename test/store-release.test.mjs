@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { run, texts } from "../scripts/store-release.mjs";
 
 const env = { CWS_TOKEN: "t", CWS_PUBLISHER_ID: "p", EDGE_CLIENT_ID: "c", EDGE_API_KEY: "k", EDGE_PRODUCT_ID: "g" };
@@ -16,14 +16,15 @@ function setup(store, answers = {}) {
   const sha = createHash("sha256").update("synthetic package").digest("hex");
   const fetch = async (url, init = {}) => {
     if (init.method === "POST") { const step = /upload|draft\/package/.test(url) ? "upload" : "submit"; posts.push(step); return answers[step](); }
-    if (url.includes("getproductdetails")) return json({ version: "1.2.2" });
-    if (url.includes("update2/crx")) return new Response('<updatecheck status="ok" version="1.2.2"/>');
+    if (url.includes("getproductdetails")) return json({ version: answers.live ?? "1.2.2" });
+    if (url.includes("update2/crx")) return new Response(`<updatecheck status="ok" version="${answers.live ?? "1.2.2"}"/>`);
     if (url.includes(":fetchStatus")) return json(answers.status?.() ?? { publishedItemRevisionStatus: { state: "PUBLISHED", distributionChannels: [{ crxVersion: "1.2.2" }] } });
     if (url.includes("/operations/")) return json(answers.operation?.() ?? { status: "Succeeded", message: "ok" });
     throw new Error(`unexpected ${url}`);
   };
-  const go = (command, ...more) => run([store, command, ...more, "--version", "1.3.0", "--zip", zip, "--sha256", sha], { env, fetch, log: (l) => out.push(l), sleep: async () => {} });
-  return { go, posts, out, answers, notes, zip };
+  const s = { env, posts, out, answers, notes, zip };
+  s.go = (command, ...more) => run([store, command, ...more, "--version", "1.3.0", "--zip", zip, "--sha256", sha], { env: s.env, fetch, log: (l) => out.push(l), sleep: async () => {} });
+  return s;
 }
 const timeout = () => { throw new Error("timeout"); };
 const chromeStatus = (state, crxVersion) => () => ({ submittedItemRevisionStatus: { state, distributionChannels: [{ crxVersion }] } });
@@ -91,6 +92,54 @@ test("Edge: the operation is resumed, a failed one can be sent again", async () 
   s.answers.operation = undefined;
   assert.equal(await s.go("submit", "--listing-saved", "--notes", s.notes), 0);
   assert.deepEqual(s.posts, ["upload", "submit", "submit"]);
+});
+
+test("Edge: a submit timeout is never repeated on its own; the dashboard decides", async () => {
+  const accepted = () => new Response(null, { status: 202, headers: { Location: "op-1" } });
+  const s = setup("edge", { upload: accepted, submit: timeout });
+  await s.go("upload", "--no-other-draft");
+  for (let i = 0; i < 2; i++) assert.equal(await s.go("submit", "--listing-saved", "--notes", s.notes), 2);
+  assert.deepEqual(s.posts, ["upload", "submit"]);
+  assert.equal(await s.go("resolve", "submit", "yes"), 0);
+  assert.equal(await s.go("submit", "--listing-saved", "--notes", s.notes), 0);
+  assert.deepEqual(s.posts, ["upload", "submit"]);
+});
+
+for (const store of ["chrome", "edge"]) test(`${store}: a version that is public or older is not sent; status works without credentials`, async () => {
+  const s = setup(store);
+  for (const [live, code] of [["1.3.0", 0], ["1.3.1", 1]]) {
+    s.answers.live = live;
+    for (const c of [["upload", "--no-other-draft"], ["submit", "--listing-saved", "--notes", s.notes]]) assert.equal(await s.go(...c), code);
+  }
+  s.env = {};
+  assert.equal(await s.go("status"), 0);
+  assert.equal(await s.go("upload", "--no-other-draft"), 1);
+  assert.deepEqual(s.posts, []);
+});
+
+for (const store of ["chrome", "edge"]) test(`${store}: verify compares the public version and descriptions, without credentials`, async () => {
+  const dir = mkdtempSync(join(tmpdir(), "cta-store-")), file = join(dir, "texts.md");
+  writeFileSync(file, "## en\n\n```text\nCodes & more\n\n- One\n```\n\n## de\n\n```text\nCodes für dich\n```\n");
+  const verify = (version, de) => run([store, "verify", "--version", "1.3.0", "--texts", file], { env: {}, log: () => {}, fetch: async (url, init = {}) => {
+    assert.equal(init.method ?? "GET", "GET");
+    const t = url.includes("hl=de") ? de : "Codes & more\n\n- One";
+    if (url.includes("getproductdetails")) return json({ version, description: t, screenshots: [] });
+    return new Response(url.includes("update2/crx") ? `<updatecheck status="ok" version="${version}"/>` : `<p>${t.replace("&", "&amp;")}</p>`);
+  } });
+  assert.equal(await verify("1.3.0", "Codes für dich"), 0);
+  assert.equal(await verify("1.3.0", "Alter Text"), 1);
+  assert.equal(await verify("1.2.2", "Codes für dich"), 1);
+});
+
+test("credentials reach neither the output nor the state file", async () => {
+  const secret = { CWS_TOKEN: "synthetic-token", CWS_PUBLISHER_ID: "p", EDGE_CLIENT_ID: "c", EDGE_API_KEY: "synthetic-key", EDGE_PRODUCT_ID: "g" };
+  for (const store of ["chrome", "edge"]) {
+    const s = setup(store, { upload: timeout }); s.env = secret;
+    await s.go("upload", "--no-other-draft");
+    const state = readFileSync(join(dirname(s.zip), "store-release", `${store}-1.3.0.json`), "utf8");
+    assert.match(state, /"started"/);
+    assert.doesNotMatch(state + s.out.join("\n"), /synthetic-(token|key)/);
+  }
 });
 
 test("a wrong package and a refused request send or record nothing", async () => {
