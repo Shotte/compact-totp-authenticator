@@ -21,7 +21,10 @@ function device(server) {
   const raw = (cmd, args) => svc.handle({ cmd, ...args });
   const call = async (cmd, args) => { const r = await raw(cmd, args); assert.ok(r.ok, `${cmd}: ${r.error} ${r.reason}`); return r.result; };
   const list = async () => (await call("listAccounts")).accounts;
-  const d = { svc, session, local, alarms, time, raw, call, list,
+  // Every sync ends with one write of its status, whether it worked or not: the sign that it is over (#195).
+  const set = local.set;
+  local.set = async (items) => { await set(items); if ("sync_status" in items) d.syncs++; };
+  const d = { syncs: 0, svc, session, local, alarms, time, raw, call, list,
     reason: async (cmd, args) => { const r = await raw(cmd, args); assert.ok(!r.ok, `${cmd} should fail`); return r.reason ?? r.error; },
     names: async () => (await list()).map((a) => a.name).sort(),
     setup: async (pw, ...accounts) => { d.pw = pw; await call("setup", { password: pw, confirm: pw }); for (const a of accounts) await d.add(a); return d; },
@@ -37,6 +40,10 @@ function device(server) {
 // The automatic sync after a change runs in the background; the server can hold it back.
 async function offline(server, fn) { server.rules.offline = true; try { await fn(); await settle(); } finally { server.rules.offline = false; } }
 const settle = () => new Promise((r) => setTimeout(r, 30));
+// Waits for something that can be observed; the limit only ends a wait that would never end.
+async function until(what, seen) {
+  for (const end = Date.now() + 10_000; !(await seen()); await new Promise((r) => setTimeout(r, 5))) assert.ok(Date.now() < end, `not seen within 10 s: ${what}`);
+}
 async function pair(...accounts) {
   const server = fakeWebdav();
   const a = await device(server).setup(LOCAL, ...accounts);
@@ -361,9 +368,12 @@ test("exports never contain the server access", async () => {
 
 test("automatic sync: opening CTA fetches changes; a run that did not finish is tried again", async () => {
   const { server, a, b } = await pair(account(1));
+  // Connecting starts a sync; the "Sync now" of pair() joins it and is served by one more, still running here.
+  await until("the follow-up sync has ended", () => b.syncs === 2);
   assert.deepEqual(b.alarms.alarms.get("sync"), { periodInMinutes: 15 });
-  await a.add(account(2)); await settle(); // uploaded by itself
-  await b.call("syncWake"); await settle();
+  const file = () => [...server.files.values()].join(), stored = file();
+  await a.add(account(2)); await until("uploaded by itself", () => file() !== stored);
+  await b.call("syncWake"); await until("the sync after opening CTA has ended", () => b.syncs === 3);
   assert.deepEqual(await b.names(), ["Example 1", "Example 2"]);
   const deadline = (await b.session.get("session")).session.deadline;
   b.time.advance(1000);
@@ -373,9 +383,10 @@ test("automatic sync: opening CTA fetches changes; a run that did not finish is 
   // Unlocked without a connection, then nothing but the alarm: this was never tried again before.
   await offline(server, async () => { await b.call("lock"); await b.alarms.clear("sync"); await b.call("unlock", { password: OTHER }); await settle(); await b.add(account(3)); });
   assert.deepEqual(b.alarms.alarms.get("sync"), { delayInMinutes: 1, periodInMinutes: 15 });
-  b.svc.onSyncAlarm(); await settle();
+  await b.svc.onSyncAlarm();
   assert.deepEqual(b.alarms.alarms.get("sync"), { periodInMinutes: 15 });
-  await a.call("syncWake"); await settle();
+  // Opening CTA during a sync starts no other one, so it is opened again until the entry is there.
+  await until("the first device has the new entry", async () => { await a.call("syncWake"); return (await a.names()).length === 3; });
   assert.deepEqual(await a.names(), ["Example 1", "Example 2", "Example 3"]);
 
   const c = await device(server).setup(LOCAL, account(9)); // not connected: nothing stays scheduled
