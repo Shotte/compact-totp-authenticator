@@ -17,6 +17,10 @@ export function fileUrl(address, user) {
 }
 // The host permission for it (permissions have no port).
 export const originOf = (url) => `https://${new URL(url).hostname}/*`;
+// What the user grants for this server. Firefox also asks for its data consent (encrypted vault, server
+// login); Chromium has no such permission and refuses a request that names it (#193).
+export const accessTo = (url) => ({ origins: [originOf(url)],
+  ...(browser.runtime.getManifest().browser_specific_settings ? { data_collection: ["authenticationInfo"] } : {}) });
 
 // Proxies that compress a response weaken the tag (W/"x", "x-gzip"); Nextcloud repeats it in OC-ETag.
 function tagOf(r) {

@@ -46,6 +46,8 @@ function keepEvent(log, t0, { method, params = {}, sessionId }) {
     log.push({ ms: Date.now() - t0, method, sessionId, type: params.type, text: sanitize((params.args ?? []).map((a) => a.value ?? a.description ?? a.type).join(" ")) });
   }
   if (log.length > 300) log.splice(0, log.length - 300);
+  // Requests to the network, only where a check enabled the Network domain (#193).
+  if (method === "Network.requestWillBeSent" && /^https?:/.test(params.request.url)) { log.push({ ms: Date.now() - t0, method, url: params.request.url }); return; }
   if (!KEPT_EVENTS.has(method)) return;
   if (method === "Browser.downloadProgress" && params.state === "inProgress") return;
   const info = params.targetInfo ?? {};

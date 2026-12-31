@@ -75,7 +75,9 @@ export function zipDir(dir) {
 export function chromiumManifest(m) {
   const out = structuredClone(m);
   delete out.browser_specific_settings;
-  delete out.optional_host_permissions; // 1.2: biometrics are not offered on Chromium until D-B9 (G-S3-6)
+  // #193: the shared vault's server, asked for at setup. Not the passkey RP ID: biometrics are not offered on
+  // Chromium until D-B9 (G-S3-6).
+  out.optional_host_permissions = ["https://*/*"];
   out.minimum_chrome_version = MINIMUM_CHROME_VERSION;
   out.background = { service_worker: "background.js", type: "module" };
   const action = { ...out.action };

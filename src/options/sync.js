@@ -1,11 +1,9 @@
 // Vault tab, section "Shared vault" (#24): set up, preview, status, review. All work happens in the
 // background; this page never sees the shared file, a key or a stored password.
-import { fileUrl, originOf } from "../lib/webdav.js";
+import { fileUrl, accessTo } from "../lib/webdav.js";
 
 const $ = (id) => document.getElementById(id);
 const supported = () => !!browser.runtime.getManifest().optional_host_permissions?.includes("https://*/*");
-// The host of the configured server plus Firefox's data consent (encrypted vault, server login).
-const access = (origin) => ({ origins: [origin], data_collection: ["authenticationInfo"] });
 
 const label = (a) => (a.url ? `${a.name} (${a.url})` : a.name);
 
@@ -127,13 +125,13 @@ export function setupSync({ t, say, run, call, passwordForm, refresh, showLocked
   }
 
   passwordForm("syncForm", async ({ mode, address, user, appPassword, sharedPassword, sharedConfirm, masterPassword }) => {
-    const origin = originOf(fileUrl(address, user.trim())); // a wrong address stops here, before any prompt
-    const { origins, data_collection } = access(origin);
-    const before = Promise.all([{ origins }, { data_collection }].map((p) => browser.permissions.contains(p).catch(() => true)));
+    const access = accessTo(fileUrl(address, user.trim())); // a wrong address stops here, before any prompt
+    const parts = Object.entries(access).map(([k, v]) => ({ [k]: v }));
+    const before = Promise.all(parts.map((p) => browser.permissions.contains(p).catch(() => true)));
     // permissions.request() must be the first await of the user's click.
-    if (!(await browser.permissions.request(access(origin)).catch(() => false))) { say(t("syncPermissionDenied"), "error", where); return; }
-    const [hadOrigin, hadConsent] = await before;
-    if (!hadOrigin || !hadConsent) added = { origins: hadOrigin ? [] : origins, data_collection: hadConsent ? [] : data_collection };
+    if (!(await browser.permissions.request(access).catch(() => false))) { say(t("syncPermissionDenied"), "error", where); return; }
+    const had = await before;
+    if (had.includes(false)) added = Object.assign({}, ...parts.filter((_, i) => !had[i]));
     try {
       if (mode === "connect") { showPreview(await call("syncPreview", { address, user, appPassword, sharedPassword, masterPassword })); return; }
       await call("syncCreate", { address, user, appPassword, sharedPassword, sharedConfirm, masterPassword });
@@ -174,7 +172,7 @@ export function setupSync({ t, say, run, call, passwordForm, refresh, showLocked
 
   const syncNow = (confirmed) => run(async () => {
     // Withdrawn in the browser: ask again. permissions.request() must be the first await of the user's click.
-    if (problem === "sync-permission" && !(await browser.permissions.request(access(originOf(`https://${host}`))).catch(() => false))) { say(t("syncPermissionDenied"), "error", where); return; }
+    if (problem === "sync-permission" && !(await browser.permissions.request(accessTo(`https://${host}`)).catch(() => false))) { say(t("syncPermissionDenied"), "error", where); return; }
     say(t("syncWorking"), "progress", where);
     try { await call("syncNow", { confirmed }); } catch (e) { await show(); if (e.code !== "invalid") throw e; say("", "ok", where); $("syncError").scrollIntoView({ block: "nearest" }); return; }
     await refresh(false);
@@ -190,9 +188,9 @@ export function setupSync({ t, say, run, call, passwordForm, refresh, showLocked
     if ($("syncDialog").returnValue !== "stop") { $("syncStop").focus(); return; }
     $("syncDialog").returnValue = "";
     run(async () => {
-      const origin = originOf(`https://${host}`);
+      const access = accessTo(`https://${host}`);
       const r = await call("syncStop");
-      await browser.permissions.remove(access(origin)).catch(() => {});
+      await browser.permissions.remove(access).catch(() => {});
       if (r.locked) { await showLocked(); return; }
       await refresh(false);
       say(t("syncStopped"), "ok", where);
