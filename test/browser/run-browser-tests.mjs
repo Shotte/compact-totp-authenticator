@@ -330,7 +330,14 @@ try {
       await evalJson(opt, `async () => browser.storage.local.set({ settings: ${JSON.stringify(c)} })`);
       await open(pop, "popup/popup.html");
       await waitFor(pop, `document.body.dataset.rendered === "100"`, 10000);
-      const m = await evalJson(pop, `async () => {
+      // #126: in one case the codes expire while the measurement waits for its frame. The clock of the
+      // popup page passes their end, its own tick() rebuilds the list, and only then the frame comes.
+      const rollover = c.fontSize === 16 && c.rowHeight === 22;
+      if (rollover) await evalJson(pop, `async () => { const raf = window.requestAnimationFrame, now = Date.now;
+        window.requestAnimationFrame = (cb) => { window.requestAnimationFrame = raf;
+          new MutationObserver((_, o) => { o.disconnect(); Date.now = now; raf(cb); }).observe(document.getElementById("list"), { childList: true });
+          Date.now = () => now() + 30000; }; }`);
+      const m = await evalJson(pop, `async () => { for (let renders = 1; ; renders++) {
         const rows = [...document.querySelectorAll("#list .row")], list = document.getElementById("list");
         const px = (el) => getComputedStyle(el).fontSize;
         const issues = [];
@@ -349,11 +356,14 @@ try {
         rows.slice(0, 12).forEach(check);
         list.scrollTop = list.scrollHeight;
         await new Promise((r) => requestAnimationFrame(r));
+        // #126: the popup rebuilds its rows when codes expire (every 30 s). Then measure the new rows from
+        // the start; from here on nothing waits. Rows that never stay are measured as they are and FAIL.
+        if (!rows[0]?.isConnected && renders < 3) { list.scrollTop = 0; continue; }
         const last = rows.at(-1), lr = list.getBoundingClientRect(), la = last.getBoundingClientRect();
         check(last, rows.length - 1);
         const f = document.querySelector("footer").getBoundingClientRect();
         const name = rows[0].querySelector(".name");
-        return { rows: rows.length, rowHeights: [...new Set(rows.map((r) => r.getBoundingClientRect().height))],
+        return { renders, rows: rows.length, rowHeights: [...new Set(rows.map((r) => r.getBoundingClientRect().height))],
           nameFont: px(name), codeFont: px(rows[0].querySelector(".code")),
           bodyWidth: document.body.getBoundingClientRect().width, bodyHeight: document.body.getBoundingClientRect().height,
           bodyScrollWidth: document.body.scrollWidth, issues,
@@ -361,7 +371,7 @@ try {
           footerVisible: f.top >= lr.bottom - 1 && f.bottom <= innerHeight + 0.5,
           // #126: both contrast colors with the element state, read the same way (color-diag.mjs).
           fgProbe: (${colorProbe})("#list .row .name", "color"), bgProbe: (${colorProbe})("body", "background-color"),
-          mode: document.documentElement.dataset.theme }; }`);
+          mode: document.documentElement.dataset.theme }; } }`);
       // #126: an unusable computed color is a FAIL with its raw value and element state, never a
       // crash and never a substituted color.
       const colors = b7Colors(m.fgProbe, m.bgProbe);
@@ -372,7 +382,7 @@ try {
       record(`B7-${label}`, `appearance ${label} with 100 accounts`, m.rows === 100 && m.rowHeights.length === 1 &&
         m.rowHeights[0] === m.expectedRowHeight && m.nameFont === `${c.fontSize}px` && m.codeFont === `${c.fontSize}px` &&
         m.bodyWidth >= 270 && m.bodyWidth <= 360 && m.bodyScrollWidth <= m.bodyWidth && m.bodyHeight <= 600 && m.issues.length === 0 &&
-        m.lastRowVisible && m.footerVisible && !m.colorFailure && m.contrast >= 4.5, { settings: c, ...m });
+        m.lastRowVisible && m.footerVisible && !m.colorFailure && m.contrast >= 4.5 && (!rollover || m.renders >= 2), { settings: c, ...m });
       if ([["12", "auto"], ["20", "30"]].some(([f, r]) => String(c.fontSize) === f && String(c.rowHeight) === r) ||
         c.fg === "#777777") {
         await evalJson(pop, `async () => { document.getElementById("list").scrollTop = 0; }`);
