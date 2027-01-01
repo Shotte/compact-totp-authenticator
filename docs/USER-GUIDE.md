@@ -156,14 +156,40 @@ without one.
   nothing is lost) or "Delete previous vault state" (irreversible). One dialog asks for
   confirmation; Cancel is preselected.
 
-## 5. Shared vault (1.3, Firefox only)
+## 5. Shared vault (1.3)
 
 Settings → Vault → "Shared vault" keeps the same entries on several devices through one encrypted file on your
-own Nextcloud or WebDAV server. There are two independent passwords:
+own Nextcloud or WebDAV server. It is available in Firefox (desktop and Android) from 1.3.0, and in Chrome and Edge in versions
+after 1.3.0. Devices with different browsers can share one vault. There are two independent passwords:
 
 - The **local CTA password** unlocks CTA on one device. Up to 1.2 it was called "master password".
 - The **shared vault password** is needed to connect a device and to change that password itself. Store it safely, for
   example in a password manager. CTA cannot show it, and nobody can reset it.
+
+### Set up
+
+1. In Nextcloud, create an app password for CTA (Settings → Security). Do not use your normal Nextcloud password.
+2. **First device:** Settings → Vault → "Create a shared vault". Enter the server address, user name, app password and a new
+   shared vault password, and confirm with the local CTA password.
+3. In versions after 1.3.0, CTA first shows a notice that names the server and what is sent to it. Nothing is sent before you
+   choose "Agree and continue". Then the browser can ask for access to this server: allow it. If you cancel or refuse, CTA
+   stays as it was.
+4. **Every other device:** "Connect to an existing shared vault" with the same address and the same shared vault password.
+   The preview shows what would be merged. Nothing is merged before you choose "Connect".
+
+### Daily use
+
+- CTA syncs by itself while it is unlocked with the local CTA password: after changes, when you open it, and about every 15
+  minutes in the background. While CTA is locked, nothing is synced. "Sync now" is only needed if you do not want to wait.
+- Without a connection, codes and changes keep working. CTA catches up later.
+- If two devices changed the same entry differently, both versions are kept and the popup says that a decision is open.
+- "Disconnect" ends the sync on this device. Your entries stay, and so does the file on the server.
+
+### Sync is paused: server access withdrawn (versions after 1.3.0)
+
+If you take the access away in the browser's extension settings, CTA sends nothing to the server any more, also after a restart
+of the browser. Codes keep working, and changes wait on this device. To go on, choose "Allow server access again" in
+Settings → Vault and agree. The browser may ask once more, or may not.
 
 ### Shared vault password forgotten
 
@@ -213,7 +239,8 @@ No device's local CTA password changes in this process.
 - Secrets are stored encrypted (AES-256-GCM). The key is derived from your master
   password (PBKDF2-SHA-256, 600,000 iterations) and held by CTA only while it is unlocked (the browser may cache the derived key
   until it quits; SECURITY.md §11.5). CTA
-  needs no internet connection and sends no data anywhere.
+  needs no internet connection. It sends data only if you set up a shared vault, and only to the server you chose
+  ([privacy policy](PRIVACY.md)).
 - While CTA is unlocked, anyone using your browser profile can see and copy codes. Lock it
   (button, shortcut, auto-lock) when you leave the computer. Locking the screen alone is
   not detected by Firefox; use the idle option if you want that.

@@ -13,6 +13,7 @@ distribution release.
   paused and offers "Allow server access again". Existing connections keep working without a new question.
 - **Shared vault in Chrome and Edge (#193, not released):** the same feature as in Firefox. Only the server
   entered at setup is requested; without a shared vault CTA still makes no network requests there.
+  Privacy policy (en, de), user guide and the draft store texts describe it ([draft](docs/store/CHROMIUM-SYNC-DRAFT.md)).
 
 ## 1.3.0 – 2026-12-28
 
