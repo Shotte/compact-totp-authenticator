@@ -535,9 +535,9 @@ try {
     const { sync_setup: left } = await b.ev(`async () => browser.storage.local.get("sync_setup")`);
     return (!out.length && !left) || [out, left];
   });
-  await step("SV-33", "both dialogs in all eight languages at 340 px: nothing cut off", async () => {
+  await step("SV-33", "both dialogs in all eight languages at 340 px: nothing cut off, focus on the title before the text", async () => {
     const bad = [], before = await a.ev(`async () => browser.storage.local.get(["settings", "sync_status"])`);
-    const fits = `async () => { const d = document.getElementById("syncConsent"), r = d.getBoundingClientRect(); return innerWidth === 340 && d.open && d.scrollWidth <= d.clientWidth && r.left >= 0 && r.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth + 1 && [...d.querySelectorAll("button, p")].every((x) => x.scrollWidth <= x.clientWidth + 1 || getComputedStyle(x).display === "inline"); }`;
+    const fits = `async () => { const d = document.getElementById("syncConsent"), r = d.getBoundingClientRect(); return innerWidth === 340 && d.open && document.activeElement.id === "syncConsentTitle" && d.scrollWidth <= d.clientWidth && r.left >= 0 && r.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth + 1 && [...d.querySelectorAll("button, p")].every((x) => x.scrollWidth <= x.clientWidth + 1 || getComputedStyle(x).display === "inline"); }`;
     const width = (d, w) => d.chrome(`async () => { for (const x of Services.wm.getMostRecentWindow("navigator:browser").gBrowser.browsers) x.style.maxWidth = "${w}"; }`);
     for (const d of [a, b]) await width(d, "340px");
     for (const lang of ["de", "en", "es", "fr", "it", "nl", "pl", "pt_BR"]) {

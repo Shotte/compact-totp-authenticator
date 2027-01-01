@@ -246,11 +246,12 @@
           </div>
           <p id="syncStatus" class="status" role="status"></p>
           <!-- #193: what CTA sends and where to, before any request and before the browser's own prompt. -->
-          <dialog id="syncConsent" aria-labelledby="syncConsentTitle" aria-describedby="syncConsentServer syncConsentText">
-            <h3 id="syncConsentTitle"></h3>
+          <!-- Focus on the title: the whole text then follows in reading order (a description is cut off by Narrator). -->
+          <dialog id="syncConsent" aria-labelledby="syncConsentTitle">
+            <h3 id="syncConsentTitle" tabindex="-1" autofocus></h3>
             <p><strong id="syncConsentServer"></strong></p>
             <div id="syncConsentText"></div>
-            <div class="actions"><button id="syncConsentCancel" type="button" data-i18n="cancel" autofocus></button>
+            <div class="actions"><button id="syncConsentCancel" type="button" data-i18n="cancel"></button>
               <button id="syncConsentAgree" type="button" class="primary"></button></div>
           </dialog>
           <dialog id="syncDialog" role="alertdialog" aria-labelledby="syncDialogTitle" aria-describedby="syncDialogText">

@@ -207,7 +207,8 @@ try {
     if (!(await dialogOpen(c))) return c.text("syncSection");
     await sleep(1500); await c.shot("consent-connect");
     const text = await c.text("syncConsent");
-    return (text.includes(new URL(ADDRESS).host) && text.includes("Next you see a preview") && text.includes("local CTA password") && mine().length === before && await none()) || [text, mine().length - before, await origins(c)];
+    const focus = await c.ev(`async () => document.activeElement.id`);
+    return (focus === "syncConsentTitle" && text.includes(new URL(ADDRESS).host) && text.includes("Next you see a preview") && text.includes("local CTA password") && mine().length === before && await none()) || [focus, text, mine().length - before, await origins(c)];
   });
   await step("CA-02", "Cancel and Escape: nothing sent, nothing granted, the form stays; local use goes on", async () => {
     const before = mine().length;
