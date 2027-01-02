@@ -1495,6 +1495,63 @@
   "syncPermissionDenied": {
     "message": "Bez dostępu do tego serwera CTA nie może się połączyć. Nic nie zostało zmienione."
   },
+  "syncConsentTitle": {
+    "message": "Konfiguracja wspólnego sejfu"
+  },
+  "syncConsentServer": {
+    "message": "Serwer: $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncConsentStart": {
+    "message": "„Zgadzam się, dalej” rozpoczyna konfigurację. Wcześniej CTA nie wysyła niczego na ten serwer."
+  },
+  "syncConsentData": {
+    "message": "Przy każdym dostępie CTA wysyła Twoją nazwę użytkownika WebDAV i hasło aplikacji przez HTTPS do $HOST$. Podczas konfiguracji CTA sprawdza połączenie za pomocą tymczasowego pliku testowego bez danych sejfu. Aby synchronizować wpisy 2FA, CTA przesyła je w zaszyfrowanym pliku sejfu. Lokalne hasło CTA i hasło wspólnego sejfu pozostają na Twoim urządzeniu.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncConsentConnect": {
+    "message": "Następnie zobaczysz podgląd. Wpisy zostaną scalone dopiero, gdy wybierzesz tam „Połącz”."
+  },
+  "syncConsentCreate": {
+    "message": "Następnie CTA od razu utworzy wspólny sejf i prześle Twoje wpisy w postaci zaszyfrowanej."
+  },
+  "syncConsentAuto": {
+    "message": "Po konfiguracji CTA automatycznie synchronizuje zmiany, dopóki sejf jest odblokowany lokalnym hasłem CTA. Synchronizację możesz zakończyć w Sejf → Rozłącz. Jeśli teraz anulujesz, nadal będziesz używać CTA tylko na tym urządzeniu."
+  },
+  "syncConsentBrowser": {
+    "message": "Przeglądarka może dodatkowo zapytać o dostęp do tego serwera."
+  },
+  "syncConsentAgree": {
+    "message": "Zgadzam się, dalej"
+  },
+  "syncAllowButton": {
+    "message": "Zezwól ponownie na dostęp do serwera"
+  },
+  "syncAllowTitle": {
+    "message": "Zezwolić ponownie na dostęp do serwera?"
+  },
+  "syncAllowText": {
+    "message": "CTA będzie znowu wysyłać Twoją nazwę użytkownika WebDAV, hasło aplikacji i zaszyfrowany plik sejfu przez HTTPS do $HOST$. Synchronizacja rozpocznie się od razu, a potem będzie działać automatycznie, dopóki sejf jest odblokowany lokalnym hasłem CTA. Przeglądarka może nie wyświetlić własnego pytania.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncAllowConfirm": {
+    "message": "Zezwól na dostęp"
+  },
+  "syncAllowDenied": {
+    "message": "Nie zezwolono na dostęp. Synchronizacja pozostaje wstrzymana."
+  },
   "syncCreated": {
     "message": "Wspólny sejf został utworzony."
   },
@@ -1796,7 +1853,7 @@
     "message": "Nie ma pewności, czy serwer przyjął nowe hasło wspólnego sejfu. CTA sprawdzi to przy następnej synchronizacji i wtedy samo dokończy zmianę. Twoje lokalne hasło CTA się nie zmieniło."
   },
   "syncErr_permission": {
-    "message": "CTA nie ma już dostępu do tego serwera. Wybierz „Synchronizuj teraz”, aby ponownie na to zezwolić."
+    "message": "CTA nie ma już dostępu do tego serwera. Synchronizacja jest wstrzymana. Kody nadal działają, a zmiany pozostają zapisane na tym urządzeniu."
   },
   "syncErr_confirm_out": {
     "message": "Na tym urządzeniu usunięto ponad połowę wpisów. Kontynuuj tylko wtedy, gdy mają zostać usunięte także na wszystkich innych urządzeniach."

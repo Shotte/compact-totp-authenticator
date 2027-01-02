@@ -1495,6 +1495,63 @@
   "syncPermissionDenied": {
     "message": "Sans accès à ce serveur, CTA ne peut pas se connecter. Rien n'a été modifié."
   },
+  "syncConsentTitle": {
+    "message": "Configurer un coffre partagé"
+  },
+  "syncConsentServer": {
+    "message": "Serveur : $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncConsentStart": {
+    "message": "« Accepter et continuer » lance la configuration. Avant cela, CTA n’envoie rien à ce serveur."
+  },
+  "syncConsentData": {
+    "message": "À chaque accès, CTA envoie votre nom d’utilisateur WebDAV et le mot de passe d’application à $HOST$ via HTTPS. Pendant la configuration, CTA vérifie la connexion avec un fichier de test temporaire qui ne contient aucune donnée du coffre. Pour synchroniser vos entrées 2FA, CTA les transfère dans un fichier de coffre chiffré. Votre mot de passe local de CTA et le mot de passe du coffre partagé restent sur votre appareil.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncConsentConnect": {
+    "message": "Vous voyez ensuite un aperçu. Les entrées ne sont fusionnées que lorsque vous y choisissez « Connecter »."
+  },
+  "syncConsentCreate": {
+    "message": "CTA crée ensuite immédiatement le coffre partagé et transfère vos entrées sous forme chiffrée."
+  },
+  "syncConsentAuto": {
+    "message": "Après la configuration, CTA synchronise automatiquement les modifications tant que le coffre est déverrouillé avec le mot de passe local de CTA. Vous pouvez arrêter la synchronisation sous Coffre → Déconnecter. Si vous annulez maintenant, vous continuez à utiliser CTA uniquement sur cet appareil."
+  },
+  "syncConsentBrowser": {
+    "message": "Votre navigateur peut aussi demander l’accès à ce serveur."
+  },
+  "syncConsentAgree": {
+    "message": "Accepter et continuer"
+  },
+  "syncAllowButton": {
+    "message": "Autoriser à nouveau l’accès au serveur"
+  },
+  "syncAllowTitle": {
+    "message": "Autoriser à nouveau l’accès au serveur ?"
+  },
+  "syncAllowText": {
+    "message": "CTA enverra à nouveau votre nom d’utilisateur WebDAV, le mot de passe d’application et le fichier de coffre chiffré à $HOST$ via HTTPS. La synchronisation démarre aussitôt, puis s’exécute automatiquement tant que le coffre est déverrouillé avec le mot de passe local de CTA. Il est possible que votre navigateur n’affiche pas sa propre demande.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncAllowConfirm": {
+    "message": "Autoriser l’accès"
+  },
+  "syncAllowDenied": {
+    "message": "L’accès n’a pas été autorisé. La synchronisation reste suspendue."
+  },
   "syncCreated": {
     "message": "Le coffre partagé a été créé."
   },
@@ -1796,7 +1853,7 @@
     "message": "Il n’est pas certain que le serveur ait accepté le nouveau mot de passe du coffre partagé. CTA le vérifie à la prochaine synchronisation et, le cas échéant, termine lui-même la modification. Votre mot de passe local de CTA n’a pas changé."
   },
   "syncErr_permission": {
-    "message": "CTA n’a plus accès à ce serveur. Choisissez « Synchroniser maintenant » pour l’autoriser à nouveau."
+    "message": "CTA n’a plus accès à ce serveur. La synchronisation est suspendue. Vos codes continuent de fonctionner et les modifications restent enregistrées sur cet appareil."
   },
   "syncErr_confirm_out": {
     "message": "Plus de la moitié des entrées ont été supprimées sur cet appareil. Continuez seulement si elles doivent aussi être supprimées sur tous les autres appareils."

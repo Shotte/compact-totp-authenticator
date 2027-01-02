@@ -12,7 +12,7 @@
 //   worker lifecycle). It stops at the deadline, on lock and on any removal of the session.
 //   No network, no new permission, no busy loop.
 export const KEEPALIVE_MS = 20_000;
-const SESSION_KEYS = ["session", "pendingImport", "pendingReplace"];
+const SESSION_KEYS = ["session", "pendingImport", "pendingReplace", "pendingConnect"];
 
 export function createSessionStore({ storage, ping, now = Date.now, timers = globalThis, instance = crypto.randomUUID() }) {
   const keys = new Map();        // marker id -> CryptoKey (this instance only)

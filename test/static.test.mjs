@@ -195,3 +195,16 @@ test("website field: visible hint on site highlighting, linked to the input, in 
     assert.ok(m.length > 20 && m.length <= 100, `${l}: fieldUrlHint present and short`);
   }
 });
+
+// #193: a server's permission is requested in one place, the agreeing button of CTA's own dialog.
+test("only the consent dialog asks for a server; in doubt nothing is sent", () => {
+  const read = (f) => readFileSync(join(SRC, f), "utf8"), page = read("options/sync.js");
+  assert.equal(page.match(/browser\.permissions\.request\(/g).length, 1);
+  const click = page.slice(page.indexOf('$("syncConsentAgree").onclick'), page.indexOf("dialog.showModal()"));
+  assert.match(click, /browser\.permissions\.request\(access\)/);
+  assert.doesNotMatch(click.slice(0, click.indexOf("browser.permissions.request(")), /await/); // else the user's click is over
+  for (const f of ["background.js", "popup/popup.js", "lib/sync.js", "lib/webdav.js"]) assert.doesNotMatch(read(f), /browser\.permissions\.request\(/, f);
+  const check = read("background.js");
+  assert.match(check, /if \(has !== true\) return false;/);
+  assert.match(check, /if \(!sync_regranted\.some\(\(o\) => covers\(o, url\)\)\) return false;\s+await browser\.storage\.local\.remove\("sync_withdrawn"\)/); // another server's access does not end a pause
+});

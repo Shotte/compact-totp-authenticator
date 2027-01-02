@@ -6,18 +6,34 @@ import { MAX_URI_LENGTH, MAX_MIGRATION_URI_LENGTH, isMigrationUri } from "./lib/
 import { createScanSources } from "./lib/scan-source.js";
 import { createScanTabs, SCAN_METHODS } from "./lib/scan-tab.js";
 import { RP_ID } from "./lib/codeview.js";
-import { createWebdav, originOf } from "./lib/webdav.js";
+import { createWebdav, accessTo, covers } from "./lib/webdav.js";
 import { MAX_SHARED_LENGTH } from "./lib/shared-file.js";
+
+// #193: may CTA use the shared vault's server? In doubt no. A withdrawal is remembered: Chromium brings access that
+// was withdrawn in its settings back at the next start. It ends when the user agrees again (options/sync.js)
+// or gives access to this server back in the browser: onAdded below keeps what was given, in memory only, because
+// the server's name is in the vault, which may be locked then.
+async function serverAllowed(url) {
+  const has = await browser.permissions.contains(accessTo(url)).catch(() => null);
+  if (has === false) await browser.storage.local.set({ sync_withdrawn: true });
+  if (has !== true) return false;
+  if (!(await browser.storage.local.get("sync_withdrawn")).sync_withdrawn) return true;
+  const { sync_regranted = [] } = await browser.storage.session.get("sync_regranted");
+  if (!sync_regranted.some((o) => covers(o, url))) return false;
+  await browser.storage.local.remove("sync_withdrawn");
+  return true;
+}
+const isServer = (p) => !!p.data_collection?.length || !!p.origins?.some((o) => !o.includes(RP_ID));
 
 const service = createService({
   session,
   local: browser.storage.local,
   alarms: browser.alarms,
   onPolicy: () => configureIdle(), // a session start or a security change can change the interval
-  // #24: only where the manifest can ask for a server's host permission (Firefox pilot).
+  // #24: only where the manifest can ask for a server's host permission (#193: Chromium too).
   transport: browser.runtime.getManifest().optional_host_permissions?.includes("https://*/*")
     ? createWebdav({ fetch: (...a) => fetch(...a), maxLength: MAX_SHARED_LENGTH,
-      allowed: (url) => browser.permissions.contains({ origins: [originOf(url)], data_collection: ["authenticationInfo"] }).catch(() => true) }) : null,
+      allowed: serverAllowed }) : null,
 });
 
 // Belt and braces: session storage is memory-only, but never trust it across restarts.
@@ -52,12 +68,20 @@ async function configureIdle() {
 }
 watchIdle();
 configureIdle();
-browser.permissions.onAdded.addListener((p) => {
+browser.permissions.onAdded.addListener(async (p) => {
   if (p.permissions?.includes("idle")) { watchIdle(); configureIdle(); }
+  if (p.data_collection?.length) await browser.storage.local.remove("sync_withdrawn"); // Firefox: brings nothing back by itself, the check decides
+  else if (isServer(p)) {
+    const { sync_regranted = [] } = await browser.storage.session.get("sync_regranted");
+    await browser.storage.session.set({ sync_regranted: [...new Set([...sync_regranted, ...p.origins])] });
+  }
 });
 // 1.2: revoking the passkey host permission ends a biometric session (S2 §7).
-browser.permissions.onRemoved.addListener((p) => {
+browser.permissions.onRemoved.addListener(async (p) => {
   if (p.origins?.some((o) => o.includes(RP_ID))) service.onBioPermissionRemoved();
+  if (isServer(p)) await browser.storage.session.remove("sync_regranted");
+  // Access to all sites may go while that to the server stays: the check before the next request tells.
+  if (isServer(p) && !p.origins?.includes("https://*/*") && await browser.alarms.get("sync")) await browser.storage.local.set({ sync_withdrawn: true });
 });
 
 // QR scan from the screen (1.1, docs/QR-SCAN-1.1.md): the popup asks for a capture of the
@@ -121,11 +145,23 @@ function scanTake(kind) {
 }
 
 // #24: a shared vault setup that failed or was cancelled gives back the permissions granted for it. Done
-// here, so it also works for a page that is closing and for a locked vault.
-async function syncRelease({ origins, data_collection }) {
+// here, so it also works for a page that is closing and for a locked vault. `sync_setup` names them; it stays
+// if the browser has not granted them yet, and the next unlock looks again.
+async function syncRelease() {
   await service.handle({ cmd: "syncCancel" }); // waits for a connection being written, ends an open preview
-  if (!(await browser.alarms.get("sync"))) await browser.permissions.remove({ origins, data_collection }); // the alarm exists while connected
+  const { sync_setup: granted } = await browser.storage.local.get("sync_setup");
+  if (!granted || await browser.alarms.get("sync")) return { ok: true, result: {} }; // the alarm exists while connected
+  if (await browser.permissions.remove(granted).catch(() => false)) await browser.storage.local.remove("sync_setup");
   return { ok: true, result: {} };
+}
+// The page or the browser ended during a setup: a password unlock shows whether it led to a connection.
+async function unlock(msg) {
+  const r = await service.handle(msg);
+  if (!r.ok || !(await browser.storage.local.get("sync_setup")).sync_setup) return r;
+  const info = await service.handle({ cmd: "syncInfo" });
+  if (info.ok && !info.result.connected) await syncRelease();
+  if (info.ok) await browser.storage.local.remove("sync_setup");
+  return r;
 }
 
 const OWN_ORIGIN = browser.runtime.getURL("");
@@ -138,6 +174,7 @@ browser.runtime.onMessage.addListener((msg, sender) => {
   if (msg?.cmd === "scanOpen") return scanOpen(msg.method);
   if (msg?.cmd === "scanRecapture") return sender.tab?.id ? sources.recapture(sender.tab.id) : Promise.resolve({ ok: false, error: "invalid", reason: "screen-no-source" });
   if (msg?.cmd === "scanShowSource") return sender.tab?.id ? sources.show(sender.tab.id) : Promise.resolve({ ok: false, error: "invalid", reason: "screen-no-source" });
-  if (msg?.cmd === "syncRelease") return syncRelease(msg);
+  if (msg?.cmd === "syncRelease") return syncRelease();
+  if (msg?.cmd === "unlock") return unlock(msg);
   return service.handle(msg);
 });

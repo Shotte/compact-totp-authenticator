@@ -33,6 +33,7 @@ button.danger:hover:not(:disabled) { text-decoration: underline; }
 dialog { max-width: min(30rem, calc(100vw - 48px)); padding: 16px 20px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg); }
 dialog::backdrop { background: rgb(0 0 0 / .45); }
 dialog h3 { margin-top: 0; }
+#syncConsent { overflow-wrap: anywhere; }
 #replacePreview ul { margin: 4px 0 10px; padding-left: 20px; }
 .auth { max-width: 560px; }
 .field-error { color: var(--err); margin: 0 0 8px; overflow-wrap: anywhere; }

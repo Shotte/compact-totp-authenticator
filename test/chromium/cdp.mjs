@@ -46,6 +46,8 @@ function keepEvent(log, t0, { method, params = {}, sessionId }) {
     log.push({ ms: Date.now() - t0, method, sessionId, type: params.type, text: sanitize((params.args ?? []).map((a) => a.value ?? a.description ?? a.type).join(" ")) });
   }
   if (log.length > 300) log.splice(0, log.length - 300);
+  // Requests to the network, only where a check enabled the Network domain (#193).
+  if (method === "Network.requestWillBeSent" && /^https?:/.test(params.request.url)) { log.push({ ms: Date.now() - t0, method, url: params.request.url }); return; }
   if (!KEPT_EVENTS.has(method)) return;
   if (method === "Browser.downloadProgress" && params.state === "inProgress") return;
   const info = params.targetInfo ?? {};
@@ -56,7 +58,7 @@ function keepEvent(log, t0, { method, params = {}, sessionId }) {
 
 // A failed launch says in which phase it failed and after how long (#75), and leaves nothing
 // behind: the browser process is killed and a profile created here is removed.
-export async function launchChromium({ browser, extensionDir, profile, port = false, debugPort = 9361, lang, args: extraArgs = [] }) {
+export async function launchChromium({ browser, extensionDir, installed, profile, port = false, debugPort = 9361, lang, args: extraArgs = [] }) {
   const t0 = Date.now(), ownProfile = !profile;
   profile ??= mkdtempSync(join(tmpdir(), "cta-chromium-"));
   const args = [`--user-data-dir=${profile}`, "--no-first-run", "--no-default-browser-check", ...(process.env.CHROMIUM_HEADLESS ? ["--headless=new"] : []), ...(lang ? [`--lang=${lang}`] : []), ...extraArgs,
@@ -139,6 +141,18 @@ export async function launchChromium({ browser, extensionDir, profile, port = fa
       if (!extensionId) await sleep(250);
     }
     if (!extensionId) throw new Error("extension not loaded (--load-extension ignored?)");
+  } else if (installed) { // { id, versions }: the browser installs it by itself (#193); wait until one of them runs
+    for (let i = 0; i < 60 && !extensionId; i++) {
+      const { targetId } = await cdp("Target.createTarget", { url: `chrome-extension://${installed.id}/options/options.html` });
+      try { const s = await attach(targetId); await sleep(400); if (installed.versions.includes(await evaluate(s, "browser.runtime.getManifest().version"))) extensionId = installed.id; } catch { /* not yet */ }
+      await cdp("Target.closeTarget", { targetId }).catch(() => {});
+    }
+    if (!extensionId) {
+      const { targetId } = await cdp("Target.createTarget", { url: "chrome://extensions/" }), s = await attach(targetId);
+      await sleep(1500);
+      const info = await evaluate(s, `chrome.developerPrivate.getExtensionInfo("${installed.id}").then((e) => [e.version, e.state, e.location, Object.entries(e.disableReasons).filter(([, v]) => v)], (e) => e.message)`).catch((e) => e.message);
+      throw new Error(`extension not installed by the browser: ${JSON.stringify(installed)}, state ${JSON.stringify(info)}`);
+    }
   } else {
     extensionId = (await cdp("Extensions.loadUnpacked", { path: extensionDir })).id;
   }

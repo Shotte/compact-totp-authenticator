@@ -1495,6 +1495,63 @@
   "syncPermissionDenied": {
     "message": "Without access to this server, CTA cannot connect. Nothing was changed."
   },
+  "syncConsentTitle": {
+    "message": "Set up a shared vault"
+  },
+  "syncConsentServer": {
+    "message": "Server: $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncConsentStart": {
+    "message": "“Agree and continue” starts the setup. Until then, CTA sends nothing to this server."
+  },
+  "syncConsentData": {
+    "message": "CTA sends your WebDAV user name and app password over HTTPS to $HOST$ with every access. During setup, CTA checks the connection with a short-lived test file that contains no vault data. To sync your 2FA entries, CTA transfers them in an encrypted vault file. Your local CTA password and shared vault password stay on your device.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncConsentConnect": {
+    "message": "Next you see a preview. Entries are merged only when you choose “Connect” there."
+  },
+  "syncConsentCreate": {
+    "message": "CTA then creates the shared vault at once and transfers your entries encrypted."
+  },
+  "syncConsentAuto": {
+    "message": "After setup, CTA syncs changes automatically while the vault is unlocked with the local CTA password. You can stop syncing under Vault → Disconnect. If you cancel now, you keep using CTA on this device only."
+  },
+  "syncConsentBrowser": {
+    "message": "Your browser may also ask for access to this server."
+  },
+  "syncConsentAgree": {
+    "message": "Agree and continue"
+  },
+  "syncAllowButton": {
+    "message": "Allow server access again"
+  },
+  "syncAllowTitle": {
+    "message": "Allow server access again?"
+  },
+  "syncAllowText": {
+    "message": "CTA will again send your WebDAV user name, app password and the encrypted vault file over HTTPS to $HOST$. Sync starts at once and then runs automatically while the vault is unlocked with the local CTA password. Your browser may not show a prompt of its own.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncAllowConfirm": {
+    "message": "Allow access"
+  },
+  "syncAllowDenied": {
+    "message": "Access was not allowed. Sync stays paused."
+  },
   "syncCreated": {
     "message": "The shared vault was created."
   },
@@ -1796,7 +1853,7 @@
     "message": "It is not certain whether the server accepted the new shared vault password. CTA checks this with the next sync and, if so, finishes the change by itself. Your local CTA password has not changed."
   },
   "syncErr_permission": {
-    "message": "CTA no longer has access to this server. Choose “Sync now” to allow it again."
+    "message": "CTA no longer has access to this server. Sync is paused. Your codes keep working and changes stay saved on this device."
   },
   "syncErr_confirm_out": {
     "message": "More than half of the entries were deleted on this device. Continue only if they should also be deleted on all other devices."

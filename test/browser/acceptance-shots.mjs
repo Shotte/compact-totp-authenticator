@@ -165,9 +165,12 @@ try {
   await ev(opts, `const e = document.getElementById("syncForm").elements;
     for (const [k, v] of Object.entries(${JSON.stringify({ address: HOST, user: USER, appPassword: APP, sharedPassword: SHARED, sharedConfirm: SHARED, masterPassword: PW })})) e[k].value = v;
     document.getElementById("syncSubmit").scrollIntoView({ block: "center" });`);
-  const { result } = await call("script.evaluate", { target: { context: opts }, awaitPromise: false, expression: `document.getElementById("syncSubmit")`, resultOwnership: "root" });
+  for (const id of ["syncSubmit", "syncConsentAgree"]) { // the form, then CTA's own question (#193)
+  await until(() => ev(opts, `return document.getElementById("${id}").offsetHeight > 0`), id);
+  const { result } = await call("script.evaluate", { target: { context: opts }, awaitPromise: false, expression: `document.getElementById("${id}")`, resultOwnership: "root" });
   await call("input.performActions", { context: opts, actions: [{ type: "pointer", id: "m", parameters: { pointerType: "mouse" }, actions: [
     { type: "pointerMove", x: 0, y: 0, origin: { type: "element", element: { sharedId: result.sharedId } } }, { type: "pointerDown", button: 0 }, { type: "pointerUp", button: 0 }] }] });
+  }
   await until(() => ev(opts, `return !document.getElementById("syncOn").hidden`), "shared vault created");
   await theirs.ok("setup", { password: OTHER, confirm: OTHER });
   const { token } = await theirs.ok("syncPreview", { address: HOST, user: USER, appPassword: APP, masterPassword: OTHER, sharedPassword: SHARED });

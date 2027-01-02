@@ -1495,6 +1495,63 @@
   "syncPermissionDenied": {
     "message": "Sem acesso a este servidor, o CTA não consegue se conectar. Nada foi alterado."
   },
+  "syncConsentTitle": {
+    "message": "Configurar um cofre compartilhado"
+  },
+  "syncConsentServer": {
+    "message": "Servidor: $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncConsentStart": {
+    "message": "“Concordar e continuar” inicia a configuração. Antes disso, o CTA não envia nada a este servidor."
+  },
+  "syncConsentData": {
+    "message": "A cada acesso, o CTA envia seu nome de usuário WebDAV e a senha de aplicativo por HTTPS para $HOST$. Durante a configuração, o CTA verifica a conexão com um arquivo de teste temporário que não contém dados do cofre. Para sincronizar suas entradas 2FA, o CTA as transfere em um arquivo de cofre criptografado. Sua senha local do CTA e a senha do cofre compartilhado ficam no seu dispositivo.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncConsentConnect": {
+    "message": "Em seguida, você vê uma prévia. As entradas só são mescladas quando você escolhe “Conectar” ali."
+  },
+  "syncConsentCreate": {
+    "message": "Em seguida, o CTA cria imediatamente o cofre compartilhado e transfere suas entradas criptografadas."
+  },
+  "syncConsentAuto": {
+    "message": "Após a configuração, o CTA sincroniza as alterações automaticamente enquanto o cofre estiver desbloqueado com a senha local do CTA. Você pode encerrar a sincronização em Cofre → Desconectar. Se cancelar agora, você continua usando o CTA somente neste dispositivo."
+  },
+  "syncConsentBrowser": {
+    "message": "Seu navegador também pode pedir acesso a este servidor."
+  },
+  "syncConsentAgree": {
+    "message": "Concordar e continuar"
+  },
+  "syncAllowButton": {
+    "message": "Permitir novamente o acesso ao servidor"
+  },
+  "syncAllowTitle": {
+    "message": "Permitir novamente o acesso ao servidor?"
+  },
+  "syncAllowText": {
+    "message": "O CTA voltará a enviar seu nome de usuário WebDAV, a senha de aplicativo e o arquivo de cofre criptografado por HTTPS para $HOST$. A sincronização começa imediatamente e depois ocorre automaticamente enquanto o cofre estiver desbloqueado com a senha local do CTA. Talvez seu navegador não mostre um pedido próprio.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncAllowConfirm": {
+    "message": "Permitir acesso"
+  },
+  "syncAllowDenied": {
+    "message": "O acesso não foi permitido. A sincronização continua pausada."
+  },
   "syncCreated": {
     "message": "O cofre compartilhado foi criado."
   },
@@ -1796,7 +1853,7 @@
     "message": "Não é certo que o servidor tenha aceitado a nova senha do cofre compartilhado. O CTA verifica isso na próxima sincronização e, se for o caso, conclui a alteração sozinho. Sua senha local do CTA não mudou."
   },
   "syncErr_permission": {
-    "message": "O CTA não tem mais acesso a este servidor. Escolha “Sincronizar agora” para permitir novamente."
+    "message": "O CTA não tem mais acesso a este servidor. A sincronização está pausada. Seus códigos continuam funcionando e as alterações ficam salvas neste dispositivo."
   },
   "syncErr_confirm_out": {
     "message": "Mais da metade das entradas foi excluída neste dispositivo. Continue somente se elas também devem ser excluídas em todos os outros dispositivos."

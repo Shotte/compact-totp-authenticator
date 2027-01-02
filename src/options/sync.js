@@ -1,17 +1,15 @@
 // Vault tab, section "Shared vault" (#24): set up, preview, status, review. All work happens in the
 // background; this page never sees the shared file, a key or a stored password.
-import { fileUrl, originOf } from "../lib/webdav.js";
+import { fileUrl, accessTo } from "../lib/webdav.js";
 
 const $ = (id) => document.getElementById(id);
 const supported = () => !!browser.runtime.getManifest().optional_host_permissions?.includes("https://*/*");
-// The host of the configured server plus Firefox's data consent (encrypted vault, server login).
-const access = (origin) => ({ origins: [origin], data_collection: ["authenticationInfo"] });
 
 const label = (a) => (a.url ? `${a.name} (${a.url})` : a.name);
 
 export function setupSync({ t, say, run, call, passwordForm, refresh, showLocked, holdsUserState, reveal, when }) {
-  let added = null; // the permissions granted for the setup in progress, not those that were there before
-  let token = null, host = null, shownReview = "", stale = false, problem = null;
+  let pending = false; // a setup of this page has asked for access and is not connected yet
+  let token = null, host = null, shownReview = "", stale = false;
   const where = "syncStatus";
 
   function showMode() {
@@ -24,12 +22,48 @@ export function setupSync({ t, say, run, call, passwordForm, refresh, showLocked
     $("syncModeNote").textContent = t(connect ? "syncConnectNote" : "syncCreateNote");
     $("syncSubmit").textContent = t(connect ? "syncCheckButton" : "syncCreateButton");
   }
-  async function release() {
-    const mine = added;
-    added = null;
-    if (mine) await call("syncRelease", mine).catch(() => {});
+  async function release() { // gives back what this page's setup was granted (background.js)
+    if (!pending) return;
+    pending = false;
+    await call("syncRelease").catch(() => {});
   }
+  // Refused, or connected: then the access stays until "Disconnect".
+  async function settle() { pending = false; await browser.storage.local.remove("sync_setup"); }
+
+  // The only place that asks the browser for a server (#193). CTA's own dialog always comes first: Chromium may
+  // give a permission back without a prompt. Resolves to null (cancelled), false (refused) or true.
+  // setup: what is new is noted, so that it can be given back even if this page or the browser ends.
+  function consent(url, { title, text, agree, setup = false }) {
+    const dialog = $("syncConsent"), access = accessTo(url), { host: name } = new URL(url);
+    $("syncConsentTitle").textContent = t(title);
+    $("syncConsentServer").textContent = t("syncConsentServer", [name]);
+    $("syncConsentText").replaceChildren(...text.map((key) => Object.assign(document.createElement("p"), { textContent: t(key, [name]) })));
+    $("syncConsentAgree").textContent = t(agree);
+    async function noteNew() {
+      const parts = Object.entries(access).map(([k, v]) => ({ [k]: v }));
+      const had = await Promise.all(parts.map((p) => browser.permissions.contains(p).catch(() => true)));
+      if (had.includes(false)) await browser.storage.local.set({ sync_setup: Object.assign({}, ...parts.filter((_, i) => !had[i])) });
+    }
+    return new Promise((resolve) => {
+      let answer = null;
+      $("syncConsentAgree").onclick = () => { // permissions.request() must run in the user's click itself
+        pending = setup;
+        const noted = setup ? noteNew() : null, asked = browser.permissions.request(access).catch(() => false);
+        answer = Promise.all([asked, noted]).then(async ([granted]) => {
+          if (granted) await browser.storage.local.remove("sync_withdrawn"); // the user's answer to a withdrawal
+          return granted;
+        });
+        dialog.close();
+      };
+      const watch = setInterval(() => call("status").then((s) => { if (!s.unlocked) return showLocked(); }).catch(() => {}), 2000); // locked meanwhile: closes it
+      dialog.onclose = () => { clearInterval(watch); resolve(answer); };
+      dialog.showModal();
+      dialog.scrollTop = 0;
+    });
+  }
+
   function clear(tell = false) {
+    $("syncConsent").close();
     release();
     if (token && tell) call("syncCancel").catch(() => {});
     token = null;
@@ -52,7 +86,7 @@ export function setupSync({ t, say, run, call, passwordForm, refresh, showLocked
     const failed = s.error ? t(`syncErr_${s.error.replace(/^sync-/, "").replace(/-/g, "_")}`) : "";
     $("syncError").textContent = failed;
     $("syncError").hidden = !failed;
-    problem = s.error;
+    $("syncAllow").hidden = s.error !== "sync-permission";
     $("syncConfirm").hidden = !s.error?.startsWith("sync-confirm-");
     $("syncAdoptForm").hidden = s.error !== "sync-password-changed";
     $("syncRekey").hidden = !$("syncAdoptForm").hidden;
@@ -109,6 +143,7 @@ export function setupSync({ t, say, run, call, passwordForm, refresh, showLocked
   async function showReview() {
     await show();
     if (!$("syncOn").hidden && !$("syncAdoptForm").hidden) { reveal($("syncAdoptForm").elements.password, $("syncError")); return; }
+    if (!$("syncOn").hidden && !$("syncAllow").hidden) { reveal($("syncAllow"), $("syncError")); return; }
     reveal($($("syncOn").hidden || $("syncReview").hidden ? "syncTitle" : "syncReviewTitle"));
   }
 
@@ -127,18 +162,20 @@ export function setupSync({ t, say, run, call, passwordForm, refresh, showLocked
   }
 
   passwordForm("syncForm", async ({ mode, address, user, appPassword, sharedPassword, sharedConfirm, masterPassword }) => {
-    const origin = originOf(fileUrl(address, user.trim())); // a wrong address stops here, before any prompt
-    const { origins, data_collection } = access(origin);
-    const before = Promise.all([{ origins }, { data_collection }].map((p) => browser.permissions.contains(p).catch(() => true)));
-    // permissions.request() must be the first await of the user's click.
-    if (!(await browser.permissions.request(access(origin)).catch(() => false))) { say(t("syncPermissionDenied"), "error", where); return; }
-    const [hadOrigin, hadConsent] = await before;
-    if (!hadOrigin || !hadConsent) added = { origins: hadOrigin ? [] : origins, data_collection: hadConsent ? [] : data_collection };
+    const url = fileUrl(address, user.trim()); // a wrong address stops here, before any question
+    say("", "ok", where);
+    const granted = await consent(url, { title: "syncConsentTitle", agree: "syncConsentAgree", setup: true,
+      text: ["syncConsentStart", "syncConsentData", mode === "connect" ? "syncConsentConnect" : "syncConsentCreate", "syncConsentAuto", "syncConsentBrowser"] });
+    if (!granted) { // nothing was sent; the form stays as it is
+      if (granted === false) { await settle(); say(t("syncPermissionDenied"), "error", where); }
+      return false;
+    }
+    say(t("syncWorking"), "progress", where);
     try {
       if (mode === "connect") { showPreview(await call("syncPreview", { address, user, appPassword, sharedPassword, masterPassword })); return; }
       await call("syncCreate", { address, user, appPassword, sharedPassword, sharedConfirm, masterPassword });
     } catch (e) { await release(); throw e; }
-    added = null; // connected: they stay until "Disconnect"
+    await settle();
     clear();
     await refresh(false);
     say(t("syncCreated"), "ok", where);
@@ -149,7 +186,7 @@ export function setupSync({ t, say, run, call, passwordForm, refresh, showLocked
 
   $("syncConnect").addEventListener("click", () => run(async () => {
     say(t("syncWorking"), "progress", where);
-    try { await call("syncConnect", { token }); added = null; } finally { await release(); clear(); await show(); }
+    try { await call("syncConnect", { token }); await settle(); } finally { await release(); clear(); await show(); }
     await refresh(false);
     say(t("syncConnected"), "ok", where);
     $("syncNow").focus();
@@ -172,16 +209,22 @@ export function setupSync({ t, say, run, call, passwordForm, refresh, showLocked
     $("syncNow").focus();
   }, { progress: "syncWorking", fieldOf: { "sync-password": "current" } });
 
-  const syncNow = (confirmed) => run(async () => {
-    // Withdrawn in the browser: ask again. permissions.request() must be the first await of the user's click.
-    if (problem === "sync-permission" && !(await browser.permissions.request(access(originOf(`https://${host}`))).catch(() => false))) { say(t("syncPermissionDenied"), "error", where); return; }
+  // Never asks for access: without it the message and "Allow server access again" are shown (#193).
+  async function syncNow(confirmed) {
     say(t("syncWorking"), "progress", where);
     try { await call("syncNow", { confirmed }); } catch (e) { await show(); if (e.code !== "invalid") throw e; say("", "ok", where); $("syncError").scrollIntoView({ block: "nearest" }); return; }
     await refresh(false);
     say(t("syncDone"), "ok", where);
-  }, where);
-  $("syncNow").addEventListener("click", () => syncNow(false));
-  $("syncConfirm").addEventListener("click", () => syncNow(true));
+  }
+  $("syncNow").addEventListener("click", () => run(() => syncNow(false), where));
+  $("syncConfirm").addEventListener("click", () => run(() => syncNow(true), where));
+  $("syncAllow").addEventListener("click", () => run(async () => {
+    const granted = await consent(`https://${host}`, { title: "syncAllowTitle", agree: "syncAllowConfirm", text: ["syncAllowText"] });
+    if (!granted) { say(granted === false ? t("syncAllowDenied") : "", "error", where); return; }
+    await syncNow(false);
+    if ($("syncAllow").hidden) $("syncNow").focus();
+  }, where));
+  $("syncConsentCancel").addEventListener("click", () => $("syncConsent").close());
 
   $("syncStop").addEventListener("click", () => $("syncDialog").showModal());
   $("syncDialogCancel").addEventListener("click", () => $("syncDialog").close());
@@ -190,9 +233,9 @@ export function setupSync({ t, say, run, call, passwordForm, refresh, showLocked
     if ($("syncDialog").returnValue !== "stop") { $("syncStop").focus(); return; }
     $("syncDialog").returnValue = "";
     run(async () => {
-      const origin = originOf(`https://${host}`);
+      const access = accessTo(`https://${host}`);
       const r = await call("syncStop");
-      await browser.permissions.remove(access(origin)).catch(() => {});
+      await browser.permissions.remove(access).catch(() => {});
       if (r.locked) { await showLocked(); return; }
       await refresh(false);
       say(t("syncStopped"), "ok", where);

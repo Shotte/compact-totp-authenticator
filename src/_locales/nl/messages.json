@@ -1495,6 +1495,63 @@
   "syncPermissionDenied": {
     "message": "Zonder toegang tot deze server kan CTA geen verbinding maken. Er is niets gewijzigd."
   },
+  "syncConsentTitle": {
+    "message": "Gedeelde kluis instellen"
+  },
+  "syncConsentServer": {
+    "message": "Server: $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncConsentStart": {
+    "message": "Met ‘Akkoord en doorgaan’ begint het instellen. Tot dat moment stuurt CTA niets naar deze server."
+  },
+  "syncConsentData": {
+    "message": "CTA stuurt bij elke toegang je WebDAV-gebruikersnaam en het app-wachtwoord via HTTPS naar $HOST$. Tijdens het instellen controleert CTA de verbinding met een tijdelijk testbestand zonder kluisgegevens. Om je 2FA-items te synchroniseren, verstuurt CTA ze in een versleuteld kluisbestand. Je lokale CTA-wachtwoord en het wachtwoord van de gedeelde kluis blijven op je apparaat.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncConsentConnect": {
+    "message": "Daarna zie je een voorbeeld. Items worden pas samengevoegd als je daar ‘Verbinden’ kiest."
+  },
+  "syncConsentCreate": {
+    "message": "CTA maakt de gedeelde kluis daarna meteen aan en verstuurt je items versleuteld."
+  },
+  "syncConsentAuto": {
+    "message": "Na het instellen synchroniseert CTA wijzigingen automatisch zolang de kluis met het lokale CTA-wachtwoord is ontgrendeld. Via Kluis → Verbinding verbreken kun je de synchronisatie stoppen. Als je nu annuleert, blijf je CTA alleen op dit apparaat gebruiken."
+  },
+  "syncConsentBrowser": {
+    "message": "Je browser vraagt mogelijk ook om toegang tot deze server."
+  },
+  "syncConsentAgree": {
+    "message": "Akkoord en doorgaan"
+  },
+  "syncAllowButton": {
+    "message": "Servertoegang weer toestaan"
+  },
+  "syncAllowTitle": {
+    "message": "Servertoegang weer toestaan?"
+  },
+  "syncAllowText": {
+    "message": "CTA stuurt dan weer je WebDAV-gebruikersnaam, het app-wachtwoord en het versleutelde kluisbestand via HTTPS naar $HOST$. De synchronisatie begint meteen en loopt daarna automatisch zolang de kluis met het lokale CTA-wachtwoord is ontgrendeld. Je browser toont mogelijk geen eigen vraag.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "syncAllowConfirm": {
+    "message": "Toegang toestaan"
+  },
+  "syncAllowDenied": {
+    "message": "De toegang is niet toegestaan. De synchronisatie blijft gepauzeerd."
+  },
   "syncCreated": {
     "message": "De gedeelde kluis is gemaakt."
   },
@@ -1796,7 +1853,7 @@
     "message": "Het is niet zeker of de server het nieuwe wachtwoord van de gedeelde kluis heeft geaccepteerd. CTA controleert dit bij de volgende synchronisatie en rondt de wijziging dan zelf af. Je lokale CTA-wachtwoord is niet gewijzigd."
   },
   "syncErr_permission": {
-    "message": "CTA heeft geen toegang meer tot deze server. Kies ‘Nu synchroniseren’ om dit weer toe te staan."
+    "message": "CTA heeft geen toegang meer tot deze server. De synchronisatie is gepauzeerd. Je codes blijven werken en wijzigingen blijven op dit apparaat bewaard."
   },
   "syncErr_confirm_out": {
     "message": "Op dit apparaat is meer dan de helft van de items verwijderd. Ga alleen verder als ze ook op alle andere apparaten moeten worden verwijderd."
