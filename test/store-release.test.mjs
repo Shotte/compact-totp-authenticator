@@ -163,6 +163,22 @@ test("store descriptions 1.3: eight languages, within the limits, no browser cla
   }
 });
 
+test("store descriptions for the next version: 1.3 with the approved blocks, nothing else changed; reviewer notes fit", () => {
+  const read = (f) => readFileSync(`docs/store/${f}`, "utf8").replace(/\r\n/g, "\n");
+  const old = texts(read("STORE-DESCRIPTIONS-1.3.md")), next = texts(read("STORE-DESCRIPTIONS-NEXT.md")), draft = read("CHROMIUM-SYNC-DRAFT.md");
+  assert.deepEqual(Object.keys(next).sort(), Object.keys(old).sort());
+  for (const [lang, t] of Object.entries(next)) {
+    const [feature, privacy] = [...draft.slice(draft.indexOf(`### ${lang}\n`)).matchAll(/```text\n([\s\S]*?)\n```/g)].map((m) => m[1]);
+    assert.ok(t.length < 10_000 && !/firefo|chrome|\bedge\b/i.test(t), lang);
+    const rest = t.replace(`\n${feature}`, "").replace(privacy, "#").split("\n\n"), was = old[lang].split("\n\n"), i = rest.indexOf("#");
+    assert.ok(i > 0, lang);
+    was.splice(i, 2, "#");
+    assert.deepEqual(rest, was, lang);
+  }
+  const full = (f) => read(f).trim().replaceAll("<RELEASE-COMMIT>", "0".repeat(40)).length;
+  assert.ok(full("REVIEWER-NOTE-NEXT.txt") <= 2000 && full("REVIEWER-NOTE-NEXT-chrome.txt") <= 500);
+});
+
 test("Edge descriptions 1.3: the store text without the sentence that names Firefox, nothing else changed", () => {
   const store = texts(readFileSync("docs/store/STORE-DESCRIPTIONS-1.3.md", "utf8")), edge = texts(readFileSync("docs/store/EDGE-DESCRIPTIONS-1.3.md", "utf8"));
   assert.deepEqual(Object.keys(edge).sort(), Object.keys(store).sort());

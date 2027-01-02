@@ -1,0 +1,13 @@
+No build step beyond copying files; no remote code. CTA's own code is unminified. The package includes the upstream minified ZXing library unchanged (@zxing/library 0.23.0); source and license: docs/THIRD-PARTY.md.
+
+Source of version <VERSION>: https://github.com/Shotte/compact-totp-authenticator/tree/<RELEASE-COMMIT> (built by scripts/build-targets.mjs).
+
+Network: no requests unless the user sets up the optional shared vault (Settings, Vault). It reads and writes one encrypted file on a Nextcloud or WebDAV server the user enters. Before the first request, CTA shows its own dialog with the server name and the data sent, then calls permissions.request() for this one server. Cancelling this dialog or refusing the browser's prompt sends nothing. When the user joins an existing vault, a merge preview follows. By then CTA has contacted the server for the connection test (user name, app password, reading the shared file, a small test file that is deleted again). Cancelling the preview merges no accounts and leaves the shared file unchanged. If access is withdrawn in the browser, sync pauses until the user chooses "Allow server access again" or gives access that includes this server back in the browser's settings.
+
+To see the dialog without a server: Settings, Vault, "Connect to an existing shared vault", enter any https address, user name and passwords, submit. Choose "Cancel".
+
+Service worker keepalive: while the vault is unlocked, the worker calls chrome.runtime.getPlatformInfo() every 20 seconds. The non-extractable session key lives only in its memory. It stops on every lock; if the worker stops, the vault is locked.
+
+activeTab: only after a user gesture, to highlight the matching account and, on request, to capture the tab once for a QR code (decoded locally).
+
+To test: install, set a local CTA password (12+ characters), add an account with the synthetic secret JBSWY3DPEHPK3PXP, open the popup (toolbar or Ctrl+Shift+2) and click a code.

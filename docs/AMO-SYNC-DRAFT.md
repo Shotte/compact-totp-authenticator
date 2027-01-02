@@ -1,6 +1,6 @@
 # AMO copy: draft for the version with the shared vault in Chrome and Edge (#193)
 
-Status: **draft, not approved, not submitted.** The public 1.3.0 texts ([en, de](AMO-LISTING-1.3.0.md),
+Status: **approved by the owner on 2027-01-02 at `c5cbfeb` (all eight languages); not submitted.** Assembled: [AMO-LISTING-NEXT.md](AMO-LISTING-NEXT.md). The public 1.3.0 texts ([en, de](AMO-LISTING-1.3.0.md),
 [six translations](AMO-LISTING-1.3.0-TRANSLATIONS.md)) stay as they are until that version is released. Its number is open. The
 translations are not reviewed by native speakers.
 

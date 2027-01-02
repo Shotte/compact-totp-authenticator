@@ -4,8 +4,9 @@
 //        [--ext=dist/targets/chromium] [--out=docs/store/screenshots/chromium] [--native]
 // --native (visible run, Windows): also the real toolbar popup, captured from the screen.
 // Writes <lang>-1-popup.png, <lang>-2-accounts.png, <lang>-3-qr-preview.png, <lang>-4-appearance.png;
-// <lang>-5-popup-two-columns.png, <lang>-6-vault.png and, as whole pages, <lang>-full-<tab>.png for every Settings tab, plus
+// <lang>-5-popup-two-columns.png, <lang>-6-vault.png, <lang>-7-vault-connected.png, <lang>-8-consent.png and, as whole pages, <lang>-full-<tab>.png for every Settings tab, plus
 // <lang>-manifest.json (commit, browser, platform, locale, checksums);
+// The shared vault is on cloud.example.org, a reserved name that this script serves itself: no real address can appear.
 // with --lang=en also promo-440x280.png and edge-logo-300x300.png (from icons/icon.svg, no text).
 import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -14,6 +15,8 @@ import { resolve, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { launchChromium, sleep } from "./cdp.mjs";
 import { syntheticSecret } from "../helpers/fixtures.mjs";
+import { httpsServer } from "../helpers/https-server.mjs";
+import { fakeWebdav } from "../helpers/fake-webdav.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const opt = (name, dflt) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? dflt;
@@ -32,9 +35,16 @@ const NAMES = {
 // A synthetic otpauth link for the QR preview (secret is a fixed test value, shown masked).
 const QR_LINK = "otpauth://totp/Example%20Forum:demo%40example.test?secret=JBSWY3DPEHPK3PXP&issuer=Example%20Forum";
 
+const HOST = "cloud.example.org", USER = "demo", APP = "synthetic-app-password", SHARED = "Synthetic-Shared-Vault-2026";
+const dav = fakeWebdav({ user: USER, password: APP, now: Date.now });
+const server = await httpsServer(async (req, res) => {
+  const chunks = []; for await (const c of req) chunks.push(c);
+  const a = dav.handle(req.method, `https://${HOST}${req.url}`, req.headers, Buffer.concat(chunks).toString()); res.writeHead(a.status, a.headers).end(a.body);
+}, { host: HOST });
+
 mkdirSync(OUT, { recursive: true });
 const br = await launchChromium({ browser: BROWSER, extensionDir: EXT, lang: LANG === "en" ? "en-US" : LANG,
-  args: ["--disable-features=msImplicitSignin,msForceBrowserSignIn,msEdgeImplicitSignin"] }); // Edge would sign in with the Windows account and show its picture
+  args: ["--ignore-certificate-errors", `--host-resolver-rules=MAP ${HOST} localhost:${server.address().port}`, "--disable-features=msImplicitSignin,msForceBrowserSignIn,msEdgeImplicitSignin"] }); // Edge would sign in with the Windows account and show its picture
 const written = [];
 try {
   const shot = async (sessionId, file, clip) => {
@@ -136,6 +146,27 @@ try {
     await shot(options.sessionId, `${LANG}-full-${tab}.png`);
   }
 
+  // The shared vault through the real form and CTA's dialog. Access is given on the browser's details page first, so no prompt waits.
+  const { targetId: details } = await br.cdp("Target.createTarget", { url: "chrome://extensions/" }), ds = await br.attach(details);
+  await sleep(1000);
+  await br.evaluate(ds, `chrome.developerPrivate.addHostPermission("${br.extensionId}", "https://${HOST}/*").then(() => true)`);
+  await br.cdp("Target.closeTarget", { targetId: details });
+  await size(options.sessionId, 1280, 800);
+  await options.ev(`(() => { location.hash = "vault"; const f = document.getElementById("syncForm"), e = f.elements;
+    f.querySelector('input[value="create"]').click();
+    Object.entries(${JSON.stringify({ address: HOST, user: USER, appPassword: APP, sharedPassword: SHARED, sharedConfirm: SHARED, masterPassword: PW })}).forEach(([k, v]) => { e[k].value = v; });
+    document.getElementById("syncSubmit").click(); })()`);
+  if (!(await until(options, `document.getElementById("syncConsent").open`))) throw new Error("consent dialog");
+  await sleep(400);
+  await shot(options.sessionId, `${LANG}-8-consent.png`);
+  await br.cdp("Runtime.evaluate", { expression: `document.getElementById("syncConsentAgree").click()`, userGesture: true }, options.sessionId);
+  if (!(await until(options, `!document.getElementById("syncOn").hidden`, 20000))) throw new Error(`not connected: ${await options.ev(`document.getElementById("syncStatus").textContent`)}`);
+  await options.ev("location.reload()").catch(() => {});
+  if (!(await until(options, `!document.getElementById("syncOn").hidden && document.getElementById("syncError").hidden`))) throw new Error("connected view");
+  await options.ev(`document.activeElement?.blur(); scrollTo(0, 0)`);
+  await sleep(600);
+  await shot(options.sessionId, `${LANG}-7-vault-connected.png`);
+
   // Language-neutral store graphics from the product icon (no text): small promo tile 440 x 280
   // (Chrome and Edge) and the Edge store logo 300 x 300 (transparent background).
   if (LANG === "en") {
@@ -157,4 +188,5 @@ try {
   console.log(`${br.version}: wrote ${written.join(", ")} to ${OUT}`);
 } finally {
   await br.close();
+  server.close(); server.closeAllConnections();
 }

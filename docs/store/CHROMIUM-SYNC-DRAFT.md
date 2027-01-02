@@ -1,6 +1,7 @@
 # Chrome Web Store and Edge Add-ons: draft for the version with the shared vault (#193)
 
-Status: **draft, not approved, not submitted.** Nothing here changes a live listing. It applies to the version that introduces
+Status: **copy approved by the owner on 2027-01-02 at `c5cbfeb` (all eight languages); not submitted.** The data usage category stays open.
+Assembled: [STORE-DESCRIPTIONS-NEXT.md](STORE-DESCRIPTIONS-NEXT.md). Nothing here changes a live listing. It applies to the version that introduces
 the shared vault in Chrome and Edge. The version number is open.
 
 Base: the public 1.3.0 text, [STORE-DESCRIPTIONS-1.3.md](STORE-DESCRIPTIONS-1.3.md). Only the parts below change. They name no browser, so both
@@ -166,9 +167,8 @@ The short Chrome note has little room. Replace "This build makes no network requ
 
 ## 4. Open before a submission
 
-- Owner's final approval of the texts above, the six translations, [PRIVACY.md](../PRIVACY.md) / [PRIVACY.de.md](../PRIVACY.de.md) and the [AMO texts](../AMO-SYNC-DRAFT.md).
 - The data usage category in each store's privacy form (section 2).
 - **The privacy policy on `main` is the page both live listings link to.** Merging this branch publishes the new text at once. It is written to
   be true for 1.3.0 and for later versions.
 - Decide whether reviewers get a test account on a WebDAV server. Without one they can check the dialog but not a sync.
-- Screenshots: the Vault tab in Chrome or Edge, with a made-up server name.
+- Acceptance of the candidate and image selection: [RELEASE-CHECKLIST-NEXT.md](../RELEASE-CHECKLIST-NEXT.md).
