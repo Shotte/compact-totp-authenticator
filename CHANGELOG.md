@@ -10,7 +10,7 @@ distribution release.
   after "Agree and continue". Cancelling changes nothing. The browser's own prompt still follows.
   The dialog opens on its title, so a screen reader reads the whole text before the buttons.
 - **Shared vault, withdrawn access (#193):** "Sync now" no longer asks for access again. The Vault tab explains why sync is
-  paused and offers "Allow server access again". Existing connections keep working without a new question.
+  paused and offers "Allow server access again". Access to a different server does not end the pause. Existing connections keep working without a new question.
 - **Shared vault in Chrome and Edge (#193, not released):** the same feature as in Firefox. Only the server
   entered at setup is requested; without a shared vault CTA still makes no network requests there.
   Privacy policy (en, de), user guide and the draft store texts describe it ([draft](docs/store/CHROMIUM-SYNC-DRAFT.md)).

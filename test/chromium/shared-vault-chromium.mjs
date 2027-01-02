@@ -128,6 +128,8 @@ async function chromium({ dir, installed, profile }) {
   return Object.assign(d, { br, worker, close: (o) => br.close(o),
     open: async (path = "options/options.html", hash = "#vault") => { if (tab) await br.cdp("Target.closeTarget", { targetId: tab.targetId }).catch(() => {}); tab = await br.openTab(`${path}?${++n}${hash}`);
       await br.cdp("Network.enable", {}, tab.sessionId); await d.until(`!!document.body.dataset.state`); },
+    // Chromium activates a host given on its details page once CTA asks for it, then without a prompt.
+    request: (origin) => br.cdp("Runtime.evaluate", { expression: `browser.permissions.request({ origins: ["${origin}"] })`, awaitPromise: true, returnByValue: true, userGesture: true }, tab.sessionId),
     watch: async () => { const w = await worker(); await br.cdp("Network.enable", {}, await br.attach(w.targetId)); },
     requests: () => br.events().filter((e) => e.method === "Network.requestWillBeSent").map((e) => e.url),
     click: async (sel) => { const p = await d.ev(`async () => { const e = document.querySelector(${JSON.stringify(sel)}); e.scrollIntoView({ block: "center" }); const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; }`);
@@ -156,10 +158,24 @@ async function agree(d, answer = PROMPT) {
   return "prompt";
 }
 // The site access of the extension on the browser's own details page (the call its switches and buttons make).
-async function siteAccess(d, what) {
+async function siteAccess(d, what, origin = "https://localhost/*") {
   const { targetId } = await d.br.cdp("Target.createTarget", { url: "chrome://extensions/" }), s = await d.br.attach(targetId);
-  try { await sleep(1200); await d.br.evaluate(s, `chrome.developerPrivate.${what}HostPermission("${d.br.extensionId}", "https://localhost/*").then(() => true)`); }
+  try { await sleep(1200); await d.br.evaluate(s, `chrome.developerPrivate.${what}HostPermission("${d.br.extensionId}", "${origin}").then(() => true)`); }
   finally { await d.br.cdp("Target.closeTarget", { targetId }).catch(() => {}); }
+}
+// Access to another server is no answer to the withdrawal, also if it is given while CTA is locked (LC unlocks).
+async function otherServer(d) {
+  const other = "https://other.example/*", before = mine().length, bad = [];
+  for (const locked of [false, true]) {
+    if (locked) await d.ok("lock");
+    await siteAccess(d, "add", other); await d.request(other); await sleep(500);
+    if (!(await origins(d)).includes(other)) bad.push("other server not granted");
+    if (locked) await d.ok("unlock", { password: LC });
+    await d.open(); await d.ok("syncWake"); await d.click("#syncNow"); await sleep(1500);
+    if (mine().length !== before || !(await shows(d))) bad.push([locked ? "locked" : "unlocked", "requests", mine().length - before]);
+    await siteAccess(d, "remove", other);
+  }
+  return !bad.length || bad;
 }
 const origins = (d) => d.ev(`async () => (await browser.permissions.getAll()).origins`);
 const alarm = (d) => d.ev(`async () => !!(await browser.alarms.get("sync"))`);
@@ -349,6 +365,12 @@ try {
     const got = await c.gets("While closed"), o = await origins(c);
     return (locked === "locked" && got === true && same(o, ["https://localhost/*"])) || { locked, got, o };
   });
+  await step("RV-07", "paused while the browser has the access (as after a start that brought it back): access to another server does not resume it, agreeing does", async () => {
+    await c.open(); await quiet(); await c.ev(`async () => browser.storage.local.set({ sync_withdrawn: true })`);
+    const r = await otherServer(c); if (r !== true) return r;
+    await c.click("#syncAllow"); restored = true; await agree(c); restored = false;
+    return (await synced(c)) || c.text("syncSection");
+  });
   if (PROMPT) {
     let n = 0;
     for (const [way, off] of [["the browser's settings", () => siteAccess(c, "remove")], ["permissions.remove()", () => c.ev(`async () => browser.permissions.remove({ origins: ["https://localhost/*"] })`)]]) {
@@ -378,6 +400,7 @@ try {
         await c.click("#syncNow"); await sleep(1500);
         return (mine().length === before && await shows(c)) || { sent: mine().length - before, o: await origins(c) };
       });
+      if (restored) await step("RV-08", "access brought back by the browser's start, then access to another server: still paused", () => otherServer(c));
       await step("RA-01", "'Allow server access again', cancelled: nothing changes", async () => {
         const before = mine().length; await c.click("#syncAllow");
         if (!(await dialogOpen(c))) return "no dialog";
@@ -397,7 +420,8 @@ try {
     await step("RV-05", "given back in the browser's settings: 'Sync now' syncs without a question of CTA", async () => {
       await quiet(); await siteAccess(c, "remove"); await c.open(); await c.click("#syncNow");
       if (!(await shows(c)) || !(await missing(c))) return ["not withdrawn", await origins(c)];
-      await siteAccess(c, "add"); if (await missing(c)) return "not given back";
+      await c.ok("lock"); await siteAccess(c, "add"); if (await missing(c)) return "not given back"; // also while CTA is locked
+      await c.ok("unlock", { password: LC }); await c.open();
       await c.click("#syncNow"); const ok = await synced(c);
       return (ok && !(await c.ev(`async () => document.getElementById("syncConsent").open`))) || await c.text("syncSection");
     });

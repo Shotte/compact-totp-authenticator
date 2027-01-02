@@ -14,7 +14,8 @@ For version 1.2.2 and earlier, the
   sold.
 - CTA makes no network requests unless you set up a **shared vault**. It is optional and off by default. When it is set up,
   CTA exchanges one encrypted file with the Nextcloud or WebDAV server that **you** choose, and contacts no other server.
-- The shared vault is available in Firefox (desktop and Android) from 1.3.0, and in Chrome and Edge in versions after 1.3.0.
+- The shared vault is available in Firefox (desktop and Android) from 1.3.0, and in Chrome and Edge from the version that
+  introduces it there. Below, "the new version" means that version, in every browser.
   **CTA 1.3.0 for Chrome and Edge does not have it and makes no network requests.**
 
 ## What the extension handles on your device
@@ -68,18 +69,22 @@ An unencrypted export is created only after an explicit warning and confirmation
 ## Shared vault (optional)
 
 A shared vault lets you use the same entries on several devices. It is available in Firefox from 1.3.0, and in Chrome and
-Edge in versions after 1.3.0.
+Edge from the new version.
 
-**When CTA asks for your consent.** In versions after 1.3.0, CTA first shows its own notice when you set up a shared vault. It
+**When CTA asks for your consent.** From the new version, CTA first shows its own notice when you set up a shared vault. It
 names the server and says what is sent to it. Nothing is sent to the server before you choose "Agree and continue". Your
 browser can then ask as well: for access to that one server and, in Firefox, for consent to send login information (Firefox
-calls this data type "authentication information"). If you cancel or decline, nothing is sent and you go on using CTA on this
-device only. In Firefox 1.3.0, only Firefox itself asks, after you submit the form.
+calls this data type "authentication information"). If you cancel CTA's notice or refuse your browser's prompt, nothing is sent and you go on using CTA on this
+device only. Firefox versions before the new version have no notice of their own; there only Firefox itself asks, after you submit the form.
+
+**If you connect to an existing shared vault and cancel the preview.** The preview comes after your consent. By then CTA has
+already contacted the server to test the connection: it has sent your user name and app password, read the shared file, and
+written and deleted the small test file described below. If you cancel the preview, no entries are merged and the shared file is not changed.
 
 **If you withdraw the access in your browser.** CTA then sends nothing to the server. Your codes keep working, and changes stay
-on your device. In versions after 1.3.0, sync stays paused, also after a browser restart, until you choose "Allow server access
-again" and agree, or give the access back in the browser's settings. Your browser may not show a prompt of its own then. In
-Firefox 1.3.0, "Sync now" asks for the access again.
+on your device. From the new version, sync stays paused, also after a browser restart, until you choose "Allow server access
+again" and agree, or give access that includes this server back in the browser's settings. Access to a different server does not end the pause.
+Your browser may not show a prompt of its own then. In earlier Firefox versions, "Sync now" asks for the access again.
 
 **What is sent to your server.**
 - Your user name and app password for that server, with every request, over HTTPS. CTA does not use unencrypted
@@ -110,15 +115,15 @@ open, CTA does not contact the server.
 
 **What is stored on your device.** The server address, user name and app password, and the key derived from the shared
 vault password (while a change of that password is not confirmed, also the new key), only inside your encrypted vault. The shared vault password itself is not stored. None of this is part of an export. The time and result of the last sync are stored without account data.
-Versions after 1.3.0 also note, outside the encrypted vault, that you withdrew the access, and, only until a setup is finished or cancelled,
-the server's name for which access was granted. Neither note contains your user name or a password.
+From the new version, CTA also notes, outside the encrypted vault, that you withdrew the access, and, only until a setup is finished or cancelled,
+the server's name for which access was granted. For the browser session only, it keeps in memory for which servers access was given. None of these notes contains your user name or a password.
 
 **How to stop.** "Disconnect" in Settings → Vault ends the sync, deletes the server's login information and the shared vault's key from your vault and
 gives back the access to the server and, in Firefox, the consent to send login information. Your entries stay on the device. If you restored or
 replaced your vault before, its kept encrypted copy can still contain them. **The file stays on the server until you delete it there.** You can
 also revoke the app password on the server. If a setup fails or you cancel it, CTA withdraws the permissions you granted for
-that attempt; permissions that were there before stay. If the browser is closed during a setup, versions after 1.3.0 withdraw
-them the next time you unlock CTA with the local CTA password. In Firefox 1.3.0 they can remain until you remove them in
+that attempt; permissions that were there before stay. If the browser is closed during a setup, the new version and later ones withdraw
+them the next time you unlock CTA with the local CTA password. In earlier Firefox versions they can remain until you remove them in
 Firefox's add-on settings. CTA does not contact the server without a shared vault.
 
 ## What the extension does not do
@@ -137,4 +142,4 @@ Policy, including the Limited Use requirements.
 
 Questions: the project's issue tracker, https://github.com/Shotte/compact-totp-authenticator/issues
 
-Last updated: shared vault also in Chrome and Edge (versions after 1.3.0).
+Last updated: shared vault also in Chrome and Edge (from the version that introduces it there).

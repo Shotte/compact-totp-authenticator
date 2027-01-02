@@ -6,16 +6,22 @@ import { MAX_URI_LENGTH, MAX_MIGRATION_URI_LENGTH, isMigrationUri } from "./lib/
 import { createScanSources } from "./lib/scan-source.js";
 import { createScanTabs, SCAN_METHODS } from "./lib/scan-tab.js";
 import { RP_ID } from "./lib/codeview.js";
-import { createWebdav, accessTo } from "./lib/webdav.js";
+import { createWebdav, accessTo, covers } from "./lib/webdav.js";
 import { MAX_SHARED_LENGTH } from "./lib/shared-file.js";
 
 // #193: may CTA use the shared vault's server? In doubt no. A withdrawal is remembered: Chromium brings access that
 // was withdrawn in its settings back at the next start. It ends when the user agrees again (options/sync.js)
-// or gives access back in the browser (onAdded below).
+// or gives access to this server back in the browser: onAdded below keeps what was given, in memory only, because
+// the server's name is in the vault, which may be locked then.
 async function serverAllowed(url) {
   const has = await browser.permissions.contains(accessTo(url)).catch(() => null);
   if (has === false) await browser.storage.local.set({ sync_withdrawn: true });
-  return has === true && !(await browser.storage.local.get("sync_withdrawn")).sync_withdrawn;
+  if (has !== true) return false;
+  if (!(await browser.storage.local.get("sync_withdrawn")).sync_withdrawn) return true;
+  const { sync_regranted = [] } = await browser.storage.session.get("sync_regranted");
+  if (!sync_regranted.some((o) => covers(o, url))) return false;
+  await browser.storage.local.remove("sync_withdrawn");
+  return true;
 }
 const isServer = (p) => !!p.data_collection?.length || !!p.origins?.some((o) => !o.includes(RP_ID));
 
@@ -62,13 +68,18 @@ async function configureIdle() {
 }
 watchIdle();
 configureIdle();
-browser.permissions.onAdded.addListener((p) => {
+browser.permissions.onAdded.addListener(async (p) => {
   if (p.permissions?.includes("idle")) { watchIdle(); configureIdle(); }
-  if (isServer(p)) browser.storage.local.remove("sync_withdrawn");
+  if (p.data_collection?.length) await browser.storage.local.remove("sync_withdrawn"); // Firefox: brings nothing back by itself, the check decides
+  else if (isServer(p)) {
+    const { sync_regranted = [] } = await browser.storage.session.get("sync_regranted");
+    await browser.storage.session.set({ sync_regranted: [...new Set([...sync_regranted, ...p.origins])] });
+  }
 });
 // 1.2: revoking the passkey host permission ends a biometric session (S2 §7).
 browser.permissions.onRemoved.addListener(async (p) => {
   if (p.origins?.some((o) => o.includes(RP_ID))) service.onBioPermissionRemoved();
+  if (isServer(p)) await browser.storage.session.remove("sync_regranted");
   // Access to all sites may go while that to the server stays: the check before the next request tells.
   if (isServer(p) && !p.origins?.includes("https://*/*") && await browser.alarms.get("sync")) await browser.storage.local.set({ sync_withdrawn: true });
 });

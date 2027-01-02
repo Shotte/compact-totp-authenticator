@@ -159,8 +159,8 @@ without one.
 ## 5. Shared vault (1.3)
 
 Settings → Vault → "Shared vault" keeps the same entries on several devices through one encrypted file on your
-own Nextcloud or WebDAV server. It is available in Firefox (desktop and Android) from 1.3.0, and in Chrome and Edge in versions
-after 1.3.0. Devices with different browsers can share one vault. There are two independent passwords:
+own Nextcloud or WebDAV server. It is available in Firefox (desktop and Android) from 1.3.0, and in Chrome and Edge from the version
+that introduces it there ("the new version" below, in every browser). Devices with different browsers can share one vault. There are two independent passwords:
 
 - The **local CTA password** unlocks CTA on one device. Up to 1.2 it was called "master password".
 - The **shared vault password** is needed to connect a device and to change that password itself. Store it safely, for
@@ -171,11 +171,12 @@ after 1.3.0. Devices with different browsers can share one vault. There are two 
 1. In Nextcloud, create an app password for CTA (Settings → Security). Do not use your normal Nextcloud password.
 2. **First device:** Settings → Vault → "Create a shared vault". Enter the server address, user name, app password and a new
    shared vault password, and confirm with the local CTA password.
-3. In versions after 1.3.0, CTA first shows a notice that names the server and what is sent to it. Nothing is sent before you
-   choose "Agree and continue". Then the browser can ask for access to this server: allow it. If you cancel or refuse, CTA
-   stays as it was.
+3. From the new version, CTA first shows a notice that names the server and what is sent to it. Nothing is sent before you
+   choose "Agree and continue". Then the browser can ask for access to this server: allow it. If you cancel the notice or
+   refuse the prompt, nothing is sent and CTA stays as it was.
 4. **Every other device:** "Connect to an existing shared vault" with the same address and the same shared vault password.
    The preview shows what would be merged. Nothing is merged before you choose "Connect".
+   If you cancel the preview, nothing is merged, but CTA has already contacted the server to test the connection.
 
 ### Daily use
 
@@ -185,11 +186,12 @@ after 1.3.0. Devices with different browsers can share one vault. There are two 
 - If two devices changed the same entry differently, both versions are kept and the popup says that a decision is open.
 - "Disconnect" ends the sync on this device. Your entries stay, and so does the file on the server.
 
-### Sync is paused: server access withdrawn (versions after 1.3.0)
+### Sync is paused: server access withdrawn (from the new version)
 
 If you take the access away in the browser's extension settings, CTA sends nothing to the server any more, also after a restart
 of the browser. Codes keep working, and changes wait on this device. To go on, choose "Allow server access again" in
-Settings → Vault and agree. The browser may ask once more, or may not.
+Settings → Vault and agree. The browser may ask once more, or may not. Access that you give back in the browser's settings counts
+only if it includes this server.
 
 ### Shared vault password forgotten
 

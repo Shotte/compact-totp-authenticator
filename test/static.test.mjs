@@ -204,5 +204,7 @@ test("only the consent dialog asks for a server; in doubt nothing is sent", () =
   assert.match(click, /browser\.permissions\.request\(access\)/);
   assert.doesNotMatch(click.slice(0, click.indexOf("browser.permissions.request(")), /await/); // else the user's click is over
   for (const f of ["background.js", "popup/popup.js", "lib/sync.js", "lib/webdav.js"]) assert.doesNotMatch(read(f), /browser\.permissions\.request\(/, f);
-  assert.match(read("background.js"), /return has === true && !/);
+  const check = read("background.js");
+  assert.match(check, /if \(has !== true\) return false;/);
+  assert.match(check, /if \(!sync_regranted\.some\(\(o\) => covers\(o, url\)\)\) return false;\s+await browser\.storage\.local\.remove\("sync_withdrawn"\)/); // another server's access does not end a pause
 });

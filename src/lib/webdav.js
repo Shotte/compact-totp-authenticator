@@ -17,6 +17,11 @@ export function fileUrl(address, user) {
 }
 // The host permission for it (permissions have no port).
 export const originOf = (url) => `https://${new URL(url).hostname}/*`;
+// Does a host pattern the browser reports as granted include this server?
+export function covers(pattern, url) {
+  const host = new URL(url).hostname, [, to] = /^(?:\*|https):\/\/([^/]+)\/\*$/.exec(pattern === "<all_urls>" ? "*://*/*" : pattern) ?? [];
+  return !!to && (to === "*" || to === host || (to.startsWith("*.") && `.${host}`.endsWith(to.slice(1))));
+}
 // What the user grants for this server. Firefox also asks for its data consent (encrypted vault, server
 // login); Chromium has no such permission and refuses a request that names it (#193).
 export const accessTo = (url) => ({ origins: [originOf(url)],

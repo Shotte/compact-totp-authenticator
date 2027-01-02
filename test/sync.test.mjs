@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createService, levelOf } from "../src/lib/service.js";
-import { createWebdav, fileUrl, originOf, FILE_NAME } from "../src/lib/webdav.js";
+import { createWebdav, fileUrl, originOf, covers, FILE_NAME } from "../src/lib/webdav.js";
 import { MAX_SHARED_LENGTH, parseShared, openShared, sealShared } from "../src/lib/shared-file.js";
 import { deriveKey, importRaw } from "../src/lib/kdf.js";
 import { openVault, sealVault } from "../src/lib/vault.js";
@@ -807,6 +807,12 @@ test("a vault without a shared vault is not written by an unlock (update from 1.
   const before = structuredClone(a.local.map.get("vault"));
   await reopen(a);
   assert.deepEqual(a.local.map.get("vault"), before);
+});
+
+test("access given back counts only if it includes the configured server", () => {
+  const url = "https://cloud.example.org:8443/dav/x.json";
+  for (const p of ["https://cloud.example.org/*", "https://*/*", "*://*/*", "<all_urls>", "*://cloud.example.org/*", "https://*.example.org/*"]) assert.equal(covers(p, url), true, p);
+  for (const p of ["https://other.example/*", "https://example.org/*", "http://cloud.example.org/*", "http://*/*", "https://cloud.example.org.evil.example/*", "https://*.cloud.example.org.evil.example/*", "https://evilcloud.example.org/*", "https://*.loud.example.org/*", ""]) assert.equal(covers(p, url), false, p);
 });
 
 test("a withdrawn permission: nothing is sent, the user is asked, and no automatic retry", async () => {
