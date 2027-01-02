@@ -8,8 +8,9 @@ Signing, merging, tagging, store submission and publication each need their own 
 Why again: the manual sessions on Windows and the S24 and the eight-hour run used `bacb4ad`. The fix (`c5cbfeb`) came later: access to an
 unrelated server no longer ends a sync pause. CI covers it in Chrome and Edge with a real restart and prompt (RV-03, RV-07, RV-08).
 
-**Candidate:** one commit for all packages. Chromium package unsigned; Firefox as `1.2.2.93` and the S24 test build as `1.2.2.22`, both signed
-unlisted after the owner's approval. These test numbers do not decide the release version.
+**Candidate:** commit `18818ed46c5586ad74ca2e74c5a5d6efaa62e0c9` for all packages. Chromium package unsigned; Firefox `1.3.0.90` and the S24
+test build `1.2.2.22` (own add-on ID) signed unlisted, approved by the owner on 2027-01-02 for testing only. Firefox was planned as `1.2.2.93`, but the
+source already carries 1.3.0 and a lower number cannot be prepared or tested as an update. These numbers do not decide the release version.
 
 ### Windows, `dev-win11`, Chrome and Edge (by the agent, real browser prompts, simulated server)
 
@@ -26,7 +27,7 @@ For NA-3 the test script lets CTA ask for the other server: entering it on the d
 
 | ID | Step | Expected | Result |
 |---|---|---|---|
-| NF-1 | Update a connected profile to the candidate, "Sync now" | Syncs without a question | `not_tested` |
+| NF-1 | Update a connected profile from the public 1.3.0 to the signed `1.3.0.90`, "Sync now" | Syncs without a question | `not_tested` |
 | NF-2 | Withdraw the server's access in the add-on's permissions, restart, "Sync now" | Paused, no request | `not_tested` |
 | NF-3 | "Allow server access again", accept Firefox's prompt | Syncs; note the prompt's text | `not_tested` |
 
